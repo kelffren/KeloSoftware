@@ -1187,7 +1187,7 @@ function registrarAcierto(palabra,origen,base){progresoReal();const i=indice.get
   if(n.nv>nvAntes)pulsos.push({x0:n.x,y0:n.y,t:0});
   if(n.nv>nvAntes&&grupos.size<2)avisa(n.nv>=9?`🏆 ${n.word.toUpperCase()} llegó a Nivel 9 · ${n.pts.toLocaleString('es')} pts y sigue sumando`
     :`🌳 ${n.word.toUpperCase()} subió a Nivel ${n.nv} · ${n.pts.toLocaleString('es')} pts`);
-  else if(!estaba)avisa(`✦ ${n.word.toUpperCase()} se encendió en tu árbol · Nivel ${n.nv}`);
+  else if(!estaba)avisa(n.oficial?`✦ ${n.word.toUpperCase()} se encendió · ${progresoTotal().enc}/721 encendidas`:`🌱 ${n.word.toUpperCase()} encendido en la raíz de saludos (fuera de las 721)`);
   if(typeof suena==='function')suena(n.nv>nvAntes?'nivel':!estaba?'encender':'acierto');
   if(n.nv>nvAntes&&typeof ceremonia==='function')ceremonia(n.nv>=9?`🏆 ¡${n.word.toUpperCase()} en Nivel 9!`:`🌳 ¡${n.word.toUpperCase()} subió a Nivel ${n.nv}!`,`${n.pts.toLocaleString('es')} pts${n.nv>=9?' y sigue sumando sin techo':' · faltan '+(UMBRALES[n.nv+1]-n.pts)+' para Nivel '+(n.nv+1)}`);
   if(seleccionada===n)muestraFicha(n);contador();return true}
@@ -1375,7 +1375,7 @@ $('#pasar-oleada').onclick=()=>{const enIntro=fuego.intro;pasarOleada();
   if(NORD&&enIntro){const f=encuadreFuego();vuelaA(f.x,f.y,f.z)}};
 window.KeloArbol.fuego={estilo:NORD?'nordico':'marmol',reavivar:iniciaIntro,pasar:saltaIntro,
   estado:()=>({intro:fuego.intro,ruta:fuego.ruta.length,quemadas:fuego.nQ,brasas:brasas.length,
-    encendidas:nodos.filter(n=>n.p>0).length,vivas:nodos.filter(vivo).length,pausado:enPausa})};
+    encendidas:nodos.filter(n=>n.oficial&&n.p>0).length,raiz:nodos.filter(n=>!n.oficial&&n.p>0).length,vivas:nodos.filter(vivo).length,pausado:enPausa})};
 /* --- misión: propósito en 5 s. La próxima palabra es la apagada más útil
    (menor rank) que ya toca tu fuego; el botón te devuelve al juego que la
    enciende. El mapa enlaza a los juegos, nunca al revés. --- */
@@ -1388,7 +1388,7 @@ function proximaPalabra(){
   if(!apagadas.length)return null;
   return apagadas.find(n=>vecinas[indice.get(n.clave)].some(j=>nodos[j].p>0))||apagadas[0]}
 function casiNivel(){let mejor=null;
-  for(const n of nodos){if(!n.p||n.nv>=9)continue;const falta=UMBRALES[n.nv+1]-n.pts;
+  for(const n of nodos){if(!n.oficial||!n.p||n.nv>=9)continue;const falta=UMBRALES[n.nv+1]-n.pts;
     if(!mejor||falta<mejor.falta)mejor={n,falta}}
   return mejor}
 let misionNodo=null;
@@ -1429,9 +1429,15 @@ let ceremoniaTimer=null;
 function ceremonia(titulo,detalle,chips){const kf=$('#m-kelffren');
   if(kf){kf.classList.remove('pose-celebra');void kf.offsetWidth;kf.classList.add('pose-celebra')}$('#c-titulo').textContent=titulo;$('#c-detalle').textContent=detalle;
   const caja=$('#c-chips');caja.replaceChildren();
-  (chips||[]).slice(0,12).forEach(n=>{const b=document.createElement('button');b.type='button';b.className='c-chip';
+  const lista=chips||[];
+  lista.slice(0,12).forEach(n=>{const b=document.createElement('button');b.type='button';b.className='c-chip';
     b.textContent=n.word.toUpperCase();b.onclick=()=>{$('#ceremonia').classList.remove('ver');
       muestraFicha(n);vuelaA(n.x,n.y,Math.min(W/900,H/1050));ignicion(n,'pulso');suena('tocar')};caja.append(b)});
+  if(lista.length>12){const mas=document.createElement('button');mas.type='button';mas.className='c-chip c-mas';
+    mas.textContent='+'+(lista.length-12)+' más';mas.setAttribute('aria-label','Ver las '+(lista.length-12)+' palabras restantes en Buscar');
+    mas.onclick=()=>{$('#ceremonia').classList.remove('ver');filtroBuscar='encendidas';
+      document.querySelectorAll('.bfiltro').forEach(x=>x.classList.toggle('activa',x.dataset.f==='encendidas'));
+      pintaZonas();pintaResultados();$('#hoja-buscar').classList.add('abierta');suena('tocar')};caja.append(mas)}
   $('#ceremonia').classList.add('ver');clearTimeout(ceremoniaTimer);
   ceremoniaTimer=setTimeout(()=>$('#ceremonia').classList.remove('ver'),5200)}
 $('#c-seguir').onclick=()=>{$('#ceremonia').classList.remove('ver');suena('tocar');
@@ -1514,7 +1520,7 @@ function pintaResultados(){const q=$('#buscar-input').value.trim().toLowerCase()
   if(!lista.length){caja.innerHTML='<p>Nada por aquí. Prueba otra palabra o quita el filtro.</p>';return}
   lista.slice(0,30).forEach(n=>{const b=document.createElement('button');b.type='button';b.className='bres';
     b.innerHTML=`<span class="b-pal">${n.word.toUpperCase()}</span><span class="b-sig">${n.meaning||''}</span>`+
-      `<span class="b-est">${n.p?`Nv ${n.nv} · ${n.pts.toLocaleString('es')} pts`:'🔒 apagada'}</span>`;
+      `<span class="b-est">${n.oficial?'':'raíz · '}${n.p?`Nv ${n.nv} · ${n.pts.toLocaleString('es')} pts`:'🔒 apagada'}</span>`;
     b.onclick=()=>{$('#hoja-buscar').classList.remove('abierta');muestraFicha(n);
       vuelaA(n.x,n.y,Math.min(W/900,H/1050));if(n.p>0)ignicion(n,'pulso');suena('tocar')};
     caja.append(b)});
@@ -1534,11 +1540,16 @@ carga();pintaMision();
 muestraFicha((nodos[indice.get(ultima)]&&nodos[indice.get(ultima)].p>0)?nodos[indice.get(ultima)]:(misionNodo||nodos[indice.get('hello')]));
 requestAnimationFrame(dibuja);
 const avisoNuevas=()=>{if(!nuevasVisita.length)return;
-  const fuentes=[...new Set(nuevasVisita.map(n=>n.f).filter(Boolean))];
-  const pts=nuevasVisita.reduce((s,n)=>s+n.pts,0);
-  ceremonia(`🌳 ¡+${nuevasVisita.length} palabra${nuevasVisita.length>1?'s':''} desde tu última visita!`,
-    `${fuentes.length?'Encendidas en '+fuentes.join(' · ')+' · ':''}+${pts.toLocaleString('es')} pts en tu árbol. Toca una para verla arder:`,
-    nuevasVisita);
+  /* conteo único: +N = solo oficiales; la raíz se nombra aparte, sin /721 */
+  const ofi=nuevasVisita.filter(n=>n.oficial),raiz=nuevasVisita.filter(n=>!n.oficial);
+  const enc=progresoTotal().enc,fuentes=[...new Set(ofi.map(n=>n.f).filter(Boolean))];
+  const pts=ofi.reduce((s,n)=>s+n.pts,0);
+  const notaRaiz=raiz.length?` Y ${raiz.length} saludo${raiz.length>1?'s':''} de la raíz (${raiz.map(n=>n.word.toUpperCase()).join(', ')}), fuera de las 721.`:'';
+  if(ofi.length)ceremonia(`🌳 ¡+${ofi.length} palabra${ofi.length>1?'s':''} desde tu última visita!`,
+    `${fuentes.length?'Encendidas en '+fuentes.join(' · ')+' · ':''}+${pts.toLocaleString('es')} pts · ahora ${enc}/721 encendidas.${notaRaiz} ${ofi.length>12?'Te muestro 12 de '+ofi.length+':':''} Toca una para verla arder:`,
+    ofi);
+  else ceremonia('🌱 Saludos de la raíz encendidos',
+    `${raiz.map(n=>n.word.toUpperCase()).join(', ')} sostiene${raiz.length>1?'n':''} tu árbol. Tus oficiales siguen en ${enc}/721 encendidas.`,raiz);
   suena('encender');nuevasVisita.slice(0,40).forEach(n=>chispas(n,16))};
 const paramsArranque=new URLSearchParams(location.search);
 if(NORD){fuegoPrepara();
@@ -1548,8 +1559,9 @@ else if(paramsArranque.get('ignicion')==='1'||paramsArranque.get('ceremonia')===
   vuelaA(0,-140,Math.min(W/820,H/1080));
   oleada(['hi','how','are','you','good','my'].map(c=>nodos[indice.get(c)]),false)}
 else if(nuevasVisita.length){avisoNuevas();
-  if(nuevasVisita.length<=5)oleada(nuevasVisita.slice(),true);
-  else{vistaCompleta();oleada(nuevasVisita.slice(0,60),false)}}
+  const ofi=nuevasVisita.filter(n=>n.oficial),lista=ofi.length?ofi:nuevasVisita;
+  if(lista.length<=5)oleada(lista.slice(),true);
+  else{vistaCompleta();oleada(lista.slice(0,60),false)}}
 </script>
 </body>
 </html>

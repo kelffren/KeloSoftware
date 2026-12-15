@@ -1,0 +1,25 @@
+{
+  "task": "rush-arbol-ciclo12-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-arbol-ciclo12-20261215",
+  "base": "7952af50405f61cb97eaa97b5d1b58eec57e9f51",
+  "summary": "Bus: nuevas/encendidas/descubiertas/puntos solo 721 oficiales; raíz de saludos aparte (nuevasRaiz/raizDescubiertas/puntosRaiz), API vieja intacta. Modal visita: +N oficial, ahora X/721, 12 de N + chip +N más a Buscar, raíz nombrada fuera de las 721. Casi-nivel/fuego/buscar/aviso oficiales o etiquetados.",
+  "paths": [
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "tests/arbol.test.mjs",
+    "docs/agent-ledger/entries/rush-arbol-ciclo12-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 13: práctica encadenada con combo",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T12:28:36.000Z",
+  "previous": null
+}
