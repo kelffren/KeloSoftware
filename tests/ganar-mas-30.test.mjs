@@ -182,3 +182,12 @@ test('al terminar un día se puede seguir ahora al siguiente sin volver a la rut
   assert.ok(player.includes('onNext(d.n + 1)'), 'abre el día siguiente directo');
   assert.ok(app.includes('onNext:(n)=>openGanarMasDay(n)'), 'app conecta el siguiente día');
 });
+
+test('coherencia al terminar (ciclo 7 bucle curso): la voz no manda a descansar contra «Seguir ahora»', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes("'Siguiente: «' + next.title"), 'el próximo día es «Siguiente», no solo «Mañana»');
+  assert.ok(!player.includes('Descansa y vuelve'), 'fuera la orden de descansar que competía con el botón');
+  assert.ok(player.includes('sigue ahora con el próximo episodio o vuelve mañana. Tú mandas'), 'la voz ofrece las dos puertas');
+  assert.ok(player.includes("'Seguir ahora · Día '"), 'el botón Seguir ahora sigue');
+});
