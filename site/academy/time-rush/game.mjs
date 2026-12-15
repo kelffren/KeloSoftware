@@ -9,6 +9,7 @@ import { createEtico } from './modes/etico.mjs';
 import { createDark } from './modes/dark.mjs';
 import { createMetrics, recordSession, recordOneMore, recordVisit, rates, ROWS } from './modes/metrics.mjs';
 import { resolveReading, resolveListen, estimateReadingMs, loadManifest } from './reading.mjs';
+import { BUCLE_KEY, proposito, leerBucle } from './rush-loop.mjs';
 import { mountKelffren, kelffrenEvent, kelffrenSet, kelffrenPreload, kelffrenSay, kelffrenWarm, kelffrenCompanion, kfGreeting, kfResultComment } from './kelffren.mjs'; // Kelffren animado: reacciona a eventos reales y acompaña (Modo Compañero)
 
 const $ = id => document.getElementById(id);
@@ -27,7 +28,13 @@ function load() { try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); }
 function persist() { try { localStorage.setItem(KEY, JSON.stringify({ memory, best: saved.best || 0, prefs: prefs(), lastVisit: Date.now() })); } catch {} }
 const prefs = () => ({ voice: $('pVoice').checked, music: $('pMusic').checked, sound: $('pSound').checked, fx: $('pFx').checked });
 function applyPrefs() { const p = prefs(); audio.setPrefs(p); fx.setFx(p.fx); persist(); }
-function progressLine() {
+let bucle = leerBucle(null);
+function pintarProposito() {
+  const mastered = corpus.filter(c => isMastered(memory, c.id)).length;
+  const p = proposito({ best: saved.best || 0, mastered, total: corpus.length || 139, rondas: bucle.rondas });
+  if ($('rlPropositoT')) { $('rlPropositoT').textContent = p.titulo; $('rlPropositoD').textContent = p.detalle; }
+}
+function progressLine() { pintarProposito();
   const seen = Object.keys(memory.items).filter(id => corpus.some(c => c.id === id)).length, mastered = corpus.filter(c => isMastered(memory, c.id)).length;
   $('progress').textContent = `${corpus.length} palabras y frases · vistas ${seen} · dominadas ${mastered}`;
   // Portada: mismos datos reales; la barra y el «X de N» cuentan DOMINADAS.
@@ -130,6 +137,7 @@ async function boot() {
     daysAway: saved.lastVisit ? Math.round((new Date().setHours(0, 0, 0, 0) - new Date(saved.lastVisit).setHours(0, 0, 0, 0)) / 86400000) : 0,
     hour: new Date().getHours(), best: saved.best || 0 }));
   document.addEventListener('pointerdown', () => kelffrenPreload(), { once: true }); // el resto de clips baja tras el primer toque
+  bucle = leerBucle(localStorage.getItem(BUCLE_KEY));
   metrics = createMetrics(readJSON(MKEY));
   layers = { etico: createEtico(), dark: createDark({ $, audio, fx, rnd, load: () => readJSON(DKEY), save: st => writeJSON(DKEY, st), memory: () => memory, corpus: () => corpus, isMastered, startOneMore: auto => { recordOneMore(metrics, 'dark', auto); writeJSON(MKEY, metrics); start(); } }) };
   const q = params.get('modo'), want = q === 'dark' ? 'dark' : q === 'etico' || q === 'clasico' ? 'etico' : localStorage.getItem(MODEKEY) === 'dark' ? 'dark' : 'etico';
