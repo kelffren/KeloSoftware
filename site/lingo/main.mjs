@@ -593,6 +593,9 @@ root.addEventListener('change', ev => {
 root.addEventListener('input', ev => {
   if (!session || !ev.target.matches?.('[data-role="write-input"]')) return;
   session.ui.typed = ev.target.value;
+  const counter = root.querySelector('[data-role="word-count"]');
+  if (counter) counter.textContent = ev.target.value.split(/\s+/).filter(Boolean).length +
+    ' de ' + currentExercise().writeCheck.minWords + ' palabras mínimas';
   const btn = root.querySelector('[data-action="check"]');
   if (!btn) return;
   const ready = !!ev.target.value.trim();
@@ -607,7 +610,7 @@ root.addEventListener('keydown', ev => {
     const hit = picks[Number(ev.key) - 1];
     if (hit) { ev.preventDefault(); hit.click(); return; }
   }
-  if (ev.key === 'Enter' && !ev.target.closest?.('input,button')) { ev.preventDefault(); root.querySelector('.kl-feedback [data-action="next"]') ? doNext() : doCheck(); }
+  if (ev.key === 'Enter' && !ev.target.closest?.('input,textarea,button')) { ev.preventDefault(); root.querySelector('.kl-feedback [data-action="next"]') ? doNext() : doCheck(); }
 });
 
 /** Calendario local opcional. No pide permisos ni transmite datos del alumno. */

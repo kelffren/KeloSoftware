@@ -419,7 +419,7 @@ export function checkAnswer(exercise, given) {
       if (exercise.writeCheck) {
         const text = normalizeAnswer(given), words = text.split(' ').filter(Boolean);
         const wc = exercise.writeCheck;
-        return words.length >= wc.minWords && wc.must.every(m => text.includes(m)) && (!wc.time || /\d/.test(String(given || '')));
+        return words.length >= wc.minWords && wc.must.every(m => words.includes(m)) && (!wc.time || /\d/.test(String(given || '')));
       }
       return (exercise.accept || [exercise.answer]).some(a => normalizeAnswer(a) === normalizeAnswer(given));
     }
@@ -979,10 +979,10 @@ export const LEVEL_GATES = [{
     {
      "id": "gate-a1-write-1",
      "type": "TRANSLATE_WRITE",
-     "question": "Escribe un mensaje corto a tu jefe: saluda, di que llegas tarde hoy y di la hora. 25 palabras o más. Marco: Hi boss, I am sorry. Today I arrive late because… I arrive at… Thank you.",
-     "answer": "Hi boss, I am sorry. Today I arrive late because… I arrive at… Thank you.",
+     "question": "Escribe un mensaje corto a tu jefe: saluda, di que llegas tarde hoy y di la hora. 25 palabras o más. Incluye la palabra late y la hora en cifras. Puedes empezar con «Hi Alex, I am sorry…».",
+     "answer": "Hi Alex, I am sorry, but I will be late today because my train is delayed. I expect to arrive at 9:30 this morning. Thank you for understanding.",
      "accept": [
-      "Hi boss, I am sorry. Today I arrive late because… I arrive at… Thank you."
+      "Hi Alex, I am sorry, but I will be late today because my train is delayed. I expect to arrive at 9:30 this morning. Thank you for understanding."
      ],
      "writeCheck": {
       "minWords": 25,

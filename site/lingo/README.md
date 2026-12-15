@@ -8,9 +8,9 @@ como compañero en todas las pantallas.
 ## Comprensión en 60 segundos
 
 - **Qué es:** camino de aprendizaje tipo «aprende jugando» para latinos en Nueva York:
-  6 unidades, 24 lecciones, **240 ejercicios jugables** de **9 tipos** (opción múltiple,
+  11 unidades, 44 lecciones, **484 ejercicios jugables** de **10 tipos** (opción múltiple,
   significado, escucha y elige, escucha y escribe, traduce escribiendo, emparejar,
-  completar la frase, ordenar palabras, verdadero/falso).
+  completar la frase, ordenar palabras, verdadero/falso y pronunciación).
 - **Sistemas de juego:** XP (10/2), racha diaria, corazones (5, regeneración 1/30 min,
   práctica restaura 1, recarga con gemas), gemas KELO, **misiones diarias** (3/día con
   recompensa), **liga semanal** local, **cofres por unidad** (+15 gemas) y **repaso de
@@ -30,6 +30,15 @@ como compañero en todas las pantallas.
   `kelo-lingo-v2` y `kelo-lingo-v1` (XP, corazones, racha y conteo de retos legado).
 - **Marca:** crema `#FAF6ED`, verde KELO `#263D30`, dorado `#B59A69`. iPhone primero.
   Gratis, sin pagos ni APIs de pago (constitución Academy: experiencia gratuita).
+
+## Una fiesta en el Bronx
+
+En Inicio pulsa Pasaporte para elegir una de seis paradas o Jugar escena para entrar directamente. Las rutas se pueden jugar mientras queda una lección en pausa. Cada parada ofrece una decisión con dos itinerarios. Reúne los seis sellos y completa el final de seis preguntas. Puedes volver para descubrir las doce variantes y mejorar hasta 21 estrellas.
+
+- En `city.mjs`, `begin` crea o recupera el capítulo. `turn` obtiene la conversación activa y `play` valida la elección, guarda el avance y devuelve el resultado. La primera respuesta correcta de cada frase nueva suma XP. Los sellos dan gemas una vez. Los errores de conversación ofrecen una pista y otro intento sin consumir corazones.
+- `main.mjs` enlaza los botones con el guardado del navegador. `render.mjs` dibuja el pasaporte y la escena. El avance vive en `trips`, `routes` y `passport` del estado local. Para recuperarlo en otro navegador, exporta desde Inicio antes de cambiar de equipo.
+- Memoria divide las 89 palabras en 18 bloques. Una ronda terminada con algún acierto recupera un corazón si hace falta. `memoryRun` conserva el punto de retorno antes de avanzar al siguiente ejercicio.
+- Con el servidor de pruebas indicado abajo, ejecutar `python tests/kelolingo-adventure.py` para las doce rutas y el final, y `python tests/kelolingo-course.py` para las 44 lecciones, 11 exámenes, simulacro A1, Memoria y ceremonia. El segundo usa confirmación oral manual para probar la navegación sin micrófono. El simulacro no concede acreditación oficial.
 
 ## Archivos
 

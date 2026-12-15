@@ -321,3 +321,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ### KeloLingo · regreso diario · PR #469
 `site/lingo/main.mjs` enlaza la primera respuesta, el calendario #reto y la alternativa de lectura con `engine.mjs` (refreshDay, checkpoint, resumeLesson, collectRewards). Vistas en render.mjs y juice.css. Guía y pruebas en [README](../site/lingo/README.md).
+
+### Una fiesta en el Bronx · PR #469
+La aventura de `site/lingo/city.mjs` gestiona seis bifurcaciones y el final. `render.mjs` muestra pasaporte y escenas, y `main.mjs` conserva los avances. Ver [guía](../site/lingo/README.md) y las pruebas kelolingo-city, kelolingo-adventure y kelolingo-course.
