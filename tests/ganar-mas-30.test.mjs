@@ -577,3 +577,14 @@ test('mejora 10/50: destellos dorados en cada acierto (enganche)', async () => {
   assert.ok((player.match(/sparkleBurst\(\)/g) || []).length >= 3, 'destellos en primera victoria, Comprueba y Decide');
   assert.ok(css.includes('@keyframes gm-sparkle-fly'), 'animación de destellos');
 });
+
+test('mejora 11/50: combo de aciertos con multiplicador XP visible (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 11/50 enganche'), 'marcador mejora 11');
+  assert.ok(player.includes("comboChip.textContent = 'COMBO ×'"), 'chip combo con multiplicador');
+  assert.ok(player.includes('Math.min(combo, 5)'), 'multiplicador con techo ×5');
+  assert.ok(player.includes("if (kind === 'fallo') resetCombo()"), 'fallo apaga combo sin culpa');
+  assert.ok(css.includes('@keyframes gm-combo-pop'), 'animación pop del combo');
+});
