@@ -314,3 +314,11 @@ test('perfil: guardar nunca en silencio ni con país ajeno (ciclo 30 bucle curso
   assert.ok(ui.includes('no te pondremos un país que no es el tuyo'), 'sin país avisa');
   assert.ok(!ui.includes("country:country||'the Dominican Republic'"), 'fuera el país por defecto ajeno');
 });
+
+test('escena incompleta dice qué falta (ciclo 31 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('frases por oír: toca Reproducir la escena'), 'al entrar explica el avance bloqueado');
+  assert.ok(player.includes('toca Seguir la escena, o Oír / Lento en la que falta'), 'al pausar dice cuántas faltan y cómo seguir');
+  assert.ok(player.includes('Escena completa oída: ya puedes desarmarla'), 'al completar confirma');
+});
