@@ -882,6 +882,31 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const mb2 = btn('Modelo lento', () => speakPhrase(target, 0.62), 'gm30-slow');
     mBtns.append(mb1, mb2); model.append(mBtns);
     card.append(model);
+    /* mejora 23/50 enganche: modo «sin mirar» — la frase se tapa palabra a palabra hasta
+     * decirla de memoria; destapar siempre a un toque, sin castigo. */
+    const targetEl = model.querySelector('.gm30-target');
+    const blindBtn = btn(undefined, null, 'gm30-slow gm-blind-btn');
+    blindBtn.append(el('span', '🙈 Sin mirar: tápame la frase poco a poco'));
+    let blindAt = 0;
+    const blindWords = target.split(/\s+/).filter(Boolean);
+    blindBtn.onclick = () => {
+      if (blindAt >= blindWords.length) {
+        blindAt = 0; targetEl.textContent = target;
+        blindBtn.querySelector('span').textContent = '🙈 Sin mirar: tápame la frase poco a poco';
+        return;
+      }
+      blindAt++;
+      targetEl.replaceChildren(...blindWords.flatMap((w, i) => {
+        const sp = el('span', i < blindAt ? '●'.repeat(Math.min(w.length, 6)) : w, i < blindAt ? 'gm-blind-word is-hidden' : 'gm-blind-word');
+        return i ? [document.createTextNode(' '), sp] : [sp];
+      }));
+      buzz(8);
+      blindBtn.querySelector('span').textContent = blindAt >= blindWords.length
+        ? '🙈 ¡Toda tapada! Dila de memoria · tocar para destapar'
+        : '🙈 Tapadas ' + blindAt + ' de ' + blindWords.length + ' · tapa otra';
+      if (blindAt >= blindWords.length) { react('celebra'); narrator.explain([['es', 'Toda tapada. Ahora dila de memoria y grábate: eso es hablar de verdad.']]); }
+    };
+    card.append(blindBtn);
     const voicePhrase = d.phrases.find(p => target.startsWith(p[0].replace(/[.?!]$/, '')));
     if (voicePhrase) { const { wrap, note } = blocksRow(explainPhrase(voicePhrase[0], voicePhrase[1])); card.append(wrap, note); }
     const privacy = el('p', undefined, 'gm30-privacy');
