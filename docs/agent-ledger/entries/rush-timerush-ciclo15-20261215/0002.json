@@ -1,0 +1,37 @@
+{
+  "task": "rush-timerush-ciclo15-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-timerush-ciclo15-20261215",
+  "base": "6e6d820f2be9e68bb9606e773a5017391d311e98",
+  "summary": "encendidasOficiales prefiere encendidas oficiales del bus nuevo; sin doble resta de raíz. Test añadido.",
+  "paths": [
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/portada.css",
+    "site/academy/time-rush/rush-loop.css",
+    "site/academy/time-rush/rush-loop.mjs",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo15-20261215/"
+  ],
+  "changes": [
+    "rush-loop.mjs: encendidasOficiales usa busEstado.encendidas si existe",
+    "tests: caso bus ciclo12 sin doble resta"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test work/tests/timerush.test.mjs",
+      "result": "PASS",
+      "evidence": "PASS 49/49"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Re-auditoría independiente 3",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T12:35:49.000Z",
+  "previous": "e30499f0044a9f9d207c501e593c465c69ede37df776da3528923919faed9277"
+}

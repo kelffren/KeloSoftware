@@ -405,6 +405,7 @@ test('ciclo13: una sola cifra oficial X/721 (la raíz no infla el conteo)', () =
   const raw = JSON.stringify({ v: 2, m });
   assert.equal(encendidasOficiales({ descubiertas: 5 }, raw), 3, '5 descubiertas − 2 raíz = 3/721');
   assert.equal(encendidasOficiales({ descubiertas: 19 }, JSON.stringify({ m: { hi: { t: 1 }, is: { t: 1 } } })), 17, 'caso auditoría: 19 → 17/721 como el Árbol');
+  assert.equal(encendidasOficiales({ encendidas: 17, descubiertas: 17, raizDescubiertas: 2 }, raw), 17, 'bus ciclo12: encendidas ya oficiales, sin doble resta');
   assert.equal(encendidasOficiales({ descubiertas: 0 }, null), 0);
   assert.equal(encendidasOficiales({}, 'basura'), 0, 'sin estado legible no inventa');
   assert.equal(etiquetaEncendidas(17), '17/721 encendidas');
