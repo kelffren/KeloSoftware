@@ -88,3 +88,17 @@ body.mode-dark .rl-dock{background:linear-gradient(180deg,rgba(16,16,22,0),rgba(
 .rl-dock #again{position:static;flex:1.25 1 0;min-height:58px;margin:0;font-size:17px}
 .tr-end{padding-bottom:24px}
 .rl-mapa{scroll-margin-bottom:96px}
+
+/* Ciclo 14 · aire con propósito en juego: meta de misión + encendidas
+   oficiales siempre visible bajo Terminar; el vacío inferior desaparece. */
+.rl-meta{margin:auto 4px calc(6px + env(safe-area-inset-bottom));padding:12px 14px;border-radius:16px;
+  text-align:center;background:linear-gradient(160deg,#FFFDF6,#F6ECD4);border:1px solid #E3CF9E;
+  color:#3A2A10;font-weight:850;font-size:14.5px;box-shadow:0 6px 18px rgba(120,84,20,.12)}
+.tr-stop{margin-top:2px}
+@media (max-height:700px){.rl-meta{padding:9px 12px;font-size:13.5px}}
+body:not(.mode-dark) .tr-answers{flex:1 1 auto;align-content:stretch}
+body:not(.mode-dark) .tr-answers button{height:100%}
+body:not(.mode-dark) .tr-feedback{min-height:36px;margin:8px 0 2px}
+/* burbuja del compañero sin tapar medidores ES/EN/OÍDO ni SUPERNOVA */
+body:not(.mode-dark) .tr-stage{min-height:238px}
+body:not(.mode-dark) .tr-meters{margin-bottom:42px}
