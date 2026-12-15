@@ -1,0 +1,35 @@
+{
+  "task": "rush-arbol-ciclo6-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-arbol-ciclo6-20261215",
+  "base": "413d0f400746048570c945365415b81e6ea60e44",
+  "summary": "Kelffren (asset del repo) acompaña en la tarjeta con pose que rota por día y salta en ceremonia, cara en su espacio; misión compactada; acciones ligeras (Territorio/Última); placa y altavoz a 44px.",
+  "paths": [
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "tests/arbol.test.mjs",
+    "docs/agent-ledger/entries/rush-arbol-ciclo6-20261215/"
+  ],
+  "changes": [
+    "Kelffren pose rota",
+    "Misión compacta",
+    "Botones ≥44px"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/arbol.test.mjs",
+      "result": "PASS",
+      "evidence": "arbol.test: 41 ok, 0 fail"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 7: buscar y zonas con propósito",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T11:34:26.000Z",
+  "previous": "5dfafc16e9f1fa60b729153dfec82936c9a43b27b6fda2f700c3e965af109d2b"
+}
