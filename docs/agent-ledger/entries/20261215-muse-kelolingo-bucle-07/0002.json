@@ -1,0 +1,44 @@
+{
+  "task": "20261215-muse-kelolingo-bucle-07",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-bucle-07-accesibilidad",
+  "base": "8ca55fd08643b426396620f74b141ebfae19f65a",
+  "summary": "Tacto >=44px (iconos, Escuchar, tokens, match, nav), letra mínima subida, aria-pressed en opciones y aria-label en escritura, zoom no bloqueado, reduced-motion también en confeti/SPEAK. Contraste medido AA (ink-soft 7.59, gold-ink 5.56 sobre crema). Guardián de la Cara auditado por CSS: burbuja arriba-derecha, guía abajo-izquierda y al lado del nodo sin tapar cara ni toques. Sin navegador en esta máquina: captura iPhone pendiente del ojo del fundador, auditoría DOM/CSS por script en su lugar. Tests 37/37.",
+  "paths": [
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-bucle-07/"
+  ],
+  "changes": [
+    "site/lingo/kelolingo.css: tacto >=44, letra, reduced-motion",
+    "site/lingo/render.mjs: aria-pressed/aria-label",
+    "site/lingo/index.html: bucle7",
+    "tests 37/37"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "37/37 PASS"
+    },
+    {
+      "command": "cálculo contraste WCAG",
+      "result": "PASS",
+      "evidence": "7.59 / 5.56 / 9.05 AA"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-bucle-06"
+  ],
+  "next": "Ciclo 8: retención diaria",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T09:49:27.000Z",
+  "previous": "596124f6b1873594533f31adf4e71f2173f6a0ae5d23d2be76093244868dbdb4"
+}

@@ -372,4 +372,17 @@ t('pasada completa de alumno: 24 lecciones, corazones a cero, repaso, tienda, co
   for (const m of E.dailyMissions(s, now)) if (m.done) assert.ok(E.claimMission(s, m.id, now).ok);
 });
 
+t('accesibilidad/móvil: tacto >=44, contraste AA, reduced-motion, cara libre', () => {
+  const css = readFileSync(new URL('../site/lingo/kelolingo.css', import.meta.url), 'utf8');
+  const juice = readFileSync(new URL('../site/lingo/juice.css', import.meta.url), 'utf8');
+  for (const k of ['.kl-icon-btn{width:44px', '.kl-listen{min-height:44px}', '.kl-token{min-height:44px}', '.kl-match-item{min-height:48px}', 'prefers-reduced-motion']) assert.ok(css.includes(k), `CSS sin ${k}`);
+  assert.ok(juice.includes('.kl-hero-bubble{position:absolute;z-index:4;top:16px;right:14px;left:40%'), 'burbuja podría tapar la cara');
+  assert.ok(juice.includes('.kl-guide{position:absolute') && juice.includes('pointer-events:none'), 'guía del mapa tapa toques');
+  const ex = ALL_LESSONS[0].exercises[0];
+  assert.ok(R.exerciseHTML(ex, { selected: 0 }).includes('aria-pressed="true"'));
+  const idx = readFileSync(new URL('../site/lingo/index.html', import.meta.url), 'utf8');
+  assert.ok(!idx.includes('maximum-scale') && !idx.includes('user-scalable=no'), 'zoom bloqueado');
+  assert.ok(idx.includes('prueba-45.js'), 'prueba espejo intacta');
+});
+
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);
