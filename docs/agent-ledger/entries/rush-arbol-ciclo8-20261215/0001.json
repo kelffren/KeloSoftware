@@ -1,0 +1,25 @@
+{
+  "task": "rush-arbol-ciclo8-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-arbol-ciclo8-20261215",
+  "base": "4d9c00e1137712d9b757064658af151176995a0d",
+  "summary": "Contraste AA en enlaces/filtros/respuesta correcta, Esc cierra hojas, foco visible, ficha apagada con salida a Word Rush, Opciones con enlaces a los 5 juegos, contador claro sin truncar, caché de misión, bus.siguiente() aditivo sin tocar API ni kelo-arbol-v1.",
+  "paths": [
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "tests/arbol.test.mjs",
+    "docs/agent-ledger/entries/rush-arbol-ciclo8-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Auditor independiente + ojo/oído fundador en iPhone",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T11:35:01.000Z",
+  "previous": null
+}

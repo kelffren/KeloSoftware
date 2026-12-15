@@ -54,6 +54,12 @@ t('c5 aviso no trunca',!page.includes('white-space:nowrap;max-width:94vw'));
 t('c6 Kelffren presente',page.includes('kelffren-avatar.webp')&&page.includes('pose-'));
 t('c6 botones 44',page.includes('.boton-piedra{width:44px')&&page.includes('#altavoz{width:44px'));
 t('c7 buscar+zonas',page.includes('hoja-buscar')&&page.includes('zona más floja')&&page.includes('bfiltro'));
+t('c8 ficha apagada salida a juego',page.includes('id="f-jugar"'));
+t('c8 Esc cierra',page.includes("e.key!=='Escape'"));
+t('c8 contador claro',page.includes('encendidas · '));
+({bus}=entorno());bus.registrarVista('be the','X');
+t('c8 bus.siguiente aditivo',bus.siguiente()==='you');
+t('c8 bus API vieja sigue',typeof bus.registrarAcierto==='function'&&bus.estado().descubiertas===2);
 // sintaxis de todos los scripts inline (cazó un } perdido en ciclo 5)
 for(const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g)){
   let bien=true;try{new Function(m[1])}catch(e){bien=false}

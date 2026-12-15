@@ -107,6 +107,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7f3ea;font-family:"C
  box-shadow:0 4px 14px rgba(209,143,10,.5),inset 0 1px 0 #fffbe9}
 #practicar:active{transform:scale(.96)}
 #practicar.descubrir{font-size:13.5px;padding:12px 13px}
+#f-jugar{display:none;align-items:center;min-height:44px;padding:9px 12px;border-radius:11px;text-decoration:none;
+ border:1.5px solid #c99b3f;color:#6b4a1e;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:13.5px;white-space:nowrap}
+#ficha.apagado #f-jugar{display:flex}
+body.nordico #f-jugar{color:#ffe9a8}
 @media (max-width:380px){#f-medallon{width:66px;height:66px;flex-basis:66px}#f-med-letra{font-size:28px}
  #practicar{padding:11px 13px;font-size:14.5px}#f-falta{font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){#f-medallon.fogonazo{animation:none}}
@@ -172,7 +176,10 @@ body.nordico #buscar-input{background:#0d1828;color:#e6f3f4;border-color:rgba(11
 body.nordico .bfiltro{background:linear-gradient(180deg,#18293f,#0d1828);color:#e6f3f4}
 body.nordico .bfiltro.activa{color:#4a2f05}
 body.nordico .bres{background:linear-gradient(180deg,#18293f,#0d1828);color:#e6f3f4}
-body.nordico .bres .b-sig{color:#a9c6cc}body.nordico #mision .m-hoy .racha{color:#ffb81e}
+body.nordico .bres .b-sig{color:#a9c6cc}
+.hoja a{color:#8a5a08;font-weight:700}body.nordico .hoja a{color:#ffe9a8}
+body.nordico .bfiltro.activa{background:linear-gradient(180deg,#ffe9a8,#f5b81e);color:#4a2f05}
+:focus-visible{outline:3px solid #f0a818;outline-offset:2px}body.nordico #mision .m-hoy .racha{color:#ffb81e}
 /* ceremonia de encendido/nivel */
 #ceremonia{position:fixed;left:50%;top:34%;z-index:10;width:min(320px,88vw);text-align:center;
  transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,1.6,.4,1);
@@ -263,7 +270,7 @@ body.nordico .hoja{background:rgba(1,4,10,.6)}
 body.nordico .hoja .caja{background:linear-gradient(180deg,#111f33,#08111e);border-top-color:#e0a83a;color:#e6f3f4}
 body.nordico .hoja h2{color:#ffe3a0}
 body.nordico .opcion{background:linear-gradient(180deg,#18293f,#0d1828);border-color:rgba(110,215,225,.45);color:#e6f3f4}
-body.nordico .opcion.bien{color:#3a2604}
+body.nordico .opcion.bien{color:#3a2604;background:linear-gradient(180deg,#ffe9a8,#f5c33c);border-color:#f0a818}
 body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
 </style>
 </head>
@@ -308,7 +315,7 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   </div>
   <div id="f-dominio-fila"><span id="f-dom-label">DOMINIO</span><span id="f-dominio">68<small>&nbsp;%</small></span><span id="f-falta"></span></div>
   <div id="barra-zona"><div id="barra"><i></i></div></div>
-  <div id="f-pie"><span id="f-detalle"></span><button id="practicar">Practicar</button></div>
+  <div id="f-pie"><span id="f-detalle"></span><a id="f-jugar" href="../word-rush/">▶ Word Rush</a><button id="practicar">Practicar</button></div>
 </section>
 <div class="hoja" id="hoja-reto" role="dialog" aria-modal="true" aria-labelledby="reto-titulo">
   <div class="caja">
@@ -323,6 +330,9 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   <div class="caja">
     <h2 id="op-titulo">Opciones</h2>
     <p>Tu árbol es tu progreso general de KELO: ver una palabra por primera vez en Time Rush, KeloLingo, Word Rush, KELO RPG, el curso o aquí la descubre en Nivel 1. Practicarla da puntos y la sube hasta el Nivel 9; después sigue cogiendo puntaje. Toca una palabra y verás su nivel y su puntaje.</p>
+    <p><strong>¿Dónde se encienden las palabras?</strong><br>
+    <a href="../word-rush/">▶ Word Rush</a> · <a href="../academy/time-rush/">▶ Time Rush</a> ·
+    <a href="../lingo/">▶ KeloLingo</a> · <a href="../rpg/">▶ KELO RPG</a> · <a href="../academy/">▶ El curso</a></p>
     <button class="opcion" id="op-cero">Empezar de cero (apagar todo el árbol)</button>
     <button class="opcion" id="op-muestra">Restaurar muestra (como la foto)</button>
     <button class="opcion" id="op-fuego">Encender el fuego otra vez 🔥</button>
@@ -1077,7 +1087,7 @@ function dibuja(ahora){if(document.hidden){enPausa=true;return}
 let seleccionada=null;
 function contador(){const enc=nodos.filter(n=>n.p>0).length,mas=nodos.filter(n=>n.nv>=9).length,
   total=nodos.reduce((s,n)=>s+n.pts,0);
-  $('#contador').textContent=`✦ ${enc} encendidas · ${mas} en Nivel 9 · ${total.toLocaleString('es')} pts · meta 721`;
+  $('#contador').textContent=`🌳 ${enc}/721 encendidas · ${mas} en Nivel 9 · ${total.toLocaleString('es')} pts`;
   if(typeof pintaMision==='function')pintaMision()}
 /* panel premium: la barra se llena con corriente dorada y el % cuenta */
 let panelMostrado={clave:null,p:0,nv:0},panelAnim=null;
@@ -1319,7 +1329,10 @@ function casiNivel(){let mejor=null;
     if(!mejor||falta<mejor.falta)mejor={n,falta}}
   return mejor}
 let misionNodo=null;
-function pintaMision(){const prox=proximaPalabra();
+let misionCache='';
+function pintaMision(){const t=totales(),clave=t.enc+'|'+t.pts;
+  if(clave===misionCache)return;misionCache=clave;
+  const prox=proximaPalabra();
   if(prox){misionNodo=prox;
     $('#m-palabra').textContent=prox.word.toUpperCase();
     $('#m-significa').textContent=(prox.meaning?'«'+prox.meaning+'» · ':'')+'al verla se enciende en Nivel 1';
@@ -1372,7 +1385,7 @@ function pintaCasi(){const casi=casiNivel();casiNodo=casi?casi.n:null;
   const hito=HITOS.find(h=>h>enc)||721,antes=[...HITOS].reverse().find(h=>h<=enc)||0;
   $('#m-hito-barra').style.width=(hito===antes?100:Math.round((enc-antes)/(hito-antes)*100))+'%';
   $('#m-hito-txt').textContent=enc>=721?'🌳 721/721 · árbol completo'
-    :hito-enc===1?`¡Te falta 1 palabra para ${hito} encendidas!`
+    :hito-enc===1?(hito===1?'¡Enciende tu primera palabra!':`¡Te falta 1 palabra para ${hito} encendidas!`)
     :`Te faltan ${hito-enc} palabras para ${hito} encendidas (${enc}/721)`}
 $('#m-casi').onclick=()=>{if(!casiNodo)return;muestraFicha(casiNodo);
   vuelaA(casiNodo.x,casiNodo.y,Math.min(W/900,H/1050));ignicion(casiNodo,'pulso')};
@@ -1441,6 +1454,9 @@ $('#buscar-input').addEventListener('input',pintaResultados);
 document.querySelectorAll('.bfiltro').forEach(b=>b.onclick=()=>{filtroBuscar=b.dataset.f;
   document.querySelectorAll('.bfiltro').forEach(x=>x.classList.toggle('activa',x===b));pintaResultados();suena('tocar')});
 window.KeloArbol.bandas=bandas;
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+  document.querySelectorAll('.hoja.abierta').forEach(h=>h.classList.remove('abierta'));
+  $('#ceremonia').classList.remove('ver')});
 /* --- arranque --- */
 carga();pintaMision();
 muestraFicha((nodos[indice.get(ultima)]&&nodos[indice.get(ultima)].p>0)?nodos[indice.get(ultima)]:(misionNodo||nodos[indice.get('hello')]));
