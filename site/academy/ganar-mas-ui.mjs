@@ -274,7 +274,7 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
       };
       recorder.start();rec.classList.add('recording');recLabel.textContent='Grabando… Detener';status.textContent='Te escucho. La grabación se para sola a los 20 segundos: tu micrófono nunca queda abierto sin límite.';
       recTimer=setTimeout(()=>{if(recorder&&recorder.state==='recording')recorder.stop()},20000);
-    }catch{status.textContent='No pude usar el micrófono. Permítelo en tu navegador y vuelve a intentarlo.'}
+    }catch{stream?.getTracks().forEach(t=>t.stop());stream=null;recorder=null;status.textContent='No pude grabar ahora: si fue el permiso, permítelo en tu navegador y toca otra vez; si tu equipo no pudo, puedes seguir la lección y decirla en tu repaso. Tu micrófono quedó apagado.'} /* ciclo 43: si la grabadora falla en Paso 2, el micrófono se apaga, no queda abierto */
   },'gme-record');
   rec.setAttribute('aria-label','Grabar mi voz repitiendo la frase');
   const recIcon=el('span',undefined,'gme-rec-icon');recIcon.innerHTML=GME_SVG.mic;
