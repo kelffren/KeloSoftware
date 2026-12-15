@@ -156,16 +156,6 @@
    "accion": "iniciar"
   },
   {
-   "id": "kelo-ingles-que-paga-mod02-aeropuerto-20261214",
-   "tipo": "video",
-   "nombre": "INGLÉS QUE PAGA 2: perdiste el vuelo y la maleta, di esto y te salvan el viaje",
-   "titulo": "INGLÉS QUE PAGA 2: perdiste el vuelo y la maleta, di esto y te salvan el viaje",
-   "fecha": "2026-12-14T18:27:28-05:00",
-   "url": "https://muse.ai/files/1271298526072844/1941438360602699/zti3zq7wye9ei4cdl7s2jzn8/ingles-que-paga-modulo-02-aeropuerto-v1.mp4",
-   "sha256": "6ca6b297145bde3248d900b9a2473bd38ddbe29b4f790a805affd97a3ace6402",
-   "modo": "bolsa"
-  },
-  {
    "id": "kelo-ingles-que-paga-mod03-tienda-20261214",
    "tipo": "video",
    "nombre": "INGLÉS QUE PAGA 3: te cobraron mal en la tienda, di esto y te devuelven tu dinero",
@@ -677,6 +667,16 @@
    "fecha": "2026-12-15T09:39:35-05:00",
    "url": "https://muse.ai/files/1271298526072844/1726664505911404/2kg06dths3r9x6jfi7cgr3cf/ingles-que-paga-modulo-01-mecanico-v1.mp4",
    "sha256": "62b6ea6efa8a8ad9994215c3a1d2f8191d52bfec5625c971a333781a78f3e4dc",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod02-aeropuerto-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 2: perdiste el vuelo y la maleta, di esto y te salvan el viaje",
+   "titulo": "INGLÉS QUE PAGA 2: perdiste el vuelo y la maleta, di esto y te salvan el viaje",
+   "fecha": "2026-12-15T09:39:57-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1678068510670898/w0ftjuxpx3takkt379a7sci5/ingles-que-paga-modulo-02-aeropuerto-v1.mp4",
+   "sha256": "6df3bf5d2af68a0015cb9630083d45b0845cb7aa76e42ba0d66d954f3611a15d",
    "modo": "bolsa"
   }
  ]
