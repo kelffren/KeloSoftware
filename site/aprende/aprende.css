@@ -383,3 +383,13 @@ body.practica .frase.revelada .es{filter:none;opacity:1}
 .btn.escuchar-todas[aria-pressed='true']{font-weight:800}
 .frase.sonando{outline:2px solid currentColor;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.frase.sonando{transition:none}}
+
+/* Pasada de diseno 17 (2026-12-15): las tarjetas de frase entran
+   escalonadas, una tras otra, al aparecer en pantalla. */
+.tarjetas .frase.reveal:nth-child(2){transition-delay:.06s}
+.tarjetas .frase.reveal:nth-child(3){transition-delay:.12s}
+.tarjetas .frase.reveal:nth-child(4){transition-delay:.18s}
+.tarjetas .frase.reveal:nth-child(5){transition-delay:.24s}
+.tarjetas .frase.reveal:nth-child(6){transition-delay:.3s}
+.tarjetas .frase.reveal:nth-child(7){transition-delay:.36s}
+@media (prefers-reduced-motion:reduce){.tarjetas .frase.reveal{transition-delay:0s}}

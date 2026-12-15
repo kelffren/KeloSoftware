@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261215-1229-gotera-techo",
+  "agent": "muse",
+  "branch": "seo/gotera-techo-diseno17",
+  "seq": 1,
+  "time": "2026-12-15T12:35:44.380652-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO E8: pagina gotera en el techo + diseno 17 entrada escalonada",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
