@@ -385,3 +385,17 @@ test('ciclo11: tercio inferior compactado, botones ≥44px, sin osciladores nuev
   const audio = readFileSync(new URL('../site/academy/time-rush/audio.mjs', import.meta.url), 'utf8');
   assert.ok(audio.includes('lingo/assets/sfx'), 'familia oficial de sonidos');
 });
+test('ciclo12: toast del bus nunca sobre la cara ni botones; dock resultado sin solape', () => {
+  const game = readFileSync(new URL('../site/academy/time-rush/game.mjs', import.meta.url), 'utf8');
+  assert.ok(game.includes('vigilarToastBus') && game.includes('rectsProtegidos'), 'guardián observa el toast del bus');
+  assert.ok(game.includes("'-240px'"), 'sin carril libre el toast sale de pantalla, no tapa la cara');
+  assert.ok(game.includes('montarDockResultado'), 'mapa+otra ronda viven en el dock');
+  const css = readFileSync(new URL('../site/academy/time-rush/rush-loop.css', import.meta.url), 'utf8');
+  assert.match(css, /\.rl-dock\{position:sticky;bottom:0/, 'dock pegado abajo');
+  assert.match(css, /\.rl-dock #again\{position:static/, 'OTRA RONDA ya no flota sobre Ver mi Árbol');
+  assert.match(css, /--kelo-toast-top/, 'carril inicial para el bus nuevo');
+  const html = readFileSync(new URL('../site/academy/time-rush/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('id="rlDock"') && html.includes('id="rlMapa"'));
+  const portada = readFileSync(new URL('../site/academy/time-rush/portada.css', import.meta.url), 'utf8');
+  assert.match(portada, /\.portada-lede \{[^}]*font-size: 23\.5px/, '«Aprende inglés» libre del brazo');
+});
