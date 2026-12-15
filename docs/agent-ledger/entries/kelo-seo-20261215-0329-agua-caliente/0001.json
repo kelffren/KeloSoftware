@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261215-0329-agua-caliente",
+  "agent": "muse",
+  "branch": "seo/agua-caliente-diseno14",
+  "seq": 1,
+  "time": "2026-12-15T03:32:30.425798-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO E8: pagina sin agua caliente apartamento + diseno 14 ya-la-se",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
