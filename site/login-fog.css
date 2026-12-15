@@ -96,13 +96,15 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
    (408px a 390px de ancho) queda pegada a la burbuja sin solaparla. */
 .kelo-bubble{
   position:relative;margin:-4px 6px 0;
-  background:#fff;color:#102A4A;border-radius:20px;
+  background:rgba(255,255,255,.78);color:#102A4A;border-radius:20px;
+  border:1px solid rgba(255,255,255,.65);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
   padding:13px 18px;font-size:16.5px;font-weight:700;text-align:left;line-height:1.3;
   box-shadow:0 10px 26px rgba(16,42,74,.14);
 }
 .kelo-bubble::after{
   content:"";position:absolute;left:52px;top:-9px;width:20px;height:20px;
-  background:#fff;transform:rotate(45deg);border-radius:4px;
+  background:rgba(255,255,255,.78);transform:rotate(45deg);border-radius:4px;
 }
 /* Chips flotantes decorativos de portada (sin datos reales ni backend).
    Conservan left/right y tops 38,7% / 45% / 77,4% del héroe: sobre la
@@ -114,7 +116,8 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
 .kelo-chip{
   position:absolute;z-index:3;display:flex;align-items:center;gap:8px;
   max-width:47%;box-sizing:border-box;
-  background:rgba(255,255,255,.96);border-radius:18px;padding:8px 11px 8px 9px;
+  background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.6);border-radius:18px;
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);padding:8px 11px 8px 9px;
   box-shadow:0 12px 28px rgba(16,42,74,.16);text-align:left;pointer-events:none;
   opacity:0;animation:kelo-chip-in .55s ease-out forwards,kelo-chip-bob 5.2s ease-in-out infinite alternate;
 }
@@ -366,6 +369,9 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
   .kelo-char-card .kelo-char-media{grid-column:1/-1;order:0}
   .kelo-char-card .kelo-bubble{grid-column:1/-1;order:1;margin:0 var(--space-2,8px)}
   .kelo-char-card .kelo-chip{position:static;order:2;max-width:none;min-width:0;margin:0;animation:kelo-chip-in .55s ease-out forwards}
+  .kelo-char-card .kelo-chip.c1{animation-delay:.8s}
+  .kelo-char-card .kelo-chip.c2{animation-delay:1.7s}
+  .kelo-char-card .kelo-chip.c3{animation-delay:2.6s}
   .kelo-char-card .kelo-chip.c3{order:3;grid-column:1/-1;justify-self:center;width:calc(50% - var(--space-1,4px))}
   .kelo-chip small{font-size:var(--text-2xs,.6875rem)}
 }
