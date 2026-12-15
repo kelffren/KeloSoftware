@@ -255,9 +255,10 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   }
   page.append(parts);
   const status=el('p','','gme-rec-status');status.setAttribute('role','status');
-  let recorder=null,chunks=[],stream=null,audioUrl=null,recTimer=null; /* ciclo 34: la grabación se para sola */
+  let recorder=null,chunks=[],stream=null,audioUrl=null,recTimer=null,starting=false; /* ciclo 34: la grabación se para sola; ciclo 48: doble toque en Paso 2 no abre dos micrófonos */
   const rec=btn(undefined,async()=>{
     if(recorder&&recorder.state==='recording'){recorder.stop();return}
+    if(starting)return;starting=true; /* ciclo 48: mientras pide permiso, el segundo toque no abre otro stream huérfano */
     try{
       stream=await navigator.mediaDevices.getUserMedia({audio:true});
       chunks=[];recorder=new MediaRecorder(stream);
@@ -273,8 +274,8 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
         status.append(audio);
       };
       recorder.start();rec.classList.add('recording');recLabel.textContent='Grabando… Detener';status.textContent='Te escucho. La grabación se para sola a los 20 segundos: tu micrófono nunca queda abierto sin límite.';
-      recTimer=setTimeout(()=>{if(recorder&&recorder.state==='recording')recorder.stop()},20000);
-    }catch{stream?.getTracks().forEach(t=>t.stop());stream=null;recorder=null;status.textContent='No pude grabar ahora: si fue el permiso, permítelo en tu navegador y toca otra vez; si tu equipo no pudo, puedes seguir la lección y decirla en tu repaso. Tu micrófono quedó apagado.'} /* ciclo 43: si la grabadora falla en Paso 2, el micrófono se apaga, no queda abierto */
+      recTimer=setTimeout(()=>{if(recorder&&recorder.state==='recording')recorder.stop()},20000);starting=false;
+    }catch{starting=false;stream?.getTracks().forEach(t=>t.stop());stream=null;recorder=null;status.textContent='No pude grabar ahora: si fue el permiso, permítelo en tu navegador y toca otra vez; si tu equipo no pudo, puedes seguir la lección y decirla en tu repaso. Tu micrófono quedó apagado.'} /* ciclo 43: si la grabadora falla en Paso 2, el micrófono se apaga, no queda abierto */
   },'gme-record');
   rec.setAttribute('aria-label','Grabar mi voz repitiendo la frase');
   const recIcon=el('span',undefined,'gme-rec-icon');recIcon.innerHTML=GME_SVG.mic;
