@@ -742,3 +742,12 @@ test('mejora 26/50: pantalla final con tu mejor frase grabada (enganche)', async
   assert.ok(player.includes('nunca tu grabación'), 'privacidad: la voz no se comparte');
   assert.ok(css.includes('.gm-best{'), 'tarjeta dorada de mejor frase');
 });
+
+test('mejora 27/50: una más y desbloqueas, premio tapado a medias (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 27/50 enganche'), 'mejora 27/50 enganche');
+  assert.ok(player.includes('Una más y desbloqueas'), 'Una más y desbloqueas');
+  assert.ok(css.includes('.gm-unlock{'), '.gm-unlock{');
+});
