@@ -1,0 +1,24 @@
+{
+  "task": "rush-wordrush-ciclo10-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-wordrush-ciclo10-20261215",
+  "base": "e745b191fe8e0ece8025aeb00d2193ff3b5d92ed",
+  "summary": "?palabra=THE arranca THE (misión del Árbol), palabra inexistente cae a misión normal, ?prueba=45 intacta y también juega THE. Toast del bus reubicado vía --kelo-toast-bottom: 282px en portada/resultado (sobre la escena, sin tapar cofre/Otra ronda/Mapa/Colección) y franja superior en partida; cara libre. Verificado: THE aterriza en intro THE, inválida en BE, rects toast bottom=562 vs Otra ronda top=645 y Mapa top=711.",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo10-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 11: compactar aire muerto y pasada completa.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T12:01:57.000Z",
+  "previous": null
+}
