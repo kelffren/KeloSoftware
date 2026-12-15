@@ -390,7 +390,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       rows.forEach((r, j) => r.classList.toggle('now', j === i));
       dotEls.forEach((dot, j) => dot.classList.toggle('now', j === i));
       react(who === 'tu' ? 'idle' : 'piensa');
-      if (rate === 1) markHeard(i);
+      markHeard(i); // ciclo 15: escuchar lento también cuenta, el avance no se bloquea
       await speakPhrase(en, rate);
     }
     async function playScene(startAt) {
