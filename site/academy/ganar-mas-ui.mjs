@@ -176,7 +176,7 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
   };
   for(let wk=1;wk<=4;wk++){const t=btn(undefined,()=>{week=wk;paint()},'gme-week-tab');t.setAttribute('role','tab');t.append(el('span','Semana '+wk),el('span',undefined,'gme-week-bar'));tabs.append(t)}
   wrap.append(tabs,lockNote,body);
-  wrap.append(gmeTabbar({due,onCurso:()=>document.querySelector('#scroll')?.scrollTo({top:0,behavior:'smooth'}),onRepaso:()=>{onBack();scrollToId(due?'gme-repaso':'gme-ruta')},onMetodo:()=>{onBack();scrollToId('gme-metodo',true)}}));
+  wrap.append(gmeTabbar({due,onCurso:()=>document.querySelector('#scroll')?.scrollTo({top:0,behavior:'smooth'}),onRepaso:()=>{if(due){onBack();scrollToId('gme-repaso')}else{lockNote.hidden=false;lockNote.textContent='Sin repasos vencidos hoy: tu memoria va al día. Sigue con la conversación de hoy y vuelve mañana.';lockNote.scrollIntoView({behavior:'smooth',block:'center'})}} /* ciclo 46: Repaso sin vencidos en el mapa también lo dice, no calla ni te saca del mapa */,onMetodo:()=>{onBack();scrollToId('gme-metodo',true)}}));
   paint();
   return wrap;
 }
