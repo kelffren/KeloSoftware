@@ -385,4 +385,27 @@ t('accesibilidad/móvil: tacto >=44, contraste AA, reduced-motion, cara libre', 
   assert.ok(idx.includes('prueba-45.js'), 'prueba espejo intacta');
 });
 
+t('retención: racha cambia de día, aviso en riesgo y vuelve mañana', () => {
+  const s = E.freshState(D('2026-12-14T10:00:00'));
+  const ex = ALL_LESSONS[0].exercises[0];
+  E.recordAnswer(s, ex, true, { now: D('2026-12-14T10:00:00') });
+  assert.equal(s.streak, 1);
+  E.recordAnswer(s, ex, true, { now: D('2026-12-14T18:00:00') });
+  assert.equal(s.streak, 1, 'mismo día no suma dos veces');
+  const risk = E.streakStatus(s, D('2026-12-15T09:00:00'));
+  assert.ok(risk.atRisk && !risk.doneToday);
+  assert.ok(R.homeHTML(s, COURSE, D('2026-12-15T09:00:00')).includes('Salvar mi racha'));
+  E.recordAnswer(s, ex, true, { now: D('2026-12-15T09:05:00') });
+  assert.equal(s.streak, 2, 'día siguiente suma');
+  assert.ok(E.streakStatus(s, D('2026-12-15T10:00:00')).doneToday);
+  const broken = E.streakStatus(s, D('2026-12-17T10:00:00'));
+  assert.ok(broken.broken && !broken.atRisk);
+  E.recordAnswer(s, ex, true, { now: D('2026-12-17T10:00:00') });
+  assert.equal(s.streak, 1, 'tras hueco, racha nueva sin castigo extra');
+  const res = R.resultHTML(s, { lessonId: 'u1l1', practice: false, xp: 10, gems: 5, accuracy: 90, errors: [], perfect: false, unitJustCompleted: false }, D('2026-12-17T10:00:00'));
+  assert.ok(res.includes('Vuelve mañana'));
+  const fresh = E.freshState(D('2026-12-15T10:00:00'));
+  assert.ok(R.homeHTML(fresh, COURSE, D('2026-12-15T10:00:00')).includes('Empezar ahora'), 'primera lección en un toque');
+});
+
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);
