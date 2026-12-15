@@ -1,0 +1,39 @@
+{
+  "task": "rush-wordrush-ciclo14-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-wordrush-ciclo14-20261215",
+  "base": "ee7dbf7f965a9dea42203011ba8e124044008959",
+  "summary": "Opciones compactas max 74px/min 62px con texto mayor (19-22px) y aire repartido; resultado con dock de acciones fijo: cofre, Otra ronda, Mapa y Colección visibles sin bajar (fallando bottom 817/844, ganando 825/844, escena sin scroll interno 387=387). Pasada completa ganando 15 respuestas/17 toques BE 1124pts y fallando 3 respuestas/5 toques victoria parcial; conteo 1/721 encendidas = bus en ambas; ?palabra=the abre THE y ?prueba=45 intacta; cero osciladores, sonido familia oficial.",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo14-20261215/"
+  ],
+  "changes": [
+    "opciones compactas texto mayor",
+    "resultado acciones fijas",
+    "pasada completa ganando y fallando"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node work/tests/wordrush.test.mjs",
+      "result": "PASS",
+      "evidence": "PASS 55 checks"
+    },
+    {
+      "command": "node herramientas/verify12.mjs all ciclo14",
+      "result": "PASS",
+      "evidence": "home play bottom 788/844 sin scroll; fallando 3 resp/5 toques/9,6s parcial Mapa bottom 817; ganando 15 resp/17 toques BE 1124 Mapa bottom 825; conteo 1/721=bus; ?palabra=the THE; ?prueba=45 ok; capturas ciclo14-inicio/ronda/fallando-resultado/ganando-resultado miradas cara libre"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Re-auditoría independiente >=9,5; merges serializados por coordinador.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T12:25:54.000Z",
+  "previous": "c74187ec2d81560d8616135117b62ec8349a274a352c3a0164311cb9d8a83e8e"
+}

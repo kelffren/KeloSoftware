@@ -334,10 +334,11 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .card.fit.intro .mean{font-size:21px}
 .steps{display:flex;gap:8px;margin-top:12px}
 .steps span{flex:1;background:#F7F1E1;border:1px solid #EFE0BC;border-radius:14px;padding:10px 6px;text-align:center;font-size:13px;font-weight:800;color:#5C4A12;line-height:1.3}
-.card.fit .opts{justify-content:center;gap:10px}
-.card.fit .opt{max-height:92px;min-height:64px;padding:10px 16px}
-.card.fit .opt-word{font-size:clamp(17px,4.6vw,20px)}
-.card.fit .opt-phon{font-size:14px}
+.card.fit .opts{justify-content:space-evenly;gap:8px}
+.card.fit .opt{max-height:74px;min-height:62px;padding:9px 16px}
+.card.fit .opt-word{font-size:clamp(19px,5.2vw,22px)}
+.card.fit .opt-phon{font-size:15px;margin-top:3px}
+.card.fit .optkey{flex-basis:38px;width:38px;height:38px;font-size:16px}
 .card.fit>.btn{min-height:44px}
 .card.fit .tile{min-height:44px}
 .card.fit .build{flex:none;overflow:visible}
@@ -369,6 +370,23 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 #app:has(#play) #play{margin-top:11px;padding:15px}
 #app:has(#play) .navrow{margin-top:4px}
 #app:has(#play) .navlink{min-height:44px;padding:9px}
+/* Ciclo 14: resultado con acciones siempre visibles sin bajar — la escena
+   cede (flex+scroll interno solo si sobra texto) y el dock de acciones
+   (cofre/Otra ronda/Mapa/Colección) queda fijo al pie de la tarjeta. */
+.card.fit.resultcard .scene{flex:1 1 auto;min-height:0;overflow:auto}
+.card.fit.resultcard .playdock{flex:none;gap:6px;margin-top:8px}
+.card.fit.resultcard .bigscore{font-size:40px}
+.card.fit.resultcard .casi{font-size:14.5px;margin:6px 0 0}
+.card.fit.resultcard .word{font-size:27px}
+.card.fit.resultcard .phon{font-size:16px}
+.card.fit.resultcard .mean{font-size:15px;margin:3px 0}
+.card.fit.resultcard .arbolpanel{padding:9px 11px;font-size:13.5px}
+.card.fit.resultcard .chest{min-height:52px}
+.card.fit.resultcard .navrow{margin-top:0;gap:8px}
+.card.fit.resultcard .navrow .btn{min-height:44px;padding:9px;margin:0}
+.card.fit.resultcard .playdock>.btn{min-height:44px;padding:10px;margin:0}
+.card.fit.resultcard #prize .scene{flex:none;padding:10px 12px;margin:6px 0}
+.card.fit.resultcard #prize .btn{min-height:44px;padding:10px;margin-top:6px}
 </style></head><body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="wrap">
@@ -1207,7 +1225,7 @@ function roundShell(mood,line,small,body){ toastZone('game');
   app.innerHTML = '<div class="stage mini">'+daniel(st)+'<div class="bubble">'+line
     +(small?'<small>'+small+'</small>':'')+'</div></div>'
     +'<div class="card fit">'+hudGame()+body+'<div class="fb" id="fb" aria-live="polite"></div>'
-    +'<div class="sesprog"><b>'+'●'.repeat(Math.min(qi+1,8))+'○'.repeat(Math.max(0,8-qi-1))+'</b> Tarjeta '+Math.min(qi+1,8)+' de 8 · máximo 20 respuestas · cierra con lo ganado</div></div>';
+    +'<div class="sesprog"><b>'+'●'.repeat(Math.min(qi+1,8))+'○'.repeat(Math.max(0,8-qi-1))+'</b> Tarjeta '+Math.min(qi+1,8)+'/8 · máx. 20 respuestas</div></div>';
   const ex=document.getElementById('exitGame');
   if(ex)ex.addEventListener('pointerdown',e=>{ e.preventDefault(); sfxPop(); clearInterval(timer); clearInterval(capTimer);
     if(ses&&(ses.ok+ses.bad)>0){ countDailyRound(); save(); } // salir a medias también cuenta lo jugado hoy
