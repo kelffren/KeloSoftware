@@ -760,3 +760,12 @@ test('mejora 28/50: resumen de poder: hoy ya puedes decir (enganche)', async () 
   assert.ok(player.includes('Hoy ya puedes decir'), 'Hoy ya puedes decir');
   assert.ok(css.includes('.gm-power{'), '.gm-power{');
 });
+
+test('mejora 29/50: XP contando con monedas doradas (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 29/50 enganche'), 'mejora 29/50 enganche');
+  assert.ok(player.includes('gm-coins'), 'gm-coins');
+  assert.ok(css.includes('@keyframes gm-coin-drop'), '@keyframes gm-coin-drop');
+});
