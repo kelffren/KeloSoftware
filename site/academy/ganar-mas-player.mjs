@@ -563,7 +563,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       fb.textContent = ok ? '¡Frase armada! Así se dice: «' + d.phrases[0][0] + '»' : 'Casi: el orden era «' + target.join(' ') + '». Tócala otra vez, palabra a palabra.'; cheer(ok ? 'acierto' : 'fallo');
       sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong');
       if (ok) { speakPhrase(d.phrases[0][0], 1); later(() => stepDecide(), 1600); }
-      else later(() => { picked.length = 0; fb.hidden = true; paint(); }, 2200);
+      else fb.append(cta('Entendido · armarla otra vez', () => { picked.length = 0; fb.hidden = true; paint(); })); // ciclo 14: el orden correcto espera tu toque, sin auto-borrado
     };
     const reset = btn('Empezar de nuevo', () => { picked.length = 0; fb.hidden = true; paint(); }, 'gm30-slow');
     card.append(built, chips, reset, fb);
