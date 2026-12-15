@@ -65,6 +65,7 @@ with sync_playwright() as pw:
         page.locator(selector).first.evaluate("b => b.click()")
 
     tap('[data-action="ob-skip"]')
+    lesson_count = sum(len(u['lessons']) for u in units)
     count = 0
     for unit in units:
         for lesson in unit['lessons']:
@@ -83,11 +84,11 @@ with sync_playwright() as pw:
         print(unit['title'], count, 'ejercicios, cofre +15', flush=True)
     page.reload()
     page.wait_for_selector('.kl-node.is-done')
-    assert page.locator('.kl-node.is-done').count() == 44
-    assert page.locator('.kl-chest-node.is-open').count() == 11
+    assert page.locator('.kl-node.is-done').count() == lesson_count
+    assert page.locator('.kl-chest-node.is-open').count() == len(units)
     final = state()
-    assert count == 484 and len(final['lessonsDone']) == 44
-    assert len(final['chests']) == 11 and not final.get('resume') and not final['errors']
+    assert count == lesson_count * 11 and len(final['lessonsDone']) == lesson_count
+    assert len(final['chests']) == len(units) and not final.get('resume') and not final['errors']
     assert not errors, errors
     print('PASS', final['xp'], 'XP,', final['gems'], 'gemas')
     tap('[data-action="go"][data-view="home"]')

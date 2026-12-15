@@ -1,0 +1,27 @@
+{
+  "task": "20261215-codex-lingo-publish-a71d",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/lingo-retencion-85cf",
+  "base": "4adaf3203d34cb171c6617fc2a3e8fc425d7f4d4",
+  "summary": "Publicación autorizada de la aventura y compatibilidad con unidad 12",
+  "paths": [
+    "docs/agent-ledger/entries/20261215-codex-lingo-publish-a71d/0001.json",
+    "site/lingo/README.md",
+    "tests/kelolingo-course.py",
+    "docs/agent-ledger/entries/20261215-codex-lingo-publish-a71d/"
+  ],
+  "changes": [
+    "Unidad 12 y comprobación del recorrido según el tamaño del curso. 56 pruebas de KeloLingo superadas."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar curso, fusionar y seguir Pages",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T20:15:13.104Z",
+  "previous": "d24ec20a79406efed1e2d859c5b2ef6ed47fd735ab7e90687487311c694ad8bf"
+}

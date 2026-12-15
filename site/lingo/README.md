@@ -8,7 +8,7 @@ como compañero en todas las pantallas.
 ## Comprensión en 60 segundos
 
 - **Qué es:** camino de aprendizaje tipo «aprende jugando» para latinos en Nueva York:
-  11 unidades, 44 lecciones, **484 ejercicios jugables** de **10 tipos** (opción múltiple,
+  12 unidades, 48 lecciones, **528 ejercicios jugables** de **10 tipos** (opción múltiple,
   significado, escucha y elige, escucha y escribe, traduce escribiendo, emparejar,
   completar la frase, ordenar palabras, verdadero/falso y pronunciación).
 - **Sistemas de juego:** XP (10/2), racha diaria, corazones (5, regeneración 1/30 min,
@@ -38,7 +38,7 @@ En Inicio pulsa Pasaporte para elegir una de seis paradas o Jugar escena para en
 - En `city.mjs`, `begin` crea o recupera el capítulo. `turn` obtiene la conversación activa y `play` valida la elección, guarda el avance y devuelve el resultado. La primera respuesta correcta de cada frase nueva suma XP. Los sellos dan gemas una vez. Los errores de conversación ofrecen una pista y otro intento sin consumir corazones.
 - `main.mjs` enlaza los botones con el guardado del navegador. `render.mjs` dibuja el pasaporte y la escena. El avance vive en `trips`, `routes` y `passport` del estado local. Para recuperarlo en otro navegador, exporta desde Inicio antes de cambiar de equipo.
 - Memoria divide las 89 palabras en 18 bloques. Una ronda terminada con algún acierto recupera un corazón si hace falta. `memoryRun` conserva el punto de retorno antes de avanzar al siguiente ejercicio.
-- Con el servidor de pruebas indicado abajo, ejecutar `python tests/kelolingo-adventure.py` para las doce rutas y el final, y `python tests/kelolingo-course.py` para las 44 lecciones, 11 exámenes, simulacro A1, Memoria y ceremonia. El segundo usa confirmación oral manual para probar la navegación sin micrófono. El simulacro no concede acreditación oficial.
+- Con el servidor de pruebas indicado abajo, ejecutar `python tests/kelolingo-adventure.py` para las doce rutas y el final, y `python tests/kelolingo-course.py` para las 48 lecciones, 12 exámenes, simulacro A1, Memoria y ceremonia. El segundo usa confirmación oral manual para probar la navegación sin micrófono. El simulacro no concede acreditación oficial.
 
 ## Archivos
 
