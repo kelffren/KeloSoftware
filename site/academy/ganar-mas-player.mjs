@@ -1385,6 +1385,25 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       paint();
       card.append(box);
     }
+    /* mejora 35/50 enganche: «tu yo de mañana» — Kelffren te deja el mensaje con la hora que elegiste.
+     * Clave separada; sin promesa de notificación que no existe. */
+    if (!isReview && d.n < 30) {
+      const HOUR_KEY = 'kelo-ganar-mas-hora-v1';
+      let hour = '19:00';
+      try { hour = storage.getItem(HOUR_KEY) || hour; } catch {}
+      const box = el('div', undefined, 'gm-tomorrow');
+      const msg = el('p', '', 'gm-tomorrow-txt');
+      const paint = () => { msg.textContent = '«Mañana a las ' + hour + ' tu yo te espera con «' + next.title + '». No le falles: ya sabes cómo suena el adelanto.» — Kelffren'; };
+      const picks = el('div', undefined, 'gm-goal-picks');
+      ['7:00', '12:00', '19:00'].forEach(h => {
+        const b = btn(h, () => { hour = h; try { storage.setItem(HOUR_KEY, h); } catch {} paint(); picks.querySelectorAll('button').forEach(x => x.classList.toggle('is-on', x === b)); }, 'gm-goal-pick' + (hour === h ? ' is-on' : ''));
+        picks.append(b);
+      });
+      box.append(el('p', '🌅 Tu yo de mañana', 'gm-tomorrow-title'), msg,
+        el('p', 'Elige tu hora y te lo dejo apuntado aquí:', 'gm-tomorrow-note'), picks);
+      paint();
+      card.append(box);
+    }
     /* mejora 21/50 enganche: cofre de frase secreta — se abre con lección sin fallos;
      * si hoy hubo fallos, el cofre espera mañana sin culpa y la frase sigue tapada. */
     if (!isReview) {
