@@ -179,9 +179,34 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
   return wrap;
 }
 
-/* Lección día 1 paso 2 calcada de la foto del espacio: cabecera, segmentos, tarjeta Kelffren,
-   frase enorme, Escuchar/Más lento, Por partes y Grabar mi voz (grabación real local). */
-export function ganarMasLessonPaso2(box,{onExit,onContinue}){
+/* Lección Paso 2 pro para los 30 días (muestra Día 2 aprobada por el fundador 2026-12-15:
+   «Así sí: extiéndelo a los días 2-30»). Plantilla parametrizada desde DAYS (fuente única):
+   título, explicación de Kelffren desde el hook real, frase de voz EN/ES, Por partes y
+   Grabar mi voz (grabación real local). Día 1 conserva sus textos exactos de la foto. */
+function gmePaso2Data(day,profile){
+  const d=DAYS[day-1],t=s=>personalizeText(s,profile);
+  if(day===1)return{title:'Saludar y preguntar',say:'Entra un cliente. Salúdalo y ofrécele ayuda.',
+    phrase:'How can I help you today?',phraseEs:'¿En qué puedo ayudarle hoy?',
+    parts:[['How can I','Cómo puedo'],['help you','ayudarle'],['today','hoy']]};
+  const voice=t(d.voice),phrases=d.phrases.map(([en,es])=>[t(en),t(es)]);
+  const hit=phrases.filter(([en])=>voice.includes(en.replace(/[.!?]$/,'')));
+  const phraseEs=hit.length?hit.map(([,es])=>es).join(' '):phrases[0][1];
+  let parts;
+  if(hit.length>=2)parts=hit.slice(0,3);
+  else{/* una sola frase: se parte en 3 trozos EN/ES por palabras */
+    const chunk=s=>{const w=s.replace(/[¿?¡!]/g,'').split(/\s+/),n=Math.ceil(w.length/3);
+      return[w.slice(0,n).join(' '),w.slice(n,2*n).join(' '),w.slice(2*n).join(' ')].filter(Boolean)};
+    const en=chunk(voice),es=chunk(phraseEs);
+    parts=en.map((x,i)=>[x,es[i]||'']);
+  }
+  const hook=t(d.hook),sent=hook.split(/(?<=[.!?])\s+/);
+  let say=sent[0]||hook;
+  if(say.length<70&&sent[1]&&(say+' '+sent[1]).length<=112)say+=' '+sent[1];
+  return{title:d.title,say,phrase:voice,phraseEs,parts};
+}
+export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
+  const data=gmePaso2Data(day,storage?readPlan(storage).profile:null);
+  const flip=day%2===0; /* Kelffren alterna de lado día a día (Día 2 aprobado: izquierda) */
   const page=el('div',undefined,'gm-course gm-espacio gme-lesson');box.append(page);
   let voiceOn=true;
   const top=el('header',undefined,'gme-lesson-top');
@@ -191,29 +216,34 @@ export function ganarMasLessonPaso2(box,{onExit,onContinue}){
   mute.setAttribute('aria-label','Silenciar la explicación de Kelffren');mute.innerHTML=GME_SVG.volume;
   top.append(back,brand,mute);page.append(top);
   const meta=el('div',undefined,'gme-lesson-meta');
-  meta.append(el('p','EPISODIO 01','gme-eyebrow'),el('p','Paso 2 de 4','gme-lesson-step'));
+  meta.append(el('p',day===1?'EPISODIO 01':'EPISODIO '+String(day).padStart(2,'0'),'gme-eyebrow'),el('p','Paso 2 de 4','gme-lesson-step'));
   page.append(meta);
   const segs=el('div',undefined,'gme-segments');segs.setAttribute('role','progressbar');segs.setAttribute('aria-valuenow','2');segs.setAttribute('aria-valuemin','1');segs.setAttribute('aria-valuemax','4');segs.setAttribute('aria-label','Paso 2 de 4');
   for(let i=1;i<=4;i++)segs.append(el('span',undefined,i<=2?'on':''));
-  page.append(segs,el('h1','Saludar y preguntar','gme-lesson-title'));
-  const card=el('section',undefined,'gme-kelffren-card');card.setAttribute('aria-label','Kelffren te explica');
+  page.append(segs,el('h1',data.title,'gme-lesson-title'));
+  const card=el('section',undefined,'gme-kelffren-card'+(flip?' gme-flip':''));card.setAttribute('aria-label','Kelffren te explica');
   const cardImg=el('img');cardImg.src='./assets/ganar-mas-espacio/kelffren-leccion.webp';cardImg.alt='Kelffren extendiendo la mano entre columnas corintias, con el Empire State al fondo';
+  /* pose/encuadre rota por día: lado alterno + encuadre distinto en ciclo de 4 */
+  const enc=[82,70,88,76][day%4];cardImg.style.objectPosition=(flip?100-enc:enc)+'% center';
   const cardText=el('div',undefined,'gme-kelffren-text');
   const kHead=el('p',undefined,'gme-kelffren-head');kHead.append(el('span','KELFFREN','gme-eyebrow'));
   const wave=el('span',undefined,'gme-wave');wave.setAttribute('aria-label','Kelffren está hablando');
   for(let i=0;i<4;i++){const b=el('span');b.style.animationDelay=(i*140)+'ms';wave.append(b)}
   kHead.append(wave);
-  cardText.append(kHead,el('p','Entra un cliente. Salúdalo y ofrécele ayuda.','gme-kelffren-say'));
+  cardText.append(kHead,el('p',data.say,'gme-kelffren-say'));
   card.append(cardImg,el('div',undefined,'gme-kelffren-shade'),cardText);page.append(card);
-  const phrase=el('p','How can I help you today?','gme-lesson-phrase');phrase.lang='en';
-  page.append(phrase,el('p','¿En qué puedo ayudarle hoy?','gme-lesson-phrase-es'));
+  const phrase=el('p',data.phrase,'gme-lesson-phrase');phrase.lang='en';
+  /* frase larga envuelve en 2 líneas, sin nowrap (nota de la muestra aprobada) */
+  phrase.style.whiteSpace='normal';
+  phrase.style.fontSize=(data.phrase.length>55?23:data.phrase.length>38?25:27)+'px';
+  page.append(phrase,el('p',data.phraseEs,'gme-lesson-phrase-es'));
   const listenRow=el('div',undefined,'gme-listen-row');
-  const listen=btn(undefined,()=>gmeSpeak('How can I help you today?',.95),'gme-outline-btn');listen.innerHTML=GME_SVG.volume;listen.append(el('span','Escuchar'));
-  const slower=btn(undefined,()=>gmeSpeak('How can I help you today?',.55),'gme-outline-btn');slower.innerHTML=GME_SVG.gauge;slower.append(el('span','Más lento'));
+  const listen=btn(undefined,()=>gmeSpeak(data.phrase,.95),'gme-outline-btn');listen.innerHTML=GME_SVG.volume;listen.append(el('span','Escuchar'));
+  const slower=btn(undefined,()=>gmeSpeak(data.phrase,.55),'gme-outline-btn');slower.innerHTML=GME_SVG.gauge;slower.append(el('span','Más lento'));
   listenRow.append(listen,slower);page.append(listenRow);
   page.append(el('h2','Por partes','gme-parts-title'));
   const parts=el('ol',undefined,'gme-parts');
-  for(const [en,es] of [['How can I','Cómo puedo'],['help you','ayudarle'],['today','hoy']]){
+  for(const [en,es] of data.parts){
     const li=el('li');
     const row=btn(undefined,()=>gmeSpeak(en,.8),'gme-part-row');
     row.setAttribute('aria-label',en+': '+es+'. Toca para oírla');
