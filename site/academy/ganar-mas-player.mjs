@@ -695,7 +695,14 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (target.length > 2 && order.every((v, i) => v === i)) order = [...order.slice(1), order[0]];
     const picked = [];
     const paint = () => {
-      built.textContent = picked.length ? picked.map(i => target[i]).join(' ') : '…';
+      /* mejora 14/50 enganche: cada pieza vuela a su sitio al tocarla */
+      built.replaceChildren();
+      if (!picked.length) built.textContent = '…';
+      picked.forEach((wi, pos) => {
+        const w = el('span', target[wi], 'gm30-built-word' + (pos === picked.length - 1 ? ' gm30-built-fly' : ''));
+        built.append(w, document.createTextNode(' '));
+      });
+      built.setAttribute('aria-label', picked.length ? picked.map(i => target[i]).join(' ') : 'Frase por armar');
       chips.replaceChildren();
       for (const i of order) {
         if (picked.includes(i)) continue;

@@ -804,3 +804,10 @@
 @keyframes gm-kf-bounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-9px) scale(1.04)}70%{transform:translateY(2px)}}
 @keyframes gm-kf-tilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-3.5deg)}65%{transform:rotate(2.5deg)}}
 @media (prefers-reduced-motion:reduce){.gm-kf--acierto,.gm-kf--fallo,.gm-kf--completa,.gm-react-badge{animation:none}}
+
+/* mejora 14/50 enganche: piezas que vuelan a su sitio */
+.gm30-built{flex-wrap:wrap;row-gap:6px}
+.gm30-built-word{display:inline-block;padding:2px 10px;margin:2px 1px;border-radius:99px;background:rgba(232,199,102,.16);border:1px solid rgba(212,175,55,.5);color:#f5e3ae;font-weight:700}
+.gm30-built-fly{animation:gm30-fly-in .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes gm30-fly-in{0%{transform:translateY(26px) scale(.6) rotate(-8deg);opacity:0}60%{transform:translateY(-4px) scale(1.12) rotate(2deg);opacity:1}100%{transform:translateY(0) scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){.gm30-built-fly{animation:none}}
