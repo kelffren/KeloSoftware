@@ -412,3 +412,13 @@ test('paso 2: si la grabadora falla, el micrófono se apaga (ciclo 43 bucle curs
   assert.ok(ui.includes('Tu micrófono quedó apagado'), 'aviso honesto con salida, sin culpar solo al permiso');
   assert.ok(!ui.includes('No pude usar el micrófono. Permítelo'), 'fuera el mensaje que dejaba el stream abierto');
 });
+
+test('repaso prioritario va primero (ciclo 44 bucle curso)', () => {
+  const plan = { cards: [
+    { day: 2, due: 3, done: false },
+    { day: 5, due: 6, done: false, priority: true },
+    { day: 1, due: 2, done: true, priority: true },
+    { day: 9, due: 20, done: false, priority: true },
+  ] };
+  assert.deepEqual(dueCards(plan, 6).map(c => c.day), [5, 2], 'la frase fallada hablando abre el repaso; hechas y futuras fuera');
+});
