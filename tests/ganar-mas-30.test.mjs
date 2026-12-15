@@ -297,3 +297,12 @@ test('decide: el reloj espera a que leas (ciclo 28 bucle curso)', async () => {
   assert.ok(player.includes('byIndex.forEach(b => { b.disabled = true; });'), 'opciones bloqueadas hasta empezar: no se responde sin reloj');
   assert.ok(player.includes('const startClock = () =>'), 'el temporizador nace con tu toque, no al pintar');
 });
+
+test('repaso pendiente a un toque desde el gancho (ciclo 29 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../site/academy/app.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('Hacer primero mi repaso de hoy'), 'botón directo en el gancho, sin salir a buscarlo');
+  assert.ok(player.includes('onReview(due[0].day)'), 'abre el primer repaso vencido');
+  assert.equal((app.match(/onReview:\(n\)=>openGanarMasDay\(n,'review'\)/g) || []).length, 2, 'cableado en los dos montajes del reproductor');
+});
