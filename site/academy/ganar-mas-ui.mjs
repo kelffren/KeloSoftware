@@ -398,6 +398,31 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
      back.append(el('span','✓ Así se dice','gm-mem-kicker'),el('strong',en,'gm-mem-en'),el('span','🔊 Escúchala y repítela','gm-mem-hint'));
      inner.append(front,back);card.append(inner);grid.append(card);});
    box.append(el('h2','🃏 Memoria de hoy','ac-h2'),score,grid);page.append(box);}
+  /* mejora 39/50 enganche: duelo contra tu yo de ayer — mismo reto, tu tiempo anterior a batir.
+   * Clave separada: nunca toca el progreso del curso. Sin culpa si hoy tardas más. */
+  {const DUEL_KEY='kelo-ganar-mas-duelo-v1';
+   const srcDay=DAYS[Math.max(0,Math.min(cur,30)-1)]||DAYS[0];
+   const [en,es]=srcDay.phrases[0];
+   let prev=null;try{prev=JSON.parse(localStorage.getItem(DUEL_KEY)||'null')}catch{}
+   const box=el('section',undefined,'gm-duel');box.setAttribute('aria-label','Duelo contra tu yo de ayer');
+   const clock=el('p',prev?.sec?'Tu yo de ayer: '+prev.sec.toFixed(1)+' s':'Tu yo de ayer aún no tiene marca: hoy la dejas tú.','gm-duel-clock');
+   const msg=el('p','Di la frase en voz alta, completa y clara. El reloj solo te reta a ti.','gm-duel-txt');
+   let t0=0,timer=null;
+   const go=btn(undefined,()=>{
+     if(!t0){t0=Date.now();go.querySelector('span').textContent='¡Ya la dije!';
+       timer=setInterval(()=>{clock.textContent='⏱ '+((Date.now()-t0)/1000).toFixed(1)+' s'+(prev?.sec?' · a batir: '+prev.sec.toFixed(1)+' s':'');},100);
+       gmeSpeak(en);return;}
+     clearInterval(timer);const sec=(Date.now()-t0)/1000;t0=0;
+     go.querySelector('span').textContent='Otra vez contra mi yo de ayer';
+     if(prev?.sec&&sec<prev.sec){sfx('kelo.sfx.finish');msg.textContent='🏆 '+sec.toFixed(1)+' s. Le ganaste a tu yo de ayer ('+prev.sec.toFixed(1)+' s). Esa es la única liga que importa.';}
+     else msg.textContent=sec.toFixed(1)+' s. '+(prev?.sec?'Tu yo de ayer hizo '+prev.sec.toFixed(1)+' s: mañana le cobras la revancha, sin culpa.':'Marca guardada: mañana tu yo de hoy será el rival a batir.');
+     clock.textContent='Tu marca de hoy: '+sec.toFixed(1)+' s';
+     try{localStorage.setItem(DUEL_KEY,JSON.stringify({date:new Date().toDateString(),sec}))}catch{}
+     prev={sec};
+   },'gme-start gm-duel-go');go.append(el('span','Empezar el duelo'));
+   box.append(el('h2','⚔️ Duelo contra tu yo de ayer','ac-h2'),
+     el('strong',en,'gm-duel-phrase'),el('p',es,'gm-duel-es'),clock,msg,go);
+   page.append(box);}
   /* ——— SRS vencido ——— */
   if(due.length){
     const srs=el('section',undefined,'gm-srs');srs.id='gme-repaso';srs.setAttribute('aria-label','Repaso espaciado de hoy');
