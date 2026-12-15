@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7f3ea;font-family:"C
  background:linear-gradient(180deg,#fffdf8,#f7f2e8 55%,#ece2cf);
  border:2px solid #b08d4f;border-radius:10px;box-shadow:0 3px 12px rgba(90,70,40,.22),inset 0 1px 0 #ffffff;padding:7px 10px}
 #placa h1{flex:1;margin:0;text-align:center;font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.14em;font-size:clamp(15px,4.6vw,24px);color:#3d2a1a;text-shadow:0 1px 0 #ffffff}
-.boton-piedra{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:2px solid #b08d4f;cursor:pointer;
+.boton-piedra{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:2px solid #b08d4f;cursor:pointer;
  background:radial-gradient(circle at 35% 30%,#fffdf8,#f1eadd 70%,#ddd0b8);color:#3d2a1a;font-size:20px;line-height:1;
  box-shadow:0 2px 7px rgba(90,70,40,.28),inset 0 1px 0 #ffffff;display:grid;place-items:center;text-decoration:none}
 .boton-piedra:active{transform:scale(.94)}
@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7f3ea;font-family:"C
  background:rgba(255,253,248,.93);color:#3d2a1a;border:1px solid #b08d4f;box-shadow:0 2px 9px rgba(90,70,40,.22);border-radius:999px;padding:3px 14px;font-size:16px;font-weight:600;letter-spacing:.03em}
 /* botones flotantes */
 #acciones{position:fixed;right:10px;top:calc(118px + env(safe-area-inset-top));z-index:6;display:flex;flex-direction:column;gap:8px}
-.accion{border:1.5px solid #b08d4f;border-radius:999px;padding:8px 14px;cursor:pointer;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:12px;letter-spacing:.06em;
+.accion{border:1.5px solid #b08d4f;border-radius:999px;padding:8px 12px;min-height:44px;cursor:pointer;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:12px;letter-spacing:.06em;
  background:linear-gradient(180deg,#fffdf8,#f1eadd);color:#3d2a1a;box-shadow:0 2px 9px rgba(90,70,40,.24)}
 .accion:active{transform:scale(.96)}
 /* panel de palabra premium: placa de mármol blanco, dominio protagonista */
@@ -70,7 +70,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7f3ea;font-family:"C
 #f-palabra-fila{display:flex;align-items:center;gap:9px}
 #f-palabra{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:clamp(25px,7.6vw,33px);letter-spacing:.07em;
  color:#33220e;line-height:1;text-shadow:0 1px 0 #ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#altavoz{width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:1.5px solid #b08d4f;cursor:pointer;font-size:17px;
+#altavoz{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1.5px solid #b08d4f;cursor:pointer;font-size:17px;
  background:radial-gradient(circle at 35% 30%,#fffdf8,#f1eadd 72%,#ddd0b8);box-shadow:0 2px 7px rgba(90,70,40,.28),inset 0 1px 0 #fff}
 #altavoz:active{transform:scale(.93)}
 #f-significado{font-size:19px;font-weight:600;color:#5a4020;line-height:1.15;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -113,11 +113,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7f3ea;font-family:"C
 @media (max-width:400px){#contador{font-size:14px;padding:3px 10px}}
 /* misión: propósito y siguiente objetivo en 5 s */
 #mision{position:fixed;left:10px;top:calc(112px + env(safe-area-inset-top));z-index:6;width:min(232px,calc(100vw - 186px));
- padding:10px 12px 11px;border:2px solid #c99b3f;border-radius:16px;color:#3d2a1a;
+ padding:9px 11px 9px;border:2px solid #c99b3f;border-radius:16px;color:#3d2a1a;
  background:linear-gradient(180deg,#fffdf8,#faf3e2 55%,#f0e4c8);box-shadow:0 6px 20px rgba(70,52,20,.35),inset 0 1px 0 #fff}
 #mision .m-kicker{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:10.5px;letter-spacing:.18em;color:#8a6a35}
-#mision .m-palabra{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:27px;line-height:1.05;color:#33220e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mision .m-significa{font-size:16.5px;font-weight:600;color:#5a4020;line-height:1.15}
+#mision .m-palabra{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:24px;line-height:1.05;color:#33220e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mision .m-significa{font-size:15px;font-weight:600;color:#5a4020;line-height:1.15}
 #mision .m-cta{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;padding:9px 10px;border-radius:11px;
  border:2px solid #ffe9a8;background:linear-gradient(180deg,#ffe9a8,#f5b81e 55%,#d18f0a);color:#4a2f05;text-decoration:none;
  font-family:Cinzel,Georgia,serif;font-weight:900;font-size:14.5px;letter-spacing:.02em;text-align:center;box-shadow:0 4px 14px rgba(209,143,10,.5)}
@@ -129,7 +129,7 @@ body.nordico #mision{color:#e6f3f4;border-color:rgba(232,180,80,.8);
 body.nordico #mision .m-palabra{color:#ffe9a8;text-shadow:0 0 12px rgba(255,160,40,.45)}
 body.nordico #mision .m-significa{color:#d5e9ec}body.nordico #mision .m-kicker{color:#8fd3da}
 body.nordico #mision .m-aqui{color:#ffe9a8}
-#mision .m-casi{display:block;width:100%;min-height:44px;margin-top:4px;padding:7px 9px;cursor:pointer;text-align:left;
+#mision .m-casi{display:block;width:100%;min-height:44px;margin-top:2px;padding:6px 8px;cursor:pointer;text-align:left;
  border:1.5px dashed #c99b3f;border-radius:11px;background:rgba(245,184,30,.14);
  font-family:inherit;font-size:15.5px;font-weight:700;line-height:1.2;color:#6b4a1e}
 #mision .m-casi:active{transform:scale(.98)}
@@ -138,10 +138,19 @@ body.nordico #mision .m-aqui{color:#ffe9a8}
 #mision .m-hito-txt{margin-top:3px;font-size:14px;font-weight:700;color:#8a6a35}
 body.nordico #mision .m-casi{color:#ffe9a8;background:rgba(245,184,30,.12)}
 body.nordico #mision .m-hito-txt{color:#8fd3da}
-#mision .m-hoy{margin-top:7px;padding-top:7px;border-top:1px solid rgba(176,141,79,.55);
- font-size:15.5px;font-weight:700;line-height:1.25;color:#6b4a1e}
+#mision .m-hoy{margin-top:5px;padding-top:5px;border-top:1px solid rgba(176,141,79,.55);
+ font-size:14px;font-weight:700;line-height:1.2;color:#6b4a1e}
 #mision .m-hoy .racha{color:#b3540a}
-body.nordico #mision .m-hoy{color:#d5e9ec}body.nordico #mision .m-hoy .racha{color:#ffb81e}
+body.nordico #mision .m-hoy{color:#d5e9ec}
+#mision .m-cabeza{display:flex;align-items:center;gap:9px}
+#mision .m-cabeza-txt{flex:1;min-width:0}
+#mision .m-kelffren{width:46px;height:46px;flex:0 0 46px;border-radius:50%;object-fit:cover;
+ border:2px solid #f0a818;box-shadow:0 0 12px rgba(245,184,30,.55);background:#16263b}
+#mision .m-kelffren.pose-1{transform:rotate(-4deg) scale(1.04)}
+#mision .m-kelffren.pose-2{transform:rotate(4deg) scale(1.04)}
+#mision .m-kelffren.pose-celebra{animation:kelffren-salta .7s ease}
+@keyframes kelffren-salta{0%{transform:translateY(0)}40%{transform:translateY(-7px) rotate(-5deg)}100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){#mision .m-kelffren.pose-celebra{animation:none}}body.nordico #mision .m-hoy .racha{color:#ffb81e}
 /* ceremonia de encendido/nivel */
 #ceremonia{position:fixed;left:50%;top:34%;z-index:10;width:min(320px,88vw);text-align:center;
  transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,1.6,.4,1);
@@ -246,8 +255,11 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
 </header>
 <div id="contador">Cargando tu árbol…</div>
 <section id="mision" aria-label="Tu próxima palabra">
-  <div class="m-kicker">TU PRÓXIMA PALABRA</div>
-  <div class="m-palabra" id="m-palabra">HELLO</div>
+  <div class="m-cabeza">
+    <img class="m-kelffren" id="m-kelffren" src="../academy/assets/ganar-mas-espacio/kelffren-avatar.webp" alt="Kelffren te acompaña" onerror="this.style.display='none'">
+    <div class="m-cabeza-txt"><div class="m-kicker">TU PRÓXIMA PALABRA</div>
+    <div class="m-palabra" id="m-palabra">HELLO</div></div>
+  </div>
   <div class="m-significa" id="m-significa">Enciéndela jugando y el fuego avanza.</div>
   <a class="m-cta" id="m-cta" href="../word-rush/">▶ Enciéndela en Word Rush</a>
   <button class="m-aqui" id="m-aqui" type="button">o practícala aquí</button>
@@ -257,8 +269,8 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   <div class="m-hoy" id="m-hoy"></div>
 </section>
 <div id="acciones">
-  <button class="accion" id="vista-completa">Vista completa</button>
-  <button class="accion" id="ultima">Última palabra</button>
+  <button class="accion" id="vista-completa">Territorio</button>
+  <button class="accion" id="ultima">Última</button>
   <button class="accion" id="compartir">Compartir</button>
   <button class="accion" id="opciones">Opciones</button>
 </div>
@@ -1297,7 +1309,8 @@ $('#op-sonido').onclick=()=>{sonidoOn=!sonidoOn;audioListo=true;
 pintaSonido();
 /* ceremonia: jugo visual al subir de nivel / completar misión */
 let ceremoniaTimer=null;
-function ceremonia(titulo,detalle,chips){$('#c-titulo').textContent=titulo;$('#c-detalle').textContent=detalle;
+function ceremonia(titulo,detalle,chips){const kf=$('#m-kelffren');
+  if(kf){kf.classList.remove('pose-celebra');void kf.offsetWidth;kf.classList.add('pose-celebra')}$('#c-titulo').textContent=titulo;$('#c-detalle').textContent=detalle;
   const caja=$('#c-chips');caja.replaceChildren();
   (chips||[]).slice(0,12).forEach(n=>{const b=document.createElement('button');b.type='button';b.className='c-chip';
     b.textContent=n.word.toUpperCase();b.onclick=()=>{$('#ceremonia').classList.remove('ver');
@@ -1349,6 +1362,7 @@ function pintaHoy(){const g=cargaMisionDia(),t=totales();
     :`🎯 Hoy: enciende ${Math.min(nuevas,3)}/3 palabras nuevas o suma ${Math.min(pts,40)}/40 pts${g.racha?` · <span class="racha">🔥 racha ${g.racha}</span>`:''}`;
   return g}
 window.KeloArbol.misionHoy=()=>{const g=cargaMisionDia();return{dia:g.dia,hecha:g.hecha,racha:g.racha}};
+(function(){const kf=$('#m-kelffren');if(kf)kf.classList.add('pose-'+(new Date().getDate()%3))})();
 const pintaMisionBase=pintaMision;pintaMision=function(){pintaMisionBase();pintaCasi();pintaHoy()};
 $('#m-aqui').onclick=()=>{if(!misionNodo)return;muestraFicha(misionNodo);
   vuelaA(misionNodo.x,misionNodo.y,Math.min(W/900,H/1050));
