@@ -291,3 +291,15 @@ test('bucle: casi-logro y próximo desbloqueo', () => {
   assert.equal(proximoDesbloqueo(4).faltan, 1);
   assert.equal(proximoDesbloqueo(99), null);
 });
+import { misionDelDia, registrarRonda, rachaTexto, estadoVacio } from '../site/academy/time-rush/rush-loop.mjs';
+test('bucle: misión del día y racha persistente por días seguidos', () => {
+  let s = estadoVacio();
+  s = registrarRonda(s, { hits: 7, score: 1800 }, '2026-12-14');
+  assert.equal(s.racha, 1);
+  s = registrarRonda(s, { hits: 5, score: 900 }, '2026-12-15');
+  assert.equal(s.racha, 2); assert.equal(s.rondas, 2);
+  s = registrarRonda(s, { hits: 1, score: 100 }, '2026-12-15');
+  assert.equal(s.racha, 2, 'mismo día no infla la racha');
+  assert.match(rachaTexto(s, '2026-12-16'), /en juego/);
+  const m = misionDelDia(s, '2026-12-15'); assert.ok(m.meta > 0 && m.progreso <= m.meta);
+});

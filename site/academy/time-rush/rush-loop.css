@@ -15,3 +15,5 @@
 .tr-retained{margin-bottom:84px}
 .rl-casi{margin:10px auto 4px;max-width:340px;padding:12px 14px;border-radius:16px;text-align:center;
   background:linear-gradient(160deg,#FFF8E1,#F6ECD4);border:1px solid #E3CF9E;color:#5A4300;font-weight:850;font-size:15px;line-height:1.35}
+.rl-fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 12px 0}
+.rl-fila .rl-chip{flex:1 1 auto;justify-content:center;text-align:center}
