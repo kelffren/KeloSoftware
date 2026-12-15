@@ -811,3 +811,9 @@
 .gm30-built-fly{animation:gm30-fly-in .5s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes gm30-fly-in{0%{transform:translateY(26px) scale(.6) rotate(-8deg);opacity:0}60%{transform:translateY(-4px) scale(1.12) rotate(2deg);opacity:1}100%{transform:translateY(0) scale(1) rotate(0)}}
 @media (prefers-reduced-motion:reduce){.gm30-built-fly{animation:none}}
+
+/* mejora 15/50 enganche: karaoke de la frase */
+.gm-karaoke-word{transition:color .18s ease,text-shadow .18s ease;border-radius:6px;padding:0 2px}
+.gm-karaoke-word.was-on{color:#f0d488}
+.gm-karaoke-word.is-on{color:#241d10;background:linear-gradient(90deg,#e8c766,#fff3c4);text-shadow:none;box-shadow:0 2px 12px rgba(232,199,102,.55)}
+@media (prefers-reduced-motion:reduce){.gm-karaoke-word{transition:none}}
