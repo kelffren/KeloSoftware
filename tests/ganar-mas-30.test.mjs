@@ -904,3 +904,12 @@ test('mejora 44/50: árbol de palabras, cada rama en oro (enganche)', async () =
   assert.ok(ui.includes('Tu árbol de palabras'), 'Tu árbol de palabras');
   assert.ok(css.includes('.gm-tree-leaf.is-gold{'), '.gm-tree-leaf.is-gold{');
 });
+
+test('mejora 45/50: recordatorio a tu hora con la frase tapada (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(ui.includes('mejora 45/50 enganche'), 'mejora 45/50 enganche');
+  assert.ok(ui.includes('¿Te acuerdas? Destapar y escuchar'), '¿Te acuerdas? Destapar y escuchar');
+  assert.ok(css.includes('.gm-remind{'), '.gm-remind{');
+});
