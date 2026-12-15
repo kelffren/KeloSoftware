@@ -347,3 +347,11 @@ test('paso 2 pro: la grabación se para sola (ciclo 34 bucle curso)', async () =
   assert.ok(ui.includes("recTimer=setTimeout(()=>{if(recorder&&recorder.state==='recording')recorder.stop()},20000)"), 'auto-parada a los 20 s, micrófono nunca abierto sin límite');
   assert.ok(ui.includes('clearTimeout(recTimer)'), 'parar a mano limpia el temporizador');
 });
+
+test('completar sin hablar no inventa puntaje de voz (ciclo 35 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(!player.includes('voice: plan.days[d.n]?.voice || VOICE_PASS'), 'fuera el 70/100 inventado al completar');
+  assert.ok(player.includes('sin hablar no se inventa puntaje de voz'), 'solo queda el puntaje real de showScore');
+  assert.ok(player.includes('done: true };'), 'el día sigue completándose igual');
+});
