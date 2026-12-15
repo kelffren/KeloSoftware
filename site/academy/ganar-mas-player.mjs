@@ -70,6 +70,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const d = personalizeDay(rawD, plan.profile);
   try{window.KeloArbolBus?.(d.words||[]).forEach(w=>window.KeloArbolBus.registrarVista(w,'Curso'))}catch(e){} // 🌳 abrir el día descubre sus palabras
   const isReview = mode === 'review';
+  /* Reanudar donde ibas (ciclo 11): clave separada, nunca toca PLAN_KEY ni el progreso.
+   * Salir a mitad y volver ya no reinicia la lección; se limpia al completar el día. */
+  const RESUME_KEY = 'kelo-ganar-mas-resume-v1';
+  const readResume = () => { try { const v = JSON.parse(storage.getItem(RESUME_KEY) || 'null'); return v && v.day === d.n && v.step > 0 && v.step < 9 ? v.step : 0; } catch { return 0; } };
+  const writeResume = (step) => { try { step > 0 && step < 9 ? storage.setItem(RESUME_KEY, JSON.stringify({ day: d.n, step })) : storage.removeItem(RESUME_KEY); } catch {} };
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.add(t); return t; };
   let stream = null, recorder = null, recog = null, disposed = false, kfScene = null, narrator = null;
@@ -264,6 +269,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   function shell(stepIdx, kicker, title, explainSegs) {
     body.replaceChildren();
     paintSteps(stepIdx);
+    if (!isReview && stepIdx > 0) writeResume(stepIdx); // el gancho (0) no borra: ahí se lee la reanudación
     const card = el('section', undefined, 'gm30-card gm30-in');
     /* El escenario persiste y la cámara corta al paso: apertura, escena, momento congelado
      * (explicar), tu turno (voz), decisión congelada, examen y créditos. Kelffren habla desde
@@ -324,8 +330,15 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     }
     const due = dueCards(plan, d.n);
     if (!isReview && due.length) card.append(el('p', 'Antes de seguir: tienes ' + due.length + ' repaso(s) pendiente(s). Tu memoria manda: hazlos desde la ruta cuando termines hoy.', 'gm30-note'));
-    const startBtn = cta(isReview ? 'Repasar las piezas' : '▶  Empezar el episodio', () => { narrator.unlock(); startAmbience(); react('saluda'); buzz(12); isReview ? stepReviewPieces() : stepListen(); });
+    const resumeStep = isReview ? 0 : readResume();
+    const startBtn = cta(isReview ? 'Repasar las piezas' : resumeStep ? 'Empezar desde el principio' : '▶  Empezar el episodio', () => { narrator.unlock(); startAmbience(); react('saluda'); buzz(12); isReview ? stepReviewPieces() : stepListen(); });
     startBtn.classList.add('gm-start-ep');
+    if (resumeStep) {
+      const resumeFns = [null, stepListen, () => stepDeconstruct(0), stepStructure, () => stepSoft(0), stepVoice, stepGap, stepDecide, stepExam];
+      const resumeBtn = cta('▶  Seguir donde ibas · paso ' + (resumeStep + 1) + ' de ' + STEP_NAMES.length + ': ' + STEP_NAMES[resumeStep], () => { narrator.unlock(); startAmbience(); react('saluda'); buzz(12); resumeFns[resumeStep](); });
+      resumeBtn.classList.add('gm-start-ep');
+      card.append(resumeBtn, el('p', 'Saliste a mitad y tu avance de esta sesión te espera. Sin castigo y sin empezar de cero.', 'gm30-note'));
+    }
     card.append(startBtn);
     if (!isReview) card.append(el('p', 'Primero vives la escena completa con subtítulos. Después Kelffren congela el momento y te explica cada frase pieza por pieza. Nada se pregunta antes de explicarse.', 'gm30-note'));
   }
