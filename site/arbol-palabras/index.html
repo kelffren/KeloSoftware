@@ -129,6 +129,15 @@ body.nordico #mision{color:#e6f3f4;border-color:rgba(232,180,80,.8);
 body.nordico #mision .m-palabra{color:#ffe9a8;text-shadow:0 0 12px rgba(255,160,40,.45)}
 body.nordico #mision .m-significa{color:#d5e9ec}body.nordico #mision .m-kicker{color:#8fd3da}
 body.nordico #mision .m-aqui{color:#ffe9a8}
+#mision .m-casi{display:block;width:100%;min-height:44px;margin-top:4px;padding:7px 9px;cursor:pointer;text-align:left;
+ border:1.5px dashed #c99b3f;border-radius:11px;background:rgba(245,184,30,.14);
+ font-family:inherit;font-size:15.5px;font-weight:700;line-height:1.2;color:#6b4a1e}
+#mision .m-casi:active{transform:scale(.98)}
+#mision .m-hito{height:8px;margin-top:8px;border-radius:99px;overflow:hidden;background:rgba(120,90,40,.25);border:1px solid #b08d4f}
+#mision .m-hito i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f5b81e,#ffe9a8);transition:width .8s ease}
+#mision .m-hito-txt{margin-top:3px;font-size:14px;font-weight:700;color:#8a6a35}
+body.nordico #mision .m-casi{color:#ffe9a8;background:rgba(245,184,30,.12)}
+body.nordico #mision .m-hito-txt{color:#8fd3da}
 
 /* hojas: practicar y opciones */
 .hoja{position:fixed;inset:0;z-index:9;display:none;align-items:flex-end;background:rgba(40,26,8,.45)}
@@ -216,6 +225,9 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   <div class="m-significa" id="m-significa">Enciéndela jugando y el fuego avanza.</div>
   <a class="m-cta" id="m-cta" href="../word-rush/">▶ Enciéndela en Word Rush</a>
   <button class="m-aqui" id="m-aqui" type="button">o practícala aquí</button>
+  <button class="m-casi" id="m-casi" type="button"></button>
+  <div class="m-hito" aria-hidden="true"><i id="m-hito-barra"></i></div>
+  <div class="m-hito-txt" id="m-hito-txt"></div>
 </section>
 <div id="acciones">
   <button class="accion" id="vista-completa">Vista completa</button>
@@ -1232,6 +1244,24 @@ function pintaMision(){const prox=proximaPalabra();
     $('#m-significa').textContent=casi?`Todo encendido. A por el Nivel 9 de ${casi.n.word.toUpperCase()}.`:'Árbol completo y masterizado.';
     const cta=$('#m-cta');cta.href=JUEGOS.timerush.url;cta.textContent='▶ Sigue sumando en Time Rush';
     $('#m-aqui').textContent=casi?'ver '+casi.n.word.toUpperCase():'ver mi árbol'}}
+/* casi-logro: el motor. Palabra más cerca de subir + próximo hito de encendidas */
+const HITOS=[1,5,10,25,50,75,100,150,200,300,400,500,600,721];
+let casiNodo=null;
+function pintaCasi(){const casi=casiNivel();casiNodo=casi?casi.n:null;
+  const btn=$('#m-casi');
+  if(casi){btn.style.display='block';
+    btn.textContent=casi.falta<=15?`🔥 ¡Casi! ${casi.n.word.toUpperCase()} está a ${casi.falta} pts de Nivel ${casi.n.nv+1} — un acierto y sube`
+      :`✦ ${casi.n.word.toUpperCase()} está a ${casi.falta} pts de Nivel ${casi.n.nv+1}`}
+  else btn.style.display='none';
+  const enc=nodos.filter(n=>n.oficial&&n.p>0).length;
+  const hito=HITOS.find(h=>h>enc)||721,antes=[...HITOS].reverse().find(h=>h<=enc)||0;
+  $('#m-hito-barra').style.width=(hito===antes?100:Math.round((enc-antes)/(hito-antes)*100))+'%';
+  $('#m-hito-txt').textContent=enc>=721?'🌳 721/721 · árbol completo'
+    :hito-enc===1?`¡Te falta 1 palabra para ${hito} encendidas!`
+    :`Te faltan ${hito-enc} palabras para ${hito} encendidas (${enc}/721)`}
+$('#m-casi').onclick=()=>{if(!casiNodo)return;muestraFicha(casiNodo);
+  vuelaA(casiNodo.x,casiNodo.y,Math.min(W/900,H/1050));ignicion(casiNodo,'pulso')};
+const pintaMisionBase=pintaMision;pintaMision=function(){pintaMisionBase();pintaCasi()};
 $('#m-aqui').onclick=()=>{if(!misionNodo)return;muestraFicha(misionNodo);
   vuelaA(misionNodo.x,misionNodo.y,Math.min(W/900,H/1050));
   if(misionNodo.p>0)ignicion(misionNodo,'pulso')};
