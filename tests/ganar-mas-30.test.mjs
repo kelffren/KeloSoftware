@@ -508,3 +508,11 @@ test('mejora 2/50: Escuchar gigante con onda animada al sonar (enganche)', async
   assert.ok(player.includes("classList.add('is-sounding')") && player.includes('.finally('), 'la onda baila mientras suena de verdad y para al terminar');
   assert.ok(css.includes('.gm-listen-giant{min-height:64px') || css.includes('min-height:64px'), 'gigante de verdad');
 });
+
+test('mejora 3/50: Kelffren saluda por tu nombre con la misión de hoy (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 3/50 enganche'), 'marcador mejora 3');
+  assert.ok(player.includes("tu misión de hoy: "), 'misión en una línea');
+  assert.ok(player.includes("plan.profile?.name"), 'saluda por tu nombre si hay perfil');
+});

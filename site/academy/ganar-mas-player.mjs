@@ -308,6 +308,13 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* ——— Paso 1 · HOOK ——— */
   function stepHook() {
     const card = shell(0, (isReview ? 'Repaso SRS · ' : 'La escena de hoy · ') + d.place, isReview ? 'Toca repasar: ' + d.title : d.title);
+    /* mejora 3/50 enganche: Kelffren te saluda por tu nombre y te da la misión de hoy en una línea */
+    if (!isReview) {
+      const who = (plan.profile?.name || '').trim().split(/\s+/)[0] || 'Protagonista';
+      const mission = el('p', undefined, 'gm-mission');
+      mission.append(el('strong', who + ', tu misión de hoy: '), document.createTextNode(d.title.charAt(0).toLowerCase() + d.title.slice(1) + ' en inglés, sin congelarte.'));
+      card.append(mission);
+    }
     const poster = el('div', undefined, 'gm30-poster');
     poster.append(el('span', 'TEMPORADA 1 · ' + actOf(d.n).name.toUpperCase() + ' · EPISODIO ' + d.n, 'gm30-poster-kicker'),
       el('strong', '«' + ep.title + '»', 'gm30-poster-title'),
