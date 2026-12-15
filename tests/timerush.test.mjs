@@ -284,3 +284,10 @@ test('bucle: meta de combo visible y sonido principal sin oscilador', () => {
   for (const f of ['correct_', 'streak', 'matchOk', 'goalReached', 'unlock']) assert.ok(audio.includes(f), f);
   assert.doesNotMatch(audio, /case 'correct': \{[^}]*note\(/);
 });
+import { casiLogro, proximoDesbloqueo } from '../site/academy/time-rush/rush-loop.mjs';
+test('bucle: casi-logro y próximo desbloqueo', () => {
+  assert.match(casiLogro({ score: 1700, best: 1800, rondas: 4, mastered: 4 }), /100 puntos|1 ronda|1 para/);
+  assert.equal(proximoDesbloqueo(0).id, 'bronce');
+  assert.equal(proximoDesbloqueo(4).faltan, 1);
+  assert.equal(proximoDesbloqueo(99), null);
+});
