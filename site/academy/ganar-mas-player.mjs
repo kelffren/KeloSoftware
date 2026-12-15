@@ -257,7 +257,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const variant = isReview ? null : d.n % 2 === 1 ? 'order' : 'ear';
   const teach = DAY_TEACH[d.n];
   let rescue = false; // examen fallado: se repasa la frase hablando y se vuelve directo al examen
-  let examQi = readResumeQi(); // ciclos 12+24: tras el rescate hablado el examen sigue en tu pregunta, no reinicia
+  let examQi = readResumeQi(); let examFails = {}; // ciclo 32: fallos por pregunta, sobrevive al rescate hablado // ciclos 12+24: tras el rescate hablado el examen sigue en tu pregunta, no reinicia
   const STEP_NAMES = isReview ? ['Repaso', 'Piezas', 'Habla', 'Listo']
     : ['Escena', 'Frases', 'Piezas', 'Plantilla', 'Comprueba', 'Habla', 'Practica', 'Decide', 'Examen', 'Listo'];
   const IX = { phrases: 1, pieces: 2, structure: 3, soft: 4, voice: 5, scaffold: 6, decide: 7, exam: 8 };
@@ -863,6 +863,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           byIndex.forEach((x, j) => { x.disabled = true; if (j === q.correct) x.classList.add('right'); else if (j === i) x.classList.add('wrong'); });
           if (ok) { qi++; examQi = qi; fb.append(cta(qi >= QS.length ? 'Entendido · ver mi resultado' : 'Entendido · siguiente pregunta', () => qi >= QS.length ? completeDay(false) : ask())); } // ciclo 18: la explicación del examen espera tu toque, sin auto-avance
           else {
+            examFails[qi] = (examFails[qi] || 0) + 1;
+            if (examFails[qi] >= 2) fb.append(el('p', 'Segunda vez en esta pregunta, sin girar en círculo: la respuesta correcta es «' + q.options[q.correct] + '». Léela, repásala hablando y al volver ya la traes.', 'gm30-rescue-note')); // ciclo 32: el 2.º fallo ayuda de verdad
             const rescueBtn = cta('Repasar la frase hablando y reintentar', () => { rescue = true; stepVoice(); });
             fb.append(el('p', 'Sin castigos raros: vuelves a la frase, la dices en voz alta y el examen se abre otra vez. Así funciona la memoria.', 'gm30-rescue-note'), rescueBtn);
           }
