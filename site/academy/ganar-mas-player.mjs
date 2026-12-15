@@ -761,7 +761,24 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       transcript = null; chunks = [];
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      } catch { status.classList.add('error'); status.textContent = 'Error: no pude usar tu micrófono. Revisa el permiso del navegador y vuelve a tocar «Grabar mi voz»: sin tu voz, este paso no se puede completar.'; return; }
+      } catch { // ciclo 16: micrófono denegado no es callejón sin salida
+        status.classList.add('error');
+        status.textContent = 'No pude usar tu micrófono. Si fue el permiso, actívalo en tu navegador y toca «Grabar mi voz» otra vez. Y si hoy no se puede, no te quedas bloqueado: sigue y esta frase queda en tu repaso prioritario para decirla cuando el micrófono funcione.';
+        if (!card.querySelector('.gm30-mic-rescue')) {
+          const rescueBtn = cta('Seguir sin micrófono hoy · frase a mi repaso', () => {
+            const due = Math.min(30, d.n + 1);
+            const existing = plan.cards.find(c => c.day === d.n && c.due === due && !c.done);
+            if (existing) existing.priority = true; else plan.cards.push({ day: d.n, due, done: false, priority: true });
+            writePlan(storage, plan);
+            go.disabled = false; go.classList.remove('is-off');
+            status.textContent = 'Listo: la frase quedó en tu repaso prioritario. Toca el botón de seguir cuando quieras; tu voz la pulimos en el repaso.';
+            rescueBtn.remove();
+          });
+          rescueBtn.classList.add('gm30-mic-rescue');
+          status.after(rescueBtn);
+        }
+        return;
+      }
       try {
         recorder = new MediaRecorder(stream);
         recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
