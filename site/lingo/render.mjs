@@ -2,10 +2,10 @@
 // Render puro (estado → HTML) de todas las pantallas de KeloLingo.
 // Sin DOM: main.mjs inyecta estas cadenas y delega los eventos por data-action.
 // Pantallas: Inicio, Camino, Lección (9 tipos de ejercicio), Resultado,
-// Repaso, Ligas, Misiones y Tienda de gemas. Branding KELO: crema #FAF6ED,
-// verde #263D30, dorado #B59A69 (acentos, fonética y recompensas).
+// Repaso, Ligas, Misiones y Tienda de gemas. Branding KELO: crema #fff7e6,
+// verde #1f1a14, dorado #f2b01e (acentos, fonética y recompensas).
 
-import { characterHTML, chestHTML, moodFor } from './cast.mjs';
+import { characterHTML, chestHTML, moodFor, artURL } from './cast.mjs';
 import * as E from './engine.mjs';
 import { companionHTML, reactionFor } from './companion.mjs';
 import { icon } from './icons.mjs';
@@ -38,7 +38,7 @@ export function dailyRingHTML(state) {
 }
 
 /** v5 · Acentos de mundo por unidad (apagados y elegantes, paleta KELO). */
-export const UNIT_ACCENTS = ['#263D30', '#B45A32', '#2F6F6A', '#9A7B24', '#54687F', '#6E5560'];
+export const UNIT_ACCENTS = ['#9c5a18', '#0b7f7b', '#2b2620', '#8f5e00', '#4f6579', '#7a4b2a'];
 
 /** v5 · Medidor de combo de la lección: el fuego crece con la racha. */
 export function comboMeterHTML(combo) {
@@ -117,6 +117,7 @@ export function homeHTML(state, course, now = new Date(), opts = {}) {
       ${companionHTML(reaction)}
       <div class="kl-hero-meta">
         ${dailyRingHTML(state)}
+        <span class="kl-hero-guide">${characterHTML('kelito', { size: 84, mood: 'idle', enter: true })}</span>
         <span class="kl-hero-streak">${characterHTML('chispa', { size: 46, mood: state.streak > 0 ? 'idle' : 'sad' })} <b>${state.streak}</b>&nbsp;días de racha</span>
       </div>
       <div class="kl-hero-cta">
@@ -171,7 +172,7 @@ export function onboardingHTML(ob, questions = [], now = new Date()) {
   const bar = `<div class="kl-ob-dots" aria-hidden="true">${dots.map(s => `<i class="${s === ob.step ? 'is-on' : ''}"></i>`).join('')}</div>`;
   let inner;
   if (ob.step === 'welcome') {
-    inner = `${companionHTML(reactionFor('welcome', E.dayKey(now)))}
+    inner = `<div class="kl-ob-guide">${characterHTML('kelito', { size: 150, mood: 'idle', enter: true })}</div>
       <h1>¡Bienvenido a KeloLingo!</h1>
       <p class="kl-muted">Aprende el inglés que usas todos los días en Nueva York: trabajo, subway, tienda, renta y salud. Lecciones cortas, gratis y paso a paso. Yo te acompaño.</p>
       <div class="kl-actions"><button class="kl-btn kl-btn-primary" data-action="ob-next">Empezar</button>${skip}</div>`;
@@ -181,7 +182,7 @@ export function onboardingHTML(ob, questions = [], now = new Date()) {
       <div class="kl-options kl-goal-opts" role="radiogroup" aria-label="Meta diaria">${E.GOAL_OPTIONS.map(g => `<button class="kl-option ${ob.goalMin === g.min ? 'is-selected' : ''}" role="radio" aria-checked="${ob.goalMin === g.min}" data-action="ob-goal" data-min="${g.min}"><span class="kl-opt-letter" aria-hidden="true">${g.min}</span><span class="kl-opt-text"><b>${g.min} min al día</b> · ${g.label}<br><small>Meta: ${g.xp} XP</small></span></button>`).join('')}</div>
       <div class="kl-actions"><button class="kl-btn kl-btn-primary" data-action="ob-next">Continuar</button>${skip}</div>`;
   } else if (ob.step === 'placeAsk') {
-    inner = `${companionHTML(reactionFor('thinking', 'ob'), { size: 'sm' })}<h1>¿Ya sabes algo de inglés?</h1>
+    inner = `<div class="kl-ob-guide">${characterHTML('kelito', { size: 130, mood: 'think', enter: true })}</div><h1>¿Ya sabes algo de inglés?</h1>
       <p class="kl-muted">Una prueba rápida (6 preguntas, 1 minuto) puede llevarte directo a la unidad que te toca. Si prefieres, empiezas desde cero.</p>
       <div class="kl-actions"><button class="kl-btn kl-btn-primary" data-action="ob-place-start">Hacer la prueba rápida</button><button class="kl-btn" data-action="ob-place-zero">Empiezo desde cero</button>${skip}</div>`;
   } else if (ob.step === 'place') {
@@ -194,7 +195,7 @@ export function onboardingHTML(ob, questions = [], now = new Date()) {
   } else {
     const g = E.GOAL_OPTIONS.find(x => x.min === ob.goalMin) || E.GOAL_OPTIONS[1];
     const start = ob.skipUnits > 0 ? `Empiezas en la <b>Unidad ${ob.skipUnits + 1}</b>: la prueba mostró que ya dominas lo anterior.` : 'Empiezas en la <b>Unidad 1</b>, paso a paso.';
-    inner = `${companionHTML(reactionFor('perfect', 'ob'), { size: 'sm' })}<h1>¡Todo listo!</h1>
+    inner = `<div class="kl-ob-guide">${characterHTML('kelito', { size: 140, mood: 'jump', enter: true })}</div><h1>¡Todo listo!</h1>
       <div class="kl-card"><p><b>Tu meta:</b> ${g.min} min al día (${g.xp} XP).</p><p>${start}</p></div>
       <div class="kl-actions"><button class="kl-btn kl-btn-gold kl-btn-hero" data-action="ob-finish">Ir a mi primera lección</button></div>`;
   }
@@ -235,7 +236,9 @@ export function pathHTML(state, course, now = new Date()) {
     const doneUpTo = curIdx >= 0 ? curIdx : (complete ? items.length : -1);
     const nodes = items.map((s, i) => {
       const cls = s.state === 'done' ? 'is-done' : s.isCurrent ? 'is-current' : 'is-locked';
-      const nodeIcon = s.state === 'done' ? icon('star') : s.isCurrent ? icon('play') : icon('lock');
+      const isBoss = i === items.length - 1 && s.state !== 'done';
+      const art = s.state === 'done' ? 'nodo-completado' : isBoss ? 'nodo-jefe' : s.isCurrent ? 'nodo-disponible' : 'nodo-bloqueado';
+      const nodeIcon = `<img class="kl-node-art" src="${artURL(art)}" alt="" width="256" height="${art === 'nodo-jefe' ? 236 : 240}" ${s.isCurrent ? '' : 'loading="lazy" '}decoding="async" draggable="false">`;
       const { x, y } = pts[i];
       const guide = s.isCurrent ? `<span class="kl-guide ${x < 50 ? 'is-right' : 'is-left'}">${characterHTML('kelito', { size: 76, mood: 'talk' })}</span>` : '';
       return `<div class="kl-node-row" style="--x:${x};--y:${y}px;--delay:${i}">
@@ -250,7 +253,7 @@ export function pathHTML(state, course, now = new Date()) {
     const H = chestY + 150;
     const trail = `<svg class="kl-map-trail" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="kl-trail-bg" d="${trailPath(pts, items.length)}"/>${doneUpTo > 0 ? `<path class="kl-trail-done" d="${trailPath(pts, doneUpTo)}"/>` : ''}</svg>`;
     return `<section class="kl-unit kl-world" style="--unit-accent:${UNIT_ACCENTS[ui % UNIT_ACCENTS.length]}">
-      <header class="kl-unit-head"><div><h2>${esc(unit.title)}</h2><p>${esc(unit.desc)}</p></div><span class="kl-unit-num">Unidad ${ui + 1}</span></header>
+      <header class="kl-unit-head"><img class="kl-unit-art" src="${artURL('unidad-' + (ui % 6 + 1))}" alt="" width="256" height="256" loading="lazy" decoding="async" draggable="false"><div><h2>${esc(unit.title)}</h2><p>${esc(unit.desc)}</p></div><span class="kl-unit-num">Unidad ${ui + 1}</span></header>
       <div class="kl-path kl-map" style="height:${H}px">${trail}${nodes}${chest}</div>
     </section>`;
   }).join('');
@@ -335,7 +338,7 @@ export function resultHTML(state, summary, now = new Date()) {
     `<i style="--x:${(i * 41) % 100};--d:${(i % 8) * 0.14};--r:${(i * 67) % 360};--c:${i % 3}"></i>`).join('')}</div>`;
   const body = `<section class="kl-screen kl-result">
     ${confetti}
-    <div class="kl-cast-row">${characterHTML('kelito', { size: 150, mood: 'cheer', enter: true })}${characterHTML('chispa', { size: 78, mood: 'cheer', enter: true })}<span class="kl-streak-chip"><b>${state.streak}</b>${state.streak === 1 ? 'día de racha' : 'días de racha'}</span></div>
+    <div class="kl-cast-row">${characterHTML('kelito', { size: 150, mood: 'jump', enter: true })}${characterHTML('chispa', { size: 78, mood: 'cheer', enter: true })}<span class="kl-streak-chip"><b>${state.streak}</b>${state.streak === 1 ? 'día de racha' : 'días de racha'}</span></div>
     ${companionHTML(reaction)}
     <h1>${summary.memory ? '¡89 rondas de memoria!' : summary.practice ? '¡Práctica completada!' : '¡Lección completada!'}</h1>
     ${starsHTML(summary.accuracy)}

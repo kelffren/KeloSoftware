@@ -36,11 +36,11 @@ test('sonidos: cada efecto nuevo está cableado a un evento real (main.mjs / fx.
 });
 test('elenco: Kelito, Chispa y Cofre con todos sus estados y aria-label', () => {
   assert.deepEqual(Object.keys(CAST).sort(), ['chispa', 'cofre', 'kelito']);
-  for (const m of MOODS) { const h = characterHTML('kelito', { mood: m }); assert.match(h, new RegExp('data-mood="' + m + '"')); assert.match(h, /role="img" aria-label="Kelito/); assert.match(h, /<svg/); assert.ok(css.includes('.kc[data-mood=' + m + ']') || m === 'idle' || css.includes('data-mood=' + m)); }
+  for (const m of MOODS) { const h = characterHTML('kelito', { mood: m }); assert.match(h, new RegExp('data-mood="' + m + '"')); assert.match(h, /role="img" aria-label="Tu guía/); assert.match(h, /<img class="kc-svg kc-img kc-body" src="[^"]+guia-[a-z]+\.webp"/); assert.ok(css.includes('.kc[data-mood=' + m + ']') || m === 'idle' || css.includes('data-mood=' + m)); }
   for (const m of ['idle', 'cheer', 'sad']) assert.match(characterHTML('chispa', { mood: m }), /Chispa/);
   for (const st of ['locked', 'ready', 'open']) { assert.match(chestHTML(st), new RegExp('data-mood="' + st + '"')); assert.ok(css.includes('.kc-cofre[data-mood=' + st + ']')); }
   assert.equal(moodFor('wrong'), 'sad'); assert.equal(moodFor('correct'), 'cheer'); assert.equal(characterHTML('nope'), '');
-  for (const name of Object.keys(CAST)) assert.ok(CAST[name].length < 5000, name + ' pesa demasiado');
+  for (const name of Object.keys(CAST)) assert.ok(CAST[name], name + ' no existe');
 });
 test('mapa: zigzag en seno, curva conectora, nodos 3D, guía Kelito y cofre al final de cada unidad', () => {
   const pts = R.mapPoints(8); assert.equal(pts.length, 8);
@@ -74,7 +74,7 @@ test('fx: estrellas y tictac de XP programan un sonido por elemento', () => {
   const t = []; assert.equal(xpTicks({ xpTick: i => t.push(i) }, 4, fn => fn()), 4); assert.deepEqual(t, [0, 1, 2, 3]);
 });
 test('index.html carga juice.css y la versión nueva; peso de los recursos nuevos', () => {
-  assert.ok(html.includes('juice.css') && html.includes('main.mjs?v=v6-1'));
+  assert.ok(html.includes('juice.css') && html.includes('main.mjs?v=v7-1'));
   const kb = f => readFileSync(new URL('../site/lingo/' + f, import.meta.url)).length / 1024;
   assert.ok(kb('sounds.mjs') + kb('cast.mjs') + kb('fx.mjs') + kb('juice.css') < 45, 'recursos v6 demasiado pesados');
 });

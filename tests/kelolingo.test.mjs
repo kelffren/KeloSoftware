@@ -217,7 +217,7 @@ t('render: los 9 tipos de ejercicio pintan su control', () => {
 });
 t('CSS con la paleta KELO oficial y sin placeholders en ningún archivo', () => {
   const css = readFileSync(new URL('../site/lingo/kelolingo.css', import.meta.url), 'utf8');
-  for (const color of ['#FAF6ED', '#263D30', '#B59A69']) assert.ok(css.includes(color), `CSS sin ${color}`);
+  for (const color of ['#FFF7E6', '#1F1A14', '#F2B01E']) assert.ok(css.toLowerCase().includes(color.toLowerCase()), `CSS sin ${color}`);
   for (const f of ['content.mjs', 'engine.mjs', 'companion.mjs', 'render.mjs', 'main.mjs', 'audio.mjs', 'sounds.mjs', 'index.html']) {
     const text = readFileSync(new URL('../site/lingo/' + f, import.meta.url), 'utf8');
     assert.ok(!/\bTODO\b|\bPLACEHOLDER\b|Lorem ipsum/.test(text), `${f} contiene placeholder`);
