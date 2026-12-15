@@ -84,6 +84,18 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
     phText.children[1].lang='en';
     const speak=btn(undefined,()=>gmeSpeak(phrase[0]),'gme-speak');speak.setAttribute('aria-label','Escuchar la frase del día en inglés: '+phrase[0]);speak.innerHTML=GME_SVG.volume;
     ph.append(phText,speak);page.append(ph);
+    /* mejora 41/50 enganche: frase del día en portada con Escuchar, cambia cada día del calendario */
+    {const pool=DAYS.slice(0,Math.max(1,day)).flatMap(d=>d.phrases);
+     const now=new Date();const doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
+     const daily=pool[doy%pool.length],tomorrow=pool[(doy+1)%pool.length];
+     const weekday=now.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
+     const box=el('section',undefined,'gm-daily');box.setAttribute('aria-label','Frase del día, '+weekday+': '+daily[0]);
+     const hear=btn(undefined,()=>{sfx('kelo.sfx.correct');gmeSpeak(daily[0])},'gme-start gm-daily-hear');
+     hear.append(el('span','▶ Escuchar la de hoy'));
+     box.append(el('p','📅 Frase del día · '+weekday,'gm-daily-title'),
+       el('strong',daily[0],'gm-daily-phrase'),el('p',daily[1],'gm-daily-es'),hear,
+       el('p','Mañana cambia sola: empieza con «'+tomorrow[0].split(' ')[0]+' …» y el resto te espera aquí.','gm-daily-next'));
+     page.append(box);}
   }
   const ruta=el('section',undefined,'gme-route');ruta.id='gme-ruta';ruta.setAttribute('aria-label','Tu ruta');
   const rHead=el('div',undefined,'gme-route-head');rHead.append(el('h2','Tu ruta'));
