@@ -27,6 +27,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7f3ea;font-family:"C
  box-shadow:0 2px 7px rgba(90,70,40,.28),inset 0 1px 0 #ffffff;display:grid;place-items:center;text-decoration:none}
 .boton-piedra:active{transform:scale(.94)}
 #brujula{background:radial-gradient(circle at 35% 30%,#7a5a28,#43300f 75%);color:var(--oro2);border-color:#c99b3f;font-size:22px}
+#ejemplo{display:none;position:fixed;top:calc(108px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;white-space:nowrap;
+ background:#7a2436;color:#fff3e2;border:1.5px solid #ffb3c2;border-radius:999px;padding:4px 14px;font-size:14.5px;font-weight:800;letter-spacing:.04em;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+#ejemplo.ver{display:block}
+#confirmar{display:none;margin:12px 0;padding:14px;border:2.5px solid #b3261e;border-radius:14px;background:linear-gradient(180deg,#fff5f3,#fde8e4);color:#5a1410}
+#confirmar.ver{display:block}
+#confirmar p{font-size:17px;font-weight:700}
+#confirmar .fila{display:flex;gap:10px;margin-top:10px}
+#confirmar button{flex:1;min-height:52px;border-radius:12px;cursor:pointer;font-family:inherit;font-size:16.5px;font-weight:800}
+#cf-no{border:2px solid #b08d4f;background:#fffdf8;color:#3d2a1a}
+#cf-si{border:2px solid #7a1410;background:linear-gradient(180deg,#d64541,#a81f1a);color:#fff}
+body.nordico #confirmar{background:linear-gradient(180deg,#2b1214,#1a0b0e);color:#ffd9d4}
 #contador{max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;position:fixed;top:calc(76px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;white-space:nowrap;
  background:rgba(255,253,248,.93);color:#3d2a1a;border:1px solid #b08d4f;box-shadow:0 2px 9px rgba(90,70,40,.22);border-radius:999px;padding:3px 14px;font-size:16px;font-weight:600;letter-spacing:.03em}
 /* botones flotantes */
@@ -283,6 +294,7 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   <button class="boton-piedra" id="brujula" aria-label="Brújula: volver a la raíz del árbol">✦</button>
 </header>
 <div id="contador">Cargando tu árbol…</div>
+<div id="ejemplo" role="status">👀 EJEMPLO · así se verá tu árbol, no es tu progreso</div>
 <section id="mision" aria-label="Tu próxima palabra">
   <div class="m-cabeza">
     <img class="m-kelffren" id="m-kelffren" src="../academy/assets/ganar-mas-espacio/kelffren-avatar.webp" alt="Kelffren te acompaña" onerror="this.style.display='none'">
@@ -334,7 +346,13 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
     <a href="../word-rush/">▶ Word Rush</a> · <a href="../academy/time-rush/">▶ Time Rush</a> ·
     <a href="../lingo/">▶ KeloLingo</a> · <a href="../rpg/">▶ KELO RPG</a> · <a href="../academy/">▶ El curso</a></p>
     <button class="opcion" id="op-cero">Empezar de cero (apagar todo el árbol)</button>
-    <button class="opcion" id="op-muestra">Restaurar muestra (como la foto)</button>
+    <button class="opcion" id="op-muestra">Ver la muestra de ejemplo (como la foto)</button>
+    <button class="opcion" id="op-respaldo" style="display:none"></button>
+    <div id="confirmar" role="alertdialog" aria-labelledby="cf-titulo" aria-describedby="cf-texto">
+      <p id="cf-titulo">⚠️ Espera: esto borra tu progreso</p><p id="cf-texto"></p>
+      <div class="fila"><button type="button" id="cf-no">No, conservar mi progreso</button>
+      <button type="button" id="cf-si">Sí, borrarlo</button></div>
+    </div>
     <button class="opcion" id="op-fuego">Encender el fuego otra vez 🔥</button>
     <button class="opcion" id="op-estilo">Estilo</button>
     <button class="opcion" id="op-sonido">Sonido: sí 🔊</button>
@@ -425,17 +443,18 @@ for(let i=0;i<nodos.length;i++){const cerca=[[1e18,-1],[1e18,-1],[1e18,-1]];
 const UMBRALES=[0,0,30,80,160,280,450,680,980,1400];
 function nivelDe(pts){let n=1;for(let k=2;k<=9;k++)if(pts>=UMBRALES[k])n=k;return n}
 function sincroniza(n){n.nv=nivelDe(n.pts);n.p=n.pts>0?Math.max(6,Math.min(100,Math.round(n.pts/14))):0}
-let ultima='good',ultimaVisita=Date.now(),nuevasVisita=[];const sesionArbol={};
+let ultima='good',ultimaVisita=Date.now(),nuevasVisita=[],esMuestra=false;const sesionArbol={};
 function guarda(){try{const m={};for(const n of nodos)if(n.pts>0||n.a||n.i||n.t)m[n.clave]={p:n.p,a:n.a,i:n.i,pts:n.pts,nv:n.nv,f:n.f,t:n.t,u:n.u};
-  localStorage.setItem(CLAVE,JSON.stringify({v:2,m,ultima,vista:ultimaVisita}))}catch(e){}}
-function siembra(){for(const n of nodos){n.pts=(SEMILLA[n.clave]||0)*14;sincroniza(n);n.a=n.p?Math.round(n.p/12):0;n.i=n.p?1:0;n.f=n.p?'Muestra':'';n.t=n.p?1:0;n.u=n.t}ultima='good'}
+  let previo={};try{previo=JSON.parse(localStorage.getItem(CLAVE)||'{}')||{}}catch(e){}
+  localStorage.setItem(CLAVE,JSON.stringify(Object.assign({},previo,{v:2,m,ultima,vista:ultimaVisita,muestra:esMuestra})))}catch(e){}}
+function siembra(){esMuestra=true;for(const n of nodos){n.pts=(SEMILLA[n.clave]||0)*14;sincroniza(n);n.a=n.p?Math.round(n.p/12):0;n.i=n.p?1:0;n.f=n.p?'Muestra':'';n.t=n.p?1:0;n.u=n.t}ultima='good'}
 function carga(){let guardado=null;try{guardado=JSON.parse(localStorage.getItem(CLAVE)||'null')}catch(e){}
   if(guardado&&guardado.m){const vistaAnterior=guardado.vista||0;
     for(const n of nodos){const g=guardado.m[n.clave];if(g){n.a=g.a|0;n.i=g.i|0;
       n.pts=typeof g.pts==='number'?g.pts:(g.p|0)*14;n.f=g.f||'Árbol';n.t=g.t||(n.pts>0?1:0);n.u=g.u||n.t;sincroniza(n);
       if(vistaAnterior&&n.t>vistaAnterior)nuevasVisita.push(n)}}
-    ultima=guardado.ultima||'good'}
-  else{siembra()}
+    ultima=guardado.ultima||'good';esMuestra=!!guardado.muestra}
+  else{ultima='be'} /* nuevo: 0 honesto, nada de progreso inventado */
   /* Word Rush ya conquistadas: se encienden sin bajar nunca la maestría */
   try{const wr=JSON.parse(localStorage.getItem('kelo-word-rush')||'{}');
     for(const slug of (wr.done||[])){const i=indice.get(String(slug).toLowerCase());
@@ -591,7 +610,7 @@ function dibujaIgniciones(ahora){
 const MED={x:0,y:600,r:126};
 let medIgnicion=0;
 function progresoTotal(){let s=0,enc=0,n9=0,pts=0;
-  for(const n of nodos){pts+=n.pts;if(!n.oficial)continue;
+  for(const n of nodos){if(!n.oficial)continue;pts+=n.pts;
     s+=Math.min(n.pts,1400);if(n.p>0)enc++;if(n.nv>=9)n9++}
   const real=s/(721*1400);
   return{real,visible:Math.sqrt(real),enc,n9,pts}}
@@ -1085,9 +1104,9 @@ function dibuja(ahora){if(document.hidden){enPausa=true;return}
   ctx.restore()}
 /* --- ficha --- */
 let seleccionada=null;
-function contador(){const enc=nodos.filter(n=>n.p>0).length,mas=nodos.filter(n=>n.nv>=9).length,
-  total=nodos.reduce((s,n)=>s+n.pts,0);
-  $('#contador').textContent=`🌳 ${enc}/721 encendidas · ${mas} en Nivel 9 · ${total.toLocaleString('es')} pts`;
+function contador(){const t=progresoTotal();
+  $('#contador').textContent=`🌳 ${t.enc}/721 encendidas · ${t.n9} en Nivel 9 · ${t.pts.toLocaleString('es')} pts`;
+  $('#ejemplo').classList.toggle('ver',esMuestra);
   if(typeof pintaMision==='function')pintaMision()}
 /* panel premium: la barra se llena con corriente dorada y el % cuenta */
 let panelMostrado={clave:null,p:0,nv:0},panelAnim=null;
@@ -1141,12 +1160,14 @@ function componentes(){const visto=new Set(),comp=new Map();let id=0;
     const pila=[i];visto.add(i);
     while(pila.length){const u=pila.pop();comp.set(u,id);
       for(const v of vecinas[u])if(nodos[v].p&&!visto.has(v)){visto.add(v);pila.push(v)}}}return comp}
-function registrarVista(palabra,origen){const i=indice.get(String(palabra).toLowerCase());
+function progresoReal(){if(!esMuestra)return;esMuestra=false;
+  for(const n of nodos)if(n.f==='Muestra'){n.p=0;n.a=0;n.i=0;n.pts=0;n.nv=1;n.f='';n.t=0;n.u=0}}
+function registrarVista(palabra,origen){progresoReal();const i=indice.get(String(palabra).toLowerCase());
   if(i==null)return false;const n=nodos[i];if(n.t)return true;
   n.t=Date.now();n.u=n.t;n.f=origen||'Árbol';n.pts+=5;sincroniza(n);ultima=n.clave;guarda();
   ignicion(n,'descubrir');if(typeof suena==='function')suena('encender');
   if(seleccionada===n)muestraFicha(n);contador();return true}
-function registrarAcierto(palabra,origen,base){const i=indice.get(String(palabra).toLowerCase());
+function registrarAcierto(palabra,origen,base){progresoReal();const i=indice.get(String(palabra).toLowerCase());
   if(i==null)return false;const n=nodos[i],antes=componentes(),estaba=n.p>0,nvAntes=n.nv;
   const k=n.clave+'|'+(origen||'Árbol');sesionArbol[k]=(sesionArbol[k]||0)+1;
   let pts=base||10;if(sesionArbol[k]>3)pts=Math.max(2,Math.ceil(pts/2));
@@ -1212,12 +1233,47 @@ $('#reto-cerrar').onclick=()=>$('#hoja-reto').classList.remove('abierta');
 /* --- opciones --- */
 $('#opciones').onclick=()=>$('#hoja-opciones').classList.add('abierta');
 $('#op-cerrar').onclick=()=>$('#hoja-opciones').classList.remove('abierta');
-$('#op-cero').onclick=()=>{for(const n of nodos){n.p=0;n.a=0;n.i=0;n.pts=0;n.nv=1;n.f='';n.t=0;n.u=0}ultima='hello';guarda();
-  $('#hoja-opciones').classList.remove('abierta');muestraFicha(nodos[indice.get('hello')]);
-  vistaRaiz();avisa('Árbol apagado: enciende tu primera palabra ✦')};
-$('#op-muestra').onclick=()=>{siembra();guarda();
-  $('#hoja-opciones').classList.remove('abierta');muestraFicha(nodos[indice.get('good')]);
-  vistaRaiz();avisa('Muestra restaurada, como tu foto ✦')};
+/* Confirmación dura: un toque NUNCA borra. Paso 1 explica qué se pierde con
+   tus números reales; solo el botón rojo del paso 2 ejecuta. Antes de borrar
+   se guarda un respaldo recuperable desde Opciones. */
+const RESPALDO_CLAVE='kelo-arbol-respaldo-v1';let accionPendiente=null;
+function textoPerdida(){const t=progresoTotal();
+  return t.enc?`Se borrarán tus ${t.enc} palabras encendidas y tus ${t.pts.toLocaleString('es')} pts. Quedará guardado un respaldo por si quieres recuperarlo.`
+    :'Ahora mismo no tienes progreso que perder (0/721).'}
+let sinRespaldo=false;
+function pedirConfirmacion(accion,texto,botonSi,noRespaldar){accionPendiente=accion;sinRespaldo=!!noRespaldar;
+  $('#cf-texto').textContent=texto;$('#cf-si').textContent=botonSi;
+  $('#confirmar').classList.add('ver');$('#cf-no').focus();
+  $('#confirmar').scrollIntoView({block:'center'})}
+function cierraConfirmacion(){accionPendiente=null;$('#confirmar').classList.remove('ver')}
+function guardaRespaldo(){try{const actual=localStorage.getItem(CLAVE);
+  if(actual)localStorage.setItem(RESPALDO_CLAVE,actual)}catch(e){}pintaRespaldo()}
+function pintaRespaldo(){let r=null;try{r=JSON.parse(localStorage.getItem(RESPALDO_CLAVE)||'null')}catch(e){}
+  const b=$('#op-respaldo');if(!r||!r.m){b.style.display='none';return}
+  const enc=Object.values(r.m).filter(w=>w.t&&w.f!=='Muestra').length;
+  b.style.display='block';b.textContent=`↩️ Recuperar mi progreso anterior (${enc} palabras)`}
+function trasBorrar(ficha,aviso){cierraConfirmacion();misionCache='';
+  $('#hoja-opciones').classList.remove('abierta');muestraFicha(nodos[indice.get(ficha)]);
+  vistaRaiz();contador();avisa(aviso)}
+$('#cf-no').onclick=()=>{cierraConfirmacion();avisa('Tu progreso sigue intacto 🌳')};
+$('#cf-si').onclick=()=>{const a=accionPendiente;if(!a)return;if(!sinRespaldo)guardaRespaldo();a()};
+$('#op-cero').onclick=()=>pedirConfirmacion(()=>{
+  for(const n of nodos){n.p=0;n.a=0;n.i=0;n.pts=0;n.nv=1;n.f='';n.t=0;n.u=0}
+  ultima='be';esMuestra=false;guarda();trasBorrar('be','Árbol apagado: enciende tu primera palabra ✦')},
+  textoPerdida()+' Empezarás de cero, con el árbol apagado.','Sí, borrar y empezar de cero');
+$('#op-muestra').onclick=()=>pedirConfirmacion(()=>{siembra();guarda();
+  trasBorrar('good','👀 Esto es un EJEMPLO, no tu progreso')},
+  textoPerdida()+' En su lugar verás la muestra de ejemplo, etiquetada como ejemplo en pantalla.','Sí, borrar y ver el ejemplo');
+$('#op-respaldo').onclick=()=>pedirConfirmacion(()=>{
+  let r=null;try{r=JSON.parse(localStorage.getItem(RESPALDO_CLAVE)||'null')}catch(e){}
+  if(!r)return;localStorage.setItem(CLAVE,JSON.stringify(r));
+  for(const n of nodos){const g=r.m[n.clave];n.a=g?g.a|0:0;n.i=g?g.i|0:0;
+    n.pts=g?(typeof g.pts==='number'?g.pts:(g.p|0)*14):0;n.f=g?g.f||'Árbol':'';
+    n.t=g?g.t||0:0;n.u=g?g.u||n.t:0;sincroniza(n)}
+  ultima=r.ultima||'be';esMuestra=!!r.muestra;guarda();
+  trasBorrar(ultima,'↩️ Tu progreso anterior está de vuelta 🌳')},
+  textoPerdida()+' Se sustituirá por el respaldo guardado.','Sí, recuperar el respaldo',true);
+pintaRespaldo();
 /* --- botones de cámara --- */
 $('#brujula').onclick=vistaRaiz;
 $('#vista-completa').onclick=()=>{vistaCompleta();avisa('Tu territorio completo: 721 palabras')};
@@ -1335,7 +1391,8 @@ function pintaMision(){const t=totales(),clave=t.enc+'|'+t.pts;
   const prox=proximaPalabra();
   if(prox){misionNodo=prox;
     $('#m-palabra').textContent=prox.word.toUpperCase();
-    $('#m-significa').textContent=(prox.meaning?'«'+prox.meaning+'» · ':'')+'al verla se enciende en Nivel 1';
+    $('#m-significa').textContent=t.enc===0&&!esMuestra?'Tu árbol empieza en 0. Enciende tu primera palabra jugando:'
+      :(prox.meaning?'«'+prox.meaning+'» · ':'')+'al verla se enciende en Nivel 1';
     const j=JUEGOS.wordrush,cta=$('#m-cta');
     cta.href=j.url;cta.textContent='▶ Enciéndela en '+j.nombre;
     $('#m-aqui').textContent='o practícala aquí'}
@@ -1393,7 +1450,7 @@ $('#m-casi').onclick=()=>{if(!casiNodo)return;muestraFicha(casiNodo);
    enciende 3 palabras nuevas hoy o suma +40 pts, lo que llegue antes. */
 const MISION_CLAVE='kelo-arbol-mision-v1';
 const diaDe=(t)=>{const d=new Date(t||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function totales(){let enc=0,pts=0;for(const n of nodos){pts+=n.pts;if(n.oficial&&n.p>0)enc++}return{enc,pts}}
+function totales(){const t=progresoTotal();return{enc:t.enc,pts:t.pts}} /* una sola fuente: progresoTotal */
 let misionDia=null;
 function cargaMisionDia(){if(misionDia&&misionDia.dia===diaDe())return misionDia;
   let g=null;try{g=JSON.parse(localStorage.getItem(MISION_CLAVE)||'null')}catch(e){}
