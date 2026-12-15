@@ -4,7 +4,7 @@
 // el compañero Kelffren y los marcadores de marca en el render y el CSS.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, validateCourse, checkAnswer, normalizeAnswer, scoreSpeech, LEVELS, LEVEL_IDS, JARGON, densityStats, explanationText, UNIT_EXAMS } from '../site/lingo/content.mjs';
+import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, validateCourse, checkAnswer, normalizeAnswer, scoreSpeech, LEVELS, LEVEL_IDS, JARGON, densityStats, explanationText, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, examCoverage } from '../site/lingo/content.mjs';
 import * as E from '../site/lingo/engine.mjs';
 import { reactionFor, CLIPS, LINES, companionHTML, clipUrls, alphaFormat, isSafariOrIOS, enhanceCompanions } from '../site/lingo/companion.mjs';
 import * as R from '../site/lingo/render.mjs';
@@ -441,6 +441,35 @@ t('examen de unidad: 16 preguntas mezcladas por unidad, resolubles, botón en Ca
   assert.ok(R.pathHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('data-action="start-exam"'), 'Camino sin botón de examen');
   const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
   assert.ok(main.includes('startExam') && main.includes('ALL_EXAM_EXERCISES'), 'main sin examen jugable');
+});
+
+t('puerta A1 simulado Cambridge: 29 tareas originales, nota por parte 8/10 y ninguna <6/10, cobertura previa', () => {
+  const gate = LEVEL_GATES.find(g => g.level === 'A1'); assert.ok(gate, 'sin puerta A1');
+  assert.deepEqual(gate.parts.map(p => [p.id, p.exercises.length]), [['listening', 10], ['reading_writing', 15], ['speaking', 4]]);
+  assert.equal(ALL_GATE_EXERCISES.length, 29);
+  for (const ex of ALL_GATE_EXERCISES) {
+    assert.ok(ex.reviewUnit && ex.why, `${ex.id} sin repaso/explicación`);
+    if (ex.options) { assert.equal(ex.options.filter(o => o.correct).length, 1, ex.id); assert.ok(checkAnswer(ex, ex.options.findIndex(o => o.correct)), ex.id); }
+    else if (ex.writeCheck) {
+      assert.ok(checkAnswer(ex, 'Hi boss, I am very sorry. Today I arrive late because the train is slow. I arrive at 9:30 in the morning. Thank you very much for your help today.'), 'writing válido rechazado');
+      assert.ok(!checkAnswer(ex, 'Hi boss, late.'), 'writing corto aceptado');
+    } else assert.ok(checkAnswer(ex, true), `${ex.id} SPEAK bloquea`);
+    assert.ok(R.exerciseHTML(ex, {}).length > 80, `render vacío ${ex.id}`);
+  }
+  const all = Object.fromEntries(ALL_GATE_EXERCISES.map(e => [e.id, true]));
+  assert.ok(gateScore(gate, all).pass, 'perfecto no aprueba');
+  const weakSpeak = { ...all }; for (const e of gate.parts[2].exercises.slice(0, 3)) weakSpeak[e.id] = false;
+  assert.ok(!gateScore(gate, weakSpeak).pass, 'parte bajo 6/10 aprueba');
+  const cov = examCoverage('A1');
+  for (const [task, c] of Object.entries(cov)) assert.ok(c.ok, `cobertura ${task}: ${c.count} en ${c.units} unidades`);
+  const s = E.freshState(D('2026-12-15T10:00:00'));
+  assert.ok(R.pathHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('Puerta A1'), 'Camino sin puerta');
+  for (const l of ALL_LESSONS) s.lessonsDone[l.id] = { at: 'x' };
+  assert.ok(R.pathHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('data-action="start-gate"'), 'puerta no se abre al cerrar A1');
+  const res = R.resultHTML(s, { lessonId: 'gate-A1', practice: true, xp: 0, gems: 0, accuracy: 100, errors: [], perfect: true, gate: { level: 'A1', ...gateScore(gate, all) } }, D('2026-12-15T10:00:00'));
+  assert.ok(res.includes('listo para presentarte') && !res.includes('apruebas seguro'), 'resultado puerta sin frase honesta');
+  const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
+  assert.ok(main.includes('startGate') && main.includes('ALL_GATE_EXERCISES'), 'main sin puerta jugable');
 });
 
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);

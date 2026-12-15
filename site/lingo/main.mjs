@@ -6,7 +6,7 @@
 // Regla KELO de lectura activa: al acertar, la respuesta correcta se lee en voz
 // alta (archivo de la KELO Audio Library o TTS robusto) en ese mismo momento.
 
-import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs';
+import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs';
 import * as E from './engine.mjs';
 import * as R from './render.mjs';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
@@ -32,6 +32,7 @@ let pendingUnlock = false; // tras completar una lección, el nodo nuevo se "des
 const exerciseById = new Map(ALL_EXERCISES.map(e => [e.id, e]));
 for (const round of MEMORY_ROUNDS) exerciseById.set(round.id, round);
 for (const ex of ALL_EXAM_EXERCISES) exerciseById.set(ex.id, ex);
+for (const ex of ALL_GATE_EXERCISES) exerciseById.set(ex.id, ex);
 const lessonById = new Map(COURSE.units.flatMap(u => u.lessons.map(l => [l.id, { lesson: l, unit: u }])));
 
 const embedded = document.documentElement.classList.contains('kl-embedded');
@@ -171,6 +172,12 @@ function startExam(unitId) {
   paintExercise();
   speakPrompt();
 }
+function startGate(level) {
+  const gate = LEVEL_GATES.find(g => g.level === level); if (!gate) return;
+  session = { queue: gate.parts.flatMap(p => p.exercises.map(e => e.id)), index: 0, lessonId: null, unitId: null, practice: true, review: false, gate: level, gateResults: {}, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0, ui: {} };
+  paintExercise();
+  speakPrompt();
+}
 function startReview() {
   const ids = E.dueReviews(state).map(id => exerciseById.has(id) ? id : null).filter(Boolean).slice(0, 10);
   if (!ids.length) { go('review'); return; }
@@ -195,7 +202,7 @@ function paintExercise(feedback = null) {
   const ex = currentExercise();
   if (!feedback && ex) try{window.KeloArbolBus?.registrarVista(ex.say||ex.answer||(ex.pairs?ex.pairs.map(q=>q.en).join(' '):''),'KeloLingo')}catch(e){} // 🌳 verla la descubre
   const percent = session.queue.length ? (session.index / session.queue.length) * 100 : 0;
-  const label = `${session.index + 1} de ${session.queue.length}`;
+  const label = `${ex?.partName ? ex.partName + ' · ' : ''}${session.index + 1} de ${session.queue.length}`;
   const head = R.lessonHeadHTML(state, percent, label);
   const companion = companionHTML(reactionFor(session.index === 0 ? 'lessonStart' : 'thinking', ex.id), { size: 'sm' });
   const lesson = session.lessonId ? lessonById.get(session.lessonId).lesson : null;
@@ -286,7 +293,7 @@ function doCheck() {
   session.xp += result.xpGained;
   if (ok) {
     session.combo += 1;
-    if (firstTry) session.correctFirst += 1;
+    if (firstTry) { session.correctFirst += 1; if (session.gate) session.gateResults[ex.id] = true; }
     sounds.correct(session.combo - 1); // sube un semitono con cada acierto seguido
     if (session.combo >= 3) setTimeout(() => sounds.streak(), 260);
     try { navigator.vibrate?.(10); } catch {}
@@ -294,7 +301,7 @@ function doCheck() {
     const said = spokenAnswer(ex);
     if (said) speak(window, said, { lang: 'en-US' }).catch(() => {});
   } else {
-    session.combo = 0; (session.failedIds ??= new Set()).add(ex.id);
+    session.combo = 0; (session.failedIds ??= new Set()).add(ex.id); if (session.gate && firstTry) session.gateResults[ex.id] = false;
     if (result.heartLost) sounds.heartLost(); else sounds.wrong();
     try { navigator.vibrate?.([12, 36, 12]); } catch {}
     if (!session.errors.find(e => e.id === ex.id)) session.errors.push(ex);
@@ -384,8 +391,8 @@ function finishSession(outOfHearts = false) {
   const total = s.queue.length ? Math.max(1, new Set(s.queue).size) : 1;
   const accuracy = Math.round(100 * s.correctFirst / total);
   show(R.resultHTML(state, {
-    lessonId: s.lessonId || (s.exam ? 'exam' : s.memory ? 'memory' : 'review'), practice: s.practice, memory: !!s.memory, exam: !!s.exam, xp: s.xp, gems,
-    accuracy, errors: s.errors, perfect: s.errors.length === 0, unitJustCompleted, courseComplete: E.courseComplete(COURSE, state),
+    lessonId: s.lessonId || (s.gate ? 'gate-' + s.gate : s.exam ? 'exam' : s.memory ? 'memory' : 'review'), practice: s.practice, memory: !!s.memory, exam: !!s.exam, xp: s.xp, gems,
+    accuracy, errors: s.errors, gate: s.gate ? { level: s.gate, ...gateScore(LEVEL_GATES.find(g => g.level === s.gate), s.gateResults || {}) } : null, perfect: s.errors.length === 0, unitJustCompleted, courseComplete: E.courseComplete(COURSE, state),
   }, new Date()));
   if (unitJustCompleted) sounds.levelUp();
   // El confeti ya cae solo por CSS; aquí solo falta el count-up de números.
@@ -427,6 +434,7 @@ root.addEventListener('click', ev => {
   else if (action === 'start-lesson') { sounds.select(); snapDay(); startLesson(btn.dataset.lesson); }
   else if (action === 'start-review') { sounds.select(); snapDay(); startReview(); }
   else if (action === 'start-exam') { sounds.select(); snapDay(); startExam(btn.dataset.unit); }
+  else if (action === 'start-gate') { sounds.select(); snapDay(); startGate(btn.dataset.level); }
   else if (action === 'start-memory') { sounds.select(); snapDay(); startMemory(); }
   else if (action === 'exit-lesson') {
     if (session && session.index > 0 && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.setAttribute('aria-label', 'Salir de verdad'); btn.textContent = '?'; return; }
