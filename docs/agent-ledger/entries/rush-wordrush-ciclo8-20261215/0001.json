@@ -1,0 +1,24 @@
+{
+  "task": "rush-wordrush-ciclo8-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-wordrush-ciclo8-20261215",
+  "base": "7b8579eb3bdd97d1cbd1409f2facd197eafd7283",
+  "summary": "Salida ✕ de partida, teclado Enter/Espacio, aria-live, zoom permitido, contraste AA, objetivos 44px, stage mini sin solapes y fix tap-para-seguir (no se dispara con el toque de respuesta).",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo8-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Veredicto ojo/oído del fundador en iPhone; merges serializados por coordinador.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T10:13:36.000Z",
+  "previous": null
+}
