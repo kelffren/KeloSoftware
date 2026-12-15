@@ -674,7 +674,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const result = el('div', undefined, 'gm30-voice-result'); result.hidden = true;
     const go = cta(isReview ? 'Terminar el repaso' : rescue ? 'Volver al examen' : 'Practicar con ayuda', () => isReview ? completeDay(true) : rescue ? stepExam() : stepGap());
     go.disabled = true; go.classList.add('is-off');
-    let recording = false, starting = false, chunks = [], startedAt = 0, transcript = null; /* ciclo 47: doble toque en Grabar no abre dos micrófonos */
+    let recording = false, starting = false, chunks = [], startedAt = 0, transcript = null, recToken = 0; /* ciclo 47: doble toque en Grabar no abre dos micrófonos; ciclo 49: la auto-parada de 15 s no corta tu segunda grabación */
     /* Medición EN VIVO de la voz (v2): un AnalyserNode escucha el micrófono MIENTRAS graba y guarda el RMS
      * cada 100 ms. Es la única medición fiable en iPhone: Safari no expone reconocimiento de voz a la web y
      * decodeAudioData suele fallar con el blob que graba su MediaRecorder — la v1, al fallar, puntuaba con
@@ -843,7 +843,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       recBtn.classList.add('recording'); stage.classList.add('is-recording'); setSpeaker('tu'); narrator.cancel();
       recBtn.querySelector('span').textContent = 'Grabando… toca para parar';
       status.textContent = 'Te escucho: di la frase completa, en voz alta.';
-      later(() => { if (recording) { try { recorder?.stop(); } catch {} try { recog?.stop(); } catch {} } }, 15000);
+      const myToken = ++recToken; later(() => { if (recording && recToken === myToken) { try { recorder?.stop(); } catch {} try { recog?.stop(); } catch {} } }, 15000); // ciclo 49: solo la grabación dueña del temporizador se para sola
     };
     /* ciclo 25: si hoy no puedes hablar en voz alta (bus, trabajo, timidez) no es callejón:
      * misma tarjeta prioritaria que el rescate de micrófono; la frase no se regala. */
