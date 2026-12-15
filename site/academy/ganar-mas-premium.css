@@ -962,3 +962,9 @@
 .gm-goal-picks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .gm-goal-pick{padding:10px 16px;border-radius:99px;border:1px solid rgba(232,199,102,.6);background:transparent;color:#f0d488;font-weight:800;cursor:pointer}
 .gm-goal-pick.is-on{background:linear-gradient(90deg,#b8912f,#e8c766);color:#241d10}
+
+/* mejora 35/50 enganche: tu yo de mañana */
+.gm-tomorrow{margin:14px 0;padding:16px;border-radius:18px;text-align:center;background:linear-gradient(160deg,rgba(255,170,80,.18),rgba(20,16,10,.45));border:1px solid rgba(255,190,100,.55)}
+.gm-tomorrow-title{margin:0 0 8px;font-weight:900;color:#ffb35c;font-size:16px}
+.gm-tomorrow-txt{margin:0;color:#f5f5f7;font-weight:700;line-height:1.45}
+.gm-tomorrow-note{margin:12px 0 8px;color:#d8cfb8;font-size:13.5px}
