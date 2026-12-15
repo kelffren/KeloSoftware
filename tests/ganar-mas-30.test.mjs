@@ -202,7 +202,7 @@ test('mecánica distinta diaria alternando (ciclo 8 bucle curso): ordenar impar,
 test('pago rápido en el gancho (ciclo 9 bucle curso): frase de hoy audible antes de empezar', async () => {
   const { readFileSync } = await import('node:fs');
   const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
-  assert.ok(player.includes('Tu frase de hoy, en los primeros 10 segundos'), 'pago visible en el gancho');
+  assert.ok(player.includes('La frase que te salva hoy está tapada'), 'pago en el gancho, tapado con «?» desde la mejora 1/50');
   assert.ok(player.includes('Escuchar la frase de hoy'), 'botón de audio en el gancho');
 });
 
@@ -487,4 +487,14 @@ test('salir o seguir de Paso 2 apaga la voz que suena (ciclo 53 bucle curso)', a
   const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
   assert.ok(ui.includes('salir o seguir de Paso 2 apaga la voz que suena'), 'marcador ciclo 53');
   assert.ok((ui.match(/gone=true;try\{speechSynthesis\.cancel\(\)\}/g) || []).length >= 2, 'salir y seguir cancelan la voz');
+});
+
+test('mejora 1/50: gancho con la frase que salva tapada con «?» (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 1/50 enganche'), 'marcador mejora 1');
+  assert.ok(player.includes('gm-hook-masked') && player.includes('Destapar mi frase y oírla'), 'frase tapada y destape a un toque');
+  assert.ok(player.includes("'Necesitas decir: ' + pes"), 'lo que necesitas decir se lee en español, nada se quita');
+  assert.ok(css.includes('.gm-hook-mystery') && css.includes('.gm-hook-reveal'), 'estilo del misterio en premium');
 });
