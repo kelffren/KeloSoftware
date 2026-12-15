@@ -42,4 +42,7 @@ ok(h.includes('+5 descubierta'),'c9 primera recompensa visible <10s');
 ok(h.includes('PROMISED')&&h.includes("get('palabra')")&&h.includes('startSession(PROMISED)'),'c10 ?palabra=THE arranca la prometida');
 ok(h.includes("has('prueba')"),'c10 ?prueba=45 intacta con palabra');
 ok(h.includes('--kelo-toast-bottom:282px')&&h.includes('toastZone'),'c10 toast sin tapar botones/cara');
+ok(h.includes('.card.fit.intro .scene{flex:none')&&h.includes('class="steps"'),'c11 intro sin aire muerto');
+ok(h.includes('max-height:92px')&&h.includes('min-height:64px'),'c11 opciones con techo >=44px');
+ok(h.includes('resultcard')&&h.includes('sesprog'),'c11 resultado sin scroll + progreso sesión');
 console.log('PASS',n,'checks');
