@@ -481,3 +481,10 @@ test('silenciar en Paso 2 silencia de verdad (ciclo 52 bucle curso)', async () =
   assert.ok(ui.includes('silenciar en Paso 2 silencia de verdad'), 'marcador ciclo 52');
   assert.ok((ui.match(/if\(voiceOn\)gmeSpeak/g) || []).length >= 3, 'Escuchar, Más lento y Por partes respetan el silencio');
 });
+
+test('salir o seguir de Paso 2 apaga la voz que suena (ciclo 53 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('salir o seguir de Paso 2 apaga la voz que suena'), 'marcador ciclo 53');
+  assert.ok((ui.match(/gone=true;try\{speechSynthesis\.cancel\(\)\}/g) || []).length >= 2, 'salir y seguir cancelan la voz');
+});
