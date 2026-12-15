@@ -42,4 +42,6 @@ t('c1 tarjeta misión',page.includes('id="mision"')&&page.includes('TU PRÓXIMA 
 t('c1 CTA a Word Rush',page.includes("url:'../word-rush/'")&&page.includes('Enciéndela en'));
 t('c1 próxima = apagada útil',page.includes('function proximaPalabra()'));
 t('c1 ficha inicial no es GOOD fija',!page.includes("muestraFicha(nodos[indice.get('good')]);requestAnimationFrame"));
+t('c2 casi-logro visible',page.includes('id="m-casi"')&&page.includes('pts de Nivel'));
+t('c2 hito encendidas',page.includes('Te faltan')&&page.includes('HITOS'));
 console.log(`arbol.test: ${ok} ok, ${fail} fail`);process.exit(fail?1:0);
