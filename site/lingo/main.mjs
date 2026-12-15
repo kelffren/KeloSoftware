@@ -119,6 +119,7 @@ function exportProgress() {
   a.href = URL.createObjectURL(blob); a.download = `kelolingo-progreso-${E.dayKey(new Date())}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  E.markBackup(state); save();
   trackEvent('lingo_progress_export', {});
   const msg = root.querySelector('[data-role="io-msg"]'); if (msg) msg.textContent = 'Listo: se descargó tu archivo de progreso.';
 }
@@ -396,6 +397,7 @@ root.addEventListener('click', ev => {
   }
   if (action === 'toggle-mute') { toggleMute(); return; }
   if (action === 'export-progress') { exportProgress(); return; }
+  if (action === 'backup-snooze') { sounds.tap(); E.snoozeBackup(state); save(); btn.closest('.kl-backup')?.remove(); return; }
   if (action === 'import-progress') { root.querySelector('[data-role="import-file"]')?.click(); return; }
   if (action === 'go') { if (btn.closest('.kl-nav')) sounds.tab(); else sounds.clickNav(); go(btn.dataset.view); }
   else if (action === 'start-lesson') { sounds.select(); snapDay(); startLesson(btn.dataset.lesson); }

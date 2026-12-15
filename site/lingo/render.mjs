@@ -161,17 +161,28 @@ export function homeHTML(state, course, now = new Date(), opts = {}) {
     </div>
     ${ecosystemHTML('home')}
     ${doneCount >= 1 ? offerCardHTML('home') : ''}
-    ${guestCardHTML(opts.persistent !== false)}
+    ${backupCardHTML(state)}
+    ${guestCardHTML(opts.persistent !== false, state)}
     <p class="kl-note">Gratis y dentro de KELO. Tu progreso se guarda en este teléfono.</p>
   </section>`;
   return shell('home', state, body, now);
 }
 
+/** Tarjeta de respaldo tras hito (unidad/curso): visible, con salida «Ahora no». */
+export function backupCardHTML(state) {
+  const due = E.backupDue(state);
+  if (!due) return '';
+  return `<div class="kl-card kl-backup" role="note"><b>Guarda tu progreso</b>
+    <p class="kl-muted">Ya llevas ${due.done} lecciones y tu progreso vive solo en este teléfono. Descarga tu respaldo: si cambias de teléfono, lo importas y sigues donde ibas.${due.lastBackupAt ? ` Último respaldo: ${esc(String(due.lastBackupAt).slice(0, 10))}.` : ''}</p>
+    <div class="kl-actions kl-actions-row"><button class="kl-btn kl-btn-gold" data-action="export-progress">Descargar respaldo</button><button class="kl-btn" data-action="backup-snooze">Ahora no</button></div>
+    <p class="kl-muted kl-io-msg" data-role="io-msg" role="status"></p></div>`;
+}
+
 /** Aviso de modo invitado + exportar/importar progreso (JSON). */
-export function guestCardHTML(persistent = true) {
+export function guestCardHTML(persistent = true, state = {}) {
   return `${persistent ? '' : '<div class="kl-card kl-warn" role="alert"><b>No se puede guardar aquí</b><p class="kl-muted">Este navegador bloquea el almacenamiento (¿modo privado?). Lo que avances se perderá al cerrar. Exporta tu progreso para no perderlo.</p></div>'}
     <div class="kl-card kl-guest" role="note"><b>Modo invitado</b>
-      <p class="kl-muted">Tu progreso vive en este dispositivo. Descárgalo para no perderlo si cambias de teléfono o borras los datos del navegador.</p>
+      <p class="kl-muted">${state.lastBackupAt ? `Último respaldo descargado: ${esc(String(state.lastBackupAt).slice(0, 10))}. ` : ''}Tu progreso vive en este dispositivo. Descárgalo para no perderlo si cambias de teléfono o borras los datos del navegador.</p>
       <div class="kl-actions kl-actions-row"><button class="kl-btn" data-action="export-progress">Exportar progreso</button><button class="kl-btn" data-action="import-progress">Importar</button></div>
       <input type="file" accept="application/json,.json" data-role="import-file" hidden aria-label="Archivo de progreso KeloLingo">
       <p class="kl-muted kl-io-msg" data-role="io-msg" role="status"></p>
@@ -413,6 +424,7 @@ export function resultHTML(state, summary, now = new Date()) {
     </div>
     ${summary.courseComplete ? `<div class="kl-card kl-chest-card"><b>¡Terminaste todo el curso!</b><p class="kl-muted">Tu ceremonia y tu certificado te esperan.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="graduation">Ver mi ceremonia</button></div>` : ''}
     ${summary.unitJustCompleted ? `<div class="kl-card kl-chest-card"><b>¡Unidad completa!</b><p class="kl-muted">Tu cofre te espera en el Camino.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="path">Ir por mi cofre</button></div>` : ''}
+    ${backupCardHTML(state)}
     ${errList}
     ${summary.practice || summary.memory ? '' : offerCardHTML('result')}
     ${ecosystemHTML('result')}
