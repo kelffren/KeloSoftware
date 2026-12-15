@@ -369,3 +369,10 @@ test('Repaso sin vencidos lo dice, no calla (ciclo 37 bucle curso)', async () =>
   assert.ok(ui.includes('Sin repasos vencidos hoy'), 'aviso visible al tocar Repaso sin vencidos');
   assert.ok(ui.includes('Repaso sin vencidos lo dice, no calla'), 'marcador ciclo 37');
 });
+
+test('micrófono tras terminar el curso no muere (ciclo 38 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(!ui.includes('mic.disabled=cur>30'), 'fuera el micrófono muerto al graduarse');
+  assert.ok(ui.includes('repasar tu conversación final del Día 30'), 'al terminar abre el Día 30 hablando');
+});
