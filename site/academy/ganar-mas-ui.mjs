@@ -68,7 +68,7 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
   hero.append(heroImg,el('div',undefined,'gme-hero-shade'),el('div',undefined,'gme-hero-fade'),heroText);page.append(hero);
   if(cur<=30){
     const ep=el('section',undefined,'gme-episode');ep.setAttribute('aria-label','Tu conversación de hoy');
-    const epImg=el('img');epImg.src='./assets/ganar-mas-espacio/escena-semana-'+week+'.webp';epImg.alt='Escena cinematográfica de la semana '+week+' del curso';
+    const epImg=el('img');epImg.src='./assets/ganar-mas-espacio/thumb-dia-'+day+'.webp';epImg.alt='Escena de tu episodio de hoy, día '+day+' del curso'; /* ciclo 27: miniatura propia del día, la misma del mapa (armonía) */
     const epText=el('div',undefined,'gme-episode-text');
     epText.append(el('p','EPISODIO '+String(day).padStart(2,'0'),'gme-ep-kicker'),el('h2',GME_TITLES[day-1]),el('p',day===1?'Hoy atiendes a tu primer cliente en inglés.':dayCur.hook.split('. ')[0]+'.','gme-ep-hook'));
     const start=btn(undefined,()=>onOpenDay?.(day,'day'),'gme-start');start.innerHTML=GME_SVG.play;start.append(el('span','Empezar lección'));
