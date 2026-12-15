@@ -47,4 +47,6 @@ t('c2 hito encendidas',page.includes('Te faltan')&&page.includes('HITOS'));
 t('c3 sfx oficial repo',page.includes('../lingo/assets/sfx/levelUp.ogg')&&page.includes('../lingo/assets/sfx/coin.ogg'));
 t('c3 ceremonia nivel',page.includes('id="ceremonia"')&&page.includes('subió a Nivel'));
 t('c3 silencio guardado',page.includes("kelo-arbol-sonido"));
+t('c4 misión día clave nueva',page.includes("kelo-arbol-mision-v1")&&page.includes('Misión de hoy'));
+t('c4 racha',page.includes('racha')&&page.includes('dailyStreak'));
 console.log(`arbol.test: ${ok} ok, ${fail} fail`);process.exit(fail?1:0);

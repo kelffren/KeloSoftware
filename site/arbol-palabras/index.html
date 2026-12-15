@@ -138,6 +138,10 @@ body.nordico #mision .m-aqui{color:#ffe9a8}
 #mision .m-hito-txt{margin-top:3px;font-size:14px;font-weight:700;color:#8a6a35}
 body.nordico #mision .m-casi{color:#ffe9a8;background:rgba(245,184,30,.12)}
 body.nordico #mision .m-hito-txt{color:#8fd3da}
+#mision .m-hoy{margin-top:7px;padding-top:7px;border-top:1px solid rgba(176,141,79,.55);
+ font-size:15.5px;font-weight:700;line-height:1.25;color:#6b4a1e}
+#mision .m-hoy .racha{color:#b3540a}
+body.nordico #mision .m-hoy{color:#d5e9ec}body.nordico #mision .m-hoy .racha{color:#ffb81e}
 /* ceremonia de encendido/nivel */
 #ceremonia{position:fixed;left:50%;top:34%;z-index:10;width:min(320px,88vw);text-align:center;
  transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,1.6,.4,1);
@@ -244,6 +248,7 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   <button class="m-casi" id="m-casi" type="button"></button>
   <div class="m-hito" aria-hidden="true"><i id="m-hito-barra"></i></div>
   <div class="m-hito-txt" id="m-hito-txt"></div>
+  <div class="m-hoy" id="m-hoy"></div>
 </section>
 <div id="acciones">
   <button class="accion" id="vista-completa">Vista completa</button>
@@ -1309,7 +1314,32 @@ function pintaCasi(){const casi=casiNivel();casiNodo=casi?casi.n:null;
     :`Te faltan ${hito-enc} palabras para ${hito} encendidas (${enc}/721)`}
 $('#m-casi').onclick=()=>{if(!casiNodo)return;muestraFicha(casiNodo);
   vuelaA(casiNodo.x,casiNodo.y,Math.min(W/900,H/1050));ignicion(casiNodo,'pulso')};
-const pintaMisionBase=pintaMision;pintaMision=function(){pintaMisionBase();pintaCasi()};
+/* misión del día + racha (clave NUEVA; kelo-arbol-v1 intacto):
+   enciende 3 palabras nuevas hoy o suma +40 pts, lo que llegue antes. */
+const MISION_CLAVE='kelo-arbol-mision-v1';
+const diaDe=(t)=>{const d=new Date(t||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function totales(){let enc=0,pts=0;for(const n of nodos){pts+=n.pts;if(n.oficial&&n.p>0)enc++}return{enc,pts}}
+let misionDia=null;
+function cargaMisionDia(){if(misionDia&&misionDia.dia===diaDe())return misionDia;
+  let g=null;try{g=JSON.parse(localStorage.getItem(MISION_CLAVE)||'null')}catch(e){}
+  const t=totales();
+  if(!g||g.dia!==diaDe())g={dia:diaDe(),baseEnc:t.enc,basePts:t.pts,hecha:false,
+    racha:(g&&g.racha)||0,ultimoHecha:(g&&g.ultimoHecha)||null};
+  misionDia=g;guardaMisionDia();return g}
+function guardaMisionDia(){try{localStorage.setItem(MISION_CLAVE,JSON.stringify(misionDia))}catch(e){}}
+function pintaHoy(){const g=cargaMisionDia(),t=totales();
+  const nuevas=Math.max(0,t.enc-g.baseEnc),pts=Math.max(0,t.pts-g.basePts);
+  if(!g.hecha&&(nuevas>=3||pts>=40)){g.hecha=true;
+    const ayer=diaDe(Date.now()-864e5);
+    g.racha=g.ultimoHecha===ayer?g.racha+1:1;g.ultimoHecha=g.dia;guardaMisionDia();
+    suena('mision');setTimeout(()=>suena('racha'),450);
+    ceremonia('🎯 ¡Misión de hoy completa!',`🔥 Racha de ${g.racha} día${g.racha>1?'s':''} · vuelve mañana y el fuego sigue`)}
+  $('#m-hoy').innerHTML=g.hecha
+    ?`✅ Misión de hoy completa · <span class="racha">🔥 racha ${g.racha} día${g.racha>1?'s':''}</span>`
+    :`🎯 Hoy: enciende ${Math.min(nuevas,3)}/3 palabras nuevas o suma ${Math.min(pts,40)}/40 pts${g.racha?` · <span class="racha">🔥 racha ${g.racha}</span>`:''}`;
+  return g}
+window.KeloArbol.misionHoy=()=>{const g=cargaMisionDia();return{dia:g.dia,hecha:g.hecha,racha:g.racha}};
+const pintaMisionBase=pintaMision;pintaMision=function(){pintaMisionBase();pintaCasi();pintaHoy()};
 $('#m-aqui').onclick=()=>{if(!misionNodo)return;muestraFicha(misionNodo);
   vuelaA(misionNodo.x,misionNodo.y,Math.min(W/900,H/1050));
   if(misionNodo.p>0)ignicion(misionNodo,'pulso')};
