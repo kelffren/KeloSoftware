@@ -314,3 +314,10 @@ test('bucle: UI sin solapes y botones ≥44px', () => {
   assert.ok(css.includes('padding:8px 10px 10px 94px') && css.includes('.tr-modebtn{min-height:44px}'));
   assert.ok(css.includes('.rl-laurel'));
 });
+test('bucle: accesibilidad e intocables', () => {
+  const css = readFileSync(new URL('../site/academy/time-rush/rush-loop.css', import.meta.url), 'utf8');
+  assert.ok(css.includes(':focus-visible') && css.includes('prefers-reduced-motion'));
+  const html = readFileSync(new URL('../site/academy/time-rush/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('prueba-45.js') && html.includes('data-inicio="#start"'), '?prueba=45 intacto');
+  assert.ok(html.includes('kelo-arbol-bus.js') && html.includes('pvp.mjs'), 'bus y PvP intactos');
+});
