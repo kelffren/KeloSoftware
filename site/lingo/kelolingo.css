@@ -498,3 +498,19 @@ body > div[role="status"][style*="2147483000"]{background:linear-gradient(180deg
 .kl-eco-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kl-eco-link{display:grid;gap:2px;min-height:56px;align-content:center;padding:12px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);text-decoration:none}
 .kl-eco-link span{color:var(--ink-soft);font-size:13px;font-weight:600}
+
+/* Accesibilidad/móvil (bucle ciclo 7): tacto >=44px, letra legible, cara libre.
+   Contraste medido: ink-soft/crema 7.59, gold-ink/crema 5.56, ink/dorado 9.05 (AA).
+   Guardián de la Cara: burbuja del héroe arriba-derecha (left:40%) y guía abajo-
+   izquierda; en el mapa el guía va al lado del nodo con pointer-events:none;
+   ningún overlay entra en el rectángulo de la cara. */
+.kl-icon-btn{width:44px;height:44px;min-width:44px;min-height:44px}
+.kl-listen{min-height:44px}
+.kl-token{min-height:44px}
+.kl-match-item{min-height:48px}
+.kl-nav-btn{font-size:12px;min-height:52px}
+.kl-note{font-size:13px}
+.kl-chip{font-size:14px}
+.kl-eco-link{min-height:60px}
+@media (max-width:380px){.kl-ex-q{font-size:20px}.kl-speak-phrase{font-size:25px}.kl-results{gap:8px}}
+@media (prefers-reduced-motion: reduce){.kl-confetti i,.kl-speak-mic.is-listening{animation:none!important;transition:none!important}}
