@@ -115,7 +115,9 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   liveBar.setAttribute('aria-label', 'Tu avance en la lección de hoy');
   const liveFill = el('span', undefined, 'gm-livebar-fill');
   const liveLabel = el('span', 'Solo unos minutos y sales hablando', 'gm-livebar-label');
-  liveBar.append(liveFill, liveLabel);
+  /* mejora 12/50 enganche: Kelffren avanza sobre la barra de progreso, paso a paso contigo */
+  const liveKf = el('img', undefined, 'gm-livebar-kf'); liveKf.src = KELFFREN.saludo; liveKf.alt = ''; liveKf.setAttribute('aria-hidden', 'true');
+  liveBar.append(liveFill, liveLabel, liveKf);
   /* mejora 11/50 enganche: combo de aciertos seguidos con multiplicador XP visible (solo pantalla, no toca progreso guardado) */
   const comboChip = el('div', '', 'gm-combo'); comboChip.hidden = true; comboChip.setAttribute('aria-live', 'polite');
   root.append(head, stepsBar, liveBar, comboChip);
@@ -302,6 +304,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   function paintSteps(active) {
     const pct = Math.round(active / Math.max(1, STEP_NAMES.length - 1) * 100);
     liveFill.style.width = pct + '%';
+    liveKf.style.left = 'calc(' + pct + '% - ' + (pct * 0.26) + 'px)'; // clamp: nunca cortado en los bordes
     liveBar.setAttribute('aria-valuenow', String(pct)); liveBar.setAttribute('aria-valuemin', '0'); liveBar.setAttribute('aria-valuemax', '100');
     liveLabel.textContent = active >= STEP_NAMES.length - 1 ? 'Episodio completo. Lo lograste.'
       : 'Solo unos minutos y sales hablando · paso ' + (active + 1) + ' de ' + STEP_NAMES.length;

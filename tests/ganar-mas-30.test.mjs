@@ -588,3 +588,13 @@ test('mejora 11/50: combo de aciertos con multiplicador XP visible (enganche)', 
   assert.ok(player.includes("if (kind === 'fallo') resetCombo()"), 'fallo apaga combo sin culpa');
   assert.ok(css.includes('@keyframes gm-combo-pop'), 'animación pop del combo');
 });
+
+test('mejora 12/50: Kelffren avanza sobre la barra de progreso (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 12/50 enganche'), 'marcador mejora 12');
+  assert.ok(player.includes('gm-livebar-kf'), 'marcador Kelffren en la barra');
+  assert.ok(player.includes("liveKf.style.left = 'calc(' + pct"), 'Kelffren se mueve con el avance');
+  assert.ok(css.includes('.gm-livebar-kf{'), 'estilo del marcador');
+});
