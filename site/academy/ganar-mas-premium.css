@@ -720,3 +720,10 @@
 }
 
 .gm-poster-set{position:absolute;inset:0;opacity:.9}.gm-poster-set svg{width:100%;height:100%;display:block}
+
+/* mejora 1/50 enganche: la frase que salva tapada con «?» en el gancho */
+.gm-hook-mystery{border-color:rgba(212,175,55,.55);background:linear-gradient(160deg,rgba(212,175,55,.14),rgba(255,255,255,.05))}
+.gm-hook-masked{font-size:26px;letter-spacing:.1em;color:#e8c766;line-height:1.3;word-break:break-word}
+.gm-hook-masked.is-revealed{color:#f5f5f7;letter-spacing:-.01em;animation:gm30-block-in .45s var(--ease,ease) both}
+.gm-hook-reveal{animation:gm-pulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.gm-hook-reveal{animation:none}.gm-hook-masked.is-revealed{animation:none}}

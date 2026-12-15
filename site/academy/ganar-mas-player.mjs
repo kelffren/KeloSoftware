@@ -315,7 +315,22 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       el('span', 'Con ' + ep.who, 'gm30-poster-who'));
     card.append(poster);
     card.append(el('p', d.hook, 'gm30-hook'));
-    if (!isReview && d.phrases[0]) { const [pen, pes] = d.phrases[0]; const pay = el('div', undefined, 'gm30-why'); const pb = btn(undefined, () => speakPhrase(pen, 1), 'gm30-listen'); pb.append(icon('volume-2', 18), el('span', 'Escuchar la frase de hoy')); pay.append(el('span', 'Tu frase de hoy, en los primeros 10 segundos', 'gm30-mini'), el('strong', pen), el('p', pes), pb); card.append(pay); }
+    /* mejora 1/50 enganche: gancho de 3 s — el problema ya está en pantalla (d.hook arriba) y la frase
+     * que salva entra tapada con «?» por palabra; lo que necesitas decir sí se lee en español y
+     * destaparla es tu primer toque: suena la frase y Kelffren celebra. Deuda abierta sin quitar nada. */
+    if (!isReview && d.phrases[0]) {
+      const [pen, pes] = d.phrases[0];
+      const pay = el('div', undefined, 'gm30-why gm-hook-mystery');
+      const masked = pen.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ']+/g, w => '?'.repeat(Math.min(w.length, 6)));
+      const enEl = el('strong', masked, 'gm-hook-masked'); enEl.lang = 'en';
+      enEl.setAttribute('aria-label', 'Tu frase de hoy está tapada. Toca Destapar mi frase para verla y oírla.');
+      const pb = btn(undefined, () => speakPhrase(pen, 1), 'gm30-listen'); pb.append(icon('volume-2', 18), el('span', 'Escuchar la frase de hoy'));
+      const mini = el('span', 'La frase que te salva hoy está tapada', 'gm30-mini');
+      const reveal = btn(undefined, () => { enEl.textContent = pen; enEl.classList.add('is-revealed'); enEl.removeAttribute('aria-label'); mini.textContent = 'Tu frase de hoy, ya es tuya'; reveal.replaceWith(pb); speakPhrase(pen, 1); buzz(12); react('celebra'); }, 'gm30-listen gm-hook-reveal');
+      reveal.append(icon('volume-2', 18), el('span', 'Destapar mi frase y oírla'));
+      pay.append(mini, enEl, el('p', 'Necesitas decir: ' + pes), reveal);
+      card.append(pay);
+    }
     if (teach) { const why = el('div', undefined, 'gm30-why'); why.append(el('span', 'Por qué te sirve hoy', 'gm30-mini'), el('p', teach.why)); card.append(why); }
     const st = el('div', undefined, 'gm30-structure');
     st.append(el('span', 'Hoy te explico primero, paso a paso. Nada de preguntas sin explicación.', 'gm30-mini'), el('strong', d.structure.name), el('p', 'Primero escuchas las frases, luego las desarmamos pieza por pieza y recién después practicas y decides.', 'gm30-pattern'));
