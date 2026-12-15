@@ -629,13 +629,18 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       opts.append(b);
     }
     card.append(opts, fb);
-    const iv = every(() => {
+    /* ciclo 28: el reloj espera a que leas la pregunta y las opciones; opciones bloqueadas
+     * hasta tu toque, así no se responde sin reloj ni se pierden segundos leyendo. */
+    byIndex.forEach(b => { b.disabled = true; });
+    const gate = cta('Ya leí la pregunta · empieza el reloj (' + total + ' s)', () => { gate.remove(); byIndex.forEach(b => { b.disabled = false; }); startClock(); });
+    card.append(gate);
+    const startClock = () => { const iv = every(() => {
       left = Math.max(0, left - 0.25);
       barFill.style.width = (left / total * 100) + '%';
       timeLabel.textContent = Math.ceil(left) + ' s'; stageClock.textContent = Math.ceil(left) + ' s'; stageClock.classList.toggle('urgent', left <= 5);
       if (left <= 0) finish(-1, true);
     }, 250);
-    timers.add(iv);
+    timers.add(iv); };
   }
 
   /* ——— Paso 6 · HABLA GUIADA (voz alta obligatoria, 100% local; sistema PR #222 intacto) ——— */
