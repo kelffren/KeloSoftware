@@ -881,7 +881,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   function completeDay(reviewOnly) {
     disposeTimersOnly();
     const first = !plan.days[d.n]?.done;
-    plan.days[d.n] = { ...(plan.days[d.n] || {}), done: true, voice: plan.days[d.n]?.voice || VOICE_PASS };
+    plan.days[d.n] = { ...(plan.days[d.n] || {}), done: true }; /* ciclo 35: sin hablar no se inventa puntaje de voz; el real ya lo guardó showScore */
     if (isReview) {
       for (const c of plan.cards) if (c.day === d.n && !c.done && c.due <= (currentPlanDay())) c.done = true;
     }
