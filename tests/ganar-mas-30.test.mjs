@@ -282,3 +282,10 @@ test('racha rota no es tu primer día (ciclo 26 bucle curso)', async () => {
   assert.ok(ui.includes('Tu historia sigue ahí: hoy sumas un día más, sin presión'), 'veterano sin mensaje falso ni culpa');
   assert.ok(ui.includes('readActivity(localStorage).length>0'), 'distingue nuevo de veterano por su historia');
 });
+
+test('episodio de hoy con miniatura propia del día (ciclo 27 bucle curso): armonía home = mapa', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes("'./assets/ganar-mas-espacio/thumb-dia-'+day+'.webp'"), 'home usa la miniatura propia del día');
+  assert.ok(!ui.includes('escena-semana-'), 'fuera la imagen compartida de semana');
+});
