@@ -25,3 +25,13 @@
   font-size:13px;font-weight:800;color:#2E5A12}
 .rl-mapa{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:999px;
   background:#2E7D32;color:#fff;font-weight:900;text-decoration:none}
+/* Ciclo 7 · sin solapes: Kelffren en su columna, burbuja abajo, cara libre */
+.rl-laurel{display:block;width:120px;height:14px;margin:0 auto 4px}
+.tr-stage{padding:8px 10px 10px 94px}
+.tr-buddy{left:6px;bottom:6px}
+.tr-buddyline{left:94px;bottom:8px;top:auto;max-width:170px}
+.tr-modebtn{min-height:44px}
+.tr-best{display:inline-flex;align-items:center;gap:6px}
+.rl-proposito{padding:10px 14px}
+.rl-fila .rl-chip{font-size:12.5px;padding:6px 10px}
+@media (max-width:420px){.tr-multi{font-size:64px}}

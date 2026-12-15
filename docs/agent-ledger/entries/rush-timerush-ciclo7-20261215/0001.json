@@ -1,0 +1,28 @@
+{
+  "task": "rush-timerush-ciclo7-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-timerush-ciclo7-20261215",
+  "base": "4b57b711aad604fea71e7c04b34cc9782261bd72",
+  "summary": "Kelffren en su columna (la burbuja ya no tapa el multiplicador ni el chip OÍDO), laurel SVG dorado propio, botón de modo ≥44px, récord con aire, portada compacta.",
+  "paths": [
+    "site/academy/time-rush/audio.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/rush-loop.css",
+    "site/academy/time-rush/rush-loop.mjs",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo7-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 8: accesibilidad y pasada completa",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T10:19:19.000Z",
+  "previous": null
+}
