@@ -637,3 +637,13 @@ test('mejora 16/50: tu onda contra la onda nativa (enganche)', async () => {
   assert.ok(player.includes('liveSamples.slice'), 'tu onda sale de tu grabación real');
   assert.ok(css.includes('.gm-wave-bars.is-mine'), 'onda propia en verde, nativa en oro');
 });
+
+test('mejora 17/50: «Dilo como él» con nota de parecido amable (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 17/50 enganche'), 'marcador mejora 17');
+  assert.ok(player.includes('parecido con el modelo: '), 'nota de parecido visible');
+  assert.ok(player.includes('if (res.validVoice)'), 'sin voz no se inventa parecido');
+  assert.ok(css.includes('.gm-imita-fill{'), 'barra de parecido que se llena');
+});
