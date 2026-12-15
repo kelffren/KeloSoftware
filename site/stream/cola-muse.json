@@ -156,16 +156,6 @@
    "accion": "iniciar"
   },
   {
-   "id": "kelo-ingles-que-paga-mod03-tienda-20261214",
-   "tipo": "video",
-   "nombre": "INGLÉS QUE PAGA 3: te cobraron mal en la tienda, di esto y te devuelven tu dinero",
-   "titulo": "INGLÉS QUE PAGA 3: te cobraron mal en la tienda, di esto y te devuelven tu dinero",
-   "fecha": "2026-12-14T19:00:42-05:00",
-   "url": "https://muse.ai/files/1271298526072844/1938176544015819/sqngoolw1i1eadfcu8nublhn/ingles-que-paga-modulo-03-tienda-v1.mp4",
-   "sha256": "fe067172e718a0af4dd7944746419ca78c52a8b4fb71748e9bddf3aa4dc633c9",
-   "modo": "bolsa"
-  },
-  {
    "id": "kelo-ingles-que-paga-mod01-mecanico-20261214-ahora-1410",
    "tipo": "video",
    "nombre": "INGLÉS QUE PAGA 1: el mecánico te quiere cobrar de más, di esto y pagas lo justo",
@@ -677,6 +667,16 @@
    "fecha": "2026-12-15T09:39:57-05:00",
    "url": "https://muse.ai/files/1271298526072844/1678068510670898/w0ftjuxpx3takkt379a7sci5/ingles-que-paga-modulo-02-aeropuerto-v1.mp4",
    "sha256": "6df3bf5d2af68a0015cb9630083d45b0845cb7aa76e42ba0d66d954f3611a15d",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod03-tienda-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 3: te cobraron mal en la tienda, di esto y te devuelven tu dinero",
+   "titulo": "INGLÉS QUE PAGA 3: te cobraron mal en la tienda, di esto y te devuelven tu dinero",
+   "fecha": "2026-12-15T09:40:24-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1190498593350784/kqcsdsrz2fd5jphosh373hk3/ingles-que-paga-modulo-03-tienda-v1.mp4",
+   "sha256": "c84fc72ce5b4a3edc52a1bd945eb69575d0d6f3d8b43570e67e348a1613b5996",
    "modo": "bolsa"
   }
  ]
