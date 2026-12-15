@@ -180,10 +180,20 @@
     } catch (e) { return { descubiertas: 0, masterizadas: 0, puntosTotales: 0, porFuente: {} }; }
   }
 
+  /* aditivo (2026-12-15): la siguiente palabra apagada por frecuencia,
+     para que cualquier juego/mapa diga «tu próxima palabra» sin leer la clave */
+  function siguiente() {
+    try { var d = lee();
+      for (var i = 0; i < OFICIALES.length; i++)
+        if (!d.m[OFICIALES[i]] || !d.m[OFICIALES[i]].t) return OFICIALES[i];
+      return null;
+    } catch (e) { return null; }
+  }
+
   window.KeloArbolBus = {
     registrarVista: registrarVista, registrarAcierto: registrarAcierto,
     registrarFallo: registrarFallo, desbloquear: desbloquear,
     desbloquearSiguientes: desbloquearSiguientes, celebrar: celebrar,
-    estado: estado, nivelDe: nivelDe, UMBRALES: UMBRALES.slice()
+    estado: estado, siguiente: siguiente, nivelDe: nivelDe, UMBRALES: UMBRALES.slice()
   };
 })();
