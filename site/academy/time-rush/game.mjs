@@ -114,7 +114,7 @@ function hearItem(item) {
 function showVoiceNote() {
   for (const id of ['voiceNote', 'voiceNoteG']) { const el = $(id); if (el) { el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 6000); } }
 }
-let qStart = 0, slowDone = false, midDone = false, arbolNuevas = 0; // 🌳 palabras nuevas esta partida // compañero: instante de la pregunta, compañía por tardanza (1 vez), comentario de mitad (1 vez)
+let qStart = 0, slowDone = false, midDone = false, arbolNuevas = 0, arbolPalabras = []; // 🌳 palabras nuevas esta partida // compañero: instante de la pregunta, compañía por tardanza (1 vez), comentario de mitad (1 vez)
 /** Kelffren animado reacciona en la zona de juego con CLIPS y pools
  * (kelffren.mjs): acierto normal → pool acierto; rápido o en racha → pool
  * combo; fallo → triste la primera vez y luego rota. Nunca burla. */
@@ -170,7 +170,7 @@ function setMode(id) {
 function showIntro() { kelffrenSet('idle'); mode.stop(); $('game').hidden = true; $('end').hidden = true; $('intro').hidden = false; $('app').dataset.state = 'intro'; mode.intro(); applyPortada(); }
 function start() {
   audio.unlock(); applyPrefs(); if (mode.canStart && !mode.canStart()) return; token++; mode.stop();
-  midDone = false; slowDone = false; arbolNuevas = 0; kelffrenCompanion(true); kelffrenWarm(['fallo', 'timeout', 'victoria', 'logro']);
+  midDone = false; slowDone = false; arbolNuevas = 0; arbolPalabras = []; kelffrenCompanion(true); kelffrenWarm(['fallo', 'timeout', 'victoria', 'logro']);
   g = createGame(corpus, memory, { now: performance.now(), audio: $('pVoice').checked, rnd });
   g.mode = mode.id; recordVisit(metrics, visit, mode.id, Date.now(), 'start'); mode.start(g);
   $('intro').hidden = true; $('end').hidden = true; $('game').hidden = false; $('app').dataset.state = 'play'; applyPortada();
@@ -226,7 +226,8 @@ function pick(i, b) {
   mode.answer(g, q, r, b, t); // reward layer reacts on top; learning feedback below is identical in both modes
   const right = $('answers').children[q.answer];
   let nextDelay = r.delay;
-  if (r.ok) { try{arbolNuevas+=window.KeloArbolBus.registrarAcierto(q.item.en,'Time Rush',15).nuevas}catch(e){} // 🌳 contra reloj +15
+  if (r.ok) { if (!arbolPalabras.includes(q.item.en)) arbolPalabras.push(q.item.en);
+    try{arbolNuevas+=window.KeloArbolBus.registrarAcierto(q.item.en,'Time Rush',15).nuevas}catch(e){} // 🌳 contra reloj +15
     b.classList.add('ok'); [...$('answers').children].forEach(x => x !== b && x.classList.add('dim'));
     // LECTURA ACTIVA AL ACIERTO (regla del fundador 2026-12-09): leer la respuesta correcta en voz alta
     // mientras queda resaltada con pulso, y compensar el reloj con el tiempo de escucha: oír no castiga.
@@ -298,6 +299,13 @@ function end(timeUp) {
   if ($('rlCasi')) { $('rlCasi').hidden = false;
     $('rlCasi').textContent = casiLogro({ score: s.score, best: newRecord ? 0 : (saved.best || 0),
       rondas: bucle.rondas, mastered: corpus.filter(c => isMastered(memory, c.id)).length }); }
+  if ($('rlArbol')) { const est = window.KeloArbolBus?.estado?.() || {};
+    $('rlArbol').hidden = !arbolPalabras.length;
+    $('rlArbolT').textContent = arbolNuevas > 0
+      ? `🌳 +${arbolNuevas} palabra${arbolNuevas === 1 ? '' : 's'} nueva${arbolNuevas === 1 ? '' : 's'} en tu Árbol · ${est.descubiertas || 0} encendidas`
+      : `🌳 Tu Árbol suma puntos · ${est.descubiertas || 0} palabras encendidas`;
+    $('rlPalabras').replaceChildren(...arbolPalabras.slice(0, 8).map(w => {
+      const c = document.createElement('span'); c.textContent = '✦ ' + w; return c; })); }
   renderCompare(g.mode);
   // Kelffren cierra la sesión contigo: récord o precisión ≥60% = victoria
   // (pool victoria: campeón/baile); si no, pool derrota. Y comenta el
