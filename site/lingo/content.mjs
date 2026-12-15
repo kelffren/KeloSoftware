@@ -261,6 +261,30 @@ export const CURRICULUM = [
       [['wait', 'espera', 'UÉIT'], ['actually', 'en realidad', 'ÁK-chu-a-li'], ['maybe', 'quizás / tal vez', 'MÉI-bi'], ['of course', 'claro / por supuesto', 'ov KORS'], ['I changed my mind', 'cambié de idea', 'ai CHÉINCHT mai MÁIND'], ['no problem', 'no hay problema', 'nóu PRÓ-blem'], ['let me think', 'déjame pensar', 'let mi ZINK'], ['good question', 'buena pregunta', 'gud KUÉS-chon']],
       [['Wait, I changed my mind', 'Espera, cambié de idea', 'UÉIT, ai CHÉINCHT mai MÁIND'], ['Let me think for a second', 'Déjame pensar un segundo', 'let mi ZINK for a SÉ-kond'], ['Of course, no problem', 'Claro, no hay problema', 'ov KORS, nóu PRÓ-blem']]),
   ], 'A2'),
+  // Unidad 12 · A2 comparar y pedir ayuda, preparación invisible: LISTEN =
+  // dos precios y oír el total final (trampa A2 Key); SELECT/ASSIST = leer
+  // anuncios y elegir la mejor oferta; ORDER = comparar en orden; SPEAK =
+  // pedir ayuda + razón + ejemplo; WRITE = mensaje pidiendo ayuda.
+  // Jefe-trampa (u12l4): lo barato sin garantía sale caro -> preguntar el
+  // precio total con impuesto y si se puede devolver antes de pagar.
+  U('u12', 'Unidad 12 · Comparar y pedir ayuda', 'Elige lo mejor sin pagar de más y pide ayuda sin pena', [
+    L('u12l1', 'Más grande, más barato', 'Comparando dos chaquetas en Fordham Road',
+      'Dos chaquetas y una cuesta menos: di this one is cheaper. Para comparar dos cosas, la palabra termina en er y después va than, que es como decir que.',
+      [['bigger', 'más grande', 'BÍ-guer'], ['smaller', 'más pequeño', 'SMÓ-ler'], ['cheaper', 'más barato', 'CHÍ-per'], ['better', 'mejor', 'BÉ-ter'], ['faster', 'más rápido', 'FÁS-ter'], ['slower', 'más lento', 'SLÓU-er'], ['easier', 'más fácil', 'Í-si-er'], ['stronger', 'más fuerte', 'STRÓN-guer']],
+      [['This one is cheaper than that one', 'Este es más barato que ese', 'dis uan is CHÍ-per dan dat uan'], ['My car is faster than yours', 'Mi carro es más rápido que el tuyo', 'mai KAR is FÁS-ter dan YORS'], ['English is easier every day', 'El inglés es más fácil cada día', 'ÍN-glish is Í-si-er ÉV-ri DÉI']]),
+    L('u12l2', 'El mejor de todos', 'Buscando la mejor bodega del barrio',
+      'Cuando uno gana contra todos, di the best o the cheapest: el mejor, el más barato. Ese the avisa que es el número uno, no uno más.',
+      [['the best', 'el mejor', 'da BEST'], ['the biggest', 'el más grande', 'da BÍ-guest'], ['the cheapest', 'el más barato', 'da CHÍ-pest'], ['the fastest', 'el más rápido', 'da FÁS-test'], ['the most expensive', 'el más caro', 'da moust ex-PÉN-siv'], ['the nearest', 'el más cercano', 'da NÍAR-est'], ['the tallest', 'el más alto', 'da TÓ-lest'], ['the happiest', 'el más feliz', 'da JÁ-pi-est']],
+      [['This is the cheapest store in the Bronx', 'Esta es la tienda más barata del Bronx', 'dis is da CHÍ-pest STOR in da BRONKS'], ['She is the best teacher here', 'Ella es la mejor maestra aquí', 'shi is da BEST TÍ-cher JÍAR'], ['What is the fastest train?', '¿Cuál es el tren más rápido?', 'juat is da FÁS-test TRÉIN']]),
+    L('u12l3', 'Pedir ayuda sin pena', 'Una caja pesada en la escalera de tu edificio',
+      'La caja pesa y no puedes solo: di could you help me, please. Pedir ayuda con please y una sonrisa abre más puertas que sufrir en silencio.',
+      [['could you help me', '¿podrías ayudarme?', 'kud yu JELP mi'], ['I need a hand', 'necesito una mano', 'ai NID a JAND'], ['show me', 'muéstrame', 'SHÓU mi'], ['carry', 'cargar', 'KÁ-ri'], ['heavy', 'pesado', 'JÉ-vi'], ['lost', 'perdido', 'LOST'], ['broken', 'roto / dañado', 'BRÓU-ken'], ['fix', 'arreglar', 'FIX']],
+      [['Could you help me, please?', '¿Podrías ayudarme, por favor?', 'kud yu JELP mi, PLIS'], ['I am lost, can you show me?', 'Estoy perdido, ¿puedes mostrarme?', 'ai am LOST, kan yu SHÓU mi'], ['This box is heavy, I need a hand', 'Esta caja es pesada, necesito una mano', 'dis BOKS is JÉ-vi, ai NID a JAND']]),
+    L('u12l4', 'Lo barato sale caro', 'El teléfono barato que se rompe en una semana',
+      'El teléfono barato se rompe y nadie te devuelve el dinero. Antes de pagar pregunta el total con impuesto y si lo puedes devolver mañana.',
+      [['total price', 'precio total', 'TÓU-tal PRÁIS'], ['tax', 'impuesto', 'TAKS'], ['warranty', 'garantía', 'UÓ-ran-ti'], ['return', 'devolver', 'ri-TÉRN'], ['exchange', 'cambiar (producto)', 'ex-CHÉINCH'], ['discount', 'descuento', 'DÍS-kaunt'], ['offer', 'oferta', 'Ó-fer'], ['final price', 'precio final', 'FÁI-nal PRÁIS']],
+      [['What is the total price with tax?', '¿Cuál es el precio total con impuesto?', 'juat is da TÓU-tal PRÁIS uiz TAKS'], ['Can I return it tomorrow?', '¿Puedo devolverlo mañana?', 'kan ai ri-TÉRN it tu-MÓ-rou'], ['The cheap one has no warranty', 'El barato no tiene garantía', 'da CHIP uan jas nóu UÓ-ran-ti']]),
+  ], 'A2'),
 ];
 
 
