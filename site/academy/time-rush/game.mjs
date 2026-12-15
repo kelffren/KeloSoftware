@@ -139,7 +139,98 @@ function buddyReact(cls) {
   else kelffrenEvent('wrong');
 }
 
+
+/** Ciclo 12 · Guardián de la Cara para el toast del bus del Árbol.
+ * El bus crea su toast (fixed, role=status) y lo posiciona por variable CSS:
+ * eso tapaba la cara de Kelffren en el resultado. Aquí se observa su
+ * aparición y se recoloca en el primer carril libre: nunca sobre la cara
+ * (tercio superior de cada retrato visible / cara del hero de portada) ni
+ * sobre botones tocables. Se reevalúa al hacer scroll o girar. */
+function montarDockResultado() {
+  const dock = $('rlDock'); if (!dock) return;
+  if ($('rlMapa')) dock.append($('rlMapa'));
+  if ($('again')) dock.append($('again'));
+}
+function rectCara(el, frac = 0.38) {
+  if (!el || el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return null;
+  const r = el.getBoundingClientRect();
+  if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > innerHeight) return null;
+  // cara real: franja central del retrato, tercio superior
+  return { left: r.left + r.width * 0.27, right: r.right - r.width * 0.27,
+    top: r.top, bottom: r.top + r.height * frac };
+}
+function rectsProtegidos() {
+  const out = [];
+  for (const id of ['trBuddy', 'trEndBuddy', 'trHero']) { const r = rectCara($(id)); if (r) out.push(r); }
+  const hero = document.querySelector('.portada-hero');
+  if (hero && document.body.classList.contains('portada-on')) {
+    const r = hero.getBoundingClientRect(); // cara del hero: derecha, tercio superior
+    out.push({ left: r.left + r.width * 0.55, right: r.right, top: r.top, bottom: r.top + r.height * 0.62 });
+  }
+  // botones tocables + textos que no deben quedar tapados ni un instante
+  for (const sel of ['#again', '#rlMapa', '#stop', '#start', '#rlCasi', '#rlArbol',
+      '#trEndLine', '#trBuddyLine', '.tr-hud', '.portada-title']) {
+    const el = document.querySelector(sel); if (!el || el.hidden) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width > 8 && r.height > 8 && r.bottom > 0 && r.top < innerHeight)
+      out.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+  }
+  return out;
+}
+function colocarToastBus(el) {
+  if (!el) return; // colocar aunque esté en transición de opacidad: el bus reutiliza el mismo nodo
+  el._keloObs?.disconnect(); // medir carriles muta el estilo: que no se re-dispare a sí mismo
+  try { colocarToastBusInner(el); } finally {
+    el._keloObs?.observe(el, { attributes: true, attributeFilter: ['style'] });
+  }
+}
+function colocarToastBusInner(el) {
+  const prot = rectsProtegidos();
+  const W = Math.min(innerWidth * 0.92, 430);
+  // carriles: centro bajo cabecera, laterales junto al retrato, sobre el dock
+  const carriles = [
+    { x: (innerWidth - W) / 2, y: 64, w: W },
+    { x: 10, y: 104, w: 142 }, { x: innerWidth - 152, y: 104, w: 142 },
+    { x: (innerWidth - W) / 2, y: innerHeight - 170, w: W },
+    { x: 10, y: 220, w: 142 }, { x: innerWidth - 152, y: 220, w: 142 },
+    { x: (innerWidth - W) / 2, y: 120, w: W },
+  ];
+  for (const c of carriles) {
+    if (el.style.maxWidth !== c.w + 'px') el.style.maxWidth = c.w + 'px';
+    if (el.style.width !== 'max-content') el.style.width = 'max-content';
+    const h = el.offsetHeight || 56;
+    if (c.y < 8 || c.y + h > innerHeight - 8) continue;
+    const libre = !prot.some(r => r.right > c.x && r.left < c.x + c.w && r.bottom > c.y && r.top < c.y + h);
+    if (!libre) continue;
+    const top = c.y + 'px', left = c.x + 'px';
+    if (el.style.top !== top || el.style.left !== left) {
+      el.style.top = top; el.style.left = left; el.style.bottom = 'auto';
+      el.style.transform = 'none'; el.style.margin = '0';
+    }
+    return;
+  }
+  if (el.style.top !== '-240px') { el.style.top = '-240px'; el.style.bottom = 'auto'; } // sin carril libre: fuera, nunca sobre la cara
+}
+function vigilarToastBus() {
+  let toast = null;
+  const enganchar = el => {
+    if (!el || el === toast) return; toast = el;
+    toast._keloObs = new MutationObserver(() => colocarToastBus(toast));
+    toast._keloObs.observe(toast, { attributes: true, attributeFilter: ['style'] });
+    colocarToastBus(toast);
+  };
+  new MutationObserver(muts => {
+    for (const m of muts) for (const n of m.addedNodes) {
+      if (n.nodeType !== 1 || n.getAttribute?.('role') !== 'status') continue;
+      if (getComputedStyle(n).position === 'fixed') enganchar(n);
+    }
+  }).observe(document.body, { childList: true });
+  addEventListener('scroll', () => colocarToastBus(toast), { passive: true });
+  addEventListener('resize', () => colocarToastBus(toast));
+}
+
 async function boot() {
+  montarDockResultado(); vigilarToastBus();
   wirePortada(); wireVoiceNotes();
   load();
   const s = saved.prefs || {}; for (const [k, id] of [['voice', 'pVoice'], ['music', 'pMusic'], ['sound', 'pSound'], ['fx', 'pFx']]) if (k in s) $(id).checked = s[k];

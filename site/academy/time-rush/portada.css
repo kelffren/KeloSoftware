@@ -115,7 +115,7 @@ body.portada-on .tr-best b { color: #171208; font-variant-numeric: tabular-nums;
 /* Pulido v6: swoosh mas corto (150->128px), grueso en el centro (~7,5px), punta afilada. */
 .portada-underline { display: block; width: 128px; height: 16px; margin: 4px 0 8px 4px; transform: rotate(-2.5deg); transform-origin: left center; }
 /* Pulido v6: lede 28,5->27,5px y scaleX .74->.68; «ingles» entero sin tocar la manga, 2 lineas. */
-.portada-lede { margin: 0; max-width: 235px; font-size: 27.5px; line-height: 1.0; font-weight: 850; letter-spacing: -.025em; transform: scaleX(.68); transform-origin: left center; color: #171208; }
+.portada-lede { margin: 0; max-width: 150px; font-size: 23.5px; text-shadow: 0 1px 0 rgba(246,231,198,.85), 0 0 14px rgba(246,231,198,.75); line-height: 1.0; font-weight: 850; letter-spacing: -.025em; transform: scaleX(.68); transform-origin: left center; color: #171208; }
 
 /* JUGAR | 45 s (#start real), solapando el borde inferior del hero. */
 .portada-jugar { position: relative; z-index: 3; padding: 0 18px; margin-top: -20px; }
