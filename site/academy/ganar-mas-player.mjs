@@ -74,7 +74,9 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
    * Salir a mitad y volver ya no reinicia la lección; se limpia al completar el día. */
   const RESUME_KEY = 'kelo-ganar-mas-resume-v1';
   const readResume = () => { try { const v = JSON.parse(storage.getItem(RESUME_KEY) || 'null'); return v && v.day === d.n && v.step > 0 && v.step < 9 ? v.step : 0; } catch { return 0; } };
-  const writeResume = (step) => { try { step > 0 && step < 9 ? storage.setItem(RESUME_KEY, JSON.stringify({ day: d.n, step })) : storage.removeItem(RESUME_KEY); } catch {} };
+  const readResumeQi = () => { try { const v = JSON.parse(storage.getItem(RESUME_KEY) || 'null'); return v && v.day === d.n && Number.isInteger(v.qi) && v.qi > 0 ? v.qi : 0; } catch { return 0; } };
+  /* ciclo 24: qi viaja en la reanudación; la pregunta del examen sobrevive a salir/recargar */
+  const writeResume = (step) => { try { step > 0 && step < 9 ? storage.setItem(RESUME_KEY, JSON.stringify({ day: d.n, step, qi: examQi })) : storage.removeItem(RESUME_KEY); } catch {} };
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.add(t); return t; };
   let stream = null, recorder = null, recog = null, disposed = false, kfScene = null, narrator = null;
@@ -255,7 +257,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const variant = isReview ? null : d.n % 2 === 1 ? 'order' : 'ear';
   const teach = DAY_TEACH[d.n];
   let rescue = false; // examen fallado: se repasa la frase hablando y se vuelve directo al examen
-  let examQi = 0; // ciclo 12: tras el rescate hablado el examen sigue en tu pregunta, no reinicia
+  let examQi = readResumeQi(); // ciclos 12+24: tras el rescate hablado el examen sigue en tu pregunta, no reinicia
   const STEP_NAMES = isReview ? ['Repaso', 'Piezas', 'Habla', 'Listo']
     : ['Escena', 'Frases', 'Piezas', 'Plantilla', 'Comprueba', 'Habla', 'Practica', 'Decide', 'Examen', 'Listo'];
   const IX = { phrases: 1, pieces: 2, structure: 3, soft: 4, voice: 5, scaffold: 6, decide: 7, exam: 8 };
@@ -332,7 +334,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const due = dueCards(plan, d.n);
     if (!isReview && due.length) card.append(el('p', 'Antes de seguir: tienes ' + due.length + ' repaso(s) pendiente(s). Tu memoria manda: hazlos desde la ruta cuando termines hoy.', 'gm30-note'));
     const resumeStep = isReview ? 0 : readResume();
-    const startBtn = cta(isReview ? 'Repasar las piezas' : resumeStep ? 'Empezar desde el principio' : '▶  Empezar el episodio', () => { narrator.unlock(); startAmbience(); react('saluda'); buzz(12); isReview ? stepReviewPieces() : stepListen(); });
+    const startBtn = cta(isReview ? 'Repasar las piezas' : resumeStep ? 'Empezar desde el principio' : '▶  Empezar el episodio', () => { examQi = 0; narrator.unlock(); startAmbience(); react('saluda'); buzz(12); isReview ? stepReviewPieces() : stepListen(); });
     startBtn.classList.add('gm-start-ep');
     if (resumeStep) {
       const resumeFns = [null, stepListen, () => stepDeconstruct(0), stepStructure, () => stepSoft(0), stepVoice, stepGap, stepDecide, stepExam];
