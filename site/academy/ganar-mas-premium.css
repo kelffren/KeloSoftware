@@ -727,3 +727,11 @@
 .gm-hook-masked.is-revealed{color:#f5f5f7;letter-spacing:-.01em;animation:gm30-block-in .45s var(--ease,ease) both}
 .gm-hook-reveal{animation:gm-pulse 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.gm-hook-reveal{animation:none}.gm-hook-masked.is-revealed{animation:none}}
+
+/* mejora 2/50 enganche: Escuchar gigante con onda al sonar */
+.gm-listen-giant{width:100%;min-height:64px;justify-content:center;font-size:18px;border-radius:20px}
+.gm-listen-wave{display:inline-flex;align-items:center;gap:3px;height:22px;margin-left:4px}
+.gm-listen-wave span{width:4px;height:6px;border-radius:99px;background:currentColor;opacity:.35}
+.gm-listen-giant.is-sounding .gm-listen-wave span{opacity:1;animation:gm-listen-dance .55s ease-in-out infinite alternate}
+@keyframes gm-listen-dance{from{height:6px}to{height:22px}}
+@media (prefers-reduced-motion:reduce){.gm-listen-giant.is-sounding .gm-listen-wave span{animation:none;height:14px}}
