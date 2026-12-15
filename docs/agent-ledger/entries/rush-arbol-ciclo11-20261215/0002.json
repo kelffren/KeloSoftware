@@ -1,0 +1,37 @@
+{
+  "task": "rush-arbol-ciclo11-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-arbol-ciclo11-20261215",
+  "base": "ca741ecf5c57f3522a8905e8ef5b374f6660dadf",
+  "summary": "Toast del bus arriba (--kelo-toast-top) para no tapar botones inferiores de Word/Time; aviso de la página calculado sobre la ficha real; pie de ficha con wrap sin solape Conexiones/botón; ceremonia y opciones compactadas; sonido familia oficial ya existente verificado (coin encender, levelUp nivel, finish+dailyStreak misión, cero osciladores). Incluye fix detectado en la pasada: sumaHoyPagina quedaba anidada en progresoReal y rompía la práctica del ciclo 10. Pasada completa jugando 390x844: nuevo 0/721 practica BE y acierta -> 1/721 y hoy 1/3 15/40, aviso sin solapar ficha (rects), casi-nivel GOOD a 15 de N7 con conteos iguales 3/721 en cabecera/hito/medallón, Buscar zona floja, botones visibles >=44 (c-seguir mide 40 solo por scale .8 oculto; min-height 50), cara de Kelffren libre en capturas ciclo11-*.png miradas.",
+  "paths": [
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "tests/arbol.test.mjs",
+    "docs/agent-ledger/entries/rush-arbol-ciclo11-20261215/"
+  ],
+  "changes": [
+    "Toast bus arriba",
+    "Aviso sobre ficha",
+    "Compactar ceremonia/opciones",
+    "Fix sumaHoyPagina",
+    "Pasada completa"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/arbol.test.mjs",
+      "result": "PASS",
+      "evidence": "arbol.test: 65 ok, 0 fail"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Re-auditoría independiente >=9,5; oído iPhone real",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T12:06:26.000Z",
+  "previous": "edd914af0d8b196c7d8a491d5f6520e48058140edeafcae7c57890470f11c4c2"
+}

@@ -76,8 +76,8 @@
         if (!toastEl) {
           toastEl = document.createElement('div');
           toastEl.setAttribute('role', 'status');
-          toastEl.style.cssText = 'position:fixed;left:50%;bottom:var(--kelo-toast-bottom,calc(18px + env(safe-area-inset-bottom)));' +
-            'transform:translate(-50%,16px);z-index:2147483000;pointer-events:none;opacity:0;' +
+          toastEl.style.cssText = 'position:fixed;left:50%;top:var(--kelo-toast-top,calc(12px + env(safe-area-inset-top)));' +
+            'transform:translate(-50%,-16px);z-index:2147483000;pointer-events:none;opacity:0;' +
             'transition:opacity .35s,transform .35s;max-width:min(92vw,430px);text-align:center;' +
             'background:linear-gradient(180deg,#3a2a10,#241a08);color:#ffe9a8;border:1px solid #c9972f;' +
             'border-radius:14px;padding:10px 16px;font:700 15px Georgia,serif;' +
@@ -86,7 +86,7 @@
         }
         toastEl.textContent = msgs.join(' · ');
         toastEl.style.opacity = '1'; toastEl.style.transform = 'translate(-50%,0)';
-        setTimeout(function () { if (toastEl) { toastEl.style.opacity = '0'; toastEl.style.transform = 'translate(-50%,16px)'; } }, 3400);
+        setTimeout(function () { if (toastEl) { toastEl.style.opacity = '0'; toastEl.style.transform = 'translate(-50%,-16px)'; } }, 3400);
       }, 700);
     } catch (e) {}
   }
