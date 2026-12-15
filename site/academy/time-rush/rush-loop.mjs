@@ -4,10 +4,37 @@
 export const BUCLE_KEY = 'kelo.timerush.bucle.v1';
 
 /** Propósito en 5 s según estado real del jugador. */
-export function proposito({ best = 0, mastered = 0, total = 139, rondas = 0 } = {}) {
+export function proposito({ best = 0, mastered = 0, total = 139, rondas = 0, encendidas = 0 } = {}) {
+  // Progreso cruzado: si ya encendió palabras en otro juego KELO (Word Rush…),
+  // la portada lo reconoce; jamás «primera ronda · 0» con el Árbol encendido.
+  if (!rondas && !best && encendidas > 0) return {
+    titulo: `Tu Árbol ya tiene ${encendidas} palabra${encendidas === 1 ? '' : 's'} encendida${encendidas === 1 ? '' : 's'} 🌳`,
+    detalle: 'Las encendiste jugando en KELO. Tu primera ronda aquí las pone contra reloj y suma para dominarlas.' };
   if (!rondas && !best) return { titulo: 'Tu primera ronda enciende tu Árbol 🌳', detalle: '45 segundos: cada acierto enciende palabras de verdad y suma para dominarlas.' };
-  if (mastered >= total) return { titulo: '¡Corpus dominado! A por el récord', detalle: `Tu récord es ${best}. Cada ronda defiende tu corona.` };
-  return { titulo: `Dominadas ${mastered} de ${total} · récord ${best}`, detalle: 'Cada ronda enciende palabras en tu Árbol y te acerca a la siguiente dominada.' };
+  if (mastered >= total) return { titulo: '¡Corpus dominado! A por el récord', detalle: `Tu récord es ${best} · 🌳 ${encendidas} encendidas. Cada ronda defiende tu corona.` };
+  return { titulo: `Dominadas ${mastered} de ${total} · récord ${best}`,
+    detalle: (encendidas > 0 ? `🌳 ${encendidas} encendidas en tu Árbol. ` : '') + 'Cada ronda enciende palabras y te acerca a la siguiente dominada.' };
+}
+/**
+ * Lo cruzado de hoy según el bus del Árbol (solo su API: estado()).
+ * Guardamos en el bucle la foto del bus al empezar el día (base) y la última
+ * vista: el delta cuenta lo encendido/sumado hoy en CUALQUIER juego KELO,
+ * también si jugó Word antes de abrir Time. Primera vez que lo vemos no se
+ * inventa pasado: base = ahora y el delta nace en 0.
+ */
+export function cruzadoHoy(estado, busEstado = {}, hoy = fechaClave()) {
+  const s = leerBucle(JSON.stringify(estado || {}));
+  const enc = Math.max(0, busEstado.descubiertas || 0), pts = Math.max(0, busEstado.puntosTotales || 0);
+  const b = s.bus && typeof s.bus === 'object' ? s.bus : null;
+  if (!b) s.bus = { fechaBase: hoy, baseEnc: enc, basePts: pts, ultEnc: enc, ultPts: pts, ultFecha: hoy };
+  else {
+    if (b.fechaBase !== hoy) { b.fechaBase = hoy; b.baseEnc = b.ultEnc ?? enc; b.basePts = b.ultPts ?? pts; }
+    if (enc < b.baseEnc) b.baseEnc = enc; // Árbol reiniciado: la base no miente
+    if (pts < b.basePts) b.basePts = pts;
+    b.ultEnc = enc; b.ultPts = pts; b.ultFecha = hoy;
+  }
+  return { estado: s, encendidas: enc, encendidasHoy: Math.max(0, enc - s.bus.baseEnc),
+    puntosHoy: Math.max(0, pts - s.bus.basePts) };
 }
 export function fechaClave(d = new Date()) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -47,15 +74,20 @@ export function proximoDesbloqueo(rondas = 0) {
 }
 const MISIONES = [
   { id: 'aciertos', meta: 15, texto: m => `Acierta ${m} hoy`, valor: d => d.aciertos || 0 },
-  { id: 'rondas', meta: 2, texto: m => `Juega ${m} rondas hoy`, valor: d => d.rondas || 0 },
+  { id: 'rondas', meta: 2, texto: m => `Suma ${m} rondas o sesiones KELO hoy`, valor: d => d.rondas || 0 },
   { id: 'puntos', meta: 2500, texto: m => `Suma ${m} puntos hoy`, valor: d => d.puntos || 0 },
 ];
-export function misionDelDia(estado, hoy = fechaClave()) {
+export function misionDelDia(estado, hoy = fechaClave(), cross = {}) {
   const n = [...hoy].reduce((a, c) => a + c.charCodeAt(0), 0);
   const m = MISIONES[n % MISIONES.length], dia = estado.dias[hoy] || {};
-  const progreso = Math.min(m.meta, m.valor(dia));
+  // Lo de hoy en otros juegos KELO también paga la misión (delta del bus).
+  const extra = m.id === 'aciertos' ? (cross.encendidasHoy || 0)
+    : m.id === 'puntos' ? (cross.puntosHoy || 0)
+    : (cross.encendidasHoy > 0 ? 1 : 0); // una sesión cruzada que encendió algo suma 1
+  const progreso = Math.min(m.meta, m.valor(dia) + extra);
+  const cruz = cross.encendidasHoy > 0 ? ` · 🌳+${cross.encendidasHoy} encendidas hoy en KELO` : '';
   return { id: m.id, meta: m.meta, progreso, completa: progreso >= m.meta,
-    texto: `🎯 Misión de hoy: ${m.texto(m.meta)} · ${progreso}/${m.meta}${progreso >= m.meta ? ' ✅ ¡Cumplida!' : ''}` };
+    texto: `🎯 Misión de hoy: ${m.texto(m.meta)} · ${progreso}/${m.meta}${cruz}${progreso >= m.meta ? ' ✅ ¡Cumplida!' : ''}` };
 }
 /** Registra una ronda terminada: día, racha de días seguidos y totales. */
 export function registrarRonda(estado, { hits = 0, score = 0 } = {}, hoy = fechaClave()) {

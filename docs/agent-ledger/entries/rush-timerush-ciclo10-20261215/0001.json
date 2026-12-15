@@ -1,0 +1,29 @@
+{
+  "task": "rush-timerush-ciclo10-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-timerush-ciclo10-20261215",
+  "base": "989d49c6cfb9c38a592bd8b55db78d324023d8b7",
+  "summary": "Propósito, misión y contador de portada leen el bus por su API (estado + evento kelo-arbol:cambio + al volver a la pestaña): con palabras encendidas en Word ya no dice «primera ronda · 0 de 139» sino «Tu Árbol ya tiene N encendidas», contador/barra con encendidas y etiquetas honestas (vistas aquí · encendidas · dominadas). Misión del día cuenta el delta cruzado de hoy (foto del bus al empezar el día en la clave del bucle; primera vez no inventa pasado). Verificado jugando sembrando BE+HELLO vía API del bus como Word Rush: propósito 2 encendidas, misión 1/2 🌳+2, contador 2 de 139.",
+  "paths": [
+    "site/academy/time-rush/audio.mjs",
+    "site/academy/time-rush/fx.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/rush-loop.css",
+    "site/academy/time-rush/rush-loop.mjs",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo10-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 11: tercio inferior, aviso TTS y pasada completa.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T12:07:07.000Z",
+  "previous": null
+}

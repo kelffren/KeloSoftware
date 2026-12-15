@@ -9,7 +9,7 @@ import { createEtico } from './modes/etico.mjs';
 import { createDark } from './modes/dark.mjs';
 import { createMetrics, recordSession, recordOneMore, recordVisit, rates, ROWS } from './modes/metrics.mjs';
 import { resolveReading, resolveListen, estimateReadingMs, loadManifest } from './reading.mjs';
-import { BUCLE_KEY, proposito, leerBucle, comboMeta, casiLogro, misionDelDia, registrarRonda, rachaTexto } from './rush-loop.mjs';
+import { BUCLE_KEY, proposito, leerBucle, comboMeta, casiLogro, misionDelDia, registrarRonda, rachaTexto, cruzadoHoy } from './rush-loop.mjs';
 import { mountKelffren, kelffrenEvent, kelffrenSet, kelffrenPreload, kelffrenSay, kelffrenWarm, kelffrenCompanion, kfGreeting, kfResultComment } from './kelffren.mjs'; // Kelffren animado: reacciona a eventos reales y acompaña (Modo Compañero)
 
 const $ = id => document.getElementById(id);
@@ -29,24 +29,33 @@ function persist() { try { localStorage.setItem(KEY, JSON.stringify({ memory, be
 const prefs = () => ({ voice: $('pVoice').checked, music: $('pMusic').checked, sound: $('pSound').checked, fx: $('pFx').checked });
 function applyPrefs() { const p = prefs(); audio.setPrefs(p); fx.setFx(p.fx); persist(); }
 let bucle = leerBucle(null);
+let crossHoy = { encendidas: 0, encendidasHoy: 0, puntosHoy: 0 };
 function pintarProposito() {
   const mastered = corpus.filter(c => isMastered(memory, c.id)).length;
-  const p = proposito({ best: saved.best || 0, mastered, total: corpus.length || 139, rondas: bucle.rondas });
+  // Estado real del bus del Árbol (solo su API): encendidas en cualquier juego KELO.
+  let busEstado = {}; try { busEstado = window.KeloArbolBus?.estado?.() || {}; } catch {}
+  const antes = JSON.stringify(bucle.bus || null);
+  const cz = cruzadoHoy(bucle, busEstado); bucle = cz.estado; crossHoy = cz;
+  if (JSON.stringify(bucle.bus) !== antes) { try { localStorage.setItem(BUCLE_KEY, JSON.stringify(bucle)); } catch {} }
+  const p = proposito({ best: saved.best || 0, mastered, total: corpus.length || 139, rondas: bucle.rondas, encendidas: cz.encendidas });
   if ($('rlPropositoT')) { $('rlPropositoT').textContent = p.titulo; $('rlPropositoD').textContent = p.detalle; }
-  if ($('rlMision')) $('rlMision').textContent = misionDelDia(bucle).texto;
+  if ($('rlMision')) $('rlMision').textContent = misionDelDia(bucle, undefined, cz).texto;
   if ($('rlRacha')) $('rlRacha').textContent = rachaTexto(bucle);
 }
 function progressLine() { pintarProposito();
   const seen = Object.keys(memory.items).filter(id => corpus.some(c => c.id === id)).length, mastered = corpus.filter(c => isMastered(memory, c.id)).length;
   $('progress').textContent = `${corpus.length} palabras y frases · vistas ${seen} · dominadas ${mastered}`;
-  // Portada: mismos datos reales; la barra y el «X de N» cuentan DOMINADAS.
+  // Portada: el «X de N» y la barra cuentan lo encendido en el Árbol (cruzado)
+  // o dominado aquí, lo mayor: con BE encendida jugando Word jamás dice «0 de 139».
   if ($('portadaProgCount')) {
-    $('portadaProgCount').textContent = `${mastered} de ${corpus.length}`;
-    $('portadaVistas').textContent = `${seen} vistas`;
-    $('portadaDominadas').textContent = `${mastered} dominadas`;
-    $('portadaBarFill').style.width = (corpus.length ? mastered / corpus.length * 100 : 0) + '%';
+    const enc = crossHoy.encendidas || 0;
+    const num = Math.max(mastered, Math.min(enc, corpus.length));
+    $('portadaProgCount').textContent = `${num} de ${corpus.length}`;
+    $('portadaVistas').textContent = `${seen} vistas aquí`;
+    $('portadaDominadas').textContent = `🌳 ${enc} encendidas · ${mastered} dominadas`;
+    $('portadaBarFill').style.width = (corpus.length ? num / corpus.length * 100 : 0) + '%';
     $('portadaBar').setAttribute('aria-valuemax', corpus.length);
-    $('portadaBar').setAttribute('aria-valuenow', mastered);
+    $('portadaBar').setAttribute('aria-valuenow', num);
   }
 }
 
@@ -154,7 +163,8 @@ async function boot() {
   $('start').onclick = start; $('again').onclick = () => { recordOneMore(metrics, 'etico'); writeJSON(MKEY, metrics); start(); }; $('stop').onclick = () => end(false);
   // Tocar la pregunta SIEMPRE la hace sonar: escucha (EN), traducción EN→ES (EN) o ES→EN (la frase en español).
   $('prompt').onclick = () => { if (!g?.q) return; if (g.q.mode === 1) audio.readAloud(resolveReading(g.q.item, 0, libraryManifest)); else hearItem(g.q.item); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden && g?.running) end(false); }); // leaving = free exit, no penalty
+  document.addEventListener('visibilitychange', () => { if (document.hidden && g?.running) end(false); else if (!document.hidden) progressLine(); }); // al volver de otro juego, la portada refleja el bus
+  window.addEventListener('kelo-arbol:cambio', () => progressLine()); // el bus avisa: progreso cruzado en vivo
   document.body.dataset.ready = '1';
 }
 
