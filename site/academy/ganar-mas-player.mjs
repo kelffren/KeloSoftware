@@ -169,6 +169,10 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   muteBtn.setAttribute('aria-label', 'Sonido ambiente de la escena');
   frame.append(stageBg, charFig, youFig, barTop, barBot, slugChip, speakerChip, freezeChip, recChip, stageClock, stageSubs, muteBtn);
   stage.append(frame, mentorBand);
+  /* mejora 46/50 enganche: ambiente sonoro real por escena, bajo la voz — cada lugar suena a su lugar */
+  const AMB_TXT = { calle: '♪ Ambiente: tu calle, tráfico lejos', deli: '♪ Ambiente: el deli, campanita de la puerta', tienda: '♪ Ambiente: la tienda, campanita al entrar', clinica: '♪ Ambiente: la clínica, sala en calma', oficina: '♪ Ambiente: la oficina, teclas lejos', apartamento: '♪ Ambiente: tu apartamento, la casa respira', telefono: '♪ Ambiente: la llamada, línea abierta' };
+  const ambChip = el('span', AMB_TXT[loc0.ambience] || '♪ Ambiente de la escena', 'gm-amb-chip');
+  ambChip.setAttribute('aria-hidden', 'true'); frame.append(ambChip);
   root.append(stage);
   try { kfScene = createKelffrenScene(kfWrap, { base: '../assets/kelffren-escena/', initial: 'saluda' }); } catch { kfScene = null; }
   if (!kfScene) { const f = el('img', undefined, 'gm-kf-fallback'); f.src = KELFFREN.saludo; f.alt = 'Kelffren, tu mentor'; kfWrap.append(f); }
@@ -267,6 +271,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   function buzz(ms) { try { navigator.vibrate?.(ms); } catch {} }
   let karaokeToken = 0;
   function showSubs(en, es) {
+    duckAmbience(true); later(() => duckAmbience(false), 2600); // mejora 46/50: el ambiente baja solo bajo la voz de la escena
     stageSubs.hidden = false; stage.classList.add('has-subs'); subEs.textContent = es;
     /* mejora 15/50 enganche: karaoke — la palabra se ilumina al ritmo de la voz nativa */
     const words = String(en || '').split(/\s+/).filter(Boolean);
@@ -314,6 +319,15 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       src.start(); lfo.start();
       amb = { ctx, src, gain };
       amb.base = loc0.ambience === 'calle' ? 0.05 : 0.032; amb.lfo = lfo; amb.lfoGain = lfoGain;
+      /* mejora 46/50: firma sonora de cada lugar, lejana y rara, siempre bajo la voz */
+      const SIG = { calle: [392, .010, 2600], clinica: [880, .006, 900], oficina: [2400, .004, 120], apartamento: [120, .008, 3000], telefono: [440, .005, 700] }[loc0.ambience];
+      if (SIG) { const sig = () => { if (!amb || disposed) return;
+          try { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = SIG[0]; o.type = 'sine';
+            g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(SIG[1], ctx.currentTime + 0.08);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + SIG[2] / 1000);
+            o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + SIG[2] / 1000 + 0.1); } catch {}
+          later(sig, 16000 + Math.random() * 18000); };
+        later(sig, 7000); }
       if (['tienda', 'deli'].includes(loc0.ambience)) { // campanita de la puerta, lejana y rara
         const bell = () => { if (!amb || disposed) return;
           try { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 1568; o.type = 'sine';

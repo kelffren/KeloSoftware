@@ -913,3 +913,12 @@ test('mejora 45/50: recordatorio a tu hora con la frase tapada (enganche)', asyn
   assert.ok(ui.includes('¿Te acuerdas? Destapar y escuchar'), '¿Te acuerdas? Destapar y escuchar');
   assert.ok(css.includes('.gm-remind{'), '.gm-remind{');
 });
+
+test('mejora 46/50: ambiente sonoro real por escena bajo la voz (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 46/50 enganche'), 'mejora 46/50 enganche');
+  assert.ok(player.includes('Ambiente: la clínica'), 'Ambiente: la clínica');
+  assert.ok(css.includes('.gm-amb-chip{'), '.gm-amb-chip{');
+});
