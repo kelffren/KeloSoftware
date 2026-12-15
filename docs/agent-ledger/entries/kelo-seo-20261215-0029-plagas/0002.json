@@ -1,0 +1,21 @@
+{
+  "task": "kelo-seo-20261215-0029-plagas",
+  "agent": "muse",
+  "branch": "seo/plagas-diseno13",
+  "seq": 2,
+  "time": "2026-12-15T00:32:22.920494-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion plagas enlazada hub/blog/sitemap/llms + boton volver arriba en todas las paginas aprende",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-tu-apartamento-tiene-cucarachas-o-ratones/index.html",
+    "hub/blog/sitemap 53/llms",
+    "aprende.js+css diseno 13"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}

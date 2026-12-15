@@ -356,3 +356,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 .letra-grande:active{transform:scale(.97)}
 html.letra-xl{font-size:118%}
 @media (prefers-reduced-motion:reduce){.letra-grande{transition:none}}
+
+/* Pasada de diseno 13 (2026-12-15): boton volver arriba. */
+.volver-arriba{position:fixed;right:16px;bottom:16px;z-index:40;padding:10px 16px;
+  border-radius:999px;border:2px solid currentColor;background:var(--fondo,#fff);
+  font:inherit;font-weight:700;cursor:pointer;opacity:0;pointer-events:none;
+  transform:translateY(8px);transition:opacity .2s ease,transform .2s ease}
+.volver-arriba.visible{opacity:1;pointer-events:auto;transform:none}
+@media (prefers-reduced-motion:reduce){.volver-arriba{transition:none}}

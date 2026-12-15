@@ -326,4 +326,21 @@
       pintaLetra();
     });
   }
+
+  /* Pasada de diseno 13 (2026-12-15): volver arriba de un toque tras
+     bajar en la leccion, como la navegacion de SpanishDict/Babbel. */
+  var btnArriba = document.createElement('button');
+  btnArriba.type = 'button'; btnArriba.className = 'volver-arriba';
+  btnArriba.textContent = '↑ Arriba';
+  btnArriba.setAttribute('aria-label', 'Volver al inicio de la lección');
+  document.body.appendChild(btnArriba);
+  function pintaArriba() {
+    btnArriba.classList.toggle('visible', window.scrollY > 700);
+  }
+  window.addEventListener('scroll', pintaArriba, { passive: true });
+  pintaArriba();
+  btnArriba.addEventListener('click', function () {
+    var suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' });
+  });
 })();
