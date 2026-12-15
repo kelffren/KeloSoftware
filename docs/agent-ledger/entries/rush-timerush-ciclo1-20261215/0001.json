@@ -1,0 +1,28 @@
+{
+  "task": "rush-timerush-ciclo1-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-timerush-ciclo1-20261215",
+  "base": "cc8542ccedc79080047dba4fad99d0f244815694",
+  "summary": "Tarjeta mármol/dorado bajo JUGAR: qué enciende/gana el jugador según estado real (primera ronda, dominadas/récord, corpus dominado). Módulo puro rush-loop.mjs + tests.",
+  "paths": [
+    "site/academy/time-rush/audio.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/rush-loop.css",
+    "site/academy/time-rush/rush-loop.mjs",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo1-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 2: otra ronda a un toque visible al terminar",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T10:16:49.000Z",
+  "previous": null
+}

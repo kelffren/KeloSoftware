@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="./berserker.css?v=combat21">
 <link rel="stylesheet" href="./arena-griega.css?v=arena1">
 <link rel="stylesheet" href="./portada.css?v=portada7">
+<link rel="stylesheet" href="./rush-loop.css?v=bucle1">
 </head>
 <body class="portada-on">
 <div class="ap-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -76,6 +77,7 @@
       </div>
     </div>
     <div class="portada-jugar" id="startSlotPortada"><button class="tr-go" id="start" data-testid="start"><img src="./portada/icono-play.png" alt=""><span>JUGAR</span><i aria-hidden="true"></i><span class="portada-jugar-secs">45 s</span></button></div>
+    <div class="rl-proposito" id="rlProposito" role="status"><b id="rlPropositoT">Tu primera ronda enciende tu Árbol 🌳</b><span id="rlPropositoD">45 segundos: cada acierto enciende palabras de verdad.</span></div>
     <div class="portada-cards">
       <button class="portada-card" id="portadaRetar" type="button"><img src="./portada/espadas-cruzadas.png" alt=""><span>Retar a un amigo</span></button>
       <a class="portada-card" id="portadaPersonaje" href="../../rpg/"><img src="./portada/casco-romano.png" alt=""><span>Mi personaje</span></a>
@@ -226,7 +228,7 @@
   <button class="dk-link" id="dkWheelClose" type="button" data-testid="wheel-close">Cerrar</button>
 </div>
 <script src="../../kelo-arbol-bus.js?v=1"></script>
-<script type="module" src="./game.mjs?v=arbol1"></script>
+<script type="module" src="./game.mjs?v=bucle1"></script>
 <script type="module" src="./pvp.mjs?v=lote1"></script>
 <script src="../../prueba-45.js?v=1" data-juego="Time Rush" data-inicio="#start" data-parar="#stop" data-completo="./" data-resultado="#score"></script>
 </body>
