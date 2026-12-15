@@ -926,3 +926,10 @@
 .gm-coin{display:inline-block;opacity:0;animation:gm-coin-drop .7s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes gm-coin-drop{0%{opacity:0;transform:translateY(-26px) scale(.6) rotate(-30deg)}60%{opacity:1}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.gm-coin{animation:none;opacity:1}}
+
+/* mejora 30/50 enganche: nivel y título */
+.gm-level{margin:14px 0;padding:16px;border-radius:18px;text-align:center;background:rgba(196,163,106,.08);border:1px solid rgba(212,175,55,.45)}
+.gm-level-title{margin:0 0 10px;font-weight:900;font-size:18px;color:#e8c766}
+.gm-level-track{height:14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.gm-level-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8912f,#e8c766,#fff3c4);transition:width .9s cubic-bezier(.2,1.2,.4,1)}
+.gm-level-txt{margin:8px 0 0;color:#d8cfb8;font-size:14px}
