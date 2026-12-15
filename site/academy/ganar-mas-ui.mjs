@@ -93,7 +93,7 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
     if(isDone&&!isNext)node.innerHTML=GME_SVG.check;else node.textContent=String(d);
     row.append(node);
   }
-  const mic=btn(undefined,()=>{if(cur<=30)onOpenDay?.(day,'day')},'gme-mic');mic.disabled=cur>30;mic.setAttribute('aria-label','Hablar en voz alta: entrar a la lección de hoy');mic.innerHTML=GME_SVG.mic;row.append(mic);
+  const mic=btn(undefined,()=>onOpenDay?.(day,'day'),'gme-mic');mic.setAttribute('aria-label',cur>30?'Hablar en voz alta: repasar tu conversación final del Día 30':'Hablar en voz alta: entrar a la lección de hoy'); /* ciclo 38: al terminar el curso el micrófono no muere, repasa el Día 30 hablando */mic.innerHTML=GME_SVG.mic;row.append(mic);
   ruta.append(rHead,row,lockNote);page.append(ruta);
   const nav=el('nav',undefined,'gme-tabbar');nav.setAttribute('aria-label','Navegación del curso');
   const navInner=el('div');
