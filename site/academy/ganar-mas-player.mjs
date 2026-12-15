@@ -837,7 +837,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           fb.textContent = (ok ? 'Correcto. ' : 'Todavía no. ') + q.why; cheer(ok ? 'acierto' : 'fallo');
           sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong');
           byIndex.forEach((x, j) => { x.disabled = true; if (j === q.correct) x.classList.add('right'); else if (j === i) x.classList.add('wrong'); });
-          if (ok) { qi++; examQi = qi; later(() => qi >= QS.length ? completeDay(false) : ask(), 1300); }
+          if (ok) { qi++; examQi = qi; fb.append(cta(qi >= QS.length ? 'Entendido · ver mi resultado' : 'Entendido · siguiente pregunta', () => qi >= QS.length ? completeDay(false) : ask())); } // ciclo 18: la explicación del examen espera tu toque, sin auto-avance
           else {
             const rescueBtn = cta('Repasar la frase hablando y reintentar', () => { rescue = true; stepVoice(); });
             fb.append(el('p', 'Sin castigos raros: vuelves a la frase, la dices en voz alta y el examen se abre otra vez. Así funciona la memoria.', 'gm30-rescue-note'), rescueBtn);

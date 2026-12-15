@@ -213,3 +213,11 @@ test('racha visible sin culpa (ciclo 10 bucle curso): se muestra en Tu ruta', as
   assert.ok(ui.includes('tu racha sigue viva'), 'mensaje sin culpa');
   assert.ok(ui.includes('sin presión'), 'sin racha no hay castigo');
 });
+
+test('examen acertado espera tu toque (ciclo 18 bucle curso): la explicación no se va sola', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('Entendido · siguiente pregunta'), 'botón para avanzar tras acertar');
+  assert.ok(player.includes('Entendido · ver mi resultado'), 'última pregunta lleva al resultado con tu toque');
+  assert.ok(!player.includes('qi >= QS.length ? completeDay(false) : ask(), 1300'), 'fuera el auto-avance a 1,3 s');
+});
