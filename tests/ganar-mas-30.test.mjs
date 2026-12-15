@@ -542,3 +542,11 @@ test('mejora 6/50: elección A/B que adapta el ejemplo (enganche)', async () => 
   assert.ok(player.includes('¿Qué te pasa hoy?') && player.includes('Me congelo al hablar'), 'elección visible al abrir');
   assert.ok(player.includes('adapto tu ejemplo'), 'Kelffren adapta el ejemplo a tu caso');
 });
+
+test('mejora 7/50: vista previa del premio al abrir (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 7/50 enganche'), 'marcador mejora 7');
+  assert.ok(player.includes('Al salir podrás decir'), 'premio visible antes de empezar');
+  assert.ok(player.includes('d.phrases.length') && player.includes('d.xp'), 'frases y XP reales del día');
+});

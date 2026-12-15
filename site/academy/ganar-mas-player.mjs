@@ -344,6 +344,10 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       }
       ab.append(abFb);
       card.append(ab);
+      /* mejora 7/50 enganche: vista previa del premio al abrir, qué podrás decir al salir */
+      const prize = el('p', undefined, 'gm-prize');
+      prize.append(icon('cap', 18), el('span', 'Al salir podrás decir ' + d.phrases.length + ' frases en ' + d.place.toLowerCase() + ' · +' + d.xp + ' XP'));
+      card.append(prize);
     }
     const poster = el('div', undefined, 'gm30-poster');
     poster.append(el('span', 'TEMPORADA 1 · ' + actOf(d.n).name.toUpperCase() + ' · EPISODIO ' + d.n, 'gm30-poster-kicker'),
