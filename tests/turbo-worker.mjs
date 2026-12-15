@@ -38,7 +38,7 @@ vm.runInNewContext(await readFile('site/sw.js', 'utf8'), {
   URL, Response, AbortSignal, AbortController, setTimeout, clearTimeout,
   crypto: webcrypto,
   fetch: async u => {
-    const p = String(u).slice(root.length);
+    const p = String(typeof u === 'string' ? u : (u.href || u.url)).slice(root.length) || 'index.html';
     if (p === 'update-manifest.json') return Response.json(manifest);
     downloads++;
     return new Response(corrupt ? 'bad' : files[p]);
@@ -135,3 +135,42 @@ Object.defineProperty(files,'ddd/'+digest(parts[2])+'.bin',{value:'bad',configur
 await stageChunks('3');
 assert.equal((await meta('metrics')).bytes,12000);
 console.log('Worker DDD verified reconstruction and corrupt chunk fallback PASS');
+
+// Una versión antigua staged nunca pisa una más nueva (incidente 2026-12-14:
+// la home antigua «home-restore» resucitó en el iPhone y tapó Tu ruta/lección).
+manifest = release('2'.repeat(40));
+await stage();
+assert.equal(messages.at(-1).reason, 'downgrade');
+assert.equal(await meta('ready'), '3'.repeat(40));
+console.log('Downgrade staged rechazado PASS');
+
+// Al activar un SW de generación nueva se purga ready/previous/clientes:
+// ninguna versión staged anterior puede volver a servirse.
+let activation;
+handlers.activate({ waitUntil: p => { activation = p; } });
+await activation;
+assert.equal(await meta('ready'), null);
+assert.equal(await meta('previous'), null);
+assert.equal(await meta('generation'), '2026-12-14-sin-portada-1');
+console.log('Purga de generación al activar PASS');
+
+// Tras la purga, navegar sirve de red y stagea la versión vigente en segundo plano.
+files['index.html'] = 'seventh';
+manifest = release('4'.repeat(40));
+let navTask, navResponse;
+handlers.fetch({ request: { url: root, method: 'GET', mode: 'navigate' }, resultingClientId: 'b',
+  waitUntil: p => { navTask = p; }, respondWith: p => { navResponse = p; } });
+assert.equal(await (await navResponse).text(), 'seventh');
+await navTask;
+assert.equal(await meta('ready'), '4'.repeat(40));
+console.log('Navegación post-purga stagea la vigente PASS');
+
+// Nunca mezclar assets de dos versiones: archivo fuera del manifiesto ligado = error, no red.
+let binding2;
+handlers.message({ data: { type: 'KELO_BIND', build: '4'.repeat(40) }, source: client, waitUntil: p => { binding2 = p; } });
+await binding2;
+let mixed;
+handlers.fetch({ request: { url: root + 'academy/no-existe.js', method: 'GET', mode: 'cors' }, clientId: 'a',
+  respondWith: p => { mixed = p; } });
+assert.equal((await mixed).type, 'error');
+console.log('Sin mezcla de versiones PASS');
