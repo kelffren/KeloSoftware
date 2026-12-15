@@ -376,3 +376,10 @@ test('micrófono tras terminar el curso no muere (ciclo 38 bucle curso)', async 
   assert.ok(!ui.includes('mic.disabled=cur>30'), 'fuera el micrófono muerto al graduarse');
   assert.ok(ui.includes('repasar tu conversación final del Día 30'), 'al terminar abre el Día 30 hablando');
 });
+
+test('graduado no va por el día 31 (ciclo 39 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('Ruta completada: ya son tuyas'), 'al terminar dice ruta completada');
+  assert.ok(ui.includes('graduado no va por el día 31'), 'marcador ciclo 39');
+});
