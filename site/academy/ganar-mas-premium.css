@@ -920,3 +920,9 @@
 .gm-power-check{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none;border-radius:50%;background:linear-gradient(135deg,#b8912f,#e8c766);color:#241d10;font-weight:900}
 @keyframes gm-power-in{0%{opacity:0;transform:translateX(-14px)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.gm-power-row{animation:none;opacity:1}}
+
+/* mejora 29/50 enganche: monedas del XP */
+.gm-coins{display:flex;justify-content:center;gap:6px;margin:2px 0 8px;font-size:24px}
+.gm-coin{display:inline-block;opacity:0;animation:gm-coin-drop .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes gm-coin-drop{0%{opacity:0;transform:translateY(-26px) scale(.6) rotate(-30deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gm-coin{animation:none;opacity:1}}
