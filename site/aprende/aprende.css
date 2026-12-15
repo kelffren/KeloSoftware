@@ -393,3 +393,11 @@ body.practica .frase.revelada .es{filter:none;opacity:1}
 .tarjetas .frase.reveal:nth-child(6){transition-delay:.3s}
 .tarjetas .frase.reveal:nth-child(7){transition-delay:.36s}
 @media (prefers-reduced-motion:reduce){.tarjetas .frase.reveal{transition-delay:0s}}
+
+/* Pasada de diseno 18 (2026-12-15): la tarjeta de frase se levanta
+   suave al pasar el cursor, como las guias profesionales del nicho. */
+@media (hover:hover){
+.tarjetas .frase{transition:transform .18s ease,box-shadow .18s ease}
+.tarjetas .frase:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.14)}
+}
+@media (prefers-reduced-motion:reduce){.tarjetas .frase{transition:none}.tarjetas .frase:hover{transform:none}}
