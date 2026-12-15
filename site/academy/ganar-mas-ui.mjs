@@ -255,7 +255,7 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   }
   page.append(parts);
   const status=el('p','','gme-rec-status');status.setAttribute('role','status');
-  let recorder=null,chunks=[],stream=null,audioUrl=null;
+  let recorder=null,chunks=[],stream=null,audioUrl=null,recTimer=null; /* ciclo 34: la grabación se para sola */
   const rec=btn(undefined,async()=>{
     if(recorder&&recorder.state==='recording'){recorder.stop();return}
     try{
@@ -263,6 +263,7 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
       chunks=[];recorder=new MediaRecorder(stream);
       recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
       recorder.onstop=()=>{
+        clearTimeout(recTimer);recTimer=null;
         stream?.getTracks().forEach(t=>t.stop());
         if(audioUrl)URL.revokeObjectURL(audioUrl);
         audioUrl=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType||'audio/webm'}));
@@ -271,7 +272,8 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
         const audio=document.createElement('audio');audio.controls=true;audio.src=audioUrl;audio.setAttribute('aria-label','Escuchar tu grabación');
         status.append(audio);
       };
-      recorder.start();rec.classList.add('recording');recLabel.textContent='Grabando… Detener';status.textContent='';
+      recorder.start();rec.classList.add('recording');recLabel.textContent='Grabando… Detener';status.textContent='Te escucho. La grabación se para sola a los 20 segundos: tu micrófono nunca queda abierto sin límite.';
+      recTimer=setTimeout(()=>{if(recorder&&recorder.state==='recording')recorder.stop()},20000);
     }catch{status.textContent='No pude usar el micrófono. Permítelo en tu navegador y vuelve a intentarlo.'}
   },'gme-record');
   rec.setAttribute('aria-label','Grabar mi voz repitiendo la frase');
