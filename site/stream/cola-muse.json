@@ -176,16 +176,6 @@
    "modo": "siguiente"
   },
   {
-   "id": "kelo-ingles-que-paga-mod05-farmacia-20261214",
-   "tipo": "video",
-   "nombre": "INGLÉS QUE PAGA 5: en la farmacia no te entienden, di esto y sales con tu medicina",
-   "titulo": "INGLÉS QUE PAGA 5: en la farmacia no te entienden, di esto y sales con tu medicina",
-   "fecha": "2026-12-14T19:51:34-05:00",
-   "url": "https://muse.ai/files/1271298526072844/1691649469273721/07gl9ssg41zoxszd51jr0bnj/ingles-que-paga-modulo-05-farmacia-v1.mp4",
-   "sha256": "3d7cdda60b922803a4d4b5dda7bfd6adc17402b4fd0848c9e640676bacd6479f",
-   "modo": "bolsa"
-  },
-  {
    "id": "kelo-ingles-que-paga-mod06-barberia-20261214",
    "tipo": "video",
    "nombre": "INGLÉS QUE PAGA 6: en la barbería te cortan como quieren, di esto y sales como quieres",
@@ -677,6 +667,16 @@
    "fecha": "2026-12-15T09:40:48-05:00",
    "url": "https://muse.ai/files/1271298526072844/4346279502175740/6f9n25yf363s0oati14uhryf/ingles-que-paga-modulo-04-hotel-v1.mp4",
    "sha256": "3f16197750f9290a35aaa27205953671af6bd4dfb61465a48192615fbb947935",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod05-farmacia-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 5: en la farmacia no te entienden, di esto y sales con tu medicina",
+   "titulo": "INGLÉS QUE PAGA 5: en la farmacia no te entienden, di esto y sales con tu medicina",
+   "fecha": "2026-12-15T09:41:46-05:00",
+   "url": "https://muse.ai/files/1271298526072844/30265957419663269/cyzks4q7w1mink3x11g85szl/ingles-que-paga-modulo-05-farmacia-v1.mp4",
+   "sha256": "4e236ce28d4c24f76162564db73c6d769b654d973c4a5b37ec58211a32361e49",
    "modo": "bolsa"
   }
  ]
