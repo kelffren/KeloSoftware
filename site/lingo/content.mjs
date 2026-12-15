@@ -285,6 +285,31 @@ export const CURRICULUM = [
       [['total price', 'precio total', 'TÓU-tal PRÁIS'], ['tax', 'impuesto', 'TAKS'], ['warranty', 'garantía', 'UÓ-ran-ti'], ['return', 'devolver', 'ri-TÉRN'], ['exchange', 'cambiar (producto)', 'ex-CHÉINCH'], ['discount', 'descuento', 'DÍS-kaunt'], ['offer', 'oferta', 'Ó-fer'], ['final price', 'precio final', 'FÁI-nal PRÁIS']],
       [['What is the total price with tax?', '¿Cuál es el precio total con impuesto?', 'juat is da TÓU-tal PRÁIS uiz TAKS'], ['Can I return it tomorrow?', '¿Puedo devolverlo mañana?', 'kan ai ri-TÉRN it tu-MÓ-rou'], ['The cheap one has no warranty', 'El barato no tiene garantía', 'da CHIP uan jas nóu UÓ-ran-ti']]),
   ], 'A2'),
+  // Unidad 13 · A2 citas y transporte, preparación invisible: LISTEN =
+  // hora exacta de la cita y aviso del tren (dato A2 Key); SELECT/ASSIST =
+  // leer letreros de parada y clínica; ORDER = pasos de la cita en orden;
+  // SPEAK = pedir o cambiar una cita con razón; WRITE = mensaje corto
+  // avisando que llegas tarde. Jefe-trampa (u13l4): la hora de la cita no
+  // es la hora de llegada y tres puede ser de tarde -> preguntar si es de
+  // tarde y llegar quince minutos antes con tu tarjeta.
+  U('u13', 'Unidad 13 · Citas y transporte', 'Pide tu cita, cámbiala sin perderla y llega a tiempo en tren o bus', [
+    L('u13l1', 'Pedir una cita', 'Llamando a la clínica del barrio',
+      'Te duele una muela y llamas a la clínica: di I would like to make an appointment. Pides el día, te dan la hora y repites la hora para confirmar.',
+      [['make an appointment', 'hacer una cita', 'méik an a-PÓINT-ment'], ['available', 'disponible / libre', 'a-VÉI-la-bol'], ['confirm', 'confirmar', 'kon-FÉRM'], ['this week', 'esta semana', 'dis UÍK'], ['dentist', 'dentista', 'DÉN-tist'], ['clinic', 'clínica', 'KLÍ-nik'], ['waiting room', 'sala de espera', 'UÉI-ting RUM'], ['on time', 'a tiempo', 'on TÁIM']],
+      [['I would like to make an appointment', 'Quisiera hacer una cita', 'ai ud LÁIK tu méik an a-PÓINT-ment'], ['Is Tuesday available?', '¿Está disponible el martes?', 'is TÚS-dei a-VÉI-la-bol'], ['Please confirm my appointment', 'Por favor confirma mi cita', 'PLIS kon-FÉRM mai a-PÓINT-ment']]),
+    L('u13l2', 'Cambiar o avisar tarde', 'El tren va lento y tu cita es en veinte minutos',
+      'El tren va lento y no llegas: avisa antes, no después. Di I am running late y pide otro día; avisar a tiempo salva tu cita y tu dinero.',
+      [['change my appointment', 'cambiar mi cita', 'CHÉINCH mai a-PÓINT-ment'], ['running late', 'llegando tarde', 'RÁ-ning LÉIT'], ['another day', 'otro día', 'a-NÓ-der DÉI'], ['traffic', 'tráfico / tapón', 'TRÁ-fik'], ['call ahead', 'avisar antes por teléfono', 'KOL a-JED'], ['I cannot come', 'no puedo venir', 'ai KÁ-nat KAM'], ['five minutes late', 'cinco minutos tarde', 'FÁIV MÍ-nits LÉIT'], ['cancel', 'cancelar', 'KÁN-sel']],
+      [['I need to change my appointment', 'Necesito cambiar mi cita', 'ai NID tu CHÉINCH mai a-PÓINT-ment'], ['I am running late, sorry', 'Voy llegando tarde, perdón', 'ai am RÁ-ning LÉIT, SÓ-ri'], ['Can we do it another day?', '¿Podemos hacerlo otro día?', 'kan ui DU it a-NÓ-der DÉI']]),
+    L('u13l3', 'Tren y bus sin perderte', 'En la parada, camino a tu cita',
+      'En la parada miras el letrero y preguntas el precio del pasaje. Subes, pagas y bajas en tu parada: get on para subir y get off para bajar.',
+      [['bus stop', 'parada del bus', 'BAS STOP'], ['fare', 'pasaje / precio del viaje', 'FÉAR'], ['driver', 'chofer / conductor', 'DRÁI-ver'], ['get on', 'subirse', 'get ON'], ['get off', 'bajarse', 'get OF'], ['next stop', 'próxima parada', 'NEXT STOP'], ['crowded', 'lleno de gente', 'KRÁU-ded'], ['seat', 'asiento', 'SIT']],
+      [['Where is the bus stop?', '¿Dónde está la parada del bus?', 'juer is da BAS STOP'], ['How much is the fare?', '¿Cuánto cuesta el pasaje?', 'jau MACH is da FÉAR'], ['I get off at the next stop', 'Me bajo en la próxima parada', 'ai get OF at da NEXT STOP']]),
+    L('u13l4', 'Llega antes, con tu tarjeta', 'La puerta de la clínica, quince minutos antes',
+      'Tu cita es a las tres de la tarde, no de la madrugada, y llegas quince minutos antes. Pregunta is that three in the afternoon y lleva tu tarjeta.',
+      [['arrive', 'llegar', 'a-RÁIV'], ['fifteen minutes early', 'quince minutos antes', 'fif-TÍN MÍ-nits ÉR-li'], ['bring', 'traer / llevar', 'BRING'], ['ID card', 'tarjeta de identidad', 'ai-DÍ KARD'], ['insurance card', 'tarjeta del seguro', 'in-SHÚ-rans KARD'], ['check in', 'registrarse al llegar', 'CHEK IN'], ['reminder', 'recordatorio', 'ri-MÁIN-der'], ['in the afternoon', 'en la tarde', 'in di af-ter-NÚN']],
+      [['Please arrive fifteen minutes early', 'Por favor llega quince minutos antes', 'PLIS a-RÁIV fif-TÍN MÍ-nits ÉR-li'], ['Do not forget your ID card', 'No olvides tu tarjeta de identidad', 'du nat for-GUET yor ai-DÍ KARD'], ['Is that three in the afternoon?', '¿Es a las tres de la tarde?', 'is dat ZRI in di af-ter-NÚN']]),
+  ], 'A2'),
 ];
 
 
