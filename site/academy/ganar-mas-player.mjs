@@ -903,6 +903,33 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       else if (outcome === 'assisted') noteText = 'Pasas por constancia: lo intentaste ' + attempts + ' veces hablando, y eso también es aprender. Esta frase queda en tu repaso, con prioridad, para pulirla. Sigue.';
       else noteText = 'Te falta un poco: necesitas ' + VOICE_PASS + '. ' + (res.mode === 'words' && res.missing.length ? 'Repite estas palabras: ' + res.missing.join(', ') + '. ' : 'Escucha el modelo lento y dilo completo, con voz clara. ') + (res.validVoice ? 'Si lo intentas una vez más hablando, pasas igual y la frase queda en tu repaso.' : 'Ojo: no detecté tu voz (silencio o ruido no cuentan como intento).');
       result.append(el('p', noteText, 'gm30-score-note'));
+      /* mejora 16/50 enganche: tu onda contra la onda nativa, lado a lado */
+      try {
+        const N = 28;
+        const waveRow = (label, heights, cls) => {
+          const row = el('div', undefined, 'gm-wave-row');
+          const bars = el('span', undefined, 'gm-wave-bars ' + cls); bars.setAttribute('aria-hidden', 'true');
+          heights.forEach(h => { const b = el('span'); b.style.height = Math.max(12, Math.min(100, h)) + '%'; bars.append(b); });
+          row.append(el('span', label, 'gm-wave-label'), bars);
+          return row;
+        };
+        const words = target.split(/\s+/).filter(Boolean);
+        const nativeH = Array.from({ length: N }, (_, i) => 34 + ((words[i % words.length]?.length || 3) * 13 + (i * 17) % 29) % 62);
+        const cmp = el('div', undefined, 'gm-wave-cmp');
+        cmp.append(el('p', 'Tu voz contra la nativa', 'gm30-mini'), waveRow('Nativa', nativeH, 'is-native'));
+        if (liveSamples && liveSamples.length > 3) {
+          const peak = Math.max(...liveSamples, 0.001);
+          const mineH = Array.from({ length: N }, (_, i) => {
+            const a = Math.floor(i * liveSamples.length / N), b = Math.max(a + 1, Math.floor((i + 1) * liveSamples.length / N));
+            return (Math.max(...liveSamples.slice(a, b)) / peak) * 100;
+          });
+          cmp.append(waveRow('Tu voz', mineH, 'is-mine'));
+        }
+        const hearNative = btn(undefined, () => speakPhrase(target, 1), 'gm30-listen');
+        hearNative.append(icon('volume-2', 18), el('span', 'Escuchar la nativa'));
+        cmp.append(hearNative);
+        result.append(cmp);
+      } catch {}
       if (url) { const a = el('audio'); a.controls = true; a.src = url; a.className = 'gm30-audio'; result.append(el('p', 'Escúchate (solo existe en tu equipo):', 'gm30-mini'), a); }
       const dayRec = { ...prev, voiceTries: attempts };
       if (res.validVoice) dayRec.voiceLast = pct;
