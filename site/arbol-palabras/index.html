@@ -111,6 +111,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7f3ea;font-family:"C
  #practicar{padding:11px 13px;font-size:14.5px}#f-falta{font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){#f-medallon.fogonazo{animation:none}}
 @media (max-width:400px){#contador{font-size:14px;padding:3px 10px}}
+/* misión: propósito y siguiente objetivo en 5 s */
+#mision{position:fixed;left:10px;top:calc(112px + env(safe-area-inset-top));z-index:6;width:min(232px,calc(100vw - 186px));
+ padding:10px 12px 11px;border:2px solid #c99b3f;border-radius:16px;color:#3d2a1a;
+ background:linear-gradient(180deg,#fffdf8,#faf3e2 55%,#f0e4c8);box-shadow:0 6px 20px rgba(70,52,20,.35),inset 0 1px 0 #fff}
+#mision .m-kicker{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:10.5px;letter-spacing:.18em;color:#8a6a35}
+#mision .m-palabra{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:27px;line-height:1.05;color:#33220e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mision .m-significa{font-size:16.5px;font-weight:600;color:#5a4020;line-height:1.15}
+#mision .m-cta{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;padding:9px 10px;border-radius:11px;
+ border:2px solid #ffe9a8;background:linear-gradient(180deg,#ffe9a8,#f5b81e 55%,#d18f0a);color:#4a2f05;text-decoration:none;
+ font-family:Cinzel,Georgia,serif;font-weight:900;font-size:14.5px;letter-spacing:.02em;text-align:center;box-shadow:0 4px 14px rgba(209,143,10,.5)}
+#mision .m-cta:active{transform:scale(.97)}
+#mision .m-aqui{display:block;width:100%;min-height:44px;margin-top:2px;border:0;background:none;cursor:pointer;
+ font-family:inherit;font-size:15.5px;font-weight:700;color:#6b4a1e;text-decoration:underline;text-underline-offset:3px}
+body.nordico #mision{color:#e6f3f4;border-color:rgba(232,180,80,.8);
+ background:linear-gradient(180deg,rgba(20,34,54,.96),rgba(8,15,26,.96));box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 18px rgba(255,170,40,.14)}
+body.nordico #mision .m-palabra{color:#ffe9a8;text-shadow:0 0 12px rgba(255,160,40,.45)}
+body.nordico #mision .m-significa{color:#d5e9ec}body.nordico #mision .m-kicker{color:#8fd3da}
+body.nordico #mision .m-aqui{color:#ffe9a8}
 
 /* hojas: practicar y opciones */
 .hoja{position:fixed;inset:0;z-index:9;display:none;align-items:flex-end;background:rgba(40,26,8,.45)}
@@ -131,7 +149,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7f3ea;font-family:"C
  opacity:0;pointer-events:none;transition:.35s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #aviso.ver{opacity:1;transform:translateX(-50%)}
 /* botón Pasar de la oleada de igniciones al entrar con palabras nuevas */
-#pasar-oleada{position:fixed;top:calc(118px + env(safe-area-inset-top));left:10px;z-index:8;cursor:pointer;
+#pasar-oleada{position:fixed;bottom:calc(292px + env(safe-area-inset-bottom));left:10px;z-index:8;cursor:pointer;
  display:none;border:1.5px solid #c99b3f;border-radius:999px;padding:10px 20px;
  background:rgba(58,39,14,.88);color:#ffe9a8;font-family:Cinzel,Georgia,serif;font-weight:700;
  font-size:15px;letter-spacing:.08em;box-shadow:0 3px 12px rgba(40,25,5,.5)}
@@ -192,6 +210,13 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   <button class="boton-piedra" id="brujula" aria-label="Brújula: volver a la raíz del árbol">✦</button>
 </header>
 <div id="contador">Cargando tu árbol…</div>
+<section id="mision" aria-label="Tu próxima palabra">
+  <div class="m-kicker">TU PRÓXIMA PALABRA</div>
+  <div class="m-palabra" id="m-palabra">HELLO</div>
+  <div class="m-significa" id="m-significa">Enciéndela jugando y el fuego avanza.</div>
+  <a class="m-cta" id="m-cta" href="../word-rush/">▶ Enciéndela en Word Rush</a>
+  <button class="m-aqui" id="m-aqui" type="button">o practícala aquí</button>
+</section>
 <div id="acciones">
   <button class="accion" id="vista-completa">Vista completa</button>
   <button class="accion" id="ultima">Última palabra</button>
@@ -955,7 +980,8 @@ function dibuja(ahora){if(document.hidden){enPausa=true;return}
 let seleccionada=null;
 function contador(){const enc=nodos.filter(n=>n.p>0).length,mas=nodos.filter(n=>n.nv>=9).length,
   total=nodos.reduce((s,n)=>s+n.pts,0);
-  $('#contador').textContent=`✦ ${enc} encendidas · ${mas} en Nivel 9 · ${total.toLocaleString('es')} pts · meta 721`}
+  $('#contador').textContent=`✦ ${enc} encendidas · ${mas} en Nivel 9 · ${total.toLocaleString('es')} pts · meta 721`;
+  if(typeof pintaMision==='function')pintaMision()}
 /* panel premium: la barra se llena con corriente dorada y el % cuenta */
 let panelMostrado={clave:null,p:0,nv:0},panelAnim=null;
 function animaDominio(n){const destino=n.p,desde=panelMostrado.clave===n.clave?panelMostrado.p:0;
@@ -1178,8 +1204,42 @@ $('#pasar-oleada').onclick=()=>{const enIntro=fuego.intro;pasarOleada();
 window.KeloArbol.fuego={estilo:NORD?'nordico':'marmol',reavivar:iniciaIntro,pasar:saltaIntro,
   estado:()=>({intro:fuego.intro,ruta:fuego.ruta.length,quemadas:fuego.nQ,brasas:brasas.length,
     encendidas:nodos.filter(n=>n.p>0).length,vivas:nodos.filter(vivo).length,pausado:enPausa})};
+/* --- misión: propósito en 5 s. La próxima palabra es la apagada más útil
+   (menor rank) que ya toca tu fuego; el botón te devuelve al juego que la
+   enciende. El mapa enlaza a los juegos, nunca al revés. --- */
+const JUEGOS={wordrush:{nombre:'Word Rush',url:'../word-rush/'},
+ timerush:{nombre:'Time Rush',url:'../academy/time-rush/'},
+ lingo:{nombre:'KeloLingo',url:'../lingo/'},rpg:{nombre:'KELO RPG',url:'../rpg/'},
+ curso:{nombre:'el curso',url:'../academy/'}};
+function proximaPalabra(){
+  const apagadas=nodos.filter(n=>n.oficial&&!n.p).sort((a,b)=>(a.rank||999)-(b.rank||999));
+  if(!apagadas.length)return null;
+  return apagadas.find(n=>vecinas[indice.get(n.clave)].some(j=>nodos[j].p>0))||apagadas[0]}
+function casiNivel(){let mejor=null;
+  for(const n of nodos){if(!n.p||n.nv>=9)continue;const falta=UMBRALES[n.nv+1]-n.pts;
+    if(!mejor||falta<mejor.falta)mejor={n,falta}}
+  return mejor}
+let misionNodo=null;
+function pintaMision(){const prox=proximaPalabra();
+  if(prox){misionNodo=prox;
+    $('#m-palabra').textContent=prox.word.toUpperCase();
+    $('#m-significa').textContent=(prox.meaning?'«'+prox.meaning+'» · ':'')+'al verla se enciende en Nivel 1';
+    const j=JUEGOS.wordrush,cta=$('#m-cta');
+    cta.href=j.url;cta.textContent='▶ Enciéndela en '+j.nombre;
+    $('#m-aqui').textContent='o practícala aquí'}
+  else{const casi=casiNivel();misionNodo=casi?casi.n:null;
+    $('#m-palabra').textContent='¡721/721! 🌳';
+    $('#m-significa').textContent=casi?`Todo encendido. A por el Nivel 9 de ${casi.n.word.toUpperCase()}.`:'Árbol completo y masterizado.';
+    const cta=$('#m-cta');cta.href=JUEGOS.timerush.url;cta.textContent='▶ Sigue sumando en Time Rush';
+    $('#m-aqui').textContent=casi?'ver '+casi.n.word.toUpperCase():'ver mi árbol'}}
+$('#m-aqui').onclick=()=>{if(!misionNodo)return;muestraFicha(misionNodo);
+  vuelaA(misionNodo.x,misionNodo.y,Math.min(W/900,H/1050));
+  if(misionNodo.p>0)ignicion(misionNodo,'pulso')};
+window.KeloArbol.proxima=()=>misionNodo?misionNodo.word:null;
 /* --- arranque --- */
-carga();muestraFicha(nodos[indice.get('good')]);requestAnimationFrame(dibuja);
+carga();pintaMision();
+muestraFicha((nodos[indice.get(ultima)]&&nodos[indice.get(ultima)].p>0)?nodos[indice.get(ultima)]:(misionNodo||nodos[indice.get('hello')]));
+requestAnimationFrame(dibuja);
 const avisoNuevas=()=>{if(!nuevasVisita.length)return;
   const fuentes=[...new Set(nuevasVisita.map(n=>n.f).filter(Boolean))];
   avisa(`🌳 Desde tu última visita: +${nuevasVisita.length} palabra${nuevasVisita.length>1?'s':''} encendida${nuevasVisita.length>1?'s':''}${fuentes.length?' ('+fuentes.join(' · ')+')':''}`);
