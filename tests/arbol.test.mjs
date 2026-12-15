@@ -49,4 +49,10 @@ t('c3 ceremonia nivel',page.includes('id="ceremonia"')&&page.includes('subió a 
 t('c3 silencio guardado',page.includes("kelo-arbol-sonido"));
 t('c4 misión día clave nueva',page.includes("kelo-arbol-mision-v1")&&page.includes('Misión de hoy'));
 t('c4 racha',page.includes('racha')&&page.includes('dailyStreak'));
+t('c5 visita ceremonia con chips',page.includes('desde tu última visita!')&&page.includes('c-chips'));
+t('c5 aviso no trunca',!page.includes('white-space:nowrap;max-width:94vw'));
+// sintaxis de todos los scripts inline (cazó un } perdido en ciclo 5)
+for(const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g)){
+  let bien=true;try{new Function(m[1])}catch(e){bien=false}
+  t('script inline sintaxis ok',bien)}
 console.log(`arbol.test: ${ok} ok, ${fail} fail`);process.exit(fail?1:0);
