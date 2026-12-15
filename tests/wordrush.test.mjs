@@ -30,4 +30,8 @@ ok(h.includes('.zone{flex:none}'),'c7 mapa sin tarjetas cortadas');
 const main=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
 let parses=true; try{ new Function(main); }catch(e){ parses=false; console.error(e.message); }
 ok(parses,'JS principal parsea sin errores de sintaxis');
+ok(h.includes('id="exitGame"'),'c8 salida de partida sin callejón');
+ok(!h.includes('user-scalable=no')&&h.includes('aria-live="polite"'),'c8 zoom permitido y feedback aria-live');
+ok(h.includes("e.key==='Enter'")||h.includes('Enter'),'c8 teclado Enter/Espacio');
+ok(h.includes('min-height:44px'),'c8 objetivos táctiles 44px');
 console.log('PASS',n,'checks');

@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FAF6ED">
 <link rel="icon" type="image/png" sizes="48x48" href="../academy/icons/avatar-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="../academy/icons/avatar-180.png">
@@ -86,11 +86,11 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .wrap{max-width:520px;margin:0 auto;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:8px 14px 8px;position:relative}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .logo{font-weight:800;letter-spacing:-.01em;font-size:20px;color:#161A21;white-space:nowrap}.logo b{color:#A87B00;font-weight:800}
-.pills{display:flex;gap:8px}.pill{background:#fff;border:1px solid #EFE7D3;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(31,27,10,.05);min-height:36px;display:inline-flex;align-items:center}
+.pills{display:flex;gap:8px}.pill{background:#fff;border:1px solid #EFE7D3;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(31,27,10,.05);min-height:44px;display:inline-flex;align-items:center}
 .pill.flame{color:#C2570B}.pill.xp{color:#1D7A4F}
 .xpbar{height:8px;background:#EDE6D2;border-radius:99px;margin:12px 0 6px;overflow:hidden}
 .xpbar i{display:block;height:100%;background:#263D30;border-radius:99px;transition:width .6s cubic-bezier(.2,1.2,.3,1)}
-.xplabel{font-size:13px;color:#7A7462;font-weight:600;font-variant-numeric:tabular-nums}
+.xplabel{font-size:13px;color:#5F5947;font-weight:600;font-variant-numeric:tabular-nums}
 /* Kelffren LIBRE y ALFA (2026-12-10): el personaje ya no vive atrapado en
    una cajita ni necesita máscara CSS: el pack alfa viene sin fondo y se
    apoya directo sobre el crema de la página. Sin borde, sin radio, sin
@@ -109,7 +109,9 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .stage.hero .bubble{position:absolute;top:16px;right:0;width:min(56%,228px);z-index:2}
 .kf-still{animation:kfSway 2.8s ease-in-out infinite;transform-origin:50% 92%}
 @keyframes kfSway{0%,100%{transform:translateY(var(--kf-y,3%)) scale(var(--kf-s,1)) rotate(-1.1deg)}50%{transform:translateY(calc(var(--kf-y,3%) - 2px)) scale(var(--kf-s,1)) rotate(1.1deg)}}
-.stage.mini{align-items:flex-end;margin:14px 0 -24px;position:relative;z-index:2}
+.stage.mini{align-items:center;margin:10px 0 6px;position:relative;z-index:2}
+.stage.mini .kelffren{width:76px;height:96px;flex:0 0 76px}
+.stage.mini .bubble{margin-bottom:0}
 .stage.mini .kelffren{width:114px;height:152px;flex:0 0 114px}
 .stage.mini .bubble{font-size:14px;padding:10px 13px;margin-bottom:30px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
@@ -138,7 +140,7 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .purpose{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.purpose span{background:#F7F1E1;border:1px solid #EFE0BC;color:#5C4A12;border-radius:999px;padding:7px 11px;font-size:13px;font-weight:800;line-height:1.25}.purpose.strip{margin:10px 0 2px}
 .mission p{margin:6px 0 0;font-size:18px;font-weight:700;line-height:1.4}
 .card{background:#fff;border:1px solid #EFE7D3;border-radius:26px;padding:24px;box-shadow:0 14px 34px rgba(31,27,10,.08);animation:pop .3s cubic-bezier(.2,1.4,.4,1);margin-top:10px}
-.kicker{color:#8A8171;font-size:12px;font-weight:800;letter-spacing:.08em}
+.kicker{color:#665E4A;font-size:12px;font-weight:800;letter-spacing:.08em}
 /* Palabra protagonista: primero cómo se ESCRIBE (enorme), debajo cómo SUENA (fonética dorada) */
 .word{text-align:center;font-size:clamp(44px,12vw,62px);font-weight:900;letter-spacing:-.02em;color:#161A21;line-height:1.05;margin:12px 0 0;overflow-wrap:break-word}
 .phon{font-size:clamp(26px,8vw,40px);font-weight:800;color:#A87B00;text-align:center;margin:6px 0 0;line-height:1.1}
@@ -155,6 +157,7 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .mean{text-align:center;font-size:22px;margin:12px 0 2px;color:#161A21}.mean b{color:#1D7A4F}
 .scene{background:#F7F1E1;border-radius:18px;padding:16px;margin:16px 0 4px;line-height:1.45}
 .scene .en{font-size:19px;font-weight:700}.scene .ph{color:#A87B00;font-size:17px;margin-top:4px;font-weight:700}.scene .es{color:#7A7462;margin-top:4px;font-size:15px}
+.exitgame{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1.5px solid #E7DFC9;background:#fff;color:#5C5644;font-size:16px;font-weight:900;cursor:pointer}
 .hud{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:800;margin:2px 0 10px;color:#161A21}
 .combo{color:#C2570B;transition:transform .2s;display:inline-block}.combo.pop{animation:comboPop .35s cubic-bezier(.2,1.6,.4,1)}@keyframes comboPop{40%{transform:scale(1.35) rotate(-2deg)}}.combo.hot{animation:breathe 1s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.14)}}
@@ -201,7 +204,7 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .ztools{position:sticky;top:0;z-index:2;background:#FFFCF6;padding:10px 12px 8px;border-bottom:1px solid #EFE7D3}
 .zfind{margin:0;min-height:40px}
 .zsegs{display:flex;gap:6px;margin-top:8px}
-.zsegs button{flex:1;border:1px solid #E7DFC9;background:#fff;border-radius:999px;min-height:32px;padding:4px 6px;font-size:12px;font-weight:800;color:#5C5644}
+.zsegs button{flex:1;border:1px solid #E7DFC9;background:#fff;border-radius:999px;min-height:44px;padding:4px 6px;font-size:12px;font-weight:800;color:#5C5644}
 .zsegs button.on{background:#263D30;color:#fff;border-color:#263D30}
 .zempty{margin:12px;color:#7A7462;font-weight:700;text-align:center}
 .zone.open .zone-words{max-height:62vh}
@@ -230,10 +233,10 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 @keyframes fly{to{transform:translateY(-80px) scale(1.2);opacity:0}}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50}
 .shakewrap{animation:shake .35s}
-.foot{color:#A39A83;font-size:12px;text-align:center;margin-top:26px;line-height:1.6}
+.foot{color:#6E6752;font-size:12px;text-align:center;margin-top:26px;line-height:1.6}
 h1{font-size:44px;line-height:1;margin:16px 0 6px;letter-spacing:-.03em;font-weight:900}h1 span{color:#A87B00}
 h2{letter-spacing:-.02em}
-.sub{color:#7A7462;font-size:17px;line-height:1.45;margin:0}
+.sub{color:#5F5947;font-size:17px;line-height:1.45;margin:0}
 @media (prefers-reduced-motion:reduce){
   .kelffren,.kf-still,.chest,.combo.hot,.btn.attn,.bubble,.card,.shakewrap,.flyxp,.xpbar i,.timer i,.bar i,.bosshp i{animation:none;transition:none}
 }
@@ -1045,7 +1048,7 @@ function startSession(word){
   next();
 }
 function hudGame(){
-  return '<div class="hud"><span class="lives" aria-label="'+hearts+' vidas">'+'❤️'.repeat(hearts)+'🖤'.repeat(Math.max(0,3-hearts))+'</span>'
+  return '<div class="hud"><button class="exitgame" id="exitGame" aria-label="Salir a Inicio">✕</button><span class="lives" aria-label="'+hearts+' vidas">'+'❤️'.repeat(hearts)+'🖤'.repeat(Math.max(0,3-hearts))+'</span>'
     +'<span class="combo'+(combo>=3?' hot':'')+'" id="combo" style="visibility:'+(combo>1?'visible':'hidden')+'">🔥 COMBO ×'+combo+'</span>'
     +'<span>⭐ '+score+'</span></div>'
     +'<div class="pacechip" id="paceChip">'+paceLabel()+'</div>'
@@ -1103,7 +1106,9 @@ function roundShell(mood,line,small,body){
   const st=combo>=3?'celebra':mood; // combo alto: Kelffren sigue celebrando mientras dure la racha
   app.innerHTML = '<div class="stage mini">'+daniel(st)+'<div class="bubble">'+line
     +(small?'<small>'+small+'</small>':'')+'</div></div>'
-    +'<div class="card fit">'+hudGame()+body+'<div class="fb" id="fb"></div></div>';
+    +'<div class="card fit">'+hudGame()+body+'<div class="fb" id="fb" aria-live="polite"></div></div>';
+  const ex=document.getElementById('exitGame');
+  if(ex)ex.addEventListener('pointerdown',e=>{ e.preventDefault(); sfxPop(); clearInterval(timer); home(); });
 }
 function optionsHTML(opts){
   return '<div class="opts">'+opts.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="optkey">'+'ABCD'[i]+'</span><span class="optbody">'+o+'</span></button>').join('')+'</div>';
@@ -1152,7 +1157,8 @@ function answer(ok,why,x,y,timedOut){
     if(hearts<=0){ chest(true); } else next(); };
   const advT=setTimeout(adv, ok?1200:1700);
   const card=document.querySelector('.card.fit');
-  if(card)card.addEventListener('pointerdown',()=>{ clearTimeout(advT); adv(); },{once:true});
+  // setTimeout: el toque que respondió no debe contar como «toca para seguir»
+  if(card)setTimeout(()=>card.addEventListener('pointerdown',()=>{ clearTimeout(advT); adv(); },{once:true}),60);
 }
 function renderRound(r){
   const w=r.w, os=others(w,3); try{window.KeloArbolBus?.registrarVista(w[0],'Word Rush')}catch(e){}
@@ -1321,7 +1327,7 @@ function chest(early){
     +'<div class="scorelabel">puntos · ⭐ '+S.xp+' XP · 🔥 '+S.streak+(S.streak===1?' día':' días')+'</div>'
     +'<div class="scene"><p class="sub">'+comment+'</p><p class="casi">'+casi+'</p><p class="casi">'+farewell+'</p>'
     +wordHead(w)+'<div class="mean">significa <b>'+w[2]+'</b></div>'+arbolPanel(w,early)+'</div>'
-    +'<div class="playdock"><div class="chest" id="chest" role="button" aria-label="Abrir el cofre de recompensa">'+CHEST_SVG+'<span>Toca el cofre</span></div><div id="prize"></div>'
+    +'<div class="playdock"><div class="chest" id="chest" role="button" tabindex="0" aria-label="Abrir el cofre de recompensa">'+CHEST_SVG+'<span>Toca el cofre</span></div><div id="prize"></div>'
     +'<button class="btn gold" id="again0">▶ Otra ronda · siguiente: '+esc((W[nextWord()]||w)[0].toUpperCase())+'</button>'
     +'<div class="navrow"><button class="btn ghost" id="map0">🗺️ Mapa</button>'
     +'<button class="btn ghost" id="coll0">🏆 Colección</button></div></div></div>';
@@ -1348,6 +1354,12 @@ function chest(early){
     document.getElementById('map').addEventListener('pointerdown',()=>{sfxPop();viewMap();},{once:true});
   },{once:true});
 }
+// Ciclo 8: teclado — Enter/Espacio sobre un botón enfocado equivale al toque.
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const t=document.activeElement;
+  if(t&&(t.tagName==='BUTTON'||t.getAttribute('role')==='button')){
+    e.preventDefault(); t.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); }});
 home();
 // El primer video ya viene con autoplay; lo registramos en el observador de
 // visibilidad para pausarlo fuera de pantalla (en los renders siguientes lo
