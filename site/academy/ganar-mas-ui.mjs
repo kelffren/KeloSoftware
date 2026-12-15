@@ -280,7 +280,7 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   const recIcon=el('span',undefined,'gme-rec-icon');recIcon.innerHTML=GME_SVG.mic;
   const recLabel=el('span','Grabar mi voz');rec.append(recIcon,recLabel);
   page.append(rec,el('p','Escucha tu grabación y compárala con la mía.','gme-rec-caption'),status);
-  const cont=btn(undefined,onContinue,'gme-continue');cont.append(el('span','Seguir la lección'));cont.insertAdjacentHTML('beforeend',GME_SVG.chev);
+  const cont=btn(undefined,()=>{clearTimeout(recTimer);recTimer=null;if(recorder&&recorder.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());onContinue?.()},'gme-continue'); /* ciclo 36: seguir la lección apaga el micrófono, nunca queda abierto en otra pantalla */cont.append(el('span','Seguir la lección'));cont.insertAdjacentHTML('beforeend',GME_SVG.chev);
   page.append(cont);
 }
 

@@ -355,3 +355,10 @@ test('completar sin hablar no inventa puntaje de voz (ciclo 35 bucle curso)', as
   assert.ok(player.includes('sin hablar no se inventa puntaje de voz'), 'solo queda el puntaje real de showScore');
   assert.ok(player.includes('done: true };'), 'el día sigue completándose igual');
 });
+
+test('seguir la lección apaga el micrófono de Paso 2 (ciclo 36 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('seguir la lección apaga el micrófono'), 'salir de Paso 2 nunca deja el mic abierto');
+  assert.ok(!ui.includes("btn(undefined,onContinue,'gme-continue')"), 'fuera el seguir sin parar grabación');
+});
