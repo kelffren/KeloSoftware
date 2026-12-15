@@ -452,3 +452,10 @@ test('doble toque en Grabar de Paso 2 no abre dos micrófonos (ciclo 48 bucle cu
   assert.ok(ui.includes('if(starting)return;starting=true;'), 'guarda de arranque mientras pide permiso en Paso 2');
   assert.ok((ui.match(/starting=false/g) || []).length >= 2, 'la guarda se libera al grabar y al fallar');
 });
+
+test('la auto-parada de 15 s no corta tu segunda grabación (ciclo 49 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('la auto-parada de 15 s no corta tu segunda grabación'), 'marcador ciclo 49');
+  assert.ok(player.includes('recToken === myToken'), 'la auto-parada solo actúa sobre su propia grabación');
+});
