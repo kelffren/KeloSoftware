@@ -252,8 +252,20 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     narrator.explain([['es', tipFor(kind, tipSeed++)]]);
   }
   function buzz(ms) { try { navigator.vibrate?.(ms); } catch {} }
+  let karaokeToken = 0;
   function showSubs(en, es) {
-    stageSubs.hidden = false; stage.classList.add('has-subs'); subEn.textContent = en; subEs.textContent = es;
+    stageSubs.hidden = false; stage.classList.add('has-subs'); subEs.textContent = es;
+    /* mejora 15/50 enganche: karaoke — la palabra se ilumina al ritmo de la voz nativa */
+    const words = String(en || '').split(/\s+/).filter(Boolean);
+    subEn.replaceChildren(...words.flatMap((w, i) => i ? [document.createTextNode(' '), el('span', w, 'gm-karaoke-word')] : [el('span', w, 'gm-karaoke-word')]));
+    const token = ++karaokeToken;
+    const spans = subEn.querySelectorAll('.gm-karaoke-word');
+    let at = 120;
+    spans.forEach((sp, i) => {
+      later(() => { if (token !== karaokeToken) return; spans.forEach(x => x.classList.remove('is-on')); sp.classList.add('is-on', 'was-on'); }, at);
+      at += 260 + words[i].length * 55; // ritmo aprox. de la voz: palabras largas, más tiempo
+    });
+    later(() => { if (token === karaokeToken) spans.forEach(x => x.classList.remove('is-on')); }, at + 350);
     stageSubs.classList.remove('gm-subs-in'); void stageSubs.offsetWidth; stageSubs.classList.add('gm-subs-in');
   }
   function hideSubs() { stageSubs.hidden = true; stage.classList.remove('has-subs'); }
