@@ -1,0 +1,24 @@
+{
+  "task": "rush-wordrush-ciclo7-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-wordrush-ciclo7-20261215",
+  "base": "155f1aa311d5671423d0f198bac57215a354e443",
+  "summary": "Stage compacta visible en intro/rondas/jefe/resultado (reacciones y burbuja por fin se ven, cara libre), cofre SVG dorado, opciones A-D centradas y mapa sin tarjetas cortadas.",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo7-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 8: sin callejones + accesibilidad.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T10:13:16.000Z",
+  "previous": null
+}
