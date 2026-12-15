@@ -699,7 +699,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     let left = total, answered = false;
     const barWrap = el('div', undefined, 'gm30-timer'); const barFill = el('span'); barWrap.append(barFill);
     const timeLabel = el('span', total + ' s', 'gm30-time');
-    card.append(barWrap, timeLabel); stageClock.hidden = false; stageClock.textContent = total + ' s'; setSpeaker('otro');
+    card.append(barWrap, timeLabel, el('p', 'Cuenta atrás suave, sin castigo: si se acaba, te explico y sigues.', 'gm-decide-calm')); stageClock.hidden = false; /* mejora 9/50 enganche: latido visual sin castigo en Decide */ stageClock.textContent = total + ' s'; setSpeaker('otro');
     const opts = el('div', undefined, 'gm30-options');
     const fb = el('div', undefined, 'gm30-feedback'); fb.setAttribute('role', 'status'); fb.hidden = true;
     const byIndex = [];
@@ -732,7 +732,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const startClock = () => { const iv = every(() => {
       left = Math.max(0, left - 0.25);
       barFill.style.width = (left / total * 100) + '%';
-      timeLabel.textContent = Math.ceil(left) + ' s'; stageClock.textContent = Math.ceil(left) + ' s'; stageClock.classList.toggle('urgent', left <= 5);
+      timeLabel.textContent = Math.ceil(left) + ' s'; stageClock.textContent = Math.ceil(left) + ' s'; stageClock.classList.toggle('urgent', left <= 5); barWrap.classList.toggle('is-heartbeat', left <= 5 && left > 0); timeLabel.classList.toggle('is-heartbeat', left <= 5 && left > 0);
       if (left <= 0) finish(-1, true);
     }, 250);
     timers.add(iv); };
