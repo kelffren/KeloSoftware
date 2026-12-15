@@ -105,7 +105,7 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
   };
   navInner.append(
     mkTab('Curso',GME_SVG.temple,true,()=>onShowMap?onShowMap():scrollToId('gme-ruta')),
-    mkTab('Repaso',GME_SVG.repeat,false,()=>scrollToId(due.length?'gme-repaso':'gme-ruta'),due.length),
+    mkTab('Repaso',GME_SVG.repeat,false,()=>{if(due.length)scrollToId('gme-repaso');else{lockNote.hidden=false;lockNote.textContent='Sin repasos vencidos hoy: tu memoria va al día. Sigue con la conversación de hoy y vuelve mañana.';scrollToId('gme-ruta')}},due.length), /* ciclo 37: Repaso sin vencidos lo dice, no calla */
     mkTab('Método',GME_SVG.book,false,()=>scrollToId('gme-metodo',true)));
   nav.append(navInner);page.append(nav);
   top.id='gme-top';
