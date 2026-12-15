@@ -1311,6 +1311,24 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       });
       card.append(power);
     }
+    /* mejora 30/50 enganche: nivel y título con insignia y barra al siguiente título */
+    {
+      const TITLES = [[0, 'Novato'], [150, 'Superviviente'], [400, 'Vecino del Bronx'], [800, 'Voz de la calle'], [1400, 'Casi nativo'], [2200, 'Leyenda del Bronx']];
+      const xp = plan.xp || 0;
+      let li = 0; TITLES.forEach(([min], i) => { if (xp >= min) li = i; });
+      const cur = TITLES[li], nxt = TITLES[li + 1];
+      const lvl = el('div', undefined, 'gm-level');
+      lvl.append(el('p', '🏅 Nivel ' + (li + 1) + ' · ' + cur[1], 'gm-level-title'));
+      if (nxt) {
+        const pct = Math.min(100, Math.round(((xp - cur[0]) / (nxt[0] - cur[0])) * 100));
+        const track = el('div', undefined, 'gm-level-track'); track.setAttribute('role', 'progressbar');
+        track.setAttribute('aria-label', 'Camino a ' + nxt[1] + ': ' + pct + ' por ciento');
+        const fill = el('span', undefined, 'gm-level-fill'); fill.style.width = '0%'; track.append(fill);
+        lvl.append(track, el('p', 'Te faltan ' + (nxt[0] - xp) + ' XP para ser «' + nxt[1] + '».', 'gm-level-txt'));
+        later(() => { fill.style.width = pct + '%'; }, 80);
+      } else lvl.append(el('p', 'Título máximo. La calle ya te conoce.', 'gm-level-txt'));
+      card.append(lvl);
+    }
     /* mejora 21/50 enganche: cofre de frase secreta — se abre con lección sin fallos;
      * si hoy hubo fallos, el cofre espera mañana sin culpa y la frase sigue tapada. */
     if (!isReview) {
