@@ -850,3 +850,12 @@ test('mejora 38/50: tarjetas de repaso memoria con volteo y sonido (enganche)', 
   assert.ok(ui.includes('Memoria de hoy'), 'Memoria de hoy');
   assert.ok(css.includes('.gm-mem-card.is-flipped'), '.gm-mem-card.is-flipped');
 });
+
+test('mejora 39/50: duelo contra tu yo de ayer, tu tiempo a batir (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(ui.includes('mejora 39/50 enganche'), 'mejora 39/50 enganche');
+  assert.ok(ui.includes('Duelo contra tu yo de ayer'), 'Duelo contra tu yo de ayer');
+  assert.ok(css.includes('.gm-duel{'), '.gm-duel{');
+});
