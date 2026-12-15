@@ -226,6 +226,14 @@ body.nordico #ceremonia .c-detalle{color:#d5e9ec}
 .opcion.bien{border-color:#b97f06;background:linear-gradient(180deg,#ffe9a8,#f5c33c);box-shadow:0 0 16px rgba(245,184,30,.8)}
 .opcion.mal{opacity:.45;text-decoration:line-through}
 #reto-explica{min-height:28px;font-size:19px;font-weight:600}
+#reto-combo{min-height:30px;font-size:18px;font-weight:800;color:#b97f06;letter-spacing:.02em}
+#reto-combo .pop{display:inline-block;animation:comboPop .45s ease}
+@keyframes comboPop{0%{transform:scale(.6)}55%{transform:scale(1.35)}100%{transform:scale(1)}}
+#reto-siguiente{display:block;width:100%;min-height:54px;margin:10px 0 2px;border:2px solid #ffe9a8;border-radius:12px;cursor:pointer;
+ background:linear-gradient(180deg,#f5c33c,#d18f0a);color:#33220e;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:17px;letter-spacing:.04em;
+ box-shadow:0 0 18px rgba(245,184,30,.65)}
+#reto-siguiente:active{transform:scale(.97)}
+.hoja .caja.acierto-flash{box-shadow:0 -8px 30px rgba(40,25,5,.5),inset 0 0 60px rgba(245,184,30,.55)}
 .cerrar{margin-top:8px;width:100%;padding:13px;border-radius:12px;border:2px solid #b08d4f;cursor:pointer;
  background:linear-gradient(180deg,#4d3517,#33220e);color:var(--oro2);font-family:Cinzel,Georgia,serif;font-weight:700;font-size:15px;letter-spacing:.06em}
 #aviso{position:fixed;left:50%;bottom:calc(296px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);z-index:8;
@@ -332,9 +340,11 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
 <div class="hoja" id="hoja-reto" role="dialog" aria-modal="true" aria-labelledby="reto-titulo">
   <div class="caja">
     <h2 id="reto-titulo">Practicar</h2>
+    <div id="reto-combo" aria-live="polite"></div>
     <p id="reto-pregunta"></p>
     <div id="reto-opciones"></div>
     <p id="reto-explica"></p>
+    <button id="reto-siguiente" type="button" style="display:none"></button>
     <button class="cerrar" id="reto-cerrar">Volver al árbol</button>
   </div>
 </div>
@@ -1207,13 +1217,25 @@ function escucha(n){if(n.audio&&n.audio.en){const au=new Audio('../kelo-audio/'+
 function tts(n){try{const u=new SpeechSynthesisUtterance(n.word);u.lang='en-US';u.rate=.82;
   speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 $('#altavoz').onclick=()=>seleccionada&&escucha(seleccionada);
-/* --- practicar --- */
-let reto=null;
-$('#practicar').onclick=()=>{if(!seleccionada)return;reto=seleccionada;registrarVista(reto.word,'Árbol');
-  $('#reto-titulo').textContent='Practicar · '+reto.word.toUpperCase();
+/* --- practicar encadenado (ciclo 13): el mapa también es juego.
+   Acierto -> combo/racha de sesión + jugo + siguiente palabra cercana ya
+   propuesta («una más») sin salir del Árbol. Error suave: combo a 0. --- */
+let reto=null,comboSesion=0,aciertosSesion=0,siguienteReto=null;
+function pintaCombo(pop){const el=$('#reto-combo');
+  el.innerHTML=comboSesion>=2?`<span class="${pop?'pop':''}">🔥 Combo ×${comboSesion}</span> · ${aciertosSesion} acierto${aciertosSesion>1?'s':''} en esta sesión`
+    :aciertosSesion?`✦ ${aciertosSesion} acierto${aciertosSesion>1?'s':''} en esta sesión · encadena el siguiente`
+    :'Enciende palabras sin salir del mapa';}
+function siguienteCercana(n){ /* vecina apagada oficial más útil; si no, la próxima del mapa */
+  const vs=vecinas[indice.get(n.clave)].map(j=>nodos[j])
+    .filter(v=>v.oficial&&!v.p&&v.clave!==n.clave).sort((a,b)=>(a.rank||999)-(b.rank||999));
+  if(vs.length)return vs[0];
+  const prox=(typeof proximaPalabra==='function')?proximaPalabra():null;
+  return (prox&&prox.clave!==n.clave)?prox:null}
+function abreReto(n){if(!n)return;reto=n;registrarVista(reto.word,'Árbol');muestraFicha(reto);
+  $('#reto-titulo').textContent='Practicar · '+reto.word.toUpperCase()+(reto.oficial?'':' · raíz');
   $('#reto-pregunta').innerHTML=`¿Qué significa <strong>${reto.word.toUpperCase()}</strong>? `+
     `<button class="accion" id="reto-oir" type="button">🔊 Escuchar</button>`;
-  $('#reto-explica').textContent='';
+  $('#reto-explica').textContent='';$('#reto-siguiente').style.display='none';pintaCombo(false);
   const malas=[];while(malas.length<3){const c=OFICIALES[Math.random()*OFICIALES.length|0];
     if(c.meaning&&c.meaning!==reto.meaning&&!malas.includes(c.meaning))malas.push(c.meaning)}
   const opciones=[reto.meaning,...malas].sort(()=>Math.random()-.5);
@@ -1222,21 +1244,36 @@ $('#practicar').onclick=()=>{if(!seleccionada)return;reto=seleccionada;registrar
     b.onclick=()=>{if(b.disabled)return;
       if(op===reto.meaning){b.classList.add('bien');
         for(const x of caja.children)x.disabled=true;
+        comboSesion++;aciertosSesion++;pintaCombo(true);
+        const cajaHoja=document.querySelector('#hoja-reto .caja');
+        cajaHoja.classList.add('acierto-flash');setTimeout(()=>cajaHoja.classList.remove('acierto-flash'),650);
         diferirIgnicion=true;registrarAcierto(reto.word,'practica');diferirIgnicion=false;escucha(reto);
-        $('#reto-explica').textContent=reto.nv>=9?
-          `🏆 ¡${reto.word.toUpperCase()} en Nivel 9! ${reto.pts.toLocaleString('es')} pts y sigue sumando.`:
-          `✦ ¡Eso! ${reto.word.toUpperCase()} = «${reto.meaning}». Nivel ${reto.nv} · ${reto.pts.toLocaleString('es')} pts. Mira cómo se enciende.`;
-        setTimeout(()=>{$('#hoja-reto').classList.remove('abierta');
-          vuelaA(reto.x,reto.y,Math.max(cam.z,Math.min(W/700,H/900)));
-          if(pendienteIgnicion){const pi=pendienteIgnicion;pendienteIgnicion=null;
-            setTimeout(()=>ignicion(pi.n,pi.tipo),420)}},1200)}
-      else{b.classList.add('mal');b.disabled=true;registrarFallo(reto.word);
+        chispas(reto,14+Math.min(30,comboSesion*6));
+        siguienteReto=siguienteCercana(reto);
+        const enc=progresoTotal().enc;
+        $('#reto-explica').textContent=(comboSesion>=2?`🔥 ¡Combo ×${comboSesion}! `:'✦ ¡Eso! ')+
+          `${reto.word.toUpperCase()} = «${reto.meaning}». Nivel ${reto.nv} · ${reto.pts.toLocaleString('es')} pts`+
+          (reto.oficial?` · ${enc}/721 encendidas.`:' · raíz de saludos.');
+        const sig=$('#reto-siguiente');
+        if(siguienteReto){sig.textContent=`▶ Una más: ${siguienteReto.word.toUpperCase()} está al lado`;
+          sig.style.display='block';sig.focus&&sig.focus()}
+        else{sig.textContent='🌳 ¡721/721! Ver mi árbol';sig.style.display='block'}
+        if(pendienteIgnicion){const pi=pendienteIgnicion;pendienteIgnicion=null;
+          setTimeout(()=>ignicion(pi.n,pi.tipo),350)}}
+      else{b.classList.add('mal');b.disabled=true;comboSesion=0;pintaCombo(false);
+        registrarFallo(reto.word);
         $('#reto-explica').textContent=
           `Casi. ${reto.word.toUpperCase()} significa «${reto.meaning}» y se dice «${reto.phonetic}». Escúchala y elige otra vez.`}};
     caja.append(b)}
   $('#hoja-reto').classList.add('abierta');
-  const oir=$('#reto-oir');if(oir)oir.onclick=()=>escucha(reto)};
-$('#reto-cerrar').onclick=()=>$('#hoja-reto').classList.remove('abierta');
+  const oir=$('#reto-oir');if(oir)oir.onclick=()=>escucha(reto)}
+$('#practicar').onclick=()=>{if(seleccionada)abreReto(seleccionada)};
+$('#reto-siguiente').onclick=()=>{if(siguienteReto){vuelaA(siguienteReto.x,siguienteReto.y,Math.max(cam.z,Math.min(W/700,H/900)));
+    abreReto(siguienteReto)}else{$('#hoja-reto').classList.remove('abierta');vistaCompleta()}};
+$('#reto-cerrar').onclick=()=>{$('#hoja-reto').classList.remove('abierta');
+  if(reto){vuelaA(reto.x,reto.y,Math.max(cam.z,Math.min(W/700,H/900)));ignicion(reto,'pulso')}};
+window.KeloArbol.practica=()=>({combo:comboSesion,aciertos:aciertosSesion,actual:reto?reto.word:null,
+  siguiente:siguienteReto?siguienteReto.word:null});
 /* --- opciones --- */
 $('#opciones').onclick=()=>$('#hoja-opciones').classList.add('abierta');
 $('#op-cerrar').onclick=()=>$('#hoja-opciones').classList.remove('abierta');
@@ -1486,7 +1523,11 @@ function pintaHoy(){const g=cargaMisionDia(),t=totales(),hoy=hoyCruzado();
     const ayer=diaDe(Date.now()-864e5);
     g.racha=g.ultimoHecha===ayer?g.racha+1:1;g.ultimoHecha=g.dia;guardaMisionDia();
     suena('mision');setTimeout(()=>suena('racha'),450);
-    ceremonia('🎯 ¡Misión de hoy completa!',`🔥 Racha de ${g.racha} día${g.racha>1?'s':''} · vuelve mañana y el fuego sigue`)}
+    const proxM=(typeof proximaPalabra==='function')?proximaPalabra():null;
+    ceremonia('🎯 ¡Misión de hoy completa!',
+      `🏆 Recompensa: racha de ${g.racha} día${g.racha>1?'s':''} 🔥 · ${t.enc}/721 encendidas`+
+      (proxM?` · tu siguiente palabra, ${proxM.word.toUpperCase()}, ya te espera en el mapa`:' · árbol completo'),
+      proxM?[proxM]:null)}
   $('#m-hoy').innerHTML=g.hecha
     ?`✅ Misión de hoy completa · <span class="racha">🔥 racha ${g.racha} día${g.racha>1?'s':''}</span>`
     :`🎯 Hoy: enciende ${Math.min(nuevas,3)}/3 palabras nuevas o suma ${Math.min(pts,40)}/40 pts${g.racha?` · <span class="racha">🔥 racha ${g.racha}</span>`:''}`;
@@ -1495,8 +1536,7 @@ window.KeloArbol.misionHoy=()=>{const g=cargaMisionDia(),h=hoyCruzado();return{d
 (function(){const kf=$('#m-kelffren');if(kf)kf.classList.add('pose-'+(new Date().getDate()%3))})();
 const pintaMisionBase=pintaMision;pintaMision=function(){pintaMisionBase();pintaCasi();pintaHoy()};
 $('#m-aqui').onclick=()=>{if(!misionNodo)return;muestraFicha(misionNodo);
-  vuelaA(misionNodo.x,misionNodo.y,Math.min(W/900,H/1050));
-  if(misionNodo.p>0)ignicion(misionNodo,'pulso')};
+  vuelaA(misionNodo.x,misionNodo.y,Math.min(W/900,H/1050));abreReto(misionNodo)};
 window.KeloArbol.proxima=()=>misionNodo?misionNodo.word:null;
 
 /* buscar + zonas con propósito: qué zona te falta y dónde se juega */
