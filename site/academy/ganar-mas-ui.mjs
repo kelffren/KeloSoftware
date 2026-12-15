@@ -481,6 +481,23 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
    box.append(el('h2','🏅 Insignias de tu vida real','ac-h2'),
      el('p','Ganadas '+earned+' de '+BADGES.length+'. No son puntos: son escenas que ya viviste en inglés.','gm-badges-txt'),grid);
    page.append(box);}
+  /* mejora 44/50 enganche: árbol de palabras — cada frase dominada enciende una rama en oro */
+  {const lit=new Set(),all=new Set();
+   DAYS.forEach(d=>d.words.forEach(w=>{all.add(w.toLowerCase());if(plan30d.days[d.n]?.done)lit.add(w.toLowerCase())}));
+   const box=el('section',undefined,'gm-tree');box.setAttribute('aria-label','Árbol de palabras: '+lit.size+' palabras encendidas en oro de '+all.size+' del curso');
+   box.append(el('h2','🌳 Tu árbol de palabras','ac-h2'),
+     el('p',lit.size+' palabras encendidas en oro de '+all.size+' del curso. Cada día que dominas, una rama más se enciende.','gm-tree-txt'));
+   for(let wk=1;wk<=4;wk++){const from=(wk-1)*7+1,to=wk===4?30:wk*7;
+     const branchWords=new Set(),branchLit=new Set();
+     DAYS.slice(from-1,to).forEach(d=>d.words.forEach(w=>{branchWords.add(w.toLowerCase());if(plan30d.days[d.n]?.done)branchLit.add(w.toLowerCase())}));
+     const branch=el('div',undefined,'gm-tree-branch'+(branchLit.size?' is-lit':''));
+     const leaves=el('div',undefined,'gm-tree-leaves');
+     [...branchLit].slice(0,8).forEach(w=>leaves.append(el('span',w,'gm-tree-leaf is-gold')));
+     [...branchWords].filter(w=>!branchLit.has(w)).slice(0,4).forEach(w=>leaves.append(el('span',w,'gm-tree-leaf')));
+     branch.append(el('strong','Rama semana '+wk+' · '+branchLit.size+'/'+branchWords.size+' en oro','gm-tree-branch-title'),leaves);
+     box.append(branch);}
+   box.append(el('div',undefined,'gm-tree-trunk'));
+   page.append(box);}
   /* ——— SRS vencido ——— */
   if(due.length){
     const srs=el('section',undefined,'gm-srs');srs.id='gme-repaso';srs.setAttribute('aria-label','Repaso espaciado de hoy');
