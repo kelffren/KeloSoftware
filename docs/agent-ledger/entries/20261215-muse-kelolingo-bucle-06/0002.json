@@ -1,0 +1,37 @@
+{
+  "task": "20261215-muse-kelolingo-bucle-06",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-bucle-06-pasada",
+  "base": "2a506aaf0dee097365c096f38ed42063852fe0f0",
+  "summary": "Pasada por script como alumno: onboarding, 24 lecciones/264 ejercicios resolubles y renderizados, cofres una sola vez, graduación; corazones a cero no completa pero sale a Inicio/ecosistema y el error vence mañana; repaso vacío sale al Camino; tienda sin gemas explica cómo ganarlas y enlaza Misiones (arreglo de este ciclo). Queda como prueba permanente. Tests 36/36.",
+  "paths": [
+    "site/lingo/index.html",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-bucle-06/"
+  ],
+  "changes": [
+    "site/lingo/render.mjs: tienda sin gemas con salida a Misiones",
+    "site/lingo/index.html: bucle6",
+    "tests: pasada completa permanente 36/36"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "36/36 PASS; pasada 24 lecciones XP 2640 en simulación"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-bucle-05"
+  ],
+  "next": "Ciclo 7: accesibilidad/móvil + Guardián de la Cara",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T09:48:31.000Z",
+  "previous": "5b8df0ad9d62b2e61b6946e15eca1791b7ff1dc91e75a36eb48adbbecb8f1079"
+}

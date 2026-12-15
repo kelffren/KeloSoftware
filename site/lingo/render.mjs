@@ -525,7 +525,8 @@ export function shopHTML(state, now = new Date()) {
         <div><b>Practicar y recuperar</b><p class="kl-muted">Completa una lección ya hecha en modo práctica y recuperas 1 corazón, gratis.</p></div>
         <button class="kl-btn" data-action="go" data-view="path">Practicar</button>
       </div>
-      <p class="kl-note">Tienes <b>${state.gems} gemas KELO</b>. Ganas gemas completando lecciones, misiones y cofres de unidad.</p>
+      <p class="kl-note">Tienes <b>${state.gems} gemas KELO</b>. ${poor ? 'Te faltan gemas para recargar: completa una misión o una lección y vuelves con gemas, o practica gratis y recuperas 1 corazón.' : 'Ganas gemas completando lecciones, misiones y cofres de unidad.'}</p>
+      ${poor ? '<div class="kl-actions"><button class="kl-btn kl-btn-primary" data-action="go" data-view="missions">Ganar gemas en Misiones</button></div>' : ''}
     </div>
   </section>`;
   return shell('missions', state, body, now);
