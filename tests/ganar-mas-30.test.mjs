@@ -608,3 +608,12 @@ test('mejora 13/50: reacción distinta al acertar, fallar y completar (enganche)
   assert.ok(player.includes('REACT_TXT'), 'textos de reacción por tipo');
   assert.ok(css.includes('@keyframes gm-kf-bounce') && css.includes('@keyframes gm-kf-tilt'), 'animaciones distintas acierto/fallo');
 });
+
+test('mejora 14/50: piezas de la frase vuelan a su sitio (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 14/50 enganche'), 'marcador mejora 14');
+  assert.ok(player.includes('gm30-built-fly'), 'última pieza vuela');
+  assert.ok(css.includes('@keyframes gm30-fly-in'), 'animación de vuelo');
+});
