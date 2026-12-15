@@ -864,3 +864,14 @@
 @keyframes gm-flash-drain{0%{width:100%}100%{width:0%}}
 .gm-flash-fb{margin:10px 0 0;color:#f0d488;font-weight:700}
 @media (prefers-reduced-motion:reduce){.gm-flash{animation:none}.gm-flash-fill{animation-duration:5s}}
+
+/* mejora 21/50 enganche: cofre de frase secreta */
+.gm-chest{margin:14px 0;padding:16px;border-radius:18px;text-align:center;background:radial-gradient(120% 140% at 50% 0%,rgba(232,199,102,.28),rgba(196,163,106,.06));border:1px solid rgba(232,199,102,.7);animation:gm-conseq-in .5s ease both}
+.gm-chest-title{margin:0 0 6px;font-weight:900;color:#e8c766;font-size:17px}
+.gm-chest-txt{margin:6px 0;color:#f5f5f7}
+.gm-chest-btn{min-height:56px;padding:14px 26px;border-radius:99px;border:0;background:linear-gradient(90deg,#b8912f,#e8c766);color:#241d10;font-size:17px;font-weight:900;box-shadow:0 8px 26px rgba(232,199,102,.45);animation:gm-chest-pulse 1.6s ease-in-out infinite}
+@keyframes gm-chest-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.gm-chest-reveal{animation:gm-conseq-in .5s cubic-bezier(.2,1.5,.4,1) both}
+.gm-chest-phrase{display:block;font-size:21px;color:#fff3c4;margin:8px 0 2px}
+.gm-chest-es{margin:2px 0 12px;color:#f0d488}
+@media (prefers-reduced-motion:reduce){.gm-chest,.gm-chest-btn,.gm-chest-reveal{animation:none}}
