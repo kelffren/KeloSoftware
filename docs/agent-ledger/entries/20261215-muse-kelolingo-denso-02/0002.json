@@ -1,0 +1,45 @@
+{
+  "task": "20261215-muse-kelolingo-denso-02",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-denso-02-unidad8-examen",
+  "base": "144a212d8864986afa0049686dd954d811a635ee",
+  "summary": "Ciclo 2 del bucle A1-C1: Unidad 8 A1 comida y restaurante (4 lecciones, nivel visible, explicación niño-8), examen de unidad jugable de 16 preguntas mezcladas en todas las unidades (botón en Camino al cerrar la unidad, aprobado con 80%), densidad 253 palabras/96 frases/32 lecciones/352 ejercicios, voz clonada u1l1-u1l3 recogida a assets/voz/*.mp3 y explicaciones u8 encoladas en kelo-fabrica. Tests 40/40.",
+  "paths": [
+    "site/lingo/assets/voz/u1l1.mp3",
+    "site/lingo/assets/voz/u1l2.mp3",
+    "site/lingo/assets/voz/u1l3.mp3",
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-denso-02/"
+  ],
+  "changes": [
+    "site/lingo/content.mjs: Unidad 8 + UNIT_EXAMS",
+    "site/lingo/render.mjs: botón examen + resultado examen",
+    "site/lingo/main.mjs: startExam",
+    "site/lingo/assets/voz/u1l1-u1l3.mp3",
+    "site/lingo/index.html: denso2",
+    "tests 40/40"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "40/40 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-denso-01"
+  ],
+  "next": "Ciclo 3: Unidad 9 A1 + recoger más audios de voz a assets/voz/",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T10:07:00.000Z",
+  "previous": "6dc4e8d1682669dd6a3a7eb4141c7a852afad4721d382970bc24911f10bfd82c"
+}

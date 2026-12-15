@@ -174,6 +174,24 @@ export const CURRICULUM = [
       [['Monday', 'lunes', 'MÁN-dei'], ['Tuesday', 'martes', 'TÚS-dei'], ['Wednesday', 'miércoles', 'UÉNS-dei'], ['Thursday', 'jueves', 'ZÉRS-dei'], ['Friday', 'viernes', 'FRÁI-dei'], ['Saturday', 'sábado', 'SÁ-ter-dei'], ['Sunday', 'domingo', 'SÁN-dei'], ['January', 'enero', 'YÁ-nu-a-ri']],
       [['See you on Monday', 'Nos vemos el lunes', 'si yu on MÁN-dei'], ['Today is Friday', 'Hoy es viernes', 'tu-DÉI is FRÁI-dei'], ['My birthday is in January', 'Mi cumpleaños es en enero', 'mai BÉRT-dei is in YÁ-nu-a-ri']]),
   ], 'A1'),
+  U('u8', 'Unidad 8 · Comida y restaurante', 'Pide tu comida, di cómo la quieres y paga la cuenta', [
+    L('u8l1', 'Llegar al restaurante', 'Un restaurante del Bronx, viernes en la noche',
+      'Llegas con hambre y pides mesa para dos. Primero la mesa, después el menú: así de fácil empieza todo.',
+      [['table', 'mesa', 'TÉI-bol'], ['menu', 'menú', 'MÉ-niu'], ['waiter', 'mesero', 'UÉI-ter'], ['hungry', 'con hambre', 'JÁN-gri'], ['thirsty', 'con sed', 'ZÉRS-ti'], ['delicious', 'delicioso / riquísimo', 'di-LÍ-shos'], ['reservation', 'reservación', 're-ser-VÉI-shon'], ['outside', 'afuera', 'aut-SÁID']],
+      [['A table for two, please', 'Una mesa para dos, por favor', 'a TÉI-bol for TU, PLIS'], ['Can I see the menu?', '¿Puedo ver el menú?', 'kan ai SI da MÉ-niu'], ['I am very hungry', 'Tengo mucha hambre', 'ai am VÉ-ri JÁN-gri']]),
+    L('u8l2', 'Comida de todos los días', 'Eligiendo tu plato favorito',
+      'Carne, pescado o ensalada: nombra tu comida y el mesero entiende sin que señales la foto.',
+      [['meat', 'carne', 'MIT'], ['fish', 'pescado', 'FISH'], ['salad', 'ensalada', 'SÁ-lad'], ['soup', 'sopa', 'SUP'], ['potato', 'papa', 'po-TÉI-tou'], ['apple', 'manzana', 'Á-pol'], ['banana', 'guineo / banana', 'ba-NÁ-na'], ['dinner', 'cena', 'DÍ-ner']],
+      [['I want fish and salad', 'Quiero pescado y ensalada', 'ai UANT FISH and SÁ-lad'], ['The soup is hot', 'La sopa está caliente', 'da SUP is JAT'], ['Dinner is ready', 'La cena está lista', 'DÍ-ner is RÉ-di']]),
+    L('u8l3', 'Como a ti te gusta', 'Pidiendo sin picante, como en casa',
+      'Sin picante, con más agua, otro café. Tres palabritas y tu comida llega justo como te gusta.',
+      [['spicy', 'picante', 'SPÁI-si'], ['sweet', 'dulce', 'SUÍT'], ['salty', 'salado', 'SÓL-ti'], ['without', 'sin', 'ui-ZÁUT'], ['with', 'con', 'UIZ'], ['more', 'más', 'MOR'], ['less', 'menos', 'LES'], ['another', 'otro / otra', 'a-NÓ-der']],
+      [['Not spicy, please', 'Sin picante, por favor', 'nat SPÁI-si, PLIS'], ['I want more water', 'Quiero más agua', 'ai UANT MOR UÓ-ter'], ['Another coffee, please', 'Otro café, por favor', 'a-NÓ-der KÓ-fi, PLIS']]),
+    L('u8l4', 'La cuenta y para llevar', 'Terminando de comer, contento',
+      'Pides la cuenta, dejas propina y llevas lo que sobró. Cierras la comida como un local.',
+      [['bill', 'cuenta (del restaurante)', 'BIL'], ['tip', 'propina', 'TIP'], ['dessert', 'postre', 'di-SÉRT'], ['to go', 'para llevar', 'tu GÓU'], ['box', 'caja', 'BOKS'], ['full', 'lleno (de comida)', 'FUL'], ['enjoy', 'disfrutar', 'en-YÓI'], ['again', 'otra vez', 'a-GUÉN']],
+      [['The bill, please', 'La cuenta, por favor', 'da BIL, PLIS'], ['Food to go, please', 'Comida para llevar, por favor', 'FUD tu GÓU, PLIS'], ['Thank you, see you again', 'Gracias, nos vemos otra vez', 'zank YU, si yu a-GUÉN']]),
+  ], 'A1'),
 ];
 
 
@@ -270,6 +288,15 @@ export function densityStats(course = COURSE) {
 
 export const ALL_LESSONS = COURSE.units.flatMap(u => u.lessons.map(l => ({ ...l, unitId: u.id, unitTitle: u.title })));
 export const ALL_EXERCISES = ALL_LESSONS.flatMap(l => l.exercises.map(e => ({ ...e, lessonId: l.id })));
+/** Examen de unidad: 16 preguntas mezcladas (4 por lección: leer, escuchar,
+ *  ordenar y hablar). Se abre al cerrar la unidad; pasas con 8 de cada 10. */
+export const UNIT_EXAMS = COURSE.units.map(u => ({
+  unitId: u.id, level: u.level, pass: 13,
+  exercises: u.lessons.flatMap(l => [0, 2, 5, 10].map(i => ({ ...l.exercises[i], lessonId: l.id })))
+    .map((e, n) => ({ ...e, id: `${u.id}-exam-${n + 1}`, exam: true })),
+}));
+export const ALL_EXAM_EXERCISES = UNIT_EXAMS.flatMap(x => x.exercises);
+
 export const EXERCISE_TYPES = TYPES;
 
 /** Valida el curso completo. Devuelve la lista de problemas (vacía = válido). */

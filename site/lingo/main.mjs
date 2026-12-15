@@ -6,7 +6,7 @@
 // Regla KELO de lectura activa: al acertar, la respuesta correcta se lee en voz
 // alta (archivo de la KELO Audio Library o TTS robusto) en ese mismo momento.
 
-import { COURSE, ALL_EXERCISES, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs';
+import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs';
 import * as E from './engine.mjs';
 import * as R from './render.mjs';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
@@ -31,6 +31,7 @@ installPressSounds(root, sounds);
 let pendingUnlock = false; // tras completar una lección, el nodo nuevo se "desbloquea" con animación y sonido
 const exerciseById = new Map(ALL_EXERCISES.map(e => [e.id, e]));
 for (const round of MEMORY_ROUNDS) exerciseById.set(round.id, round);
+for (const ex of ALL_EXAM_EXERCISES) exerciseById.set(ex.id, ex);
 const lessonById = new Map(COURSE.units.flatMap(u => u.lessons.map(l => [l.id, { lesson: l, unit: u }])));
 
 const embedded = document.documentElement.classList.contains('kl-embedded');
@@ -161,6 +162,12 @@ function startMemory() {
     queue: MEMORY_ROUNDS.map(round => round.id), index: resume, lessonId: null, unitId: null,
     practice: true, review: false, memory: true, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0, ui: {},
   };
+  paintExercise();
+  speakPrompt();
+}
+function startExam(unitId) {
+  const exam = UNIT_EXAMS.find(x => x.unitId === unitId); if (!exam) return;
+  session = { queue: exam.exercises.map(e => e.id), index: 0, lessonId: null, unitId, practice: true, review: false, exam: true, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0, ui: {} };
   paintExercise();
   speakPrompt();
 }
@@ -377,7 +384,7 @@ function finishSession(outOfHearts = false) {
   const total = s.queue.length ? Math.max(1, new Set(s.queue).size) : 1;
   const accuracy = Math.round(100 * s.correctFirst / total);
   show(R.resultHTML(state, {
-    lessonId: s.lessonId || (s.memory ? 'memory' : 'review'), practice: s.practice, memory: !!s.memory, xp: s.xp, gems,
+    lessonId: s.lessonId || (s.exam ? 'exam' : s.memory ? 'memory' : 'review'), practice: s.practice, memory: !!s.memory, exam: !!s.exam, xp: s.xp, gems,
     accuracy, errors: s.errors, perfect: s.errors.length === 0, unitJustCompleted, courseComplete: E.courseComplete(COURSE, state),
   }, new Date()));
   if (unitJustCompleted) sounds.levelUp();
@@ -419,6 +426,7 @@ root.addEventListener('click', ev => {
   if (action === 'go') { if (btn.closest('.kl-nav')) sounds.tab(); else sounds.clickNav(); go(btn.dataset.view); }
   else if (action === 'start-lesson') { sounds.select(); snapDay(); startLesson(btn.dataset.lesson); }
   else if (action === 'start-review') { sounds.select(); snapDay(); startReview(); }
+  else if (action === 'start-exam') { sounds.select(); snapDay(); startExam(btn.dataset.unit); }
   else if (action === 'start-memory') { sounds.select(); snapDay(); startMemory(); }
   else if (action === 'exit-lesson') {
     if (session && session.index > 0 && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.setAttribute('aria-label', 'Salir de verdad'); btn.textContent = '?'; return; }
