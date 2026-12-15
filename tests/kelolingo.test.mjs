@@ -306,4 +306,25 @@ t('respaldo tras hitos: aparece por unidad, se descarga o se pospone', () => {
   assert.ok(s.lastBackupAt.includes('2026-12-15'));
 });
 
+t('liga: cierre de semana asciende, desciende o mantiene y se celebra', () => {
+  const mon = D('2026-12-14T10:00:00'), nextMon = D('2026-12-21T10:00:00');
+  const s = E.freshState(mon); s.leagueLevel = 1;
+  assert.equal(E.settleLeague(s, mon), null); assert.equal(s.leagueWeek, E.weekKey(mon));
+  s.xpByWeek[E.weekKey(mon)] = 5000; // top seguro
+  const gemsBefore = s.gems;
+  const r = E.settleLeague(s, nextMon);
+  assert.equal(r.outcome, 'promoted'); assert.equal(s.leagueLevel, 2); assert.equal(s.gems, gemsBefore + 20);
+  assert.ok(R.leagueResultHTML(s).includes('Ascendiste'));
+  assert.equal(E.settleLeague(s, nextMon), null, 'no cierra dos veces');
+  const s2 = E.freshState(mon); s2.leagueLevel = 2; E.settleLeague(s2, mon);
+  s2.xpByWeek[E.weekKey(mon)] = 1; // último casi seguro
+  const r2 = E.settleLeague(s2, nextMon);
+  assert.ok(['relegated', 'stay'].includes(r2.outcome));
+  if (r2.outcome === 'relegated') assert.equal(s2.leagueLevel, 1);
+  const s3 = E.freshState(mon); s3.leagueLevel = 2; E.settleLeague(s3, mon);
+  const r3 = E.settleLeague(s3, nextMon); // sin jugar: no desciende
+  assert.equal(r3.outcome, 'stay'); assert.equal(s3.leagueLevel, 2);
+  assert.ok(R.leaguesHTML(s, nextMon).includes('cierra el domingo'));
+});
+
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);

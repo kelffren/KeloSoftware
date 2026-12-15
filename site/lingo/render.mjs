@@ -145,6 +145,7 @@ export function homeHTML(state, course, now = new Date(), opts = {}) {
       </div>
       </div>
     </div>
+    ${leagueResultHTML(state)}
     <div class="kl-grid2">
       <button class="kl-card kl-mini" data-action="go" data-view="review">
         <b>${icon('review')} Repaso de errores</b><span>${due ? `${due} ejercicio${due === 1 ? '' : 's'} vencido${due === 1 ? '' : 's'} hoy` : 'Nada vencido hoy. ¡Vas bien!'}</span>
@@ -456,6 +457,17 @@ export function reviewHTML(state, course, now = new Date()) {
   return shell('review', state, body, now);
 }
 
+/** Celebración del cierre de semana de liga (ascenso/descenso/mantiene). */
+export function leagueResultHTML(state) {
+  const r = state.leagueResult;
+  if (!r || r.seen) return '';
+  const msg = r.outcome === 'promoted' ? `¡Ascendiste a ${esc(r.league)}! Puesto ${r.rank} la semana pasada y +${r.gems} gemas KELO.`
+    : r.outcome === 'relegated' ? `Semana dura: puesto ${r.rank}. Bajas a ${esc(r.league)}, pero esta semana se recupera con una lección al día.`
+    : `Cerraste la semana en el puesto ${r.rank} y te quedas en ${esc(r.league)}. A por el top 3.`;
+  return `<div class="kl-card kl-league-result" role="status"><b>Resultado de tu liga</b><p class="kl-muted">${msg}</p>
+    <button class="kl-btn kl-btn-gold" data-action="league-ack">¡Vamos por esta semana!</button></div>`;
+}
+
 /** LIGA semanal local con compañeros KELO generados. */
 export function leaguesHTML(state, now = new Date()) {
   const table = E.leagueTable(state, now);
@@ -463,10 +475,12 @@ export function leaguesHTML(state, now = new Date()) {
   const rows = table.rows.map(r => `<li class="kl-league-row ${r.me ? 'is-me' : ''} ${r.rank <= 3 ? 'is-promo' : ''} ${r.rank >= 9 ? 'is-danger' : ''}">
     <span class="kl-rank">${r.rank}</span><span class="kl-league-name">${esc(r.name)}</span><b>${r.xp} XP</b></li>`).join('');
   const body = `<section class="kl-screen">
+    ${leagueResultHTML(state)}
     ${companionHTML(reaction, { size: 'sm' })}
     <div class="kl-card">
       <h1>${esc(table.league)}</h1>
       <p class="kl-muted">Semana ${esc(table.week)} · Los 3 primeros suben de liga; los 2 últimos bajan. Tabla local de este teléfono: tus compañeros son alumnos KELO de práctica generados por la app.</p>
+      <p class="kl-note">Tu meta de la semana: <b>${table.rows[2] ? table.rows[2].xp + 1 : 0} XP</b> para entrar al top 3 (llevas ${table.rows.find(r => r.me)?.xp || 0}). La semana cierra el domingo: el lunes asciendes, desciendes o te quedas, y aquí lo celebramos.</p>
       <p>${table.promotion ? '<b>Estás en zona de ascenso. ¡Defiéndelo!</b>' : table.relegation ? '<b>Estás en zona de descenso: una lección hoy te salva.</b>' : `Vas en el puesto <b>${table.myRank}</b>.`}</p>
       ${podiumHTML(table.rows)}
       <ol class="kl-league">${rows}</ol>

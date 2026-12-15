@@ -1,0 +1,29 @@
+{
+  "task": "20261215-muse-kelolingo-bucle-05",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-bucle-05-liga",
+  "base": "796899729213d075863d95d114a33a41e084de38",
+  "summary": "La liga ya cierra de verdad: al cambiar de semana el puesto final asciende (top 3, +20 gemas), desciende (2 últimos) o mantiene, persistido en leagueLevel, con tarjeta de celebración en Inicio/Liga y meta semanal propia (XP para top 3). Sin jugar no desciende. Compañeros generados siguen declarados. Tests 35/35.",
+  "paths": [
+    "site/lingo/engine.mjs",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-bucle-05/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-bucle-04"
+  ],
+  "next": "Ciclo 6: pasada jugable completa como alumno",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T09:47:47.000Z",
+  "previous": null
+}
