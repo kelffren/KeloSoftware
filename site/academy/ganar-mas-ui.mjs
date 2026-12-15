@@ -305,7 +305,8 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
   if(cur===1)pressure.append(el('p','Hoy empiezas de cero y hoy ya hablas: tu primera conversación sale en esta primera sesión. Sin prisa falsa y sin pausa: un día, una conversación.','ac-sub'));
   else{
     const know=shouldKnow(Math.min(cur,30));
-    pressure.append(el('p','Vas por el día '+cur+': ya son tuyas '+know.phrases+' frases y '+know.conversations.length+' conversaciones completas. El curso lo comprueba hablando, sin apuntes, antes de dejarte avanzar.','ac-sub'));
+    pressure.append(el('p',(cur>30?'Ruta completada: ya son tuyas ':'Vas por el día '+cur+': ya son tuyas ') // ciclo 39: graduado no va por el día 31
+      +know.phrases+' frases y '+know.conversations.length+' conversaciones completas. El curso lo comprueba hablando, sin apuntes, antes de dejarte avanzar.','ac-sub'));
     const ul=el('ul',undefined,'gm-know-list');
     for(const t of know.conversations.slice(-4))ul.append(el('li','✓ '+t));
     pressure.append(ul);
