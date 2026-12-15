@@ -708,3 +708,14 @@ test('mejora 23/50: modo «sin mirar» tapa la frase poco a poco (enganche)', as
   assert.ok(player.includes('¡Toda tapada! Dila de memoria'), 'meta de memoria celebrada');
   assert.ok(css.includes('.gm-blind-word.is-hidden'), 'palabra tapada en oro');
 });
+
+test('mejora 24/50: ritmo suave en práctica que baja cuando hablas (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 24/50 enganche'), 'marcador mejora 24');
+  assert.ok(player.includes('setPracticeRhythm(stepIdx === IX.scaffold)'), 'pulso solo en Practica');
+  assert.ok(player.includes('duckAmbience(true)') && player.includes('duckAmbience(false)'), 'baja al grabar y vuelve');
+  assert.ok(player.includes('Ritmo suave de práctica'), 'chip visible del ritmo');
+  assert.ok(css.includes('@keyframes gm-rhythm-pulse'), 'nota que late al ritmo');
+});

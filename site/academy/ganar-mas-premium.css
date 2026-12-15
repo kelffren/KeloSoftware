@@ -886,3 +886,9 @@
 .gm-blind-word{transition:color .3s ease}
 .gm-blind-word.is-hidden{color:#e8c766;letter-spacing:.08em;text-shadow:0 0 14px rgba(232,199,102,.5)}
 @media (prefers-reduced-motion:reduce){.gm-blind-word{transition:none}}
+
+/* mejora 24/50 enganche: ritmo suave de práctica */
+.gm-rhythm{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 14px;border-radius:99px;background:rgba(196,163,106,.08);border:1px solid rgba(212,175,55,.35);color:#f0d488;font-size:14px}
+.gm-rhythm-note{font-size:20px;color:#e8c766;animation:gm-rhythm-pulse 1.11s ease-in-out infinite}
+@keyframes gm-rhythm-pulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.25);opacity:1}}
+@media (prefers-reduced-motion:reduce){.gm-rhythm-note{animation:none}}
