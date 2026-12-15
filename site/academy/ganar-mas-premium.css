@@ -817,3 +817,14 @@
 .gm-karaoke-word.was-on{color:#f0d488}
 .gm-karaoke-word.is-on{color:#241d10;background:linear-gradient(90deg,#e8c766,#fff3c4);text-shadow:none;box-shadow:0 2px 12px rgba(232,199,102,.55)}
 @media (prefers-reduced-motion:reduce){.gm-karaoke-word{transition:none}}
+
+/* mejora 16/50 enganche: onda contra onda */
+.gm-wave-cmp{margin:12px 0;padding:12px;border-radius:16px;background:rgba(196,163,106,.07);border:1px solid rgba(212,175,55,.35)}
+.gm-wave-row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.gm-wave-label{width:52px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#f0d488;text-transform:uppercase}
+.gm-wave-bars{flex:1;display:flex;align-items:center;gap:2.5px;height:44px}
+.gm-wave-bars span{flex:1;border-radius:99px;min-height:5px;animation:gm-wave-in .5s ease both}
+.gm-wave-bars.is-native span{background:linear-gradient(180deg,#fff3c4,#b8912f)}
+.gm-wave-bars.is-mine span{background:linear-gradient(180deg,#9be7c4,#2f9e6e)}
+@keyframes gm-wave-in{0%{transform:scaleY(.15);opacity:0}100%{transform:scaleY(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.gm-wave-bars span{animation:none}}
