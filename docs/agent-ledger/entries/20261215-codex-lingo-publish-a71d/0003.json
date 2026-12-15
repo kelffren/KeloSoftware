@@ -1,0 +1,37 @@
+{
+  "task": "20261215-codex-lingo-publish-a71d",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/lingo-retencion-85cf",
+  "base": "4adaf3203d34cb171c6617fc2a3e8fc425d7f4d4",
+  "summary": "Publicación autorizada de la aventura y compatibilidad con unidad 12",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261215-codex-lingo-publish-a71d/0001.json",
+    "docs/agent-ledger/entries/20261215-codex-lingo-publish-a71d/0002.json",
+    "site/lingo/README.md",
+    "tests/kelolingo-course.py",
+    "docs/agent-ledger/entries/20261215-codex-lingo-publish-a71d/"
+  ],
+  "changes": [
+    "Verificación móvil de la aventura y las 48 lecciones antes de publicar #469. Fallo de registro anterior e independiente."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelolingo*.test.mjs",
+      "result": "PASS",
+      "evidence": "Suite local"
+    }
+  ],
+  "blockers": [
+    "Ledger histórico inválido en main"
+  ],
+  "related": [],
+  "next": "Fusionar y verificar Pages con la autorización del usuario. El historial requiere revisión separada.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-15T20:15:25.633Z",
+  "previous": "c2b895f91e5c975cf863e628c88ddf74fb060cfbf2361de60448b4847c3c1fef"
+}
