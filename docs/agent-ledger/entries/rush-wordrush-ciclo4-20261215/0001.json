@@ -1,0 +1,24 @@
+{
+  "task": "rush-wordrush-ciclo4-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-wordrush-ciclo4-20261215",
+  "base": "7f6a144991379b831a27ce8df23f6bf75bb644bf",
+  "summary": "Escalera de logros 1-721, resultado celebra desbloqueo con levelUp y dice el próximo alcanzable; fuera el «faltan 314 y casi».",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo4-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 5: misión del día.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T10:12:13.000Z",
+  "previous": null
+}
