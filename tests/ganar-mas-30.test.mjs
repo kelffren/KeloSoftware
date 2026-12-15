@@ -617,3 +617,13 @@ test('mejora 14/50: piezas de la frase vuelan a su sitio (enganche)', async () =
   assert.ok(player.includes('gm30-built-fly'), 'última pieza vuela');
   assert.ok(css.includes('@keyframes gm30-fly-in'), 'animación de vuelo');
 });
+
+test('mejora 15/50: karaoke palabra iluminada al ritmo de la voz (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 15/50 enganche'), 'marcador mejora 15');
+  assert.ok(player.includes('gm-karaoke-word'), 'palabras del subtítulo como piezas karaoke');
+  assert.ok(player.includes('karaokeToken'), 'karaoke anterior se cancela al cambiar de frase');
+  assert.ok(css.includes('.gm-karaoke-word.is-on'), 'palabra encendida en oro');
+});
