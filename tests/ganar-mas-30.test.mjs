@@ -444,3 +444,11 @@ test('doble toque en Grabar mi voz no abre dos micrófonos (ciclo 47 bucle curso
   assert.ok(player.includes('if (starting) return; starting = true;'), 'guarda de arranque mientras pide permiso');
   assert.ok((player.match(/starting = false/g) || []).length >= 3, 'la guarda se libera al grabar y en ambos fallos');
 });
+
+test('doble toque en Grabar de Paso 2 no abre dos micrófonos (ciclo 48 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('doble toque en Paso 2 no abre dos micrófonos'), 'marcador ciclo 48');
+  assert.ok(ui.includes('if(starting)return;starting=true;'), 'guarda de arranque mientras pide permiso en Paso 2');
+  assert.ok((ui.match(/starting=false/g) || []).length >= 2, 'la guarda se libera al grabar y al fallar');
+});
