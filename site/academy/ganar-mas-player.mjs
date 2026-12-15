@@ -311,6 +311,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
       src.start(); lfo.start();
       amb = { ctx, src, gain };
+      amb.base = loc0.ambience === 'calle' ? 0.05 : 0.032; amb.lfo = lfo; amb.lfoGain = lfoGain;
       if (['tienda', 'deli'].includes(loc0.ambience)) { // campanita de la puerta, lejana y rara
         const bell = () => { if (!amb || disposed) return;
           try { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 1568; o.type = 'sine';
@@ -326,6 +327,20 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (!amb) return;
     try { amb.gain.gain.linearRampToValueAtTime(0.0001, amb.ctx.currentTime + 0.4); const a = amb; setTimeout(() => { try { a.src.stop(); a.ctx.close(); } catch {} }, 500); } catch {}
     amb = null;
+  }
+  /* mejora 24/50 enganche: ritmo suave del ambiente en práctica que baja cuando hablas.
+   * Sin asset musical oficial en el repo: se usa el ambiente sonoro que ya suena (nada inventado),
+   * con pulso lento en Practica y bajada automática al grabar tu voz. */
+  function setPracticeRhythm(on) {
+    if (!amb) return;
+    try {
+      amb.lfo.frequency.setTargetAtTime(on ? 0.9 : 0.07, amb.ctx.currentTime, 0.4);
+      amb.lfoGain.gain.setTargetAtTime(on ? 0.015 : 0.008, amb.ctx.currentTime, 0.4);
+    } catch {}
+  }
+  function duckAmbience(down) {
+    if (!amb) return;
+    try { amb.gain.gain.setTargetAtTime(down ? 0.004 : (amb.base || 0.032), amb.ctx.currentTime, 0.25); } catch {}
   }
   const t0 = Date.now();
   every(() => { const s = Math.floor((Date.now() - t0) / 1000); clock.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 500);
@@ -356,6 +371,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   function shell(stepIdx, kicker, title, explainSegs) {
     body.replaceChildren();
     paintSteps(stepIdx);
+    setPracticeRhythm(stepIdx === IX.scaffold); // mejora 24/50: pulso suave solo en Practica
     if (!isReview && stepIdx > 0) writeResume(stepIdx); // el gancho (0) no borra: ahí se lee la reanudación
     const card = el('section', undefined, 'gm30-card gm30-in');
     /* El escenario persiste y la cámara corta al paso: apertura, escena, momento congelado
@@ -721,6 +737,9 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const answer = src.blocks[blankAt];
     const card = shell(IX.scaffold, 'Practica con ayuda · completa el hueco', '¿Qué pieza falta?');
     card.append(el('p', '«' + src.es + '» — ya viste esta frase pieza por pieza. Elige la que falta:', 'gm30-sub'));
+    const rhythmChip = el('p', undefined, 'gm-rhythm');
+    rhythmChip.append(el('span', '♪', 'gm-rhythm-note'), el('span', 'Ritmo suave de práctica: el ambiente respira contigo y baja solo cuando hablas.'));
+    card.append(rhythmChip);
     const built = el('div', undefined, 'gm30-built');
     built.textContent = src.blocks.map((b, i) => i === blankAt ? '____' : b.en).join(' ');
     card.append(built);
@@ -1087,6 +1106,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
         recorder.onstop = async () => {
           recording = false;
+          duckAmbience(false); // mejora 24/50: el ambiente vuelve al terminar de grabar
           try { liveCtx?.close?.(); } catch {} liveCtx = null;
           recBtn.classList.remove('recording'); stage.classList.remove('is-recording');
           recBtn.querySelector('span').textContent = 'Grabar otra vez';
@@ -1129,6 +1149,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         } catch { recog = null; }
       }
       recording = true; starting = false; startedAt = Date.now();
+      duckAmbience(true); // mejora 24/50: el fondo baja para que tu voz mande
       startLiveMeter(stream);
       status.classList.remove('error');
       recBtn.classList.add('recording'); stage.classList.add('is-recording'); setSpeaker('tu'); narrator.cancel();
