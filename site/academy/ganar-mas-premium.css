@@ -880,3 +880,9 @@
 .gm-humor{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:rgba(232,199,102,.1);border:1px dashed rgba(232,199,102,.55);color:#f5e3ae;line-height:1.45;animation:gm-humor-in .5s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes gm-humor-in{0%{transform:rotate(-2deg) translateY(10px);opacity:0}100%{transform:rotate(-.6deg) translateY(0);opacity:1}}
 @media (prefers-reduced-motion:reduce){.gm-humor{animation:none}}
+
+/* mejora 23/50 enganche: modo «sin mirar» */
+.gm-blind-btn{display:block;margin:10px auto 0;min-height:48px;padding:12px 20px;border-radius:99px;font-weight:800}
+.gm-blind-word{transition:color .3s ease}
+.gm-blind-word.is-hidden{color:#e8c766;letter-spacing:.08em;text-shadow:0 0 14px rgba(232,199,102,.5)}
+@media (prefers-reduced-motion:reduce){.gm-blind-word{transition:none}}
