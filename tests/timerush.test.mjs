@@ -421,3 +421,17 @@ test('ciclo14: meta visible en juego (misión + X/721), tercio inferior con prop
   const css = readFileSync(new URL('../site/academy/time-rush/rush-loop.css', import.meta.url), 'utf8');
   assert.match(css, /\.rl-meta\{margin:auto/, 'meta anclada abajo: sin aire muerto');
 });
+
+test('ciclo16: Batalla PvP, Modo RPG y Árbol visibles en portada con nombre real', () => {
+  const html = readFileSync(new URL('../site/academy/time-rush/index.html', import.meta.url), 'utf8');
+  const jugar = html.indexOf('id="start"');
+  const modos = html.indexOf('rl-modos');
+  const proposito = html.indexOf('rlProposito');
+  assert.ok(jugar > -1 && modos > jugar && modos < proposito, 'los 3 modos van justo bajo JUGAR, antes del scroll');
+  assert.ok(html.includes('id="portadaBatalla"') && html.includes('Batalla PvP'));
+  assert.ok(html.includes('href="../../rpg/"') && html.includes('Modo RPG'));
+  assert.ok(html.includes('href="../../arbol-palabras/"') && html.includes('Árbol'));
+  assert.ok(!html.includes('<span>Mi personaje</span>'), 'nada de nombres que esconden el modo');
+  const pvp = readFileSync(new URL('../site/academy/time-rush/pvp.mjs', import.meta.url), 'utf8');
+  assert.ok(pvp.includes("'#portadaBatalla'") && pvp.includes("'#portadaRetar'"), 'ambas entradas abren el Coliseo PvP');
+});

@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./berserker.css?v=combat21">
 <link rel="stylesheet" href="./arena-griega.css?v=arena1">
 <link rel="stylesheet" href="./portada.css?v=portada7">
-<link rel="stylesheet" href="./rush-loop.css?v=bucle3">
+<link rel="stylesheet" href="./rush-loop.css?v=bucle4">
 </head>
 <body class="portada-on">
 <div class="ap-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -77,11 +77,16 @@
       </div>
     </div>
     <div class="portada-jugar" id="startSlotPortada"><button class="tr-go" id="start" data-testid="start"><img src="./portada/icono-play.png" alt=""><span>JUGAR</span><i aria-hidden="true"></i><span class="portada-jugar-secs">45 s</span></button></div>
+    <nav class="rl-modos" aria-label="Modos de juego KELO">
+      <button class="rl-modo rl-modo-pvp" id="portadaBatalla" type="button"><span aria-hidden="true">⚔️</span>Batalla PvP</button>
+      <a class="rl-modo rl-modo-rpg" href="../../rpg/"><span aria-hidden="true">🛡️</span>Modo RPG</a>
+      <a class="rl-modo rl-modo-arbol" href="../../arbol-palabras/"><span aria-hidden="true">🌳</span>Árbol</a>
+    </nav>
     <div class="rl-proposito" id="rlProposito" role="status"><svg class="rl-laurel" viewBox="0 0 120 14" aria-hidden="true"><path d="M4 11 Q30 2 56 8 M116 11 Q90 2 64 8" fill="none" stroke="#C9A227" stroke-width="2.4" stroke-linecap="round"/><circle cx="60" cy="8" r="3.2" fill="#C9A227"/></svg><b id="rlPropositoT">Tu primera ronda enciende tu Árbol 🌳</b><span id="rlPropositoD">45 segundos: cada acierto enciende palabras de verdad.</span></div>
     <div class="rl-fila"><span class="rl-chip" id="rlMision">🎯 Misión de hoy</span><span class="rl-chip" id="rlRacha">🔥 Tu racha</span></div>
     <div class="portada-cards">
-      <button class="portada-card" id="portadaRetar" type="button"><img src="./portada/espadas-cruzadas.png" alt=""><span>Retar a un amigo</span></button>
-      <a class="portada-card" id="portadaPersonaje" href="../../rpg/"><img src="./portada/casco-romano.png" alt=""><span>Mi personaje</span></a>
+      <button class="portada-card" id="portadaRetar" type="button"><img src="./portada/espadas-cruzadas.png" alt=""><span>Batalla PvP</span></button>
+      <a class="portada-card" id="portadaPersonaje" href="../../rpg/"><img src="./portada/casco-romano.png" alt=""><span>Modo RPG</span></a>
     </div>
     <div class="portada-progreso">
       <div class="portada-prog-head"><h2>Palabras y frases</h2><span id="portadaProgCount">0 de 139</span></div>
@@ -239,7 +244,7 @@
 </div>
 <script src="../../kelo-arbol-bus.js?v=1"></script>
 <script type="module" src="./game.mjs?v=bucle3"></script>
-<script type="module" src="./pvp.mjs?v=lote1"></script>
+<script type="module" src="./pvp.mjs?v=lote2"></script>
 <script src="../../prueba-45.js?v=1" data-juego="Time Rush" data-inicio="#start" data-parar="#stop" data-completo="./" data-resultado="#score"></script>
 </body>
 </html>

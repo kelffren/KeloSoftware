@@ -3190,6 +3190,8 @@ function init() {
   // Portada: la tarjeta «Retar a un amigo» abre el Coliseo; sin botón suelto.
   const retarCard = document.querySelector('#portadaRetar');
   if (retarCard) retarCard.addEventListener('click', screenHostForm);
+  const batallaBtn = document.querySelector('#portadaBatalla');
+  if (batallaBtn) batallaBtn.addEventListener('click', screenHostForm);
   const startBtn = document.querySelector('#start');
   if (!retarCard && startBtn && !document.querySelector('.pvp-challenge-btn')) {
     const btn = document.createElement('button');
