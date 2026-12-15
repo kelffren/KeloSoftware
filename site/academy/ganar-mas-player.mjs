@@ -110,7 +110,13 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const xpChip = el('span', (plan.xp || 0) + ' XP', 'gm30-chip gm30-xp');
   head.append(backB, dayChip, clock, xpChip);
   const stepsBar = el('div', undefined, 'gm30-steps'); stepsBar.setAttribute('aria-hidden', 'true');
-  root.append(head, stepsBar);
+  /* mejora 4/50 enganche: «solo unos minutos» con barra dorada que se llena en vivo con tu avance */
+  const liveBar = el('div', undefined, 'gm-livebar'); liveBar.setAttribute('role', 'progressbar');
+  liveBar.setAttribute('aria-label', 'Tu avance en la lección de hoy');
+  const liveFill = el('span', undefined, 'gm-livebar-fill');
+  const liveLabel = el('span', 'Solo unos minutos y sales hablando', 'gm-livebar-label');
+  liveBar.append(liveFill, liveLabel);
+  root.append(head, stepsBar, liveBar);
   /* ——— ESCENARIO ENVOLVENTE (orden del fundador: «¿y dónde está lo cinematográfico?») ———
    * Un solo escenario persistente para todo el episodio: la localización del día a pantalla
    * completa dentro del reproductor, barras de cine, Kelffren VIVO en su ventana de mentor
@@ -262,6 +268,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     : ['Escena', 'Frases', 'Piezas', 'Plantilla', 'Comprueba', 'Habla', 'Practica', 'Decide', 'Examen', 'Listo'];
   const IX = { phrases: 1, pieces: 2, structure: 3, soft: 4, voice: 5, scaffold: 6, decide: 7, exam: 8 };
   function paintSteps(active) {
+    const pct = Math.round(active / Math.max(1, STEP_NAMES.length - 1) * 100);
+    liveFill.style.width = pct + '%';
+    liveBar.setAttribute('aria-valuenow', String(pct)); liveBar.setAttribute('aria-valuemin', '0'); liveBar.setAttribute('aria-valuemax', '100');
+    liveLabel.textContent = active >= STEP_NAMES.length - 1 ? 'Episodio completo. Lo lograste.'
+      : 'Solo unos minutos y sales hablando · paso ' + (active + 1) + ' de ' + STEP_NAMES.length;
     stepsBar.replaceChildren(...STEP_NAMES.map((name, i) => {
       const s = el('span', name, 'gm30-step' + (i < active ? ' done' : i === active ? ' now' : '')); if (i === active) s.setAttribute('aria-current', 'step');
       return s;
