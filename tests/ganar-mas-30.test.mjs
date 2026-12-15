@@ -832,3 +832,12 @@ test('mejora 36/50: mapa Tu ruta en oro hasta tu día, resto en penumbra (enganc
   assert.ok(ui.includes('Tu camino en oro'), 'Tu camino en oro');
   assert.ok(css.includes('.gm-gold-path{'), '.gm-gold-path{');
 });
+
+test('mejora 37/50: cofre semanal al completar 5 días, frase de la calle (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(ui.includes('mejora 37/50 enganche'), 'mejora 37/50 enganche');
+  assert.ok(ui.includes('Cofre semanal'), 'Cofre semanal');
+  assert.ok(css.includes('.gm-weekchest{'), '.gm-weekchest{');
+});
