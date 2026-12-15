@@ -104,6 +104,14 @@ t('c13 error corta combo',page.includes('comboSesion=0;pintaCombo(false)'));
 t('c13 practícala aquí directo',page.includes('abreReto(misionNodo)'));
 t('c13 misión recompensa celebrada',page.includes('Recompensa: racha de')&&page.includes('ya te espera en el mapa'));
 t('c13 CTA Word palabra honesto sigue',page.includes("?palabra='+encodeURIComponent(prox.word.toUpperCase())"));
+
+// ciclo 14: sonido oficial en cada acción, cero osciladores
+for(const f of['correct_0','correct_1','correct_2','correct_3','correct_4','wrong','streak','coin','levelUp','finish','dailyStreak','clickNav'])
+  t('c14 sfx '+f,page.includes('../lingo/assets/sfx/'+f+'.ogg'));
+t('c14 error suena suave',page.includes("suena('error')")&&page.includes("error:'../lingo/assets/sfx/wrong.ogg'"));
+t('c14 combo escala acierto',page.includes("'acierto'+Math.min(4,comboSonido-1)")&&page.includes("suena('combo')"));
+t('c14 sfx verificable',page.includes('window.KeloArbol.sfx='));
+t('c14 sin osciladores bus+pagina',!/AudioContext|createOscillator/.test(page+busSrc));
 // sintaxis de todos los scripts inline (cazó un } perdido en ciclo 5)
 for(const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g)){
   let bien=true;try{new Function(m[1])}catch(e){bien=false}
