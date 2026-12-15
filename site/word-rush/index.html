@@ -134,6 +134,7 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .navrow{display:flex;gap:10px;margin-top:14px}
 .navlink{flex:1;background:none;border:0;color:#5C5644;font-size:16px;font-weight:700;padding:12px;min-height:44px;cursor:pointer}
 .mission{background:#fff;border:1px solid #EFE7D3;border-radius:22px;padding:18px 20px;margin-top:20px;box-shadow:0 8px 20px rgba(31,27,10,.05)}
+.arbolpanel{background:#EDF5EC;border:1px solid #CBE3C8;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:15px;line-height:1.45;color:#1D3A24;text-align:left}.arbolpanel span{color:#3E6B4A;font-weight:700;font-size:13px}
 .purpose{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.purpose span{background:#F7F1E1;border:1px solid #EFE0BC;color:#5C4A12;border-radius:999px;padding:7px 11px;font-size:13px;font-weight:800;line-height:1.25}.purpose.strip{margin:10px 0 2px}
 .mission p{margin:6px 0 0;font-size:18px;font-weight:700;line-height:1.4}
 .card{background:#fff;border:1px solid #EFE7D3;border-radius:26px;padding:24px;box-shadow:0 14px 34px rgba(31,27,10,.08);animation:pop .3s cubic-bezier(.2,1.4,.4,1);margin-top:10px}
@@ -884,6 +885,14 @@ function nextLogro(){ const n=S.done.length;
   return {n,hit:hit?hit[1]:null,next:next?{meta:next[0],nombre:next[1],faltan:next[0]-n}:null}; }
 function logroChip(){ const L=nextLogro();
   return L.next?'<span>🎖️ Próximo logro: '+L.next.nombre+' · te faltan '+L.next.faltan+'</span>':'<span>👑 Todos los logros</span>'; }
+// Ciclo 6: Árbol visible con su API existente (estado), sin tocar el bus.
+function arbolEstado(){ try{ return window.KeloArbolBus?window.KeloArbolBus.estado():null; }catch(e){ return null; } }
+function arbolPanel(w,early){ const e=arbolEstado(); if(!e)return '';
+  return '<div class="arbolpanel">🌳 <b>Tu Árbol de Palabras</b><br>'
+    +(early?'«'+esc(w[0].toUpperCase())+'» ya está descubierta; conquistarla la enciende del todo.'
+           :'✨ «'+esc(w[0].toUpperCase())+'» encendida en tu Árbol.')
+    +'<br><span>'+e.descubiertas+' descubiertas · '+e.puntosTotales+' puntos de maestría'
+    +(e.masterizadas?' · '+e.masterizadas+' dominadas':'')+'</span></div>'; }
 function purposeChips(w){ const st=zoneStats(w[3]), nz=nextZoneAfter(w[3]);
   return '<div class="purpose"><span>🏆 Ganas: «'+esc(w[0].toUpperCase())+'» tuya + cofre</span>'
     +'<span>'+esc(w[3])+' '+st.dn+'/'+st.tot+'</span>'
@@ -987,7 +996,7 @@ function viewCollection(){
   app.innerHTML='<div class="stage mini">'+daniel(mine.length?kfPick('logro'):kfPick('entrada'))
     +'<div class="bubble">'+(mine.length?'Tu colección ya tiene '+mine.length+' palabras tuyas. Toca una y suena.':'Aquí guardarás tus palabras. La primera llega en tu primera ronda.')+'</div></div>'
     +'<div class="viewhead"><button class="back" id="back">Inicio</button><h2>Tu colección</h2></div>'
-    +'<div class="purpose strip"><span>🏆 '+mine.length+' de '+NW+' tuyas</span><span>🔊 Toca una y suena</span><span>➡️ Cada ronda suma 1</span></div>'
+    +'<div class="purpose strip"><span>🏆 '+mine.length+' de '+NW+' tuyas</span><span>🔊 Toca una y suena</span><span>➡️ Cada ronda suma 1</span>'+(arbolEstado()?'<span>🌳 Árbol: '+arbolEstado().descubiertas+' descubiertas</span>':'')+'</div>'
     +(mine.length? '<p class="sub" style="margin-top:12px">'+mine.length+' de '+NW+'. Toca una y suena.</p>'
       +'<input class="find" id="find" type="search" enterkeyhint="search" placeholder="Buscar palabra, zona o lugar" aria-label="Buscar en tu colección">'
       +'<p class="sub nomatch" id="nomatch" hidden>Nada con ese nombre.</p>'
@@ -1304,12 +1313,14 @@ function chest(early){
     +'<div class="bigscore">'+score+'</div>'
     +'<div class="scorelabel">puntos · ⭐ '+S.xp+' XP · 🔥 '+S.streak+(S.streak===1?' día':' días')+'</div>'
     +'<div class="scene"><p class="sub">'+comment+'</p><p class="casi">'+casi+'</p><p class="casi">'+farewell+'</p>'
-    +wordHead(w)+'<div class="mean">significa <b>'+w[2]+'</b></div></div>'
+    +wordHead(w)+'<div class="mean">significa <b>'+w[2]+'</b></div>'+arbolPanel(w,early)+'</div>'
     +'<div class="playdock"><div class="chest" id="chest">Toca el cofre</div><div id="prize"></div>'
     +'<button class="btn gold" id="again0">▶ Otra ronda · siguiente: '+esc((W[nextWord()]||w)[0].toUpperCase())+'</button>'
-    +'<button class="btn ghost" id="map0">🗺️ Mapa</button></div></div>';
+    +'<div class="navrow"><button class="btn ghost" id="map0">🗺️ Mapa</button>'
+    +'<button class="btn ghost" id="coll0">🏆 Colección</button></div></div></div>';
   document.getElementById('again0').addEventListener('pointerdown',()=>{sfxPop();startSession();},{once:true});
   document.getElementById('map0').addEventListener('pointerdown',()=>{sfxPop();viewMap();},{once:true});
+  document.getElementById('coll0').addEventListener('pointerdown',()=>{sfxPop();viewCollection();},{once:true});
   document.getElementById('chest').addEventListener('pointerdown',e=>{
     const roll=Math.random();
     let prize;

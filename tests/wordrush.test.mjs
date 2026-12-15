@@ -22,4 +22,6 @@ ok(h.includes('Logro desbloqueado'),'c4 desbloqueo celebrado en resultado');
 ok(h.includes('S.daily')&&h.includes('DAILY_GOAL=3'),'c5 misión día persistente aditiva');
 ok(h.includes('Meta de hoy cumplida')&&h.includes('sfxGoal'),'c5 meta con premio y sonido');
 ok(h.includes("S.streak===1?' día'"),'c5 racha gramática 1 día');
+ok(h.includes('arbolPanel')&&h.includes('KeloArbolBus.estado()'),'c6 árbol visible vía API existente');
+ok(h.includes('encendida en tu Árbol')&&h.includes('id="coll0"'),'c6 palabra encendida + vuelta a colección');
 console.log('PASS',n,'checks');
