@@ -698,3 +698,13 @@ test('mejora 22/50: errores que enseñan con humor (enganche)', async () => {
   assert.ok((player.match(/fb\.append\(humorEl\(\)\)/g) || []).length >= 3, 'humor en Comprueba, hueco y oído');
   assert.ok(css.includes('.gm-humor{'), 'tarjeta de humor');
 });
+
+test('mejora 23/50: modo «sin mirar» tapa la frase poco a poco (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 23/50 enganche'), 'marcador mejora 23');
+  assert.ok(player.includes('Sin mirar: tápame la frase poco a poco'), 'botón sin mirar visible');
+  assert.ok(player.includes('¡Toda tapada! Dila de memoria'), 'meta de memoria celebrada');
+  assert.ok(css.includes('.gm-blind-word.is-hidden'), 'palabra tapada en oro');
+});
