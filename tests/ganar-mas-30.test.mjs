@@ -868,3 +868,12 @@ test('mejora 40/50: liga semanal sana contra tu propio récord (enganche)', asyn
   assert.ok(ui.includes('Liga semanal'), 'Liga semanal');
   assert.ok(css.includes('.gm-league{'), '.gm-league{');
 });
+
+test('mejora 41/50: frase del día en portada con Escuchar, cambia cada día (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(ui.includes('mejora 41/50 enganche'), 'mejora 41/50 enganche');
+  assert.ok(ui.includes('Escuchar la de hoy'), 'Escuchar la de hoy');
+  assert.ok(css.includes('.gm-daily{'), '.gm-daily{');
+});
