@@ -237,6 +237,29 @@ export const CURRICULUM = [
       [['spell', 'deletrear', 'SPEL'], ['letter', 'letra', 'LÉ-ter'], ['slowly', 'despacio', 'SLÓU-li'], ['repeat', 'repetir', 'ri-PÍT'], ['thirteen', 'trece', 'zer-TÍN'], ['thirty', 'treinta', 'ZÉR-ti'], ['fifteen', 'quince', 'fif-TÍN'], ['fifty', 'cincuenta', 'FÍF-ti']],
       [['Can you spell your name?', '¿Puedes deletrear tu nombre?', 'kan yu SPEL yor NÉIM'], ['Slowly, please', 'Despacio, por favor', 'SLÓU-li, PLIS'], ['Is it thirteen or thirty?', '¿Es trece o treinta?', 'is it zer-TÍN or ZÉR-ti']]),
   ], 'A1'),
+  // Unidad 11 · primera de A2, preparación invisible: LISTEN = oír hasta el
+  // final porque cambian de idea (trampa A2 Key); ORDER = historia de ayer en
+  // orden (primero/después/al final); SPEAK = respuesta + razón + ejemplo de tu
+  // día; WRITE = mensaje corto de planes. Jefe-trampa (u11l4): dicen una cosa
+  // y al final cambian -> escuchar la última palabra y ganar tiempo hablando.
+  U('u11', 'Unidad 11 · Ayer y mañana', 'Empieza A2: cuenta lo que ya pasó y lo que viene mañana', [
+    L('u11l1', 'Ayer ya pasó', 'Contando tu domingo a un amigo en la bodega',
+      'Ayer trabajaste, comiste y dormiste: eso ya pasó. Para contarlo di I worked y I slept, y la palabra yesterday avisa que hablas de ayer.',
+      [['yesterday', 'ayer', 'YÉS-ter-dei'], ['last night', 'anoche', 'last NÁIT'], ['last week', 'la semana pasada', 'last UÍK'], ['I worked', 'yo trabajé', 'ai UORKT'], ['I went', 'yo fui', 'ai UENT'], ['I saw', 'yo vi', 'ai SO'], ['I ate', 'yo comí', 'ai ÉIT'], ['I slept', 'yo dormí', 'ai SLEPT']],
+      [['I worked yesterday', 'Trabajé ayer', 'ai UORKT YÉS-ter-dei'], ['I went home last night', 'Fui a casa anoche', 'ai UENT JÓUM last NÁIT'], ['I slept very well', 'Dormí muy bien', 'ai SLEPT VÉ-ri UEL']]),
+    L('u11l2', 'Mañana viene', 'Haciendo planes con tu familia para el fin de semana',
+      'Mañana todavía no pasa, pero ya lo puedes decir: I will call you tomorrow. Ese will es tu promesa de mañana, como decir lo haré.',
+      [['tomorrow morning', 'mañana en la mañana', 'tu-MÓ-rou MÓR-ning'], ['next week', 'la semana que viene', 'next UÍK'], ['soon', 'pronto', 'SUN'], ['I will go', 'yo iré', 'ai uil GÓU'], ['I will call', 'yo llamaré', 'ai uil KOL'], ['I will work', 'yo trabajaré', 'ai uil UORK'], ['plans', 'planes', 'PLANS'], ['next weekend', 'el fin de semana que viene', 'next UÍK-end']],
+      [['I will call you tomorrow', 'Te llamaré mañana', 'ai uil KOL yu tu-MÓ-rou'], ['We will go next week', 'Iremos la semana que viene', 'ui uil GÓU next UÍK'], ['See you soon, my friend', 'Nos vemos pronto, amigo', 'si yu SUN, mai FREND']]),
+    L('u11l3', 'Tu historia de ayer', 'Contando tu día completo sin parar',
+      'Tu día es una historia con orden: primero trabajas, después comes y al final duermes. Con first, then y finally nadie se pierde.',
+      [['first', 'primero', 'FERST'], ['then', 'después / luego', 'DEN'], ['after', 'después de', 'ÁF-ter'], ['finally', 'al final', 'FÁI-na-li'], ['all day', 'todo el día', 'ol DÉI'], ['tired', 'cansado', 'TÁI-erd'], ['story', 'historia / cuento', 'STÓ-ri'], ['true', 'verdad / cierto', 'TRU']],
+      [['First I worked, then I went home', 'Primero trabajé y después fui a casa', 'FERST ai UORKT, den ai UENT JÓUM'], ['I was very tired', 'Estaba muy cansado', 'ai uas VÉ-ri TÁI-erd'], ['After work I cooked dinner', 'Después del trabajo cociné la cena', 'ÁF-ter UORK ai KUKT DÍ-ner']]),
+    L('u11l4', 'Espera, cambié de idea', 'Tu jefe cambia el plan por teléfono',
+      'A veces dicen una cosa y al final cambian: si dejas de oír, fallas. Escucha hasta la última palabra y di let me think para pensar sin silencio.',
+      [['wait', 'espera', 'UÉIT'], ['actually', 'en realidad', 'ÁK-chu-a-li'], ['maybe', 'quizás / tal vez', 'MÉI-bi'], ['of course', 'claro / por supuesto', 'ov KORS'], ['I changed my mind', 'cambié de idea', 'ai CHÉINCHT mai MÁIND'], ['no problem', 'no hay problema', 'nóu PRÓ-blem'], ['let me think', 'déjame pensar', 'let mi ZINK'], ['good question', 'buena pregunta', 'gud KUÉS-chon']],
+      [['Wait, I changed my mind', 'Espera, cambié de idea', 'UÉIT, ai CHÉINCHT mai MÁIND'], ['Let me think for a second', 'Déjame pensar un segundo', 'let mi ZINK for a SÉ-kond'], ['Of course, no problem', 'Claro, no hay problema', 'ov KORS, nóu PRÓ-blem']]),
+  ], 'A2'),
 ];
 
 
