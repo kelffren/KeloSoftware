@@ -1,0 +1,24 @@
+{
+  "task": "rush-wordrush-ciclo14-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-wordrush-ciclo14-20261215",
+  "base": "ee7dbf7f965a9dea42203011ba8e124044008959",
+  "summary": "Opciones compactas max 74px/min 62px con texto mayor (19-22px) y aire repartido; resultado con dock de acciones fijo: cofre, Otra ronda, Mapa y Colección visibles sin bajar (fallando bottom 817/844, ganando 825/844, escena sin scroll interno 387=387). Pasada completa ganando 15 respuestas/17 toques BE 1124pts y fallando 3 respuestas/5 toques victoria parcial; conteo 1/721 encendidas = bus en ambas; ?palabra=the abre THE y ?prueba=45 intacta; cero osciladores, sonido familia oficial.",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo14-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Re-auditoría independiente >=9,5; merges serializados por coordinador.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T12:25:54.000Z",
+  "previous": null
+}
