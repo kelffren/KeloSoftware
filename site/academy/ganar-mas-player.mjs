@@ -206,6 +206,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   let combo = 0;
   let sessionFails = 0; // mejora 21/50: fallos de la sesión para el cofre (solo pantalla, no se guarda)
   let halfCelebrated = false; // mejora 25/50: mitad de camino una sola vez por sesión
+  let bestTake = null; // mejora 26/50: tu mejor grabación de la sesión, solo en tu teléfono
   function paintCombo() {
     const mult = Math.min(combo, 5);
     comboChip.hidden = combo < 2;
@@ -1065,6 +1066,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         result.append(cmp);
       } catch {}
       if (url) { const a = el('audio'); a.controls = true; a.src = url; a.className = 'gm30-audio'; result.append(el('p', 'Escúchate (solo existe en tu equipo):', 'gm30-mini'), a); }
+      /* mejora 26/50 enganche: guardar tu mejor toma para la pantalla final */
+      if (url && res.validVoice && (!bestTake || pct > bestTake.score)) bestTake = { url, score: pct, phrase: target };
       const dayRec = { ...prev, voiceTries: attempts };
       if (res.validVoice) dayRec.voiceLast = pct;
       if (outcome === 'pass') dayRec.voice = Math.max(prev.voice || 0, pct);
@@ -1255,6 +1258,32 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       el('p', 'Mentor · Kelffren', 'gm-credit'),
       el('p', 'Tu voz · grabada solo en tu teléfono', 'gm-credit'));
     card.append(credits);
+    /* mejora 26/50 enganche: pantalla final con tu mejor frase grabada, lista para
+     * reproducir y compartir. Sin grabación hoy, se dice honesto y suena el modelo. */
+    {
+      const best = el('div', undefined, 'gm-best');
+      if (bestTake) {
+        best.append(el('p', '🏆 Tu mejor frase de hoy · ' + bestTake.score + '/100', 'gm-best-title'),
+          el('strong', '«' + bestTake.phrase + '»', 'gm-best-phrase'));
+        const a = el('audio'); a.controls = true; a.src = bestTake.url; a.className = 'gm30-audio gm-best-audio';
+        best.append(a);
+        const shareBtn = btn(undefined, async () => {
+          const txt = 'Hoy dije en inglés: «' + bestTake.phrase + '» (' + bestTake.score + '/100) · Día ' + d.n + ' de Inglés para Ganar Más · @keloacademy';
+          try { if (navigator.share) { await navigator.share({ text: txt }); return; } throw 0; }
+          catch { try { await navigator.clipboard.writeText(txt); shareBtn.querySelector('span').textContent = 'Copiado · pégalo donde quieras'; } catch {} }
+        }, 'gm-best-share');
+        shareBtn.append(icon('share', 18), el('span', 'Compartir mi frase'));
+        best.append(shareBtn, el('p', 'Tu voz solo existe en tu teléfono: al compartir va el texto, nunca tu grabación.', 'gm-best-note'));
+      } else {
+        best.append(el('p', '🏆 Tu frase de hoy', 'gm-best-title'),
+          el('strong', '«' + d.voice + '»', 'gm-best-phrase'),
+          el('p', 'Hoy no quedó grabación (sin micrófono o sin voz alta): mañana la grabas y aquí sonará tu mejor toma.', 'gm-best-note'));
+        const hear = btn(undefined, () => speakPhrase(d.voice, 1), 'gm30-listen');
+        hear.append(icon('volume-2', 18), el('span', 'Oír cómo suena'));
+        best.append(hear);
+      }
+      card.append(best);
+    }
     /* mejora 21/50 enganche: cofre de frase secreta — se abre con lección sin fallos;
      * si hoy hubo fallos, el cofre espera mañana sin culpa y la frase sigue tapada. */
     if (!isReview) {

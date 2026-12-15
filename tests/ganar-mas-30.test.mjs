@@ -730,3 +730,15 @@ test('mejora 25/50: celebración de mitad de camino con confeti (enganche)', asy
   assert.ok(player.includes('celebrate(card, { pieces: 30 })'), 'confeti oficial a mitad');
   assert.ok(css.includes('.gm-half{'), 'banda dorada de mitad');
 });
+
+test('mejora 26/50: pantalla final con tu mejor frase grabada (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 26/50 enganche'), 'marcador mejora 26');
+  assert.ok(player.includes('bestTake = { url, score: pct, phrase: target }'), 'guarda la mejor toma');
+  assert.ok(player.includes('Tu mejor frase de hoy'), 'titular visible al final');
+  assert.ok(player.includes('Compartir mi frase'), 'botón compartir');
+  assert.ok(player.includes('nunca tu grabación'), 'privacidad: la voz no se comparte');
+  assert.ok(css.includes('.gm-best{'), 'tarjeta dorada de mejor frase');
+});
