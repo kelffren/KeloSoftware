@@ -455,6 +455,17 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
      el('p',thisWeek>=record&&record>0?'Estás en tu récord. Un día más y lo rompes tú solo.':
        'Te faltan '+(record-thisWeek+1)+' días activos para romper tu récord. A tu ritmo, sin culpa.','gm-league-txt'));
    page.append(box);}
+  /* mejora 42/50 enganche: álbum de escenas completadas, colección que se llena */
+  {const box=el('section',undefined,'gm-album');box.setAttribute('aria-label','Álbum de escenas: '+doneDays+' de 30 coleccionadas');
+   const grid=el('div',undefined,'gm-album-grid');
+   for(let d=1;d<=30;d++){const done=!!plan30d.days[d]?.done;
+     const cell=btn(undefined,()=>{if(done)onOpenDay?.(d,'day')},'gm-album-cell'+(done?' is-done':''));
+     cell.setAttribute('aria-label','Día '+d+': '+GME_TITLES[d-1]+(done?' (en tu álbum, toca para revivirla)':' (aún sin coleccionar)'));
+     const img=el('img');img.src='./assets/ganar-mas-espacio/thumb-dia-'+d+'.webp';img.alt='';img.loading='lazy';
+     cell.append(img,el('span',done?'✓ '+d:String(d),'gm-album-num'));grid.append(cell);}
+   box.append(el('h2','🖼️ Tu álbum de escenas','ac-h2'),
+     el('p','Coleccionadas '+doneDays+' de 30. Cada escena que vives se queda en tu álbum: toca una dorada y revívela.','gm-album-txt'),grid);
+   page.append(box);}
   /* ——— SRS vencido ——— */
   if(due.length){
     const srs=el('section',undefined,'gm-srs');srs.id='gme-repaso';srs.setAttribute('aria-label','Repaso espaciado de hoy');

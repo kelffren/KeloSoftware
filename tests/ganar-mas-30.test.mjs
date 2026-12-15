@@ -877,3 +877,12 @@ test('mejora 41/50: frase del día en portada con Escuchar, cambia cada día (en
   assert.ok(ui.includes('Escuchar la de hoy'), 'Escuchar la de hoy');
   assert.ok(css.includes('.gm-daily{'), '.gm-daily{');
 });
+
+test('mejora 42/50: álbum de escenas completadas, colección que se llena (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(ui.includes('mejora 42/50 enganche'), 'mejora 42/50 enganche');
+  assert.ok(ui.includes('Tu álbum de escenas'), 'Tu álbum de escenas');
+  assert.ok(css.includes('.gm-album-grid{'), '.gm-album-grid{');
+});
