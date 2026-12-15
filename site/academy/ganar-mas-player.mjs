@@ -353,6 +353,36 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       pay.append(mini, enEl, el('p', 'Necesitas decir: ' + pes), reveal);
       card.append(pay);
     }
+    /* mejora 5/50 enganche: primera victoria en menos de 30 s, antes de cualquier explicación larga */
+    if (!isReview && d.phrases.length >= 3) {
+      const win = el('div', undefined, 'gm30-why gm-first-win');
+      win.append(el('span', 'Tu primera victoria de hoy', 'gm30-mini'),
+        el('p', 'Toca la frase que te salva: la que acabas de destapar.'));
+      const opts = [d.phrases[0], d.phrases[1], d.phrases[2]];
+      const order = shuffledIdx(3);
+      const fb = el('p', '', 'gm-first-win-fb'); fb.setAttribute('role', 'status');
+      let won = false;
+      for (const oi of order) {
+        const [en] = opts[oi];
+        const b = btn(undefined, () => {
+          if (won) return;
+          if (oi === 0) {
+            won = true; b.classList.add('is-win');
+            win.querySelectorAll('.gm-first-win-opt').forEach(x => { x.disabled = true; });
+            fb.textContent = '¡Primera victoria! Esa es tu frase. Ya empezaste ganando.';
+            sfx('kelo.sfx.correct'); react('celebra'); buzz(18);
+          } else {
+            b.disabled = true; b.classList.add('is-miss');
+            fb.textContent = 'Esa es otra de hoy. Sin castigo: toca la que destapaste.';
+            react('piensa');
+          }
+        }, 'gm-first-win-opt');
+        b.lang = 'en'; b.append(el('span', en));
+        win.append(b);
+      }
+      win.append(fb);
+      card.append(win);
+    }
     if (teach) { const why = el('div', undefined, 'gm30-why'); why.append(el('span', 'Por qué te sirve hoy', 'gm30-mini'), el('p', teach.why)); card.append(why); }
     const st = el('div', undefined, 'gm30-structure');
     st.append(el('span', 'Hoy te explico primero, paso a paso. Nada de preguntas sin explicación.', 'gm30-mini'), el('strong', d.structure.name), el('p', 'Primero escuchas las frases, luego las desarmamos pieza por pieza y recién después practicas y decides.', 'gm30-pattern'));
