@@ -158,6 +158,12 @@ body.nordico #mision .m-hoy{color:#d5e9ec}body.nordico #mision .m-hoy .racha{col
 body.nordico #ceremonia{color:#ffe9a8;background:radial-gradient(ellipse 260px 120px at 50% -10%,rgba(255,190,40,.35),rgba(255,190,40,0) 65%),linear-gradient(180deg,#16263b,#08111e)}
 body.nordico #ceremonia .c-detalle{color:#d5e9ec}
 @media (prefers-reduced-motion:reduce){#ceremonia{transition:none}}
+#ceremonia .c-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+#ceremonia .c-chips:empty{display:none}
+#ceremonia .c-chip{min-height:44px;padding:8px 13px;border-radius:999px;cursor:pointer;
+ border:1.5px solid #c99b3f;background:linear-gradient(180deg,#ffe9a8,#f5b81e);color:#4a2f05;
+ font-family:Cinzel,Georgia,serif;font-weight:900;font-size:14px;box-shadow:0 2px 8px rgba(209,143,10,.45)}
+#ceremonia .c-chip:active{transform:scale(.95)}
 
 /* hojas: practicar y opciones */
 .hoja{position:fixed;inset:0;z-index:9;display:none;align-items:flex-end;background:rgba(40,26,8,.45)}
@@ -295,7 +301,7 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
 <div id="ceremonia" role="alertdialog" aria-label="Celebración">
   <div class="c-estrella" aria-hidden="true">✦</div>
   <div class="c-titulo" id="c-titulo"></div>
-  <div class="c-detalle" id="c-detalle"></div>
+  <div class="c-detalle" id="c-detalle"></div><div class="c-chips" id="c-chips"></div>
   <button class="c-seguir" id="c-seguir" type="button">¡A por la siguiente! ▶</button>
 </div>
 <button id="pasar-oleada" type="button">Pasar &rsaquo;</button>
@@ -1231,8 +1237,8 @@ function recargaAlmacen(){let g=null;try{g=JSON.parse(localStorage.getItem(CLAVE
     if(pts!==n.pts||(x.t&&!n.t)){const antes=n.p;n.pts=pts;n.a=x.a|0;n.i=x.i|0;n.f=x.f||n.f||'Árbol';
       n.t=x.t||n.t||(pts>0?1:0);n.u=x.u||n.t;sincroniza(n);if(!antes&&n.p>0)nuevas.push(n)}}
   if(g.ultima)ultima=g.ultima;contador();if(seleccionada)muestraFicha(seleccionada);
-  if(nuevas.length)avisa(nuevas.length===1?'🔥 '+nuevas[0].word.toUpperCase()+' se enciende: el fuego va hacia ella'
-    :'🔥 +'+nuevas.length+' palabras: el fuego va hacia ellas')}
+  if(nuevas.length){if(typeof suena==='function')suena('encender');avisa(nuevas.length===1?'🔥 '+nuevas[0].word.toUpperCase()+' se enciende: el fuego va hacia ella'
+     :'🔥 +'+nuevas.length+' palabras: el fuego va hacia ellas')}}
 addEventListener('storage',e=>{if(e.key===CLAVE)recargaAlmacen()});
 addEventListener('kelo-arbol:cambio',recargaAlmacen);
 (function(){const bf=$('#op-fuego'),be=$('#op-estilo');
@@ -1291,7 +1297,11 @@ $('#op-sonido').onclick=()=>{sonidoOn=!sonidoOn;audioListo=true;
 pintaSonido();
 /* ceremonia: jugo visual al subir de nivel / completar misión */
 let ceremoniaTimer=null;
-function ceremonia(titulo,detalle){$('#c-titulo').textContent=titulo;$('#c-detalle').textContent=detalle;
+function ceremonia(titulo,detalle,chips){$('#c-titulo').textContent=titulo;$('#c-detalle').textContent=detalle;
+  const caja=$('#c-chips');caja.replaceChildren();
+  (chips||[]).slice(0,12).forEach(n=>{const b=document.createElement('button');b.type='button';b.className='c-chip';
+    b.textContent=n.word.toUpperCase();b.onclick=()=>{$('#ceremonia').classList.remove('ver');
+      muestraFicha(n);vuelaA(n.x,n.y,Math.min(W/900,H/1050));ignicion(n,'pulso');suena('tocar')};caja.append(b)});
   $('#ceremonia').classList.add('ver');clearTimeout(ceremoniaTimer);
   ceremoniaTimer=setTimeout(()=>$('#ceremonia').classList.remove('ver'),5200)}
 $('#c-seguir').onclick=()=>{$('#ceremonia').classList.remove('ver');suena('tocar');
@@ -1350,8 +1360,11 @@ muestraFicha((nodos[indice.get(ultima)]&&nodos[indice.get(ultima)].p>0)?nodos[in
 requestAnimationFrame(dibuja);
 const avisoNuevas=()=>{if(!nuevasVisita.length)return;
   const fuentes=[...new Set(nuevasVisita.map(n=>n.f).filter(Boolean))];
-  avisa(`🌳 Desde tu última visita: +${nuevasVisita.length} palabra${nuevasVisita.length>1?'s':''} encendida${nuevasVisita.length>1?'s':''}${fuentes.length?' ('+fuentes.join(' · ')+')':''}`);
-  nuevasVisita.slice(0,40).forEach(n=>chispas(n,16))};
+  const pts=nuevasVisita.reduce((s,n)=>s+n.pts,0);
+  ceremonia(`🌳 ¡+${nuevasVisita.length} palabra${nuevasVisita.length>1?'s':''} desde tu última visita!`,
+    `${fuentes.length?'Encendidas en '+fuentes.join(' · ')+' · ':''}+${pts.toLocaleString('es')} pts en tu árbol. Toca una para verla arder:`,
+    nuevasVisita);
+  suena('encender');nuevasVisita.slice(0,40).forEach(n=>chispas(n,16))};
 const paramsArranque=new URLSearchParams(location.search);
 if(NORD){fuegoPrepara();
   if(reducidoMov){const f=encuadreFuego();cam.x=f.x;cam.y=f.y;cam.z=f.z}else iniciaIntro();
