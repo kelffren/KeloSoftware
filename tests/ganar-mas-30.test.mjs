@@ -259,3 +259,11 @@ test('andamio acertado espera tu toque (ciclo 23 bucle curso): hueco, ordenar y 
   assert.ok(!player.includes('later(() => stepDecide(), 1500)'), 'oído sin auto-avance');
   assert.equal((player.match(/ciclo 23:/g) || []).length, 3, 'los 3 andamios esperan tu toque');
 });
+
+test('examen reanudado sigue en tu pregunta tras recargar (ciclo 24 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('qi: examQi'), 'la pregunta viaja en la clave de reanudación');
+  assert.ok(player.includes('let examQi = readResumeQi()'), 'al volver se restaura la pregunta');
+  assert.ok(player.includes('examQi = 0; narrator.unlock()'), 'empezar desde el principio reinicia el examen');
+});
