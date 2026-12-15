@@ -638,6 +638,13 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const why = el('div', undefined, 'gm30-why');
     why.append(el('span', 'Por qué va en ese orden', 'gm30-mini'), el('p', teach.orden));
     card.append(why);
+    /* mejora 19/50 enganche: cliffhanger a mitad de lección — deuda abierta hacia Decide,
+     * la respuesta del personaje queda tapada y se destapa solo cuando decides tú. */
+    const cliffMid = el('div', undefined, 'gm-cliff-mid');
+    cliffMid.append(el('span', 'Y ojo con lo que viene…', 'gm30-mini'),
+      el('p', 'Lo que responde ' + shortWho(ep.who) + ' cuando te toque decidir te va a sorprender. Su respuesta está tapada hasta ese momento:', 'gm-cliff-mid-txt'),
+      el('strong', '«???? ???? ????»', 'gm-cliff-mid-masked'));
+    card.append(cliffMid);
     card.append(cta('Lo tengo: comprobar sin reloj', () => stepSoft(0)));
   }
   /* ——— Paso 5 · COMPRENSIÓN SUAVE (reconocer lo ya explicado, sin reloj y sin castigo) ——— */
