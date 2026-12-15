@@ -498,6 +498,16 @@
    "url": "https://muse.ai/files/1271298526072844/1501841828752918/zasxao2qpvtqf51g2nfur1hy/ingles-que-paga-modulo-21-correos-v1.mp4",
    "sha256": "0f7cba4a3016e9e342c58870681e219adc678b0d2589c23c9dd5c4e15d942f79",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod45-manejo-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 45: manejo",
+   "titulo": "INGLÉS QUE PAGA 45: manejo",
+   "fecha": "2026-12-14T23:12:43.451535-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1922102349232162/pdhpbi6g1er1f7pzplksyysf/ingles-que-paga-modulo-45-manejo-v1.mp4",
+   "sha256": "75834df7c3f413e0a7fcad01cf196d4f075b79071ab7a031bd86f0064e6100ab",
+   "modo": "bolsa"
   }
  ]
 }
