@@ -404,3 +404,11 @@ test('aviso de candado visible donde tocas en el mapa (ciclo 42 bucle curso)', a
   assert.ok(ui.includes('aviso de candado visible donde tocas'), 'marcador ciclo 42');
   assert.ok(ui.includes("lockNote.scrollIntoView({behavior:'smooth',block:'center'})"), 'el aviso baja hasta tus ojos al tocar el candado');
 });
+
+test('paso 2: si la grabadora falla, el micrófono se apaga (ciclo 43 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('si la grabadora falla en Paso 2, el micrófono se apaga'), 'marcador ciclo 43');
+  assert.ok(ui.includes('Tu micrófono quedó apagado'), 'aviso honesto con salida, sin culpar solo al permiso');
+  assert.ok(!ui.includes('No pude usar el micrófono. Permítelo'), 'fuera el mensaje que dejaba el stream abierto');
+});
