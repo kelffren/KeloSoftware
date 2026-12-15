@@ -755,3 +755,11 @@
 .gm-first-win-opt.is-miss{opacity:.45}
 .gm-first-win-fb{min-height:22px;font-weight:700;color:#e8c766}
 @media (prefers-reduced-motion:reduce){.gm-first-win-opt.is-win{animation:none}}
+
+/* mejora 6/50 enganche: elección A/B que adapta el ejemplo */
+.gm-ab{display:grid;gap:8px}
+.gm-ab-q{margin:2px 0 0;font-weight:750;color:#f5f5f7}
+.gm-ab-opt{padding:13px 16px;border-radius:99px;border:1px solid rgba(212,175,55,.5);background:rgba(255,255,255,.05);color:#f5f5f7;font-size:15.5px;font-weight:650;cursor:pointer;text-align:left;transition:transform .15s,background .15s}
+.gm-ab-opt:active{transform:scale(.98)}
+.gm-ab-opt.is-picked{background:linear-gradient(120deg,#b8912f,#e8c766);color:#1a1405;border-color:#e8c766}
+.gm-ab-fb{min-height:20px;margin:0;color:#e8c766;line-height:1.5}
