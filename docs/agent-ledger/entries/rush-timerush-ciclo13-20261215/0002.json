@@ -1,0 +1,43 @@
+{
+  "task": "rush-timerush-ciclo13-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-timerush-ciclo13-20261215",
+  "base": "3c015cc987b7f843508f8e380148ba8a4001224c",
+  "summary": "Una sola cifra visible: encendidas oficiales X/721 (descubiertas del bus menos raíz de saludos, misma etiqueta que la cabecera del Árbol) en portada, propósito, misión cruzada y tarjeta de resultado; el X de 139 se etiqueta «dominadas». Tarjeta +N = delta oficial de la ronda y chips ocultos contados («+K frases más»). De paso: toast recolocado también al cambiar de pantalla/texto.",
+  "paths": [
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/portada.css",
+    "site/academy/time-rush/rush-loop.css",
+    "site/academy/time-rush/rush-loop.mjs",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo13-20261215/"
+  ],
+  "changes": [
+    "rush-loop.mjs: encendidasOficiales/etiquetaEncendidas, cruzadoHoy y proposito en X/721",
+    "game.mjs: portada/resultado en X/721, delta oficial por ronda, chips honestos, recolocar toast al cambiar pantalla",
+    "tests: ciclo13 + ciclo10 actualizado a etiquetas honestas"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test work/tests/timerush.test.mjs",
+      "result": "PASS",
+      "evidence": "PASS 48/48"
+    },
+    {
+      "command": "node verificar12.mjs ciclo13b",
+      "result": "PASS",
+      "evidence": "semilla 19 descubiertas (17 oficiales+2 raíz): portada 17/721, resultado +4 → 21/721, toast lateral cara libre, capturas ciclo13b-* miradas"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 14: aire/enganche en juego + pasada completa.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T12:35:05.000Z",
+  "previous": "75d94ef6975f16c05b16b85638a0252d4a989328640b0be078247ebe709278a6"
+}

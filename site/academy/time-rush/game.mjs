@@ -9,7 +9,7 @@ import { createEtico } from './modes/etico.mjs';
 import { createDark } from './modes/dark.mjs';
 import { createMetrics, recordSession, recordOneMore, recordVisit, rates, ROWS } from './modes/metrics.mjs';
 import { resolveReading, resolveListen, estimateReadingMs, loadManifest } from './reading.mjs';
-import { BUCLE_KEY, proposito, leerBucle, comboMeta, casiLogro, misionDelDia, registrarRonda, rachaTexto, cruzadoHoy } from './rush-loop.mjs';
+import { BUCLE_KEY, proposito, leerBucle, comboMeta, casiLogro, misionDelDia, registrarRonda, rachaTexto, cruzadoHoy, encendidasOficiales, etiquetaEncendidas } from './rush-loop.mjs';
 import { mountKelffren, kelffrenEvent, kelffrenSet, kelffrenPreload, kelffrenSay, kelffrenWarm, kelffrenCompanion, kfGreeting, kfResultComment } from './kelffren.mjs'; // Kelffren animado: reacciona a eventos reales y acompaña (Modo Compañero)
 
 const $ = id => document.getElementById(id);
@@ -30,12 +30,15 @@ const prefs = () => ({ voice: $('pVoice').checked, music: $('pMusic').checked, s
 function applyPrefs() { const p = prefs(); audio.setPrefs(p); fx.setFx(p.fx); persist(); }
 let bucle = leerBucle(null);
 let crossHoy = { encendidas: 0, encendidasHoy: 0, puntosHoy: 0 };
+/** Estado del Árbol en solo lectura: para restar la raíz del conteo oficial. */
+const leerArbolRaw = () => { try { return localStorage.getItem('kelo-arbol-v1'); } catch { return null; } };
+const encOficialesAhora = () => { try { return encendidasOficiales(window.KeloArbolBus?.estado?.() || {}, leerArbolRaw()); } catch { return 0; } };
 function pintarProposito() {
   const mastered = corpus.filter(c => isMastered(memory, c.id)).length;
   // Estado real del bus del Árbol (solo su API): encendidas en cualquier juego KELO.
   let busEstado = {}; try { busEstado = window.KeloArbolBus?.estado?.() || {}; } catch {}
   const antes = JSON.stringify(bucle.bus || null);
-  const cz = cruzadoHoy(bucle, busEstado); bucle = cz.estado; crossHoy = cz;
+  const cz = cruzadoHoy(bucle, busEstado, undefined, leerArbolRaw()); bucle = cz.estado; crossHoy = cz;
   if (JSON.stringify(bucle.bus) !== antes) { try { localStorage.setItem(BUCLE_KEY, JSON.stringify(bucle)); } catch {} }
   const p = proposito({ best: saved.best || 0, mastered, total: corpus.length || 139, rondas: bucle.rondas, encendidas: cz.encendidas });
   if ($('rlPropositoT')) { $('rlPropositoT').textContent = p.titulo; $('rlPropositoD').textContent = p.detalle; }
@@ -49,13 +52,13 @@ function progressLine() { pintarProposito();
   // o dominado aquí, lo mayor: con BE encendida jugando Word jamás dice «0 de 139».
   if ($('portadaProgCount')) {
     const enc = crossHoy.encendidas || 0;
-    const num = Math.max(mastered, Math.min(enc, corpus.length));
-    $('portadaProgCount').textContent = `${num} de ${corpus.length}`;
+    $('portadaProgCount').textContent = `${mastered} de ${corpus.length} dominadas`;
     $('portadaVistas').textContent = `${seen} vistas aquí`;
-    $('portadaDominadas').textContent = `🌳 ${enc} encendidas · ${mastered} dominadas`;
-    $('portadaBarFill').style.width = (corpus.length ? num / corpus.length * 100 : 0) + '%';
+    $('portadaDominadas').textContent = `🌳 ${etiquetaEncendidas(enc)}`;
+    $('portadaBarFill').style.width = (corpus.length ? mastered / corpus.length * 100 : 0) + '%';
+    $('portadaBar').setAttribute('aria-label', 'Frases dominadas en Time Rush');
     $('portadaBar').setAttribute('aria-valuemax', corpus.length);
-    $('portadaBar').setAttribute('aria-valuenow', num);
+    $('portadaBar').setAttribute('aria-valuenow', mastered);
   }
 }
 
@@ -130,7 +133,7 @@ function wireVoiceNotes() {
   for (const id of ['voiceNote', 'voiceNoteG']) { const el = $(id); if (!el) continue;
     el.onclick = () => { voiceNoteDismissed = true; for (const i2 of ['voiceNote', 'voiceNoteG']) if ($(i2)) $(i2).hidden = true; }; }
 }
-let qStart = 0, slowDone = false, midDone = false, arbolNuevas = 0, arbolPalabras = []; // 🌳 palabras nuevas esta partida // compañero: instante de la pregunta, compañía por tardanza (1 vez), comentario de mitad (1 vez)
+let qStart = 0, slowDone = false, midDone = false, arbolNuevas = 0, arbolPalabras = [], encInicioRonda = 0; // 🌳 palabras nuevas esta partida // compañero: instante de la pregunta, compañía por tardanza (1 vez), comentario de mitad (1 vez)
 /** Kelffren animado reacciona en la zona de juego con CLIPS y pools
  * (kelffren.mjs): acierto normal → pool acierto; rápido o en racha → pool
  * combo; fallo → triste la primera vez y luego rota. Nunca burla. */
@@ -211,12 +214,17 @@ function colocarToastBusInner(el) {
   }
   if (el.style.top !== '-240px') { el.style.top = '-240px'; el.style.bottom = 'auto'; } // sin carril libre: fuera, nunca sobre la cara
 }
+let toastBusEl = null;
+const recolocarToastBus = () => { if (toastBusEl) requestAnimationFrame(() => colocarToastBus(toastBusEl)); };
 function vigilarToastBus() {
   let toast = null;
   const enganchar = el => {
-    if (!el || el === toast) return; toast = el;
+    if (!el || el === toast) return; toast = el; toastBusEl = el;
     toast._keloObs = new MutationObserver(() => colocarToastBus(toast));
     toast._keloObs.observe(toast, { attributes: true, attributeFilter: ['style'] });
+    // el bus reutiliza el nodo: si solo cambia el texto (sin mutación de
+    // estilo) también hay que recolocarlo en la pantalla actual
+    new MutationObserver(() => recolocarToastBus()).observe(toast, { childList: true, characterData: true, subtree: true });
     colocarToastBus(toast);
   };
   new MutationObserver(muts => {
@@ -278,10 +286,10 @@ function setMode(id) {
 function showIntro() { kelffrenSet('idle'); mode.stop(); $('game').hidden = true; $('end').hidden = true; $('intro').hidden = false; $('app').dataset.state = 'intro'; mode.intro(); applyPortada(); }
 function start() {
   audio.unlock(); applyPrefs(); if (mode.canStart && !mode.canStart()) return; token++; mode.stop();
-  midDone = false; slowDone = false; arbolNuevas = 0; arbolPalabras = []; kelffrenCompanion(true); kelffrenWarm(['fallo', 'timeout', 'victoria', 'logro']);
+  midDone = false; slowDone = false; arbolNuevas = 0; arbolPalabras = []; encInicioRonda = encOficialesAhora(); kelffrenCompanion(true); kelffrenWarm(['fallo', 'timeout', 'victoria', 'logro']);
   g = createGame(corpus, memory, { now: performance.now(), audio: $('pVoice').checked, rnd });
   g.mode = mode.id; recordVisit(metrics, visit, mode.id, Date.now(), 'start'); mode.start(g);
-  $('intro').hidden = true; $('end').hidden = true; $('game').hidden = false; $('app').dataset.state = 'play'; applyPortada();
+  $('intro').hidden = true; $('end').hidden = true; $('game').hidden = false; $('app').dataset.state = 'play'; applyPortada(); recolocarToastBus();
   renderFire(); render(); nextQuestion(); loop();
 }
 function loop() {
@@ -408,13 +416,19 @@ function end(timeUp) {
   if ($('rlCasi')) { $('rlCasi').hidden = false;
     $('rlCasi').textContent = casiLogro({ score: s.score, best: newRecord ? 0 : (saved.best || 0),
       rondas: bucle.rondas, mastered: corpus.filter(c => isMastered(memory, c.id)).length }); }
-  if ($('rlArbol')) { const est = window.KeloArbolBus?.estado?.() || {};
+  if ($('rlArbol')) { const enc = encOficialesAhora();
+    const nuevasOficiales = Math.max(0, enc - encInicioRonda);
     $('rlArbol').hidden = !arbolPalabras.length;
-    $('rlArbolT').textContent = arbolNuevas > 0
-      ? `🌳 +${arbolNuevas} palabra${arbolNuevas === 1 ? '' : 's'} nueva${arbolNuevas === 1 ? '' : 's'} en tu Árbol · ${est.descubiertas || 0} encendidas`
-      : `🌳 Tu Árbol suma puntos · ${est.descubiertas || 0} palabras encendidas`;
-    $('rlPalabras').replaceChildren(...arbolPalabras.slice(0, 8).map(w => {
-      const c = document.createElement('span'); c.textContent = '✦ ' + w; return c; })); }
+    $('rlArbolT').textContent = nuevasOficiales > 0
+      ? `🌳 +${nuevasOficiales} encendida${nuevasOficiales === 1 ? '' : 's'} nueva${nuevasOficiales === 1 ? '' : 's'} · ${etiquetaEncendidas(enc)}`
+      : `🌳 Tu Árbol suma puntos · ${etiquetaEncendidas(enc)}`;
+    const chips = arbolPalabras.slice(0, 8).map(w => {
+      const c = document.createElement('span'); c.textContent = '✦ ' + w; return c; });
+    if (arbolPalabras.length > chips.length) { // honesto: lo que no se muestra se cuenta
+      const mas = document.createElement('span');
+      mas.textContent = `+${arbolPalabras.length - chips.length} frases más`; chips.push(mas);
+    }
+    $('rlPalabras').replaceChildren(...chips); }
   renderCompare(g.mode);
   // Kelffren cierra la sesión contigo: récord o precisión ≥60% = victoria
   // (pool victoria: campeón/baile); si no, pool derrota. Y comenta el
@@ -427,7 +441,7 @@ function end(timeUp) {
     + (s.recovered > 0 ? ' Recuperaste ' + s.recovered + (s.recovered === 1 ? ' palabra' : ' palabras') + ' que habías fallado: eso es no rendirse.' : '')
     + ' Mañana seguimos: tu récord es ' + (saved.best || 0) + '. A romperlo.';
   kelffrenSay(comment, ev.state);
-  $('game').hidden = true; $('end').hidden = false; $('app').dataset.state = 'end'; applyPortada(); progressLine();
+  $('game').hidden = true; $('end').hidden = false; $('app').dataset.state = 'end'; applyPortada(); progressLine(); recolocarToastBus();
   if (newRecord && s.score > 0) fx.rain(100); // celebración alrededor de Kelffren, nunca sobre su cara
   const playedMode = g.mode; g = null; if (layers[playedMode] === mode) mode.end(null, s, saved.best || 0, { timeUp, played });
 }
