@@ -657,3 +657,13 @@ test('mejora 18/50: Decide con consecuencia visible en el personaje (enganche)',
   assert.ok(player.includes('tu frase movió la escena'), 'letrero de consecuencia');
   assert.ok(css.includes('@keyframes gm-char-cheer') && css.includes('@keyframes gm-char-shrink'), 'personaje salta o se encoge');
 });
+
+test('mejora 19/50: cliffhanger a mitad de lección (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 19/50 enganche'), 'marcador mejora 19');
+  assert.ok(player.includes('te va a sorprender'), 'deuda abierta hacia Decide');
+  assert.ok(player.includes('gm-cliff-mid-masked'), 'respuesta tapada hasta decidir');
+  assert.ok(css.includes('.gm-cliff-mid{'), 'tarjeta cliffhanger');
+});
