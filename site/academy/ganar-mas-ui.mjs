@@ -155,7 +155,7 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
       row.setAttribute('aria-label','Día '+d+': '+title+(done?' (completado, repasar)':isNext?' (hoy)':' (bloqueado)'));
       const num=el('span',undefined,'gme-tl-num'+(isNext?' on':done?' done':''));if(done&&!isNext)num.innerHTML=GME_SVG.check;else num.textContent=String(d);
       const card=el('span',undefined,'gme-tl-card');
-      const thumb=el('img');thumb.src='./assets/ganar-mas-espacio/'+(week===1?'thumb-dia-'+d+'.webp':isClosing?'thumb-dia-7.webp':'escena-semana-'+week+'.webp');thumb.alt='';thumb.loading='lazy';
+      const thumb=el('img');thumb.src='./assets/ganar-mas-espacio/'+(d<=14?'thumb-dia-'+d+'.webp':isClosing?'thumb-dia-7.webp':'escena-semana-'+week+'.webp');thumb.alt='';thumb.loading='lazy';
       const texts=el('span',undefined,'gme-tl-texts');texts.append(el('strong',title));
       if(isClosing)texts.append(el('span',week===1?'Graba de 1 a 2 minutos':'Graba tu conversación de la semana','gme-tl-sub'));
       card.append(thumb,texts);
