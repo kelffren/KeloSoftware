@@ -326,6 +326,32 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
    lee --kelo-toast-bottom: en portada/resultado va sobre el dock de botones;
    en partida toastZone() lo sube a la franja del logo. */
 :root{--kelo-toast-bottom:282px}
+/* Ciclo 11: aire muerto fuera sin perder legibilidad. Escena de intro/
+   resultado a su tamaño (sin media pantalla vacía ni scroll interno),
+   opciones con techo y texto mayor, progreso de sesión al pie. */
+.card.fit.intro .scene{flex:none;overflow:visible}
+.card.fit.intro .word{font-size:clamp(40px,11vw,54px)}
+.card.fit.intro .mean{font-size:21px}
+.steps{display:flex;gap:8px;margin-top:12px}
+.steps span{flex:1;background:#F7F1E1;border:1px solid #EFE0BC;border-radius:14px;padding:10px 6px;text-align:center;font-size:13px;font-weight:800;color:#5C4A12;line-height:1.3}
+.card.fit .opts{justify-content:center;gap:10px}
+.card.fit .opt{max-height:92px;min-height:64px;padding:10px 16px}
+.card.fit .opt-word{font-size:clamp(17px,4.6vw,20px)}
+.card.fit .opt-phon{font-size:14px}
+.card.fit>.btn{min-height:44px}
+.card.fit .tile{min-height:44px}
+.card.fit .build{flex:none;overflow:visible}
+.sesprog{flex:none;margin-top:10px;text-align:center;color:#7A7462;font-size:13px;font-weight:700}
+.sesprog b{color:#A87B00;letter-spacing:2px}
+.card.fit.resultcard .bigscore{font-size:44px}
+.card.fit.resultcard .scene{padding:12px 14px;margin:8px 0}
+.card.fit.resultcard .scene .sub{font-size:15px;line-height:1.4}
+.card.fit.resultcard .casi{font-size:15px;margin:8px 0 0;line-height:1.4}
+.card.fit.resultcard .word{font-size:30px;margin:6px 0 0}
+.card.fit.resultcard .phon{font-size:18px}
+.card.fit.resultcard .mean{font-size:16px;margin:4px 0}
+.card.fit.resultcard .arbolpanel{padding:10px 12px;margin-top:8px;font-size:14px}
+.card.fit.resultcard .chest{min-height:56px}
 </style></head><body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="wrap">
@@ -1140,6 +1166,8 @@ function intro(w){ toastZone('game'); let rv=null; try{rv=window.KeloArbolBus?.r
     +'<div class="mean tap" id="meanTap" title="Escuchar el significado">significa <b>'+w[2]+'</b></div>'
     +'<div class="scene"><div class="kicker">'+(SAYS[w[3]]||'ASÍ SE DICE')+'</div>'
     +'<div class="en">'+esc(w[4])+'</div><div class="ph">'+w[5]+'</div><div class="es">'+w[6]+'</div></div>'
+    +purposeChips(w)
+    +'<div class="steps"><span>👂 1 · Escucha</span><span>⚡ 2 · Responde</span><span>👑 3 · Jefe = tuya</span></div>'
     +'<div class="playdock"><div class="audiorow"><button class="btn green" id="hear">Escuchar</button>'
     +'<button class="btn ghost" id="hearSlow">Lento</button></div>'
     +'<button class="btn gold" id="go">A jugar</button></div></div>';
@@ -1154,7 +1182,8 @@ function roundShell(mood,line,small,body){ toastZone('game');
   const st=combo>=3?'celebra':mood; // combo alto: Kelffren sigue celebrando mientras dure la racha
   app.innerHTML = '<div class="stage mini">'+daniel(st)+'<div class="bubble">'+line
     +(small?'<small>'+small+'</small>':'')+'</div></div>'
-    +'<div class="card fit">'+hudGame()+body+'<div class="fb" id="fb" aria-live="polite"></div></div>';
+    +'<div class="card fit">'+hudGame()+body+'<div class="fb" id="fb" aria-live="polite"></div>'
+    +'<div class="sesprog"><b>'+'●'.repeat(Math.min(qi+1,8))+'○'.repeat(Math.max(0,8-qi-1))+'</b> Tarjeta '+Math.min(qi+1,8)+' de 8 · cierra a los 90 s con lo ganado</div></div>';
   const ex=document.getElementById('exitGame');
   if(ex)ex.addEventListener('pointerdown',e=>{ e.preventDefault(); sfxPop(); clearInterval(timer); clearInterval(capTimer);
     if(ses&&(ses.ok+ses.bad)>0){ countDailyRound(); save(); } // salir a medias también cuenta lo jugado hoy
@@ -1286,6 +1315,7 @@ function bossIntro(w){ toastZone('game');
     +'<div class="card fit intro"><div class="kicker">JEFE</div>'
     +wordHead(w)
     +'<p class="sub" style="text-align:center">Tres golpes con esta palabra.</p>'
+    +'<div class="steps"><span>💥 Golpe 1</span><span>💥 Golpe 2</span><span>👑 Golpe 3 = tuya</span></div>'+purposeChips(w)
     +'<div class="playdock"><button class="btn purple" id="go">A pelear</button></div></div>';
   sfxFile('heartLost',.55); // intro jefe: familia cercana; candidata propia esperando oído del fundador
   if(navigator.vibrate)navigator.vibrate([50,40,80]);
@@ -1376,7 +1406,7 @@ function chest(early,reason){
     : dd2.goalDone?'✅ Meta de hoy cumplida (+💎2). Mañana seguimos'+(nz?' con '+nz:'')+' y tu racha crece.'
     : 'Meta de hoy: '+dd2.rounds+'/'+DAILY_GOAL+' rondas '+dailyDots()+' — '+(DAILY_GOAL-dd2.rounds===1?'una más y la cierras.':'te faltan '+(DAILY_GOAL-dd2.rounds)+'.');
   app.innerHTML='<div class="stage mini">'+daniel(early?kfPick('anima'):kfPick('logro'))+'<div class="bubble">'+(early?((ses&&ses.ok>0)?'¡Victoria parcial! Lo ganado ya es tuyo. 🌳':'Palabra descubierta: ya brilla en tu Árbol. 🌳'):'¡Palabra conquistada! Mira tu cofre. 🎉')+'</div></div>'
-    +'<div class="card fit intro"><div class="kicker">RESULTADO</div>'
+    +'<div class="card fit intro resultcard"><div class="kicker">RESULTADO</div>'
     +'<div class="bigscore">'+score+'</div>'
     +'<div class="scorelabel">puntos · ⭐ '+S.xp+' XP · 🔥 '+S.streak+(S.streak===1?' día':' días')+'</div>'
     +'<div class="scene"><p class="sub">'+comment+'</p><p class="casi">'+casi+'</p><p class="casi">'+farewell+'</p>'
