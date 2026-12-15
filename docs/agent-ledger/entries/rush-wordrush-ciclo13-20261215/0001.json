@@ -1,0 +1,24 @@
+{
+  "task": "rush-wordrush-ciclo13-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-wordrush-ciclo13-20261215",
+  "base": "1ad2b3930864871b546b92819dc1a3591e04bcc3",
+  "summary": "Una sola cifra visible: X/721 encendidas oficial del bus en cabecera, chips, mapa, colección y resultado; tuyas aquí/dominadas/puntos etiquetados distinto, nunca /721. Portada compacta: Jugar entero (bottom 788/844) y Mapa/Colección visibles sin scroll ni scrollbar (appScroll=client 736).",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo13-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 14: aire en opciones y resultado con acciones visibles.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T12:25:31.000Z",
+  "previous": null
+}
