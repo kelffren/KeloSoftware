@@ -9,7 +9,7 @@ import { createEtico } from './modes/etico.mjs';
 import { createDark } from './modes/dark.mjs';
 import { createMetrics, recordSession, recordOneMore, recordVisit, rates, ROWS } from './modes/metrics.mjs';
 import { resolveReading, resolveListen, estimateReadingMs, loadManifest } from './reading.mjs';
-import { BUCLE_KEY, proposito, leerBucle, comboMeta, casiLogro } from './rush-loop.mjs';
+import { BUCLE_KEY, proposito, leerBucle, comboMeta, casiLogro, misionDelDia, registrarRonda, rachaTexto } from './rush-loop.mjs';
 import { mountKelffren, kelffrenEvent, kelffrenSet, kelffrenPreload, kelffrenSay, kelffrenWarm, kelffrenCompanion, kfGreeting, kfResultComment } from './kelffren.mjs'; // Kelffren animado: reacciona a eventos reales y acompaña (Modo Compañero)
 
 const $ = id => document.getElementById(id);
@@ -33,6 +33,8 @@ function pintarProposito() {
   const mastered = corpus.filter(c => isMastered(memory, c.id)).length;
   const p = proposito({ best: saved.best || 0, mastered, total: corpus.length || 139, rondas: bucle.rondas });
   if ($('rlPropositoT')) { $('rlPropositoT').textContent = p.titulo; $('rlPropositoD').textContent = p.detalle; }
+  if ($('rlMision')) $('rlMision').textContent = misionDelDia(bucle).texto;
+  if ($('rlRacha')) $('rlRacha').textContent = rachaTexto(bucle);
 }
 function progressLine() { pintarProposito();
   const seen = Object.keys(memory.items).filter(id => corpus.some(c => c.id === id)).length, mastered = corpus.filter(c => isMastered(memory, c.id)).length;
@@ -281,6 +283,8 @@ function end(timeUp) {
   if (!g) return; token++; cancelAnimationFrame(raf);
   const played = Math.min(DURATION, performance.now() - g.start), s = finish(g); audio.play('finish');
   try{window.KeloArbolBus?.celebrar(arbolNuevas,'Time Rush')}catch(e){} // 🌳 un solo aviso por partida
+  bucle = registrarRonda(bucle, { hits: s.hits, score: s.score });
+  try { localStorage.setItem(BUCLE_KEY, JSON.stringify(bucle)); } catch {}
   recordSession(metrics, g.mode, s, played); recordVisit(metrics, visit, g.mode, Date.now(), 'end'); writeJSON(MKEY, metrics);
   const newRecord = s.score > (saved.best || 0);
   if (newRecord) { saved.best = s.score; $('endKicker').textContent = '¡NUEVO RÉCORD!'; fx.rain(100); } else $('endKicker').textContent = timeUp ? 'Tiempo' : 'Sesión terminada';
@@ -293,7 +297,7 @@ function end(timeUp) {
     : 'Cada acierto quedó guardado en tu memoria: lo que falles vuelve hasta que lo recuerdes.';
   if ($('rlCasi')) { $('rlCasi').hidden = false;
     $('rlCasi').textContent = casiLogro({ score: s.score, best: newRecord ? 0 : (saved.best || 0),
-      rondas: bucle.rondas + 1, mastered: corpus.filter(c => isMastered(memory, c.id)).length }); }
+      rondas: bucle.rondas, mastered: corpus.filter(c => isMastered(memory, c.id)).length }); }
   renderCompare(g.mode);
   // Kelffren cierra la sesión contigo: récord o precisión ≥60% = victoria
   // (pool victoria: campeón/baile); si no, pool derrota. Y comenta el

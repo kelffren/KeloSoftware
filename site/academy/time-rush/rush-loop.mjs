@@ -45,3 +45,35 @@ export function proximoDesbloqueo(rondas = 0) {
   const med = MEDALLAS.find(m => rondas < m.rondas);
   return med ? { ...med, faltan: med.rondas - rondas } : null;
 }
+const MISIONES = [
+  { id: 'aciertos', meta: 15, texto: m => `Acierta ${m} hoy`, valor: d => d.aciertos || 0 },
+  { id: 'rondas', meta: 2, texto: m => `Juega ${m} rondas hoy`, valor: d => d.rondas || 0 },
+  { id: 'puntos', meta: 2500, texto: m => `Suma ${m} puntos hoy`, valor: d => d.puntos || 0 },
+];
+export function misionDelDia(estado, hoy = fechaClave()) {
+  const n = [...hoy].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const m = MISIONES[n % MISIONES.length], dia = estado.dias[hoy] || {};
+  const progreso = Math.min(m.meta, m.valor(dia));
+  return { id: m.id, meta: m.meta, progreso, completa: progreso >= m.meta,
+    texto: `🎯 Misión de hoy: ${m.texto(m.meta)} · ${progreso}/${m.meta}${progreso >= m.meta ? ' ✅ ¡Cumplida!' : ''}` };
+}
+/** Registra una ronda terminada: día, racha de días seguidos y totales. */
+export function registrarRonda(estado, { hits = 0, score = 0 } = {}, hoy = fechaClave()) {
+  const s = leerBucle(JSON.stringify(estado));
+  const dia = s.dias[hoy] || (s.dias[hoy] = { rondas: 0, aciertos: 0, puntos: 0 });
+  dia.rondas++; dia.aciertos += hits; dia.puntos += score;
+  s.rondas++; s.aciertos += hits;
+  if (s.ultimoDia !== hoy) {
+    const ayer = fechaClave(new Date(new Date(hoy + 'T12:00:00').getTime() - 86400000));
+    s.racha = s.ultimoDia === ayer ? (s.racha || 0) + 1 : 1;
+    s.ultimoDia = hoy;
+  }
+  return s;
+}
+export function rachaTexto(estado, hoy = fechaClave()) {
+  if (!estado.racha) return '🔥 Juega hoy y empieza tu racha';
+  const ayer = fechaClave(new Date(new Date(hoy + 'T12:00:00').getTime() - 86400000));
+  if (estado.ultimoDia === hoy) return `🔥 Racha de ${estado.racha} día${estado.racha === 1 ? '' : 's'} · vuelve mañana y sigue`;
+  if (estado.ultimoDia === ayer) return `🔥 Racha de ${estado.racha} días en juego: juega hoy y no se corta`;
+  return '🔥 Juega hoy y empieza tu racha';
+}
