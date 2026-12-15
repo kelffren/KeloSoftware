@@ -145,17 +145,17 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
     head.append(el('h2',GME_WEEKS[week-1][0]),el('span',GME_WEEKS[week-1][1],'gme-week-level'));
     body.append(head,el('p',GME_WEEK_SUB[week-1],'gme-week-sub'));
     const list=el('ol',undefined,'gme-timeline');list.setAttribute('aria-label','Conversaciones de la semana '+week);
-    const from=(week-1)*7+1,to=Math.min(week*7,30);
+    const from=(week-1)*7+1,to=week===4?30:week*7;
     for(let d=from;d<=to;d++){
       const done=!!plan30d.days[d]?.done,isNext=d===cur&&cur<=30,locked=!done&&!isNext,isClosing=d===to;
-      const title=isClosing?(week===1?'Tu primera conversación':week===2?'Tu rutina y tu trabajo':week===3?'Opinar y contar historias':'Conversación completa'):(week===1?GME_WEEK1_TITLES[d]:GME_TITLES[d-1]);
+      const title=isClosing?(week===1?'Tu primera conversación':week===2?'Tu rutina y tu trabajo':week===3?'Opinar y contar historias':'EXAMEN FINAL · 10 minutos'):(week===1?GME_WEEK1_TITLES[d]:GME_TITLES[d-1]);
       const li=el('li');
       const row=btn(undefined,()=>{if(!locked)onOpenDay?.(d,'day')},'gme-tl-row'+(isClosing?' closing':''));
       row.disabled=locked;
       row.setAttribute('aria-label','Día '+d+': '+title+(done?' (completado, repasar)':isNext?' (hoy)':' (bloqueado)'));
       const num=el('span',undefined,'gme-tl-num'+(isNext?' on':done?' done':''));if(done&&!isNext)num.innerHTML=GME_SVG.check;else num.textContent=String(d);
       const card=el('span',undefined,'gme-tl-card');
-      const thumb=el('img');thumb.src='./assets/ganar-mas-espacio/'+(d<=21?'thumb-dia-'+d+'.webp':isClosing?'thumb-dia-7.webp':'escena-semana-'+week+'.webp');thumb.alt='';thumb.loading='lazy';
+      const thumb=el('img');thumb.src='./assets/ganar-mas-espacio/'+'thumb-dia-'+d+'.webp';thumb.alt='';thumb.loading='lazy';
       const texts=el('span',undefined,'gme-tl-texts');texts.append(el('strong',title));
       if(isClosing)texts.append(el('span',week===1?'Graba de 1 a 2 minutos':'Graba tu conversación de la semana','gme-tl-sub'));
       card.append(thumb,texts);

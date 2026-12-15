@@ -41,8 +41,10 @@ test('Curso sin módulos viejos: fuera «Profundiza» (orden fundador 2026-12-12
   assert.ok(ui.includes('Ver Tu ruta'), 'Tu ruta sigue');
 });
 
-test('miniaturas propias días 8-21 (ciclos 2-3 bucle curso): existen y la ruta las usa', () => {
-  for (let d = 8; d <= 21; d++)
+test('miniaturas propias días 8-30 y ruta muestra 29-30 (ciclos 2-4 bucle curso): existen y la ruta las usa', () => {
+  for (let d = 8; d <= 30; d++)
     assert.ok(existsSync(new URL('../site/academy/assets/ganar-mas-espacio/thumb-dia-' + d + '.webp', import.meta.url)), 'thumb-dia-' + d);
-  assert.ok(ui.includes("d<=21?'thumb-dia-'+d+'.webp'"), 'la ruta usa thumb-dia-N hasta el 21');
+  assert.ok(ui.includes("'thumb-dia-'+d+'.webp'"), 'la ruta usa thumb-dia-N en los 30 días');
+  assert.ok(ui.includes('to=week===4?30:week*7'), 'la semana 4 muestra hasta el día 30');
+  assert.ok(ui.includes('EXAMEN FINAL · 10 minutos'), 'el cierre visible es el examen final');
 });
