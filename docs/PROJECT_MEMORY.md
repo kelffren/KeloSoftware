@@ -1,5 +1,13 @@
 # Memoria operativa KELO Software
 
+## 2026-12-15 UTC · Codex · Una fiesta en el Bronx · PR #469
+- e4393e2, 4d1c099 y 460f21d. Tres agentes probaron con distintos perfiles y un cuarto recorrió el curso original. La primera ronda señaló preguntas ambiguas, pérdida de Memoria y falta de un siguiente paso. En otra ronda eligieron continuar a escenas y rutas. La última repetición del perfil avanzado se interrumpió por cuota. Ambas rutas de cocina se verificaron después en Chromium.
+- Integrado main 58cfd4c. Node 56/56 y Chromium local con vista móvil, 484 ejercicios, 11 cofres, 11 exámenes, 29 tareas A1, ceremonia y 89 palabras. Doce rutas del pasaporte más el cierre en web local y HTML empaquetado por HTTP. Se confirmó la parte oral manualmente en la interfaz de prueba, sin evaluar reconocimiento real. Sin medición humana, sin publicación. Persisten el fallo histórico del registro y el de Cinematic English en Academy.
+
+## 2026-12-15 UTC · Codex · Retención de KeloLingo · #469
+- Rama codex/lingo-retencion-85cf, commits 8290a5c, fbce8b3 (integra #470) y e112a58. Sin migración externa. Bienvenida con pregunta, guardado, acción móvil, metas por aciertos, día local, repaso, calendario voluntario, modo texto, gemas automáticas y liga local con récord.
+- Node 52/52, cinco regresiones con zona Nueva York y Chromium móvil con reloj simulado PASS. El registro global falla en 20261206-muse-academy-cinematic-english-05/0002 ya en la base. Sin cambiar el histórico. Pendientes revisión, verificación física y publicación autorizada. Ver site/lingo/README.md.
+
 ## 2026-12-13 UTC · Grok Bot · Global Rooms con interfaz de videollamada (t52u)
 - Orden del fundador: «en global rooms arregla la UI, que sea como Zoom». Se rehízo la sala `site/academy/rooms/` (lobby con preview, galería/hablante, barra inferior con etiquetas, paneles Participantes/Chat/Intérprete, subtítulos, móvil primero) con paleta KELO y sin marca de terceros; transporte P2P, motor local-voice, DataChannel y piloto intactos. KELO Meet sin cambios. Detalle en docs/blueprints/KELO-GLOBAL-ROOMS.md. Verificación en Chromium con cámara/micro falsos; el Chrome del box bloquea WebRTC UDP por política, así que la conexión P2P real entre dispositivos queda sin probar. Ledger 20261213-grok-global-rooms-zoom-t52u.
 
@@ -334,3 +342,6 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 ## 2026-12-14 · KELO Menús · Menú compartido + Cobrar/Agendar/Vender + métricas de correo desplegables
 - Qué: `site/kelo-micro.js|css` (KeloMicro.menu) ahora tiene modo desplegable accesible (aria-haspopup/expanded, role=menu/menuitem, foco, flechas/Inicio/Fin/Esc/Tab, cierre al tocar fuera, volteo y ajuste a pantalla con `calcularPosicion`). Declarativo: `data-kelo-dropdown` (texto `Etiqueta:acción|…` o JSON con icono/detalle; acción `abrir`, `click:<selector>`, `hoja-cobro`). El toque real abre el menú; `el.click()` programático sigue la acción original. Aplicado a Reservar (Agendar), Vender y Contabilidad (Cobrar) en `site/index.html`. Métricas de correo: `#correosPill` es botón y `#keloPanel` el detalle, estado en localStorage `kelo.correos.abierto` (`site/dashboard/dashboard.js`, `dashboard.css`).
 - Prueba: `node --test tests/kelo-menu-dropdown.test.mjs tests/dashboard-real.test.mjs` y Playwright 390/820/1440 en local. Pendiente: verificación en Pages tras el deploy. Sin gasto ni servicios nuevos. Próximo: ibAccountMenu y demás menús sobre el mismo componente.
+
+## 2026-12-15 UTC · Codex · Publicación solicitada de KeloLingo #469
+Integración de la unidad 12 de main c42212c5 en 4adaf320 y prueba de recorrido actualizada en 3daab366. Antes de la fusión, 56/56 pruebas de KeloLingo y Chromium móvil con 528 ejercicios, 12 exámenes, 29 tareas A1, 89 palabras, ceremonia, ambas rutas de cada capítulo y final. El simulador usa confirmación oral manual. El verificador global del registro sigue fallando por la entrada histórica 20261206-muse-academy-cinematic-english-05/0002. Comprobar versión de Pages y primer sello en producción después de la fusión.

@@ -6,11 +6,12 @@
 // Regla KELO de lectura activa: al acertar, la respuesta correcta se lee en voz
 // alta (archivo de la KELO Audio Library o TTS robusto) en ese mismo momento.
 
-import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs';
-import * as E from './engine.mjs';
-import * as R from './render.mjs';
+import * as City from './city.mjs?v=city-1';
+import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs?v=city-1';
+import * as E from './engine.mjs?v=city-1';
+import * as R from './render.mjs?v=city-1';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
-import { speak, unlockAudio } from './audio.mjs';
+import { speak, unlockAudio } from './audio.mjs?v=city-1';
 import { icon } from './icons.mjs';
 import { createSounds } from './sounds.mjs?v=v11-1';
 import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xpTicks } from './fx.mjs?v=v10-1';
@@ -80,9 +81,10 @@ function animateCounts(scope = root) {
 
 function go(name) {
   session = null; view = name;
-  E.regenHearts(state); E.settleLeague(state); save();
+  E.regenHearts(state); E.settleLeague(state); E.refreshDay(state); E.collectRewards(state); save();
   const now = new Date();
-  if (name === 'home') show(R.homeHTML(state, COURSE, now, { persistent }));
+  if (name === 'city') show(R.cityHTML(state));
+  else if (name === 'home') show(R.homeHTML(state, COURSE, now, { persistent }));
   else if (name === 'path') show(R.pathHTML(state, COURSE, now));
   else if (name === 'review') show(R.reviewHTML(state, COURSE, now));
   else if (name === 'leagues') show(R.leaguesHTML(state, now));
@@ -109,11 +111,19 @@ function startOnboarding() {
 }
 function finishOnboarding(skipped = false) {
   if (!ob) return;
+  state.goalCount = E.GOAL_OPTIONS.find(g => g.min === ob.goalMin).count;
+  if (ob.edit) { ob = null; save(); go('home'); return; }
   const skipUnits = ob.placed && !skipped ? ob.skipUnits : 0;
   const profile = E.completeOnboarding(state, { goalMin: ob.goalMin, skipUnits, course: COURSE });
   save();
   trackEvent('lingo_onboarding_done', { goal_min: profile.goalMin, placed_units: profile.placedUnits, skipped, placement: ob.placed && !skipped });
-  ob = null; go(skipUnits > 0 ? 'path' : 'home');
+  const quick = ob.quick, obPlaced = ob.placed;
+  ob = null;
+  if (quick || (obPlaced && !skipped)) {
+    view = 'home';
+    startLesson(E.lessonStates(COURSE, state).find(l => l.isCurrent).lesson.id);
+  }
+  else go(skipUnits > 0 ? 'path' : 'home');
 }
 function exportProgress() {
   const blob = new Blob([E.exportProgress(state)], { type: 'application/json' });
@@ -141,6 +151,8 @@ async function importProgress(file) {
 }
 
 function startLesson(lessonId) {
+  // Una recarga desde el mapa debe ofrecer el mismo punto de retorno que Inicio.
+  try { history.replaceState(null, '', '#home'); } catch {}
   const found = lessonById.get(lessonId); if (!found) return;
   const { lesson, unit } = found;
   const practice = !!state.lessonsDone[lessonId];
@@ -148,42 +160,47 @@ function startLesson(lessonId) {
   session = {
     queue: lesson.exercises.map(e => e.id), index: 0, lessonId, unitId: unit.id,
     practice, review: false, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0,
-    ui: {},
+    ui: {}, ...E.resumeLesson(state, lesson),
   };
+  if (session.index === session.queue.length) { finishSession(); return; }
   paintExercise();
-  speakPrompt();
+
 }
 
+/** Rondas cortas. La partida persiste junto al premio, incluso antes de pulsar Continuar. */
 function startMemory() {
-  if (!E.canStartLesson(state)) { show(R.auroraHTML() + R.noHeartsHTML(state)); return; }
-  let resume = 0;
-  try { resume = Number(sessionStorage.getItem('kelo.lingo.memory') || 0) || 0; } catch {}
-  if (resume < 0 || resume >= MEMORY_ROUNDS.length) resume = 0;
+  const { offset, count } = E.memoryBlock(state, MEMORY_ROUNDS.length);
+  const queue = MEMORY_ROUNDS.slice(offset, offset + count).map(e => e.id);
+  const saved = state.memoryRun;
+  const resume = saved?.offset === offset && Number.isInteger(saved.index) && saved.index >= 0 &&
+    saved.index <= count && Array.isArray(saved.missed) && saved.missed.every(id => queue.includes(id));
+  const index = resume ? saved.index : 0;
+  const errors = resume ? saved.missed.map(id => exerciseById.get(id)) : [];
   session = {
-    queue: MEMORY_ROUNDS.map(round => round.id), index: resume, lessonId: null, unitId: null,
-    practice: true, review: false, memory: true, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0, ui: {},
+    queue, index, offset, lessonId: null, practice: true, memory: true, review: false,
+    xp: (index - errors.length) * E.XP_REPEAT, gems: 0, errors, attempts: index,
+    correctFirst: index - errors.length, combo: resume ? Number(saved.combo) || 0 : 0,
+    missionGems: resume ? Number(saved.missionGems) || 0 : 0, ui: {},
   };
+  if (index === count) { finishSession(); return; }
   paintExercise();
-  speakPrompt();
 }
 function startExam(unitId) {
   const exam = UNIT_EXAMS.find(x => x.unitId === unitId); if (!exam) return;
   session = { queue: exam.exercises.map(e => e.id), index: 0, lessonId: null, unitId, practice: true, review: false, exam: true, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0, ui: {} };
   paintExercise();
-  speakPrompt();
 }
 function startGate(level) {
   const gate = LEVEL_GATES.find(g => g.level === level); if (!gate) return;
   session = { queue: gate.parts.flatMap(p => p.exercises.map(e => e.id)), index: 0, lessonId: null, unitId: null, practice: true, review: false, gate: level, gateResults: {}, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0, ui: {} };
   paintExercise();
-  speakPrompt();
 }
 function startReview() {
   const ids = E.dueReviews(state).map(id => exerciseById.has(id) ? id : null).filter(Boolean).slice(0, 10);
   if (!ids.length) { go('review'); return; }
   session = { queue: ids, index: 0, lessonId: null, unitId: null, practice: true, review: true, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0, ui: {} };
   paintExercise();
-  speakPrompt();
+
 }
 
 function currentExercise() { return exerciseById.get(session.queue[session.index]); }
@@ -201,20 +218,44 @@ function answerReady() {
 function paintExercise(feedback = null) {
   const ex = currentExercise();
   if (!feedback && ex) try{window.KeloArbolBus?.registrarVista(ex.say||ex.answer||(ex.pairs?ex.pairs.map(q=>q.en).join(' '):''),'KeloLingo')}catch(e){} // 🌳 verla la descubre
-  const percent = session.queue.length ? (session.index / session.queue.length) * 100 : 0;
-  const label = `${ex?.partName ? ex.partName + ' · ' : ''}${session.index + 1} de ${session.queue.length}`;
+  const total = new Set(session.queue).size;
+  const percent = Math.min(100, 100 * (session.index + Number(!!feedback)) / total);
+  const label = session.index >= total ? `Rescate ${session.index - total + 1}/${session.queue.length - total}`
+    : `${ex?.partName ? ex.partName + ' · ' : ''}${session.index + 1} de ${total}`;
   const head = R.lessonHeadHTML(state, percent, label);
   const companion = companionHTML(reactionFor(session.index === 0 ? 'lessonStart' : 'thinking', ex.id), { size: 'sm' });
   const lesson = session.lessonId ? lessonById.get(session.lessonId).lesson : null;
-  const tip = session.index === 0 && lesson?.tip ? `<div class="kl-tip">${R.levelBadgeHTML(lesson.level)}<p>${R.esc(lesson.explica || lesson.tip)}</p><button type="button" class="kl-btn kl-btn-ghost kl-explica-btn" data-action="listen-explica" data-lesson="${lesson.id}">Escuchar la explicación</button></div>` : '';
+  const tip = !feedback && session.index === 0 && lesson?.tip ? `<details class="kl-tip"><summary>Pista de la escena</summary>${R.levelBadgeHTML(lesson.level)}<p>${R.esc(lesson.explica || lesson.tip)}</p><button type="button" class="kl-btn kl-btn-ghost kl-explica-btn" data-action="listen-explica" data-lesson="${lesson.id}">Escuchar la explicación</button></details>` : '';
   const ready = answerReady();
-  const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check${ready ? '' : ' is-wait'}" data-action="check">${ready ? 'Comprobar' : ex.type === 'SPEAK' ? 'Dilo en voz alta' : 'Elige una respuesta'}</button></div>`;
-  show(`${R.auroraHTML()}<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}${R.comboMeterHTML(session.combo)}<div class="kl-lesson-body">${companion}${tip}<div class="kl-challenge">${R.exerciseHTML(ex, session.ui)}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
+  const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check${ready ? '' : ' is-wait'}" data-action="check">${ready ? 'Comprobar' : ex.type === 'SPEAK' ? 'Dilo en voz alta' : ex.type.endsWith('_WRITE') ? 'Escribe la respuesta' : ex.type === 'ORDER' ? 'Ordena las palabras' : ex.type === 'MATCH' ? 'Forma las parejas' : 'Elige una respuesta'}</button></div>`;
+  show(`${R.auroraHTML()}<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}${R.comboMeterHTML(session.combo)}<div class="kl-lesson-body">${session.memory || textMode ? '' : companion}${tip}<div class="kl-challenge">${R.exerciseHTML(ex, { ...session.ui, textMode })}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
   if (feedback) root.querySelector('[data-action="next"]')?.focus({ preventScroll: true });
-  else if (!feedback && (ex.type === 'LISTEN_SELECT' || ex.type === 'LISTEN_WRITE')) speakPrompt();
-  if (session.memory) { try { sessionStorage.setItem('kelo.lingo.memory', String(session.index)); } catch {} }
+  else if (isListening(ex) && !textMode && !session.ui.prompted) { session.ui.prompted = true; speakPrompt(); }
+
 }
 
+/** Si la voz falla, conserva la respuesta y permite seguir sin perder vidas. */
+let textMode = false;
+const isListening = ex => ex?.type === 'LISTEN_SELECT' || ex?.type === 'LISTEN_WRITE';
+function speakPrompt(rate = 0.95) {
+  const ex = currentExercise();
+  if (!ex?.say) return;
+  const ui = session.ui;
+  const timeout = setTimeout(showVoiceWarning, 4500);
+  function showVoiceWarning() {
+    if (!session || session.ui !== ui || ui.reveal || textMode || !isListening(ex)) return;
+    textMode = true;
+    if (isListening(ex)) paintExercise();
+  }
+  speak(window, ex.say, { lang: 'en-US', rate, onUnavailable: showVoiceWarning })
+    .then(ok => {
+      if (ok && textMode && session?.ui === ui && !ui.reveal && isListening(ex)) {
+        textMode = false;
+        ui.prompted = true;
+        paintExercise();
+      }
+    }).catch(showVoiceWarning).finally(() => clearTimeout(timeout));
+}
 let explicaAudio = null;
 /** Explicación con la voz clonada del fundador (archivo del servidor).
  *  Si el audio de esa lección aún no llegó, respaldo: voz del teléfono en español simple.
@@ -231,11 +272,6 @@ function playExplanation(lessonId) {
   } catch { fallback(); }
 }
 
-function speakPrompt() {
-  const ex = currentExercise(); if (!ex?.say) return;
-  speak(window, ex.say, { lang: 'en-US', onUnavailable: showVoiceWarning }).catch(() => {});
-}
-
 let voiceWarned = false;
 function showVoiceWarning() {
   if (voiceWarned) return; voiceWarned = true;
@@ -249,6 +285,7 @@ function showVoiceWarning() {
  *  permiso o reconocimiento (iPhone incluido), avisa y deja la vía manual: nunca bloquea ni quita corazón. */
 function startSpeaking() {
   const ex = currentExercise(); if (!ex || ex.type !== 'SPEAK') return;
+  const active = session.ui;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { session.ui.transcript = ''; session.ui.micUnavailable = true; sounds.tap();
     const note = root.querySelector('.kl-speak-heard') || root.querySelector('.kl-challenge .kl-muted');
@@ -258,21 +295,23 @@ function startSpeaking() {
     const rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 3;
     session.ui.listening = true; paintExercise();
     rec.onresult = ev => {
+      if (session?.ui !== active || active.reveal) return;
       const alts = [...(ev.results?.[0] || [])].map(r => r.transcript || '');
       const best = alts.sort((a, b) => scoreSpeech(ex, b) - scoreSpeech(ex, a))[0] || '';
       session.ui.listening = false; session.ui.transcript = best;
       if (scoreSpeech(ex, best) >= 0.6) { session.ui.spoke = true; session.ui.spokeViaMic = true; sounds.select(); }
       paintExercise();
     };
-    rec.onerror = () => { session.ui.listening = false; session.ui.transcript = ''; paintExercise();
+    rec.onerror = () => { if (session?.ui !== active || active.reveal) return; session.ui.listening = false; session.ui.transcript = ''; paintExercise();
       const note = root.querySelector('.kl-challenge .kl-muted');
       if (note) note.textContent = 'No se pudo usar el micrófono. Dilo en voz alta y marca «Ya lo dije en voz alta»: cuenta igual.'; };
-    rec.onend = () => { if (session?.ui.listening) { session.ui.listening = false; paintExercise(); } };
+    rec.onend = () => { if (session?.ui === active && !active.reveal && active.listening) { session.ui.listening = false; paintExercise(); } };
     rec.start();
   } catch { session.ui.listening = false; paintExercise(); }
 }
 
 function doCheck() {
+  if (!session || session.ui.reveal) return;
   const ex = currentExercise(); if (!ex) return;
   const ui = session.ui;
   let given, ready = true;
@@ -289,7 +328,7 @@ function doCheck() {
   try{window.KeloArbolBus?.(ok?window.KeloArbolBus.registrarAcierto(ex.say||ex.answer||(ex.pairs?ex.pairs.map(q=>q.en).join(' '):''),'KeloLingo'):window.KeloArbolBus.registrarFallo(ex.say||ex.answer||'','KeloLingo'))}catch(e){} // 🌳
   session.attempts += 1;
   const firstTry = !(session.failedIds ??= new Set()).has(ex.id);
-  const result = E.recordAnswer(state, { ...ex, lessonId: session.lessonId }, ok, { practice: session.practice, now: new Date() });
+  const result = E.recordAnswer(state, { ...ex, lessonId: session.lessonId || ex.lessonId }, ok, { practice: session.practice || (textMode && isListening(ex) && !ok), now: new Date() });
   session.xp += result.xpGained;
   if (ok) {
     session.combo += 1;
@@ -310,6 +349,12 @@ function doCheck() {
       session.queue.push(ex.id);
     }
   }
+  session.missionGems = (session.missionGems || 0) + E.collectRewards(state);
+  if (session.memory) {
+    state.memoryRun = { index: session.index + 1, offset: session.offset, combo: session.combo,
+      missed: session.errors.map(e => e.id), missionGems: session.missionGems };
+  }
+  E.checkpoint(state, session);
   save();
   ui.reveal = true;
   const fb = { ok, combo: session.combo };
@@ -328,10 +373,10 @@ function doCheck() {
 
 // Celebraciones del día (v9): racha diaria que sube y meta diaria cumplida. Se comparan contra lo que había al empezar la sesión.
 let daySnap = null;
-function snapDay() { daySnap = { lastDay: state.lastDay, xpToday: state.xpDay === state.lastDay ? state.xpToday : 0 }; }
+function snapDay() { daySnap = { lastDay: state.lastDay, xpToday: state.xpDay === E.dayKey() ? E.goalProgress(state).value : 0 }; }
 function celebrateDay(s) {
   if (!daySnap) return;
-  const goal = E.dailyGoalXp(state), after = state.xpToday || 0, before = daySnap.xpToday || 0;
+  const goal = E.goalProgress(state).target, after = E.goalProgress(state).value, before = daySnap.xpToday || 0;
   const streakUp = daySnap.lastDay !== state.lastDay && state.streak > 0, goalHit = before < goal && after >= goal;
   let at = 2500;
   if (streakUp) { setTimeout(() => sounds.dailyStreak(), at); at += 2400; }
@@ -349,12 +394,13 @@ function toggleMute() {
 }
 let chestBusy = false;
 function doNext() {
-  if (chestBusy || !session) return;
+  if (chestBusy || !session?.ui.reveal) return;
+  const active = session;
   chestBusy = true;
   // Cofre RPG aleatorio entre ejercicios: el servidor decide si aparece.
   maybeChest(() => {
     chestBusy = false;
-    if (!session) return;
+    if (session !== active) return;
     session.index += 1; session.ui = {};
     if (session.index >= session.queue.length) { finishSession(); return; }
     if (!session.practice && state.hearts <= 0 && session.index < session.queue.length) { finishSession(true); return; }
@@ -364,7 +410,13 @@ function doNext() {
 
 function finishSession(outOfHearts = false) {
   const s = session; session = null;
-  if (s.memory) { try { sessionStorage.removeItem('kelo.lingo.memory'); } catch {} }
+  if (s.memory) {
+    state.memoryOffset = (s.offset + s.queue.length) % MEMORY_ROUNDS.length;
+    delete state.memoryRun;
+    if (s.correctFirst && state.hearts < E.MAX_HEARTS) {
+      state.hearts++; s.restored = true;
+    }
+  }
   if (outOfHearts && !E.sessionOutcome({ outOfHearts, errors: s.errors.length }).complete) {
     // Sin corazones: la lección NO se completa. Lo ganado por ejercicio ya quedó guardado.
     sounds.noHearts();
@@ -380,19 +432,31 @@ function finishSession(outOfHearts = false) {
     const wasComplete = E.unitComplete(COURSE, unit, state);
     const perfect = s.errors.length === 0;
     const res = E.completeLesson(state, lesson, { perfect, practice: s.practice, now: new Date() });
+    if (!s.practice) delete state.resume;
     gems += res.gemsGained;
     earnLessonGold(s.lessonId); // oro RPG por estudiar (tope diario en servidor)
     try{window.KeloArbolBus?.desbloquear(lesson.words.map(w=>w.en),'KeloLingo','lección completada')}catch(e){} // 🌳 +10 a cada palabra de la lección
     unitJustCompleted = !wasComplete && E.unitComplete(COURSE, unit, state);
     if (!s.practice) pendingUnlock = true;
-    save();
   }
-  if (s.review) { E.dailyMissions(state); save(); }
+  const missionGems = (s.missionGems || 0) + E.collectRewards(state);
+  gems += missionGems;
+  save();
+  const next = E.lessonStates(COURSE, state).find(l => l.isCurrent);
+  const date = new Date();
+  date.setDate(date.getDate() + 1);
+  const pending = Object.entries(state.errors).filter(([, error]) => error.due <= E.dayKey(date))
+    .map(([id]) => exerciseById.get(id)).find(Boolean);
+  const tomorrow = pending ? 'Practica de nuevo «' + (pending.say || pending.question) + '» en Repaso.'
+    : next ? next.lesson.scene + ' · ' + next.lesson.title : 'Practica tus frases favoritas en Memoria.';
+  view = 'result';
   const total = s.queue.length ? Math.max(1, new Set(s.queue).size) : 1;
   const accuracy = Math.round(100 * s.correctFirst / total);
   show(R.resultHTML(state, {
     lessonId: s.lessonId || (s.gate ? 'gate-' + s.gate : s.exam ? 'exam' : s.memory ? 'memory' : 'review'), practice: s.practice, memory: !!s.memory, exam: !!s.exam, xp: s.xp, gems,
     accuracy, errors: s.errors, gate: s.gate ? { level: s.gate, ...gateScore(LEVEL_GATES.find(g => g.level === s.gate), s.gateResults || {}) } : null, perfect: s.errors.length === 0, unitJustCompleted, courseComplete: E.courseComplete(COURSE, state),
+    memoryEnd: s.offset + s.queue.length, memorySize: s.queue.length, restored: s.restored,
+    nextLesson: next?.lesson, tomorrow, nextMission: E.dailyMissions(state).find(m => !m.done), missionGems,
   }, new Date()));
   if (unitJustCompleted) sounds.levelUp();
   // El confeti ya cae solo por CSS; aquí solo falta el count-up de números.
@@ -405,14 +469,67 @@ function finishSession(outOfHearts = false) {
 // Delegación de eventos
 // ---------------------------------------------------------------------------
 
+/** Conversaciones independientes del mapa. El estado se confirma antes de pintar. */
+let chapter = null;
+function enterCity(id) {
+  if (!City.begin(state, id)) return go('city');
+  chapter = id;
+  session = null;
+  view = 'conversation';
+  try { history.replaceState(null, '', '#city-' + id); } catch {}
+  save();
+  show(R.cityHTML(state, id));
+}
+
+function reply(choice) {
+  const result = City.play(state, chapter, choice);
+  if (!result) return;
+  save();
+  if (result.wrong) { result.miss = choice; sounds.wrong(); }
+  else if (result.fork) sounds.select();
+  else if (result.complete) {
+    sounds.finish();
+    try { history.replaceState(null, '', '#city'); } catch {}
+  } else sounds.correct(state.trips[chapter].step - 1);
+  show(R.cityHTML(state, chapter, result));
+  if (result.complete) confettiBurst(window, { count: 48 });
+}
+
 root.addEventListener('click', ev => {
   unlockAudio(window);
   const offer = ev.target.closest('a[data-offer]');
   if (offer) { sounds.offer(); trackEvent('lingo_offer_click', { placement: offer.dataset.offer, embedded }); return; }
   const btn = ev.target.closest('[data-action]'); if (!btn || btn.disabled) return;
   const action = btn.dataset.action;
+  // Los tokens siguen visibles durante la corrección. Evitar que reabran una respuesta ya abonada.
+  if (session?.ui.reveal && !['next', 'toggle-mute', 'exit-lesson', 'listen'].includes(action)) return;
+  if (action === 'city-start') { enterCity(Number(btn.dataset.id)); return; }
+  if (action === 'city-answer') { reply(Number(btn.dataset.choice)); return; }
+  if (action === 'city-audio') {
+    const q = City.turn(state, chapter);
+    speak(window, q.prompt, { onUnavailable: () => { btn.textContent = 'Voz no disponible'; } }).catch(() => {});
+    return;
+  }
+  if (action === 'calendar') { calendarReminder(); return; }
+  if (action === 'edit-goal') {
+    ob = { edit: true, step: 'goal', goalMin: E.GOAL_OPTIONS.find(g => g.count === state.goalCount)?.min || 10 };
+    view = 'onboarding'; show(R.onboardingHTML(ob, PQ)); return;
+  }
   if (action.startsWith('ob-') && ob) {
-    if (action === 'ob-next') { ob.step = ob.step === 'welcome' ? 'goal' : 'placeAsk'; }
+    if (action === 'ob-cancel') { ob = null; go('home'); return; }
+    if (action === 'ob-try') {
+      if (btn.dataset.choice !== '1') { ob.retry = true; show(R.onboardingHTML(ob, PQ)); return; }
+      // La primera respuesta cuenta como el primer ejercicio real del curso.
+      const lesson = COURSE.units[0].lessons[0];
+      snapDay();
+      const { xpGained } = E.recordAnswer(state, lesson.exercises[0], true);
+      E.checkpoint(state, { lessonId: lesson.id, queue: lesson.exercises.map(e => e.id),
+        index: 0, xp: xpGained, combo: 1, correctFirst: 1, missionGems: E.collectRewards(state) });
+      state.goalCount = 10;
+      save(); sounds.correct(0);
+      ob.quick = true; ob.step = 'goal';
+    }
+    else if (action === 'ob-next') { finishOnboarding(); return; }
     else if (action === 'ob-goal') { ob.goalMin = Number(btn.dataset.min); }
     else if (action === 'ob-place-start') { ob.placed = true; ob.step = 'place'; ob.q = 0; ob.answers = []; }
     else if (action === 'ob-place-zero') { ob.placed = false; ob.skipUnits = 0; ob.step = 'result'; }
@@ -432,16 +549,21 @@ root.addEventListener('click', ev => {
   if (action === 'import-progress') { root.querySelector('[data-role="import-file"]')?.click(); return; }
   if (action === 'go') { if (btn.closest('.kl-nav')) sounds.tab(); else sounds.clickNav(); go(btn.dataset.view); }
   else if (action === 'start-lesson') { sounds.select(); snapDay(); startLesson(btn.dataset.lesson); }
+  else if (action === 'mission-play') {
+    const current = E.lessonStates(COURSE, state).find(l => l.isCurrent);
+    snapDay(); startLesson(current?.lesson.id || COURSE.units[0].lessons[0].id);
+  }
   else if (action === 'start-review') { sounds.select(); snapDay(); startReview(); }
   else if (action === 'start-exam') { sounds.select(); snapDay(); startExam(btn.dataset.unit); }
   else if (action === 'start-gate') { sounds.select(); snapDay(); startGate(btn.dataset.level); }
   else if (action === 'start-memory') { sounds.select(); snapDay(); startMemory(); }
   else if (action === 'exit-lesson') {
-    if (session && session.index > 0 && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.setAttribute('aria-label', 'Salir de verdad'); btn.textContent = '?'; return; }
-    const back = session?.memory ? 'home' : 'path';
+
+    const back = session?.review ? 'review' : 'home';
     session = null; sounds.clickNav(); go(back);
   }
-  else if (action === 'listen') { sounds.tap(); speakPrompt(); }
+  else if (action === 'listen') { sounds.tap(); speakPrompt(btn.dataset.slow ? 0.65 : 0.95); }
+  else if (action === 'text-mode') { textMode = true; paintExercise(); }
   else if (action === 'listen-explica') { sounds.tap(); playExplanation(btn.dataset.lesson); }
   else if (action === 'speak-self') { sounds.select(); session.ui.spoke = true; session.ui.spokeViaMic = false; paintExercise(); }
   else if (action === 'speak-mic') { startSpeaking(); }
@@ -471,6 +593,9 @@ root.addEventListener('change', ev => {
 root.addEventListener('input', ev => {
   if (!session || !ev.target.matches?.('[data-role="write-input"]')) return;
   session.ui.typed = ev.target.value;
+  const counter = root.querySelector('[data-role="word-count"]');
+  if (counter) counter.textContent = ev.target.value.split(/\s+/).filter(Boolean).length +
+    ' de ' + currentExercise().writeCheck.minWords + ' palabras mínimas';
   const btn = root.querySelector('[data-action="check"]');
   if (!btn) return;
   const ready = !!ev.target.value.trim();
@@ -485,16 +610,50 @@ root.addEventListener('keydown', ev => {
     const hit = picks[Number(ev.key) - 1];
     if (hit) { ev.preventDefault(); hit.click(); return; }
   }
-  if (ev.key === 'Enter' && !ev.target.closest?.('input')) { ev.preventDefault(); root.querySelector('.kl-feedback [data-action="next"]') ? doNext() : doCheck(); }
+  if (ev.key === 'Enter' && !ev.target.closest?.('input,textarea,button')) { ev.preventDefault(); root.querySelector('.kl-feedback [data-action="next"]') ? doNext() : doCheck(); }
 });
 
-// Reloj suave: regenera corazones al volver a la app.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !session && view !== 'onboarding') go(view); });
+/** Calendario local opcional. No pide permisos ni transmite datos del alumno. */
+function calendarReminder() {
+  const input = root.querySelector('[data-role="reminder"]');
+  if (!input.reportValidity()) return;
+  const date = new Date();
+  date.setDate(date.getDate() + 1);
+  const start = E.dayKey(date).replaceAll('-', '') + 'T' + input.value.replace(':', '') + '00';
+  const link = location.origin + location.pathname + '#reto';
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//KELO//Lingo//ES', 'BEGIN:VEVENT',
+    'UID:lingo-' + start + '@keloacademy.com', 'DTSTAMP:' + stamp, 'DTSTART:' + start,
+    'DURATION:PT5M', 'SUMMARY:Tu reto de inglés en KeloLingo', 'URL:' + link, 'DESCRIPTION:' + link,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Practica inglés', 'TRIGGER:PT0S', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR', ''];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
+  a.download = 'KeloLingo.ics'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+
+/** El cambio de fecha no debe desmontar una lección ni el resultado. */
+function refreshVisibleDay() {
+  if (document.hidden) return;
+  E.refreshDay(state); E.regenHearts(state); save();
+  if (!session && !['onboarding', 'result', 'conversation'].includes(view)) go(view);
+}
+document.addEventListener('visibilitychange', refreshVisibleDay);
+setInterval(() => { if (state.xpDay !== E.dayKey()) refreshVisibleDay(); }, 30000);
 
 const initial = String(location.hash || '').slice(1);
 try {
   if (E.needsOnboarding(state)) startOnboarding();
-  else go(['home', 'path', 'review', 'leagues', 'missions', 'shop'].includes(initial) ? initial : 'home');
+  else if (/^city-[0-6]$/.test(initial)) enterCity(Number(initial.at(-1)));
+  else if (initial === 'reto') {
+    snapDay();
+    const next = E.lessonStates(COURSE, state).find(l => l.isCurrent);
+    if (E.dueReviews(state).length) startReview();
+    else if (next) startLesson(next.lesson.id);
+    else startMemory();
+  }
+  else go(['home', 'path', 'review', 'leagues', 'missions', 'shop', 'city'].includes(initial) ? initial : 'home');
   window.__kloBooted = true;
 } catch (err) { window.__kloShowError?.(err); }
 export { state };

@@ -1,0 +1,24 @@
+{
+  "task": "20261215-codex-lingo-85cf",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/lingo-retencion-85cf",
+  "base": "485497a435c375c452396dd49cde4edb2271db9b",
+  "summary": "Diez correcciones de retención en KeloLingo",
+  "paths": [
+    "site/lingo/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T03:45:48.701Z",
+  "previous": null
+}

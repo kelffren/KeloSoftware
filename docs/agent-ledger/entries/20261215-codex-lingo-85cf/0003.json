@@ -1,0 +1,64 @@
+{
+  "task": "20261215-codex-lingo-85cf",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/lingo-retencion-85cf",
+  "base": "485497a435c375c452396dd49cde4edb2271db9b",
+  "summary": "Diez correcciones de retención en KeloLingo",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/agent-ledger/entries/20261215-codex-lingo-85cf/0001.json",
+    "docs/agent-ledger/entries/20261215-codex-lingo-85cf/0002.json",
+    "site/lingo/README.md",
+    "site/lingo/audio.mjs",
+    "site/lingo/engine.mjs",
+    "site/lingo/icons.mjs",
+    "site/lingo/index.html",
+    "site/lingo/juice.css",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "site/lingo/sfx-demo.html",
+    "site/lingo/sounds.mjs",
+    "tests/kelolingo-assets.test.mjs",
+    "tests/kelolingo-retention.py",
+    "tests/kelolingo-retention.test.mjs",
+    "tests/kelolingo-sfx.test.mjs",
+    "tests/kelolingo-v10.test.mjs",
+    "docs/agent-ledger/entries/20261215-codex-lingo-85cf/"
+  ],
+  "changes": [
+    "PR #469 con #470 integrado. Node 52/52, Chromium móvil y cinco pruebas con zona de Nueva York satisfactorias."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelolingo*.test.mjs",
+      "result": "PASS",
+      "evidence": "Suite local"
+    },
+    {
+      "command": "python tests/kelolingo-retention.py",
+      "result": "PASS",
+      "evidence": "Chromium 390x844 y retorno visible a 320x568. Repaso D1 simulado y descarga ICS."
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Entrada histórica 20261206-muse-academy-cinematic-english-05/0002 sin pruebas."
+    }
+  ],
+  "blockers": [
+    "Ledger histórico inválido en main"
+  ],
+  "related": [],
+  "next": "Revisión de la rama y del registro global histórico. Sin publicar en producción.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-15T03:53:15.747Z",
+  "previous": "4e53c33f2ae5e34a8745f7bd2e9645c3e1904997d373d844bed68ddcdba37f15"
+}

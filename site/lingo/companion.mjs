@@ -74,7 +74,7 @@ export const LINES = {
     'Orgulloso de ti. Esto es constancia de verdad.',
   ],
   perfect: [
-    '¡Sin un solo fallo! Nivel Bronx desbloqueado.',
+    '¡Sin un solo fallo! Acertaste todo a la primera.',
     'Perfecta. Esa lección quedó grabada.',
   ],
   review: [

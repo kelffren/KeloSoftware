@@ -77,7 +77,7 @@ t('cada unidad es un mundo con su acento apagado y nodos XL con rastro punteado'
   assert.equal(R.UNIT_ACCENTS.length, 6, 'no hay un acento por unidad');
   for (const a of R.UNIT_ACCENTS) assert.ok(/^#[0-9A-F]{6}$/i.test(a), `acento inválido ${a}`);
   const path = R.pathHTML(fresh(), COURSE, NOW);
-  assert.equal((path.match(/kl-world/g) || []).length, 6, 'no salen los 6 mundos');
+  assert.equal((path.match(/kl-world/g) || []).length, COURSE.units.length, 'falta un mundo del curso');
   for (const a of R.UNIT_ACCENTS) assert.ok(path.includes(`--unit-accent:${a}`), `mundo sin acento ${a}`);
   assert.ok(css.includes('.kl-node{width:78px;height:78px'), 'nodos menores de 72px');
   assert.ok(css.includes('.kl-node-row::before'), 'sin rastro punteado conector');
@@ -119,7 +119,7 @@ t('feedback como hoja inferior (bottom sheet) a todo ancho que sube', () => {
   assert.ok(css.includes('box-shadow:0 -14px 34px'), 'hoja sin sombra ascendente');
   assert.ok(css.includes('.kl-feedback{animation:kl-slide-up'), 'la hoja no sube (v4)');
   // ux-1 intacto: Comprobar con estado, vibración, teclado 1-4 y paso N de M.
-  for (const marker of ['is-wait', 'navigator.vibrate', '[1-4]', 'de ${session.queue.length}']) {
+  for (const marker of ['is-wait', 'navigator.vibrate', '[1-4]', 'de ${total}']) {
     assert.ok(mainSrc.includes(marker) || css.includes(marker), `se perdió ${marker} de ux-1`);
   }
   assert.ok(mainSrc.includes('MEMORY_ROUNDS'), 'se perdió Memoria en main.mjs');
@@ -165,7 +165,7 @@ t('solo paleta KELO: nada de degradados morados ni neón en lo nuevo', () => {
   for (const color of ['#1F1A14', '#FFF7E6', '#F2B01E']) assert.ok(v5.toLowerCase().includes(color.toLowerCase()), `la v5 no usa ${color}`);
 });
 t('reduced-motion apaga TODO lo nuevo de la v5', () => {
-  const last = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+  const last = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)].map(m => m[1]).join('');
   for (const marker of ['.kl-aurora i', '.kl-flame .kl-icon', '.kl-combo-flame .kl-icon', '.kl-star.is-on', '.kl-podium-col', '.kl-sparks{display:none}', '.kl-nav-pill', '.kl-chest:not(.is-open)::after', 'animation:none', 'transition:none']) {
     assert.ok(last.includes(marker), `reduced-motion v5 sin ${marker}`);
   }

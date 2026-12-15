@@ -156,3 +156,7 @@ Fase fundacional: 7 rutas cortas / 16 lecciones, gratis, aprendizaje local inter
 2026-12-12 UTC · Codex · [Seguimiento de producción](PRODUCCION.md) · 70d78e41 corrige Menú en navigation.js y 02715b95 el regreso temprano de Time Rush. Sin cambios comerciales. Chromium aislado pasa, suite 810/818. Pendientes sesión real de ensayo y dispositivo físico.
 
 2026-12-12 UTC · Codex · [Rueda de Business](PRODUCCION.md) · 23b27de4. bos-dock.mjs reutiliza el giro para vendedores y administradores. Valor indirecto medible por toques hasta Ventas, sin precio ni servicio adicional. Chromium aislado pasó en tres anchos. Pendiente Safari con cuenta de ensayo.
+
+- 2026-12-15 · KeloLingo #469. Diez mejoras de retención en rama. Próximo paso previsto tras revisión y validación en teléfonos reales, medir retorno con práctica D1 y D7 por cohorte.
+
+- 2026-12-15 · PR #469. Campaña del Bronx en rama con pasaporte, 12 rutas y final, integrada con las unidades A1 y A2 existentes. Pendientes la prueba del fundador y su hermana y la medición con alumnos.

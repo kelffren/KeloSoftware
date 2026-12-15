@@ -144,7 +144,7 @@ t('CSS v4: confeti, slide-up, shake, corazón perdido, pop, stagger, brillo y tr
   assert.ok(css.includes('.kl-feedback.is-bad{animation:kl-slide-up .38s ease both,kl-shake'), 'feedback de fallo sin shake suave');
 });
 t('CSS v4: prefers-reduced-motion apaga también TODAS las animaciones nuevas', () => {
-  const lastBlock = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+  const lastBlock = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)].map(m => m[1]).join('');
   for (const marker of ['.kl-confetti{display:none}', '.kl-node-bubble', '.kl-bar span::after', '.kl-heart.is-lost', 'animation:none', 'transition:none']) {
     assert.ok(lastBlock.includes(marker), `reduced-motion v4 sin ${marker}`);
   }

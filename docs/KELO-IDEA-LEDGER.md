@@ -119,3 +119,9 @@ El fundador eligió el avatar del gorro mostaza para el icono y los perfiles soc
 2026-12-12 UTC · Codex · [Seguimiento de producción](PRODUCCION.md) · 70d78e41 corrige Menú en navigation.js y 02715b95 el regreso temprano de Time Rush. Sin cambios comerciales. Chromium aislado pasa, suite 810/818. Pendientes sesión real de ensayo y dispositivo físico.
 
 2026-12-12 UTC · Codex · [Rueda de Business](PRODUCCION.md) · 23b27de4. bos-dock.mjs reutiliza el giro para vendedores y administradores. Valor indirecto medible por toques hasta Ventas, sin precio ni servicio adicional. Chromium aislado pasó en tres anchos. Pendiente Safari con cuenta de ensayo.
+
+### 2026-12-15 · KeloLingo · #469 · implementación en rama
+Para el alumno que estudia en pausas cortas, facilitar la vuelta con lección recuperable, repaso fiable y reto opcional. Gratuito, sin comprador directo ni costes externos añadidos. Valor indirecto hipotético para Academy por mayor continuidad. Riesgos de almacenamiento local y compatibilidad del calendario. Medir primera respuesta, finalización tras interrupción y práctica D1/D7. Evidencia técnica en tests/kelolingo-retention.py y tests/kelolingo-retention.test.mjs. Sin datos de conversión ni retención real.
+
+### 2026-12-15 · KeloLingo · Una fiesta en el Bronx · PR #469
+La aventura gratuita permite al estudiante aplicar inglés de la calle después de una lección. Para Academy el valor indirecto esperado es más práctica voluntaria. Sin costes de servicios nuevos ni previsión de ingresos. Depende del guardado local y de la voz disponible. Riesgos de repetición y pérdida de datos al cambiar de navegador. Las pruebas con agentes motivaron variantes, pistas y rondas cortas. Medir elección de otra escena, aciertos sin pista y práctica D1/D7 con alumnos reales.

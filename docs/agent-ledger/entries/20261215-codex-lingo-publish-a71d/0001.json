@@ -1,0 +1,24 @@
+{
+  "task": "20261215-codex-lingo-publish-a71d",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/lingo-retencion-85cf",
+  "base": "4adaf3203d34cb171c6617fc2a3e8fc425d7f4d4",
+  "summary": "Publicación autorizada de la aventura y compatibilidad con unidad 12",
+  "paths": [
+    "site/lingo/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T20:14:32.100Z",
+  "previous": null
+}
