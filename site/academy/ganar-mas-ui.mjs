@@ -9,6 +9,7 @@ import {el,button as btn,icon,artImage} from './ui.mjs';
 import {COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
 import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText,routeStreak,readActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-1';
+import {sfx} from './sfx.mjs'; /* mejora 38/50 enganche: sonido oficial CC0 al voltear tarjetas */
 
 
 function bar(percent,label){
@@ -379,6 +380,24 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
      el('strong','🔒 «••• ••• •••»','gm-weekchest-phrase'));
    page.append(box);}
 
+  /* mejora 38/50 enganche: tarjetas de repaso como juego de memoria, volteo y sonido oficial */
+  {const srcDay=DAYS[Math.max(0,Math.min(cur,30)-1)]||DAYS[0];
+   const box=el('section',undefined,'gm-mem');box.id='gme-memoria';box.setAttribute('aria-label','Juego de memoria: voltea la tarjeta y di la frase');
+   const score=el('p','Voltea, dilo en voz alta y comprueba. Sin castigo si no sale: se queda para tu repaso.','gm-mem-txt');
+   const grid=el('div',undefined,'gm-mem-grid');let flipped=0;
+   srcDay.phrases.slice(0,4).forEach(([en,es])=>{
+     const card=btn(undefined,()=>{const on=card.classList.toggle('is-flipped');
+       if(on){flipped++;sfx('kelo.sfx.correct');gmeSpeak(en);
+         score.textContent='Memoria: '+flipped+' de 4 volteadas. '+(flipped>=4?'¡Mesa limpia, protagonista! Mañana vuelven a esconderse.':'Sigue, tu memoria está despertando.');}
+       else flipped=Math.max(0,flipped-1);},'gm-mem-card');
+     card.setAttribute('aria-label','Tarjeta de memoria: ¿cómo se dice «'+es+'»? Toca para voltear');
+     const inner=el('span',undefined,'gm-mem-inner');
+     const front=el('span',undefined,'gm-mem-face gm-mem-front');
+     front.append(el('span','🃏 ¿Cómo se dice…?','gm-mem-kicker'),el('strong',es,'gm-mem-es'),el('span','Toca y voltea','gm-mem-hint'));
+     const back=el('span',undefined,'gm-mem-face gm-mem-back');
+     back.append(el('span','✓ Así se dice','gm-mem-kicker'),el('strong',en,'gm-mem-en'),el('span','🔊 Escúchala y repítela','gm-mem-hint'));
+     inner.append(front,back);card.append(inner);grid.append(card);});
+   box.append(el('h2','🃏 Memoria de hoy','ac-h2'),score,grid);page.append(box);}
   /* ——— SRS vencido ——— */
   if(due.length){
     const srs=el('section',undefined,'gm-srs');srs.id='gme-repaso';srs.setAttribute('aria-label','Repaso espaciado de hoy');
