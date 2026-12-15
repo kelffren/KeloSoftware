@@ -1,0 +1,25 @@
+{
+  "task": "rush-arbol-ciclo13-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-arbol-ciclo13-20261215",
+  "base": "b131f4696fed187188eaea7382c5b45fc939579f",
+  "summary": "Práctica en el mapa: combo/racha de sesión visible con pop, acierto con jugo (flash+chispas según combo) y siguiente palabra cercana ya propuesta (Una más: X está al lado) sin salir; error suave corta combo; o practícala aquí abre directo; misión de hoy completa celebra recompensa (racha + X/721 + siguiente propuesta con chip). CTA Word ?palabra= intacto.",
+  "paths": [
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "tests/arbol.test.mjs",
+    "docs/agent-ledger/entries/rush-arbol-ciclo13-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 14: sonido oficial cada acción + pasada completa",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T12:28:58.000Z",
+  "previous": null
+}

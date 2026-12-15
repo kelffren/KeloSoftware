@@ -95,6 +95,15 @@ bus.registrarAcierto('hello','X');t('c12 acierto raíz no infla /721',bus.estado
 t('c12 modal +N oficial y total',page.includes('ofi=nuevasVisita.filter(n=>n.oficial)')&&page.includes('ahora ${enc}/721 encendidas'));
 t('c12 chips 12 de N honesto',page.includes("'Te muestro 12 de '+ofi.length")&&page.includes("'+(lista.length-12)+' más'"));
 t('c12 raíz etiquetada',page.includes('fuera de las 721')&&page.includes("n.oficial?'':'raíz · '"));
+
+// ciclo 13: práctica encadenada con combo y misión celebrada en el mapa
+t('c13 abreReto encadenado',page.includes('function abreReto(n)')&&page.includes('id="reto-siguiente"')&&page.includes('Una más: '));
+t('c13 combo sesión',page.includes('comboSesion++')&&page.includes('Combo ×${comboSesion}')&&page.includes('id="reto-combo"'));
+t('c13 siguiente cercana vecina',page.includes('function siguienteCercana(n)')&&page.includes('vecinas[indice.get(n.clave)]'));
+t('c13 error corta combo',page.includes('comboSesion=0;pintaCombo(false)'));
+t('c13 practícala aquí directo',page.includes('abreReto(misionNodo)'));
+t('c13 misión recompensa celebrada',page.includes('Recompensa: racha de')&&page.includes('ya te espera en el mapa'));
+t('c13 CTA Word palabra honesto sigue',page.includes("?palabra='+encodeURIComponent(prox.word.toUpperCase())"));
 // sintaxis de todos los scripts inline (cazó un } perdido en ciclo 5)
 for(const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g)){
   let bien=true;try{new Function(m[1])}catch(e){bien=false}
