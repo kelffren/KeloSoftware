@@ -191,6 +191,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   }
   function setSpeaker(who) { // 'tu' | 'otro' | 'kelffren'
     stage.dataset.speaker = who;
+    stage.classList.toggle('gm-zoom-speaker', who !== 'none'); // mejora 48/50 enganche: la cámara se acerca suave a quien habla
     /* Sin chip duplicado: la etiqueta completa bajo cada retrato + la luz de foco ya dicen
      * quién habla. El chip solo aparece cuando habla Kelffren desde la banda de mentor. */
     speakerChip.hidden = true;
