@@ -1,0 +1,28 @@
+{
+  "task": "20261215-muse-kelolingo-denso-06",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-06-a2-u11",
+  "base": "116df07eebad840518d9f4e72265cbc74c27d5c4",
+  "summary": "Ciclo 6 del bucle A1-C1: Unidad 11, primera de A2 (ayer y mañana, 4 lecciones nivel A2 visible, explicación niño-8 ≤240 sin jerga, 10 tipos escuchar/hablar/leer/escribir, examen de unidad 16 preguntas automático, jefe-trampa cambian de idea al final -> escuchar la última palabra y ganar tiempo hablando, preparación invisible A2 Key en comentarios), voz clonada u9l3 recogida (15,0 s, 40 en la app = A1 completo con voz), explicaciones u11l1-u11l4 encoladas en kelo-fabrica. Densidad 347 palabras/132 frases/44 lecciones/484 ejercicios + 29 tareas puerta A1. Tests 41/41, pasada alumno 44 lecciones sin bloqueos.",
+  "paths": [
+    "site/lingo/assets/voz/u9l3.mp3",
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-denso-06/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-denso-05"
+  ],
+  "next": "Ciclo 7: Unidad 12 A2 (comparar y pedir ayuda) + recoger voz u11",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T18:05:06.000Z",
+  "previous": null
+}
