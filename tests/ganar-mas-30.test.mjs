@@ -397,3 +397,10 @@ test('repaso hecho no dice continuar mañana (ciclo 41 bucle curso)', async () =
   assert.ok(player.includes('Repaso hecho · Volver a la ruta'), 'salida del repaso bien rotulada');
   assert.ok(player.includes('repaso hecho no dice continuar mañana'), 'marcador ciclo 41');
 });
+
+test('aviso de candado visible donde tocas en el mapa (ciclo 42 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('aviso de candado visible donde tocas'), 'marcador ciclo 42');
+  assert.ok(ui.includes("lockNote.scrollIntoView({behavior:'smooth',block:'center'})"), 'el aviso baja hasta tus ojos al tocar el candado');
+});
