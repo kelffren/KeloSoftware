@@ -50,3 +50,10 @@ test('miniaturas propias días 8-30 y ruta muestra 29-30 (ciclos 2-4 bucle curso
   assert.ok(ui.includes('const GME_TITLES=DAYS.map(d=>d.title)'), 'título de ruta = título de lección, fuente única');
   assert.ok(!ui.includes('En el hotel: el huésped') && !ui.includes('En el taller: explicar el problema'), 'fuera títulos de otro curso');
 });
+
+test('deuda abierta en días bloqueados (ciclo 6 bucle curso): teaser del hook real, sin desbloquear', () => {
+  assert.ok(ui.includes("else if(locked)"), 'solo días bloqueados enseñan teaser');
+  assert.ok(ui.includes('DAYS[d-1].hook'), 'teaser sale del hook real de la lección, fuente única');
+  assert.ok(ui.includes('gme-tl-teaser'), 'teaser con clase propia');
+  assert.ok(ui.includes('row.disabled=locked'), 'el día sigue bloqueado: deuda abierta, no atajo');
+});
