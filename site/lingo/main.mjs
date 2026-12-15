@@ -12,7 +12,7 @@ import * as R from './render.mjs';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio } from './audio.mjs';
 import { icon } from './icons.mjs';
-import { createSounds } from './sounds.mjs?v=v10-1';
+import { createSounds } from './sounds.mjs?v=v11-1';
 import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xpTicks } from './fx.mjs?v=v10-1';
 import { placementQuestions, placementResult } from './onboarding.mjs';
 import { track as trackEvent } from './offer.mjs';
