@@ -7,13 +7,13 @@
 // alta (archivo de la KELO Audio Library o TTS robusto) en ese mismo momento.
 
 import * as City from './city.mjs?v=city-1';
-import { COURSE, ALL_EXERCISES, MEMORY_ROUNDS, checkAnswer, spokenAnswer } from './content.mjs?v=city-1';
+import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs?v=city-1';
 import * as E from './engine.mjs?v=city-1';
 import * as R from './render.mjs?v=city-1';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio } from './audio.mjs?v=city-1';
 import { icon } from './icons.mjs';
-import { createSounds } from './sounds.mjs?v=v10-1';
+import { createSounds } from './sounds.mjs?v=v11-1';
 import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xpTicks } from './fx.mjs?v=v10-1';
 import { placementQuestions, placementResult } from './onboarding.mjs';
 import { track as trackEvent } from './offer.mjs';
@@ -32,6 +32,8 @@ installPressSounds(root, sounds);
 let pendingUnlock = false; // tras completar una lección, el nodo nuevo se "desbloquea" con animación y sonido
 const exerciseById = new Map(ALL_EXERCISES.map(e => [e.id, e]));
 for (const round of MEMORY_ROUNDS) exerciseById.set(round.id, round);
+for (const ex of ALL_EXAM_EXERCISES) exerciseById.set(ex.id, ex);
+for (const ex of ALL_GATE_EXERCISES) exerciseById.set(ex.id, ex);
 const lessonById = new Map(COURSE.units.flatMap(u => u.lessons.map(l => [l.id, { lesson: l, unit: u }])));
 
 const embedded = document.documentElement.classList.contains('kl-embedded');
@@ -79,7 +81,7 @@ function animateCounts(scope = root) {
 
 function go(name) {
   session = null; view = name;
-  E.regenHearts(state); E.refreshDay(state); E.collectRewards(state); save();
+  E.regenHearts(state); E.settleLeague(state); E.refreshDay(state); E.collectRewards(state); save();
   const now = new Date();
   if (name === 'city') show(R.cityHTML(state));
   else if (name === 'home') show(R.homeHTML(state, COURSE, now, { persistent }));
@@ -88,6 +90,7 @@ function go(name) {
   else if (name === 'leagues') show(R.leaguesHTML(state, now));
   else if (name === 'missions') show(R.missionsHTML(state, now));
   else if (name === 'shop') show(R.shopHTML(state, now));
+  else if (name === 'graduation') { show(R.graduationHTML(state, COURSE, now)); sounds.levelUp(); confettiBurst(window, { count: 72 }); }
   try { history.replaceState(null, '', '#' + name); } catch {}
   if (name === 'path') requestAnimationFrame(() => {
     root.querySelector('.kl-node.is-current')?.scrollIntoView({ block: 'center' });
@@ -128,6 +131,7 @@ function exportProgress() {
   a.href = URL.createObjectURL(blob); a.download = `kelolingo-progreso-${E.dayKey(new Date())}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  E.markBackup(state); save();
   trackEvent('lingo_progress_export', {});
   const msg = root.querySelector('[data-role="io-msg"]'); if (msg) msg.textContent = 'Listo: se descargó tu archivo de progreso.';
 }
@@ -181,7 +185,16 @@ function startMemory() {
   if (index === count) { finishSession(); return; }
   paintExercise();
 }
-
+function startExam(unitId) {
+  const exam = UNIT_EXAMS.find(x => x.unitId === unitId); if (!exam) return;
+  session = { queue: exam.exercises.map(e => e.id), index: 0, lessonId: null, unitId, practice: true, review: false, exam: true, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0, ui: {} };
+  paintExercise();
+}
+function startGate(level) {
+  const gate = LEVEL_GATES.find(g => g.level === level); if (!gate) return;
+  session = { queue: gate.parts.flatMap(p => p.exercises.map(e => e.id)), index: 0, lessonId: null, unitId: null, practice: true, review: false, gate: level, gateResults: {}, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0, ui: {} };
+  paintExercise();
+}
 function startReview() {
   const ids = E.dueReviews(state).map(id => exerciseById.has(id) ? id : null).filter(Boolean).slice(0, 10);
   if (!ids.length) { go('review'); return; }
@@ -199,6 +212,7 @@ function answerReady() {
   if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE') return !!(ui.typed || '').trim();
   if (ex.type === 'ORDER') return (ui.order || []).length === ex.tokens.length;
   if (ex.type === 'MATCH') return Object.keys(ui.matched || {}).length === ex.pairs.length;
+  if (ex.type === 'SPEAK') return ui.spoke === true;
   return false;
 }
 function paintExercise(feedback = null) {
@@ -207,13 +221,13 @@ function paintExercise(feedback = null) {
   const total = new Set(session.queue).size;
   const percent = Math.min(100, 100 * (session.index + Number(!!feedback)) / total);
   const label = session.index >= total ? `Rescate ${session.index - total + 1}/${session.queue.length - total}`
-    : `${session.index + 1} de ${total}`;
+    : `${ex?.partName ? ex.partName + ' · ' : ''}${session.index + 1} de ${total}`;
   const head = R.lessonHeadHTML(state, percent, label);
   const companion = companionHTML(reactionFor(session.index === 0 ? 'lessonStart' : 'thinking', ex.id), { size: 'sm' });
   const lesson = session.lessonId ? lessonById.get(session.lessonId).lesson : null;
-  const tip = !feedback && session.index === 0 && lesson?.tip ? `<details class="kl-tip"><summary>Pista de la escena</summary>${R.esc(lesson.tip)}</details>` : '';
+  const tip = !feedback && session.index === 0 && lesson?.tip ? `<details class="kl-tip"><summary>Pista de la escena</summary>${R.levelBadgeHTML(lesson.level)}<p>${R.esc(lesson.explica || lesson.tip)}</p><button type="button" class="kl-btn kl-btn-ghost kl-explica-btn" data-action="listen-explica" data-lesson="${lesson.id}">Escuchar la explicación</button></details>` : '';
   const ready = answerReady();
-  const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check${ready ? '' : ' is-wait'}" data-action="check">${ready ? 'Comprobar' : ex.type.endsWith('_WRITE') ? 'Escribe la respuesta' : ex.type === 'ORDER' ? 'Ordena las palabras' : ex.type === 'MATCH' ? 'Forma las parejas' : 'Elige una respuesta'}</button></div>`;
+  const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check${ready ? '' : ' is-wait'}" data-action="check">${ready ? 'Comprobar' : ex.type === 'SPEAK' ? 'Dilo en voz alta' : ex.type.endsWith('_WRITE') ? 'Escribe la respuesta' : ex.type === 'ORDER' ? 'Ordena las palabras' : ex.type === 'MATCH' ? 'Forma las parejas' : 'Elige una respuesta'}</button></div>`;
   show(`${R.auroraHTML()}<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}${R.comboMeterHTML(session.combo)}<div class="kl-lesson-body">${session.memory || textMode ? '' : companion}${tip}<div class="kl-challenge">${R.exerciseHTML(ex, { ...session.ui, textMode })}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
   if (feedback) root.querySelector('[data-action="next"]')?.focus({ preventScroll: true });
   else if (isListening(ex) && !textMode && !session.ui.prompted) { session.ui.prompted = true; speakPrompt(); }
@@ -242,6 +256,59 @@ function speakPrompt(rate = 0.95) {
       }
     }).catch(showVoiceWarning).finally(() => clearTimeout(timeout));
 }
+let explicaAudio = null;
+/** Explicación con la voz clonada del fundador (archivo del servidor).
+ *  Si el audio de esa lección aún no llegó, respaldo: voz del teléfono en español simple.
+ *  Las frases en inglés nunca van con el clon: siguen con voz nativa (speakPrompt). */
+function playExplanation(lessonId) {
+  const entry = lessonById.get(lessonId); if (!entry) return;
+  const fallback = () => { speak(window, explanationText(entry.lesson), { lang: 'es-ES', rate: 0.95, onUnavailable: showVoiceWarning }).catch(() => {}); };
+  try {
+    explicaAudio?.pause?.();
+    explicaAudio = new Audio(new URL(`./assets/voz/${lessonId}.mp3`, import.meta.url).href);
+    explicaAudio.preload = 'auto';
+    explicaAudio.addEventListener('error', fallback, { once: true });
+    explicaAudio.play().catch(fallback);
+  } catch { fallback(); }
+}
+
+let voiceWarned = false;
+function showVoiceWarning() {
+  if (voiceWarned) return; voiceWarned = true;
+  const note = document.createElement('p');
+  note.className = 'kl-voice-warning'; note.setAttribute('role', 'status');
+  note.textContent = 'Este teléfono no dio voz para el audio. Revisa el volumen o prueba en otro navegador; los ejercicios escritos siguen funcionando.';
+  root.prepend(note);
+}
+
+/** SPEAK: reconocimiento de voz si el navegador lo permite. Si no hay micrófono,
+ *  permiso o reconocimiento (iPhone incluido), avisa y deja la vía manual: nunca bloquea ni quita corazón. */
+function startSpeaking() {
+  const ex = currentExercise(); if (!ex || ex.type !== 'SPEAK') return;
+  const active = session.ui;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { session.ui.transcript = ''; session.ui.micUnavailable = true; sounds.tap();
+    const note = root.querySelector('.kl-speak-heard') || root.querySelector('.kl-challenge .kl-muted');
+    if (note) note.textContent = 'Este navegador no deja usar el micrófono aquí. Dilo en voz alta y marca «Ya lo dije en voz alta».';
+    return; }
+  try {
+    const rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 3;
+    session.ui.listening = true; paintExercise();
+    rec.onresult = ev => {
+      if (session?.ui !== active || active.reveal) return;
+      const alts = [...(ev.results?.[0] || [])].map(r => r.transcript || '');
+      const best = alts.sort((a, b) => scoreSpeech(ex, b) - scoreSpeech(ex, a))[0] || '';
+      session.ui.listening = false; session.ui.transcript = best;
+      if (scoreSpeech(ex, best) >= 0.6) { session.ui.spoke = true; session.ui.spokeViaMic = true; sounds.select(); }
+      paintExercise();
+    };
+    rec.onerror = () => { if (session?.ui !== active || active.reveal) return; session.ui.listening = false; session.ui.transcript = ''; paintExercise();
+      const note = root.querySelector('.kl-challenge .kl-muted');
+      if (note) note.textContent = 'No se pudo usar el micrófono. Dilo en voz alta y marca «Ya lo dije en voz alta»: cuenta igual.'; };
+    rec.onend = () => { if (session?.ui === active && !active.reveal && active.listening) { session.ui.listening = false; paintExercise(); } };
+    rec.start();
+  } catch { session.ui.listening = false; paintExercise(); }
+}
 
 function doCheck() {
   if (!session || session.ui.reveal) return;
@@ -253,6 +320,7 @@ function doCheck() {
   else if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE') { given = root.querySelector('[data-role="write-input"]')?.value || ''; if (!given.trim()) ready = false; }
   else if (ex.type === 'ORDER') { given = ui.order || []; if (given.length !== ex.tokens.length) ready = false; }
   else if (ex.type === 'MATCH') { given = Object.keys(ui.matched || {}).sort((a, b) => a - b).map(i => ui.matched[i]); if (given.length !== ex.pairs.length) ready = false; }
+  else if (ex.type === 'SPEAK') { given = ui.transcript && ui.spokeViaMic ? ui.transcript : true; if (!ui.spoke) ready = false; }
   if (!ready) { root.querySelector('.kl-challenge')?.classList.add('is-need'); return; }
 
   sounds.check();
@@ -264,7 +332,7 @@ function doCheck() {
   session.xp += result.xpGained;
   if (ok) {
     session.combo += 1;
-    if (firstTry) session.correctFirst += 1;
+    if (firstTry) { session.correctFirst += 1; if (session.gate) session.gateResults[ex.id] = true; }
     sounds.correct(session.combo - 1); // sube un semitono con cada acierto seguido
     if (session.combo >= 3) setTimeout(() => sounds.streak(), 260);
     try { navigator.vibrate?.(10); } catch {}
@@ -272,7 +340,7 @@ function doCheck() {
     const said = spokenAnswer(ex);
     if (said) speak(window, said, { lang: 'en-US' }).catch(() => {});
   } else {
-    session.combo = 0; (session.failedIds ??= new Set()).add(ex.id);
+    session.combo = 0; (session.failedIds ??= new Set()).add(ex.id); if (session.gate && firstTry) session.gateResults[ex.id] = false;
     if (result.heartLost) sounds.heartLost(); else sounds.wrong();
     try { navigator.vibrate?.([12, 36, 12]); } catch {}
     if (!session.errors.find(e => e.id === ex.id)) session.errors.push(ex);
@@ -385,9 +453,10 @@ function finishSession(outOfHearts = false) {
   const total = s.queue.length ? Math.max(1, new Set(s.queue).size) : 1;
   const accuracy = Math.round(100 * s.correctFirst / total);
   show(R.resultHTML(state, {
-    lessonId: s.lessonId || (s.memory ? 'memory' : 'review'), practice: s.practice, memory: !!s.memory, xp: s.xp, gems,
+    lessonId: s.lessonId || (s.gate ? 'gate-' + s.gate : s.exam ? 'exam' : s.memory ? 'memory' : 'review'), practice: s.practice, memory: !!s.memory, exam: !!s.exam, xp: s.xp, gems,
+    accuracy, errors: s.errors, gate: s.gate ? { level: s.gate, ...gateScore(LEVEL_GATES.find(g => g.level === s.gate), s.gateResults || {}) } : null, perfect: s.errors.length === 0, unitJustCompleted, courseComplete: E.courseComplete(COURSE, state),
     memoryEnd: s.offset + s.queue.length, memorySize: s.queue.length, restored: s.restored,
-    nextLesson: next?.lesson, tomorrow, nextMission: E.dailyMissions(state).find(m => !m.done), missionGems, accuracy, errors: s.errors, perfect: s.errors.length === 0, unitJustCompleted,
+    nextLesson: next?.lesson, tomorrow, nextMission: E.dailyMissions(state).find(m => !m.done), missionGems,
   }, new Date()));
   if (unitJustCompleted) sounds.levelUp();
   // El confeti ya cae solo por CSS; aquí solo falta el count-up de números.
@@ -475,6 +544,8 @@ root.addEventListener('click', ev => {
   }
   if (action === 'toggle-mute') { toggleMute(); return; }
   if (action === 'export-progress') { exportProgress(); return; }
+  if (action === 'league-ack') { sounds.gem(); if (state.leagueResult) state.leagueResult.seen = true; save(); btn.closest('.kl-league-result')?.remove(); return; }
+  if (action === 'backup-snooze') { sounds.tap(); E.snoozeBackup(state); save(); btn.closest('.kl-backup')?.remove(); return; }
   if (action === 'import-progress') { root.querySelector('[data-role="import-file"]')?.click(); return; }
   if (action === 'go') { if (btn.closest('.kl-nav')) sounds.tab(); else sounds.clickNav(); go(btn.dataset.view); }
   else if (action === 'start-lesson') { sounds.select(); snapDay(); startLesson(btn.dataset.lesson); }
@@ -483,6 +554,8 @@ root.addEventListener('click', ev => {
     snapDay(); startLesson(current?.lesson.id || COURSE.units[0].lessons[0].id);
   }
   else if (action === 'start-review') { sounds.select(); snapDay(); startReview(); }
+  else if (action === 'start-exam') { sounds.select(); snapDay(); startExam(btn.dataset.unit); }
+  else if (action === 'start-gate') { sounds.select(); snapDay(); startGate(btn.dataset.level); }
   else if (action === 'start-memory') { sounds.select(); snapDay(); startMemory(); }
   else if (action === 'exit-lesson') {
 
@@ -491,6 +564,9 @@ root.addEventListener('click', ev => {
   }
   else if (action === 'listen') { sounds.tap(); speakPrompt(btn.dataset.slow ? 0.65 : 0.95); }
   else if (action === 'text-mode') { textMode = true; paintExercise(); }
+  else if (action === 'listen-explica') { sounds.tap(); playExplanation(btn.dataset.lesson); }
+  else if (action === 'speak-self') { sounds.select(); session.ui.spoke = true; session.ui.spokeViaMic = false; paintExercise(); }
+  else if (action === 'speak-mic') { startSpeaking(); }
   else if (action === 'check') doCheck();
   else if (action === 'next') { sounds.tap(); doNext(); }
   else if (action === 'pick') { sounds.select(); session.ui.selected = Number(btn.dataset.index); session.ui.reveal = false; paintExercise(); }

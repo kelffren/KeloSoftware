@@ -1,0 +1,28 @@
+{
+  "task": "rush-timerush-ciclo8-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-timerush-ciclo8-20261215",
+  "base": "6e0ffca005fc9ab1fc0925e4311ae36195b0fc5c",
+  "summary": "Foco visible dorado, reduced-motion, contraste AA en chips, burbuja sin tapar SUPERNOVA; pasada completa portada→ronda→fin→otra ronda jugada y capturada. Intocables verificados por test: ?prueba=45, PvP, bus del Árbol.",
+  "paths": [
+    "site/academy/time-rush/audio.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/rush-loop.css",
+    "site/academy/time-rush/rush-loop.mjs",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo8-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Veredicto ojo/oído del fundador en iPhone; merges serializa el coordinador",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T10:19:42.000Z",
+  "previous": null
+}

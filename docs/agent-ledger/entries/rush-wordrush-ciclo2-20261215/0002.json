@@ -1,0 +1,39 @@
+{
+  "task": "rush-wordrush-ciclo2-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-wordrush-ciclo2-20261215",
+  "base": "0e51592b033ea197f64eb807ca48a09a95e3d085",
+  "summary": "Resultado con Otra ronda inmediata + siguiente palabra, feedback que avanza al tocar y repaso solo de palabras conquistadas.",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo2-20261215/"
+  ],
+  "changes": [
+    "again0/map0 en resultado",
+    "tap-para-seguir",
+    "review desde done[]"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node work/tests/wordrush.test.mjs",
+      "result": "PASS",
+      "evidence": "PASS (ver salida del ciclo)"
+    },
+    {
+      "command": "node herramientas/shot.mjs ciclo2 <pantalla>",
+      "result": "PASS",
+      "evidence": "captura mirada, sin solapes ni cara tapada"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 3: combo/racha jugo+sonido.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T10:11:29.000Z",
+  "previous": "9f9ada363e7012cfd1f6e767a8d602397ee88351875fe1980f1e0ae90bc95683"
+}

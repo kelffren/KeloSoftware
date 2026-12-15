@@ -182,3 +182,458 @@ test('al terminar un día se puede seguir ahora al siguiente sin volver a la rut
   assert.ok(player.includes('onNext(d.n + 1)'), 'abre el día siguiente directo');
   assert.ok(app.includes('onNext:(n)=>openGanarMasDay(n)'), 'app conecta el siguiente día');
 });
+
+test('coherencia al terminar (ciclo 7 bucle curso): la voz no manda a descansar contra «Seguir ahora»', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes("'Siguiente: «' + next.title"), 'el próximo día es «Siguiente», no solo «Mañana»');
+  assert.ok(!player.includes('Descansa y vuelve'), 'fuera la orden de descansar que competía con el botón');
+  assert.ok(player.includes('sigue ahora con el próximo episodio o vuelve mañana. Tú mandas'), 'la voz ofrece las dos puertas');
+  assert.ok(player.includes("'Seguir ahora · Día '"), 'el botón Seguir ahora sigue');
+});
+
+test('mecánica distinta diaria alternando (ciclo 8 bucle curso): ordenar impar, oído par', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes("const variant = isReview ? null : d.n % 2 === 1 ? 'order' : 'ear';"), 'variante todos los días, alternando');
+  assert.ok(!player.includes('d.n % 4'), 'fuera la variante solo cada 4 días');
+});
+
+test('pago rápido en el gancho (ciclo 9 bucle curso): frase de hoy audible antes de empezar', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('La frase que te salva hoy está tapada'), 'pago en el gancho, tapado con «?» desde la mejora 1/50');
+  assert.ok(player.includes('Escuchar mi frase'), 'botón de audio en el gancho');
+});
+
+test('racha visible sin culpa (ciclo 10 bucle curso): se muestra en Tu ruta', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('routeStreak(localStorage)'), 'la racha registrada se lee en la ruta');
+  assert.ok(ui.includes('tu racha sigue viva'), 'mensaje sin culpa');
+  assert.ok(ui.includes('sin presión'), 'sin racha no hay castigo');
+});
+
+test('examen acertado espera tu toque (ciclo 18 bucle curso): la explicación no se va sola', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('Entendido · siguiente pregunta'), 'botón para avanzar tras acertar');
+  assert.ok(player.includes('Entendido · ver mi resultado'), 'última pregunta lleva al resultado con tu toque');
+  assert.ok(!player.includes('qi >= QS.length ? completeDay(false) : ask(), 1300'), 'fuera el auto-avance a 1,3 s');
+});
+
+test('repaso de hoy dice cuántos quedan (ciclo 19 bucle curso): nada invisible tras los 5', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes("due.length>5"), 'solo cuando hay más de los 5 mostrados');
+  assert.ok(ui.includes('repasos más esperando hoy'), 'el resto se cuenta en pantalla');
+});
+
+test('atraso sin culpa (ciclo 20 bucle curso): la ruta espera, no castiga', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('sin deuda: hoy una conversación y sigues'), 'mensaje sin castigo');
+  assert.ok(!ui.includes('por detrás de tu calendario'), 'fuera el reproche');
+  assert.ok(!ui.includes('El tiempo va a pasar igual'), 'fuera la presión con culpa');
+});
+
+test('decide acertado espera tu toque (ciclo 21 bucle curso): la explicación why no se va sola', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(!player.includes('if (ok) later(() => stepExam(), 1400)'), 'fuera el auto-avance a 1,4 s al acertar');
+  assert.ok(player.includes('ciclos 13+21'), 'acierto y fallo avanzan con tu toque');
+});
+
+test('comprensión suave acertada espera tu toque (ciclo 22 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(!player.includes('later(() => stepSoft(qi + 1), 1300)'), 'fuera el auto-avance a 1,3 s');
+  assert.ok(player.includes('Entendido · seguir a hablar'), 'última lleva a hablar con tu toque');
+});
+
+test('andamio acertado espera tu toque (ciclo 23 bucle curso): hueco, ordenar y oído', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(!player.includes('later(() => variant ? stepVariant() : stepDecide(), 1600)'), 'hueco sin auto-avance');
+  assert.ok(!player.includes('later(() => stepDecide(), 1600)'), 'ordenar sin auto-avance');
+  assert.ok(!player.includes('later(() => stepDecide(), 1500)'), 'oído sin auto-avance');
+  assert.equal((player.match(/ciclo 23:/g) || []).length, 3, 'los 3 andamios esperan tu toque');
+});
+
+test('examen reanudado sigue en tu pregunta tras recargar (ciclo 24 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('qi: examQi'), 'la pregunta viaja en la clave de reanudación');
+  assert.ok(player.includes('let examQi = readResumeQi()'), 'al volver se restaura la pregunta');
+  assert.ok(player.includes('examQi = 0; narrator.unlock()'), 'empezar desde el principio reinicia el examen');
+});
+
+test('habla sin callejón si hoy no puedes hablar en voz alta (ciclo 25 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('Hoy no puedo hablar en voz alta'), 'salida visible desde el inicio, sin provocar error de micrófono');
+  assert.ok(player.includes('gm30-quiet-rescue'), 'botón de rescate discreto');
+  assert.ok(player.includes('Sin culpa: la frase quedó en tu repaso prioritario'), 'la frase no se regala: vuelve en repaso');
+});
+
+test('racha rota no es tu primer día (ciclo 26 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('Tu historia sigue ahí: hoy sumas un día más, sin presión'), 'veterano sin mensaje falso ni culpa');
+  assert.ok(ui.includes('readActivity(localStorage).length>0'), 'distingue nuevo de veterano por su historia');
+});
+
+test('episodio de hoy con miniatura propia del día (ciclo 27 bucle curso): armonía home = mapa', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes("'./assets/ganar-mas-espacio/thumb-dia-'+day+'.webp'"), 'home usa la miniatura propia del día');
+  assert.ok(!ui.includes('escena-semana-'), 'fuera la imagen compartida de semana');
+});
+
+test('decide: el reloj espera a que leas (ciclo 28 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('Ya leí la pregunta · empieza el reloj'), 'puerta de lectura antes del reloj');
+  assert.ok(player.includes('byIndex.forEach(b => { b.disabled = true; });'), 'opciones bloqueadas hasta empezar: no se responde sin reloj');
+  assert.ok(player.includes('const startClock = () =>'), 'el temporizador nace con tu toque, no al pintar');
+});
+
+test('repaso pendiente a un toque desde el gancho (ciclo 29 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../site/academy/app.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('Hacer primero mi repaso de hoy'), 'botón directo en el gancho, sin salir a buscarlo');
+  assert.ok(player.includes('onReview(due[0].day)'), 'abre el primer repaso vencido');
+  assert.equal((app.match(/onReview:\(n\)=>openGanarMasDay\(n,'review'\)/g) || []).length, 2, 'cableado en los dos montajes del reproductor');
+});
+
+test('perfil: guardar nunca en silencio ni con país ajeno (ciclo 30 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('Escribe tu nombre para guardar'), 'sin nombre avisa, no solo focus');
+  assert.ok(ui.includes('no te pondremos un país que no es el tuyo'), 'sin país avisa');
+  assert.ok(!ui.includes("country:country||'the Dominican Republic'"), 'fuera el país por defecto ajeno');
+});
+
+test('escena incompleta dice qué falta (ciclo 31 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('frases por oír: toca Reproducir la escena'), 'al entrar explica el avance bloqueado');
+  assert.ok(player.includes('toca Seguir la escena, o Oír / Lento en la que falta'), 'al pausar dice cuántas faltan y cómo seguir');
+  assert.ok(player.includes('Escena completa oída: ya puedes desarmarla'), 'al completar confirma');
+});
+
+test('examen: el segundo fallo en la misma pregunta ayuda de verdad (ciclo 32 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('let examFails = {}'), 'fallos por pregunta sobreviven al rescate');
+  assert.ok(player.includes('examFails[qi] >= 2'), 'escalada al segundo fallo');
+  assert.ok(player.includes('sin girar en círculo: la respuesta correcta es'), 'nombra la respuesta, no repite el bucle ciego');
+});
+
+test('día bloqueado tocado explica cuándo se abre (ciclo 33 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(!ui.includes('row.disabled=locked'), 'mapa: el candado ya no es un botón muerto');
+  assert.ok(!ui.includes('node.disabled=d>cur'), 'home: el nodo bloqueado tampoco calla');
+  assert.equal((ui.match(/se abre al terminar el Día/g) || []).length, 2, 'mapa y home explican qué terminar para abrirlo');
+  assert.ok(ui.includes("setAttribute('aria-disabled','true')"), 'sigue bloqueado para lectores de pantalla, sin desbloquear nada');
+});
+
+test('paso 2 pro: la grabación se para sola (ciclo 34 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('se para sola a los 20 segundos'), 'aviso visible mientras graba');
+  assert.ok(ui.includes("recTimer=setTimeout(()=>{if(recorder&&recorder.state==='recording')recorder.stop()},20000)"), 'auto-parada a los 20 s, micrófono nunca abierto sin límite');
+  assert.ok(ui.includes('clearTimeout(recTimer)'), 'parar a mano limpia el temporizador');
+});
+
+test('completar sin hablar no inventa puntaje de voz (ciclo 35 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(!player.includes('voice: plan.days[d.n]?.voice || VOICE_PASS'), 'fuera el 70/100 inventado al completar');
+  assert.ok(player.includes('sin hablar no se inventa puntaje de voz'), 'solo queda el puntaje real de showScore');
+  assert.ok(player.includes('done: true };'), 'el día sigue completándose igual');
+});
+
+test('seguir la lección apaga el micrófono de Paso 2 (ciclo 36 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('seguir la lección apaga el micrófono'), 'salir de Paso 2 nunca deja el mic abierto');
+  assert.ok(!ui.includes("btn(undefined,onContinue,'gme-continue')"), 'fuera el seguir sin parar grabación');
+});
+
+test('Repaso sin vencidos lo dice, no calla (ciclo 37 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('Sin repasos vencidos hoy'), 'aviso visible al tocar Repaso sin vencidos');
+  assert.ok(ui.includes('Repaso sin vencidos lo dice, no calla'), 'marcador ciclo 37');
+});
+
+test('micrófono tras terminar el curso no muere (ciclo 38 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(!ui.includes('mic.disabled=cur>30'), 'fuera el micrófono muerto al graduarse');
+  assert.ok(ui.includes('repasar tu conversación final del Día 30'), 'al terminar abre el Día 30 hablando');
+});
+
+test('graduado no va por el día 31 (ciclo 39 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('Ruta completada: ya son tuyas'), 'al terminar dice ruta completada');
+  assert.ok(ui.includes('graduado no va por el día 31'), 'marcador ciclo 39');
+});
+
+test('grabadora que no arranca no finge grabar (ciclo 40 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('grabadora que no arranca no finge grabar'), 'marcador ciclo 40');
+  assert.ok(player.includes('Tu equipo no pudo grabar ahora'), 'aviso visible, sin callejón');
+});
+
+test('repaso hecho no dice continuar mañana (ciclo 41 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('Repaso hecho · Volver a la ruta'), 'salida del repaso bien rotulada');
+  assert.ok(player.includes('repaso hecho no dice continuar mañana'), 'marcador ciclo 41');
+});
+
+test('aviso de candado visible donde tocas en el mapa (ciclo 42 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('aviso de candado visible donde tocas'), 'marcador ciclo 42');
+  assert.ok(ui.includes("lockNote.scrollIntoView({behavior:'smooth',block:'center'})"), 'el aviso baja hasta tus ojos al tocar el candado');
+});
+
+test('paso 2: si la grabadora falla, el micrófono se apaga (ciclo 43 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('si la grabadora falla en Paso 2, el micrófono se apaga'), 'marcador ciclo 43');
+  assert.ok(ui.includes('Tu micrófono quedó apagado'), 'aviso honesto con salida, sin culpar solo al permiso');
+  assert.ok(!ui.includes('No pude usar el micrófono. Permítelo'), 'fuera el mensaje que dejaba el stream abierto');
+});
+
+test('repaso prioritario va primero (ciclo 44 bucle curso)', () => {
+  const plan = { cards: [
+    { day: 2, due: 3, done: false },
+    { day: 5, due: 6, done: false, priority: true },
+    { day: 1, due: 2, done: true, priority: true },
+    { day: 9, due: 20, done: false, priority: true },
+  ] };
+  assert.deepEqual(dueCards(plan, 6).map(c => c.day), [5, 2], 'la frase fallada hablando abre el repaso; hechas y futuras fuera');
+});
+
+test('salir de Paso 2 grabando apaga el micrófono (ciclo 45 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('salir de Paso 2 grabando apaga el micrófono'), 'marcador ciclo 45');
+  assert.ok(!ui.includes("btn(undefined,onExit,'gme-menu')"), 'fuera la salida que dejaba el mic abierto');
+});
+
+test('Repaso sin vencidos en el mapa también lo dice (ciclo 46 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('Repaso sin vencidos en el mapa también lo dice'), 'marcador ciclo 46');
+  assert.ok(!ui.includes("scrollToId(due?'gme-repaso':'gme-ruta')"), 'fuera el toque Repaso mudo en el mapa');
+});
+
+test('doble toque en Grabar mi voz no abre dos micrófonos (ciclo 47 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('doble toque en Grabar no abre dos micrófonos'), 'marcador ciclo 47');
+  assert.ok(player.includes('if (starting) return; starting = true;'), 'guarda de arranque mientras pide permiso');
+  assert.ok((player.match(/starting = false/g) || []).length >= 3, 'la guarda se libera al grabar y en ambos fallos');
+});
+
+test('doble toque en Grabar de Paso 2 no abre dos micrófonos (ciclo 48 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('doble toque en Paso 2 no abre dos micrófonos'), 'marcador ciclo 48');
+  assert.ok(ui.includes('if(starting)return;starting=true;'), 'guarda de arranque mientras pide permiso en Paso 2');
+  assert.ok((ui.match(/starting=false/g) || []).length >= 2, 'la guarda se libera al grabar y al fallar');
+});
+
+test('la auto-parada de 15 s no corta tu segunda grabación (ciclo 49 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('la auto-parada de 15 s no corta tu segunda grabación'), 'marcador ciclo 49');
+  assert.ok(player.includes('recToken === myToken'), 'la auto-parada solo actúa sobre su propia grabación');
+});
+
+test('salir mientras pide permiso no abre el micrófono después (ciclo 50 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('salir mientras pide permiso no abre el micrófono después'), 'marcador ciclo 50');
+  assert.ok(player.includes('if (disposed) { stream?.getTracks?.().forEach(t => t.stop());'), 'si ya saliste, las pistas se paran y no se graba');
+});
+
+test('salir de Paso 2 mientras pide permiso no abre el micrófono después (ciclo 51 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('salir de Paso 2 mientras pide permiso no abre el micrófono después'), 'marcador ciclo 51');
+  assert.ok(ui.includes('if(gone){stream?.getTracks().forEach(t=>t.stop());'), 'si ya saliste, las pistas se paran y no se graba');
+  assert.ok((ui.match(/gone=true/g) || []).length >= 2, 'salir y seguir marcan gone');
+});
+
+test('silenciar en Paso 2 silencia de verdad (ciclo 52 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('silenciar en Paso 2 silencia de verdad'), 'marcador ciclo 52');
+  assert.ok((ui.match(/if\(voiceOn\)gmeSpeak/g) || []).length >= 3, 'Escuchar, Más lento y Por partes respetan el silencio');
+});
+
+test('salir o seguir de Paso 2 apaga la voz que suena (ciclo 53 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('salir o seguir de Paso 2 apaga la voz que suena'), 'marcador ciclo 53');
+  assert.ok((ui.match(/gone=true;try\{speechSynthesis\.cancel\(\)\}/g) || []).length >= 2, 'salir y seguir cancelan la voz');
+});
+
+test('mejora 1/50: gancho con la frase que salva tapada con «?» (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 1/50 enganche'), 'marcador mejora 1');
+  assert.ok(player.includes('gm-hook-masked') && player.includes('Destapar mi frase y oírla'), 'frase tapada y destape a un toque');
+  assert.ok(player.includes("'Necesitas decir: ' + pes"), 'lo que necesitas decir se lee en español, nada se quita');
+  assert.ok(css.includes('.gm-hook-mystery') && css.includes('.gm-hook-reveal'), 'estilo del misterio en premium');
+});
+
+test('mejora 2/50: Escuchar gigante con onda animada al sonar (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 2/50 enganche'), 'marcador mejora 2');
+  assert.ok(player.includes('gm-listen-giant') && player.includes('gm-listen-wave'), 'botón gigante con onda');
+  assert.ok(player.includes("classList.add('is-sounding')") && player.includes('.finally('), 'la onda baila mientras suena de verdad y para al terminar');
+  assert.ok(css.includes('.gm-listen-giant{min-height:64px') || css.includes('min-height:64px'), 'gigante de verdad');
+});
+
+test('mejora 3/50: Kelffren saluda por tu nombre con la misión de hoy (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 3/50 enganche'), 'marcador mejora 3');
+  assert.ok(player.includes("tu misión de hoy: "), 'misión en una línea');
+  assert.ok(player.includes("plan.profile?.name"), 'saluda por tu nombre si hay perfil');
+});
+
+test('mejora 4/50: barra viva «solo unos minutos» que se llena con tu avance (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 4/50 enganche'), 'marcador mejora 4');
+  assert.ok(player.includes('gm-livebar-fill') && player.includes('Solo unos minutos y sales hablando'), 'promesa breve visible');
+  assert.ok(player.includes('liveFill.style.width'), 'la barra se llena con el avance real por pasos');
+  assert.ok(css.includes('.gm-livebar-fill'), 'estilo barra viva');
+});
+
+test('mejora 5/50: primera victoria en el gancho tocando tu frase (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 5/50 enganche'), 'marcador mejora 5');
+  assert.ok(player.includes('Tu primera victoria de hoy') && player.includes('¡Primera victoria!'), 'victoria inmediata visible');
+  assert.ok(player.includes('Sin castigo: toca la que destapaste'), 'fallar no castiga');
+});
+
+test('mejora 6/50: elección A/B que adapta el ejemplo (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 6/50 enganche'), 'marcador mejora 6');
+  assert.ok(player.includes('¿Qué te pasa hoy?') && player.includes('Me congelo al hablar'), 'elección visible al abrir');
+  assert.ok(player.includes('adapto tu ejemplo'), 'Kelffren adapta el ejemplo a tu caso');
+});
+
+test('mejora 7/50: vista previa del premio al abrir (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 7/50 enganche'), 'marcador mejora 7');
+  assert.ok(player.includes('Al salir podrás decir'), 'premio visible antes de empezar');
+  assert.ok(player.includes('d.phrases.length') && player.includes('d.xp'), 'frases y XP reales del día');
+});
+
+test('mejora 8/50: seguir donde ibas en un toque desde portada (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('mejora 8/50 enganche'), 'marcador mejora 8');
+  assert.ok(ui.includes('Seguir donde ibas · paso '), 'punto exacto en el botón de portada');
+  assert.ok(ui.includes('kelo-ganar-mas-resume-v1'), 'lee la reanudación real, sin tocar progreso');
+});
+
+test('mejora 9/50: cuenta atrás suave con latido visual sin castigo (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 9/50 enganche'), 'marcador mejora 9');
+  assert.ok(player.includes('sin castigo: si se acaba, te explico y sigues'), 'sin castigo dicho en pantalla');
+  assert.ok(player.includes("classList.toggle('is-heartbeat'"), 'latido en los últimos segundos');
+  assert.ok(css.includes('@keyframes gm-heartbeat'), 'animación de latido');
+});
+
+test('mejora 10/50: destellos dorados en cada acierto (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 10/50 enganche'), 'marcador mejora 10');
+  assert.ok((player.match(/sparkleBurst\(\)/g) || []).length >= 3, 'destellos en primera victoria, Comprueba y Decide');
+  assert.ok(css.includes('@keyframes gm-sparkle-fly'), 'animación de destellos');
+});
+
+test('mejora 11/50: combo de aciertos con multiplicador XP visible (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 11/50 enganche'), 'marcador mejora 11');
+  assert.ok(player.includes("comboChip.textContent = 'COMBO ×'"), 'chip combo con multiplicador');
+  assert.ok(player.includes('Math.min(combo, 5)'), 'multiplicador con techo ×5');
+  assert.ok(player.includes("if (kind === 'fallo') resetCombo()"), 'fallo apaga combo sin culpa');
+  assert.ok(css.includes('@keyframes gm-combo-pop'), 'animación pop del combo');
+});
+
+test('mejora 12/50: Kelffren avanza sobre la barra de progreso (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 12/50 enganche'), 'marcador mejora 12');
+  assert.ok(player.includes('gm-livebar-kf'), 'marcador Kelffren en la barra');
+  assert.ok(player.includes("liveKf.style.left = 'calc(' + pct"), 'Kelffren se mueve con el avance');
+  assert.ok(css.includes('.gm-livebar-kf{'), 'estilo del marcador');
+});
+
+test('mejora 13/50: reacción distinta al acertar, fallar y completar (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 13/50 enganche'), 'marcador mejora 13');
+  assert.ok(player.includes("reactFx('completa')"), 'reacción al completar episodio');
+  assert.ok(player.includes('REACT_TXT'), 'textos de reacción por tipo');
+  assert.ok(css.includes('@keyframes gm-kf-bounce') && css.includes('@keyframes gm-kf-tilt'), 'animaciones distintas acierto/fallo');
+});
+
+test('mejora 14/50: piezas de la frase vuelan a su sitio (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 14/50 enganche'), 'marcador mejora 14');
+  assert.ok(player.includes('gm30-built-fly'), 'última pieza vuela');
+  assert.ok(css.includes('@keyframes gm30-fly-in'), 'animación de vuelo');
+});
+
+test('mejora 15/50: karaoke palabra iluminada al ritmo de la voz (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 15/50 enganche'), 'marcador mejora 15');
+  assert.ok(player.includes('gm-karaoke-word'), 'palabras del subtítulo como piezas karaoke');
+  assert.ok(player.includes('karaokeToken'), 'karaoke anterior se cancela al cambiar de frase');
+  assert.ok(css.includes('.gm-karaoke-word.is-on'), 'palabra encendida en oro');
+});
+
+test('mejora 16/50: tu onda contra la onda nativa (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 16/50 enganche'), 'marcador mejora 16');
+  assert.ok(player.includes('Tu voz contra la nativa'), 'comparación visible tras grabar');
+  assert.ok(player.includes('liveSamples.slice'), 'tu onda sale de tu grabación real');
+  assert.ok(css.includes('.gm-wave-bars.is-mine'), 'onda propia en verde, nativa en oro');
+});

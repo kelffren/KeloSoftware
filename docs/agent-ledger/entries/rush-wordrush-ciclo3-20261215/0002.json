@@ -1,0 +1,38 @@
+{
+  "task": "rush-wordrush-ciclo3-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-wordrush-ciclo3-20261215",
+  "base": "a1d4661c1f5fa0f462434c081aecf1dc724ca899",
+  "summary": "Milestones de combo con burst+streak, corazón perdido suena, fin/racha diaria/cofre/premio con archivos finish/dailyStreak/chestOpen/gem/coin de la familia oficial.",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo3-20261215/"
+  ],
+  "changes": [
+    "sfxFinish/sfxStreakDay/sfxGoal/sfxComboUp/sfxHeart",
+    "combo pop + milestone ×3/×5/×8"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node work/tests/wordrush.test.mjs",
+      "result": "PASS",
+      "evidence": "PASS (ver salida del ciclo)"
+    },
+    {
+      "command": "node herramientas/shot.mjs ciclo3 <pantalla>",
+      "result": "PASS",
+      "evidence": "captura mirada, sin solapes ni cara tapada"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 4: casi-logro honesto.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T10:11:53.000Z",
+  "previous": "72fbd76baf84e19150cadbd00cefa019bb9c07728fe41fa889806061f4274a00"
+}

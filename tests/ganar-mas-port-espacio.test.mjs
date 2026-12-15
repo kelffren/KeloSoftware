@@ -40,3 +40,31 @@ test('Curso sin módulos viejos: fuera «Profundiza» (orden fundador 2026-12-12
   assert.ok(!ui.includes('Profundiza · las lecciones de siempre'));
   assert.ok(ui.includes('Ver Tu ruta'), 'Tu ruta sigue');
 });
+
+test('miniaturas propias días 8-30 y ruta muestra 29-30 (ciclos 2-4 bucle curso): existen y la ruta las usa', () => {
+  for (let d = 8; d <= 30; d++)
+    assert.ok(existsSync(new URL('../site/academy/assets/ganar-mas-espacio/thumb-dia-' + d + '.webp', import.meta.url)), 'thumb-dia-' + d);
+  assert.ok(ui.includes("'thumb-dia-'+d+'.webp'"), 'la ruta usa thumb-dia-N en los 30 días');
+  assert.ok(ui.includes('to=week===4?30:week*7'), 'la semana 4 muestra hasta el día 30');
+  assert.ok(ui.includes('HITO FINAL · Tu conversación de 10 minutos'), 'el cierre visible es el hito final');
+  assert.ok(ui.includes('const GME_TITLES=DAYS.map(d=>d.title)'), 'título de ruta = título de lección, fuente única');
+  assert.ok(!ui.includes('En el hotel: el huésped') && !ui.includes('En el taller: explicar el problema'), 'fuera títulos de otro curso');
+});
+
+test('deuda abierta en días bloqueados (ciclo 6 bucle curso): teaser del hook real, sin desbloquear', () => {
+  assert.ok(ui.includes("else if(locked)"), 'solo días bloqueados enseñan teaser');
+  assert.ok(ui.includes('DAYS[d-1].hook'), 'teaser sale del hook real de la lección, fuente única');
+  assert.ok(ui.includes('gme-tl-teaser'), 'teaser con clase propia');
+  assert.ok(ui.includes('row.disabled=locked'), 'el día sigue bloqueado: deuda abierta, no atajo');
+});
+
+test('Paso 2 pro extendido a días 2–30 (veredicto fundador 2026-12-15): plantilla desde DAYS', () => {
+  const app = readFileSync(new URL('../site/academy/app.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('function gmePaso2Data(day,profile)'), 'datos parametrizados por día');
+  assert.ok(ui.includes('const d=DAYS[day-1]'), 'fuente única DAYS, nada inventado');
+  assert.ok(ui.includes("const flip=day%2===0"), 'Kelffren alterna de lado día a día');
+  assert.ok(ui.includes("phrase.style.whiteSpace='normal'"), 'frase larga envuelve, sin nowrap');
+  assert.ok(css.includes('.gme-kelffren-card.gme-flip'), 'CSS del lado alterno');
+  assert.ok(app.includes("if(mode==='day'){ui.ganarMasLessonPaso2(box,{day:dayN,storage"), 'todos los días entran por Paso 2 pro');
+  assert.ok(!app.includes('dayN===1&&mode'), 'ya no es solo el Día 1');
+});

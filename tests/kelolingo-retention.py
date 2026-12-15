@@ -64,9 +64,11 @@ with sync_playwright() as pw:
     answer()
     page.locator('input:visible').fill('See you tomorrow')
     answer()
+    action('speak-self')
+    answer()
     answer(2)
     shot('05-resultado')
-    assert state()['xp'] == 100 and not state().get('resume')
+    assert state()['xp'] == 110 and not state().get('resume')
     assert state()['errors']['u1l1-x2']['due'] == '2026-12-16'
     assert any(m['claimed'] for m in state()['missions']['items'])
     page.locator('[data-action="calendar"]').scroll_into_view_if_needed()

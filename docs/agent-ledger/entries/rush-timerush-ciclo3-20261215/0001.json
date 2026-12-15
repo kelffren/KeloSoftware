@@ -1,0 +1,28 @@
+{
+  "task": "rush-timerush-ciclo3-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-timerush-ciclo3-20261215",
+  "base": "66506e4b793da0559ba920cfe9a00c5099eb273c",
+  "summary": "Chip «faltan X aciertos para ×N» en partida; acierto/combo/recuperada/supernova/dominada suenan con archivos oficiales lingo (correct_0..4, streak, matchOk, goalReached, unlock), cero osciladores nuevos; jefe atmosférico intacto esperando oído.",
+  "paths": [
+    "site/academy/time-rush/audio.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/rush-loop.css",
+    "site/academy/time-rush/rush-loop.mjs",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo3-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 4: casi-logro y próximo desbloqueo",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T10:17:40.000Z",
+  "previous": null
+}

@@ -1,0 +1,104 @@
+/* KELO Time Rush · Bucle: propósito, misión, casi-logro y Árbol.
+   Mármol crema + dorado KELO, tarjetas propias, sin solapes, ≥44px. */
+.rl-proposito{margin:10px 16px 0;padding:12px 14px;border-radius:18px;text-align:center;
+  background:linear-gradient(160deg,#FFFDF6,#F6ECD4);border:1px solid #E3CF9E;
+  box-shadow:0 6px 18px rgba(120,84,20,.14),inset 0 1px 0 #fff;color:#3A2A10}
+.rl-proposito b{display:block;font-size:16px;line-height:1.25}
+.rl-proposito span{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:#6B551F}
+.rl-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;
+  background:#FFFDF6;border:1px solid #E3CF9E;color:#3A2A10;font-weight:800;font-size:13px}
+/* Fin: otra ronda SIEMPRE visible a un toque (sticky sobre el pliegue) */
+#again{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;
+  box-shadow:0 12px 28px rgba(181,10,34,.35);min-height:64px}
+.rl-combo{margin-top:4px;padding:5px 12px;border-radius:999px;background:#FFF3D6;border:1px solid #E3CF9E;
+  color:#6B4A00;font-size:12.5px;font-weight:850}
+.tr-retained{margin-bottom:84px}
+.rl-casi{margin:10px auto 4px;max-width:340px;padding:12px 14px;border-radius:16px;text-align:center;
+  background:linear-gradient(160deg,#FFF8E1,#F6ECD4);border:1px solid #E3CF9E;color:#5A4300;font-weight:850;font-size:15px;line-height:1.35}
+.rl-fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 12px 0}
+.rl-fila .rl-chip{flex:1 1 auto;justify-content:center;text-align:center}
+.rl-arbol{margin:12px auto 4px;max-width:340px;padding:14px;border-radius:18px;text-align:center;
+  background:linear-gradient(160deg,#F2FBEA,#E4F3D2);border:1px solid #B9D98F;color:#23400E}
+.rl-arbol b{font-size:16px}
+.rl-palabras{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.rl-palabras span{padding:6px 10px;border-radius:999px;background:#fff;border:1px solid #B9D98F;
+  font-size:13px;font-weight:800;color:#2E5A12}
+.rl-mapa{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:999px;
+  background:#2E7D32;color:#fff;font-weight:900;text-decoration:none}
+/* Ciclo 7 · sin solapes: Kelffren en su columna, burbuja abajo, cara libre */
+.rl-laurel{display:block;width:120px;height:14px;margin:0 auto 4px}
+.tr-stage{padding:8px 10px 10px 94px}
+.tr-buddy{left:6px;bottom:6px}
+.tr-buddyline{left:94px;bottom:8px;top:auto;max-width:170px}
+.tr-modebtn{min-height:44px}
+.tr-best{display:inline-flex;align-items:center;gap:6px}
+.rl-proposito{padding:10px 14px}
+.rl-fila .rl-chip{font-size:12.5px;padding:6px 10px}
+@media (max-width:420px){.tr-multi{font-size:64px}}
+/* Ciclo 8 · accesibilidad y cero callejones */
+.tr-stage{padding-bottom:40px}
+.tr-buddyline{max-width:150px;font-size:11.5px}
+.rl-combo{color:#5A3D00}
+a:focus-visible,button:focus-visible{outline:3px solid #B8860B;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.rl-proposito,.rl-casi,.rl-arbol{animation:none;transition:none}}
+
+/* Ciclo 9 · toasts sin tapar botones + Guardián de la Cara.
+   El toast del bus del Árbol (subidas de nivel) usa --kelo-toast-bottom:
+   su carril queda SOBRE «OTRA RONDA» (64px+12) y sobre «Terminar», en la
+   franja muerta entre feedback y botones. pointer-events ya es none en el
+   bus; aquí además nunca se dibuja encima de un botón. */
+:root{--kelo-toast-bottom:calc(92px + env(safe-area-inset-bottom))}
+.tr-end{padding-bottom:170px} /* la tarjeta del Árbol puede scrollear fuera del carril del toast */
+.rl-mapa{scroll-margin-bottom:170px}
+.portada-toast{pointer-events:none;left:12px;right:auto;top:calc(100% + 46px)} /* campana: sobre el título, no sobre Récord ni la cara */
+
+/* Ciclo 11 · tercio inferior sin aire muerto (ronda) y fin compacto.
+   El hueco feedback→Terminar (~115px) se reparte en botones más grandes y
+   respiración útil; nada baja de 44px y en pantallas bajas se revierte. */
+body:not(.mode-dark) .tr-stage{min-height:222px}
+body:not(.mode-dark) .tr-prompt{min-height:88px;margin-bottom:14px}
+body:not(.mode-dark) .tr-answers{gap:12px}
+body:not(.mode-dark) .tr-answers button{min-height:92px;font-size:18px}
+body:not(.mode-dark) .tr-feedback{min-height:54px;margin:12px 0 6px}
+.tr-stop{min-height:48px}
+@media (max-height:700px){
+  body:not(.mode-dark) .tr-stage{min-height:180px}
+  body:not(.mode-dark) .tr-prompt{min-height:64px;margin-bottom:8px}
+  body:not(.mode-dark) .tr-answers button{min-height:74px;font-size:17px}
+  body:not(.mode-dark) .tr-feedback{min-height:40px}
+}
+.tr-retained{margin-bottom:16px} /* el clearance del sticky ya lo da .tr-end */
+.tr-end{gap:10px}
+.tr-voicenote{min-height:44px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}
+.tr-voicenote[hidden]{display:none}
+
+/* Ciclo 12 · Guardián/UI resultado.
+   Toast del bus: carril inicial bajo la cabecera (bus nuevo usa
+   --kelo-toast-top; el viejo --kelo-toast-bottom) y recolocación dinámica
+   en game.mjs fuera del rectángulo de la cara y de los botones.
+   Botones del resultado en dock propio: «Ver mi Árbol» y «OTRA RONDA»
+   lado a lado, sin solape y siempre tocables; el contenido reserva su
+   alto con padding para que nada quede tapado al final del scroll. */
+:root{--kelo-toast-top:calc(64px + env(safe-area-inset-top))}
+.rl-dock{position:sticky;bottom:0;z-index:6;display:flex;gap:10px;align-items:stretch;
+  margin:14px -4px 0;padding:10px 4px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(250,246,238,0),rgba(250,246,238,.94) 26%,#FAF6EE 60%)}
+body.mode-dark .rl-dock{background:linear-gradient(180deg,rgba(16,16,22,0),rgba(16,16,22,.94) 26%,#101016 60%)}
+.rl-dock .rl-mapa{flex:1 1 0;justify-content:center;text-align:center;min-height:58px;padding:10px 8px;font-size:15px;line-height:1.2}
+.rl-dock #again{position:static;flex:1.25 1 0;min-height:58px;margin:0;font-size:17px}
+.tr-end{padding-bottom:24px}
+.rl-mapa{scroll-margin-bottom:96px}
+
+/* Ciclo 14 · aire con propósito en juego: meta de misión + encendidas
+   oficiales siempre visible bajo Terminar; el vacío inferior desaparece. */
+.rl-meta{margin:auto 4px calc(6px + env(safe-area-inset-bottom));padding:12px 14px;border-radius:16px;
+  text-align:center;background:linear-gradient(160deg,#FFFDF6,#F6ECD4);border:1px solid #E3CF9E;
+  color:#3A2A10;font-weight:850;font-size:14.5px;box-shadow:0 6px 18px rgba(120,84,20,.12)}
+.tr-stop{margin-top:2px}
+@media (max-height:700px){.rl-meta{padding:9px 12px;font-size:13.5px}}
+body:not(.mode-dark) .tr-answers{flex:1 1 auto;align-content:stretch}
+body:not(.mode-dark) .tr-answers button{height:100%}
+body:not(.mode-dark) .tr-feedback{min-height:36px;margin:8px 0 2px}
+/* burbuja del compañero sin tapar medidores ES/EN/OÍDO ni SUPERNOVA */
+body:not(.mode-dark) .tr-stage{min-height:238px}
+body:not(.mode-dark) .tr-meters{margin-bottom:42px}

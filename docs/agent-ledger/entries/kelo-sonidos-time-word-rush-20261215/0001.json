@@ -1,0 +1,13 @@
+{
+  "task": "kelo-sonidos-time-word-rush-20261215",
+  "agent": "muse",
+  "branch": "kelo/sonidos-time-word-rush",
+  "seq": 1,
+  "time": "2026-12-15T03:16:16.537149-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Familia sonidos KELO aprobada tambien en Time Rush y Word Rush (orden fundador 2026-12-15 03:14 ET)",
+  "changes": [],
+  "tests": [],
+  "next": "Verificar en vivo 200 tras merge; atmosfericos como candidatas esperando oido"
+}

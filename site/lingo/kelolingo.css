@@ -481,3 +481,47 @@ button,input{touch-action:manipulation}
 /* El aviso "subió a Nivel" lo crea kelo-arbol-bus.js con estilo oscuro en línea: en Lingo se pinta claro. */
 body > div[role="status"][style*="2147483000"]{background:linear-gradient(180deg,#fffdf6,#fff1c9)!important;color:#1f1a14!important;border:2px solid #f2b01e!important;box-shadow:0 8px 24px rgba(31,26,20,.18),0 0 0 3px rgba(255,255,255,.7)!important;font-family:inherit!important}
 .kl-league-row.is-me{background:#fff1c9!important;color:#1f1a14!important;border:2px solid #f2b01e!important}.kl-league-row.is-me *{color:#1f1a14!important}
+
+/* SPEAK (bucle ciclo 1): frase grande, micrófono y vía manual sin bloqueo */
+.kl-speak-phrase{font-size:28px;line-height:1.25;font-weight:900;margin:10px 0;color:var(--ink)}
+.kl-speak-actions{display:grid;gap:10px;margin-top:14px}
+.kl-speak-mic,.kl-speak-self{min-height:56px;width:100%}
+.kl-speak-mic.is-listening{outline:3px solid var(--gold);outline-offset:2px}
+.kl-speak-self.is-selected{border-color:var(--ink);background:#F4F0E4}
+.kl-speak-heard{font-weight:700;margin-top:12px}
+
+/* Fin de curso + ecosistema (bucle ciclos 2-3) */
+.kl-certificate{text-align:center;border:3px solid var(--gold);position:relative;overflow:hidden}
+.kl-cert-title{font-size:24px;font-weight:900;margin:6px 0}
+.kl-cert-seal{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--gold);font-weight:900;letter-spacing:1px;margin:8px auto 0}
+.kl-graduation h1{text-align:center}
+.kl-eco-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kl-eco-link{display:grid;gap:2px;min-height:56px;align-content:center;padding:12px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);text-decoration:none}
+.kl-eco-link span{color:var(--ink-soft);font-size:13px;font-weight:600}
+
+/* Accesibilidad/móvil (bucle ciclo 7): tacto >=44px, letra legible, cara libre.
+   Contraste medido: ink-soft/crema 7.59, gold-ink/crema 5.56, ink/dorado 9.05 (AA).
+   Guardián de la Cara: burbuja del héroe arriba-derecha (left:40%) y guía abajo-
+   izquierda; en el mapa el guía va al lado del nodo con pointer-events:none;
+   ningún overlay entra en el rectángulo de la cara. */
+.kl-icon-btn{width:44px;height:44px;min-width:44px;min-height:44px}
+.kl-listen{min-height:44px}
+.kl-token{min-height:44px}
+.kl-match-item{min-height:48px}
+.kl-nav-btn{font-size:12px;min-height:52px}
+.kl-note{font-size:13px}
+.kl-chip{font-size:14px}
+.kl-eco-link{min-height:60px}
+@media (max-width:380px){.kl-ex-q{font-size:20px}.kl-speak-phrase{font-size:25px}.kl-results{gap:8px}}
+@media (prefers-reduced-motion: reduce){.kl-confetti i,.kl-speak-mic.is-listening{animation:none!important;transition:none!important}}
+
+/* Ruta densa A1→C1: insignia de nivel, tarjeta de densidad, explicación con voz */
+.kl-level{display:inline-block;background:var(--ink);color:var(--gold);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:900;letter-spacing:.06em;vertical-align:2px}
+.kl-unit-head .kl-level{background:var(--gold);color:var(--ink)}
+.kl-route{display:flex;align-items:stretch;gap:4px;flex-wrap:wrap}
+.kl-route-chip{display:grid;justify-items:center;gap:0;border:1px solid var(--line);border-radius:12px;padding:6px 8px;opacity:.45;min-width:52px}
+.kl-route-chip.is-live{opacity:1;border-color:var(--gold);background:var(--gold-soft)}
+.kl-route-chip small{font-size:10px;color:var(--ink-soft);text-align:center}
+.kl-route-arrow{align-self:center;color:var(--ink-soft);font-weight:900}
+.kl-tip p{margin:6px 0}
+.kl-explica-btn{min-height:44px;margin-top:4px}

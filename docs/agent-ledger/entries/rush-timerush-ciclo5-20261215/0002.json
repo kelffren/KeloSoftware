@@ -1,0 +1,41 @@
+{
+  "task": "rush-timerush-ciclo5-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-timerush-ciclo5-20261215",
+  "base": "6bdd614e61b34a68e722eaee5cf3386052405cd2",
+  "summary": "Misión diaria rotativa (aciertos/rondas/puntos) y racha de días seguidos en portada, persistentes en clave nueva kelo.timerush.bucle.v1 sin tocar progreso existente.",
+  "paths": [
+    "site/academy/time-rush/audio.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/rush-loop.css",
+    "site/academy/time-rush/rush-loop.mjs",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo5-20261215/"
+  ],
+  "changes": [
+    "Misión diaria rotativa (aciertos/rondas/puntos) y racha de días seguidos en portada, persistentes en clave nueva kelo.timerush.bucle.v1 sin tocar progreso existente."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test work/tests/timerush.test.mjs",
+      "result": "PASS",
+      "evidence": "PASS (ver AUDITORIA/reporte)"
+    },
+    {
+      "command": "node harness.mjs ciclo5",
+      "result": "PASS",
+      "evidence": "capturas/ciclo5-*.png mirada"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 6: Árbol visible al terminar",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T10:18:30.000Z",
+  "previous": "4d54bc92b40815782a3219eb9b92d965fbbdbb0ec6154a9652bf64253193ba1a"
+}

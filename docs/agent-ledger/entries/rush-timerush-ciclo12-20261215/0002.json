@@ -1,0 +1,44 @@
+{
+  "task": "rush-timerush-ciclo12-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-timerush-ciclo12-20261215",
+  "base": "39bc745e776cc432c74ecb99e30ad6cf45ac4b61",
+  "summary": "Toast del bus recolocado dinámicamente fuera de la cara de Kelffren y de botones/textos (carriles centro/laterales, sin carril = fuera de pantalla); «Ver mi Árbol» y «OTRA RONDA» en dock lado a lado sin solape, ambos tocables; «Aprende inglés» ya no lo tapa el brazo.",
+  "paths": [
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/portada.css",
+    "site/academy/time-rush/rush-loop.css",
+    "site/academy/time-rush/rush-loop.mjs",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo12-20261215/"
+  ],
+  "changes": [
+    "game.mjs: vigilarToastBus/rectsProtegidos/colocarToastBus + montarDockResultado",
+    "rush-loop.css: .rl-dock sticky, --kelo-toast-top",
+    "index.html: #rlDock + #rlMapa",
+    "portada.css: lede 23.5px con halo crema"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test work/tests/timerush.test.mjs",
+      "result": "PASS",
+      "evidence": "PASS"
+    },
+    {
+      "command": "node verificar12.mjs ciclo12c",
+      "result": "PASS",
+      "evidence": "toast l10 t104 cara libre, botones sin solape tocables (elementFromPoint), capturas ciclo12c-* miradas 390x844"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 13: conteo único oficial X/721.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T12:34:43.000Z",
+  "previous": "fca6abdb26632c09f2743553196f5e90a325abe33be23bb4f1be9ee5660dbb2d"
+}

@@ -1,0 +1,41 @@
+{
+  "task": "rush-timerush-ciclo6-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-timerush-ciclo6-20261215",
+  "base": "e15da2ef12d7b7a0a1b8517d2f9e2f31fb835796",
+  "summary": "Panel verde al terminar: palabras nuevas encendidas esta ronda (chips con las frases acertadas), total encendidas y botón al mapa del Árbol; usa la API existente de kelo-arbol-bus.js sin tocarla.",
+  "paths": [
+    "site/academy/time-rush/audio.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/rush-loop.css",
+    "site/academy/time-rush/rush-loop.mjs",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo6-20261215/"
+  ],
+  "changes": [
+    "Panel verde al terminar: palabras nuevas encendidas esta ronda (chips con las frases acertadas), total encendidas y botón al mapa del Árbol; usa la API existente de kelo-arbol-bus.js sin tocarla."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test work/tests/timerush.test.mjs",
+      "result": "PASS",
+      "evidence": "PASS (ver AUDITORIA/reporte)"
+    },
+    {
+      "command": "node harness.mjs ciclo6",
+      "result": "PASS",
+      "evidence": "capturas/ciclo6-*.png mirada"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 7: UI mármol/dorado, sin solapes",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T10:18:55.000Z",
+  "previous": "fb859d803113ffbf25100b020125c29d8d9517169a9108d8e02bf3751557798e"
+}

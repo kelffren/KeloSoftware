@@ -1,0 +1,25 @@
+{
+  "task": "rush-arbol-ciclo2-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-arbol-ciclo2-20261215",
+  "base": "5afb0248d3158f40b1f84ab4ee5a0c535ef548bf",
+  "summary": "La misión dice qué palabra está a X pts de subir de nivel (tocable, vuela a ella) y cuántas faltan para el próximo hito de encendidas con barra.",
+  "paths": [
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "tests/arbol.test.mjs",
+    "docs/agent-ledger/entries/rush-arbol-ciclo2-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 3: ceremonia y sonido oficial",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T11:33:07.000Z",
+  "previous": null
+}

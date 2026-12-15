@@ -103,14 +103,14 @@ test('sfx: los eventos nuevos están enganchados en la app', () => {
   const main = read('main.mjs'), fx = read('fx.mjs'), rpg = read('rpg-chest.mjs');
   for (const m of ['sounds.check()', 'sounds.noHearts()', 'sounds.onboardingDone()', 'sounds.offer()', 'sounds.tab()', 'sounds.deselect()', 'sounds.coin()', 'sounds.dailyStreak()', 'sounds.goalReached()', '{ sounds }']) assert.ok(main.includes(m), 'main sin ' + m);
   assert.ok(fx.includes('chestShake') && fx.includes('modalClose')); assert.ok(rpg.includes('modalOpen') && rpg.includes('modalClose'));
-  assert.ok(main.includes("sounds.mjs?v=v10-1"));
+  assert.ok(main.includes("sounds.mjs?v=v11-1"));
 });
 
 test('sfx: NOTICE.md registra cada pack con URL y licencia CC0; sin ElevenLabs ni Duolingo como fuente; demo sin enlazar', () => {
   const notice = read('NOTICE.md');
   for (const pack of ['interface-sounds', 'ui-audio', 'impact-sounds', 'casino-audio', 'music-jingles']) assert.ok(notice.includes('https://kenney.nl/assets/' + pack), pack);
   assert.ok(/CC0/.test(notice) && notice.includes('v9 · Pack profesional')); for (const f of SFX_ALL_FILES) assert.ok(notice.includes('| ' + f + ' |'), 'NOTICE sin ' + f);
-  for (const m of Object.values(manifest.events)) for (const s of m.sources) assert.ok(/^(interface-sounds|ui-audio|impact-sounds|casino-audio|music-jingles)\//.test(s), 'fuente no permitida: ' + s);
+  for (const m of Object.values(manifest.events)) for (const s of m.sources) assert.ok(/^(interface-sounds|ui-audio|impact-sounds|casino-audio|music-jingles|kelo-original)\//.test(s), 'fuente no permitida: ' + s);
   assert.ok(existsSync(new URL('LICENSES-KENNEY.txt', dir)));
   const demo = read('sfx-demo.html'); assert.ok(demo.includes('noindex'));
   for (const f of ['index.html', 'main.mjs', 'render.mjs']) assert.ok(!read(f).includes('sfx-demo'), f + ' enlaza la demo');

@@ -13,13 +13,13 @@ import { parseManifest, lookupAudio, speak } from '../site/lingo/audio.mjs';
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const ORDERS = ALL_EXERCISES.filter(e => e.type === 'ORDER');
 
-test('ORDER: las 24 frases muestran el texto de cada palabra y se pueden resolver', () => {
-  assert.equal(ORDERS.length, 24);
+test('ORDER: las frases de cada lección muestran el texto de cada palabra y se pueden resolver', () => {
+  assert.equal(ORDERS.length, await_course().units.flatMap(u => u.lessons).length);
   for (const ex of ORDERS) {
     const html = R.exerciseHTML(ex, {});
     const pool = [...html.matchAll(/data-action="pick-token" data-token="(\d+)">([^<]+)<\/button>/g)];
     assert.equal(pool.length, ex.tokens.length, ex.id + ': una ficha por palabra');
-    for (const [, i, text] of pool) assert.equal(text, ex.tokens[Number(i)], ex.id + ': ficha con su palabra');
+    for (const [, i, text] of pool) assert.equal(text, R.esc(ex.tokens[Number(i)]), ex.id + ': ficha con su palabra');
     // Resolver en orden: tomar cada palabra de la respuesta
     const words = ex.answer.replace(/[?.!,]/g, '').split(' ');
     const used = []; 
@@ -29,7 +29,7 @@ test('ORDER: las 24 frases muestran el texto de cada palabra y se pueden resolve
     // Tras colocar la primera ficha: sale del pool y aparece en la respuesta con su texto
     const html2 = R.exerciseHTML(ex, { order: [used[0]] });
     assert.equal([...html2.matchAll(/data-action="pick-token"/g)].length, ex.tokens.length - 1);
-    assert.match(html2, new RegExp('data-action="unpick-token" data-token="' + used[0] + '">' + ex.tokens[used[0]] + '<'));
+    assert.match(html2, new RegExp('data-action="unpick-token" data-token="' + used[0] + '">' + R.esc(ex.tokens[used[0]]) + '<'));
   }
 });
 
@@ -67,8 +67,8 @@ test('móvil: sin botones fijos RPG en index, aviso del Árbol por encima del pi
   const idx = read('site/lingo/index.html');
   assert.doesNotMatch(idx, /position:fixed/);
   assert.match(R.homeHTML(E.freshState(), (await_course()), new Date()), /kl-rpg-links[\s\S]*rpg\/\?tab=jefes[\s\S]*rpg\/\?tab=maestria/);
-  assert.match(read('site/kelo-arbol-bus.js'), /bottom:var\(--kelo-toast-bottom,/);
-  assert.match(read('site/lingo/kelolingo.css'), /--kelo-toast-bottom:calc\(104px/);
+  assert.match(read('site/kelo-arbol-bus.js'), /top:var\(--kelo-toast-top,/);
+  assert.match(read('site/lingo/juice.css'), /bottom: auto !important/);
   assert.match(read('site/academy/kelo-lingo.mjs'), /lingo\/\?embed=1/);
   assert.match(read('site/lingo/kelolingo.css'), /\.kl-embedded \.kl-nav\{order:1/);
 });

@@ -156,36 +156,6 @@
    "accion": "iniciar"
   },
   {
-   "id": "kelo-ingles-que-paga-mod01-mecanico-20261214",
-   "tipo": "video",
-   "nombre": "INGLÉS QUE PAGA 1: el mecánico te quiere cobrar de más, di esto y pagas lo justo",
-   "titulo": "INGLÉS QUE PAGA 1: el mecánico te quiere cobrar de más, di esto y pagas lo justo",
-   "fecha": "2026-12-14T18:18:56-05:00",
-   "url": "https://muse.ai/files/1271298526072844/1186349903905043/9f9s8okc1qs2k6w6280lekbt/ingles-que-paga-modulo-01-mecanico-v1.mp4",
-   "sha256": "46e0a4cdae6ab7e4cd1d0af2340893155d9596927041dd93f888e47e944c5123",
-   "modo": "bolsa"
-  },
-  {
-   "id": "kelo-ingles-que-paga-mod02-aeropuerto-20261214",
-   "tipo": "video",
-   "nombre": "INGLÉS QUE PAGA 2: perdiste el vuelo y la maleta, di esto y te salvan el viaje",
-   "titulo": "INGLÉS QUE PAGA 2: perdiste el vuelo y la maleta, di esto y te salvan el viaje",
-   "fecha": "2026-12-14T18:27:28-05:00",
-   "url": "https://muse.ai/files/1271298526072844/1941438360602699/zti3zq7wye9ei4cdl7s2jzn8/ingles-que-paga-modulo-02-aeropuerto-v1.mp4",
-   "sha256": "6ca6b297145bde3248d900b9a2473bd38ddbe29b4f790a805affd97a3ace6402",
-   "modo": "bolsa"
-  },
-  {
-   "id": "kelo-ingles-que-paga-mod03-tienda-20261214",
-   "tipo": "video",
-   "nombre": "INGLÉS QUE PAGA 3: te cobraron mal en la tienda, di esto y te devuelven tu dinero",
-   "titulo": "INGLÉS QUE PAGA 3: te cobraron mal en la tienda, di esto y te devuelven tu dinero",
-   "fecha": "2026-12-14T19:00:42-05:00",
-   "url": "https://muse.ai/files/1271298526072844/1938176544015819/sqngoolw1i1eadfcu8nublhn/ingles-que-paga-modulo-03-tienda-v1.mp4",
-   "sha256": "fe067172e718a0af4dd7944746419ca78c52a8b4fb71748e9bddf3aa4dc633c9",
-   "modo": "bolsa"
-  },
-  {
    "id": "kelo-ingles-que-paga-mod01-mecanico-20261214-ahora-1410",
    "tipo": "video",
    "nombre": "INGLÉS QUE PAGA 1: el mecánico te quiere cobrar de más, di esto y pagas lo justo",
@@ -204,36 +174,6 @@
    "url": "https://muse.ai/files/1271298526072844/1941438360602699/zti3zq7wye9ei4cdl7s2jzn8/ingles-que-paga-modulo-02-aeropuerto-v1.mp4",
    "sha256": "6ca6b297145bde3248d900b9a2473bd38ddbe29b4f790a805affd97a3ace6402",
    "modo": "siguiente"
-  },
-  {
-   "id": "kelo-ingles-que-paga-mod04-hotel-20261214",
-   "tipo": "video",
-   "nombre": "INGLÉS QUE PAGA 4: el hotel te quiere cobrar de más, di esto y duermes tranquilo",
-   "titulo": "INGLÉS QUE PAGA 4: el hotel te quiere cobrar de más, di esto y duermes tranquilo",
-   "fecha": "2026-12-14T19:38:12-05:00",
-   "url": "https://muse.ai/files/1271298526072844/1105718435827384/iiccxfbzdmti5r7bj3klqbhs/ingles-que-paga-modulo-04-hotel-v1.mp4",
-   "sha256": "7edf749aadf5355609815c0050abb927192a39bf09e17418f7047b447e8ef66e",
-   "modo": "bolsa"
-  },
-  {
-   "id": "kelo-ingles-que-paga-mod05-farmacia-20261214",
-   "tipo": "video",
-   "nombre": "INGLÉS QUE PAGA 5: en la farmacia no te entienden, di esto y sales con tu medicina",
-   "titulo": "INGLÉS QUE PAGA 5: en la farmacia no te entienden, di esto y sales con tu medicina",
-   "fecha": "2026-12-14T19:51:34-05:00",
-   "url": "https://muse.ai/files/1271298526072844/1691649469273721/07gl9ssg41zoxszd51jr0bnj/ingles-que-paga-modulo-05-farmacia-v1.mp4",
-   "sha256": "3d7cdda60b922803a4d4b5dda7bfd6adc17402b4fd0848c9e640676bacd6479f",
-   "modo": "bolsa"
-  },
-  {
-   "id": "kelo-ingles-que-paga-mod06-barberia-20261214",
-   "tipo": "video",
-   "nombre": "INGLÉS QUE PAGA 6: en la barbería te cortan como quieren, di esto y sales como quieres",
-   "titulo": "INGLÉS QUE PAGA 6: en la barbería te cortan como quieren, di esto y sales como quieres",
-   "fecha": "2026-12-14T20:13:48-05:00",
-   "url": "https://muse.ai/files/1271298526072844/1030695016144998/l9wxtp80j9hq2fs6ojfkt8kw/ingles-que-paga-modulo-06-barberia-v1.mp4",
-   "sha256": "7e3be425f58933e886611b40e880d8927a6296b9c8a05d7406023e44121051e2",
-   "modo": "bolsa"
   },
   {
    "id": "kelo-controlador-publicidad-prueba-20261214-1531",
@@ -507,6 +447,386 @@
    "fecha": "2026-12-14T23:12:43.451535-05:00",
    "url": "https://muse.ai/files/1271298526072844/1922102349232162/pdhpbi6g1er1f7pzplksyysf/ingles-que-paga-modulo-45-manejo-v1.mp4",
    "sha256": "75834df7c3f413e0a7fcad01cf196d4f075b79071ab7a031bd86f0064e6100ab",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod24-peaje-gasolinera-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 24: peaje y gasolinera, di esto y sigue tu camino",
+   "titulo": "INGLÉS QUE PAGA 24: peaje y gasolinera, di esto y sigue tu camino",
+   "fecha": "2026-12-15T05:13:16-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2077814922916009/nq7ojgd4k4neinbc88qwdy8s/ingles-que-paga-modulo-24-peaje-gasolinera-v1.mp4",
+   "sha256": "f6d097e71a594c3a1164319817551b11bf9f4f47c72f15a88ed639d905b4c071",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod25-llantas-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 25: llantas sin engaños, di esto y ruedas seguro",
+   "titulo": "INGLÉS QUE PAGA 25: llantas sin engaños, di esto y ruedas seguro",
+   "fecha": "2026-12-15T05:27:03-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1420035003360107/krvgj2z9g7xi7qco242nx03z/ingles-que-paga-modulo-25-llantas-v1.mp4",
+   "sha256": "e70a00a91f9293c21097a5b1101549ccd080bac789ba9f9ffc5b1f395cf245ab",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod45-manejo-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 45: clases de manejo, di esto y apruebas tu examen",
+   "titulo": "INGLÉS QUE PAGA 45: clases de manejo, di esto y apruebas tu examen",
+   "fecha": "2026-12-15T05:32:28-05:00",
+   "url": "https://muse.ai/files/1271298526072844/4591291304451106/53a99uv9i14kk7kuivrpxnju/ingles-que-paga-modulo-45-manejo-v1.mp4",
+   "sha256": "75834df7c3f413e0a7fcad01cf196d4f075b79071ab7a031bd86f0064e6100ab",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod20-veterinario-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 20: veterinario sin sorpresas, di esto y cuidas a tu perro",
+   "titulo": "INGLÉS QUE PAGA 20: veterinario sin sorpresas, di esto y cuidas a tu perro",
+   "fecha": "2026-12-15T05:46:55-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1177973235118848/in7xg6t0rhxgbokr8sbtmr2i/ingles-que-paga-modulo-20-veterinario-v1.mp4",
+   "sha256": "9997f8e6a75f40bf1a899f65510c5ecb3d80a499308284fdfe1af14788de77ee",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod22-licencia-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 22: licencia sin vueltas, di esto en el DMV y sales manejando",
+   "titulo": "INGLÉS QUE PAGA 22: licencia sin vueltas, di esto en el DMV y sales manejando",
+   "fecha": "2026-12-15T06:01:26-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1600184511916348/c3zsg6hy2yf200rn7ywylswo/ingles-que-paga-modulo-22-licencia-v1.mp4",
+   "sha256": "06dfdf2a642bcccc3d1266dbd9ef38089edc99816328a13146a538910a7aa0da",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod23-multa-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 23: multa de tránsito, di esto y sales bien",
+   "titulo": "INGLÉS QUE PAGA 23: multa de tránsito, di esto y sales bien",
+   "fecha": "2026-12-15T06:22:34-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1175641408247883/898e3k2v9bcfe7pawvghdz7p/ingles-que-paga-modulo-23-multa-v1.mp4",
+   "sha256": "9eaebf4c592b714111c32c927cd4c36eba2633d74fee606677c2e55958d66578",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod26-aire-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 26: aire acondicionado roto, di esto y duermes fresco",
+   "titulo": "INGLÉS QUE PAGA 26: aire acondicionado roto, di esto y duermes fresco",
+   "fecha": "2026-12-15T06:40:32-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1767519728275284/5km8jc39s55crlo1cigtlz6b/ingles-que-paga-modulo-26-aire-v1.mp4",
+   "sha256": "698ecd744928eba7e5bf607a507ab93c52c211e202a7f68c0e8f24428f91f9de",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod27-cerrajero-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 27: cerrajero sin abuso, di esto y entras a tu casa",
+   "titulo": "INGLÉS QUE PAGA 27: cerrajero sin abuso, di esto y entras a tu casa",
+   "fecha": "2026-12-15T06:56:26-05:00",
+   "url": "https://muse.ai/files/1271298526072844/4476752619244159/y9iywa4qpk4odmww0hahs8gq/ingles-que-paga-modulo-27-cerrajero-v1.mp4",
+   "sha256": "dada866a0bf826a2a4a31823eea9e391873b82a0ab7819e34a3a817fbc5581f0",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod28-fumigacion-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 28: fumigación sin miedo, di esto y tu casa queda limpia",
+   "titulo": "INGLÉS QUE PAGA 28: fumigación sin miedo, di esto y tu casa queda limpia",
+   "fecha": "2026-12-15T07:08:50-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1144845515032466/jplsw7lnal29u0hv1yad5h03/ingles-que-paga-modulo-28-fumigacion-v1.mp4",
+   "sha256": "ebaf48876dbce62caf4e9ca1a808c82eb012939e0cd14c503f56518918c958c2",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod29-jardineria-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 29: jardinería sin abusos, di esto y tu patio brilla",
+   "titulo": "INGLÉS QUE PAGA 29: jardinería sin abusos, di esto y tu patio brilla",
+   "fecha": "2026-12-15T07:24:12-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1858643912040246/hispdxocl9f38cm3ay8sax9p/ingles-que-paga-modulo-29-jardineria-v1.mp4",
+   "sha256": "3d97978944b3e0b3e74ac383d2bf24f1e0caad77040d12a69e2625904fb87dbb",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod30-limpieza-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 30: limpieza de casa, di esto y contratas bien",
+   "titulo": "INGLÉS QUE PAGA 30: limpieza de casa, di esto y contratas bien",
+   "fecha": "2026-12-15T07:37:01-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1511688397593164/4j4yhxfxz9lw312bun0gphdm/ingles-que-paga-modulo-30-limpieza-v1.mp4",
+   "sha256": "254df889906d307e70d7fa8db1076c9cfe7760eb2c07d2ba5eecaa8894f16ab5",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod31-ninera-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 31: niñera de confianza, di esto y sales tranquilo",
+   "titulo": "INGLÉS QUE PAGA 31: niñera de confianza, di esto y sales tranquilo",
+   "fecha": "2026-12-15T07:51:02-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1511359630937005/rvfc1mt3z4v6qp1q1fa61pbi/ingles-que-paga-modulo-31-ninera-v1.mp4",
+   "sha256": "60ec6ae81a637499783a556c3b09422d17bf29a9125aa7edaa09d346a61a6dcc",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod32-peluqueria-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 32: peluquería sin desastres, di esto y sales como quieres",
+   "titulo": "INGLÉS QUE PAGA 32: peluquería sin desastres, di esto y sales como quieres",
+   "fecha": "2026-12-15T08:14:43-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1468676575449194/ic701g5euxy4tkmydip11zdo/ingles-que-paga-modulo-32-peluqueria-v1.mp4",
+   "sha256": "acc052e288b76bcbeff13ba140f9b66a8cc5a4036628a518c6a5bd72ee8b3a12",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod33-optica-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 33: óptica sin pagar de más, di esto y ves claro",
+   "titulo": "INGLÉS QUE PAGA 33: óptica sin pagar de más, di esto y ves claro",
+   "fecha": "2026-12-15T08:26:53-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1878044916579548/rpyi28ptbm4lqqi4f19k6ya7/ingles-que-paga-modulo-33-optica-v1.mp4",
+   "sha256": "55af2263d2f47fba2a64dfaa81dc98719c748faaa7ecf6a18876a01a1fb2365f",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod34-fisioterapia-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 34: fisioterapia sin miedo, di esto y te recuperas",
+   "titulo": "INGLÉS QUE PAGA 34: fisioterapia sin miedo, di esto y te recuperas",
+   "fecha": "2026-12-15T08:40:34-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1947136693364036/o776c5wvo7si7ujp3n4vl1mr/ingles-que-paga-modulo-34-fisioterapia-v1.mp4",
+   "sha256": "6e995476ad148ed5d7adc499675ab8f6dec9e39192ce642cec8c4e28c3cc6278",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod35-urgencia-dental-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 35: urgencia dental, di esto y sales del dolor",
+   "titulo": "INGLÉS QUE PAGA 35: urgencia dental, di esto y sales del dolor",
+   "fecha": "2026-12-15T08:57:05-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2199365310669429/ynd53pclz1w8d4rgszeee6md/ingles-que-paga-modulo-35-urgencia-dental-v1.mp4",
+   "sha256": "49e1e3f72571eb14bdb7b1bb95868708cc90a7f3332e5701be3d44cd8152b6f7",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod44-voluntariado-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 44: voluntariado",
+   "titulo": "INGLÉS QUE PAGA 44: voluntariado",
+   "fecha": "2026-12-15T04:38:01.593447-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1474179504826536/vvvv9qqyt68s9zl4sy5scss1/ingles-que-paga-modulo-44-voluntariado-v1.mp4",
+   "sha256": "c9e3f9464a568f963304448fd97850ffd3925fdee831a7a115cf89729ffdbdd0",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod01-mecanico-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 1: el mecánico te quiere cobrar de más, di esto y pagas lo justo",
+   "titulo": "INGLÉS QUE PAGA 1: el mecánico te quiere cobrar de más, di esto y pagas lo justo",
+   "fecha": "2026-12-15T09:39:35-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1726664505911404/2kg06dths3r9x6jfi7cgr3cf/ingles-que-paga-modulo-01-mecanico-v1.mp4",
+   "sha256": "62b6ea6efa8a8ad9994215c3a1d2f8191d52bfec5625c971a333781a78f3e4dc",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod02-aeropuerto-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 2: perdiste el vuelo y la maleta, di esto y te salvan el viaje",
+   "titulo": "INGLÉS QUE PAGA 2: perdiste el vuelo y la maleta, di esto y te salvan el viaje",
+   "fecha": "2026-12-15T09:39:57-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1678068510670898/w0ftjuxpx3takkt379a7sci5/ingles-que-paga-modulo-02-aeropuerto-v1.mp4",
+   "sha256": "6df3bf5d2af68a0015cb9630083d45b0845cb7aa76e42ba0d66d954f3611a15d",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod03-tienda-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 3: te cobraron mal en la tienda, di esto y te devuelven tu dinero",
+   "titulo": "INGLÉS QUE PAGA 3: te cobraron mal en la tienda, di esto y te devuelven tu dinero",
+   "fecha": "2026-12-15T09:40:24-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1190498593350784/kqcsdsrz2fd5jphosh373hk3/ingles-que-paga-modulo-03-tienda-v1.mp4",
+   "sha256": "c84fc72ce5b4a3edc52a1bd945eb69575d0d6f3d8b43570e67e348a1613b5996",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod04-hotel-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 4: el hotel te quiere cobrar de más, di esto y duermes tranquilo",
+   "titulo": "INGLÉS QUE PAGA 4: el hotel te quiere cobrar de más, di esto y duermes tranquilo",
+   "fecha": "2026-12-15T09:40:48-05:00",
+   "url": "https://muse.ai/files/1271298526072844/4346279502175740/6f9n25yf363s0oati14uhryf/ingles-que-paga-modulo-04-hotel-v1.mp4",
+   "sha256": "3f16197750f9290a35aaa27205953671af6bd4dfb61465a48192615fbb947935",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod05-farmacia-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 5: en la farmacia no te entienden, di esto y sales con tu medicina",
+   "titulo": "INGLÉS QUE PAGA 5: en la farmacia no te entienden, di esto y sales con tu medicina",
+   "fecha": "2026-12-15T09:41:46-05:00",
+   "url": "https://muse.ai/files/1271298526072844/30265957419663269/cyzks4q7w1mink3x11g85szl/ingles-que-paga-modulo-05-farmacia-v1.mp4",
+   "sha256": "4e236ce28d4c24f76162564db73c6d769b654d973c4a5b37ec58211a32361e49",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod06-barberia-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 6: en la barbería te cortan como quieren, di esto y sales como quieres",
+   "titulo": "INGLÉS QUE PAGA 6: en la barbería te cortan como quieren, di esto y sales como quieres",
+   "fecha": "2026-12-15T09:42:21-05:00",
+   "url": "https://muse.ai/files/1271298526072844/925318610604870/oll57zaubjx6fgba0e6a9wxl/ingles-que-paga-modulo-06-barberia-v1.mp4",
+   "sha256": "b4f4c3e689a77cb4ae1639aaa25222491c9279bab049af6b7aba53785bc884cf",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod07-mudanza-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 7: mudanza",
+   "titulo": "INGLÉS QUE PAGA 7: mudanza",
+   "fecha": "2026-12-15T04:48:15.964017-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1188909527025363/0v52p433t8np7p57fzq683rq/ingles-que-paga-modulo-07-mudanza-v1.mp4",
+   "sha256": "ec2aa08630edb4706d10993f2490a551eb8d8c6713f52c0aa50a8d3be872e073",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod08-vecino-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 8: vecino",
+   "titulo": "INGLÉS QUE PAGA 8: vecino",
+   "fecha": "2026-12-15T04:48:27.681718-05:00",
+   "url": "https://muse.ai/files/1271298526072844/4280146352283612/sdmz1kcdt6i9qkxetzkonbwo/ingles-que-paga-modulo-08-vecino-v1.mp4",
+   "sha256": "f3d0f583ec003db74300bc1ab242d8070bade9ed5d65876089c639fa63eeb2d2",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod09-plomero-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 9: plomero",
+   "titulo": "INGLÉS QUE PAGA 9: plomero",
+   "fecha": "2026-12-15T04:48:37.148255-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1801339247609928/7hcmnqmhwaf8fnbrqkiujdf1/ingles-que-paga-modulo-09-plomero-v1.mp4",
+   "sha256": "e8ed519cae7e1996569fd0fb7b39cd05b618592a8acc4e23367375e3b72ba56e",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod10-internet-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 10: internet",
+   "titulo": "INGLÉS QUE PAGA 10: internet",
+   "fecha": "2026-12-15T04:49:46.050566-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2337900677001925/jhgfezro1378ebcgdrx1874n/ingles-que-paga-modulo-10-internet-v1.mp4",
+   "sha256": "b077e350097086919896f8ed1062356247c6ab7c362ea0d9c338d2dda23c039f",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod11-grua-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 11: grua",
+   "titulo": "INGLÉS QUE PAGA 11: grua",
+   "fecha": "2026-12-15T04:50:28.599434-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1670747181187030/yk5mgs0v45rgaxqw2l1mo9jz/ingles-que-paga-modulo-11-grua-v1.mp4",
+   "sha256": "f954b3f5770d048f4529f115b998754abc543d6e8b07f43401c59ceaa203cf56",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod38-alquiler-carro-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 38: alquiler-carro",
+   "titulo": "INGLÉS QUE PAGA 38: alquiler-carro",
+   "fecha": "2026-12-15T04:50:47.540484-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1519561830272934/0d1p8d5brlljce00j376hqky/ingles-que-paga-modulo-38-alquiler-carro-v1.mp4",
+   "sha256": "e4d6fb3362a2f4cf4cabb756f2f8030a73e5632527b9cb7d1a0c65ccc79a350f",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod36-conexion-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 36: conexión perdida, di esto y llegas igual",
+   "titulo": "INGLÉS QUE PAGA 36: conexión perdida, di esto y llegas igual",
+   "fecha": "2026-12-15T14:57:56-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2293319051526226/pdq48qso0fyup2de838dtaxl/ingles-que-paga-modulo-36-conexion-v1.mp4",
+   "sha256": "2778929aeda6053786e79c059469ee02d8a70225f03583fbe89259d76d853b90",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod37-equipaje-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 37: equipaje extra, di esto y no pagas una fortuna",
+   "titulo": "INGLÉS QUE PAGA 37: equipaje extra, di esto y no pagas una fortuna",
+   "fecha": "2026-12-15T15:09:44-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1130710316432776/vjqiydy5xhggf8kbudg03wnp/ingles-que-paga-modulo-37-equipaje-v1.mp4",
+   "sha256": "2670eb4da951833b37692b39c93694c5e813ef38e8c3bb7f49c769f635f01d7d",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod38-alquiler-carro-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 38: alquiler de carro, di esto y manejas tranquilo",
+   "titulo": "INGLÉS QUE PAGA 38: alquiler de carro, di esto y manejas tranquilo",
+   "fecha": "2026-12-15T15:10:19-05:00",
+   "url": "https://muse.ai/files/1271298526072844/4647417108833642/8bhbalwkzbgvfntuw4n6k0k9/ingles-que-paga-modulo-38-alquiler-carro-v1.mp4",
+   "sha256": "e4d6fb3362a2f4cf4cabb756f2f8030a73e5632527b9cb7d1a0c65ccc79a350f",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod39-tour-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 39: tour guiado, di esto y disfrutas la ciudad",
+   "titulo": "INGLÉS QUE PAGA 39: tour guiado, di esto y disfrutas la ciudad",
+   "fecha": "2026-12-15T16:16:26-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1932005347962553/p8opfbyjnatslew6oatqlsf1/ingles-que-paga-modulo-39-tour-v1.mp4",
+   "sha256": "ff28b8e9778baff1d6f37024be12ae0da124c997b74ab8eeb54553edb5048592",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod40-cine-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 40: cine sin enredos, di esto y disfrutas la película",
+   "titulo": "INGLÉS QUE PAGA 40: cine sin enredos, di esto y disfrutas la película",
+   "fecha": "2026-12-15T16:31:55-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2021740195188857/qugry5qx6n3wn5lk6v7gmays/ingles-que-paga-modulo-40-cine-v1.mp4",
+   "sha256": "4d8afafbbded1da337596484c1d26894fd68343593146cc4cf79293cfecd0990",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod41-concierto-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 41: concierto",
+   "titulo": "INGLÉS QUE PAGA 41: concierto",
+   "fecha": "2026-12-15T11:47:40.954436-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1647504670462406/um7l3ri06sz3hug0w0d87gwk/ingles-que-paga-modulo-41-concierto-v1.mp4",
+   "sha256": "7fd75f6fa26aa2bd18cf640c1bd4beca2700db4659344c3e28c7683d907fc753",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod41-concierto-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 41: concierto sin perderte, di esto y disfrutas la noche",
+   "titulo": "INGLÉS QUE PAGA 41: concierto sin perderte, di esto y disfrutas la noche",
+   "fecha": "2026-12-15T17:18:09-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1487765462826036/98o0xo8vi7akr5y1wifrh19x/ingles-que-paga-modulo-41-concierto-v1.mp4",
+   "sha256": "7fd75f6fa26aa2bd18cf640c1bd4beca2700db4659344c3e28c7683d907fc753",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod42-partido-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 42: partido en el estadio, di esto y lo vives como local",
+   "titulo": "INGLÉS QUE PAGA 42: partido en el estadio, di esto y lo vives como local",
+   "fecha": "2026-12-15T18:54:48-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2176674326268124/p79mo9j79e2sk6kfpm8a7o1g/ingles-que-paga-modulo-42-partido-v1.mp4",
+   "sha256": "4e3d3cd760956bdcb66573a2a9c4cd3665a5814daf7d7a6f5348055300c52571",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod43-comunidad-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 43: comunidad",
+   "titulo": "INGLÉS QUE PAGA 43: comunidad",
+   "fecha": "2026-12-15T14:49:03.086744-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1216225641148043/pot2j97ckcxxw1yx01l0lo90/ingles-que-paga-modulo-43-comunidad-v1.mp4",
+   "sha256": "6040637e3a4f13cd158decae100b6d1f657124d3dd01cdccade03355b6c83241",
    "modo": "bolsa"
   }
  ]

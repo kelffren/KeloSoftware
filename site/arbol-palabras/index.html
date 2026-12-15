@@ -22,16 +22,27 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7f3ea;font-family:"C
  background:linear-gradient(180deg,#fffdf8,#f7f2e8 55%,#ece2cf);
  border:2px solid #b08d4f;border-radius:10px;box-shadow:0 3px 12px rgba(90,70,40,.22),inset 0 1px 0 #ffffff;padding:7px 10px}
 #placa h1{flex:1;margin:0;text-align:center;font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.14em;font-size:clamp(15px,4.6vw,24px);color:#3d2a1a;text-shadow:0 1px 0 #ffffff}
-.boton-piedra{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:2px solid #b08d4f;cursor:pointer;
+.boton-piedra{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:2px solid #b08d4f;cursor:pointer;
  background:radial-gradient(circle at 35% 30%,#fffdf8,#f1eadd 70%,#ddd0b8);color:#3d2a1a;font-size:20px;line-height:1;
  box-shadow:0 2px 7px rgba(90,70,40,.28),inset 0 1px 0 #ffffff;display:grid;place-items:center;text-decoration:none}
 .boton-piedra:active{transform:scale(.94)}
 #brujula{background:radial-gradient(circle at 35% 30%,#7a5a28,#43300f 75%);color:var(--oro2);border-color:#c99b3f;font-size:22px}
+#ejemplo{display:none;position:fixed;top:calc(108px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;white-space:nowrap;
+ background:#7a2436;color:#fff3e2;border:1.5px solid #ffb3c2;border-radius:999px;padding:4px 14px;font-size:14.5px;font-weight:800;letter-spacing:.04em;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+#ejemplo.ver{display:block}
+#confirmar{display:none;margin:12px 0;padding:14px;border:2.5px solid #b3261e;border-radius:14px;background:linear-gradient(180deg,#fff5f3,#fde8e4);color:#5a1410}
+#confirmar.ver{display:block}
+#confirmar p{font-size:17px;font-weight:700}
+#confirmar .fila{display:flex;gap:10px;margin-top:10px}
+#confirmar button{flex:1;min-height:52px;border-radius:12px;cursor:pointer;font-family:inherit;font-size:16.5px;font-weight:800}
+#cf-no{border:2px solid #b08d4f;background:#fffdf8;color:#3d2a1a}
+#cf-si{border:2px solid #7a1410;background:linear-gradient(180deg,#d64541,#a81f1a);color:#fff}
+body.nordico #confirmar{background:linear-gradient(180deg,#2b1214,#1a0b0e);color:#ffd9d4}
 #contador{max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;position:fixed;top:calc(76px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;white-space:nowrap;
  background:rgba(255,253,248,.93);color:#3d2a1a;border:1px solid #b08d4f;box-shadow:0 2px 9px rgba(90,70,40,.22);border-radius:999px;padding:3px 14px;font-size:16px;font-weight:600;letter-spacing:.03em}
 /* botones flotantes */
 #acciones{position:fixed;right:10px;top:calc(118px + env(safe-area-inset-top));z-index:6;display:flex;flex-direction:column;gap:8px}
-.accion{border:1.5px solid #b08d4f;border-radius:999px;padding:8px 14px;cursor:pointer;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:12px;letter-spacing:.06em;
+.accion{border:1.5px solid #b08d4f;border-radius:999px;padding:8px 12px;min-height:44px;cursor:pointer;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:12px;letter-spacing:.06em;
  background:linear-gradient(180deg,#fffdf8,#f1eadd);color:#3d2a1a;box-shadow:0 2px 9px rgba(90,70,40,.24)}
 .accion:active{transform:scale(.96)}
 /* panel de palabra premium: placa de mármol blanco, dominio protagonista */
@@ -70,7 +81,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7f3ea;font-family:"C
 #f-palabra-fila{display:flex;align-items:center;gap:9px}
 #f-palabra{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:clamp(25px,7.6vw,33px);letter-spacing:.07em;
  color:#33220e;line-height:1;text-shadow:0 1px 0 #ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#altavoz{width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:1.5px solid #b08d4f;cursor:pointer;font-size:17px;
+#altavoz{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1.5px solid #b08d4f;cursor:pointer;font-size:17px;
  background:radial-gradient(circle at 35% 30%,#fffdf8,#f1eadd 72%,#ddd0b8);box-shadow:0 2px 7px rgba(90,70,40,.28),inset 0 1px 0 #fff}
 #altavoz:active{transform:scale(.93)}
 #f-significado{font-size:19px;font-weight:600;color:#5a4020;line-height:1.15;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -99,18 +110,109 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7f3ea;font-family:"C
 .marca b{position:absolute;top:15px;left:50%;transform:translateX(-50%);font-family:Cinzel,Georgia,serif;
  font-size:9.5px;font-weight:700;color:#8a7550}
 .marca.pasada{background:rgba(255,244,200,.95)}
-#f-pie{display:flex;align-items:center;gap:12px;margin-top:2px}
-#f-detalle{flex:1;min-width:0;font-size:14.5px;font-weight:600;color:#6b5130;white-space:nowrap;line-height:1.2}
-#practicar{flex:0 0 auto;border:2px solid #ffe9a8;border-radius:11px;cursor:pointer;padding:10px 17px;
+#f-pie{display:flex;align-items:center;gap:10px;margin-top:2px;flex-wrap:wrap}
+#f-detalle{flex:1 1 130px;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14.5px;font-weight:600;color:#6b5130;white-space:nowrap;line-height:1.2}
+#practicar{flex:1 1 auto;min-height:48px;border:2px solid #ffe9a8;border-radius:11px;cursor:pointer;padding:10px 17px;
  font-family:Cinzel,Georgia,serif;font-weight:900;font-size:16.5px;letter-spacing:.04em;color:#4a2f05;
  background:linear-gradient(180deg,#ffe9a8,#f5b81e 55%,#d18f0a);
  box-shadow:0 4px 14px rgba(209,143,10,.5),inset 0 1px 0 #fffbe9}
 #practicar:active{transform:scale(.96)}
 #practicar.descubrir{font-size:13.5px;padding:12px 13px}
+#f-jugar{display:none;align-items:center;min-height:44px;padding:9px 12px;border-radius:11px;text-decoration:none;
+ border:1.5px solid #c99b3f;color:#6b4a1e;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:13.5px;white-space:nowrap}
+#ficha.apagado #f-jugar{display:flex}
+body.nordico #f-jugar{color:#ffe9a8}
 @media (max-width:380px){#f-medallon{width:66px;height:66px;flex-basis:66px}#f-med-letra{font-size:28px}
  #practicar{padding:11px 13px;font-size:14.5px}#f-falta{font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){#f-medallon.fogonazo{animation:none}}
 @media (max-width:400px){#contador{font-size:14px;padding:3px 10px}}
+/* misión: propósito y siguiente objetivo en 5 s */
+#mision{position:fixed;left:10px;top:calc(112px + env(safe-area-inset-top));z-index:6;width:min(232px,calc(100vw - 186px));
+ padding:9px 11px 9px;border:2px solid #c99b3f;border-radius:16px;color:#3d2a1a;
+ background:linear-gradient(180deg,#fffdf8,#faf3e2 55%,#f0e4c8);box-shadow:0 6px 20px rgba(70,52,20,.35),inset 0 1px 0 #fff}
+#mision .m-kicker{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:10.5px;letter-spacing:.18em;color:#8a6a35}
+#mision .m-palabra{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:24px;line-height:1.05;color:#33220e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mision .m-significa{font-size:15px;font-weight:600;color:#5a4020;line-height:1.15}
+#mision .m-cta{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;padding:9px 10px;border-radius:11px;
+ border:2px solid #ffe9a8;background:linear-gradient(180deg,#ffe9a8,#f5b81e 55%,#d18f0a);color:#4a2f05;text-decoration:none;
+ font-family:Cinzel,Georgia,serif;font-weight:900;font-size:14.5px;letter-spacing:.02em;text-align:center;box-shadow:0 4px 14px rgba(209,143,10,.5)}
+#mision .m-cta:active{transform:scale(.97)}
+#mision .m-aqui{display:block;width:100%;min-height:44px;margin-top:2px;border:0;background:none;cursor:pointer;
+ font-family:inherit;font-size:15.5px;font-weight:700;color:#6b4a1e;text-decoration:underline;text-underline-offset:3px}
+body.nordico #mision{color:#e6f3f4;border-color:rgba(232,180,80,.8);
+ background:linear-gradient(180deg,rgba(20,34,54,.96),rgba(8,15,26,.96));box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 18px rgba(255,170,40,.14)}
+body.nordico #mision .m-palabra{color:#ffe9a8;text-shadow:0 0 12px rgba(255,160,40,.45)}
+body.nordico #mision .m-significa{color:#d5e9ec}body.nordico #mision .m-kicker{color:#8fd3da}
+body.nordico #mision .m-aqui{color:#ffe9a8}
+#mision .m-casi{display:block;width:100%;min-height:44px;margin-top:2px;padding:6px 8px;cursor:pointer;text-align:left;
+ border:1.5px dashed #c99b3f;border-radius:11px;background:rgba(245,184,30,.14);
+ font-family:inherit;font-size:15.5px;font-weight:700;line-height:1.2;color:#6b4a1e}
+#mision .m-casi:active{transform:scale(.98)}
+#mision .m-hito{height:8px;margin-top:8px;border-radius:99px;overflow:hidden;background:rgba(120,90,40,.25);border:1px solid #b08d4f}
+#mision .m-hito i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f5b81e,#ffe9a8);transition:width .8s ease}
+#mision .m-hito-txt{margin-top:3px;font-size:14px;font-weight:700;color:#8a6a35}
+body.nordico #mision .m-casi{color:#ffe9a8;background:rgba(245,184,30,.12)}
+body.nordico #mision .m-hito-txt{color:#8fd3da}
+#mision .m-hoy{margin-top:5px;padding-top:5px;border-top:1px solid rgba(176,141,79,.55);
+ font-size:14px;font-weight:700;line-height:1.2;color:#6b4a1e}
+#mision .m-hoy .racha{color:#b3540a}
+body.nordico #mision .m-hoy{color:#d5e9ec}
+#mision .m-cabeza{display:flex;align-items:center;gap:9px}
+#mision .m-cabeza-txt{flex:1;min-width:0}
+#mision .m-kelffren{width:46px;height:46px;flex:0 0 46px;border-radius:50%;object-fit:cover;
+ border:2px solid #f0a818;box-shadow:0 0 12px rgba(245,184,30,.55);background:#16263b}
+#mision .m-kelffren.pose-1{transform:rotate(-4deg) scale(1.04)}
+#mision .m-kelffren.pose-2{transform:rotate(4deg) scale(1.04)}
+#mision .m-kelffren.pose-celebra{animation:kelffren-salta .7s ease}
+@keyframes kelffren-salta{0%{transform:translateY(0)}40%{transform:translateY(-7px) rotate(-5deg)}100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){#mision .m-kelffren.pose-celebra{animation:none}}
+#buscar-input{width:100%;min-height:50px;margin-top:10px;padding:12px 14px;border-radius:12px;
+ border:2px solid #b08d4f;background:#fffdf8;color:#3d2a1a;font-family:inherit;font-size:18px;font-weight:600}
+#buscar-filtros{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bfiltro{min-height:44px;padding:8px 13px;border-radius:999px;cursor:pointer;border:1.5px solid #b08d4f;
+ background:linear-gradient(180deg,#fffdf8,#f1eadd);color:#3d2a1a;font-family:inherit;font-size:15.5px;font-weight:700}
+.bfiltro.activa{background:linear-gradient(180deg,#ffe9a8,#f5b81e);color:#4a2f05}
+#buscar-resultados{margin-top:8px}
+.bres{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:6px 0;padding:9px 12px;cursor:pointer;
+ text-align:left;border:1.5px solid #b08d4f;border-radius:12px;background:linear-gradient(180deg,#ffffff,#f6f0e2);
+ font-family:inherit;color:#3d2a1a}
+.bres .b-pal{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:17px}
+.bres .b-sig{flex:1;font-size:16px;font-weight:600;color:#5a4020;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bres .b-est{font-size:14.5px;font-weight:700;color:#8a6a35;white-space:nowrap}
+#zonas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.zona{padding:8px 10px;border:1.5px solid #b08d4f;border-radius:11px;font-size:14.5px;font-weight:700}
+.zona .z-barra{height:7px;margin-top:5px;border-radius:99px;background:rgba(120,90,40,.25);overflow:hidden}
+.zona .z-barra i{display:block;height:100%;background:linear-gradient(90deg,#f5b81e,#ffe9a8)}
+body.nordico #buscar-input{background:#0d1828;color:#e6f3f4;border-color:rgba(110,215,225,.5)}
+body.nordico .bfiltro{background:linear-gradient(180deg,#18293f,#0d1828);color:#e6f3f4}
+body.nordico .bfiltro.activa{color:#4a2f05}
+body.nordico .bres{background:linear-gradient(180deg,#18293f,#0d1828);color:#e6f3f4}
+body.nordico .bres .b-sig{color:#a9c6cc}
+.hoja a{color:#8a5a08;font-weight:700}body.nordico .hoja a{color:#ffe9a8}
+body.nordico .bfiltro.activa{background:linear-gradient(180deg,#ffe9a8,#f5b81e);color:#4a2f05}
+:focus-visible{outline:3px solid #f0a818;outline-offset:2px}body.nordico #mision .m-hoy .racha{color:#ffb81e}
+/* ceremonia de encendido/nivel */
+#ceremonia{position:fixed;left:57.5%;top:42%;z-index:10;width:min(308px,79vw);max-height:62dvh;overflow:auto;text-align:center;
+ transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,1.6,.4,1);
+ padding:14px 16px 12px;border:2.5px solid #f0a818;border-radius:20px;color:#3d2a1a;
+ background:radial-gradient(ellipse 260px 120px at 50% -10%,rgba(255,233,168,.95),rgba(255,233,168,0) 65%),linear-gradient(180deg,#fffdf8,#f7ecd2);
+ box-shadow:0 18px 50px rgba(60,40,0,.5),0 0 40px rgba(245,184,30,.45)}
+#ceremonia.ver{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+#ceremonia .c-estrella{font-size:30px;line-height:1;color:#d18f0a;text-shadow:0 0 18px rgba(245,184,30,.9)}
+#ceremonia .c-titulo{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:21px;line-height:1.15;margin-top:6px}
+#ceremonia .c-detalle{font-size:18px;font-weight:600;color:#6b4a1e;margin-top:4px;line-height:1.25}
+#ceremonia .c-seguir{margin-top:14px;width:100%;min-height:50px;border:2px solid #ffe9a8;border-radius:12px;cursor:pointer;
+ background:linear-gradient(180deg,#ffe9a8,#f5b81e 55%,#d18f0a);color:#4a2f05;
+ font-family:Cinzel,Georgia,serif;font-weight:900;font-size:16px;box-shadow:0 4px 14px rgba(209,143,10,.5)}
+body.nordico #ceremonia{color:#ffe9a8;background:radial-gradient(ellipse 260px 120px at 50% -10%,rgba(255,190,40,.35),rgba(255,190,40,0) 65%),linear-gradient(180deg,#16263b,#08111e)}
+body.nordico #ceremonia .c-detalle{color:#d5e9ec}
+@media (prefers-reduced-motion:reduce){#ceremonia{transition:none}}
+#ceremonia .c-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+#ceremonia .c-chips:empty{display:none}
+#ceremonia .c-chip{min-height:44px;padding:8px 13px;border-radius:999px;cursor:pointer;
+ border:1.5px solid #c99b3f;background:linear-gradient(180deg,#ffe9a8,#f5b81e);color:#4a2f05;
+ font-family:Cinzel,Georgia,serif;font-weight:900;font-size:14px;box-shadow:0 2px 8px rgba(209,143,10,.45)}
+#ceremonia .c-chip:active{transform:scale(.95)}
 
 /* hojas: practicar y opciones */
 .hoja{position:fixed;inset:0;z-index:9;display:none;align-items:flex-end;background:rgba(40,26,8,.45)}
@@ -118,20 +220,28 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7f3ea;font-family:"C
 .hoja .caja{width:100%;max-height:88dvh;overflow:auto;background:linear-gradient(180deg,#fffdf8,#f3ecdd);border-top:3px solid #c99b3f;
  border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(40,25,5,.5)}
 .hoja h2{margin:0 0 4px;font-family:Cinzel,Georgia,serif;letter-spacing:.1em;font-size:20px;color:#3d2a1a}
-.hoja p{margin:6px 0;font-size:18px;line-height:1.3}
-.opcion{display:block;width:100%;text-align:left;margin:10px 0;padding:15px 16px;border-radius:12px;cursor:pointer;
- border:2px solid #b08d4f;background:linear-gradient(180deg,#ffffff,#f6f0e2);font-family:inherit;font-size:20px;font-weight:600;color:#3d2a1a}
+.hoja p{margin:5px 0;font-size:16.5px;line-height:1.3}
+.opcion{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:52px;border-radius:12px;cursor:pointer;
+ border:2px solid #b08d4f;background:linear-gradient(180deg,#ffffff,#f6f0e2);font-family:inherit;font-size:18px;font-weight:600;color:#3d2a1a}
 .opcion.bien{border-color:#b97f06;background:linear-gradient(180deg,#ffe9a8,#f5c33c);box-shadow:0 0 16px rgba(245,184,30,.8)}
 .opcion.mal{opacity:.45;text-decoration:line-through}
 #reto-explica{min-height:28px;font-size:19px;font-weight:600}
+#reto-combo{min-height:30px;font-size:18px;font-weight:800;color:#b97f06;letter-spacing:.02em}
+#reto-combo .pop{display:inline-block;animation:comboPop .45s ease}
+@keyframes comboPop{0%{transform:scale(.6)}55%{transform:scale(1.35)}100%{transform:scale(1)}}
+#reto-siguiente{display:block;width:100%;min-height:54px;margin:10px 0 2px;border:2px solid #ffe9a8;border-radius:12px;cursor:pointer;
+ background:linear-gradient(180deg,#f5c33c,#d18f0a);color:#33220e;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:17px;letter-spacing:.04em;
+ box-shadow:0 0 18px rgba(245,184,30,.65)}
+#reto-siguiente:active{transform:scale(.97)}
+.hoja .caja.acierto-flash{box-shadow:0 -8px 30px rgba(40,25,5,.5),inset 0 0 60px rgba(245,184,30,.55)}
 .cerrar{margin-top:8px;width:100%;padding:13px;border-radius:12px;border:2px solid #b08d4f;cursor:pointer;
  background:linear-gradient(180deg,#4d3517,#33220e);color:var(--oro2);font-family:Cinzel,Georgia,serif;font-weight:700;font-size:15px;letter-spacing:.06em}
-#aviso{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);z-index:8;
+#aviso{position:fixed;left:50%;bottom:calc(296px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);z-index:8;
  background:rgba(58,39,14,.92);color:var(--oro2);border:1px solid var(--oro);border-radius:999px;padding:8px 18px;font-size:17px;font-weight:600;
- opacity:0;pointer-events:none;transition:.35s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+ opacity:0;pointer-events:none;transition:.35s;max-width:92vw;text-align:center;line-height:1.2}
 #aviso.ver{opacity:1;transform:translateX(-50%)}
 /* botón Pasar de la oleada de igniciones al entrar con palabras nuevas */
-#pasar-oleada{position:fixed;top:calc(118px + env(safe-area-inset-top));left:10px;z-index:8;cursor:pointer;
+#pasar-oleada{position:fixed;bottom:calc(292px + env(safe-area-inset-bottom));left:10px;z-index:8;cursor:pointer;
  display:none;border:1.5px solid #c99b3f;border-radius:999px;padding:10px 20px;
  background:rgba(58,39,14,.88);color:#ffe9a8;font-family:Cinzel,Georgia,serif;font-weight:700;
  font-size:15px;letter-spacing:.08em;box-shadow:0 3px 12px rgba(40,25,5,.5)}
@@ -179,7 +289,7 @@ body.nordico .hoja{background:rgba(1,4,10,.6)}
 body.nordico .hoja .caja{background:linear-gradient(180deg,#111f33,#08111e);border-top-color:#e0a83a;color:#e6f3f4}
 body.nordico .hoja h2{color:#ffe3a0}
 body.nordico .opcion{background:linear-gradient(180deg,#18293f,#0d1828);border-color:rgba(110,215,225,.45);color:#e6f3f4}
-body.nordico .opcion.bien{color:#3a2604}
+body.nordico .opcion.bien{color:#3a2604;background:linear-gradient(180deg,#ffe9a8,#f5c33c);border-color:#f0a818}
 body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
 </style>
 </head>
@@ -192,9 +302,25 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   <button class="boton-piedra" id="brujula" aria-label="Brújula: volver a la raíz del árbol">✦</button>
 </header>
 <div id="contador">Cargando tu árbol…</div>
+<div id="ejemplo" role="status">👀 EJEMPLO · así se verá tu árbol, no es tu progreso</div>
+<section id="mision" aria-label="Tu próxima palabra">
+  <div class="m-cabeza">
+    <img class="m-kelffren" id="m-kelffren" src="../academy/assets/ganar-mas-espacio/kelffren-avatar.webp" alt="Kelffren te acompaña" onerror="this.style.display='none'">
+    <div class="m-cabeza-txt"><div class="m-kicker">TU PRÓXIMA PALABRA</div>
+    <div class="m-palabra" id="m-palabra">HELLO</div></div>
+  </div>
+  <div class="m-significa" id="m-significa">Enciéndela jugando y el fuego avanza.</div>
+  <a class="m-cta" id="m-cta" href="../word-rush/">▶ Enciéndela en Word Rush</a>
+  <button class="m-aqui" id="m-aqui" type="button">o practícala aquí</button>
+  <button class="m-casi" id="m-casi" type="button"></button>
+  <div class="m-hito" aria-hidden="true"><i id="m-hito-barra"></i></div>
+  <div class="m-hito-txt" id="m-hito-txt"></div>
+  <div class="m-hoy" id="m-hoy"></div>
+</section>
 <div id="acciones">
-  <button class="accion" id="vista-completa">Vista completa</button>
-  <button class="accion" id="ultima">Última palabra</button>
+  <button class="accion" id="vista-completa">Territorio</button>
+  <button class="accion" id="ultima">Última</button>
+  <button class="accion" id="buscar">🔎 Buscar</button>
   <button class="accion" id="compartir">Compartir</button>
   <button class="accion" id="opciones">Opciones</button>
 </div>
@@ -209,14 +335,16 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   </div>
   <div id="f-dominio-fila"><span id="f-dom-label">DOMINIO</span><span id="f-dominio">68<small>&nbsp;%</small></span><span id="f-falta"></span></div>
   <div id="barra-zona"><div id="barra"><i></i></div></div>
-  <div id="f-pie"><span id="f-detalle"></span><button id="practicar">Practicar</button></div>
+  <div id="f-pie"><span id="f-detalle"></span><a id="f-jugar" href="../word-rush/">▶ Word Rush</a><button id="practicar">Practicar</button></div>
 </section>
 <div class="hoja" id="hoja-reto" role="dialog" aria-modal="true" aria-labelledby="reto-titulo">
   <div class="caja">
     <h2 id="reto-titulo">Practicar</h2>
+    <div id="reto-combo" aria-live="polite"></div>
     <p id="reto-pregunta"></p>
     <div id="reto-opciones"></div>
     <p id="reto-explica"></p>
+    <button id="reto-siguiente" type="button" style="display:none"></button>
     <button class="cerrar" id="reto-cerrar">Volver al árbol</button>
   </div>
 </div>
@@ -224,17 +352,49 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   <div class="caja">
     <h2 id="op-titulo">Opciones</h2>
     <p>Tu árbol es tu progreso general de KELO: ver una palabra por primera vez en Time Rush, KeloLingo, Word Rush, KELO RPG, el curso o aquí la descubre en Nivel 1. Practicarla da puntos y la sube hasta el Nivel 9; después sigue cogiendo puntaje. Toca una palabra y verás su nivel y su puntaje.</p>
+    <p><strong>¿Dónde se encienden las palabras?</strong><br>
+    <a href="../word-rush/">▶ Word Rush</a> · <a href="../academy/time-rush/">▶ Time Rush</a> ·
+    <a href="../lingo/">▶ KeloLingo</a> · <a href="../rpg/">▶ KELO RPG</a> · <a href="../academy/">▶ El curso</a></p>
     <button class="opcion" id="op-cero">Empezar de cero (apagar todo el árbol)</button>
-    <button class="opcion" id="op-muestra">Restaurar muestra (como la foto)</button>
+    <button class="opcion" id="op-muestra">Ver la muestra de ejemplo (como la foto)</button>
+    <button class="opcion" id="op-respaldo" style="display:none"></button>
+    <div id="confirmar" role="alertdialog" aria-labelledby="cf-titulo" aria-describedby="cf-texto">
+      <p id="cf-titulo">⚠️ Espera: esto borra tu progreso</p><p id="cf-texto"></p>
+      <div class="fila"><button type="button" id="cf-no">No, conservar mi progreso</button>
+      <button type="button" id="cf-si">Sí, borrarlo</button></div>
+    </div>
     <button class="opcion" id="op-fuego">Encender el fuego otra vez 🔥</button>
     <button class="opcion" id="op-estilo">Estilo</button>
+    <button class="opcion" id="op-sonido">Sonido: sí 🔊</button>
     <p style="font-size:15px;opacity:.8">La raíz de saludos (HELLO, HI, ARE, MY, THANKS, IS) sostiene el árbol. Alrededor viven las 721 palabras oficiales NGSL-Spoken 1.2 de Browne &amp; Culligan (2017), CC BY-SA 4.0, adaptadas para KELO. Tu progreso se guarda en este navegador.</p>
     <button class="cerrar" id="op-cerrar">Cerrar</button>
   </div>
 </div>
+<div class="hoja" id="hoja-buscar" role="dialog" aria-modal="true" aria-labelledby="buscar-titulo">
+  <div class="caja">
+    <h2 id="buscar-titulo">Buscar en tu árbol</h2>
+    <p id="zonas-resumen"></p>
+    <div id="zonas"></div>
+    <input id="buscar-input" type="search" placeholder="Escribe una palabra en inglés o español…" aria-label="Buscar palabra">
+    <div id="buscar-filtros">
+      <button type="button" data-f="todas" class="bfiltro activa">Todas</button>
+      <button type="button" data-f="encendidas" class="bfiltro">🔥 Encendidas</button>
+      <button type="button" data-f="apagadas" class="bfiltro">🔒 Apagadas</button>
+      <button type="button" data-f="casi" class="bfiltro">✦ Casi nivel</button>
+    </div>
+    <div id="buscar-resultados"></div>
+    <button class="cerrar" id="buscar-cerrar">Volver al árbol</button>
+  </div>
+</div>
 <div id="aviso" role="status"></div>
+<div id="ceremonia" role="alertdialog" aria-label="Celebración">
+  <div class="c-estrella" aria-hidden="true">✦</div>
+  <div class="c-titulo" id="c-titulo"></div>
+  <div class="c-detalle" id="c-detalle"></div><div class="c-chips" id="c-chips"></div>
+  <button class="c-seguir" id="c-seguir" type="button">¡A por la siguiente! ▶</button>
+</div>
 <button id="pasar-oleada" type="button">Pasar &rsaquo;</button>
-<script src="../kelo-arbol-bus.js?v=2"></script>
+<script src="../kelo-arbol-bus.js?v=3"></script>
 <script src="../kelo-audio/words-data.js"></script>
 <script>
 'use strict';
@@ -293,17 +453,18 @@ for(let i=0;i<nodos.length;i++){const cerca=[[1e18,-1],[1e18,-1],[1e18,-1]];
 const UMBRALES=[0,0,30,80,160,280,450,680,980,1400];
 function nivelDe(pts){let n=1;for(let k=2;k<=9;k++)if(pts>=UMBRALES[k])n=k;return n}
 function sincroniza(n){n.nv=nivelDe(n.pts);n.p=n.pts>0?Math.max(6,Math.min(100,Math.round(n.pts/14))):0}
-let ultima='good',ultimaVisita=Date.now(),nuevasVisita=[];const sesionArbol={};
+let ultima='good',ultimaVisita=Date.now(),nuevasVisita=[],esMuestra=false;const sesionArbol={};
 function guarda(){try{const m={};for(const n of nodos)if(n.pts>0||n.a||n.i||n.t)m[n.clave]={p:n.p,a:n.a,i:n.i,pts:n.pts,nv:n.nv,f:n.f,t:n.t,u:n.u};
-  localStorage.setItem(CLAVE,JSON.stringify({v:2,m,ultima,vista:ultimaVisita}))}catch(e){}}
-function siembra(){for(const n of nodos){n.pts=(SEMILLA[n.clave]||0)*14;sincroniza(n);n.a=n.p?Math.round(n.p/12):0;n.i=n.p?1:0;n.f=n.p?'Muestra':'';n.t=n.p?1:0;n.u=n.t}ultima='good'}
+  let previo={};try{previo=JSON.parse(localStorage.getItem(CLAVE)||'{}')||{}}catch(e){}
+  localStorage.setItem(CLAVE,JSON.stringify(Object.assign({},previo,{v:2,m,ultima,vista:ultimaVisita,muestra:esMuestra})))}catch(e){}}
+function siembra(){esMuestra=true;for(const n of nodos){n.pts=(SEMILLA[n.clave]||0)*14;sincroniza(n);n.a=n.p?Math.round(n.p/12):0;n.i=n.p?1:0;n.f=n.p?'Muestra':'';n.t=n.p?1:0;n.u=n.t}ultima='good'}
 function carga(){let guardado=null;try{guardado=JSON.parse(localStorage.getItem(CLAVE)||'null')}catch(e){}
   if(guardado&&guardado.m){const vistaAnterior=guardado.vista||0;
     for(const n of nodos){const g=guardado.m[n.clave];if(g){n.a=g.a|0;n.i=g.i|0;
       n.pts=typeof g.pts==='number'?g.pts:(g.p|0)*14;n.f=g.f||'Árbol';n.t=g.t||(n.pts>0?1:0);n.u=g.u||n.t;sincroniza(n);
       if(vistaAnterior&&n.t>vistaAnterior)nuevasVisita.push(n)}}
-    ultima=guardado.ultima||'good'}
-  else{siembra()}
+    ultima=guardado.ultima||'good';esMuestra=!!guardado.muestra}
+  else{ultima='be'} /* nuevo: 0 honesto, nada de progreso inventado */
   /* Word Rush ya conquistadas: se encienden sin bajar nunca la maestría */
   try{const wr=JSON.parse(localStorage.getItem('kelo-word-rush')||'{}');
     for(const slug of (wr.done||[])){const i=indice.get(String(slug).toLowerCase());
@@ -459,7 +620,7 @@ function dibujaIgniciones(ahora){
 const MED={x:0,y:600,r:126};
 let medIgnicion=0;
 function progresoTotal(){let s=0,enc=0,n9=0,pts=0;
-  for(const n of nodos){pts+=n.pts;if(!n.oficial)continue;
+  for(const n of nodos){if(!n.oficial)continue;pts+=n.pts;
     s+=Math.min(n.pts,1400);if(n.p>0)enc++;if(n.nv>=9)n9++}
   const real=s/(721*1400);
   return{real,visible:Math.sqrt(real),enc,n9,pts}}
@@ -953,9 +1114,10 @@ function dibuja(ahora){if(document.hidden){enPausa=true;return}
   ctx.restore()}
 /* --- ficha --- */
 let seleccionada=null;
-function contador(){const enc=nodos.filter(n=>n.p>0).length,mas=nodos.filter(n=>n.nv>=9).length,
-  total=nodos.reduce((s,n)=>s+n.pts,0);
-  $('#contador').textContent=`✦ ${enc} encendidas · ${mas} en Nivel 9 · ${total.toLocaleString('es')} pts · meta 721`}
+function contador(){const t=progresoTotal();
+  $('#contador').textContent=`🌳 ${t.enc}/721 encendidas · ${t.n9} en Nivel 9 · ${t.pts.toLocaleString('es')} pts`;
+  $('#ejemplo').classList.toggle('ver',esMuestra);
+  if(typeof pintaMision==='function')pintaMision()}
 /* panel premium: la barra se llena con corriente dorada y el % cuenta */
 let panelMostrado={clave:null,p:0,nv:0},panelAnim=null;
 function animaDominio(n){const destino=n.p,desde=panelMostrado.clave===n.clave?panelMostrado.p:0;
@@ -987,6 +1149,8 @@ function muestraFicha(n){seleccionada=n;
     :n.nv>=9?`${n.pts.toLocaleString('es')} pts · nivel máximo ✦`
     :`${n.pts.toLocaleString('es')} pts · faltan ${(UMBRALES[n.nv+1]-n.pts).toLocaleString('es')} para N${n.nv+1}`;
   $('#f-detalle').textContent=apagado?`Conexiones ${enc}/${vs.length}`:`Aciertos ${n.a}/${n.a+n.i} · Conexiones ${enc}/${vs.length}`;
+  const fj=$('#f-jugar');fj.href='../word-rush/?palabra='+encodeURIComponent(n.word.toUpperCase());
+  fj.textContent='▶ '+n.word.toUpperCase()+' en Word Rush';
   const btn=$('#practicar');
   btn.textContent=apagado?'Practicar para descubrirla':'Practicar';
   btn.classList.toggle('descubrir',apagado);
@@ -994,7 +1158,8 @@ function muestraFicha(n){seleccionada=n;
     const med=$('#f-medallon');med.classList.remove('fogonazo');void med.offsetWidth;med.classList.add('fogonazo')}
   animaDominio(n);contador()}
 let avisoT=null;
-function avisa(texto){const a=$('#aviso');a.textContent=texto;a.classList.add('ver');
+function avisa(texto){const a=$('#aviso');a.textContent=texto;
+  a.style.bottom=($('#ficha').offsetHeight+26)+'px';a.classList.add('ver');
   clearTimeout(avisoT);avisoT=setTimeout(()=>a.classList.remove('ver'),2600)}
 
 /* marcas de nivel sobre la barra de dominio */
@@ -1008,17 +1173,23 @@ function componentes(){const visto=new Set(),comp=new Map();let id=0;
     const pila=[i];visto.add(i);
     while(pila.length){const u=pila.pop();comp.set(u,id);
       for(const v of vecinas[u])if(nodos[v].p&&!visto.has(v)){visto.add(v);pila.push(v)}}}return comp}
-function registrarVista(palabra,origen){const i=indice.get(String(palabra).toLowerCase());
+function progresoReal(){if(!esMuestra)return;esMuestra=false;
+  for(const n of nodos)if(n.f==='Muestra'){n.p=0;n.a=0;n.i=0;n.pts=0;n.nv=1;n.f='';n.t=0;n.u=0}}
+function sumaHoyPagina(n,nueva,puntos){if(!n.oficial)return;
+  try{const d=JSON.parse(localStorage.getItem(CLAVE)||'{}');d.dias=d.dias||{};
+    const hoy=diaDe(),r=d.dias[hoy]||(d.dias[hoy]={enc:0,pts:0});
+    if(nueva)r.enc++;r.pts+=puntos;localStorage.setItem(CLAVE,JSON.stringify(d))}catch(e){}}
+function registrarVista(palabra,origen){progresoReal();const i=indice.get(String(palabra).toLowerCase());
   if(i==null)return false;const n=nodos[i];if(n.t)return true;
-  n.t=Date.now();n.u=n.t;n.f=origen||'Árbol';n.pts+=5;sincroniza(n);ultima=n.clave;guarda();
-  ignicion(n,'descubrir');
+  n.t=Date.now();n.u=n.t;n.f=origen||'Árbol';n.pts+=5;sincroniza(n);ultima=n.clave;guarda();sumaHoyPagina(n,true,5);
+  ignicion(n,'descubrir');if(typeof suena==='function')suena('encender');
   if(seleccionada===n)muestraFicha(n);contador();return true}
-function registrarAcierto(palabra,origen,base){const i=indice.get(String(palabra).toLowerCase());
+function registrarAcierto(palabra,origen,base){progresoReal();const i=indice.get(String(palabra).toLowerCase());
   if(i==null)return false;const n=nodos[i],antes=componentes(),estaba=n.p>0,nvAntes=n.nv;
   const k=n.clave+'|'+(origen||'Árbol');sesionArbol[k]=(sesionArbol[k]||0)+1;
   let pts=base||10;if(sesionArbol[k]>3)pts=Math.max(2,Math.ceil(pts/2));
   if(!n.t){n.t=Date.now();n.f=origen||'Árbol';n.pts+=5}
-  n.a++;n.pts+=pts;n.u=Date.now();sincroniza(n);ultima=n.clave;guarda();
+  n.a++;n.pts+=pts;n.u=Date.now();sincroniza(n);ultima=n.clave;guarda();sumaHoyPagina(n,!estaba,pts+(estaba?0:5));
   ignicion(n,n.nv>=9&&nvAntes<9?'n9':n.nv>nvAntes?'nivel':!estaba?'descubrir':'acierto');
   const grupos=new Set(vecinas[i].filter(j=>antes.has(j)).map(j=>antes.get(j)));
   if(grupos.size>=2){ondas.push({x:n.x,y:n.y,r:n.r,vida:1});
@@ -1026,13 +1197,16 @@ function registrarAcierto(palabra,origen,base){const i=indice.get(String(palabra
   if(n.nv>nvAntes)pulsos.push({x0:n.x,y0:n.y,t:0});
   if(n.nv>nvAntes&&grupos.size<2)avisa(n.nv>=9?`🏆 ${n.word.toUpperCase()} llegó a Nivel 9 · ${n.pts.toLocaleString('es')} pts y sigue sumando`
     :`🌳 ${n.word.toUpperCase()} subió a Nivel ${n.nv} · ${n.pts.toLocaleString('es')} pts`);
-  else if(!estaba)avisa(`✦ ${n.word.toUpperCase()} se encendió en tu árbol · Nivel ${n.nv}`);
+  else if(!estaba)avisa(n.oficial?`✦ ${n.word.toUpperCase()} se encendió · ${progresoTotal().enc}/721 encendidas`:`🌱 ${n.word.toUpperCase()} encendido en la raíz de saludos (fuera de las 721)`);
+  if(typeof suena==='function')suena(n.nv>nvAntes?'nivel':!estaba?'encender':comboSonido>=2?'acierto'+Math.min(4,comboSonido-1):'acierto');
+  if(n.nv>nvAntes&&typeof ceremonia==='function')ceremonia(n.nv>=9?`🏆 ¡${n.word.toUpperCase()} en Nivel 9!`:`🌳 ¡${n.word.toUpperCase()} subió a Nivel ${n.nv}!`,`${n.pts.toLocaleString('es')} pts${n.nv>=9?' y sigue sumando sin techo':' · faltan '+(UMBRALES[n.nv+1]-n.pts)+' para Nivel '+(n.nv+1)}`);
   if(seleccionada===n)muestraFicha(n);contador();return true}
 function registrarFallo(palabra,origen){const i=indice.get(String(palabra).toLowerCase());
   if(i==null)return false;const n=nodos[i];
   const nuevoFallo=!n.t;
   if(nuevoFallo){n.t=Date.now();n.f=origen||'Árbol';n.pts+=5;sincroniza(n);ignicion(n,'descubrir')}
-  n.i++;n.u=Date.now();guarda();
+  n.i++;n.u=Date.now();guarda();comboSonido=0;
+  if(typeof suena==='function')suena('error');
   if(seleccionada===nodos[i])muestraFicha(nodos[i]);return true}
 window.KeloArbol={registrarAcierto,registrarFallo,registrarVista,total:()=>nodos.length,oficiales:()=>OFICIALES.length,
   maestria:p=>{const i=indice.get(String(p).toLowerCase());return i==null?null:nodos[i].p},
@@ -1044,13 +1218,25 @@ function escucha(n){if(n.audio&&n.audio.en){const au=new Audio('../kelo-audio/'+
 function tts(n){try{const u=new SpeechSynthesisUtterance(n.word);u.lang='en-US';u.rate=.82;
   speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 $('#altavoz').onclick=()=>seleccionada&&escucha(seleccionada);
-/* --- practicar --- */
-let reto=null;
-$('#practicar').onclick=()=>{if(!seleccionada)return;reto=seleccionada;registrarVista(reto.word,'Árbol');
-  $('#reto-titulo').textContent='Practicar · '+reto.word.toUpperCase();
+/* --- practicar encadenado (ciclo 13): el mapa también es juego.
+   Acierto -> combo/racha de sesión + jugo + siguiente palabra cercana ya
+   propuesta («una más») sin salir del Árbol. Error suave: combo a 0. --- */
+let reto=null,comboSesion=0,aciertosSesion=0,siguienteReto=null,comboSonido=0;
+function pintaCombo(pop){const el=$('#reto-combo');
+  el.innerHTML=comboSesion>=2?`<span class="${pop?'pop':''}">🔥 Combo ×${comboSesion}</span> · ${aciertosSesion} acierto${aciertosSesion>1?'s':''} en esta sesión`
+    :aciertosSesion?`✦ ${aciertosSesion} acierto${aciertosSesion>1?'s':''} en esta sesión · encadena el siguiente`
+    :'Enciende palabras sin salir del mapa';}
+function siguienteCercana(n){ /* vecina apagada oficial más útil; si no, la próxima del mapa */
+  const vs=vecinas[indice.get(n.clave)].map(j=>nodos[j])
+    .filter(v=>v.oficial&&!v.p&&v.clave!==n.clave).sort((a,b)=>(a.rank||999)-(b.rank||999));
+  if(vs.length)return vs[0];
+  const prox=(typeof proximaPalabra==='function')?proximaPalabra():null;
+  return (prox&&prox.clave!==n.clave)?prox:null}
+function abreReto(n){if(!n)return;reto=n;registrarVista(reto.word,'Árbol');muestraFicha(reto);
+  $('#reto-titulo').textContent='Practicar · '+reto.word.toUpperCase()+(reto.oficial?'':' · raíz');
   $('#reto-pregunta').innerHTML=`¿Qué significa <strong>${reto.word.toUpperCase()}</strong>? `+
     `<button class="accion" id="reto-oir" type="button">🔊 Escuchar</button>`;
-  $('#reto-explica').textContent='';
+  $('#reto-explica').textContent='';$('#reto-siguiente').style.display='none';pintaCombo(false);
   const malas=[];while(malas.length<3){const c=OFICIALES[Math.random()*OFICIALES.length|0];
     if(c.meaning&&c.meaning!==reto.meaning&&!malas.includes(c.meaning))malas.push(c.meaning)}
   const opciones=[reto.meaning,...malas].sort(()=>Math.random()-.5);
@@ -1059,33 +1245,84 @@ $('#practicar').onclick=()=>{if(!seleccionada)return;reto=seleccionada;registrar
     b.onclick=()=>{if(b.disabled)return;
       if(op===reto.meaning){b.classList.add('bien');
         for(const x of caja.children)x.disabled=true;
+        comboSesion++;aciertosSesion++;comboSonido=comboSesion;pintaCombo(true);
+        if(comboSesion>=3&&typeof suena==='function')setTimeout(()=>suena('combo'),300);
+        const cajaHoja=document.querySelector('#hoja-reto .caja');
+        cajaHoja.classList.add('acierto-flash');setTimeout(()=>cajaHoja.classList.remove('acierto-flash'),650);
         diferirIgnicion=true;registrarAcierto(reto.word,'practica');diferirIgnicion=false;escucha(reto);
-        $('#reto-explica').textContent=reto.nv>=9?
-          `🏆 ¡${reto.word.toUpperCase()} en Nivel 9! ${reto.pts.toLocaleString('es')} pts y sigue sumando.`:
-          `✦ ¡Eso! ${reto.word.toUpperCase()} = «${reto.meaning}». Nivel ${reto.nv} · ${reto.pts.toLocaleString('es')} pts. Mira cómo se enciende.`;
-        setTimeout(()=>{$('#hoja-reto').classList.remove('abierta');
-          vuelaA(reto.x,reto.y,Math.max(cam.z,Math.min(W/700,H/900)));
-          if(pendienteIgnicion){const pi=pendienteIgnicion;pendienteIgnicion=null;
-            setTimeout(()=>ignicion(pi.n,pi.tipo),420)}},1200)}
-      else{b.classList.add('mal');b.disabled=true;registrarFallo(reto.word);
+        chispas(reto,14+Math.min(30,comboSesion*6));
+        siguienteReto=siguienteCercana(reto);
+        const enc=progresoTotal().enc;
+        $('#reto-explica').textContent=(comboSesion>=2?`🔥 ¡Combo ×${comboSesion}! `:'✦ ¡Eso! ')+
+          `${reto.word.toUpperCase()} = «${reto.meaning}». Nivel ${reto.nv} · ${reto.pts.toLocaleString('es')} pts`+
+          (reto.oficial?` · ${enc}/721 encendidas.`:' · raíz de saludos.');
+        const sig=$('#reto-siguiente');
+        if(siguienteReto){sig.textContent=`▶ Una más: ${siguienteReto.word.toUpperCase()} está al lado`;
+          sig.style.display='block';sig.focus&&sig.focus()}
+        else{sig.textContent='🌳 ¡721/721! Ver mi árbol';sig.style.display='block'}
+        if(pendienteIgnicion){const pi=pendienteIgnicion;pendienteIgnicion=null;
+          setTimeout(()=>ignicion(pi.n,pi.tipo),350)}}
+      else{b.classList.add('mal');b.disabled=true;comboSesion=0;pintaCombo(false);
+        registrarFallo(reto.word);
         $('#reto-explica').textContent=
           `Casi. ${reto.word.toUpperCase()} significa «${reto.meaning}» y se dice «${reto.phonetic}». Escúchala y elige otra vez.`}};
     caja.append(b)}
   $('#hoja-reto').classList.add('abierta');
-  const oir=$('#reto-oir');if(oir)oir.onclick=()=>escucha(reto)};
-$('#reto-cerrar').onclick=()=>$('#hoja-reto').classList.remove('abierta');
+  const oir=$('#reto-oir');if(oir)oir.onclick=()=>escucha(reto)}
+$('#practicar').onclick=()=>{if(seleccionada)abreReto(seleccionada)};
+$('#reto-siguiente').onclick=()=>{if(siguienteReto){vuelaA(siguienteReto.x,siguienteReto.y,Math.max(cam.z,Math.min(W/700,H/900)));
+    abreReto(siguienteReto)}else{$('#hoja-reto').classList.remove('abierta');vistaCompleta()}};
+$('#reto-cerrar').onclick=()=>{$('#hoja-reto').classList.remove('abierta');
+  if(reto){vuelaA(reto.x,reto.y,Math.max(cam.z,Math.min(W/700,H/900)));ignicion(reto,'pulso')}};
+window.KeloArbol.practica=()=>({combo:comboSesion,aciertos:aciertosSesion,actual:reto?reto.word:null,
+  siguiente:siguienteReto?siguienteReto.word:null});
 /* --- opciones --- */
-$('#opciones').onclick=()=>$('#hoja-opciones').classList.add('abierta');
+$('#opciones').onclick=()=>{$('#hoja-opciones').classList.add('abierta');if(typeof suena==='function')suena('tocar')};
 $('#op-cerrar').onclick=()=>$('#hoja-opciones').classList.remove('abierta');
-$('#op-cero').onclick=()=>{for(const n of nodos){n.p=0;n.a=0;n.i=0;n.pts=0;n.nv=1;n.f='';n.t=0;n.u=0}ultima='hello';guarda();
-  $('#hoja-opciones').classList.remove('abierta');muestraFicha(nodos[indice.get('hello')]);
-  vistaRaiz();avisa('Árbol apagado: enciende tu primera palabra ✦')};
-$('#op-muestra').onclick=()=>{siembra();guarda();
-  $('#hoja-opciones').classList.remove('abierta');muestraFicha(nodos[indice.get('good')]);
-  vistaRaiz();avisa('Muestra restaurada, como tu foto ✦')};
+/* Confirmación dura: un toque NUNCA borra. Paso 1 explica qué se pierde con
+   tus números reales; solo el botón rojo del paso 2 ejecuta. Antes de borrar
+   se guarda un respaldo recuperable desde Opciones. */
+const RESPALDO_CLAVE='kelo-arbol-respaldo-v1';let accionPendiente=null;
+function textoPerdida(){const t=progresoTotal();
+  return t.enc?`Se borrarán tus ${t.enc} palabras encendidas y tus ${t.pts.toLocaleString('es')} pts. Quedará guardado un respaldo por si quieres recuperarlo.`
+    :'Ahora mismo no tienes progreso que perder (0/721).'}
+let sinRespaldo=false;
+function pedirConfirmacion(accion,texto,botonSi,noRespaldar){accionPendiente=accion;sinRespaldo=!!noRespaldar;
+  $('#cf-texto').textContent=texto;$('#cf-si').textContent=botonSi;
+  $('#confirmar').classList.add('ver');$('#cf-no').focus();
+  $('#confirmar').scrollIntoView({block:'center'})}
+function cierraConfirmacion(){accionPendiente=null;$('#confirmar').classList.remove('ver')}
+function guardaRespaldo(){try{const actual=localStorage.getItem(CLAVE);
+  if(actual)localStorage.setItem(RESPALDO_CLAVE,actual)}catch(e){}pintaRespaldo()}
+function pintaRespaldo(){let r=null;try{r=JSON.parse(localStorage.getItem(RESPALDO_CLAVE)||'null')}catch(e){}
+  const b=$('#op-respaldo');if(!r||!r.m){b.style.display='none';return}
+  const enc=Object.values(r.m).filter(w=>w.t&&w.f!=='Muestra').length;
+  b.style.display='block';b.textContent=`↩️ Recuperar mi progreso anterior (${enc} palabras)`}
+function trasBorrar(ficha,aviso){cierraConfirmacion();misionCache='';
+  $('#hoja-opciones').classList.remove('abierta');muestraFicha(nodos[indice.get(ficha)]);
+  vistaRaiz();contador();avisa(aviso)}
+$('#cf-no').onclick=()=>{cierraConfirmacion();avisa('Tu progreso sigue intacto 🌳')};
+$('#cf-si').onclick=()=>{const a=accionPendiente;if(!a)return;if(!sinRespaldo)guardaRespaldo();a()};
+$('#op-cero').onclick=()=>pedirConfirmacion(()=>{
+  for(const n of nodos){n.p=0;n.a=0;n.i=0;n.pts=0;n.nv=1;n.f='';n.t=0;n.u=0}
+  ultima='be';esMuestra=false;guarda();trasBorrar('be','Árbol apagado: enciende tu primera palabra ✦')},
+  textoPerdida()+' Empezarás de cero, con el árbol apagado.','Sí, borrar y empezar de cero');
+$('#op-muestra').onclick=()=>pedirConfirmacion(()=>{siembra();guarda();
+  trasBorrar('good','👀 Esto es un EJEMPLO, no tu progreso')},
+  textoPerdida()+' En su lugar verás la muestra de ejemplo, etiquetada como ejemplo en pantalla.','Sí, borrar y ver el ejemplo');
+$('#op-respaldo').onclick=()=>pedirConfirmacion(()=>{
+  let r=null;try{r=JSON.parse(localStorage.getItem(RESPALDO_CLAVE)||'null')}catch(e){}
+  if(!r)return;localStorage.setItem(CLAVE,JSON.stringify(r));
+  for(const n of nodos){const g=r.m[n.clave];n.a=g?g.a|0:0;n.i=g?g.i|0:0;
+    n.pts=g?(typeof g.pts==='number'?g.pts:(g.p|0)*14):0;n.f=g?g.f||'Árbol':'';
+    n.t=g?g.t||0:0;n.u=g?g.u||n.t:0;sincroniza(n)}
+  ultima=r.ultima||'be';esMuestra=!!r.muestra;guarda();
+  trasBorrar(ultima,'↩️ Tu progreso anterior está de vuelta 🌳')},
+  textoPerdida()+' Se sustituirá por el respaldo guardado.','Sí, recuperar el respaldo',true);
+pintaRespaldo();
 /* --- botones de cámara --- */
-$('#brujula').onclick=vistaRaiz;
-$('#vista-completa').onclick=()=>{vistaCompleta();avisa('Tu territorio completo: 721 palabras')};
+$('#brujula').onclick=()=>{vistaRaiz();if(typeof suena==='function')suena('tocar')};
+$('#vista-completa').onclick=()=>{vistaCompleta();avisa('Tu territorio completo: 721 palabras');if(typeof suena==='function')suena('tocar')};
 $('#ultima').onclick=()=>{const n=nodos[indice.get(ultima)]||nodos[0];
   vuelaA(n.x,n.y,Math.min(W/900,H/1050));muestraFicha(n)};
 /* --- arrastrar, pellizcar, tocar --- */
@@ -1112,7 +1349,7 @@ function suelta(e){const eraTap=punteros.size===1&&inicio&&movido<9&&Date.now()-
     let mejor=null,bd=1e12;
     for(const n of nodos){const dx=n.x-wx,dy=n.y-wy,d=dx*dx+dy*dy;
       if(d<bd){bd=d;mejor=n}}
-    if(mejor&&bd<Math.pow(Math.max(mejor.r+16,42/cam.z),2)){muestraFicha(mejor);
+    if(mejor&&bd<Math.pow(Math.max(mejor.r+16,42/cam.z),2)){muestraFicha(mejor);if(typeof suena==='function')suena('tocar');
       if(mejor.p>0)ignicion(mejor,'pulso')}}}
 lienzo.addEventListener('pointerup',suelta);
 lienzo.addEventListener('pointercancel',e=>punteros.delete(e.pointerId));
@@ -1163,8 +1400,8 @@ function recargaAlmacen(){let g=null;try{g=JSON.parse(localStorage.getItem(CLAVE
     if(pts!==n.pts||(x.t&&!n.t)){const antes=n.p;n.pts=pts;n.a=x.a|0;n.i=x.i|0;n.f=x.f||n.f||'Árbol';
       n.t=x.t||n.t||(pts>0?1:0);n.u=x.u||n.t;sincroniza(n);if(!antes&&n.p>0)nuevas.push(n)}}
   if(g.ultima)ultima=g.ultima;contador();if(seleccionada)muestraFicha(seleccionada);
-  if(nuevas.length)avisa(nuevas.length===1?'🔥 '+nuevas[0].word.toUpperCase()+' se enciende: el fuego va hacia ella'
-    :'🔥 +'+nuevas.length+' palabras: el fuego va hacia ellas')}
+  if(nuevas.length){if(typeof suena==='function')suena('encender');avisa(nuevas.length===1?'🔥 '+nuevas[0].word.toUpperCase()+' se enciende: el fuego va hacia ella'
+     :'🔥 +'+nuevas.length+' palabras: el fuego va hacia ellas')}}
 addEventListener('storage',e=>{if(e.key===CLAVE)recargaAlmacen()});
 addEventListener('kelo-arbol:cambio',recargaAlmacen);
 (function(){const bf=$('#op-fuego'),be=$('#op-estilo');
@@ -1177,13 +1414,191 @@ $('#pasar-oleada').onclick=()=>{const enIntro=fuego.intro;pasarOleada();
   if(NORD&&enIntro){const f=encuadreFuego();vuelaA(f.x,f.y,f.z)}};
 window.KeloArbol.fuego={estilo:NORD?'nordico':'marmol',reavivar:iniciaIntro,pasar:saltaIntro,
   estado:()=>({intro:fuego.intro,ruta:fuego.ruta.length,quemadas:fuego.nQ,brasas:brasas.length,
-    encendidas:nodos.filter(n=>n.p>0).length,vivas:nodos.filter(vivo).length,pausado:enPausa})};
+    encendidas:nodos.filter(n=>n.oficial&&n.p>0).length,raiz:nodos.filter(n=>!n.oficial&&n.p>0).length,vivas:nodos.filter(vivo).length,pausado:enPausa})};
+/* --- misión: propósito en 5 s. La próxima palabra es la apagada más útil
+   (menor rank) que ya toca tu fuego; el botón te devuelve al juego que la
+   enciende. El mapa enlaza a los juegos, nunca al revés. --- */
+const JUEGOS={wordrush:{nombre:'Word Rush',url:'../word-rush/'},
+ timerush:{nombre:'Time Rush',url:'../academy/time-rush/'},
+ lingo:{nombre:'KeloLingo',url:'../lingo/'},rpg:{nombre:'KELO RPG',url:'../rpg/'},
+ curso:{nombre:'el curso',url:'../academy/'}};
+function proximaPalabra(){
+  const apagadas=nodos.filter(n=>n.oficial&&!n.p).sort((a,b)=>(a.rank||999)-(b.rank||999));
+  if(!apagadas.length)return null;
+  return apagadas.find(n=>vecinas[indice.get(n.clave)].some(j=>nodos[j].p>0))||apagadas[0]}
+function casiNivel(){let mejor=null;
+  for(const n of nodos){if(!n.oficial||!n.p||n.nv>=9)continue;const falta=UMBRALES[n.nv+1]-n.pts;
+    if(!mejor||falta<mejor.falta)mejor={n,falta}}
+  return mejor}
+let misionNodo=null;
+let misionCache='';
+function pintaMision(){const t=totales(),clave=t.enc+'|'+t.pts;
+  if(clave===misionCache)return;misionCache=clave;
+  const prox=proximaPalabra();
+  if(prox){misionNodo=prox;
+    $('#m-palabra').textContent=prox.word.toUpperCase();
+    $('#m-significa').textContent=t.enc===0&&!esMuestra?'Tu árbol empieza en 0. Enciende tu primera palabra jugando:'
+      :(prox.meaning?'«'+prox.meaning+'» · ':'')+'al verla se enciende en Nivel 1';
+    const j=JUEGOS.wordrush,cta=$('#m-cta');
+    cta.href=j.url+'?palabra='+encodeURIComponent(prox.word.toUpperCase());
+    cta.textContent='▶ Enciéndela '+prox.word.toUpperCase()+' en '+j.nombre;
+    $('#m-aqui').textContent='o practícala aquí'}
+  else{const casi=casiNivel();misionNodo=casi?casi.n:null;
+    $('#m-palabra').textContent='¡721/721! 🌳';
+    $('#m-significa').textContent=casi?`Todo encendido. A por el Nivel 9 de ${casi.n.word.toUpperCase()}.`:'Árbol completo y masterizado.';
+    const cta=$('#m-cta');cta.href=JUEGOS.timerush.url;cta.textContent='▶ Sigue sumando en Time Rush';
+    $('#m-aqui').textContent=casi?'ver '+casi.n.word.toUpperCase():'ver mi árbol'}}
+/* sonido: solo familia oficial ya en el repo (sfx de KeloLingo, PR #493).
+   Cero osciladores. Se desbloquea con el primer toque; silencio guardado. */
+/* cada acción del mapa suena con la familia oficial (verificable por red):
+   tocar nodo clickNav · acierto correct_0..4 según combo · combo streak ·
+   error suave wrong · encender coin · nivel levelUp · misión finish+dailyStreak */
+const SFX={encender:'../lingo/assets/sfx/coin.ogg',acierto:'../lingo/assets/sfx/correct_0.ogg',
+ acierto1:'../lingo/assets/sfx/correct_1.ogg',acierto2:'../lingo/assets/sfx/correct_2.ogg',
+ acierto3:'../lingo/assets/sfx/correct_3.ogg',acierto4:'../lingo/assets/sfx/correct_4.ogg',
+ combo:'../lingo/assets/sfx/streak.ogg',error:'../lingo/assets/sfx/wrong.ogg',
+ nivel:'../lingo/assets/sfx/levelUp.ogg',tocar:'../lingo/assets/sfx/clickNav.ogg',
+ mision:'../lingo/assets/sfx/finish.ogg',racha:'../lingo/assets/sfx/dailyStreak.ogg'};
+const SONIDO_CLAVE='kelo-arbol-sonido';let sonidoOn=true,audioListo=false;const sfxCache={};
+try{sonidoOn=localStorage.getItem(SONIDO_CLAVE)!=='no'}catch(e){}
+addEventListener('pointerdown',()=>{audioListo=true},{once:true});
+function suena(tipo){if(!sonidoOn||!audioListo||!SFX[tipo])return;
+  try{const au=sfxCache[tipo]||(sfxCache[tipo]=new Audio(SFX[tipo]));
+    au.currentTime=0;au.volume=tipo==='tocar'?.5:.9;au.play().catch(()=>{})}catch(e){}}
+function pintaSonido(){$('#op-sonido').textContent=sonidoOn?'Sonido: sí 🔊':'Sonido: no 🔇'}
+$('#op-sonido').onclick=()=>{sonidoOn=!sonidoOn;audioListo=true;
+  try{localStorage.setItem(SONIDO_CLAVE,sonidoOn?'si':'no')}catch(e){}pintaSonido();suena('tocar')};
+pintaSonido();
+/* ceremonia: jugo visual al subir de nivel / completar misión */
+let ceremoniaTimer=null;
+function ceremonia(titulo,detalle,chips){const kf=$('#m-kelffren');
+  if(kf){kf.classList.remove('pose-celebra');void kf.offsetWidth;kf.classList.add('pose-celebra')}$('#c-titulo').textContent=titulo;$('#c-detalle').textContent=detalle;
+  const caja=$('#c-chips');caja.replaceChildren();
+  const lista=chips||[];
+  lista.slice(0,12).forEach(n=>{const b=document.createElement('button');b.type='button';b.className='c-chip';
+    b.textContent=n.word.toUpperCase();b.onclick=()=>{$('#ceremonia').classList.remove('ver');
+      muestraFicha(n);vuelaA(n.x,n.y,Math.min(W/900,H/1050));ignicion(n,'pulso');suena('tocar')};caja.append(b)});
+  if(lista.length>12){const mas=document.createElement('button');mas.type='button';mas.className='c-chip c-mas';
+    mas.textContent='+'+(lista.length-12)+' más';mas.setAttribute('aria-label','Ver las '+(lista.length-12)+' palabras restantes en Buscar');
+    mas.onclick=()=>{$('#ceremonia').classList.remove('ver');filtroBuscar='encendidas';
+      document.querySelectorAll('.bfiltro').forEach(x=>x.classList.toggle('activa',x.dataset.f==='encendidas'));
+      pintaZonas();pintaResultados();$('#hoja-buscar').classList.add('abierta');suena('tocar')};caja.append(mas)}
+  $('#ceremonia').classList.add('ver');clearTimeout(ceremoniaTimer);
+  ceremoniaTimer=setTimeout(()=>$('#ceremonia').classList.remove('ver'),5200)}
+$('#c-seguir').onclick=()=>{$('#ceremonia').classList.remove('ver');suena('tocar');
+  if(misionNodo){muestraFicha(misionNodo);vuelaA(misionNodo.x,misionNodo.y,Math.min(W/900,H/1050))}};
+window.KeloArbol.suena=suena;window.KeloArbol.ceremonia=ceremonia;window.KeloArbol.sfx=()=>Object.assign({},SFX);
+/* casi-logro: el motor. Palabra más cerca de subir + próximo hito de encendidas */
+const HITOS=[1,5,10,25,50,75,100,150,200,300,400,500,600,721];
+let casiNodo=null;
+function pintaCasi(){const casi=casiNivel();casiNodo=casi?casi.n:null;
+  const btn=$('#m-casi');
+  if(casi){btn.style.display='block';
+    btn.textContent=casi.falta<=15?`🔥 ¡Casi! ${casi.n.word.toUpperCase()} está a ${casi.falta} pts de Nivel ${casi.n.nv+1} — un acierto y sube`
+      :`✦ ${casi.n.word.toUpperCase()} está a ${casi.falta} pts de Nivel ${casi.n.nv+1}`}
+  else btn.style.display='none';
+  const enc=nodos.filter(n=>n.oficial&&n.p>0).length;
+  const hito=HITOS.find(h=>h>enc)||721,antes=[...HITOS].reverse().find(h=>h<=enc)||0;
+  $('#m-hito-barra').style.width=(hito===antes?100:Math.round((enc-antes)/(hito-antes)*100))+'%';
+  $('#m-hito-txt').textContent=enc>=721?'🌳 721/721 · árbol completo'
+    :hito-enc===1?(hito===1?'¡Enciende tu primera palabra!':`¡Te falta 1 palabra para ${hito} encendidas!`)
+    :`Te faltan ${hito-enc} palabras para ${hito} encendidas (${enc}/721)`}
+$('#m-casi').onclick=()=>{if(!casiNodo)return;suena('tocar');muestraFicha(casiNodo);
+  vuelaA(casiNodo.x,casiNodo.y,Math.min(W/900,H/1050));ignicion(casiNodo,'pulso')};
+/* misión del día + racha (clave NUEVA; kelo-arbol-v1 intacto):
+   enciende 3 palabras nuevas hoy o suma +40 pts, lo que llegue antes. */
+const MISION_CLAVE='kelo-arbol-mision-v1';
+const diaDe=(t)=>{const d=new Date(t||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function totales(){const t=progresoTotal();return{enc:t.enc,pts:t.pts}} /* una sola fuente: progresoTotal */
+let misionDia=null;
+function cargaMisionDia(){if(misionDia&&misionDia.dia===diaDe())return misionDia;
+  let g=null;try{g=JSON.parse(localStorage.getItem(MISION_CLAVE)||'null')}catch(e){}
+  const t=totales();
+  if(!g||g.dia!==diaDe())g={dia:diaDe(),baseEnc:t.enc,basePts:t.pts,hecha:false,
+    racha:(g&&g.racha)||0,ultimoHecha:(g&&g.ultimoHecha)||null};
+  misionDia=g;guardaMisionDia();return g}
+function guardaMisionDia(){try{localStorage.setItem(MISION_CLAVE,JSON.stringify(misionDia))}catch(e){}}
+function hoyCruzado(){let encT=0;const hoy=diaDe();
+  for(const n of nodos)if(n.oficial&&n.t>1&&diaDe(n.t)===hoy)encT++;
+  let libro={enc:0,pts:0};try{const d=JSON.parse(localStorage.getItem(CLAVE)||'{}');
+    libro=(d.dias&&d.dias[hoy])||libro}catch(e){}
+  return{enc:Math.max(libro.enc|0,encT),pts:libro.pts|0}}
+function pintaHoy(){const g=cargaMisionDia(),t=totales(),hoy=hoyCruzado();
+  /* la misión cuenta lo de hoy venga del juego que venga (Word/Time/Lingo/RPG):
+     max entre el avance desde la base y el libro diario/marcas del bus */
+  const nuevas=Math.max(0,t.enc-g.baseEnc,hoy.enc),pts=Math.max(0,t.pts-g.basePts,hoy.pts);
+  if(!g.hecha&&(nuevas>=3||pts>=40)){g.hecha=true;
+    const ayer=diaDe(Date.now()-864e5);
+    g.racha=g.ultimoHecha===ayer?g.racha+1:1;g.ultimoHecha=g.dia;guardaMisionDia();
+    suena('mision');setTimeout(()=>suena('racha'),450);
+    const proxM=(typeof proximaPalabra==='function')?proximaPalabra():null;
+    ceremonia('🎯 ¡Misión de hoy completa!',
+      `🏆 Recompensa: racha de ${g.racha} día${g.racha>1?'s':''} 🔥 · ${t.enc}/721 encendidas`+
+      (proxM?` · tu siguiente palabra, ${proxM.word.toUpperCase()}, ya te espera en el mapa`:' · árbol completo'),
+      proxM?[proxM]:null)}
+  $('#m-hoy').innerHTML=g.hecha
+    ?`✅ Misión de hoy completa · <span class="racha">🔥 racha ${g.racha} día${g.racha>1?'s':''}</span>`
+    :`🎯 Hoy: enciende ${Math.min(nuevas,3)}/3 palabras nuevas o suma ${Math.min(pts,40)}/40 pts${g.racha?` · <span class="racha">🔥 racha ${g.racha}</span>`:''}`;
+  return g}
+window.KeloArbol.misionHoy=()=>{const g=cargaMisionDia(),h=hoyCruzado();return{dia:g.dia,hecha:g.hecha,racha:g.racha,hoyEnc:h.enc,hoyPts:h.pts}};
+(function(){const kf=$('#m-kelffren');if(kf)kf.classList.add('pose-'+(new Date().getDate()%3))})();
+const pintaMisionBase=pintaMision;pintaMision=function(){pintaMisionBase();pintaCasi();pintaHoy()};
+$('#m-aqui').onclick=()=>{if(!misionNodo)return;muestraFicha(misionNodo);
+  vuelaA(misionNodo.x,misionNodo.y,Math.min(W/900,H/1050));abreReto(misionNodo)};
+window.KeloArbol.proxima=()=>misionNodo?misionNodo.word:null;
+
+/* buscar + zonas con propósito: qué zona te falta y dónde se juega */
+let filtroBuscar='todas';
+function bandas(){const out=[];for(let d=1;d<=721;d+=100){const h=Math.min(721,d+99);
+  const zona=nodos.filter(n=>n.oficial&&n.rank>=d&&n.rank<=h);
+  out.push({d,h,enc:zona.filter(n=>n.p>0).length,total:zona.length})}return out}
+function pintaZonas(){const bs=bandas(),floja=[...bs].sort((a,b)=>a.enc/a.total-b.enc/b.total)[0];
+  $('#zonas-resumen').innerHTML=floja.enc>=floja.total?'🌳 Todas las zonas encendidas: a por los Nivel 9.'
+    :`Tu zona más floja: <strong>palabras ${floja.d}–${floja.h}</strong> (${floja.enc}/${floja.total}). Se enciende jugando en <a href="../word-rush/">Word Rush</a> o <a href="../academy/time-rush/">Time Rush</a>.`;
+  $('#zonas').innerHTML=bs.map(z=>`<div class="zona">${z.d}–${z.h} · ${z.enc}/${z.total}<div class="z-barra"><i style="width:${Math.round(z.enc/z.total*100)}%"></i></div></div>`).join('')}
+function pintaResultados(){const q=$('#buscar-input').value.trim().toLowerCase();
+  let lista=nodos.filter(n=>n.oficial||n.clave==='hello');
+  if(filtroBuscar==='encendidas')lista=lista.filter(n=>n.p>0);
+  if(filtroBuscar==='apagadas')lista=lista.filter(n=>!n.p);
+  if(filtroBuscar==='casi')lista=lista.filter(n=>n.p>0&&n.nv<9&&(UMBRALES[n.nv+1]-n.pts)<=30)
+    .sort((a,b)=>(UMBRALES[a.nv+1]-a.pts)-(UMBRALES[b.nv+1]-b.pts));
+  if(q)lista=lista.filter(n=>n.clave.includes(q)||(n.meaning||'').toLowerCase().includes(q));
+  if(filtroBuscar!=='casi')lista.sort((a,b)=>(a.rank||0)-(b.rank||0));
+  const caja=$('#buscar-resultados');caja.replaceChildren();
+  if(!lista.length){caja.innerHTML='<p>Nada por aquí. Prueba otra palabra o quita el filtro.</p>';return}
+  lista.slice(0,30).forEach(n=>{const b=document.createElement('button');b.type='button';b.className='bres';
+    b.innerHTML=`<span class="b-pal">${n.word.toUpperCase()}</span><span class="b-sig">${n.meaning||''}</span>`+
+      `<span class="b-est">${n.oficial?'':'raíz · '}${n.p?`Nv ${n.nv} · ${n.pts.toLocaleString('es')} pts`:'🔒 apagada'}</span>`;
+    b.onclick=()=>{$('#hoja-buscar').classList.remove('abierta');muestraFicha(n);
+      vuelaA(n.x,n.y,Math.min(W/900,H/1050));if(n.p>0)ignicion(n,'pulso');suena('tocar')};
+    caja.append(b)});
+  if(lista.length>30)caja.insertAdjacentHTML('beforeend',`<p>…y ${lista.length-30} más: escribe para afinar.</p>`)}
+$('#buscar').onclick=()=>{pintaZonas();pintaResultados();$('#hoja-buscar').classList.add('abierta');
+  suena('tocar');setTimeout(()=>$('#buscar-input').focus(),60)};
+$('#buscar-cerrar').onclick=()=>$('#hoja-buscar').classList.remove('abierta');
+$('#buscar-input').addEventListener('input',pintaResultados);
+document.querySelectorAll('.bfiltro').forEach(b=>b.onclick=()=>{filtroBuscar=b.dataset.f;
+  document.querySelectorAll('.bfiltro').forEach(x=>x.classList.toggle('activa',x===b));pintaResultados();suena('tocar')});
+window.KeloArbol.bandas=bandas;
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+  document.querySelectorAll('.hoja.abierta').forEach(h=>h.classList.remove('abierta'));
+  $('#ceremonia').classList.remove('ver')});
 /* --- arranque --- */
-carga();muestraFicha(nodos[indice.get('good')]);requestAnimationFrame(dibuja);
+carga();pintaMision();
+muestraFicha((nodos[indice.get(ultima)]&&nodos[indice.get(ultima)].p>0)?nodos[indice.get(ultima)]:(misionNodo||nodos[indice.get('hello')]));
+requestAnimationFrame(dibuja);
 const avisoNuevas=()=>{if(!nuevasVisita.length)return;
-  const fuentes=[...new Set(nuevasVisita.map(n=>n.f).filter(Boolean))];
-  avisa(`🌳 Desde tu última visita: +${nuevasVisita.length} palabra${nuevasVisita.length>1?'s':''} encendida${nuevasVisita.length>1?'s':''}${fuentes.length?' ('+fuentes.join(' · ')+')':''}`);
-  nuevasVisita.slice(0,40).forEach(n=>chispas(n,16))};
+  /* conteo único: +N = solo oficiales; la raíz se nombra aparte, sin /721 */
+  const ofi=nuevasVisita.filter(n=>n.oficial),raiz=nuevasVisita.filter(n=>!n.oficial);
+  const enc=progresoTotal().enc,fuentes=[...new Set(ofi.map(n=>n.f).filter(Boolean))];
+  const pts=ofi.reduce((s,n)=>s+n.pts,0);
+  const notaRaiz=raiz.length?` Y ${raiz.length} saludo${raiz.length>1?'s':''} de la raíz (${raiz.map(n=>n.word.toUpperCase()).join(', ')}), fuera de las 721.`:'';
+  if(ofi.length)ceremonia(`🌳 ¡+${ofi.length} palabra${ofi.length>1?'s':''} desde tu última visita!`,
+    `${fuentes.length?'Encendidas en '+fuentes.join(' · ')+' · ':''}+${pts.toLocaleString('es')} pts · ahora ${enc}/721 encendidas.${notaRaiz} ${ofi.length>12?'Te muestro 12 de '+ofi.length+':':''} Toca una para verla arder:`,
+    ofi);
+  else ceremonia('🌱 Saludos de la raíz encendidos',
+    `${raiz.map(n=>n.word.toUpperCase()).join(', ')} sostiene${raiz.length>1?'n':''} tu árbol. Tus oficiales siguen en ${enc}/721 encendidas.`,raiz);
+  suena('encender');nuevasVisita.slice(0,40).forEach(n=>chispas(n,16))};
 const paramsArranque=new URLSearchParams(location.search);
 if(NORD){fuegoPrepara();
   if(reducidoMov){const f=encuadreFuego();cam.x=f.x;cam.y=f.y;cam.z=f.z}else iniciaIntro();
@@ -1192,8 +1607,9 @@ else if(paramsArranque.get('ignicion')==='1'||paramsArranque.get('ceremonia')===
   vuelaA(0,-140,Math.min(W/820,H/1080));
   oleada(['hi','how','are','you','good','my'].map(c=>nodos[indice.get(c)]),false)}
 else if(nuevasVisita.length){avisoNuevas();
-  if(nuevasVisita.length<=5)oleada(nuevasVisita.slice(),true);
-  else{vistaCompleta();oleada(nuevasVisita.slice(0,60),false)}}
+  const ofi=nuevasVisita.filter(n=>n.oficial),lista=ofi.length?ofi:nuevasVisita;
+  if(lista.length<=5)oleada(lista.slice(),true);
+  else{vistaCompleta();oleada(lista.slice(0,60),false)}}
 </script>
 </body>
 </html>

@@ -64,12 +64,19 @@ export async function speakPhrase(text, rate = 1) {
   return ttsSpeak(text, rate);
 }
 
-export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone, onNext }) {
+export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone, onNext, onReview }) {
   const rawD = typeof day === 'number' ? DAYS[day - 1] : day;
   const plan = readPlan(storage);
   const d = personalizeDay(rawD, plan.profile);
   try{window.KeloArbolBus?.(d.words||[]).forEach(w=>window.KeloArbolBus.registrarVista(w,'Curso'))}catch(e){} // 🌳 abrir el día descubre sus palabras
   const isReview = mode === 'review';
+  /* Reanudar donde ibas (ciclo 11): clave separada, nunca toca PLAN_KEY ni el progreso.
+   * Salir a mitad y volver ya no reinicia la lección; se limpia al completar el día. */
+  const RESUME_KEY = 'kelo-ganar-mas-resume-v1';
+  const readResume = () => { try { const v = JSON.parse(storage.getItem(RESUME_KEY) || 'null'); return v && v.day === d.n && v.step > 0 && v.step < 9 ? v.step : 0; } catch { return 0; } };
+  const readResumeQi = () => { try { const v = JSON.parse(storage.getItem(RESUME_KEY) || 'null'); return v && v.day === d.n && Number.isInteger(v.qi) && v.qi > 0 ? v.qi : 0; } catch { return 0; } };
+  /* ciclo 24: qi viaja en la reanudación; la pregunta del examen sobrevive a salir/recargar */
+  const writeResume = (step) => { try { step > 0 && step < 9 ? storage.setItem(RESUME_KEY, JSON.stringify({ day: d.n, step, qi: examQi })) : storage.removeItem(RESUME_KEY); } catch {} };
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.add(t); return t; };
   let stream = null, recorder = null, recog = null, disposed = false, kfScene = null, narrator = null;
@@ -103,7 +110,17 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const xpChip = el('span', (plan.xp || 0) + ' XP', 'gm30-chip gm30-xp');
   head.append(backB, dayChip, clock, xpChip);
   const stepsBar = el('div', undefined, 'gm30-steps'); stepsBar.setAttribute('aria-hidden', 'true');
-  root.append(head, stepsBar);
+  /* mejora 4/50 enganche: «solo unos minutos» con barra dorada que se llena en vivo con tu avance */
+  const liveBar = el('div', undefined, 'gm-livebar'); liveBar.setAttribute('role', 'progressbar');
+  liveBar.setAttribute('aria-label', 'Tu avance en la lección de hoy');
+  const liveFill = el('span', undefined, 'gm-livebar-fill');
+  const liveLabel = el('span', 'Solo unos minutos y sales hablando', 'gm-livebar-label');
+  /* mejora 12/50 enganche: Kelffren avanza sobre la barra de progreso, paso a paso contigo */
+  const liveKf = el('img', undefined, 'gm-livebar-kf'); liveKf.src = KELFFREN.saludo; liveKf.alt = ''; liveKf.setAttribute('aria-hidden', 'true');
+  liveBar.append(liveFill, liveLabel, liveKf);
+  /* mejora 11/50 enganche: combo de aciertos seguidos con multiplicador XP visible (solo pantalla, no toca progreso guardado) */
+  const comboChip = el('div', '', 'gm-combo'); comboChip.hidden = true; comboChip.setAttribute('aria-live', 'polite');
+  root.append(head, stepsBar, liveBar, comboChip);
   /* ——— ESCENARIO ENVOLVENTE (orden del fundador: «¿y dónde está lo cinematográfico?») ———
    * Un solo escenario persistente para todo el episodio: la localización del día a pantalla
    * completa dentro del reproductor, barras de cine, Kelffren VIVO en su ventana de mentor
@@ -185,13 +202,70 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   }
   /* Reacción hablada breve con consejo rotativo: compañía viva, nunca loro. */
   let tipSeed = d.n;
+  /* mejora 10/50 enganche: destellos dorados en cada acierto, junto al sonido oficial de acierto */
+  let combo = 0;
+  function paintCombo() {
+    const mult = Math.min(combo, 5);
+    comboChip.hidden = combo < 2;
+    if (combo >= 2) {
+      comboChip.textContent = 'COMBO ×' + mult + ' · +' + (10 * mult) + ' XP · ' + combo + ' aciertos seguidos';
+      comboChip.classList.remove('gm-combo-pop'); void comboChip.offsetWidth; comboChip.classList.add('gm-combo-pop');
+    }
+  }
+  function resetCombo() { combo = 0; paintCombo(); } // sin culpa: el combo se apaga en silencio, nunca regaña
+  function sparkleBurst() {
+    combo++; paintCombo();
+    try {
+      const host = body.querySelector('.gm30-card') || body;
+      const burst = el('span', undefined, 'gm-sparkles'); burst.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 14; i++) {
+        const s = el('span', undefined, 'gm-sparkle');
+        const ang = (i / 14) * Math.PI * 2, dist = 70 + (i % 4) * 26;
+        s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+        s.style.setProperty('--dy', Math.sin(ang) * dist * 0.62 + 'px');
+        s.style.animationDelay = (i % 5) * 45 + 'ms';
+        burst.append(s);
+      }
+      host.append(burst);
+      later(() => burst.remove(), 1300);
+    } catch {}
+  }
+  /* mejora 13/50 enganche: reacción de Kelffren distinta y visible al acertar, fallar y completar */
+  const reactBadge = el('span', '', 'gm-react-badge'); reactBadge.hidden = true; reactBadge.setAttribute('aria-hidden', 'true');
+  kfWrap.append(reactBadge);
+  const REACT_TXT = { acierto: ['¡Eso!', '¡Así se dice!', '¡Lo tienes!'], fallo: ['Casi…', 'Piensa conmigo', 'Otra vez, tú puedes'], completa: ['¡Episodio ganado!'] };
+  function reactFx(kind) {
+    stage.dataset.react = kind;
+    const txts = REACT_TXT[kind] || [];
+    reactBadge.textContent = txts[tipSeed % Math.max(1, txts.length)] || '';
+    reactBadge.className = 'gm-react-badge gm-react--' + kind;
+    reactBadge.hidden = false;
+    kfWrap.classList.remove('gm-kf--acierto', 'gm-kf--fallo', 'gm-kf--completa'); void kfWrap.offsetWidth;
+    kfWrap.classList.add('gm-kf--' + kind);
+    later(() => { reactBadge.hidden = true; }, kind === 'completa' ? 4200 : 1900);
+  }
   function cheer(kind) {
+    if (kind === 'fallo') resetCombo();
     react(kind === 'acierto' ? 'celebra' : 'piensa');
+    reactFx(kind);
+    if (kind === 'acierto') sparkleBurst();
     narrator.explain([['es', tipFor(kind, tipSeed++)]]);
   }
   function buzz(ms) { try { navigator.vibrate?.(ms); } catch {} }
+  let karaokeToken = 0;
   function showSubs(en, es) {
-    stageSubs.hidden = false; stage.classList.add('has-subs'); subEn.textContent = en; subEs.textContent = es;
+    stageSubs.hidden = false; stage.classList.add('has-subs'); subEs.textContent = es;
+    /* mejora 15/50 enganche: karaoke — la palabra se ilumina al ritmo de la voz nativa */
+    const words = String(en || '').split(/\s+/).filter(Boolean);
+    subEn.replaceChildren(...words.flatMap((w, i) => i ? [document.createTextNode(' '), el('span', w, 'gm-karaoke-word')] : [el('span', w, 'gm-karaoke-word')]));
+    const token = ++karaokeToken;
+    const spans = subEn.querySelectorAll('.gm-karaoke-word');
+    let at = 120;
+    spans.forEach((sp, i) => {
+      later(() => { if (token !== karaokeToken) return; spans.forEach(x => x.classList.remove('is-on')); sp.classList.add('is-on', 'was-on'); }, at);
+      at += 260 + words[i].length * 55; // ritmo aprox. de la voz: palabras largas, más tiempo
+    });
+    later(() => { if (token === karaokeToken) spans.forEach(x => x.classList.remove('is-on')); }, at + 350);
     stageSubs.classList.remove('gm-subs-in'); void stageSubs.offsetWidth; stageSubs.classList.add('gm-subs-in');
   }
   function hideSubs() { stageSubs.hidden = true; stage.classList.remove('has-subs'); }
@@ -245,15 +319,22 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const t0 = Date.now();
   every(() => { const s = Math.floor((Date.now() - t0) / 1000); clock.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 500);
 
-  /* Mecánica distinta cada 4 días (auditor de diversión: romper la plantilla): n%4==2 «Ordena la frase»,
-   * n%4==0 «Escucha y elige». Los hitos además juegan un examen de 5 preguntas (examQuestions). */
-  const variant = !isReview && d.n % 4 === 2 ? 'order' : !isReview && d.n % 4 === 0 ? 'ear' : null;
+  /* Mecánica distinta todos los días, alternando (ciclo 8 bucle curso: romper la plantilla a diario):
+   * día impar «Ordena la frase», día par «Escucha y elige». Hitos: examen de 5 preguntas. */
+  const variant = isReview ? null : d.n % 2 === 1 ? 'order' : 'ear';
   const teach = DAY_TEACH[d.n];
   let rescue = false; // examen fallado: se repasa la frase hablando y se vuelve directo al examen
+  let examQi = readResumeQi(); let examFails = {}; // ciclo 32: fallos por pregunta, sobrevive al rescate hablado // ciclos 12+24: tras el rescate hablado el examen sigue en tu pregunta, no reinicia
   const STEP_NAMES = isReview ? ['Repaso', 'Piezas', 'Habla', 'Listo']
     : ['Escena', 'Frases', 'Piezas', 'Plantilla', 'Comprueba', 'Habla', 'Practica', 'Decide', 'Examen', 'Listo'];
   const IX = { phrases: 1, pieces: 2, structure: 3, soft: 4, voice: 5, scaffold: 6, decide: 7, exam: 8 };
   function paintSteps(active) {
+    const pct = Math.round(active / Math.max(1, STEP_NAMES.length - 1) * 100);
+    liveFill.style.width = pct + '%';
+    liveKf.style.left = 'calc(' + pct + '% - ' + (pct * 0.26) + 'px)'; // clamp: nunca cortado en los bordes
+    liveBar.setAttribute('aria-valuenow', String(pct)); liveBar.setAttribute('aria-valuemin', '0'); liveBar.setAttribute('aria-valuemax', '100');
+    liveLabel.textContent = active >= STEP_NAMES.length - 1 ? 'Episodio completo. Lo lograste.'
+      : 'Solo unos minutos y sales hablando · paso ' + (active + 1) + ' de ' + STEP_NAMES.length;
     stepsBar.replaceChildren(...STEP_NAMES.map((name, i) => {
       const s = el('span', name, 'gm30-step' + (i < active ? ' done' : i === active ? ' now' : '')); if (i === active) s.setAttribute('aria-current', 'step');
       return s;
@@ -264,6 +345,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   function shell(stepIdx, kicker, title, explainSegs) {
     body.replaceChildren();
     paintSteps(stepIdx);
+    if (!isReview && stepIdx > 0) writeResume(stepIdx); // el gancho (0) no borra: ahí se lee la reanudación
     const card = el('section', undefined, 'gm30-card gm30-in');
     /* El escenario persiste y la cámara corta al paso: apertura, escena, momento congelado
      * (explicar), tu turno (voz), decisión congelada, examen y créditos. Kelffren habla desde
@@ -299,6 +381,36 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* ——— Paso 1 · HOOK ——— */
   function stepHook() {
     const card = shell(0, (isReview ? 'Repaso SRS · ' : 'La escena de hoy · ') + d.place, isReview ? 'Toca repasar: ' + d.title : d.title);
+    /* mejora 3/50 enganche: Kelffren te saluda por tu nombre y te da la misión de hoy en una línea */
+    if (!isReview) {
+      const who = (plan.profile?.name || '').trim().split(/\s+/)[0] || 'Protagonista';
+      const mission = el('p', undefined, 'gm-mission');
+      mission.append(el('strong', who + ', tu misión de hoy: '), document.createTextNode(d.title.charAt(0).toLowerCase() + d.title.slice(1) + ' en inglés, sin congelarte.'));
+      card.append(mission);
+      /* mejora 6/50 enganche: elección A/B «¿qué te pasa hoy?» y Kelffren adapta el ejemplo a tu caso */
+      const ab = el('div', undefined, 'gm-ab');
+      ab.append(el('p', '¿Qué te pasa hoy? Elige y adapto tu ejemplo:', 'gm-ab-q'));
+      const abFb = el('p', '', 'gm-ab-fb'); abFb.setAttribute('role', 'status');
+      const abOpts = [
+        ['Me congelo al hablar', 'Entonces hoy manda tu frase tapada: una sola, corta y tuya. La destapas, la oyes y la dices. Sin discursos.'],
+        ['Entiendo, pero no respondo', 'Entonces hoy entrenamos responder rápido: tu frase sale en los primeros segundos y la repites hasta que salga sola.'],
+      ];
+      for (const [label, answer] of abOpts) {
+        const b = btn(undefined, () => {
+          ab.querySelectorAll('.gm-ab-opt').forEach(x => x.classList.toggle('is-picked', x === b));
+          abFb.textContent = 'Kelffren: ' + answer;
+          react('piensa'); buzz(10);
+        }, 'gm-ab-opt');
+        b.append(el('span', label));
+        ab.append(b);
+      }
+      ab.append(abFb);
+      card.append(ab);
+      /* mejora 7/50 enganche: vista previa del premio al abrir, qué podrás decir al salir */
+      const prize = el('p', undefined, 'gm-prize');
+      prize.append(icon('cap', 18), el('span', 'Al salir podrás decir ' + d.phrases.length + ' frases en ' + d.place.toLowerCase() + ' · +' + d.xp + ' XP'));
+      card.append(prize);
+    }
     const poster = el('div', undefined, 'gm30-poster');
     poster.append(el('span', 'TEMPORADA 1 · ' + actOf(d.n).name.toUpperCase() + ' · EPISODIO ' + d.n, 'gm30-poster-kicker'),
       el('strong', '«' + ep.title + '»', 'gm30-poster-title'),
@@ -306,6 +418,56 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       el('span', 'Con ' + ep.who, 'gm30-poster-who'));
     card.append(poster);
     card.append(el('p', d.hook, 'gm30-hook'));
+    /* mejora 1/50 enganche: gancho de 3 s — el problema ya está en pantalla (d.hook arriba) y la frase
+     * que salva entra tapada con «?» por palabra; lo que necesitas decir sí se lee en español y
+     * destaparla es tu primer toque: suena la frase y Kelffren celebra. Deuda abierta sin quitar nada. */
+    if (!isReview && d.phrases[0]) {
+      const [pen, pes] = d.phrases[0];
+      const pay = el('div', undefined, 'gm30-why gm-hook-mystery');
+      const masked = pen.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ']+/g, w => '?'.repeat(Math.min(w.length, 6)));
+      const enEl = el('strong', masked, 'gm-hook-masked'); enEl.lang = 'en';
+      enEl.setAttribute('aria-label', 'Tu frase de hoy está tapada. Toca Destapar mi frase para verla y oírla.');
+      /* mejora 2/50 enganche: Escuchar gigante con onda que baila mientras la frase suena de verdad */
+      const wave = el('span', undefined, 'gm-listen-wave'); wave.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 5; i++) { const b = el('span'); b.style.animationDelay = (i * 110) + 'ms'; wave.append(b); }
+      const soundPhrase = () => { pb.classList.add('is-sounding'); speakPhrase(pen, 1).finally(() => pb.classList.remove('is-sounding')); };
+      const pb = btn(undefined, soundPhrase, 'gm30-listen gm-listen-giant'); pb.append(icon('volume-2', 22), el('span', 'Escuchar mi frase'), wave);
+      const mini = el('span', 'La frase que te salva hoy está tapada', 'gm30-mini');
+      const reveal = btn(undefined, () => { enEl.textContent = pen; enEl.classList.add('is-revealed'); enEl.removeAttribute('aria-label'); mini.textContent = 'Tu frase de hoy, ya es tuya'; reveal.replaceWith(pb); soundPhrase(); buzz(12); react('celebra'); }, 'gm30-listen gm-hook-reveal gm-listen-giant');
+      reveal.append(icon('volume-2', 18), el('span', 'Destapar mi frase y oírla'));
+      pay.append(mini, enEl, el('p', 'Necesitas decir: ' + pes), reveal);
+      card.append(pay);
+    }
+    /* mejora 5/50 enganche: primera victoria en menos de 30 s, antes de cualquier explicación larga */
+    if (!isReview && d.phrases.length >= 3) {
+      const win = el('div', undefined, 'gm30-why gm-first-win');
+      win.append(el('span', 'Tu primera victoria de hoy', 'gm30-mini'),
+        el('p', 'Toca la frase que te salva: la que acabas de destapar.'));
+      const opts = [d.phrases[0], d.phrases[1], d.phrases[2]];
+      const order = shuffledIdx(3);
+      const fb = el('p', '', 'gm-first-win-fb'); fb.setAttribute('role', 'status');
+      let won = false;
+      for (const oi of order) {
+        const [en] = opts[oi];
+        const b = btn(undefined, () => {
+          if (won) return;
+          if (oi === 0) {
+            won = true; b.classList.add('is-win');
+            win.querySelectorAll('.gm-first-win-opt').forEach(x => { x.disabled = true; });
+            fb.textContent = '¡Primera victoria! Esa es tu frase. Ya empezaste ganando.';
+            sfx('kelo.sfx.correct'); react('celebra'); sparkleBurst(); buzz(18);
+          } else {
+            b.disabled = true; b.classList.add('is-miss');
+            fb.textContent = 'Esa es otra de hoy. Sin castigo: toca la que destapaste.';
+            react('piensa');
+          }
+        }, 'gm-first-win-opt');
+        b.lang = 'en'; b.append(el('span', en));
+        win.append(b);
+      }
+      win.append(fb);
+      card.append(win);
+    }
     if (teach) { const why = el('div', undefined, 'gm30-why'); why.append(el('span', 'Por qué te sirve hoy', 'gm30-mini'), el('p', teach.why)); card.append(why); }
     const st = el('div', undefined, 'gm30-structure');
     st.append(el('span', 'Hoy te explico primero, paso a paso. Nada de preguntas sin explicación.', 'gm30-mini'), el('strong', d.structure.name), el('p', 'Primero escuchas las frases, luego las desarmamos pieza por pieza y recién después practicas y decides.', 'gm30-pattern'));
@@ -322,9 +484,17 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       card.append(panel);
     }
     const due = dueCards(plan, d.n);
-    if (!isReview && due.length) card.append(el('p', 'Antes de seguir: tienes ' + due.length + ' repaso(s) pendiente(s). Tu memoria manda: hazlos desde la ruta cuando termines hoy.', 'gm30-note'));
-    const startBtn = cta(isReview ? 'Repasar las piezas' : '▶  Empezar el episodio', () => { narrator.unlock(); startAmbience(); react('saluda'); buzz(12); isReview ? stepReviewPieces() : stepListen(); });
+    if (!isReview && due.length) { card.append(el('p', 'Antes de seguir: tienes ' + due.length + ' repaso(s) pendiente(s). Tu memoria manda: un repaso corto ahora y la frase se queda.', 'gm30-note'));
+      if (onReview) card.append(cta('Hacer primero mi repaso de hoy (' + due.length + ') · Día ' + due[0].day, () => { dispose(); onReview(due[0].day); })); } // ciclo 29: el repaso pendiente, a un toque desde el gancho
+    const resumeStep = isReview ? 0 : readResume();
+    const startBtn = cta(isReview ? 'Repasar las piezas' : resumeStep ? 'Empezar desde el principio' : '▶  Empezar el episodio', () => { examQi = 0; narrator.unlock(); startAmbience(); react('saluda'); buzz(12); isReview ? stepReviewPieces() : stepListen(); });
     startBtn.classList.add('gm-start-ep');
+    if (resumeStep) {
+      const resumeFns = [null, stepListen, () => stepDeconstruct(0), stepStructure, () => stepSoft(0), stepVoice, stepGap, stepDecide, stepExam];
+      const resumeBtn = cta('▶  Seguir donde ibas · paso ' + (resumeStep + 1) + ' de ' + STEP_NAMES.length + ': ' + STEP_NAMES[resumeStep], () => { narrator.unlock(); startAmbience(); react('saluda'); buzz(12); resumeFns[resumeStep](); });
+      resumeBtn.classList.add('gm-start-ep');
+      card.append(resumeBtn, el('p', 'Saliste a mitad y tu avance de esta sesión te espera. Sin castigo y sin empezar de cero.', 'gm30-note'));
+    }
     card.append(startBtn);
     if (!isReview) card.append(el('p', 'Primero vives la escena completa con subtítulos. Después Kelffren congela el momento y te explica cada frase pieza por pieza. Nada se pregunta antes de explicarse.', 'gm30-note'));
   }
@@ -359,12 +529,16 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       row.append(texts, b1, b2);
       rows.push(row); list.append(row);
     });
-    card.append(list, go);
+    const falta = el('p', 'Te faltan ' + d.phrases.length + ' frases por oír: toca Reproducir la escena, o Oír / Lento en cada frase. Al oírlas todas se abre el avance.', 'gm30-note'); // ciclo 31: avance bloqueado siempre explicado
+    falta.setAttribute('role', 'status');
+    card.append(list, falta, go);
     let playing = false, fromLine = 0, playToken = 0;
     function paintPlay() { playBtn.replaceChildren(el('span', playing ? '❚❚ Pausar la escena' : (fromLine ? '▶ Seguir la escena' : '▶ Reproducir la escena'))); }
     function markHeard(i) {
       heard.add(i); rows[i].classList.add('heard'); dotEls[i].classList.add('done');
       goSpan.textContent = goLabel + ' (' + heard.size + '/' + d.phrases.length + ')';
+      const quedan = d.phrases.length - heard.size;
+      falta.textContent = quedan > 0 ? 'Te falta' + (quedan === 1 ? '' : 'n') + ' ' + quedan + ' frase' + (quedan === 1 ? '' : 's') + ' por oír: toca Seguir la escena, o Oír / Lento en la que falta.' : 'Escena completa oída: ya puedes desarmarla pieza por pieza.';
       if (heard.size >= d.phrases.length) { go.disabled = false; go.classList.remove('is-off'); }
     }
     async function playLine(i, rate = 1) {
@@ -375,7 +549,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       rows.forEach((r, j) => r.classList.toggle('now', j === i));
       dotEls.forEach((dot, j) => dot.classList.toggle('now', j === i));
       react(who === 'tu' ? 'idle' : 'piensa');
-      if (rate === 1) markHeard(i);
+      markHeard(i); // ciclo 15: escuchar lento también cuenta, el avance no se bloquea
       await speakPhrase(en, rate);
     }
     async function playScene(startAt) {
@@ -485,7 +659,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         if (done) return;
         const ok = src === target;
         fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
-        if (ok) { done = true; fb.textContent = '¡Eso es! Ya reconoces la frase completa y sus piezas.'; sfx('kelo.sfx.correct'); cheer('acierto'); later(() => stepSoft(qi + 1), 1300); }
+        if (ok) { done = true; fb.textContent = '¡Eso es! Ya reconoces la frase completa y sus piezas.'; sfx('kelo.sfx.correct'); cheer('acierto'); fb.append(cta(qi + 1 >= picks.length ? 'Entendido · seguir a hablar' : 'Entendido · siguiente', () => stepSoft(qi + 1))); } // ciclo 22: el acierto espera tu toque, sin auto-avance a 1,3 s
         else { fb.textContent = 'Esa es otra de hoy. Fíjate en la primera pieza y escúchala otra vez: sin castigo, esto es solo comprobar.'; sfx('kelo.sfx.wrong'); cheer('fallo'); b.disabled = true; b.classList.add('wrong'); }
       }, 'gm30-option');
       opts.append(b);
@@ -512,7 +686,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         if (done) return;
         const ok = w === answer.en;
         fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
-        if (ok) { done = true; built.textContent = src.en; fb.textContent = '¡Completa! «' + answer.en + '» = ' + answer.es + '.'; sfx('kelo.sfx.correct'); cheer('acierto'); speakPhrase(src.en, 1); later(() => variant ? stepVariant() : stepDecide(), 1600); }
+        if (ok) { done = true; built.textContent = src.en; fb.textContent = '¡Completa! «' + answer.en + '» = ' + answer.es + '.'; sfx('kelo.sfx.correct'); cheer('acierto'); speakPhrase(src.en, 1); fb.append(cta('Entendido · seguir', () => variant ? stepVariant() : stepDecide())); } // ciclo 23: el «EN = ES» espera tu toque
         else { fb.textContent = 'Esa pieza es de otra frase de hoy. Piensa qué significa el hueco: «' + answer.es + '».'; sfx('kelo.sfx.wrong'); b.disabled = true; b.classList.add('wrong'); }
       }, 'gm30-option');
       opts.append(b);
@@ -520,7 +694,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     card.append(opts, fb);
   }
 
-  /* ——— Paso 7b · ANDAMIO: mecánica distinta cada 4 días (ordenar / oído), sobre lo ya explicado ——— */
+  /* ——— Paso 7b · ANDAMIO: mecánica distinta diaria alternando (ordenar / oído), sobre lo ya explicado ——— */
   function stepVariant() { variant === 'order' ? stepOrder() : stepEar(); }
   function stepOrder() {
     const card = shell(IX.scaffold, 'Ordena la frase · toca las palabras en orden', 'Arma la frase de hoy');
@@ -533,7 +707,14 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (target.length > 2 && order.every((v, i) => v === i)) order = [...order.slice(1), order[0]];
     const picked = [];
     const paint = () => {
-      built.textContent = picked.length ? picked.map(i => target[i]).join(' ') : '…';
+      /* mejora 14/50 enganche: cada pieza vuela a su sitio al tocarla */
+      built.replaceChildren();
+      if (!picked.length) built.textContent = '…';
+      picked.forEach((wi, pos) => {
+        const w = el('span', target[wi], 'gm30-built-word' + (pos === picked.length - 1 ? ' gm30-built-fly' : ''));
+        built.append(w, document.createTextNode(' '));
+      });
+      built.setAttribute('aria-label', picked.length ? picked.map(i => target[i]).join(' ') : 'Frase por armar');
       chips.replaceChildren();
       for (const i of order) {
         if (picked.includes(i)) continue;
@@ -547,8 +728,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
       fb.textContent = ok ? '¡Frase armada! Así se dice: «' + d.phrases[0][0] + '»' : 'Casi: el orden era «' + target.join(' ') + '». Tócala otra vez, palabra a palabra.'; cheer(ok ? 'acierto' : 'fallo');
       sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong');
-      if (ok) { speakPhrase(d.phrases[0][0], 1); later(() => stepDecide(), 1600); }
-      else later(() => { picked.length = 0; fb.hidden = true; paint(); }, 2200);
+      if (ok) { speakPhrase(d.phrases[0][0], 1); fb.append(cta('Entendido · seguir', () => stepDecide())); } // ciclo 23: la frase armada espera tu toque
+      else fb.append(cta('Entendido · armarla otra vez', () => { picked.length = 0; fb.hidden = true; paint(); })); // ciclo 14: el orden correcto espera tu toque, sin auto-borrado
     };
     const reset = btn('Empezar de nuevo', () => { picked.length = 0; fb.hidden = true; paint(); }, 'gm30-slow');
     card.append(built, chips, reset, fb);
@@ -571,7 +752,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         if (doneEar) return;
         const ok = src === target;
         fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
-        if (ok) { doneEar = true; fb.textContent = '¡Ese oído! Era: «' + target[0] + '» — ' + target[1]; sfx('kelo.sfx.correct'); cheer('acierto'); later(() => stepDecide(), 1500); }
+        if (ok) { doneEar = true; fb.textContent = '¡Ese oído! Era: «' + target[0] + '» — ' + target[1]; sfx('kelo.sfx.correct'); cheer('acierto'); fb.append(cta('Entendido · seguir', () => stepDecide())); } // ciclo 23: la frase oída espera tu toque
         else { fb.textContent = 'Esa no era. Escucha otra vez y fíjate en la primera palabra.'; sfx('kelo.sfx.wrong'); b.disabled = true; b.classList.add('wrong'); }
       }, 'gm30-option');
       opts.append(b);
@@ -587,7 +768,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     let left = total, answered = false;
     const barWrap = el('div', undefined, 'gm30-timer'); const barFill = el('span'); barWrap.append(barFill);
     const timeLabel = el('span', total + ' s', 'gm30-time');
-    card.append(barWrap, timeLabel); stageClock.hidden = false; stageClock.textContent = total + ' s'; setSpeaker('otro');
+    card.append(barWrap, timeLabel, el('p', 'Cuenta atrás suave, sin castigo: si se acaba, te explico y sigues.', 'gm-decide-calm')); stageClock.hidden = false; /* mejora 9/50 enganche: latido visual sin castigo en Decide */ stageClock.textContent = total + ' s'; setSpeaker('otro');
     const opts = el('div', undefined, 'gm30-options');
     const fb = el('div', undefined, 'gm30-feedback'); fb.setAttribute('role', 'status'); fb.hidden = true;
     const byIndex = [];
@@ -600,11 +781,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       fb.hidden = false;
       fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
       fb.textContent = (timedOut ? '¡Tiempo! ' : ok ? '¡Eso es! ' : 'Casi. ') + (ok ? ep.ok : ep.fail) + ' ' + d.decision.why + (ok ? '' : ' La respuesta era: «' + d.decision.options[d.decision.correct] + '»');
-      sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong'); react(ok ? 'celebra' : 'piensa'); buzz(ok ? 18 : 30);
+      sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong'); react(ok ? 'celebra' : 'piensa'); if (ok) sparkleBurst(); else resetCombo(); buzz(ok ? 18 : 30);
       setSpeaker('otro'); showSubs(d.decision.options[d.decision.correct], ok ? ep.ok : ep.fail); narrator.explain([['es', (ok ? '¡Eso es! ' : 'Casi. ') + (ok ? ep.ok : ep.fail)]]);
       stageClock.hidden = true;
       byIndex.forEach((b, i) => { b.disabled = true; if (i === d.decision.correct) b.classList.add('right'); else if (i === idx) b.classList.add('wrong'); });
-      later(() => stepExam(), ok ? 1400 : 3400);
+      fb.append(cta('Entendido · seguir al examen', () => stepExam())); // ciclos 13+21: la explicación espera tu toque, aciertes o no
     };
     for (const i of shuffledIdx(d.decision.options.length)) {
       const b = btn(d.decision.options[i], () => finish(i, false), 'gm30-option');
@@ -612,13 +793,18 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       opts.append(b);
     }
     card.append(opts, fb);
-    const iv = every(() => {
+    /* ciclo 28: el reloj espera a que leas la pregunta y las opciones; opciones bloqueadas
+     * hasta tu toque, así no se responde sin reloj ni se pierden segundos leyendo. */
+    byIndex.forEach(b => { b.disabled = true; });
+    const gate = cta('Ya leí la pregunta · empieza el reloj (' + total + ' s)', () => { gate.remove(); byIndex.forEach(b => { b.disabled = false; }); startClock(); });
+    card.append(gate);
+    const startClock = () => { const iv = every(() => {
       left = Math.max(0, left - 0.25);
       barFill.style.width = (left / total * 100) + '%';
-      timeLabel.textContent = Math.ceil(left) + ' s'; stageClock.textContent = Math.ceil(left) + ' s'; stageClock.classList.toggle('urgent', left <= 5);
+      timeLabel.textContent = Math.ceil(left) + ' s'; stageClock.textContent = Math.ceil(left) + ' s'; stageClock.classList.toggle('urgent', left <= 5); barWrap.classList.toggle('is-heartbeat', left <= 5 && left > 0); timeLabel.classList.toggle('is-heartbeat', left <= 5 && left > 0);
       if (left <= 0) finish(-1, true);
     }, 250);
-    timers.add(iv);
+    timers.add(iv); };
   }
 
   /* ——— Paso 6 · HABLA GUIADA (voz alta obligatoria, 100% local; sistema PR #222 intacto) ——— */
@@ -647,7 +833,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const result = el('div', undefined, 'gm30-voice-result'); result.hidden = true;
     const go = cta(isReview ? 'Terminar el repaso' : rescue ? 'Volver al examen' : 'Practicar con ayuda', () => isReview ? completeDay(true) : rescue ? stepExam() : stepGap());
     go.disabled = true; go.classList.add('is-off');
-    let recording = false, chunks = [], startedAt = 0, transcript = null;
+    let recording = false, starting = false, chunks = [], startedAt = 0, transcript = null, recToken = 0; /* ciclo 47: doble toque en Grabar no abre dos micrófonos; ciclo 49: la auto-parada de 15 s no corta tu segunda grabación */
     /* Medición EN VIVO de la voz (v2): un AnalyserNode escucha el micrófono MIENTRAS graba y guarda el RMS
      * cada 100 ms. Es la única medición fiable en iPhone: Safari no expone reconocimiento de voz a la web y
      * decodeAudioData suele fallar con el blob que graba su MediaRecorder — la v1, al fallar, puntuaba con
@@ -717,6 +903,33 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       else if (outcome === 'assisted') noteText = 'Pasas por constancia: lo intentaste ' + attempts + ' veces hablando, y eso también es aprender. Esta frase queda en tu repaso, con prioridad, para pulirla. Sigue.';
       else noteText = 'Te falta un poco: necesitas ' + VOICE_PASS + '. ' + (res.mode === 'words' && res.missing.length ? 'Repite estas palabras: ' + res.missing.join(', ') + '. ' : 'Escucha el modelo lento y dilo completo, con voz clara. ') + (res.validVoice ? 'Si lo intentas una vez más hablando, pasas igual y la frase queda en tu repaso.' : 'Ojo: no detecté tu voz (silencio o ruido no cuentan como intento).');
       result.append(el('p', noteText, 'gm30-score-note'));
+      /* mejora 16/50 enganche: tu onda contra la onda nativa, lado a lado */
+      try {
+        const N = 28;
+        const waveRow = (label, heights, cls) => {
+          const row = el('div', undefined, 'gm-wave-row');
+          const bars = el('span', undefined, 'gm-wave-bars ' + cls); bars.setAttribute('aria-hidden', 'true');
+          heights.forEach(h => { const b = el('span'); b.style.height = Math.max(12, Math.min(100, h)) + '%'; bars.append(b); });
+          row.append(el('span', label, 'gm-wave-label'), bars);
+          return row;
+        };
+        const words = target.split(/\s+/).filter(Boolean);
+        const nativeH = Array.from({ length: N }, (_, i) => 34 + ((words[i % words.length]?.length || 3) * 13 + (i * 17) % 29) % 62);
+        const cmp = el('div', undefined, 'gm-wave-cmp');
+        cmp.append(el('p', 'Tu voz contra la nativa', 'gm30-mini'), waveRow('Nativa', nativeH, 'is-native'));
+        if (liveSamples && liveSamples.length > 3) {
+          const peak = Math.max(...liveSamples, 0.001);
+          const mineH = Array.from({ length: N }, (_, i) => {
+            const a = Math.floor(i * liveSamples.length / N), b = Math.max(a + 1, Math.floor((i + 1) * liveSamples.length / N));
+            return (Math.max(...liveSamples.slice(a, b)) / peak) * 100;
+          });
+          cmp.append(waveRow('Tu voz', mineH, 'is-mine'));
+        }
+        const hearNative = btn(undefined, () => speakPhrase(target, 1), 'gm30-listen');
+        hearNative.append(icon('volume-2', 18), el('span', 'Escuchar la nativa'));
+        cmp.append(hearNative);
+        result.append(cmp);
+      } catch {}
       if (url) { const a = el('audio'); a.controls = true; a.src = url; a.className = 'gm30-audio'; result.append(el('p', 'Escúchate (solo existe en tu equipo):', 'gm30-mini'), a); }
       const dayRec = { ...prev, voiceTries: attempts };
       if (res.validVoice) dayRec.voiceLast = pct;
@@ -742,10 +955,29 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     }
     recBtn.onclick = async () => {
       if (recording) { try { recorder?.stop(); } catch {} try { recog?.stop(); } catch {} return; }
+      if (starting) return; starting = true; // ciclo 47: mientras pide permiso, el segundo toque no abre otro stream huérfano
       transcript = null; chunks = [];
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      } catch { status.classList.add('error'); status.textContent = 'Error: no pude usar tu micrófono. Revisa el permiso del navegador y vuelve a tocar «Grabar mi voz»: sin tu voz, este paso no se puede completar.'; return; }
+      } catch { // ciclo 16: micrófono denegado no es callejón sin salida
+        status.classList.add('error');
+        status.textContent = 'No pude usar tu micrófono. Si fue el permiso, actívalo en tu navegador y toca «Grabar mi voz» otra vez. Y si hoy no se puede, no te quedas bloqueado: sigue y esta frase queda en tu repaso prioritario para decirla cuando el micrófono funcione.';
+        if (!card.querySelector('.gm30-mic-rescue')) {
+          const rescueBtn = cta('Seguir sin micrófono hoy · frase a mi repaso', () => {
+            const due = Math.min(30, d.n + 1);
+            const existing = plan.cards.find(c => c.day === d.n && c.due === due && !c.done);
+            if (existing) existing.priority = true; else plan.cards.push({ day: d.n, due, done: false, priority: true });
+            writePlan(storage, plan);
+            go.disabled = false; go.classList.remove('is-off');
+            status.textContent = 'Listo: la frase quedó en tu repaso prioritario. Toca el botón de seguir cuando quieras; tu voz la pulimos en el repaso.';
+            rescueBtn.remove();
+          });
+          rescueBtn.classList.add('gm30-mic-rescue');
+          status.after(rescueBtn);
+        }
+        starting = false; return;
+      }
+      if (disposed) { stream?.getTracks?.().forEach(t => t.stop()); stream = null; starting = false; return; } // ciclo 50: salir mientras pide permiso no abre el micrófono después
       try {
         recorder = new MediaRecorder(stream);
         recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
@@ -764,6 +996,25 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         };
         recorder.start();
       } catch { recorder = null; }
+      if (!recorder) { // ciclo 40: grabadora que no arranca no finge grabar ni deja callejón
+        stream?.getTracks?.().forEach(t => t.stop()); stream = null;
+        status.classList.add('error');
+        status.textContent = 'Tu equipo no pudo grabar ahora. Toca «Grabar mi voz» otra vez, o sigue sin micrófono hoy: la frase queda en tu repaso prioritario.';
+        if (!card.querySelector('.gm30-mic-rescue')) {
+          const rescueBtn = cta('Seguir sin micrófono hoy · frase a mi repaso', () => {
+            const due = Math.min(30, d.n + 1);
+            const existing = plan.cards.find(c => c.day === d.n && c.due === due && !c.done);
+            if (existing) existing.priority = true; else plan.cards.push({ day: d.n, due, done: false, priority: true });
+            writePlan(storage, plan);
+            go.disabled = false; go.classList.remove('is-off');
+            status.textContent = 'Listo: la frase quedó en tu repaso prioritario. Toca el botón de seguir cuando quieras.';
+            rescueBtn.remove();
+          });
+          rescueBtn.classList.add('gm30-mic-rescue');
+          status.after(rescueBtn);
+        }
+        starting = false; return;
+      }
       const SR = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
       if (SR) {
         try {
@@ -773,21 +1024,34 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           recog.start();
         } catch { recog = null; }
       }
-      recording = true; startedAt = Date.now();
+      recording = true; starting = false; startedAt = Date.now();
       startLiveMeter(stream);
       status.classList.remove('error');
       recBtn.classList.add('recording'); stage.classList.add('is-recording'); setSpeaker('tu'); narrator.cancel();
       recBtn.querySelector('span').textContent = 'Grabando… toca para parar';
       status.textContent = 'Te escucho: di la frase completa, en voz alta.';
-      later(() => { if (recording) { try { recorder?.stop(); } catch {} try { recog?.stop(); } catch {} } }, 15000);
+      const myToken = ++recToken; later(() => { if (recording && recToken === myToken) { try { recorder?.stop(); } catch {} try { recog?.stop(); } catch {} } }, 15000); // ciclo 49: solo la grabación dueña del temporizador se para sola
     };
-    card.append(recBtn, status, result, go);
+    /* ciclo 25: si hoy no puedes hablar en voz alta (bus, trabajo, timidez) no es callejón:
+     * misma tarjeta prioritaria que el rescate de micrófono; la frase no se regala. */
+    const quietBtn = cta('Hoy no puedo hablar en voz alta · frase a mi repaso', () => {
+      if (!go.disabled) { quietBtn.remove(); return; }
+      const due = Math.min(30, d.n + 1);
+      const existing = plan.cards.find(c => c.day === d.n && c.due === due && !c.done);
+      if (existing) existing.priority = true; else plan.cards.push({ day: d.n, due, done: false, priority: true });
+      writePlan(storage, plan);
+      go.disabled = false; go.classList.remove('is-off');
+      status.textContent = 'Sin culpa: la frase quedó en tu repaso prioritario para decirla en voz alta cuando puedas. Toca seguir.';
+      quietBtn.remove();
+    });
+    quietBtn.classList.add('gm30-quiet-rescue');
+    card.append(recBtn, status, result, quietBtn, go);
   }
 
   /* ——— Paso 9 · EXAMEN (recuperación sin apuntes, solo sobre lo explicado: 3 preguntas, 5 en hitos) ——— */
   function stepExam() {
     const QS = examQuestions(d, (n) => personalizeDay(DAYS[n - 1], plan.profile));
-    let qi = 0;
+    let qi = Math.min(examQi, QS.length - 1);
     const ask = () => {
       const q = QS[qi];
       const card = shell(IX.exam, 'Examen · sin apuntes · pregunta ' + (qi + 1) + ' de ' + QS.length, q.q);
@@ -804,8 +1068,10 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           fb.textContent = (ok ? 'Correcto. ' : 'Todavía no. ') + q.why; cheer(ok ? 'acierto' : 'fallo');
           sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong');
           byIndex.forEach((x, j) => { x.disabled = true; if (j === q.correct) x.classList.add('right'); else if (j === i) x.classList.add('wrong'); });
-          if (ok) { qi++; later(() => qi >= QS.length ? completeDay(false) : ask(), 1300); }
+          if (ok) { qi++; examQi = qi; fb.append(cta(qi >= QS.length ? 'Entendido · ver mi resultado' : 'Entendido · siguiente pregunta', () => qi >= QS.length ? completeDay(false) : ask())); } // ciclo 18: la explicación del examen espera tu toque, sin auto-avance
           else {
+            examFails[qi] = (examFails[qi] || 0) + 1;
+            if (examFails[qi] >= 2) fb.append(el('p', 'Segunda vez en esta pregunta, sin girar en círculo: la respuesta correcta es «' + q.options[q.correct] + '». Léela, repásala hablando y al volver ya la traes.', 'gm30-rescue-note')); // ciclo 32: el 2.º fallo ayuda de verdad
             const rescueBtn = cta('Repasar la frase hablando y reintentar', () => { rescue = true; stepVoice(); });
             fb.append(el('p', 'Sin castigos raros: vuelves a la frase, la dices en voz alta y el examen se abre otra vez. Así funciona la memoria.', 'gm30-rescue-note'), rescueBtn);
           }
@@ -822,7 +1088,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   function completeDay(reviewOnly) {
     disposeTimersOnly();
     const first = !plan.days[d.n]?.done;
-    plan.days[d.n] = { ...(plan.days[d.n] || {}), done: true, voice: plan.days[d.n]?.voice || VOICE_PASS };
+    plan.days[d.n] = { ...(plan.days[d.n] || {}), done: true }; /* ciclo 35: sin hablar no se inventa puntaje de voz; el real ya lo guardó showScore */
     if (isReview) {
       for (const c of plan.cards) if (c.day === d.n && !c.done && c.due <= (currentPlanDay())) c.done = true;
     }
@@ -841,7 +1107,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const next = DAYS[d.n]; // el siguiente día (índice n = día n+1)
     card.append(el('p', isReview ? 'Esta frase vuelve a su ciclo de repaso. Lo que se repite en voz alta, se queda.' :
       d.n >= 30 ? 'Ruta de 30 días completada. Ya conversas en los temas de tu vida — y sigues aprendiendo: el repaso SRS y las lecciones de profundización te mantienen subiendo.' :
-      'Mañana: «' + next.title + '». ' + next.hook + ' Y tus repasos de hoy vuelven en 1, 3, 7 y 14 días, justo antes de que los olvides.', 'gm30-sub'));
+      'Siguiente: «' + next.title + '». ' + next.hook + ' Y tus repasos de hoy vuelven en 1, 3, 7 y 14 días, justo antes de que los olvides.', 'gm30-sub'));
     if (MILESTONE_TXT[d.n]) { const mile = el('p', undefined, 'gm30-milestone'); mile.append(icon('cap', 16), el('span', ' ' + actOf(d.n).finale + ' ' + MILESTONE_TXT[d.n])); card.append(mile); }
     if (!isReview) { const cliff = el('div', undefined, 'gm30-cliff'); cliff.append(el('span', d.n >= 30 ? 'FIN DE TEMPORADA' : 'EN EL PRÓXIMO EPISODIO…', 'gm30-mini'), el('p', ep.cliff)); card.append(cliff); }
     /* Créditos de episodio: tú como protagonista, el personaje y Kelffren; próximo episodio como póster. */
@@ -863,13 +1129,14 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         el('span', 'Con ' + nextEp.who, 'gm30-poster-who'));
       card.append(mini);
     }
-    react('celebra'); buzz([20, 50, 20]); narrator.explain([['es', isReview ? 'Repaso hecho. Lo que repites en voz alta, se queda.' : 'Episodio ' + d.n + ' ganado, protagonista. ' + (d.n >= 30 ? 'Fin de temporada: ya conversas en los temas de tu vida.' : 'Mañana sigue la historia. Descansa y vuelve.')]]);
+    react('celebra'); reactFx('completa'); buzz([20, 50, 20]); narrator.explain([['es', isReview ? 'Repaso hecho. Lo que repites en voz alta, se queda.' : 'Episodio ' + d.n + ' ganado, protagonista. ' + (d.n >= 30 ? 'Fin de temporada: ya conversas en los temas de tu vida.' : 'La historia sigue: sigue ahora con el próximo episodio o vuelve mañana. Tú mandas.')]]);
     /* Seguir ahora: el enganche se mide aquí — tocar voluntariamente el día siguiente sin volver a la ruta. */
     if (!isReview && d.n < 30 && onNext) {
       const goNext = cta('Seguir ahora · Día ' + (d.n + 1) + ': ' + next.title, () => { dispose(); onNext(d.n + 1); });
       card.append(goNext);
     }
-    const back = cta(d.n >= 30 && !isReview ? 'Fin de temporada · Volver a la ruta' : 'Continuar mañana · Volver a la ruta', () => { dispose(); onDone?.(); });
+    const back = cta(isReview ? 'Repaso hecho · Volver a la ruta' : d.n >= 30 ? 'Fin de temporada · Volver a la ruta' : 'Continuar mañana · Volver a la ruta' // ciclo 41: repaso hecho no dice continuar mañana
+      , () => { dispose(); onDone?.(); });
     card.append(back);
   }
   const MILESTONE_TXT = { 7: 'Conversación de supervivencia completa.', 14: 'Hablar con tu jefe sin miedo.', 21: 'Contar tu historia completa.', 30: 'Conversación real de 10 minutos sin ayuda.' };

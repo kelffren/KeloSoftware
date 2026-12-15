@@ -1,0 +1,28 @@
+{
+  "task": "rush-timerush-ciclo2-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-timerush-ciclo2-20261215",
+  "base": "be35174ffad63d2a7a3022ccff87e66fd89abe17",
+  "summary": "Botón OTRA RONDA · 45 s sticky al terminar (antes bajo el pliegue tras 6 stats y la tabla); línea de memoria honesta sin «0 por minuto» desanimante en la primera ronda.",
+  "paths": [
+    "site/academy/time-rush/audio.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/rush-loop.css",
+    "site/academy/time-rush/rush-loop.mjs",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo2-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 3: combo con meta visible + sonido oficial",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T10:17:17.000Z",
+  "previous": null
+}

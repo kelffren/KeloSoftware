@@ -41,7 +41,7 @@ export function normalizeAnswer(text) {
 //   w: [inglés, español, fonética legible]  ·  p: [frase EN, frase ES, fonética]
 // ---------------------------------------------------------------------------
 
-const U = (id, title, desc, lessons) => ({ id, title, desc, lessons });
+const U = (id, title, desc, lessons, level = 'A1') => ({ id, title, desc, lessons, level });
 const L = (id, title, scene, tip, w, p) => ({
   id, title, scene, tip,
   words: w.map(([en, es, fon]) => ({ en, es, fon })),
@@ -157,13 +157,135 @@ export const CURRICULUM = [
       [['weekend', 'fin de semana', 'UÍK-end'], ['free', 'libre / gratis', 'FRI'], ['busy', 'ocupado', 'BÍ-si'], ['meet', 'encontrarse / conocer', 'MIT'], ['call me', 'llámame', 'KOL mi'], ['later', 'más tarde', 'LÉI-ter'], ['tonight', 'esta noche', 'tu-NÁIT'], ['plan', 'plan', 'PLAN']],
       [['Are you free this weekend?', '¿Estás libre este fin de semana?', 'ar yu FRI dis UÍK-end'], ['Call me later, please', 'Llámame más tarde, por favor', 'KOL mi LÉI-ter, PLIS'], ['Let’s meet tonight', 'Vamos a encontrarnos esta noche', 'lets MIT tu-NÁIT']]),
   ]),
+  U('u7', 'Unidad 7 · Números, la hora y los días', 'Cuenta tu dinero, mira la hora y di qué día es', [
+    L('u7l1', 'Números del uno al ocho', 'Contando billetes en la bodega',
+      'Contar es fácil: uno, dos, tres. Di los números en voz alta, como si contaras tus dedos.',
+      [['one', 'uno', 'UAN'], ['two', 'dos', 'TU'], ['three', 'tres', 'ZRI'], ['four', 'cuatro', 'FOR'], ['five', 'cinco', 'FÁIV'], ['six', 'seis', 'SIKS'], ['seven', 'siete', 'SÉ-ven'], ['eight', 'ocho', 'ÉIT']],
+      [['I have two brothers', 'Tengo dos hermanos', 'ai JAV TU BRÓ-ders'], ['One coffee, please', 'Un café, por favor', 'UAN KÓ-fi, PLIS'], ['We are five people', 'Somos cinco personas', 'ui ar FÁIV PÍ-pol']]),
+    L('u7l2', 'Números grandes y dinero', 'Mirando el precio de unos tenis',
+      'Diez, veinte, cincuenta, cien. Con estos números ya entiendes precios, renta y tu cheque.',
+      [['ten', 'diez', 'TEN'], ['twenty', 'veinte', 'TUÉN-ti'], ['thirty', 'treinta', 'ZÉR-ti'], ['forty', 'cuarenta', 'FÓR-ti'], ['fifty', 'cincuenta', 'FÍF-ti'], ['one hundred', 'cien', 'uan JÁN-dred'], ['one thousand', 'mil', 'uan ZÁU-sand'], ['how many', '¿cuántos?', 'jau MÉ-ni']],
+      [['How many dollars is it?', '¿Cuántos dólares cuesta?', 'jau MÉ-ni DÓ-lars is it'], ['It costs fifty dollars', 'Cuesta cincuenta dólares', 'it KOSTS FÍF-ti DÓ-lars'], ['I need one hundred dollars', 'Necesito cien dólares', 'ai NID uan JÁN-dred DÓ-lars']]),
+    L('u7l3', '¿Qué hora es?', 'Mirando el reloj antes del turno',
+      'Mira el reloj y di la hora así: son las cinco. Una frase cortita y ya nadie te deja esperando.',
+      [['what time is it', '¿qué hora es?', 'juat TÁIM is it'], ["o'clock", 'en punto', 'o-KLÓK'], ['half', 'media (hora)', 'JAF'], ['quarter', 'cuarto (de hora)', 'KUÓR-ter'], ['noon', 'mediodía', 'NUN'], ['midnight', 'medianoche', 'MÍD-nait'], ['minute', 'minuto', 'MÍ-nit'], ['hour', 'hora', 'ÁU-er']],
+      [['What time is it?', '¿Qué hora es?', 'juat TÁIM is it'], ["It is five o'clock", 'Son las cinco en punto', 'it is FÁIV o-KLÓK'], ['See you at noon', 'Nos vemos al mediodía', 'si yu at NUN']]),
+    L('u7l4', 'Los días de la semana', 'Marcando tu día libre en el calendario',
+      'Lunes, martes, miércoles. Aprende los días y ya puedes decir cuándo trabajas y cuándo descansas.',
+      [['Monday', 'lunes', 'MÁN-dei'], ['Tuesday', 'martes', 'TÚS-dei'], ['Wednesday', 'miércoles', 'UÉNS-dei'], ['Thursday', 'jueves', 'ZÉRS-dei'], ['Friday', 'viernes', 'FRÁI-dei'], ['Saturday', 'sábado', 'SÁ-ter-dei'], ['Sunday', 'domingo', 'SÁN-dei'], ['January', 'enero', 'YÁ-nu-a-ri']],
+      [['See you on Monday', 'Nos vemos el lunes', 'si yu on MÁN-dei'], ['Today is Friday', 'Hoy es viernes', 'tu-DÉI is FRÁI-dei'], ['My birthday is in January', 'Mi cumpleaños es en enero', 'mai BÉRT-dei is in YÁ-nu-a-ri']]),
+  ], 'A1'),
+  U('u8', 'Unidad 8 · Comida y restaurante', 'Pide tu comida, di cómo la quieres y paga la cuenta', [
+    L('u8l1', 'Llegar al restaurante', 'Un restaurante del Bronx, viernes en la noche',
+      'Llegas con hambre y pides mesa para dos. Primero la mesa, después el menú: así de fácil empieza todo.',
+      [['table', 'mesa', 'TÉI-bol'], ['menu', 'menú', 'MÉ-niu'], ['waiter', 'mesero', 'UÉI-ter'], ['hungry', 'con hambre', 'JÁN-gri'], ['thirsty', 'con sed', 'ZÉRS-ti'], ['delicious', 'delicioso / riquísimo', 'di-LÍ-shos'], ['reservation', 'reservación', 're-ser-VÉI-shon'], ['outside', 'afuera', 'aut-SÁID']],
+      [['A table for two, please', 'Una mesa para dos, por favor', 'a TÉI-bol for TU, PLIS'], ['Can I see the menu?', '¿Puedo ver el menú?', 'kan ai SI da MÉ-niu'], ['I am very hungry', 'Tengo mucha hambre', 'ai am VÉ-ri JÁN-gri']]),
+    L('u8l2', 'Comida de todos los días', 'Eligiendo tu plato favorito',
+      'Carne, pescado o ensalada: nombra tu comida y el mesero entiende sin que señales la foto.',
+      [['meat', 'carne', 'MIT'], ['fish', 'pescado', 'FISH'], ['salad', 'ensalada', 'SÁ-lad'], ['soup', 'sopa', 'SUP'], ['potato', 'papa', 'po-TÉI-tou'], ['apple', 'manzana', 'Á-pol'], ['banana', 'guineo / banana', 'ba-NÁ-na'], ['dinner', 'cena', 'DÍ-ner']],
+      [['I want fish and salad', 'Quiero pescado y ensalada', 'ai UANT FISH and SÁ-lad'], ['The soup is hot', 'La sopa está caliente', 'da SUP is JAT'], ['Dinner is ready', 'La cena está lista', 'DÍ-ner is RÉ-di']]),
+    L('u8l3', 'Como a ti te gusta', 'Pidiendo sin picante, como en casa',
+      'Sin picante, con más agua, otro café. Tres palabritas y tu comida llega justo como te gusta.',
+      [['spicy', 'picante', 'SPÁI-si'], ['sweet', 'dulce', 'SUÍT'], ['salty', 'salado', 'SÓL-ti'], ['without', 'sin', 'ui-ZÁUT'], ['with', 'con', 'UIZ'], ['more', 'más', 'MOR'], ['less', 'menos', 'LES'], ['another', 'otro / otra', 'a-NÓ-der']],
+      [['Not spicy, please', 'Sin picante, por favor', 'nat SPÁI-si, PLIS'], ['I want more water', 'Quiero más agua', 'ai UANT MOR UÓ-ter'], ['Another coffee, please', 'Otro café, por favor', 'a-NÓ-der KÓ-fi, PLIS']]),
+    L('u8l4', 'La cuenta y para llevar', 'Terminando de comer, contento',
+      'Pides la cuenta, dejas propina y llevas lo que sobró. Cierras la comida como un local.',
+      [['bill', 'cuenta (del restaurante)', 'BIL'], ['tip', 'propina', 'TIP'], ['dessert', 'postre', 'di-SÉRT'], ['to go', 'para llevar', 'tu GÓU'], ['box', 'caja', 'BOKS'], ['full', 'lleno (de comida)', 'FUL'], ['enjoy', 'disfrutar', 'en-YÓI'], ['again', 'otra vez', 'a-GUÉN']],
+      [['The bill, please', 'La cuenta, por favor', 'da BIL, PLIS'], ['Food to go, please', 'Comida para llevar, por favor', 'FUD tu GÓU, PLIS'], ['Thank you, see you again', 'Gracias, nos vemos otra vez', 'zank YU, si yu a-GUÉN']]),
+  ], 'A1'),
+  // Unidad 9 · preparación invisible A1: SELECT/ASSIST = leer letreros y
+  // etiquetas; LISTEN = dato corto en anuncio; FILL/ORDER = frase en orden;
+  // TRANSLATE_WRITE = mensaje corto; SPEAK = gustos con razón. Jefe-trampa
+  // de la unidad (u9l4): la respuesta de una palabra -> elegir y decir por qué.
+  U('u9', 'Unidad 9 · Ropa, colores y gustos', 'Di qué llevas puesto, qué te gusta y por qué', [
+    L('u9l1', 'Colores que se ven', 'Eligiendo una camisa en Fordham Road',
+      'Mira tu camisa: ¿es azul o roja? Di el color antes de la ropa, como «blue shirt». Primero el color, después la prenda: así suena en inglés.',
+      [['red', 'rojo', 'RED'], ['blue', 'azul', 'BLU'], ['green', 'verde', 'GRIN'], ['black', 'negro', 'BLAK'], ['white', 'blanco', 'UÁIT'], ['yellow', 'amarillo', 'YÉ-lou'], ['pink', 'rosado', 'PINK'], ['gray', 'gris', 'GRÉI']],
+      [['I want the blue shirt', 'Quiero la camisa azul', 'ai UANT da BLU SHERT'], ['My favorite color is green', 'Mi color favorito es el verde', 'mai FÉI-vo-rit KÓ-lor is GRIN'], ['The black shoes are new', 'Los zapatos negros son nuevos', 'da BLAK SHUS ar NIU']]),
+    L('u9l2', 'Ropa de cada día', 'Vistiéndote para ir al trabajo',
+      'En la mañana te pones la camisa y los zapatos. Nombra cada prenda al ponértela y en una semana ya sale sola, sin pensar.',
+      [['shirt', 'camisa', 'SHERT'], ['pants', 'pantalón', 'PANTS'], ['dress', 'vestido', 'DRES'], ['shoes', 'zapatos', 'SHUS'], ['hat', 'gorra / sombrero', 'JAT'], ['jacket', 'chaqueta', 'YÁ-ket'], ['socks', 'medias / calcetines', 'SOKS'], ['glasses', 'gafas / lentes', 'GLÁ-ses']],
+      [['I need new shoes', 'Necesito zapatos nuevos', 'ai NID NIU SHUS'], ['My hat is in the bag', 'Mi gorra está en la bolsa', 'mai JAT is in da BAG'], ['This dress is beautiful', 'Este vestido es bonito', 'dis DRES is BIÚ-ti-ful']]),
+    L('u9l3', 'Lo que te gusta', 'Hablando de fútbol con amigos en el parque',
+      '«I like soccer» y ya dijiste tu gusto. Agrega «because» y una razón cortita: así hablas más y nadie te deja en una sola palabra.',
+      [['like', 'gustar / me gusta', 'LÁIK'], ['love', 'encantar', 'LOV'], ['music', 'música', 'MIÚ-sik'], ['soccer', 'fútbol', 'SÓ-ker'], ['movies', 'películas', 'MÚ-vis'], ['dance', 'bailar', 'DANS'], ['sing', 'cantar', 'SING'], ['play', 'jugar', 'PLÉI']],
+      [['I like music very much', 'Me gusta mucho la música', 'ai LÁIK MIÚ-sik VÉ-ri mach'], ['I love soccer with my friends', 'Me encanta el fútbol con mis amigos', 'ai LOV SÓ-ker uiz mai FRENDS'], ['We dance on Saturday', 'Bailamos el sábado', 'ui DANS on SÁ-ter-dei']]),
+    L('u9l4', 'Elegir y decir por qué', 'Eligiendo un regalo para tu mamá',
+      'No digas solo «yes». Di qué eliges y por qué: «I like it because it is pretty». Elegir con razón es hablar de verdad.',
+      [['because', 'porque', 'bi-KÓS'], ['favorite', 'favorito', 'FÉI-vo-rit'], ['pretty', 'bonito / lindo', 'PRÍ-ti'], ['fun', 'divertido', 'FAN'], ['easy', 'fácil', 'Í-si'], ['hard', 'difícil', 'JARD'], ['same', 'igual', 'SÉIM'], ['different', 'diferente', 'DÍ-fe-rent']],
+      [['I like it because it is pretty', 'Me gusta porque es bonito', 'ai LÁIK it bi-KÓS it is PRÍ-ti'], ['My favorite food is chicken', 'Mi comida favorita es el pollo', 'mai FÉI-vo-rit FUD is CHÍ-ken'], ['This game is fun and easy', 'Este juego es divertido y fácil', 'dis GUÉIM is FAN and Í-si']]),
+  ], 'A1'),
+  // Unidad 10 · cierre A1, preparación invisible: SELECT/ASSIST = leer un
+  // formulario; LISTEN = dato exacto (edad, teléfono); FILL/ORDER = tus datos
+  // en orden; TRANSLATE_WRITE = escribir tu correo; SPEAK = tu día en frases.
+  // Jefe-trampa (u10l4): thirteen/thirty y fifteen/fifty suenan casi igual ->
+  // pedir que lo repitan despacio y deletrear tu nombre letra a letra.
+  U('u10', 'Unidad 10 · Tus datos y tu día', 'Di tu edad, tu teléfono y tu día completo sin ayuda', [
+    L('u10l1', 'Tu edad y tu teléfono', 'Llenando tu primer papel en la clínica',
+      'Te preguntan tu edad y tu teléfono en todos lados. Di tu edad con «I am» y el número, y tu teléfono despacio, número a número.',
+      [['how old are you', '¿cuántos años tienes?', 'jau ÓULD ar yu'], ['years old', 'años de edad', 'YÍARS ÓULD'], ['phone', 'teléfono', 'FÓUN'], ['number', 'número', 'NÁM-ber'], ['cell phone', 'celular', 'SEL FÓUN'], ['call', 'llamar / llamada', 'KOL'], ['birthday', 'cumpleaños', 'BÉRT-dei'], ['age', 'edad', 'ÉICH']],
+      [['How old are you?', '¿Cuántos años tienes?', 'jau ÓULD ar yu'], ['I am thirty years old', 'Tengo treinta años', 'ai am ZÉR-ti YÍARS ÓULD'], ['What is your phone number?', '¿Cuál es tu número de teléfono?', 'juat is yor FÓUN NÁM-ber']]),
+    L('u10l2', 'Tu dirección y tu correo', 'Escribiendo tus datos sin equivocarte',
+      'Tu dirección y tu correo van en cada papel importante. Aprende a decirlos y a escribirlos igualitos, sin cambiar ni una letra.',
+      [['address', 'dirección', 'Á-dres'], ['email', 'correo electrónico', 'Í-meil'], ['zip code', 'código postal', 'SIP KÓUD'], ['city', 'ciudad', 'SÍ-ti'], ['state', 'estado', 'STÉIT'], ['form', 'formulario / papel', 'FORM'], ['sign', 'firmar / firma', 'SÁIN'], ['date', 'fecha', 'DÉIT']],
+      [['What is your address?', '¿Cuál es tu dirección?', 'juat is yor Á-dres'], ['My email is carlos at gmail dot com', 'Mi correo es carlos arroba gmail punto com', 'mai Í-meil is KÁR-los at YÍ-meil dat KAM'], ['Please write your name here', 'Por favor escribe tu nombre aquí', 'PLIS RÁIT yor NÉIM JÍAR']]),
+    L('u10l3', 'Tu día, hora a hora', 'Contando tu día completo a un amigo',
+      'Tu día es una historia cortita: te levantas, desayunas, trabajas y vuelves a casa. Cuéntala en orden y ya hablas de tu vida.',
+      [['breakfast', 'desayuno', 'BRÉK-fast'], ['start', 'empezar', 'START'], ['finish', 'terminar', 'FÍ-nish'], ['home', 'casa / hogar', 'JÓUM'], ['read', 'leer', 'RID'], ['write', 'escribir', 'RÁIT'], ['watch', 'mirar / ver', 'UACH'], ['walk', 'caminar', 'UOK']],
+      [['I eat breakfast at home', 'Desayuno en casa', 'ai IT BRÉK-fast at JÓUM'], ['I go to work by train', 'Voy al trabajo en tren', 'ai GÓU tu UORK bai TRÉIN'], ['I come home at night', 'Vuelvo a casa en la noche', 'ai KAM JÓUM at NÁIT']]),
+    L('u10l4', 'Despacio y letra a letra', 'Tu nombre por teléfono, sin errores',
+      '«Thirteen» y «thirty» suenan casi igual y te cambian el número. Pide «slowly, please», deletrea tu nombre y nadie se equivoca.',
+      [['spell', 'deletrear', 'SPEL'], ['letter', 'letra', 'LÉ-ter'], ['slowly', 'despacio', 'SLÓU-li'], ['repeat', 'repetir', 'ri-PÍT'], ['thirteen', 'trece', 'zer-TÍN'], ['thirty', 'treinta', 'ZÉR-ti'], ['fifteen', 'quince', 'fif-TÍN'], ['fifty', 'cincuenta', 'FÍF-ti']],
+      [['Can you spell your name?', '¿Puedes deletrear tu nombre?', 'kan yu SPEL yor NÉIM'], ['Slowly, please', 'Despacio, por favor', 'SLÓU-li, PLIS'], ['Is it thirteen or thirty?', '¿Es trece o treinta?', 'is it zer-TÍN or ZÉR-ti']]),
+  ], 'A1'),
+  // Unidad 11 · primera de A2, preparación invisible: LISTEN = oír hasta el
+  // final porque cambian de idea (trampa A2 Key); ORDER = historia de ayer en
+  // orden (primero/después/al final); SPEAK = respuesta + razón + ejemplo de tu
+  // día; WRITE = mensaje corto de planes. Jefe-trampa (u11l4): dicen una cosa
+  // y al final cambian -> escuchar la última palabra y ganar tiempo hablando.
+  U('u11', 'Unidad 11 · Ayer y mañana', 'Empieza A2: cuenta lo que ya pasó y lo que viene mañana', [
+    L('u11l1', 'Ayer ya pasó', 'Contando tu domingo a un amigo en la bodega',
+      'Ayer trabajaste, comiste y dormiste: eso ya pasó. Para contarlo di I worked y I slept, y la palabra yesterday avisa que hablas de ayer.',
+      [['yesterday', 'ayer', 'YÉS-ter-dei'], ['last night', 'anoche', 'last NÁIT'], ['last week', 'la semana pasada', 'last UÍK'], ['I worked', 'yo trabajé', 'ai UORKT'], ['I went', 'yo fui', 'ai UENT'], ['I saw', 'yo vi', 'ai SO'], ['I ate', 'yo comí', 'ai ÉIT'], ['I slept', 'yo dormí', 'ai SLEPT']],
+      [['I worked yesterday', 'Trabajé ayer', 'ai UORKT YÉS-ter-dei'], ['I went home last night', 'Fui a casa anoche', 'ai UENT JÓUM last NÁIT'], ['I slept very well', 'Dormí muy bien', 'ai SLEPT VÉ-ri UEL']]),
+    L('u11l2', 'Mañana viene', 'Haciendo planes con tu familia para el fin de semana',
+      'Mañana todavía no pasa, pero ya lo puedes decir: I will call you tomorrow. Ese will es tu promesa de mañana, como decir lo haré.',
+      [['tomorrow morning', 'mañana en la mañana', 'tu-MÓ-rou MÓR-ning'], ['next week', 'la semana que viene', 'next UÍK'], ['soon', 'pronto', 'SUN'], ['I will go', 'yo iré', 'ai uil GÓU'], ['I will call', 'yo llamaré', 'ai uil KOL'], ['I will work', 'yo trabajaré', 'ai uil UORK'], ['plans', 'planes', 'PLANS'], ['next weekend', 'el fin de semana que viene', 'next UÍK-end']],
+      [['I will call you tomorrow', 'Te llamaré mañana', 'ai uil KOL yu tu-MÓ-rou'], ['We will go next week', 'Iremos la semana que viene', 'ui uil GÓU next UÍK'], ['See you soon, my friend', 'Nos vemos pronto, amigo', 'si yu SUN, mai FREND']]),
+    L('u11l3', 'Tu historia de ayer', 'Contando tu día completo sin parar',
+      'Tu día es una historia con orden: primero trabajas, después comes y al final duermes. Con first, then y finally nadie se pierde.',
+      [['first', 'primero', 'FERST'], ['then', 'después / luego', 'DEN'], ['after', 'después de', 'ÁF-ter'], ['finally', 'al final', 'FÁI-na-li'], ['all day', 'todo el día', 'ol DÉI'], ['tired', 'cansado', 'TÁI-erd'], ['story', 'historia / cuento', 'STÓ-ri'], ['true', 'verdad / cierto', 'TRU']],
+      [['First I worked, then I went home', 'Primero trabajé y después fui a casa', 'FERST ai UORKT, den ai UENT JÓUM'], ['I was very tired', 'Estaba muy cansado', 'ai uas VÉ-ri TÁI-erd'], ['After work I cooked dinner', 'Después del trabajo cociné la cena', 'ÁF-ter UORK ai KUKT DÍ-ner']]),
+    L('u11l4', 'Espera, cambié de idea', 'Tu jefe cambia el plan por teléfono',
+      'A veces dicen una cosa y al final cambian: si dejas de oír, fallas. Escucha hasta la última palabra y di let me think para pensar sin silencio.',
+      [['wait', 'espera', 'UÉIT'], ['actually', 'en realidad', 'ÁK-chu-a-li'], ['maybe', 'quizás / tal vez', 'MÉI-bi'], ['of course', 'claro / por supuesto', 'ov KORS'], ['I changed my mind', 'cambié de idea', 'ai CHÉINCHT mai MÁIND'], ['no problem', 'no hay problema', 'nóu PRÓ-blem'], ['let me think', 'déjame pensar', 'let mi ZINK'], ['good question', 'buena pregunta', 'gud KUÉS-chon']],
+      [['Wait, I changed my mind', 'Espera, cambié de idea', 'UÉIT, ai CHÉINCHT mai MÁIND'], ['Let me think for a second', 'Déjame pensar un segundo', 'let mi ZINK for a SÉ-kond'], ['Of course, no problem', 'Claro, no hay problema', 'ov KORS, nóu PRÓ-blem']]),
+  ], 'A2'),
 ];
+
+
+// ---------------------------------------------------------------------------
+// Ruta densa A1→C1 (orden fundador 2026-12-15): cada lección clasificada por
+// nivel y explicada como para un niño de 8 años, aunque el contenido sea C1.
+// Meta interna honesta: densidad para una ruta de 6 meses con práctica diaria
+// intensa (app + directo + hablar + leer). Sin promesas garantizadas.
+// ---------------------------------------------------------------------------
+export const LEVELS = [
+  { id: 'A1', name: 'Primeros pasos', units: 10, words: 500, phrases: 300, hours: 100, weeks: 'Semanas 1-4', gate: 'Examen de nivel: 40 preguntas de escuchar, leer, escribir y hablar. Pasas con 8 de cada 10 bien.' },
+  { id: 'A2', name: 'Ya me defiendo', units: 10, words: 1200, phrases: 700, hours: 200, weeks: 'Semanas 5-8', gate: 'Examen de nivel: 40 preguntas y una conversación corta de tu día. Pasas con 8 de cada 10 bien.' },
+  { id: 'B1', name: 'Hablo sin miedo', units: 12, words: 2500, phrases: 1400, hours: 400, weeks: 'Semanas 9-14', gate: 'Examen de nivel: 40 preguntas, un audio de tu trabajo y un texto corto. Pasas con 8 de cada 10 bien.' },
+  { id: 'B2', name: 'Trabajo en inglés', units: 12, words: 4500, phrases: 2400, hours: 600, weeks: 'Semanas 15-20', gate: 'Examen de nivel: 40 preguntas, entrevista de trabajo y defender tu idea hablando. Pasas con 8 de cada 10 bien.' },
+  { id: 'C1', name: 'Pienso en inglés', units: 12, words: 8000, phrases: 4000, hours: 800, weeks: 'Semanas 21-26', gate: 'Examen de nivel: 40 preguntas, explicar un tema difícil con palabras simples y escribir con orden. Pasas con 8 de cada 10 bien.' },
+];
+export const LEVEL_IDS = LEVELS.map(l => l.id);
+/** Palabras que nunca salen en una explicación KELO: si hace falta diccionario, se reescribe. */
+export const JARGON = ['sustantivo', 'adjetivo', 'adverbio', 'preposición', 'conjugación', 'pretérito', 'subjuntivo', 'participio', 'infinitivo', 'cláusula', 'sintaxis', 'fonema', 'morfología', 'gramática'];
 
 // ---------------------------------------------------------------------------
 // Constructores de ejercicios (deterministas: mismos ids y opciones siempre)
 // ---------------------------------------------------------------------------
 
-const TYPES = ['SELECT', 'ASSIST', 'LISTEN_SELECT', 'LISTEN_WRITE', 'TRANSLATE_WRITE', 'MATCH', 'FILL', 'ORDER', 'TRUE_FALSE'];
+const TYPES = ['SELECT', 'ASSIST', 'LISTEN_SELECT', 'LISTEN_WRITE', 'TRANSLATE_WRITE', 'MATCH', 'FILL', 'ORDER', 'TRUE_FALSE', 'SPEAK'];
 
 /** Opciones de opción múltiple: la correcta + 3 distractores deterministas. */
 function optionsFor(lesson, wordIdx, field, seedKey) {
@@ -175,7 +297,7 @@ function optionsFor(lesson, wordIdx, field, seedKey) {
     .map(w => ({ text: w[field], correct: w === correct }));
 }
 
-/** Construye los 10 ejercicios de una lección. Orden fijo, tipos variados. */
+/** Construye los 11 ejercicios de una lección. Orden fijo, tipos variados; cierra hablando (SPEAK). */
 export function buildExercises(lesson) {
   const W = lesson.words, P = lesson.phrases, id = n => `${lesson.id}-x${n}`;
   const ex = [];
@@ -202,6 +324,7 @@ export function buildExercises(lesson) {
   const trPhrase = P[2];
   ex.push({ id: id(10), type: 'TRANSLATE_WRITE', question: `Escribe en inglés: «${trPhrase.es}»`, say: trPhrase.en, fon: trPhrase.fon, answer: trPhrase.en, accept: [trPhrase.en, trPhrase.en.replace(/[?.!,]/g, '')] });
   if (lesson.id === 'u4l1') ex[9].accept.push('Is this a full-time job?', 'Is the job full time?');
+  ex.push({ id: id(11), type: 'SPEAK', question: `Dilo en voz alta: «${trPhrase.es}»`, say: trPhrase.en, fon: trPhrase.fon, answer: trPhrase.en, accept: [trPhrase.en] });
   return ex;
 }
 
@@ -210,18 +333,50 @@ export const COURSE = {
   id: 'kelolingo-nyc', title: 'Inglés para vivir en Nueva York', lang: 'en-US',
   units: CURRICULUM.map(u => ({
     ...u,
-    lessons: u.lessons.map(l => ({ ...l, exercises: buildExercises(l) })),
+    lessons: u.lessons.map(l => ({ ...l, level: u.level, explica: l.tip, exercises: buildExercises(l) })),
   })),
 };
 
+/** Texto de la explicación en español simple (lo lee la voz clonada del fundador).
+ *  Ejemplo primero, regla en palabras de todos los días. Sin jerga, sea A1 o C1. */
+export function explanationText(lesson) {
+  return `Nivel ${lesson.level || 'A1'}. ${lesson.title}. ${lesson.explica || lesson.tip} Ahora mira el ejemplo de la lección y dilo en voz alta, sin prisa. Tú puedes.`;
+}
+
+/** Densidad real del curso hoy: palabras y frases únicas, lecciones, ejercicios y minutos. */
+export function densityStats(course = COURSE) {
+  const words = new Set(), phrases = new Set();
+  let lessons = 0, exercises = 0;
+  const byLevel = {};
+  for (const u of course.units) for (const l of u.lessons) {
+    lessons += 1; exercises += l.exercises.length;
+    byLevel[l.level] = (byLevel[l.level] || 0) + 1;
+    for (const w of l.words) words.add(w.en.toLowerCase());
+    for (const p of l.phrases) phrases.add(p.en.toLowerCase());
+  }
+  return { words: words.size, phrases: phrases.size, lessons, exercises, byLevel, minutes: lessons * 12 };
+}
+
 export const ALL_LESSONS = COURSE.units.flatMap(u => u.lessons.map(l => ({ ...l, unitId: u.id, unitTitle: u.title })));
 export const ALL_EXERCISES = ALL_LESSONS.flatMap(l => l.exercises.map(e => ({ ...e, lessonId: l.id })));
+/** Examen de unidad: 16 preguntas mezcladas (4 por lección: leer, escuchar,
+ *  ordenar y hablar). Se abre al cerrar la unidad; pasas con 8 de cada 10. */
+export const UNIT_EXAMS = COURSE.units.map(u => ({
+  unitId: u.id, level: u.level, pass: 13,
+  exercises: u.lessons.flatMap(l => [0, 2, 5, 10].map(i => ({ ...l.exercises[i], lessonId: l.id })))
+    .map((e, n) => ({ ...e, id: `${u.id}-exam-${n + 1}`, exam: true })),
+}));
+export const ALL_EXAM_EXERCISES = UNIT_EXAMS.flatMap(x => x.exercises);
+
 export const EXERCISE_TYPES = TYPES;
 
 /** Valida el curso completo. Devuelve la lista de problemas (vacía = válido). */
 export function validateCourse(course = COURSE) {
   const problems = [], ids = new Set();
   for (const u of course.units) for (const l of u.lessons) {
+    if (!LEVEL_IDS.includes(l.level)) problems.push(`Lección ${l.id}: sin nivel válido (${l.level})`);
+    if (!l.explica || l.explica.length > 240) problems.push(`Lección ${l.id}: explicación larga o vacía`);
+    for (const j of JARGON) if ((l.explica || '').toLowerCase().includes(j)) problems.push(`Lección ${l.id}: jerga en la explicación (${j})`);
     if (!l.words || l.words.length < 8) problems.push(`Lección ${l.id}: menos de 8 palabras`);
     if (!l.phrases || l.phrases.length < 3) problems.push(`Lección ${l.id}: menos de 3 frases`);
     for (const w of [...(l.words || []), ...(l.phrases || [])]) if (!w.en || !w.es || !w.fon) problems.push(`Lección ${l.id}: entrada sin en/es/fon`);
@@ -233,7 +388,7 @@ export function validateCourse(course = COURSE) {
         if (ok.length !== 1) problems.push(`${e.id}: ${ok.length} respuestas correctas`);
         if (e.options.length < 3) problems.push(`${e.id}: menos de 3 opciones`);
       }
-      if (e.type === 'LISTEN_WRITE' || e.type === 'TRANSLATE_WRITE') { if (!e.answer || !e.accept?.length) problems.push(`${e.id}: sin respuesta válida`); }
+      if (e.type === 'LISTEN_WRITE' || e.type === 'TRANSLATE_WRITE' || e.type === 'SPEAK') { if (!e.answer || !e.accept?.length) problems.push(`${e.id}: sin respuesta válida`); }
       if (e.type === 'ORDER') { if ([...e.tokens].sort().join(' ') !== e.answer.replace(/[?.!,]/g, '').split(' ').sort().join(' ')) problems.push(`${e.id}: tokens no coinciden con la respuesta`); }
       if (e.type === 'MATCH') { if (!e.pairs || e.pairs.length !== 4) problems.push(`${e.id}: MATCH sin 4 pares`); }
       if (e.type === 'TRUE_FALSE' && typeof e.answer !== 'boolean') problems.push(`${e.id}: TRUE_FALSE sin respuesta booleana`);
@@ -241,6 +396,15 @@ export function validateCourse(course = COURSE) {
     }
   }
   return problems;
+}
+
+/** Puntuación de lo dicho (0-1): palabras de la frase que el micrófono reconoció.
+ *  Generosa con el acento: basta el 60% para darlo por dicho; nunca castiga. */
+export function scoreSpeech(exercise, transcript) {
+  const target = normalizeAnswer(exercise?.answer || exercise?.say || '').split(' ').filter(Boolean);
+  const heard = new Set(normalizeAnswer(transcript || '').split(' ').filter(Boolean));
+  if (!target.length || !heard.size) return 0;
+  return target.filter(w => heard.has(w)).length / target.length;
 }
 
 /** Comprueba una respuesta según el tipo de ejercicio. Pura y reutilizable. */
@@ -251,10 +415,17 @@ export function checkAnswer(exercise, given) {
       return !!opt?.correct;
     }
     case 'TRUE_FALSE': return given === exercise.answer;
-    case 'LISTEN_WRITE': case 'TRANSLATE_WRITE':
+    case 'LISTEN_WRITE': case 'TRANSLATE_WRITE': {
+      if (exercise.writeCheck) {
+        const text = normalizeAnswer(given), words = text.split(' ').filter(Boolean);
+        const wc = exercise.writeCheck;
+        return words.length >= wc.minWords && wc.must.every(m => text.includes(m)) && (!wc.time || /\d/.test(String(given || '')));
+      }
       return (exercise.accept || [exercise.answer]).some(a => normalizeAnswer(a) === normalizeAnswer(given));
+    }
     case 'ORDER': return normalizeAnswer((given || []).map(i => exercise.tokens[i]).join(' ')) === normalizeAnswer(exercise.answer.replace(/[?.!,]/g, ''));
     case 'MATCH': return Array.isArray(given) && given.length === exercise.pairs.length && given.every((es, i) => es === exercise.pairs[i].es);
+    case 'SPEAK': return given === true || scoreSpeech(exercise, given) >= 0.6;
     default: return false;
   }
 }
@@ -265,6 +436,646 @@ export function spokenAnswer(exercise) {
   if (exercise.options) return exercise.options.find(o => o.correct)?.text || '';
   if (exercise.answer && typeof exercise.answer === 'string') return exercise.answer;
   return '';
+}
+
+
+// ---------------------------------------------------------------------------
+// Puerta de nivel: simulado estilo Cambridge (orden 2026-12-15 05:03/05:10).
+// Tareas ORIGINALES KELO (simulado-a1.json), motor reutilizable por nivel:
+// partes con tiempo amable, nota por parte, aprobado 8/10 y ninguna parte
+// bajo 6/10, error con explicación simple y unidad que lo repara.
+// ---------------------------------------------------------------------------
+export const LEVEL_GATES = [{
+ "level": "A1",
+ "name": "Puerta A1 · Simulado estilo Cambridge",
+ "note": "Tareas originales KELO, no es certificación oficial Cambridge. Escuchar se puede oír 2 veces. Pasas con 8 de cada 10 y ninguna parte bajo 6 de cada 10. Si pasas: estás listo para presentarte, nunca es promesa de aprobar el real.",
+ "parts": [
+  {
+   "id": "listening",
+   "name": "Escuchar",
+   "minutes": 10,
+   "exercises": [
+    {
+     "id": "gate-a1-listen-1",
+     "type": "LISTEN_SELECT",
+     "question": "What time does the train leave?",
+     "say": "The train to Queens leaves at 6:30.",
+     "options": [
+      {
+       "text": "6:00",
+       "correct": false
+      },
+      {
+       "text": "6:30",
+       "correct": true
+      },
+      {
+       "text": "7:30",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-2",
+     "type": "LISTEN_SELECT",
+     "question": "Where do you pay?",
+     "say": "Please pay at the front desk. Cash or card.",
+     "options": [
+      {
+       "text": "At the door",
+       "correct": false
+      },
+      {
+       "text": "At the front desk",
+       "correct": true
+      },
+      {
+       "text": "Outside",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u2",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-3",
+     "type": "LISTEN_SELECT",
+     "question": "When does work start?",
+     "say": "My shift starts at nine in the morning.",
+     "options": [
+      {
+       "text": "9 a.m.",
+       "correct": true
+      },
+      {
+       "text": "9 p.m.",
+       "correct": false
+      },
+      {
+       "text": "Noon",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-4",
+     "type": "LISTEN_SELECT",
+     "question": "How much is the soup?",
+     "say": "The soup is five dollars today.",
+     "options": [
+      {
+       "text": "$15",
+       "correct": false
+      },
+      {
+       "text": "$50",
+       "correct": false
+      },
+      {
+       "text": "$5",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-5",
+     "type": "LISTEN_SELECT",
+     "question": "When is it closed?",
+     "say": "Sorry, we are closed on Sunday.",
+     "options": [
+      {
+       "text": "Saturday",
+       "correct": false
+      },
+      {
+       "text": "Sunday",
+       "correct": true
+      },
+      {
+       "text": "Monday",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-6",
+     "type": "LISTEN_SELECT",
+     "question": "Who does she live with?",
+     "say": "I live in the Bronx with my sister.",
+     "options": [
+      {
+       "text": "Her mother",
+       "correct": false
+      },
+      {
+       "text": "Her sister",
+       "correct": true
+      },
+      {
+       "text": "Alone",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u1",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-7",
+     "type": "LISTEN_SELECT",
+     "question": "What does he want?",
+     "say": "Can I have water, please? No ice.",
+     "options": [
+      {
+       "text": "Water with ice",
+       "correct": false
+      },
+      {
+       "text": "Coffee",
+       "correct": false
+      },
+      {
+       "text": "Water, no ice",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u2",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-8",
+     "type": "LISTEN_SELECT",
+     "question": "Where is the bus stop?",
+     "say": "The bus stop is next to the bank.",
+     "options": [
+      {
+       "text": "Next to the bank",
+       "correct": true
+      },
+      {
+       "text": "In the park",
+       "correct": false
+      },
+      {
+       "text": "Far away",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u3",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-9",
+     "type": "LISTEN_SELECT",
+     "question": "Which day does she work?",
+     "say": "I work on Monday, Wednesday and Friday.",
+     "options": [
+      {
+       "text": "Tuesday",
+       "correct": false
+      },
+      {
+       "text": "Thursday",
+       "correct": false
+      },
+      {
+       "text": "Friday",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-10",
+     "type": "LISTEN_SELECT",
+     "question": "When is the appointment?",
+     "say": "Your appointment is on May 3 at 10.",
+     "options": [
+      {
+       "text": "May 3, 10 o'clock",
+       "correct": true
+      },
+      {
+       "text": "March 3",
+       "correct": false
+      },
+      {
+       "text": "May 13",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    }
+   ]
+  },
+  {
+   "id": "reading_writing",
+   "name": "Leer y escribir",
+   "minutes": 15,
+   "exercises": [
+    {
+     "id": "gate-a1-read-1",
+     "type": "SELECT",
+     "question": "Sign: 'No food inside.' You can eat…",
+     "options": [
+      {
+       "text": "inside",
+       "correct": false
+      },
+      {
+       "text": "outside",
+       "correct": true
+      },
+      {
+       "text": "at the desk",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u2",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-2",
+     "type": "SELECT",
+     "question": "Message: 'Ana, call me at 5. — Luis' Who must call?",
+     "options": [
+      {
+       "text": "Luis",
+       "correct": false
+      },
+      {
+       "text": "Ana",
+       "correct": true
+      },
+      {
+       "text": "Nobody",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u1",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-3",
+     "type": "SELECT",
+     "question": "Notice: 'Open 8–6, Monday to Saturday.' Sunday it is…",
+     "options": [
+      {
+       "text": "open",
+       "correct": false
+      },
+      {
+       "text": "closed",
+       "correct": true
+      },
+      {
+       "text": "free",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-4",
+     "type": "SELECT",
+     "question": "Maria is a cook. She works in a…",
+     "options": [
+      {
+       "text": "school",
+       "correct": false
+      },
+      {
+       "text": "kitchen",
+       "correct": true
+      },
+      {
+       "text": "bank",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u4",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-5",
+     "type": "SELECT",
+     "question": "I ___ from Cuba. (complete)",
+     "options": [
+      {
+       "text": "is",
+       "correct": false
+      },
+      {
+       "text": "am",
+       "correct": true
+      },
+      {
+       "text": "are",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u1",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-6",
+     "type": "SELECT",
+     "question": "She ___ coffee every morning.",
+     "options": [
+      {
+       "text": "drink",
+       "correct": false
+      },
+      {
+       "text": "drinks",
+       "correct": true
+      },
+      {
+       "text": "drinking",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u5",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-7",
+     "type": "SELECT",
+     "question": "We have ___ children: a boy and a girl.",
+     "options": [
+      {
+       "text": "two",
+       "correct": true
+      },
+      {
+       "text": "to",
+       "correct": false
+      },
+      {
+       "text": "too",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u6",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-8",
+     "type": "SELECT",
+     "question": "The keys are ___ the table.",
+     "options": [
+      {
+       "text": "on",
+       "correct": true
+      },
+      {
+       "text": "in the sky",
+       "correct": false
+      },
+      {
+       "text": "under water",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u3",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-9",
+     "type": "SELECT",
+     "question": "Email: 'Hi boss, I am sick today. I cannot work. See you tomorrow.' Why can't he work?",
+     "options": [
+      {
+       "text": "He is on vacation",
+       "correct": false
+      },
+      {
+       "text": "He is sick",
+       "correct": true
+      },
+      {
+       "text": "He is late",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u4",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-10",
+     "type": "SELECT",
+     "question": "Price tag: shoes $40, shirt $15. Together?",
+     "options": [
+      {
+       "text": "$55",
+       "correct": true
+      },
+      {
+       "text": "$45",
+       "correct": false
+      },
+      {
+       "text": "$65",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-11",
+     "type": "SELECT",
+     "question": "Choose the correct sentence:",
+     "options": [
+      {
+       "text": "I no like rice.",
+       "correct": false
+      },
+      {
+       "text": "I don't like rice.",
+       "correct": true
+      },
+      {
+       "text": "Me no rice.",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u5",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-12",
+     "type": "SELECT",
+     "question": "Yesterday I ___ to work by bus.",
+     "options": [
+      {
+       "text": "go",
+       "correct": false
+      },
+      {
+       "text": "went",
+       "correct": true
+      },
+      {
+       "text": "goes",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u5",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-13",
+     "type": "SELECT",
+     "question": "Text: 'The library is quiet and free. You can read there.' The library costs…",
+     "options": [
+      {
+       "text": "$5",
+       "correct": false
+      },
+      {
+       "text": "nothing",
+       "correct": true
+      },
+      {
+       "text": "$10",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u3",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-14",
+     "type": "SELECT",
+     "question": "Complete: 'Can you help ___ , please?'",
+     "options": [
+      {
+       "text": "me",
+       "correct": true
+      },
+      {
+       "text": "I",
+       "correct": false
+      },
+      {
+       "text": "my",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u2",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-write-1",
+     "type": "TRANSLATE_WRITE",
+     "question": "Escribe un mensaje corto a tu jefe: saluda, di que llegas tarde hoy y di la hora. 25 palabras o más. Marco: Hi boss, I am sorry. Today I arrive late because… I arrive at… Thank you.",
+     "answer": "Hi boss, I am sorry. Today I arrive late because… I arrive at… Thank you.",
+     "accept": [
+      "Hi boss, I am sorry. Today I arrive late because… I arrive at… Thank you."
+     ],
+     "writeCheck": {
+      "minWords": 25,
+      "must": [
+       "late"
+      ],
+      "time": true
+     },
+     "reviewUnit": "u4",
+     "why": "Cubre los puntos: saluda, di que llegas tarde hoy y di la hora. 25 palabras o más."
+    }
+   ]
+  },
+  {
+   "id": "speaking",
+   "name": "Hablar con frases",
+   "minutes": 6,
+   "exercises": [
+    {
+     "id": "gate-a1-speak-1",
+     "type": "SPEAK",
+     "question": "Tell me about you. Where do you live? Marco: My name is… I live in… I work as a… Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "My name is Ana. I live in the Bronx. I work as a cook.",
+     "answer": "My name is Ana. I live in the Bronx. I work as a cook.",
+     "accept": [
+      "My name is Ana. I live in the Bronx. I work as a cook."
+     ],
+     "reviewUnit": "u1",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a1-speak-2",
+     "type": "SPEAK",
+     "question": "What food do you like? Why? Marco: I like… because… I eat it with… Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "I like rice because it is good. I eat it with my family.",
+     "answer": "I like rice because it is good. I eat it with my family.",
+     "accept": [
+      "I like rice because it is good. I eat it with my family."
+     ],
+     "reviewUnit": "u5",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a1-speak-3",
+     "type": "SPEAK",
+     "question": "Look: bus or train to work? Which do you like? Marco: I like the… because it is fast / cheap / easy. Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "I like the train because it is fast and easy.",
+     "answer": "I like the train because it is fast and easy.",
+     "accept": [
+      "I like the train because it is fast and easy."
+     ],
+     "reviewUnit": "u3",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a1-speak-4",
+     "type": "SPEAK",
+     "question": "What do you do on Sunday? Marco: On Sunday I… with my family. I like it because… Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "On Sunday I cook with my family. I like it because we talk a lot.",
+     "answer": "On Sunday I cook with my family. I like it because we talk a lot.",
+     "accept": [
+      "On Sunday I cook with my family. I like it because we talk a lot."
+     ],
+     "reviewUnit": "u6",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    }
+   ]
+  }
+ ]
+}];
+export const ALL_GATE_EXERCISES = LEVEL_GATES.flatMap(g => g.parts.flatMap(p => p.exercises.map(e => ({ ...e, level: g.level, part: p.id, partName: p.name, gate: true }))));
+/** Nota de la puerta: results = {exerciseId: true/false} de primer intento. */
+export function gateScore(gate, results) {
+  const parts = gate.parts.map(p => {
+    const ok = p.exercises.filter(e => results[e.id]).length;
+    return { id: p.id, name: p.name, ok, total: p.exercises.length, pct: Math.round(100 * ok / p.exercises.length) };
+  });
+  const ok = parts.reduce((a, p) => a + p.ok, 0), total = parts.reduce((a, p) => a + p.total, 0);
+  const pct = Math.round(100 * ok / total);
+  return { parts, ok, total, pct, pass: pct >= 80 && parts.every(p => p.pct >= 60) };
+}
+/** Auditoría de cobertura (preparación invisible): cada tipo de tarea del
+ *  examen ya se practicó jugando, >=6 veces en >=3 unidades, antes del simulado. */
+export function examCoverage(level = 'A1') {
+  const map = { escuchar: ['LISTEN_SELECT', 'LISTEN_WRITE'], leer: ['SELECT', 'ASSIST', 'FILL', 'TRUE_FALSE', 'MATCH'], escribir: ['TRANSLATE_WRITE', 'LISTEN_WRITE'], hablar: ['SPEAK'], ordenar: ['ORDER'] };
+  const out = {};
+  for (const [task, types] of Object.entries(map)) {
+    const units = new Set(); let count = 0;
+    for (const u of COURSE.units.filter(u => u.level === level)) for (const l of u.lessons) for (const e of l.exercises)
+      if (types.includes(e.type)) { count += 1; units.add(u.id); }
+    out[task] = { count, units: units.size, ok: count >= 6 && units.size >= 3 };
+  }
+  return out;
 }
 
 /** 89 rondas de memoria: una palabra real del curso, tres señuelos, siempre las mismas. */

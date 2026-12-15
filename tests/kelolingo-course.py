@@ -11,10 +11,15 @@ PLAY = r"""lesson => {
         if (!btn) throw Error('Falta ' + key + ' en ' + lesson.id + ': ' + document.body.innerText);
         btn.click();
     };
-    click('start-lesson', b => b.dataset.lesson === lesson.id);
+    if (lesson.exam) click('start-exam', b => b.dataset.unit === lesson.unitId);
+    else if (lesson.gate) click('start-gate');
+    else if (lesson.memory) click('start-memory');
+    else click('start-lesson', b => b.dataset.lesson === lesson.id);
     for (const e of lesson.exercises) {
         if (e.options) {
             click('pick', b => +b.dataset.index === e.options.findIndex(o => o.correct));
+        } else if (e.type === 'SPEAK') {
+            click('speak-self');
         } else if (e.type === 'TRUE_FALSE') {
             click('pick-tf', b => b.dataset.value === String(e.answer));
         } else if (e.type === 'ORDER') {
@@ -45,7 +50,13 @@ with sync_playwright() as pw:
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(URL)
-    units = page.evaluate("async () => (await import('./content.mjs')).COURSE.units")
+    source = browser.new_page()
+    source.goto('http://localhost:8088/lingo/')
+    units, exams, gate, words = source.evaluate('''async () => {
+        const bank = await import('./content.mjs');
+        return [bank.COURSE.units, bank.UNIT_EXAMS, bank.ALL_GATE_EXERCISES, bank.MEMORY_ROUNDS];
+    }''')
+    source.close()
 
     def state():
         return page.evaluate("JSON.parse(localStorage.getItem('kelolingo-v3'))")
@@ -72,13 +83,29 @@ with sync_playwright() as pw:
         print(unit['title'], count, 'ejercicios, cofre +15', flush=True)
     page.reload()
     page.wait_for_selector('.kl-node.is-done')
-    assert page.locator('.kl-node.is-done').count() == 24
-    assert page.locator('.kl-chest-node.is-open').count() == 6
+    assert page.locator('.kl-node.is-done').count() == 44
+    assert page.locator('.kl-chest-node.is-open').count() == 11
     final = state()
-    assert count == 240 and len(final['lessonsDone']) == 24
-    assert len(final['chests']) == 6 and not final.get('resume') and not final['errors']
+    assert count == 484 and len(final['lessonsDone']) == 44
+    assert len(final['chests']) == 11 and not final.get('resume') and not final['errors']
     assert not errors, errors
     print('PASS', final['xp'], 'XP,', final['gems'], 'gemas')
     tap('[data-action="go"][data-view="home"]')
     print(page.locator('body').inner_text()[:500])
+    tap('[data-view="graduation"]')
+    page.wait_for_selector('.kl-certificate')
+    tap('[data-view="path"]')
+    for exam in exams:
+        page.evaluate(PLAY, {**exam, 'exam': True})
+        assert 'Examen aprobado' in page.locator('.kl-result').inner_text()
+        tap('[data-view="path"]')
+    page.evaluate(PLAY, {'gate': True, 'exercises': gate})
+    assert 'Puerta aprobada' in page.locator('.kl-result').inner_text()
+    tap('[data-view="home"]')
+    for i in range(0,len(words),5):
+        page.evaluate(PLAY, {'memory': True, 'exercises': words[i:i+5]})
+    assert state()['memoryOffset'] == 0
+    assert '89 palabras' in page.locator('.kl-result').inner_text()
+    assert not errors, errors
+    print('PASS',len(exams),'exámenes,',len(gate),'preguntas A1,',len(words),'palabras y ceremonia')
     browser.close()

@@ -268,20 +268,44 @@ export function claimMission(state, missionId, now = new Date()) {
 export const LEAGUES = ['Liga Bronx', 'Liga Harlem', 'Liga Queens', 'Liga Brooklyn', 'Liga Manhattan'];
 export const LEAGUE_RIVALS = ['Ashley de Harlem', 'Bryan del Bronx', 'Carmen de Queens', 'Derek de Brooklyn', 'Elena de Washington Heights', 'Frank de Yonkers', 'Gisela del Bronx', 'Héctor de Brooklyn', 'Iris de Queens', 'José de Manhattan'];
 
-/** Tabla semanal: tú + 9 compañeros generados. Su XP crece con el día de la semana. */
-export function leagueTable(state, now = new Date()) {
-  const wk = weekKey(now);
+/** Tabla de una semana concreta: tú + 9 compañeros generados (declarado en pantalla). */
+export function leagueTableFor(state, wk, dayIdx = 6) {
   const seed = seedFrom(wk);
-  const dayIdx = (now.getDay() + 6) % 7; // 0 = lunes
   const rivals = LEAGUE_RIVALS.slice(0, 9).map((name, i) => {
-    const base = 40 + (((seed >>> (i % 16)) + i * 37) % 160); // >>> : sin signo (antes salían XP negativos)
+    const base = 40 + (((seed >>> (i % 16)) + i * 37) % 160);
     return { name, xp: Math.max(0, Math.round(base * (0.35 + dayIdx * 0.13))), me: false };
   });
   const mine = { name: 'Tú', xp: Math.max(0, Number(state.xpByWeek[wk]) || 0), me: true };
   const rows = [...rivals, mine].sort((a, b) => b.xp - a.xp).map((r, i) => ({ ...r, rank: i + 1 }));
   const myRank = rows.find(r => r.me).rank;
-  const league = LEAGUES[Math.min(LEAGUES.length - 1, Math.floor((state.xp || 0) / 500))];
-  return { league, week: wk, rows, myRank, promotion: myRank <= 3, relegation: myRank >= 9 };
+  const level = Number.isInteger(state.leagueLevel) ? Math.max(0, Math.min(LEAGUES.length - 1, state.leagueLevel))
+    : Math.min(LEAGUES.length - 1, Math.floor((state.xp || 0) / 500));
+  return { league: LEAGUES[level], level, week: wk, rows, myRank, promotion: myRank <= 3, relegation: myRank >= 9 };
+}
+
+/** Tabla semanal en curso: el XP de los compañeros crece con el día de la semana. */
+export function leagueTable(state, now = new Date()) {
+  return leagueTableFor(state, weekKey(now), (now.getDay() + 6) % 7);
+}
+
+/** Cierre de semana REAL: al cambiar de semana, el puesto final de la anterior
+ *  asciende (top 3, +20 gemas), desciende (2 últimos) o mantiene la liga, y queda
+ *  guardado para celebrarlo. Sin XP esa semana no hay descenso (no castiga ausencias). */
+export function settleLeague(state, now = new Date()) {
+  const wk = weekKey(now);
+  if (!state.leagueWeek) { state.leagueWeek = wk; return null; }
+  if (state.leagueWeek === wk) return null;
+  const prev = leagueTableFor(state, state.leagueWeek, 6);
+  const played = (state.xpByWeek[state.leagueWeek] || 0) > 0;
+  let outcome = 'stay';
+  if (played && prev.promotion && prev.level < LEAGUES.length - 1) outcome = 'promoted';
+  else if (played && prev.relegation && prev.level > 0) outcome = 'relegated';
+  state.leagueLevel = prev.level + (outcome === 'promoted' ? 1 : outcome === 'relegated' ? -1 : 0);
+  if (outcome === 'promoted') state.gems += 20;
+  state.leagueResult = { week: state.leagueWeek, rank: prev.myRank, outcome,
+                         league: LEAGUES[state.leagueLevel], gems: outcome === 'promoted' ? 20 : 0, seen: false };
+  state.leagueWeek = wk;
+  return state.leagueResult;
 }
 
 // ---------------------------------------------------------------------------
@@ -313,6 +337,18 @@ export function unitComplete(course, unit, state) {
 }
 
 export const canStartLesson = state => state.hearts > 0;
+
+/** ¿Curso entero terminado? (todas las lecciones de todas las unidades). */
+export function courseComplete(course, state) {
+  return course.units.every(u => unitComplete(course, u, state));
+}
+/** Resumen total para la ceremonia de fin de curso. */
+export function courseSummary(course, state) {
+  const total = course.units.reduce((n, u) => n + u.lessons.length, 0);
+  const done = course.units.reduce((n, u) => n + u.lessons.filter(l => state.lessonsDone[l.id]).length, 0);
+  return { total, done, xp: state.xp, gems: state.gems, streak: state.streak,
+           perfect: state.perfectLessons || 0, complete: done >= total };
+}
 
 /** Resultado de cerrar una sesión: una lección solo cuenta como completada si se terminó la cola.
  *  Si la sesión se cortó por quedarse sin corazones, NO se completa (ni racha, ni gemas, ni desbloqueo). */
@@ -366,6 +402,37 @@ export function parseImport(text, now = new Date()) {
   const raw = data && data.app === 'kelolingo' ? data.state : data;
   if (!raw || typeof raw !== 'object' || raw.v !== 3) return { error: 'format' };
   return { ok: true, state: regenHearts(sanitize(raw, now), now) };
+}
+
+/** Hitos de respaldo: cada unidad (4 lecciones) toca recordar descargar el progreso.
+ *  La sincronización con cuenta/login queda fuera del bucle (decisión del fundador). */
+export const BACKUP_MILESTONES = [4, 8, 12, 16, 20, 24];
+export function backupDue(state) {
+  const done = Object.keys(state.lessonsDone || {}).length;
+  const hit = [...BACKUP_MILESTONES].reverse().find(m => done >= m) || 0;
+  if (!hit) return null;
+  if ((state.backupMilestone || 0) >= hit || (state.backupSnoozed || 0) >= hit) return null;
+  return { milestone: hit, done, lastBackupAt: state.lastBackupAt || null };
+}
+export function markBackup(state, now = new Date()) {
+  state.backupMilestone = Object.keys(state.lessonsDone || {}).length;
+  state.lastBackupAt = now.toISOString();
+  return state;
+}
+export function snoozeBackup(state) {
+  state.backupSnoozed = Object.keys(state.lessonsDone || {}).length;
+  return state;
+}
+
+/** Estado de la racha hoy: hecha, en riesgo (ayer sí, hoy no) o rota. Hora local del teléfono. */
+export function streakStatus(state, now = new Date()) {
+  const today = dayKey(now);
+  const y = new Date(now); y.setDate(y.getDate() - 1);
+  const yesterday = dayKey(y);
+  const doneToday = state.lastDay === today;
+  return { streak: state.streak || 0, doneToday,
+           atRisk: !doneToday && state.lastDay === yesterday && (state.streak || 0) > 0,
+           broken: !doneToday && !!state.lastDay && state.lastDay !== yesterday };
 }
 
 export { dayKey };

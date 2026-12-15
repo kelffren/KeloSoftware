@@ -1,10 +1,10 @@
 // Pruebas de KeloLingo COMPLETO (Node, sin dependencias): node tests/kelolingo.test.mjs
-// Verifican el currículo (240 ejercicios, 9 tipos, todo resoluble), el motor de
+// Verifican el currículo (308 ejercicios, 10 tipos, todo resoluble), el motor de
 // juego (XP/gemas/corazones/racha/misiones/liga/cofres/repaso/migración v2),
 // el compañero Kelffren y los marcadores de marca en el render y el CSS.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, validateCourse, checkAnswer, normalizeAnswer } from '../site/lingo/content.mjs';
+import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, validateCourse, checkAnswer, normalizeAnswer, scoreSpeech, LEVELS, LEVEL_IDS, JARGON, densityStats, explanationText, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, examCoverage } from '../site/lingo/content.mjs';
 import * as E from '../site/lingo/engine.mjs';
 import { reactionFor, CLIPS, LINES, companionHTML, clipUrls, alphaFormat, isSafariOrIOS, enhanceCompanions } from '../site/lingo/companion.mjs';
 import * as R from '../site/lingo/render.mjs';
@@ -17,17 +17,34 @@ const D = s => new Date(s);
 t('currículo válido: validateCourse sin problemas', () => {
   assert.deepEqual(validateCourse(), []);
 });
-t('6 unidades, 24 lecciones, 240 ejercicios', () => {
-  assert.equal(COURSE.units.length, 6);
-  assert.equal(ALL_LESSONS.length, 24);
-  assert.equal(ALL_EXERCISES.length, 240);
+t('11 unidades, 44 lecciones, 484 ejercicios', () => {
+  assert.equal(COURSE.units.length, 11);
+  assert.equal(ALL_LESSONS.length, 44);
+  assert.equal(ALL_EXERCISES.length, 484);
 });
-t('los 9 tipos de ejercicio existen y aparecen en cada lección', () => {
-  assert.equal(EXERCISE_TYPES.length, 9);
+t('ruta densa A1-C1: nivel en cada lección, explicación simple, densidad visible', () => {
+  assert.deepEqual(LEVEL_IDS, ['A1','A2','B1','B2','C1']);
+  for (const l of ALL_LESSONS) {
+    assert.ok(LEVEL_IDS.includes(l.level), `${l.id} sin nivel`);
+    assert.ok(l.explica && l.explica.length <= 240, `${l.id} explicación larga`);
+    for (const j of JARGON) assert.ok(!l.explica.toLowerCase().includes(j), `${l.id} jerga ${j}`);
+    assert.ok(explanationText(l).startsWith(`Nivel ${l.level}.`), `${l.id} texto de voz sin nivel`);
+  }
+  const d = densityStats();
+  assert.equal(d.lessons, 44); assert.ok(d.words >= 347 && d.phrases >= 132 && d.exercises === 484);
+  assert.equal(d.byLevel.A2, 4, 'A2 sin su primera unidad'); assert.equal(COURSE.units[10].level, 'A2');
+  const s = E.freshState(D('2026-12-15T10:00:00'));
+  assert.ok(R.homeHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('Tu ruta de A1 a C1'));
+  assert.ok(R.pathHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('kl-level'));
+  const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
+  assert.ok(main.includes('assets/voz/') && main.includes("lang: 'es-ES'"), 'voz clonada con respaldo en español');
+});
+t('los 10 tipos de ejercicio existen y aparecen en cada lección', () => {
+  assert.equal(EXERCISE_TYPES.length, 10);
   for (const l of ALL_LESSONS) {
     const types = new Set(l.exercises.map(e => e.type));
     for (const type of EXERCISE_TYPES) assert.ok(types.has(type), `${l.id} sin tipo ${type}`);
-    assert.equal(l.exercises.length, 10);
+    assert.equal(l.exercises.length, 11);
   }
 });
 t('cada ejercicio es resoluble con su propia respuesta correcta', () => {
@@ -206,13 +223,14 @@ t('render: Inicio, Camino, Resultado, Repaso, Liga y Misiones llevan a Kelffren 
   assert.ok(pages.path.includes('is-locked'), 'camino sin nodos bloqueados');
   assert.ok(pages.home.includes('start-lesson'), 'inicio sin continuar');
 });
-t('render: los 9 tipos de ejercicio pintan su control', () => {
+t('render: los 10 tipos de ejercicio pintan su control', () => {
   for (const lesson of ALL_LESSONS.slice(0, 1)) for (const ex of lesson.exercises) {
     const html = R.exerciseHTML(ex, {});
     assert.ok(html.length > 80, `${ex.id} pinta vacío`);
     if (ex.type === 'MATCH') assert.ok(html.includes('match-left'));
     if (ex.type === 'ORDER') assert.ok(html.includes('pick-token'));
     if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE') assert.ok(html.includes('write-input'));
+    if (ex.type === 'SPEAK') { assert.ok(html.includes('speak-mic') && html.includes('speak-self'), 'SPEAK sin micrófono ni vía manual'); }
   }
 });
 t('CSS con la paleta KELO oficial y sin placeholders en ningún archivo', () => {
@@ -254,6 +272,205 @@ t('main.mjs monta la escena (enhanceCompanions) tras cada render', () => {
   const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
   assert.ok(main.includes("from './companion.mjs'") && main.includes('enhanceCompanions'), 'main no importa el montaje del compañero');
   assert.ok(main.includes('enhanceCompanions(root)'), 'show() no monta el compañero tras pintar');
+});
+
+t('SPEAK: micrófono generoso con el acento y vía manual sin bloqueo', () => {
+  const ex = ALL_EXERCISES.find(e => e.type === 'SPEAK');
+  assert.ok(checkAnswer(ex, true), 'marcar «ya lo dije» debe contar');
+  assert.ok(checkAnswer(ex, ex.answer), 'transcripción exacta debe contar');
+  assert.equal(scoreSpeech(ex, ''), 0);
+  assert.ok(scoreSpeech(ex, ex.answer) === 1);
+  for (const l of ALL_LESSONS) assert.equal(l.exercises.filter(e => e.type === 'SPEAK').length, 1, `${l.id} sin SPEAK de cierre`);
+  const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
+  assert.ok(main.includes('SpeechRecognition') && main.includes('speak-self'), 'main sin reconocimiento ni alternativa');
+});
+
+t('fin de curso: ceremonia con certificado, resumen y siguiente paso', () => {
+  const s = E.freshState(D('2026-12-15T10:00:00'));
+  assert.equal(E.courseComplete(COURSE, s), false);
+  for (const l of ALL_LESSONS) s.lessonsDone[l.id] = { at: '2026-12-15', perfect: false };
+  assert.equal(E.courseComplete(COURSE, s), true);
+  const sum = E.courseSummary(COURSE, s); assert.equal(sum.done, 44); assert.equal(sum.total, 44);
+  const html = R.graduationHTML(s, COURSE, D('2026-12-15T10:00:00'));
+  for (const k of ['Curso completado', 'certifica', '../television/', '../libro/', 'time-rush', 'word-rush', 'data-view="review"']) assert.ok(html.includes(k), `ceremonia sin ${k}`);
+  const res = R.resultHTML(s, { lessonId: 'u6l4', practice: false, xp: 10, gems: 5, accuracy: 100, errors: [], perfect: true, unitJustCompleted: true, courseComplete: true }, D('2026-12-15T10:00:00'));
+  assert.ok(res.includes('data-view="graduation"'), 'resultado sin salida a ceremonia');
+});
+
+t('ecosistema: Inicio, resultado y sin-corazones sin callejón', () => {
+  const s = E.freshState(D('2026-12-15T10:00:00')); s.lessonsDone.u1l1 = { at: 'x' };
+  const home = R.homeHTML(s, COURSE, D('2026-12-15T10:00:00'));
+  for (const k of ['../television/', '../libro/', '../academy/time-rush/', '../word-rush/', '../arbol-palabras/', '../rpg/']) assert.ok(home.includes(k), `inicio sin ${k}`);
+  const res = R.resultHTML(s, { lessonId: 'u1l1', practice: false, xp: 10, gems: 5, accuracy: 90, errors: [], perfect: false, unitJustCompleted: false }, D('2026-12-15T10:00:00'));
+  assert.ok(res.includes('kl-eco') && res.includes('../television/'), 'resultado sin ecosistema');
+  const nh = R.noHeartsHTML({ ...s, hearts: 0, gems: 0 }, D('2026-12-15T10:00:00'));
+  assert.ok(nh.includes('data-view="home"') && nh.includes('kl-eco'), 'sin corazones es callejón');
+  const rev = R.reviewHTML(s, COURSE, D('2026-12-15T10:00:00'));
+  assert.ok(rev.includes('data-view="path"'), 'repaso vacío sin salida');
+});
+
+t('respaldo tras hitos: aparece por unidad, se descarga o se pospone', () => {
+  const s = E.freshState(D('2026-12-15T10:00:00'));
+  assert.equal(E.backupDue(s), null);
+  for (const l of ALL_LESSONS.slice(0, 4)) s.lessonsDone[l.id] = { at: 'x' };
+  assert.equal(E.backupDue(s).milestone, 4);
+  assert.ok(R.backupCardHTML(s).includes('Descargar respaldo'));
+  assert.ok(R.homeHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('kl-backup'));
+  E.snoozeBackup(s); assert.equal(E.backupDue(s), null); assert.equal(R.backupCardHTML(s), '');
+  for (const l of ALL_LESSONS.slice(4, 8)) s.lessonsDone[l.id] = { at: 'x' };
+  assert.equal(E.backupDue(s).milestone, 8, 'el siguiente hito vuelve a avisar');
+  E.markBackup(s, D('2026-12-15T10:00:00')); assert.equal(E.backupDue(s), null);
+  assert.ok(s.lastBackupAt.includes('2026-12-15'));
+});
+
+t('liga: cierre de semana asciende, desciende o mantiene y se celebra', () => {
+  const mon = D('2026-12-14T10:00:00'), nextMon = D('2026-12-21T10:00:00');
+  const s = E.freshState(mon); s.leagueLevel = 1;
+  assert.equal(E.settleLeague(s, mon), null); assert.equal(s.leagueWeek, E.weekKey(mon));
+  s.xpByWeek[E.weekKey(mon)] = 5000; // top seguro
+  const gemsBefore = s.gems;
+  const r = E.settleLeague(s, nextMon);
+  assert.equal(r.outcome, 'promoted'); assert.equal(s.leagueLevel, 2); assert.equal(s.gems, gemsBefore + 20);
+  assert.ok(R.leagueResultHTML(s).includes('Ascendiste'));
+  assert.equal(E.settleLeague(s, nextMon), null, 'no cierra dos veces');
+  const s2 = E.freshState(mon); s2.leagueLevel = 2; E.settleLeague(s2, mon);
+  s2.xpByWeek[E.weekKey(mon)] = 1; // último casi seguro
+  const r2 = E.settleLeague(s2, nextMon);
+  assert.ok(['relegated', 'stay'].includes(r2.outcome));
+  if (r2.outcome === 'relegated') assert.equal(s2.leagueLevel, 1);
+  const s3 = E.freshState(mon); s3.leagueLevel = 2; E.settleLeague(s3, mon);
+  const r3 = E.settleLeague(s3, nextMon); // sin jugar: no desciende
+  assert.equal(r3.outcome, 'stay'); assert.equal(s3.leagueLevel, 2);
+  assert.ok(R.leaguesHTML(s, nextMon).includes('cierra el domingo'));
+});
+
+t('pasada completa de alumno: 44 lecciones, corazones a cero, repaso, tienda, cofre, onboarding', () => {
+  const now = D('2026-12-15T10:00:00');
+  const s = E.freshState(now);
+  assert.ok(E.needsOnboarding(s));
+  E.completeOnboarding(s, { goalMin: 10, skipUnits: 0, course: COURSE, now });
+  for (const unit of COURSE.units) for (const lesson of unit.lessons) {
+    assert.ok(E.canStartLesson(s), `sin corazones en ${lesson.id}`);
+    for (const ex of lesson.exercises) {
+      let given;
+      if (ex.options) given = ex.options.findIndex(o => o.correct);
+      else if (ex.type === 'TRUE_FALSE') given = ex.answer;
+      else if (ex.type === 'ORDER') given = ex.answer.replace(/[?.!,]/g, '').split(' ').map(w => ex.tokens.indexOf(w));
+      else if (ex.type === 'MATCH') given = ex.pairs.map(p => p.es);
+      else if (ex.type === 'SPEAK') given = true;
+      else given = ex.answer;
+      assert.ok(checkAnswer(ex, given), `no resoluble ${ex.id}`);
+      assert.ok(R.exerciseHTML(ex, {}).length > 80, `render vacío ${ex.id}`);
+      E.recordAnswer(s, { ...ex, lessonId: lesson.id }, true, { now });
+    }
+    E.completeLesson(s, lesson, { perfect: true, now });
+    if (E.unitComplete(COURSE, unit, s)) {
+      assert.ok(E.claimChest(s, unit.id).ok, `cofre ${unit.id}`);
+      assert.ok(!E.claimChest(s, unit.id).ok, 'cofre reclamable dos veces');
+    }
+  }
+  assert.equal(E.courseSummary(COURSE, s).done, 44);
+  assert.ok(R.graduationHTML(s, COURSE, now).includes('Curso completado'));
+  // corazones a cero: no completa, pero hay salida y el error entra a repaso de mañana
+  const s2 = E.freshState(now); E.completeOnboarding(s2, { goalMin: 10, course: COURSE, now });
+  const ex0 = ALL_LESSONS[0].exercises[0];
+  for (let i = 0; i < 5; i++) E.recordAnswer(s2, { ...ex0, lessonId: 'u1l1' }, false, { now });
+  assert.equal(s2.hearts, 0); assert.equal(E.canStartLesson(s2), false);
+  assert.equal(E.sessionOutcome({ outOfHearts: true }).complete, false);
+  assert.ok(R.noHeartsHTML(s2, now).includes('data-view="home"'));
+  assert.equal(E.dueReviews(s2, now).length, 0);
+  assert.equal(E.dueReviews(s2, D('2026-12-16T10:00:00')).length, 1);
+  // repaso vacío y tienda sin gemas: siempre salida
+  assert.ok(R.reviewHTML(E.freshState(now), COURSE, now).includes('data-view="path"'));
+  const s3 = E.freshState(now); s3.gems = 0; s3.hearts = 2;
+  const shop = R.shopHTML(s3, now);
+  assert.ok(/data-action="refill" disabled/.test(shop) && shop.includes('data-view="missions"') && shop.includes('Practicar'));
+  // misiones reclamables una vez
+  for (const m of E.dailyMissions(s, now)) if (m.done) assert.ok(E.claimMission(s, m.id, now).ok);
+});
+
+t('accesibilidad/móvil: tacto >=44, contraste AA, reduced-motion, cara libre', () => {
+  const css = readFileSync(new URL('../site/lingo/kelolingo.css', import.meta.url), 'utf8');
+  const juice = readFileSync(new URL('../site/lingo/juice.css', import.meta.url), 'utf8');
+  for (const k of ['.kl-icon-btn{width:44px', '.kl-listen{min-height:44px}', '.kl-token{min-height:44px}', '.kl-match-item{min-height:48px}', 'prefers-reduced-motion']) assert.ok(css.includes(k), `CSS sin ${k}`);
+  assert.ok(juice.includes('.kl-hero-bubble{position:absolute;z-index:4;top:16px;right:14px;left:40%'), 'burbuja podría tapar la cara');
+  assert.ok(juice.includes('.kl-guide{position:absolute') && juice.includes('pointer-events:none'), 'guía del mapa tapa toques');
+  const ex = ALL_LESSONS[0].exercises[0];
+  assert.ok(R.exerciseHTML(ex, { selected: 0 }).includes('aria-pressed="true"'));
+  const idx = readFileSync(new URL('../site/lingo/index.html', import.meta.url), 'utf8');
+  assert.ok(!idx.includes('maximum-scale') && !idx.includes('user-scalable=no'), 'zoom bloqueado');
+  assert.ok(idx.includes('prueba-45.js'), 'prueba espejo intacta');
+});
+
+t('retención: racha cambia de día, aviso en riesgo y vuelve mañana', () => {
+  const s = E.freshState(D('2026-12-14T10:00:00'));
+  const ex = ALL_LESSONS[0].exercises[0];
+  E.recordAnswer(s, ex, true, { now: D('2026-12-14T10:00:00') });
+  assert.equal(s.streak, 1);
+  E.recordAnswer(s, ex, true, { now: D('2026-12-14T18:00:00') });
+  assert.equal(s.streak, 1, 'mismo día no suma dos veces');
+  const risk = E.streakStatus(s, D('2026-12-15T09:00:00'));
+  assert.ok(risk.atRisk && !risk.doneToday);
+  assert.ok(R.homeHTML(s, COURSE, D('2026-12-15T09:00:00')).includes('Salvar mi racha'));
+  E.recordAnswer(s, ex, true, { now: D('2026-12-15T09:05:00') });
+  assert.equal(s.streak, 2, 'día siguiente suma');
+  assert.ok(E.streakStatus(s, D('2026-12-15T10:00:00')).doneToday);
+  const broken = E.streakStatus(s, D('2026-12-17T10:00:00'));
+  assert.ok(broken.broken && !broken.atRisk);
+  E.recordAnswer(s, ex, true, { now: D('2026-12-17T10:00:00') });
+  assert.equal(s.streak, 1, 'tras hueco, racha nueva sin castigo extra');
+  const res = R.resultHTML(s, { lessonId: 'u1l1', practice: false, xp: 10, gems: 5, accuracy: 90, errors: [], perfect: false, unitJustCompleted: false }, D('2026-12-17T10:00:00'));
+  assert.ok(res.includes('Vuelve mañana'));
+  const fresh = E.freshState(D('2026-12-15T10:00:00'));
+  assert.ok(R.homeHTML(fresh, COURSE, D('2026-12-15T10:00:00')).includes('Empezar ahora'), 'primera lección en un toque');
+});
+
+t('examen de unidad: 16 preguntas mezcladas por unidad, resolubles, botón en Camino', () => {
+  assert.equal(UNIT_EXAMS.length, COURSE.units.length);
+  for (const exam of UNIT_EXAMS) {
+    assert.equal(exam.exercises.length, 16, `${exam.unitId} examen sin 16`);
+    const types = new Set(exam.exercises.map(e => e.type));
+    for (const ty of ['SELECT','LISTEN_SELECT','ORDER','SPEAK']) assert.ok(types.has(ty), `${exam.unitId} examen sin ${ty}`);
+    for (const ex of exam.exercises) {
+      if (ex.options) assert.ok(checkAnswer(ex, ex.options.findIndex(o => o.correct)), `${ex.id} no resoluble`);
+      else if (ex.type === 'ORDER') assert.ok(checkAnswer(ex, ex.answer.replace(/[?.!,]/g, '').split(' ').map(w => ex.tokens.indexOf(w))), `${ex.id} ORDER`);
+      else assert.ok(checkAnswer(ex, ex.answer), `${ex.id} no resoluble`);
+    }
+  }
+  const s = E.freshState(D('2026-12-15T10:00:00'));
+  for (const l of COURSE.units[0].lessons) s.lessonsDone[l.id] = { at: 'x' };
+  assert.ok(R.pathHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('data-action="start-exam"'), 'Camino sin botón de examen');
+  const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
+  assert.ok(main.includes('startExam') && main.includes('ALL_EXAM_EXERCISES'), 'main sin examen jugable');
+});
+
+t('puerta A1 simulado Cambridge: 29 tareas originales, nota por parte 8/10 y ninguna <6/10, cobertura previa', () => {
+  const gate = LEVEL_GATES.find(g => g.level === 'A1'); assert.ok(gate, 'sin puerta A1');
+  assert.deepEqual(gate.parts.map(p => [p.id, p.exercises.length]), [['listening', 10], ['reading_writing', 15], ['speaking', 4]]);
+  assert.equal(ALL_GATE_EXERCISES.length, 29);
+  for (const ex of ALL_GATE_EXERCISES) {
+    assert.ok(ex.reviewUnit && ex.why, `${ex.id} sin repaso/explicación`);
+    if (ex.options) { assert.equal(ex.options.filter(o => o.correct).length, 1, ex.id); assert.ok(checkAnswer(ex, ex.options.findIndex(o => o.correct)), ex.id); }
+    else if (ex.writeCheck) {
+      assert.ok(checkAnswer(ex, 'Hi boss, I am very sorry. Today I arrive late because the train is slow. I arrive at 9:30 in the morning. Thank you very much for your help today.'), 'writing válido rechazado');
+      assert.ok(!checkAnswer(ex, 'Hi boss, late.'), 'writing corto aceptado');
+    } else assert.ok(checkAnswer(ex, true), `${ex.id} SPEAK bloquea`);
+    assert.ok(R.exerciseHTML(ex, {}).length > 80, `render vacío ${ex.id}`);
+  }
+  const all = Object.fromEntries(ALL_GATE_EXERCISES.map(e => [e.id, true]));
+  assert.ok(gateScore(gate, all).pass, 'perfecto no aprueba');
+  const weakSpeak = { ...all }; for (const e of gate.parts[2].exercises.slice(0, 3)) weakSpeak[e.id] = false;
+  assert.ok(!gateScore(gate, weakSpeak).pass, 'parte bajo 6/10 aprueba');
+  const cov = examCoverage('A1');
+  for (const [task, c] of Object.entries(cov)) assert.ok(c.ok, `cobertura ${task}: ${c.count} en ${c.units} unidades`);
+  const s = E.freshState(D('2026-12-15T10:00:00'));
+  assert.ok(R.pathHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('Puerta A1'), 'Camino sin puerta');
+  for (const l of ALL_LESSONS) s.lessonsDone[l.id] = { at: 'x' };
+  assert.ok(R.pathHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('data-action="start-gate"'), 'puerta no se abre al cerrar A1');
+  const res = R.resultHTML(s, { lessonId: 'gate-A1', practice: true, xp: 0, gems: 0, accuracy: 100, errors: [], perfect: true, gate: { level: 'A1', ...gateScore(gate, all) } }, D('2026-12-15T10:00:00'));
+  assert.ok(res.includes('listo para presentarte') && !res.includes('apruebas seguro'), 'resultado puerta sin frase honesta');
+  const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
+  assert.ok(main.includes('startGate') && main.includes('ALL_GATE_EXERCISES'), 'main sin puerta jugable');
 });
 
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);

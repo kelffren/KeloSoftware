@@ -1,4 +1,4 @@
-// KeloLingo · sounds.mjs (v9 · "KELO Chime" + pack SFX profesional)
+// KeloLingo · sounds.mjs (v11 · familia KELO original: acierto tripleta elegida por el fundador 2026-12-15 + error/toque/racha/nivel/corazón/desbloqueo/tick; resto pack v9)
 // v9: cada evento reproduce un archivo de assets/sfx/ (capas de muestras reales CC0 de Kenney, afinadas a Do mayor y
 // masterizadas offline; ver NOTICE.md y scripts/lingo-sfx/). Si el archivo no carga o no decodifica, cae al
 // sintetizador de abajo (v6), que sigue intacto. API pública sin cambios (se añaden eventos nuevos).
@@ -87,7 +87,7 @@ export const SFX_FILES = {
   tab: ['tab'], modalOpen: ['modalOpen'], modalClose: ['modalClose'], dailyStreak: ['dailyStreak'], goalReached: ['goalReached'], onboardingDone: ['onboardingDone'], offer: ['offer'],
 };
 export const SFX_ALL_FILES = [...new Set(Object.values(SFX_FILES).flat())];
-export const SFX_VERSION = '1';
+export const SFX_VERSION = '2';
 export const SFX_FILE_GAIN = 0.36;                  // v10: -40 % respecto a la v9 (0.6); los archivos van masterizados fuertes y aquí se bajan a nivel de app
 export const SFX_JINGLE_TRIM = 0.8;                 // los jingles largos (-14 LUFS) sobresalen más que la UI: otro -20 %
 const JINGLE_FILES = new Set(['finish', 'levelUp', 'chestOpen', 'dailyStreak', 'goalReached', 'onboardingDone']);

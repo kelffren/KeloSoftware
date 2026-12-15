@@ -682,5 +682,7 @@ export function currentDay(plan) {
 }
 /** Tarjetas SRS vencidas hoy: repasos de días ya completados cuya fecha llegó y aún no se han repasado. */
 export function dueCards(plan, todayN) {
-  return (plan?.cards || []).filter(c => !c.done && c.due <= todayN);
+  /* ciclo 44: la frase que fallaste hablando (priority) va primero, no enterrada tras repasos viejos */
+  return (plan?.cards || []).filter(c => !c.done && c.due <= todayN)
+    .sort((a, b) => (b.priority ? 1 : 0) - (a.priority ? 1 : 0) || a.due - b.due || a.day - b.day);
 }

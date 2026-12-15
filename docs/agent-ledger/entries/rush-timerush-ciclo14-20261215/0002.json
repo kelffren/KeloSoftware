@@ -1,0 +1,43 @@
+{
+  "task": "rush-timerush-ciclo14-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-timerush-ciclo14-20261215",
+  "base": "6b8aa94354c42e40de0b534174e7e49c0dd46ced",
+  "summary": "Tercio inferior con propósito: tira de meta en juego (misión de hoy X/Y + encendidas oficiales X/721, en vivo tras cada respuesta) anclada abajo, feedback compacto, burbuja del compañero sin tapar medidores y otra ronda/resultado naciendo arriba sin heredar scroll. Pasada completa portada→ronda→fin→otra ronda jugada y capturada; sonido familia oficial (sfx de la Academia), oscilador atmosférico boss preexistente sin tocar.",
+  "paths": [
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/portada.css",
+    "site/academy/time-rush/rush-loop.css",
+    "site/academy/time-rush/rush-loop.mjs",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo14-20261215/"
+  ],
+  "changes": [
+    "index.html+game.mjs: #rlMeta misión+encendidas en vivo",
+    "rush-loop.css: meta anclada, feedback 36px, stage 238px medidores libres",
+    "game.mjs: scrollTo(0,0) en start/end"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test work/tests/timerush.test.mjs",
+      "result": "PASS",
+      "evidence": "PASS 49/49"
+    },
+    {
+      "command": "node verificar12.mjs ciclo14c",
+      "result": "PASS",
+      "evidence": "pasada completa: portada 17/721, meta 1/2 · 22/721 en juego, toast lateral cara libre, dock sin solape tocable, otra ronda arriba; capturas ciclo14c-* miradas 390x844, cero errores JS"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Re-auditoría 3: verificar ≥9,5 (toast/conteo/aire) + oído fundador sonido/TTS en iPhone.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T12:35:27.000Z",
+  "previous": "bcf4deb09309027da4faac188ab92891b4457e14b49d177a86531e828060445d"
+}

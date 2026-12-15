@@ -1,0 +1,39 @@
+{
+  "task": "20261215-muse-kelolingo-bucle-08",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-bucle-08-retencion",
+  "base": "c1071cd56191f24204fd6ff78228e9d083596f89",
+  "summary": "Racha verificada al cambiar de día (mismo día no duplica, día siguiente suma, hueco reinicia sin castigo). Inicio avisa «tu racha se apaga a medianoche» con botón Salvar mi racha, y con meta cumplida «Vuelve mañana» con misiones/repaso. Resultado también dice vuelve mañana. Primera lección en un toque: «Empezar ahora · 3 min». Tests 38/38.",
+  "paths": [
+    "site/lingo/engine.mjs",
+    "site/lingo/index.html",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-bucle-08/"
+  ],
+  "changes": [
+    "site/lingo/engine.mjs: streakStatus",
+    "site/lingo/render.mjs: racha/vuelve mañana/CTA",
+    "site/lingo/index.html: bucle8",
+    "tests 38/38"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "38/38 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-bucle-07"
+  ],
+  "next": "Cierre del bucle: verificación en vivo final",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T09:50:10.000Z",
+  "previous": "eb12fd7d5b2756a84476e23a19105ce04ec8039a5f11f731f093df75a64bffb3"
+}

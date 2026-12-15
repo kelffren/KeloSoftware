@@ -326,4 +326,117 @@
       pintaLetra();
     });
   }
+
+  /* Pasada de diseno 13 (2026-12-15): volver arriba de un toque tras
+     bajar en la leccion, como la navegacion de SpanishDict/Babbel. */
+  var btnArriba = document.createElement('button');
+  btnArriba.type = 'button'; btnArriba.className = 'volver-arriba';
+  btnArriba.textContent = '↑ Arriba';
+  btnArriba.setAttribute('aria-label', 'Volver al inicio de la lección');
+  document.body.appendChild(btnArriba);
+  function pintaArriba() {
+    btnArriba.classList.toggle('visible', window.scrollY > 700);
+  }
+  window.addEventListener('scroll', pintaArriba, { passive: true });
+  pintaArriba();
+  btnArriba.addEventListener('click', function () {
+    var suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' });
+  });
+
+  /* Pasada de diseno 14 (2026-12-15): marcar frase aprendida con contador,
+     progreso visible como Duolingo/Babbel; se recuerda en el telefono. */
+  var tarjetas = document.querySelectorAll('.frase');
+  if (tarjetas.length) {
+    var clave = 'kelo-aprendidas-' + location.pathname;
+    var hechas = [];
+    try { hechas = JSON.parse(localStorage.getItem(clave) || '[]'); } catch (e) {}
+    var chip = document.createElement('p');
+    chip.className = 'contador-aprendidas'; chip.setAttribute('aria-live', 'polite');
+    tarjetas[0].parentNode.insertBefore(chip, tarjetas[0]);
+    function pintaContador() {
+      chip.textContent = hechas.length === tarjetas.length
+        ? '¡Las ' + tarjetas.length + ' frases aprendidas! Ya puedes decirlas sin mirar.'
+        : hechas.length + ' de ' + tarjetas.length + ' frases aprendidas';
+    }
+    tarjetas.forEach(function (card, i) {
+      var acc = card.querySelector('.acciones'); if (!acc) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn ya-la-se';
+      function pinta() {
+        var ok = hechas.indexOf(i) >= 0;
+        card.classList.toggle('aprendida', ok);
+        b.textContent = ok ? '✓ Aprendida' : 'Ya la sé';
+        b.setAttribute('aria-pressed', ok ? 'true' : 'false');
+      }
+      b.addEventListener('click', function () {
+        var p = hechas.indexOf(i);
+        if (p >= 0) hechas.splice(p, 1); else hechas.push(i);
+        try { localStorage.setItem(clave, JSON.stringify(hechas)); } catch (e) {}
+        pinta(); pintaContador();
+      });
+      acc.appendChild(b); pinta();
+    });
+    pintaContador();
+  }
+
+  /* Pasada de diseno 15 (2026-12-15): modo practica, oculta la traduccion
+     y se revela tocando la tarjeta; recuerdo activo tipo Babbel/BBC. */
+  var tarjetasP = document.querySelectorAll('.frase');
+  if (tarjetasP.length) {
+    var bp = document.createElement('button');
+    bp.type = 'button'; bp.className = 'btn modo-practica';
+    bp.textContent = 'Modo práctica: ocultar traducciones';
+    bp.setAttribute('aria-pressed', 'false');
+    tarjetasP[0].parentNode.insertBefore(bp, tarjetasP[0]);
+    bp.addEventListener('click', function () {
+      var on = document.body.classList.toggle('practica');
+      bp.setAttribute('aria-pressed', on ? 'true' : 'false');
+      bp.textContent = on ? 'Ver todas las traducciones'
+                          : 'Modo práctica: ocultar traducciones';
+      tarjetasP.forEach(function (c) { c.classList.remove('revelada'); });
+    });
+    tarjetasP.forEach(function (c) {
+      c.addEventListener('click', function (ev) {
+        if (document.body.classList.contains('practica') &&
+            !ev.target.closest('button')) c.classList.toggle('revelada');
+      });
+    });
+  }
+})();
+
+/* Diseno 16: escuchar todas las frases seguidas, como una clase. */
+(function () {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.frase'));
+  if (!cards.length || !('speechSynthesis' in window)) return;
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'btn escuchar-todas';
+  btn.textContent = 'Escuchar todas las frases';
+  btn.setAttribute('aria-pressed', 'false');
+  cards[0].parentNode.insertBefore(btn, cards[0]);
+  var playing = false;
+  function stop() {
+    playing = false; window.speechSynthesis.cancel();
+    btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = 'Escuchar todas las frases';
+    cards.forEach(function (c) { c.classList.remove('sonando'); });
+  }
+  btn.addEventListener('click', function () {
+    if (playing) { stop(); return; }
+    playing = true; btn.setAttribute('aria-pressed', 'true');
+    btn.textContent = 'Detener';
+    var i = 0;
+    (function next() {
+      if (!playing) return;
+      if (i >= cards.length) { stop(); return; }
+      var card = cards[i++];
+      cards.forEach(function (c) { c.classList.remove('sonando'); });
+      card.classList.add('sonando');
+      var u = new SpeechSynthesisUtterance(card.querySelector('.en').textContent);
+      u.lang = 'en-US'; u.rate = 0.92;
+      u.onend = function () { setTimeout(next, 450); };
+      u.onerror = function () { setTimeout(next, 450); };
+      window.speechSynthesis.speak(u);
+    })();
+  });
 })();

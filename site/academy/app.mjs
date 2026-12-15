@@ -24,7 +24,7 @@ let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},set
 const store=createStore(storage);
 /* Pantallas pesadas de «Inglés para Ganar Más»: se bajan al entrar al curso, no al abrir la academia. */
 let gmTok=0,gmUiMod,gmPlayerMod;
-const gmUi=()=>gmUiMod?Promise.resolve(gmUiMod):import('./ganar-mas-ui.mjs?v=sin-portada-1').then(m=>gmUiMod=m);
+const gmUi=()=>gmUiMod?Promise.resolve(gmUiMod):import('./ganar-mas-ui.mjs?v=paso2-pro-30').then(m=>gmUiMod=m);
 const gmPlayer=()=>gmPlayerMod?Promise.resolve(gmPlayerMod):import('./ganar-mas-player.mjs?v=arbol1').then(m=>gmPlayerMod=m);
 const FLOW_OF={lingo:'lingo',wordrush:'wordrush',tiktok:'tiktok',timerush:'timerush',library:'biblioteca'};
 const visit=id=>{try{markVisit(storage,id)}catch{/* sin almacenamiento */}};
@@ -194,11 +194,11 @@ function openGanarMas(){const meta=readCourseMeta(storage);if(meta.startedAt==nu
 /* Un día de la ruta seria de 30 días (ganar-mas-player.mjs). El dispose del reproductor vive en disposeCinema:
  * clear() lo apaga (micrófono, temporizadores y reconocimiento) al salir, como con el cine. */
 function openGanarMasDay(dayN,mode='day'){clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});
- /* Día 1: primero la pantalla paso 2 calcada del espacio; «Seguir la lección» entra al reproductor real. */
+ /* Todos los días: primero la pantalla Paso 2 pro (muestra Día 2 aprobada 2026-12-15, extendida a 2–30); «Seguir la lección» entra al reproductor real. */
  visit('ganar');const t=gmTok;
  Promise.all([gmUi(),gmPlayer()]).then(([ui,pl])=>{if(t!==gmTok)return;
-  if(dayN===1&&mode==='day'){ui.ganarMasLessonPaso2(box,{onExit:openGanarMas,onContinue:()=>{clear();disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas,onNext:(n)=>openGanarMasDay(n)});top()}});top();return}
-  disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas,onNext:(n)=>openGanarMasDay(n)});top()})}
+  if(mode==='day'){ui.ganarMasLessonPaso2(box,{day:dayN,storage,onExit:openGanarMas,onContinue:()=>{clear();disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas,onNext:(n)=>openGanarMasDay(n),onReview:(n)=>openGanarMasDay(n,'review')});top()}});top();return}
+  disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas,onNext:(n)=>openGanarMasDay(n),onReview:(n)=>openGanarMasDay(n,'review')});top()})}
 
 function mine(state,stats){
  box.append(el('h1','Mi aprendizaje','ac-title'),el('p','Lo que ya empezaste. Solo en este navegador.','ac-lead'));

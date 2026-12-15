@@ -107,3 +107,8 @@ Cada evento de KeloLingo reproduce un archivo de `assets/sfx/` (.ogg Opus + .m4a
 | goalReached | goalReached | casino-audio: chips-collide-1, chips-collide-2, chips-collide-3, chips-collide-4; impact-sounds: impactBell_heavy_000, impactPlate_light_000; interface-sounds: glass_001, glass_002, glass_003, glass_004, glass_005; music-jingles: notas de PIZZI, notas de STEEL | CC0 | 32.0 / 46.0 KB |
 | onboardingDone | onboardingDone | casino-audio: card-fan-1; impact-sounds: impactBell_heavy_000; interface-sounds: glass_001, glass_002, glass_003, glass_004, glass_005, glass_006; music-jingles: notas de PIZZI, notas de STEEL | CC0 | 44.9 / 66.2 KB |
 | offer | offer | interface-sounds: glass_001; music-jingles: notas de STEEL | CC0 | 3.6 / 5.5 KB |
+
+
+## v11 · Familia de sonidos KELO original (2026-12-15)
+
+Orden del fundador: acierto = tripleta alegre C6→E6→G6 elegida por su oído. Familia original KELO (síntesis marimba/glockenspiel, receta `kelo-sonidos/generar.py` + `familia.py`, sin muestras de terceros) sustituye los archivos de: correct_0..4 (sube con el combo), wrong, heartLost, noHearts, tap, press, select, check, streak, dailyStreak, finish, levelUp, goalReached, unlock, onboardingDone, xp (tick) y matchOk. El resto del pack v9 (Kenney CC0) sigue igual. Pico ≤ −3 dBFS, LUFS −15 jingles / −18 eventos.

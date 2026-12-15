@@ -1,0 +1,28 @@
+{
+  "task": "20261215-muse-kelolingo-bucle-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-bucle-01-speak",
+  "base": "004875040b1f7d20d7e99c1a6c138f654c924bba",
+  "summary": "Cada lección cierra con SPEAK (11 ejercicios, 264 total, 10 tipos): frase en grande, escuchar, micrófono con reconocimiento en-US generoso con el acento (>=60% de palabras) y alternativa «Ya lo dije en voz alta» siempre visible. Sin micrófono/permiso no bloquea ni quita corazón. Sonidos aprobados intactos, login intacto, prueba-45 intacta.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-bucle-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 2: fin de curso con ceremonia y siguiente paso",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T09:43:51.000Z",
+  "previous": null
+}

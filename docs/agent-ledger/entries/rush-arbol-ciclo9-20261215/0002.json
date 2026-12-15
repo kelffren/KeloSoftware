@@ -1,0 +1,36 @@
+{
+  "task": "rush-arbol-ciclo9-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-arbol-ciclo9-20261215",
+  "base": "28fcd401dfe4d4c8167b0075a079507765487c0e",
+  "summary": "Restaurar muestra/Empezar de cero exigen doble paso con texto de qué se pierde (tus N palabras y pts) y guardan respaldo recuperable; un toque ya no borra. Alumno nuevo = 0/721 honesto con primera acción guiada (BE), sin demo sembrada; la muestra solo tras confirmar y etiquetada EJEMPLO en pantalla, se apaga entera al primer progreso real. Una sola fuente de conteo (progresoTotal, oficiales/721) en cabecera, tarjeta, hito, medallón, compartir y Buscar: adiós 7 vs 3 y 16 vs 14. Verificado jugando headless 390x844: nuevo 0/721, real 16/721 consistente, 1 toque en muestra no borra, cancelar intacto, ejemplo etiquetado 3/721, respaldo recupera 16. Capturas capturas/ciclo9-*.png miradas.",
+  "paths": [
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "tests/arbol.test.mjs",
+    "docs/agent-ledger/entries/rush-arbol-ciclo9-20261215/"
+  ],
+  "changes": [
+    "Confirmación dura dos pasos + respaldo",
+    "Nuevo 0 honesto guiado",
+    "Ejemplo etiquetado",
+    "Una sola fuente de conteo"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/arbol.test.mjs",
+      "result": "PASS",
+      "evidence": "arbol.test: 54 ok, 0 fail"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 10: misión cruzada + CTA con palabra",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T12:05:49.000Z",
+  "previous": "43d9fa6684a6c6c2c9fe87e9ef39123e232a83f9d96003d3aff5b51e72eabc26"
+}

@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261215-0029-plagas",
+  "agent": "muse",
+  "branch": "seo/plagas-diseno13",
+  "seq": 1,
+  "time": "2026-12-15T00:32:22.920494-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO E8: pagina cucarachas/ratones apartamento + diseno 13 volver arriba",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

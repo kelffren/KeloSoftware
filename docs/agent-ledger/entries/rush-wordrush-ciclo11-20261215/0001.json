@@ -1,0 +1,24 @@
+{
+  "task": "rush-wordrush-ciclo11-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-wordrush-ciclo11-20261215",
+  "base": "8b37c1a15c93800a5233b67e26cd125edbe36454",
+  "summary": "Intro con propósito+pasos (escena a su tamaño), opciones techo 92px texto mayor, resultado compacto sin scroll interno, progreso Tarjeta X de 8, botones >=44px. Pasada completa: ganando 18 toques/35s conquista BE 574pts; fallando cierra parcial 4 toques. Cero osciladores, sonido familia oficial lingo/sfx.",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo11-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Re-auditoría independiente >=9,5; merges serializados por coordinador.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T12:02:17.000Z",
+  "previous": null
+}

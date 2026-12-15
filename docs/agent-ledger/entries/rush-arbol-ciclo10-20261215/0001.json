@@ -1,0 +1,25 @@
+{
+  "task": "rush-arbol-ciclo10-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-arbol-ciclo10-20261215",
+  "base": "9ad2a6ff930573d6998aa0e3f8f4737f459caedb",
+  "summary": "La misión de hoy suma encendidas/pts de hoy vengan del juego que vengan: bus con libro diario aditivo dias[fecha]={enc,pts} (solo oficiales) dentro de kelo-arbol-v1 + estadoHoy() aditivo, retroactivo por marcas t para clientes viejos sin libro; la página usa max(base, hoy cruzado) y su práctica también escribe el libro. CTA de misión y ficha enlazan ?palabra=XX y el texto nombra la palabra prometida (Enciéndela IN en Word Rush -> ../word-rush/?palabra=IN). Bus v=3 para saltar caché. Verificado jugando: caso auditor 14 encendidas hoy Word+Time con base ya creada -> Misión completa (antes 0/3); bus en vivo the+you -> hoy 2/3 y 30/40; CTA texto=href. Capturas ciclo10-*.png miradas.",
+  "paths": [
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "tests/arbol.test.mjs",
+    "docs/agent-ledger/entries/rush-arbol-ciclo10-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 11: toasts sin tapar, compactar, pasada completa",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T12:06:08.000Z",
+  "previous": null
+}

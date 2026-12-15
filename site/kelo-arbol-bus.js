@@ -76,8 +76,8 @@
         if (!toastEl) {
           toastEl = document.createElement('div');
           toastEl.setAttribute('role', 'status');
-          toastEl.style.cssText = 'position:fixed;left:50%;bottom:var(--kelo-toast-bottom,calc(18px + env(safe-area-inset-bottom)));' +
-            'transform:translate(-50%,16px);z-index:2147483000;pointer-events:none;opacity:0;' +
+          toastEl.style.cssText = 'position:fixed;left:50%;top:var(--kelo-toast-top,calc(12px + env(safe-area-inset-top)));' +
+            'transform:translate(-50%,-16px);z-index:2147483000;pointer-events:none;opacity:0;' +
             'transition:opacity .35s,transform .35s;max-width:min(92vw,430px);text-align:center;' +
             'background:linear-gradient(180deg,#3a2a10,#241a08);color:#ffe9a8;border:1px solid #c9972f;' +
             'border-radius:14px;padding:10px 16px;font:700 15px Georgia,serif;' +
@@ -86,11 +86,23 @@
         }
         toastEl.textContent = msgs.join(' · ');
         toastEl.style.opacity = '1'; toastEl.style.transform = 'translate(-50%,0)';
-        setTimeout(function () { if (toastEl) { toastEl.style.opacity = '0'; toastEl.style.transform = 'translate(-50%,16px)'; } }, 3400);
+        setTimeout(function () { if (toastEl) { toastEl.style.opacity = '0'; toastEl.style.transform = 'translate(-50%,-16px)'; } }, 3400);
       }, 700);
     } catch (e) {}
   }
 
+  function diaDe(t) { var d = new Date(t || Date.now());
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  /* aditivo (ciclo 10): libro diario dentro de la misma clave kelo-arbol-v1.
+     dias[fecha]={enc,pts} solo palabras oficiales; los clientes viejos lo
+     ignoran y este bus ignora su ausencia (retroactivo por marcas t). */
+  function sumaHoy(d, clave, nueva, puntos) {
+    if (OFICIALES.indexOf(clave) < 0) return;
+    if (!d.dias || typeof d.dias !== 'object') d.dias = {};
+    var hoy = diaDe(), r = d.dias[hoy] || (d.dias[hoy] = { enc: 0, pts: 0 });
+    if (nueva) r.enc++; r.pts += puntos;
+    for (var k in d.dias) if (k < diaDe(Date.now() - 7 * 864e5)) delete d.dias[k];
+  }
   function toca(d, clave, fuente) {
     var w = d.m[clave], nueva = false;
     if (!w) { w = d.m[clave] = { p: 0, a: 0, i: 0, pts: 0, nv: 1, f: fuente, t: Date.now(), u: Date.now() }; nueva = true; }
@@ -102,9 +114,10 @@
     var r = toca(d, clave, fuente), w = r.w, antes = w.nv;
     if (r.nueva) w.pts += 5; // descubrirla: vista primera vez (+5 una sola vez)
     w.pts += puntos; w.nv = nivelDe(w.pts); w.p = maestriaDe(w.pts);
+    sumaHoy(d, clave, r.nueva, puntos + (r.nueva ? 5 : 0));
     if (w.nv > antes) subidas.push({ palabra: clave.toUpperCase(), nv: w.nv });
     d.ultima = clave;
-    return r.nueva;
+    return { nueva: r.nueva, oficial: OFICIALES.indexOf(clave) >= 0 };
   }
   function avisaSubidas(subidas) {
     if (!subidas.length) return;
@@ -115,36 +128,39 @@
   function registrarVista(texto, fuente) {
     try {
       var lista = tokens(texto); if (!lista.length) return { nuevas: 0 };
-      var d = lee(), nuevas = 0, subidas = [];
-      lista.forEach(function (c) { if (!d.m[c] || !d.m[c].t) { if (suma(d, c, fuente || 'KELO', 0, subidas)) nuevas++; } });
-      if (nuevas) guarda(d);
-      return { nuevas: nuevas };
+      var d = lee(), nuevas = 0, nuevasRaiz = 0, subidas = [];
+      lista.forEach(function (c) { if (!d.m[c] || !d.m[c].t) { var r = suma(d, c, fuente || 'KELO', 0, subidas);
+        if (r.nueva) { if (r.oficial) nuevas++; else nuevasRaiz++; } } });
+      if (nuevas || nuevasRaiz) guarda(d);
+      return { nuevas: nuevas, nuevasRaiz: nuevasRaiz };
     } catch (e) { return { nuevas: 0 }; }
   }
   function registrarAcierto(texto, fuente, base) {
     try {
       var lista = tokens(texto); if (!lista.length) return { nuevas: 0, subidas: [] };
-      var d = lee(), nuevas = 0, subidas = [], ganados = 0;
+      var d = lee(), nuevas = 0, nuevasRaiz = 0, subidas = [], ganados = 0;
       lista.forEach(function (c) {
         var k = c + '|' + (fuente || 'KELO');
         sesion[k] = (sesion[k] || 0) + 1;
         var pts = base || 10;
         if (sesion[k] > 3) pts = Math.max(2, Math.ceil(pts / 2));
         ganados += pts;
-        if (suma(d, c, fuente || 'KELO', pts, subidas)) nuevas++;
+        var r = suma(d, c, fuente || 'KELO', pts, subidas);
+        if (r.nueva) { if (r.oficial) nuevas++; else nuevasRaiz++; }
         d.m[c].a++;
       });
       guarda(d); avisaSubidas(subidas);
-      return { nuevas: nuevas, subidas: subidas, puntos: ganados };
+      return { nuevas: nuevas, nuevasRaiz: nuevasRaiz, subidas: subidas, puntos: ganados };
     } catch (e) { return { nuevas: 0, subidas: [] }; }
   }
   function registrarFallo(texto, fuente) {
     try {
       var lista = tokens(texto); if (!lista.length) return { nuevas: 0 };
-      var d = lee(), nuevas = 0, subidas = [];
-      lista.forEach(function (c) { if (suma(d, c, fuente || 'KELO', 0, subidas)) nuevas++; d.m[c].i++; });
+      var d = lee(), nuevas = 0, nuevasRaiz = 0, subidas = [];
+      lista.forEach(function (c) { var r = suma(d, c, fuente || 'KELO', 0, subidas);
+        if (r.nueva) { if (r.oficial) nuevas++; else nuevasRaiz++; } d.m[c].i++; });
       guarda(d);
-      return { nuevas: nuevas };
+      return { nuevas: nuevas, nuevasRaiz: nuevasRaiz };
     } catch (e) { return { nuevas: 0 }; }
   }
   function desbloquear(palabras, fuente, motivo) {
@@ -152,12 +168,13 @@
       var lista = [];
       (palabras || []).forEach(function (p) { tokens(p).forEach(function (c) { if (lista.indexOf(c) < 0) lista.push(c); }); });
       if (!lista.length) return { nuevas: 0, total: 0 };
-      var d = lee(), nuevas = 0, subidas = [], ejemplo = null;
-      lista.forEach(function (c) { if (suma(d, c, fuente || 'KELO', 10, subidas)) { nuevas++; ejemplo = ejemplo || c.toUpperCase(); } });
+      var d = lee(), nuevas = 0, nuevasRaiz = 0, subidas = [], ejemplo = null;
+      lista.forEach(function (c) { var r = suma(d, c, fuente || 'KELO', 10, subidas);
+        if (r.nueva) { if (r.oficial) { nuevas++; ejemplo = ejemplo || c.toUpperCase(); } else nuevasRaiz++; } });
       guarda(d); avisaSubidas(subidas);
       if (nuevas === 1) toast('🌳 ' + ejemplo + ' se encendió en tu Árbol');
       else if (nuevas > 1) toast('🌳 +' + nuevas + ' palabras en tu Árbol' + (motivo ? ' · ' + motivo : ''));
-      return { nuevas: nuevas, total: lista.length };
+      return { nuevas: nuevas, nuevasRaiz: nuevasRaiz, total: lista.length };
     } catch (e) { return { nuevas: 0, total: 0 }; }
   }
   /* Recompensa sin vocabulario propio (RPG): siguientes apagadas por frecuencia. */
@@ -172,18 +189,48 @@
   function celebrar(n, fuente) {
     if (n > 0) toast(n === 1 ? '🌳 +1 palabra nueva en tu Árbol' : '🌳 +' + n + ' palabras nuevas en tu Árbol');
   }
+  /* CONTEO ÚNICO (ciclo 12): encendidas/descubiertas/puntos = SOLO las 721
+     oficiales, igual que la cabecera del Árbol. La raíz de saludos va aparte
+     con su etiqueta (raizDescubiertas/puntosRaiz), nunca mezclada en /721. */
   function estado() {
     try {
-      var d = lee(), desc = 0, mas = 0, total = 0, porFuente = {};
-      for (var k in d.m) { var w = d.m[k]; if (w.t) { desc++; total += w.pts; if (w.nv >= 9) mas++; porFuente[w.f] = (porFuente[w.f] || 0) + 1; } }
-      return { descubiertas: desc, masterizadas: mas, puntosTotales: total, porFuente: porFuente, ultima: d.ultima };
-    } catch (e) { return { descubiertas: 0, masterizadas: 0, puntosTotales: 0, porFuente: {} }; }
+      var d = lee(), enc = 0, raiz = 0, mas = 0, total = 0, ptsRaiz = 0, porFuente = {};
+      for (var k in d.m) { var w = d.m[k]; if (!w.t || !(w.pts > 0)) continue;
+        if (OFICIALES.indexOf(k) >= 0) { enc++; total += w.pts; if (w.nv >= 9) mas++; porFuente[w.f] = (porFuente[w.f] || 0) + 1; }
+        else { raiz++; ptsRaiz += w.pts; } }
+      return { encendidas: enc, descubiertas: enc, totalOficiales: OFICIALES.length,
+        raizDescubiertas: raiz, masterizadas: mas, puntosTotales: total, puntosRaiz: ptsRaiz,
+        porFuente: porFuente, ultima: d.ultima };
+    } catch (e) { return { encendidas: 0, descubiertas: 0, totalOficiales: OFICIALES.length, raizDescubiertas: 0, masterizadas: 0, puntosTotales: 0, puntosRaiz: 0, porFuente: {} }; }
+  }
+
+  /* aditivo (2026-12-15): la siguiente palabra apagada por frecuencia,
+     para que cualquier juego/mapa diga «tu próxima palabra» sin leer la clave */
+  function siguiente() {
+    try { var d = lee();
+      for (var i = 0; i < OFICIALES.length; i++)
+        if (!d.m[OFICIALES[i]] || !d.m[OFICIALES[i]].t) return OFICIALES[i];
+      return null;
+    } catch (e) { return null; }
+  }
+
+  /* aditivo: lo encendido/sumado HOY en cualquier juego (misión cruzada).
+     enc = max(libro diario, marcas t de hoy) para contar también lo jugado
+     con clientes viejos sin libro; pts = libro diario. */
+  function estadoHoy() {
+    try {
+      var d = lee(), hoy = diaDe(), encT = 0;
+      for (var k in d.m) { var w = d.m[k];
+        if (w.t && OFICIALES.indexOf(k) >= 0 && diaDe(w.t) === hoy) encT++; }
+      var r = (d.dias && d.dias[hoy]) || { enc: 0, pts: 0 };
+      return { dia: hoy, encendidas: Math.max(r.enc | 0, encT), puntos: r.pts | 0 };
+    } catch (e) { return { dia: diaDe(), encendidas: 0, puntos: 0 }; }
   }
 
   window.KeloArbolBus = {
     registrarVista: registrarVista, registrarAcierto: registrarAcierto,
     registrarFallo: registrarFallo, desbloquear: desbloquear,
     desbloquearSiguientes: desbloquearSiguientes, celebrar: celebrar,
-    estado: estado, nivelDe: nivelDe, UMBRALES: UMBRALES.slice()
+    estado: estado, estadoHoy: estadoHoy, siguiente: siguiente, nivelDe: nivelDe, UMBRALES: UMBRALES.slice()
   };
 })();
