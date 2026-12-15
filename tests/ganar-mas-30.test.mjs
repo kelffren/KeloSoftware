@@ -2,6 +2,7 @@
 // Cada día debe ser jugable de principio a fin: escena, frases EN/ES, estructura madre, decisión válida, frase de
 // voz construida con las frases del día, examen válido y palabras clave que aparecen en las frases (nada suelto).
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { DAYS, MILESTONES, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, SRS_INTERVALS, normalizeWords, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, currentDay, dueCards, PLAN_KEY, personalizeDay, examQuestions, recordRouteActivity, routeStreak, readActivity } from '../site/academy/ganar-mas-days.mjs';
 
@@ -172,4 +173,12 @@ test('racha real de la ruta: solo cuenta días en que el alumno practicó; sin a
   assert.equal(routeStreak(storage, at(2026, 12, 14)), 2, 'hoy aún no practicó: la racha de ayer sigue viva');
   assert.equal(routeStreak(storage, at(2026, 12, 15)), 0, 'dos días sin practicar: la racha se rompe');
   mem['kelo-ganar-mas-activity-v1'] = '{bad'; assert.equal(routeStreak(storage, at(2026, 12, 14)), 0, 'datos corruptos → 0');
+});
+
+test('al terminar un día se puede seguir ahora al siguiente sin volver a la ruta (enganche medible)', () => {
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../site/academy/app.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes("'Seguir ahora · Día '"), 'botón seguir ahora en la pantalla final');
+  assert.ok(player.includes('onNext(d.n + 1)'), 'abre el día siguiente directo');
+  assert.ok(app.includes('onNext:(n)=>openGanarMasDay(n)'), 'app conecta el siguiente día');
 });

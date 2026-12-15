@@ -64,7 +64,7 @@ export async function speakPhrase(text, rate = 1) {
   return ttsSpeak(text, rate);
 }
 
-export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone }) {
+export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone, onNext }) {
   const rawD = typeof day === 'number' ? DAYS[day - 1] : day;
   const plan = readPlan(storage);
   const d = personalizeDay(rawD, plan.profile);
@@ -864,6 +864,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       card.append(mini);
     }
     react('celebra'); buzz([20, 50, 20]); narrator.explain([['es', isReview ? 'Repaso hecho. Lo que repites en voz alta, se queda.' : 'Episodio ' + d.n + ' ganado, protagonista. ' + (d.n >= 30 ? 'Fin de temporada: ya conversas en los temas de tu vida.' : 'Mañana sigue la historia. Descansa y vuelve.')]]);
+    /* Seguir ahora: el enganche se mide aquí — tocar voluntariamente el día siguiente sin volver a la ruta. */
+    if (!isReview && d.n < 30 && onNext) {
+      const goNext = cta('Seguir ahora · Día ' + (d.n + 1) + ': ' + next.title, () => { dispose(); onNext(d.n + 1); });
+      card.append(goNext);
+    }
     const back = cta(d.n >= 30 && !isReview ? 'Fin de temporada · Volver a la ruta' : 'Continuar mañana · Volver a la ruta', () => { dispose(); onDone?.(); });
     card.append(back);
   }
