@@ -23,3 +23,25 @@ export function comboMeta(fire, streak, NEED, MULT) {
   const faltan = Math.max(1, NEED[fire] - streak);
   return `🔥 ${faltan} acierto${faltan === 1 ? '' : 's'} más y subes a ×${MULT[fire + 1]}`;
 }
+export const MEDALLAS = [
+  { id: 'bronce', nombre: '🥉 Medalla de Bronce', rondas: 1 },
+  { id: 'plata', nombre: '🥈 Medalla de Plata', rondas: 5 },
+  { id: 'oro', nombre: '🥇 Medalla de Oro', rondas: 15 },
+  { id: 'laurel', nombre: '🏆 Laurel del Coliseo', rondas: 30 },
+  { id: 'leyenda', nombre: '👑 Leyenda Time Rush', rondas: 60 },
+];
+/** Casi-logro honesto: lo más cercano entre récord, medalla y dominadas. */
+export function casiLogro({ score = 0, best = 0, rondas = 0, mastered = 0 } = {}) {
+  const med = MEDALLAS.find(m => rondas < m.rondas);
+  const opciones = [];
+  if (best > 0 && score < best) opciones.push({ peso: (best - score) / best, texto: `🎯 Te faltaron ${best - score} puntos para tu récord (${best}). Una ronda más y cae.` });
+  if (med) opciones.push({ peso: (med.rondas - rondas) / med.rondas, texto: `🔓 Te faltan ${med.rondas - rondas} ronda${med.rondas - rondas === 1 ? '' : 's'} para desbloquear ${med.nombre}.` });
+  const hito = [1, 5, 10, 25, 50, 100, 139].find(h => mastered < h);
+  if (hito) opciones.push({ peso: (hito - mastered) / hito, texto: `🌳 Te faltan ${hito - mastered} para llegar a ${hito} palabras dominadas.` });
+  opciones.sort((a, b) => a.peso - b.peso);
+  return opciones[0]?.texto || '👑 Todo desbloqueado: defiende tu récord.';
+}
+export function proximoDesbloqueo(rondas = 0) {
+  const med = MEDALLAS.find(m => rondas < m.rondas);
+  return med ? { ...med, faltan: med.rondas - rondas } : null;
+}

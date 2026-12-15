@@ -9,7 +9,7 @@ import { createEtico } from './modes/etico.mjs';
 import { createDark } from './modes/dark.mjs';
 import { createMetrics, recordSession, recordOneMore, recordVisit, rates, ROWS } from './modes/metrics.mjs';
 import { resolveReading, resolveListen, estimateReadingMs, loadManifest } from './reading.mjs';
-import { BUCLE_KEY, proposito, leerBucle, comboMeta } from './rush-loop.mjs';
+import { BUCLE_KEY, proposito, leerBucle, comboMeta, casiLogro } from './rush-loop.mjs';
 import { mountKelffren, kelffrenEvent, kelffrenSet, kelffrenPreload, kelffrenSay, kelffrenWarm, kelffrenCompanion, kfGreeting, kfResultComment } from './kelffren.mjs'; // Kelffren animado: reacciona a eventos reales y acompaña (Modo Compañero)
 
 const $ = id => document.getElementById(id);
@@ -291,6 +291,9 @@ function end(timeUp) {
   $('retained').textContent = s.retainedPerMin > 0
     ? `Memoria demostrada: ${s.retainedPerMin} por minuto (recuperadas + repasos + dominadas).`
     : 'Cada acierto quedó guardado en tu memoria: lo que falles vuelve hasta que lo recuerdes.';
+  if ($('rlCasi')) { $('rlCasi').hidden = false;
+    $('rlCasi').textContent = casiLogro({ score: s.score, best: newRecord ? 0 : (saved.best || 0),
+      rondas: bucle.rondas + 1, mastered: corpus.filter(c => isMastered(memory, c.id)).length }); }
   renderCompare(g.mode);
   // Kelffren cierra la sesión contigo: récord o precisión ≥60% = victoria
   // (pool victoria: campeón/baile); si no, pool derrota. Y comenta el
