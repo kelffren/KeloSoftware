@@ -526,3 +526,11 @@ test('mejora 4/50: barra viva «solo unos minutos» que se llena con tu avance (
   assert.ok(player.includes('liveFill.style.width'), 'la barra se llena con el avance real por pasos');
   assert.ok(css.includes('.gm-livebar-fill'), 'estilo barra viva');
 });
+
+test('mejora 5/50: primera victoria en el gancho tocando tu frase (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 5/50 enganche'), 'marcador mejora 5');
+  assert.ok(player.includes('Tu primera victoria de hoy') && player.includes('¡Primera victoria!'), 'victoria inmediata visible');
+  assert.ok(player.includes('Sin castigo: toca la que destapaste'), 'fallar no castiga');
+});
