@@ -330,3 +330,12 @@ test('examen: el segundo fallo en la misma pregunta ayuda de verdad (ciclo 32 bu
   assert.ok(player.includes('examFails[qi] >= 2'), 'escalada al segundo fallo');
   assert.ok(player.includes('sin girar en círculo: la respuesta correcta es'), 'nombra la respuesta, no repite el bucle ciego');
 });
+
+test('día bloqueado tocado explica cuándo se abre (ciclo 33 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(!ui.includes('row.disabled=locked'), 'mapa: el candado ya no es un botón muerto');
+  assert.ok(!ui.includes('node.disabled=d>cur'), 'home: el nodo bloqueado tampoco calla');
+  assert.equal((ui.match(/se abre al terminar el Día/g) || []).length, 2, 'mapa y home explican qué terminar para abrirlo');
+  assert.ok(ui.includes("setAttribute('aria-disabled','true')"), 'sigue bloqueado para lectores de pantalla, sin desbloquear nada');
+});

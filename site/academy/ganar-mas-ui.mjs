@@ -84,16 +84,17 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
   const rHead=el('div',undefined,'gme-route-head');rHead.append(el('h2','Tu ruta'));
   const verMapa=btn(undefined,()=>onShowMap?onShowMap():scrollToId('gme-ruta-completa'));verMapa.append(el('span','Ver mapa'));verMapa.insertAdjacentHTML('beforeend',GME_SVG.chev);rHead.append(verMapa);
   const row=el('div',undefined,'gme-route-row');
+  const lockNote=el('p','','gme-week-sub');lockNote.setAttribute('role','status');lockNote.hidden=true; /* ciclo 33: tocar un candado explica, no calla */
   const startDay=Math.min(Math.max(1,day-2),25);
   for(let d=startDay;d<startDay+6;d++){
     const isDone=d<cur,isNext=d===cur&&cur<=30;
-    const node=btn(undefined,()=>{if(d<=cur)onOpenDay?.(d,'day')},'gme-node'+(isDone||isNext?' on':''));
-    node.disabled=d>cur;node.setAttribute('aria-label','Día '+d+': '+GME_TITLES[d-1]+(isDone?' (completado)':isNext?' (hoy)':' (bloqueado)'));
+    const node=btn(undefined,()=>{if(d<=cur)onOpenDay?.(d,'day');else{lockNote.hidden=false;lockNote.textContent='El Día '+d+' se abre al terminar el Día '+cur+' de hoy. Sin saltos: una conversación por día y la historia se entiende.'}},'gme-node'+(isDone||isNext?' on':''));
+    if(d>cur)node.setAttribute('aria-disabled','true');node.setAttribute('aria-label','Día '+d+': '+GME_TITLES[d-1]+(isDone?' (completado)':isNext?' (hoy)':' (bloqueado)'));
     if(isDone&&!isNext)node.innerHTML=GME_SVG.check;else node.textContent=String(d);
     row.append(node);
   }
   const mic=btn(undefined,()=>{if(cur<=30)onOpenDay?.(day,'day')},'gme-mic');mic.disabled=cur>30;mic.setAttribute('aria-label','Hablar en voz alta: entrar a la lección de hoy');mic.innerHTML=GME_SVG.mic;row.append(mic);
-  ruta.append(rHead,row);page.append(ruta);
+  ruta.append(rHead,row,lockNote);page.append(ruta);
   const nav=el('nav',undefined,'gme-tabbar');nav.setAttribute('aria-label','Navegación del curso');
   const navInner=el('div');
   const mkTab=(label,svg,on,fn,badge)=>{
@@ -137,6 +138,7 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
   heroText.append(el('p','30 conversaciones','gme-eyebrow'),el('h1','Tu ruta'),el('p','Día '+Math.min(Math.max(cur,1),30)+' de 30'));
   hero.append(heroImg,el('div',undefined,'gme-hero-shade'),heroText);wrap.append(hero);
   let week=Math.min(4,Math.ceil(Math.min(Math.max(cur,1),30)/7));
+  const lockNote=el('p','','gme-week-sub');lockNote.setAttribute('role','status');lockNote.hidden=true; /* ciclo 33 */
   const tabs=el('div',undefined,'gme-week-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Semanas del curso');
   const body=el('div');
   const paint=()=>{
@@ -151,8 +153,8 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
       const done=!!plan30d.days[d]?.done,isNext=d===cur&&cur<=30,locked=!done&&!isNext,isClosing=d===to;
       const title=isClosing?(week===1?'Tu primera conversación':week===2?'HITO 2 · Hablar con tu jefe sin miedo':week===3?'HITO 3 · Contar tu historia':'HITO FINAL · Tu conversación de 10 minutos'):(week===1?GME_WEEK1_TITLES[d]:GME_TITLES[d-1]);
       const li=el('li');
-      const row=btn(undefined,()=>{if(!locked)onOpenDay?.(d,'day')},'gme-tl-row'+(isClosing?' closing':''));
-      row.disabled=locked;
+      const row=btn(undefined,()=>{if(!locked)onOpenDay?.(d,'day');else{lockNote.hidden=false;lockNote.textContent='El Día '+d+' se abre al terminar el Día '+cur+' de hoy. Sin saltos: una conversación por día y la historia se entiende.'}},'gme-tl-row'+(isClosing?' closing':''));
+      if(locked)row.setAttribute('aria-disabled','true');
       row.setAttribute('aria-label','Día '+d+': '+title+(done?' (completado, repasar)':isNext?' (hoy)':' (bloqueado)'));
       const num=el('span',undefined,'gme-tl-num'+(isNext?' on':done?' done':''));if(done&&!isNext)num.innerHTML=GME_SVG.check;else num.textContent=String(d);
       const card=el('span',undefined,'gme-tl-card');
@@ -173,7 +175,7 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
     body.append(list);if(week===4){const bonusHead=el('div',undefined,'gme-week-head');bonusHead.append(el('h2','Bonus empleo'));const a=el('a',undefined,'gme-tl-card');a.href='https://youtu.be/s68h5QU5NtI';a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Ver en YouTube: Si te aprendes estas 10 frases, en 30 días pasas tu entrevista en inglés (no digas "I need job")');const img=el('img');img.src='https://i.ytimg.com/vi/s68h5QU5NtI/hqdefault.jpg';img.alt='';img.loading='lazy';const texts=el('span',undefined,'gme-tl-texts');texts.append(el('strong','Si te aprendes estas 10 frases, en 30 días pasas tu entrevista en inglés (no digas "I need job")'),el('span','Video en YouTube · Bonus empleo'));a.append(img,texts,el('span','▶','gme-tl-state'));body.append(bonusHead,a);const bonusDineroHead=el('div',undefined,'gme-week-head');bonusDineroHead.append(el('h2','Bonus dinero'));const dineroA=el('a',undefined,'gme-tl-card');dineroA.href='https://youtu.be/PdROZfI3LIQ';dineroA.target='_blank';dineroA.rel='noopener';dineroA.setAttribute('aria-label','Ver en YouTube: 10 frases y en un mes abres tu cuenta de banco en inglés sin pagar de más');const dineroImg=el('img');dineroImg.src='https://i.ytimg.com/vi/PdROZfI3LIQ/hqdefault.jpg';dineroImg.alt='';dineroImg.loading='lazy';const dineroTexts=el('span',undefined,'gme-tl-texts');dineroTexts.append(el('strong','10 frases y en un mes abres tu cuenta de banco en inglés sin pagar de más'),el('span','Video en YouTube · Bonus dinero'));dineroA.append(dineroImg,dineroTexts,el('span','▶','gme-tl-state'));body.append(bonusDineroHead,dineroA);const bonusFamiliaHead=el('div',undefined,'gme-week-head');bonusFamiliaHead.append(el('h2','Bonus familia'));const familiaA=el('a',undefined,'gme-tl-card');familiaA.href='https://youtu.be/aq0VvJhqDaY';familiaA.target='_blank';familiaA.rel='noopener';familiaA.setAttribute('aria-label','Ver en YouTube: 10 frases y en un mes hablas inglés en la escuela de tu hijo (no digas "my son is in problem")');const familiaImg=el('img');familiaImg.src='https://i.ytimg.com/vi/aq0VvJhqDaY/hqdefault.jpg';familiaImg.alt='';familiaImg.loading='lazy';const familiaTexts=el('span',undefined,'gme-tl-texts');familiaTexts.append(el('strong','10 frases y en un mes hablas inglés en la escuela de tu hijo (no digas "my son is in problem")'),el('span','Video en YouTube · Bonus familia'));familiaA.append(familiaImg,familiaTexts,el('span','▶','gme-tl-state'));body.append(bonusFamiliaHead,familiaA);}
   };
   for(let wk=1;wk<=4;wk++){const t=btn(undefined,()=>{week=wk;paint()},'gme-week-tab');t.setAttribute('role','tab');t.append(el('span','Semana '+wk),el('span',undefined,'gme-week-bar'));tabs.append(t)}
-  wrap.append(tabs,body);
+  wrap.append(tabs,lockNote,body);
   wrap.append(gmeTabbar({due,onCurso:()=>document.querySelector('#scroll')?.scrollTo({top:0,behavior:'smooth'}),onRepaso:()=>{onBack();scrollToId(due?'gme-repaso':'gme-ruta')},onMetodo:()=>{onBack();scrollToId('gme-metodo',true)}}));
   paint();
   return wrap;
