@@ -230,9 +230,24 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       later(() => burst.remove(), 1300);
     } catch {}
   }
+  /* mejora 13/50 enganche: reacción de Kelffren distinta y visible al acertar, fallar y completar */
+  const reactBadge = el('span', '', 'gm-react-badge'); reactBadge.hidden = true; reactBadge.setAttribute('aria-hidden', 'true');
+  kfWrap.append(reactBadge);
+  const REACT_TXT = { acierto: ['¡Eso!', '¡Así se dice!', '¡Lo tienes!'], fallo: ['Casi…', 'Piensa conmigo', 'Otra vez, tú puedes'], completa: ['¡Episodio ganado!'] };
+  function reactFx(kind) {
+    stage.dataset.react = kind;
+    const txts = REACT_TXT[kind] || [];
+    reactBadge.textContent = txts[tipSeed % Math.max(1, txts.length)] || '';
+    reactBadge.className = 'gm-react-badge gm-react--' + kind;
+    reactBadge.hidden = false;
+    kfWrap.classList.remove('gm-kf--acierto', 'gm-kf--fallo', 'gm-kf--completa'); void kfWrap.offsetWidth;
+    kfWrap.classList.add('gm-kf--' + kind);
+    later(() => { reactBadge.hidden = true; }, kind === 'completa' ? 4200 : 1900);
+  }
   function cheer(kind) {
     if (kind === 'fallo') resetCombo();
     react(kind === 'acierto' ? 'celebra' : 'piensa');
+    reactFx(kind);
     if (kind === 'acierto') sparkleBurst();
     narrator.explain([['es', tipFor(kind, tipSeed++)]]);
   }
@@ -1068,7 +1083,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         el('span', 'Con ' + nextEp.who, 'gm30-poster-who'));
       card.append(mini);
     }
-    react('celebra'); buzz([20, 50, 20]); narrator.explain([['es', isReview ? 'Repaso hecho. Lo que repites en voz alta, se queda.' : 'Episodio ' + d.n + ' ganado, protagonista. ' + (d.n >= 30 ? 'Fin de temporada: ya conversas en los temas de tu vida.' : 'La historia sigue: sigue ahora con el próximo episodio o vuelve mañana. Tú mandas.')]]);
+    react('celebra'); reactFx('completa'); buzz([20, 50, 20]); narrator.explain([['es', isReview ? 'Repaso hecho. Lo que repites en voz alta, se queda.' : 'Episodio ' + d.n + ' ganado, protagonista. ' + (d.n >= 30 ? 'Fin de temporada: ya conversas en los temas de tu vida.' : 'La historia sigue: sigue ahora con el próximo episodio o vuelve mañana. Tú mandas.')]]);
     /* Seguir ahora: el enganche se mide aquí — tocar voluntariamente el día siguiente sin volver a la ruta. */
     if (!isReview && d.n < 30 && onNext) {
       const goNext = cta('Seguir ahora · Día ' + (d.n + 1) + ': ' + next.title, () => { dispose(); onNext(d.n + 1); });
