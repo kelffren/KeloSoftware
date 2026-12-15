@@ -322,3 +322,11 @@ test('escena incompleta dice qué falta (ciclo 31 bucle curso)', async () => {
   assert.ok(player.includes('toca Seguir la escena, o Oír / Lento en la que falta'), 'al pausar dice cuántas faltan y cómo seguir');
   assert.ok(player.includes('Escena completa oída: ya puedes desarmarla'), 'al completar confirma');
 });
+
+test('examen: el segundo fallo en la misma pregunta ayuda de verdad (ciclo 32 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('let examFails = {}'), 'fallos por pregunta sobreviven al rescate');
+  assert.ok(player.includes('examFails[qi] >= 2'), 'escalada al segundo fallo');
+  assert.ok(player.includes('sin girar en círculo: la respuesta correcta es'), 'nombra la respuesta, no repite el bucle ciego');
+});
