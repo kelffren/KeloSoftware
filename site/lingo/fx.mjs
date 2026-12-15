@@ -49,10 +49,10 @@ export function chestOpen(win, { gems = 0, sounds, onOpen, onDone } = {}) {
   ov.innerHTML = `<div class="kl-chest-box">${characterHTML('cofre', { mood: 'ready', size: 190 })}<p class="kl-chest-gems" aria-live="polite"></p><button class="kl-btn kl-btn-gold" type="button">Genial</button></div>`;
   doc.body.appendChild(ov);
   const chest = ov.querySelector('.kc'), label = ov.querySelector('.kl-chest-gems'), btn = ov.querySelector('button');
-  let done = false; const finish = () => { if (done) return; done = true; ov.remove(); onDone?.(); };
+  let done = false; const finish = () => { if (done) return; done = true; ov.remove(); try { sounds?.modalClose?.(); } catch {} onDone?.(); };
   btn.addEventListener('click', finish); ov.addEventListener('click', e => { if (e.target === ov) finish(); });
   const open = () => { setMood(chest, 'open'); (onOpen || sounds?.chest)?.call(sounds); label.textContent = '+' + gems + ' gemas KELO'; label.classList.add('is-on'); confettiBurst(win, { count: 48, x: 50, y: 42, spread: 0.9 }); setTimeout(() => sounds?.gem?.(), 650); };
-  if (reduce) { open(); setTimeout(() => btn.focus?.(), 0); } else { chest.classList.add('is-shaking'); sounds?.pop?.(); setTimeout(() => { chest.classList.remove('is-shaking'); open(); }, 700); }
+  if (reduce) { open(); setTimeout(() => btn.focus?.(), 0); } else { chest.classList.add('is-shaking'); if (sounds?.chestShake) sounds.chestShake(); else sounds?.pop?.(); setTimeout(() => { chest.classList.remove('is-shaking'); open(); }, 700); }
   setTimeout(() => btn.focus?.(), 800);
   return { close: finish, el: ov };
 }

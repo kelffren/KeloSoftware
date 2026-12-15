@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>KeloLingo · Muestra de efectos de sonido</title>
+<style>
+  :root { --ink:#1f1a14; --gold:#f2b01e; --cream:#fff7e6; --teal:#0b7f7b; }
+  * { box-sizing:border-box }
+  body { margin:0; font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--cream); color:var(--ink); padding:20px 16px 60px; }
+  main { max-width:880px; margin:0 auto }
+  h1 { margin:0 0 4px; font-size:1.6rem } p.sub { margin:0 0 16px; color:#5b5043 }
+  h2 { margin:26px 0 8px; font-size:1.05rem; text-transform:uppercase; letter-spacing:.06em; color:var(--teal) }
+  .row { display:flex; flex-wrap:wrap; gap:10px }
+  button { font:inherit; font-weight:700; border:0; border-radius:14px; padding:12px 16px; min-height:48px; background:var(--gold); color:var(--ink); box-shadow:0 4px 0 #b9820f; cursor:pointer; }
+  button:active { transform:translateY(3px); box-shadow:0 1px 0 #b9820f } button.alt { background:#fff; box-shadow:0 4px 0 #d9ceb8; border:2px solid #d9ceb8 }
+  button small { display:block; font-weight:500; opacity:.7; font-size:.72rem }
+  button.is-on { outline:3px solid var(--teal) }
+  #status { margin-top:14px; font-size:.9rem; color:#5b5043; min-height:1.3em }
+  footer { margin-top:30px; font-size:.82rem; color:#6d6252 }
+</style>
+</head>
+<body>
+<main>
+  <h1>🔊 Efectos de sonido de KeloLingo</h1>
+  <p class="sub">Pack propio (muestras CC0 afinadas a Do mayor y masterizadas). Pulsa un botón para escucharlo. Página interna, sin enlace desde la app.</p>
+  <div class="row"><button id="all">▶ Reproducir todos en secuencia</button><button id="stop" class="alt">■ Parar</button><button id="ladder" class="alt">🔥 Escalera de aciertos (racha)</button></div>
+  <div id="status" role="status" aria-live="polite">Cargando lista…</div>
+  <div id="groups"></div>
+  <footer>Formato: <b id="fmt">?</b> · Fuentes y licencias: <code>site/lingo/NOTICE.md</code> (sección v9).</footer>
+</main>
+<script type="module">
+import { pickSfxExt, SFX_FILES } from './sounds.mjs?v=v9-1';
+const ext = pickSfxExt(window); document.getElementById('fmt').textContent = ext === 'ogg' ? 'Opus (.ogg)' : 'AAC (.m4a)';
+const GROUPS = [
+  ['Toques y navegación', ['press','release','tap','select','deselect','tokenPlace','tokenRemove','clickNav','tab','modalOpen','modalClose','pop','locked','xp']],
+  ['Respuestas', ['check','matchOk','correct_0','correct_1','correct_2','correct_3','correct_4','wrong','heartLost','noHearts','streak']],
+  ['Recompensas', ['star_1','star_2','star_3','gem','coin','chestShake','unlock','offer']],
+  ['Jingles', ['finish','levelUp','chestOpen','dailyStreak','goalReached','onboardingDone']],
+];
+const ORDER = GROUPS.flatMap(g => g[1]);
+const evOf = {}; for (const [e, fl] of Object.entries(SFX_FILES)) fl.forEach(f => (evOf[f] ??= []).push(e));
+let man = {}; try { man = (await (await fetch('./assets/sfx/manifest.json?v=1')).json()).events; } catch {}
+const ctx = new (window.AudioContext || window.webkitAudioContext)(); const cache = new Map(); let token = 0, cur = null;
+async function buf(f) { if (cache.has(f)) return cache.get(f); const ab = await (await fetch('./assets/sfx/' + f + '.' + ext + '?v=1')).arrayBuffer();
+  const b = await new Promise((res, rej) => { const p = ctx.decodeAudioData(ab, res, rej); p?.then?.(res, rej); }); cache.set(f, b); return b; }
+async function play(f, rate = 1) { await ctx.resume(); const b = await buf(f); const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = 0.6; s.connect(g).connect(ctx.destination); s.start(); cur = s; window.__demoPlayed = (window.__demoPlayed || 0) + 1; return b.duration / rate; }
+const status = t => document.getElementById('status').textContent = t;
+const host = document.getElementById('groups'); const btns = {};
+for (const [title, files] of GROUPS) {
+  const h = document.createElement('h2'); h.textContent = title; host.appendChild(h);
+  const row = document.createElement('div'); row.className = 'row'; host.appendChild(row);
+  for (const f of files) { const b = document.createElement('button'); b.type = 'button'; const m = man[f]; b.dataset.file = f;
+    b.innerHTML = f + '<small>' + (evOf[f] || []).join(', ') + (m ? ' · ' + m.dur.toFixed(2) + ' s · ' + (m['bytes_' + ext] / 1024).toFixed(1) + ' KB' : '') + '</small>';
+    b.onclick = async () => { token++; try { await play(f); status('▶ ' + f); } catch (e) { status('Error con ' + f + ': ' + e.message); } };
+    row.appendChild(b); btns[f] = b; }
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+document.getElementById('all').onclick = async () => { const my = ++token; for (const f of ORDER) { if (my !== token) return; Object.values(btns).forEach(b => b.classList.remove('is-on')); btns[f].classList.add('is-on'); status('▶ ' + f); try { const d = await play(f); await sleep(d * 1000 + 600); } catch (e) { status('Error con ' + f); } } status('Fin.'); Object.values(btns).forEach(b => b.classList.remove('is-on')); };
+document.getElementById('stop').onclick = () => { token++; try { cur?.stop(); } catch {} status('Parado.'); };
+document.getElementById('ladder').onclick = async () => { const my = ++token; const files = ['correct_0','correct_1','correct_2','correct_3','correct_4','correct_4','correct_4','correct_4','correct_4'], rates = [1,1,1,1,1,2**(2/12),2**(4/12),2**(5/12),2**(7/12)];
+  for (let i = 0; i < files.length; i++) { if (my !== token) return; status('Acierto #' + (i + 1) + ' (' + files[i] + ')'); await play(files[i], rates[i]); await sleep(420); } status('Fin de la escalera.'); };
+status('Listo. ' + ORDER.length + ' sonidos.');
+</script>
+</body>
+</html>

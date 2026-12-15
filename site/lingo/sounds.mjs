@@ -1,3 +1,8 @@
+// KeloLingo · sounds.mjs (v9 · "KELO Chime" + pack SFX profesional)
+// v9: cada evento reproduce un archivo de assets/sfx/ (capas de muestras reales CC0 de Kenney, afinadas a Do mayor y
+// masterizadas offline; ver NOTICE.md y scripts/lingo-sfx/). Si el archivo no carga o no decodifica, cae al
+// sintetizador de abajo (v6), que sigue intacto. API pública sin cambios (se añaden eventos nuevos).
+//
 // KeloLingo · sounds.mjs (v6 · "KELO Chime")
 // Efectos de sonido ORIGINALES de KeloLingo, sintetizados con WebAudio (0 bytes de audio
 // descargado, sin muestras con derechos). Firma sonora KELO: marimba cálida + campanas de
@@ -69,7 +74,26 @@ const TRIM = { tap: 9, select: 5.5, tokenPlace: 2.9, tokenRemove: 3.5, matchOk: 
 export const SOUND_NAMES = ['tap', 'select', 'tokenPlace', 'tokenRemove', 'matchOk', 'correct', 'wrong', 'heartLost', 'finish', 'chest', 'levelUp', 'streak', 'gem', 'clickNav'];
 /** Efectos añadidos en la v6. */
 export const EXTRA_SOUND_NAMES = ['press', 'release', 'unlock', 'star', 'xpTick', 'pop', 'locked'];
-export const ALL_SOUND_NAMES = [...SOUND_NAMES, ...EXTRA_SOUND_NAMES];
+/** Efectos añadidos en la v9 (pack profesional). */
+export const NEW_SOUND_NAMES = ['deselect', 'check', 'noHearts', 'chestShake', 'coin', 'tab', 'modalOpen', 'modalClose', 'dailyStreak', 'goalReached', 'onboardingDone', 'offer'];
+export const ALL_SOUND_NAMES = [...SOUND_NAMES, ...EXTRA_SOUND_NAMES];                  // los 21 de siempre (sin cambios)
+export const EVERY_SOUND_NAMES = [...ALL_SOUND_NAMES, ...NEW_SOUND_NAMES];             // + los 12 de la v9
+/** Evento -> archivo(s) de assets/sfx/ (sin extensión; hay .ogg y .m4a). Las listas son variantes (índice = n). */
+export const SFX_FILES = {
+  press: ['press'], release: ['release'], tap: ['tap'], select: ['select'], deselect: ['deselect'], tokenPlace: ['tokenPlace'], tokenRemove: ['tokenRemove'],
+  matchOk: ['matchOk'], check: ['check'], correct: ['correct_0', 'correct_1', 'correct_2', 'correct_3', 'correct_4'], wrong: ['wrong'], heartLost: ['heartLost'],
+  noHearts: ['noHearts'], streak: ['streak'], xpTick: ['xp'], star: ['star_1', 'star_2', 'star_3'], finish: ['finish'], levelUp: ['levelUp'],
+  chestShake: ['chestShake'], chest: ['chestOpen'], gem: ['gem'], coin: ['coin'], unlock: ['unlock'], pop: ['pop'], locked: ['locked'], clickNav: ['clickNav'],
+  tab: ['tab'], modalOpen: ['modalOpen'], modalClose: ['modalClose'], dailyStreak: ['dailyStreak'], goalReached: ['goalReached'], onboardingDone: ['onboardingDone'], offer: ['offer'],
+};
+export const SFX_ALL_FILES = [...new Set(Object.values(SFX_FILES).flat())];
+export const SFX_VERSION = '1';
+const SFX_FILE_GAIN = 0.6;                         // los archivos van masterizados fuertes; aquí se bajan a un nivel de app
+const STREAK_STEPS = [0, 2, 4, 5, 7];              // más allá de la 5ª variante el acierto sigue subiendo de tono (diatónico, hasta +7)
+const XP_STEPS = [0, 2, 4, 7, 9, 12, 14, 16];      // pentatónica de Do
+const LEAD_AFTER_CHECK = 0.11;                     // el resultado entra justo tras el "comprobar"
+const PRIORITY = ['press', 'release', 'tap', 'select', 'correct_0', 'wrong', 'check', 'clickNav', 'tokenPlace', 'tokenRemove', 'matchOk', 'heartLost', 'correct_1', 'correct_2', 'correct_3', 'correct_4', 'xp', 'star_1', 'star_2', 'star_3', 'finish', 'levelUp'];
+const LOAD_ORDER = [...new Set([...PRIORITY, ...SFX_ALL_FILES])];
 /** Qué evento de la app dispara cada efecto (documentación + test de cableado). */
 export const SOUND_EVENTS = {
   press: 'pointerdown en botón/nodo', release: 'pointerup en botón/nodo', tap: 'siguiente / escuchar', select: 'elegir opción, iniciar lección',
@@ -77,10 +101,13 @@ export const SOUND_EVENTS = {
   wrong: 'error sin perder corazón', heartLost: 'corazón perdido', streak: 'combo de 3+', xpTick: 'XP que sube', star: 'estrellas del resultado',
   finish: 'lección completa con errores', levelUp: 'lección perfecta / unidad completa', chest: 'abrir cofre', gem: 'gemas ganadas', unlock: 'nodo desbloqueado',
   pop: 'aparición de personaje / burbuja', clickNav: 'navegar', locked: 'nodo bloqueado',
+  deselect: 'quitar la selección de una pareja', check: 'pulsar Comprobar', noHearts: 'sin corazones: lección no completada', chestShake: 'cofre que se sacude',
+  coin: 'comprar con gemas (recargar corazones)', tab: 'cambiar de pestaña', modalOpen: 'se abre el cofre RPG', modalClose: 'se cierra un cofre / modal',
+  dailyStreak: 'la racha diaria sube (llama)', goalReached: 'meta diaria cumplida', onboardingDone: 'onboarding completado', offer: 'clic en la oferta / CTA',
 };
 
 /** Fábrica de efectos respetando el mute guardado en el estado. */
-export function createSounds(win, { muted = () => false } = {}) {
+function createSynth(win, { muted = () => false } = {}) {
   // Cada efecto pasa por su propio volumen (TRIM), medido con render offline para que todos queden a un nivel parecido (picos 0.1–0.42).
   const play = (name, fn, n) => { if (muted() || !win) return; const ac = audioCtx(win); if (!ac) return; try { const g = ac.createGain(); try { g.gain.value = TRIM[name] ?? 1; } catch {} g.connect(out(ac)); fn(ac, g, ac.currentTime + 0.01, n); } catch {} };
   const run = (fn, name) => () => play(name, fn);
@@ -114,3 +141,95 @@ export function createSounds(win, { muted = () => false } = {}) {
     clickNav: run((ac, o, t) => { click(ac, o, t, 0.04, 3600); marimba(ac, o, t, 740, 0.028, 0.1); }, 'clickNav'),
   };
 }
+
+// Sintetizador de respaldo para los eventos nuevos (misma firma que los de la v6).
+const SYNTH_ALIAS = { deselect: 'tokenRemove', check: 'tap', noHearts: 'heartLost', chestShake: 'locked', coin: 'gem', tab: 'clickNav', modalOpen: 'pop', modalClose: 'tokenRemove', dailyStreak: 'streak', goalReached: 'levelUp', onboardingDone: 'levelUp', offer: 'matchOk' };
+
+/** Elige el formato: ogg/opus donde el navegador lo reproduce, m4a (AAC) en el resto (Safari antiguo). */
+export function pickSfxExt(win) {
+  try { const a = new win.Audio(); return a.canPlayType('audio/ogg; codecs="opus"') ? 'ogg' : 'm4a'; } catch { return 'm4a'; }
+}
+/** Qué archivo y velocidad de reproducción corresponden a un evento con índice n. Pura y testeable. */
+export function resolveSfx(name, n = 0) {
+  const list = SFX_FILES[name]; if (!list) return null;
+  n = Math.max(0, Math.min(12, Number(n) || 0));
+  if (name === 'correct') { const i = Math.min(n, 4); return { file: list[i], rate: n > 4 ? SEMI(STREAK_STEPS[Math.min(n - 4, 4)]) : 1 }; }
+  if (name === 'star') return { file: list[Math.min(n, 2)], rate: 1 };
+  if (name === 'xpTick') return { file: list[0], rate: SEMI(XP_STEPS[Math.min(n, XP_STEPS.length - 1)]) };
+  return { file: list[0], rate: 1 };
+}
+
+/**
+ * Fábrica pública. Reproduce los archivos del pack (precargados con fetch + decodeAudioData tras el primer gesto)
+ * y cae al sintetizador v6 si falta el archivo, no ha cargado aún o falla la decodificación.
+ * Opciones: muted() · volume() (0..1) · base (URL de assets/sfx/, para pruebas) · fetchImpl.
+ */
+export function createSounds(win, { muted = () => false, volume = () => 1, base, fetchImpl } = {}) {
+  const synth = createSynth(win, { muted });
+  const buffers = new Map(), failed = new Set(); let loading = false, ext = null, lastCheck = -1e9, unlocked = false;
+  const log = [], stats = { loaded: 0, failed: 0, files: 0, fromFile: 0, fromSynth: 0 };
+  const doFetch = fetchImpl || (win && typeof win.fetch === 'function' ? win.fetch.bind(win) : null);
+  const root = base || (() => { try { return new URL('./assets/sfx/', import.meta.url).href; } catch { return './assets/sfx/'; } })();
+  const decode = (ac, ab) => new Promise((res, rej) => { try { const p = ac.decodeAudioData(ab, res, rej); p?.then?.(res, rej); } catch (e) { rej(e); } });
+  const fetchBuf = async (file, e) => { const r = await doFetch(root + file + '.' + e + '?v=' + SFX_VERSION); if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); };
+
+  async function loadOne(ac, file) {
+    for (const e of [ext, ext === 'ogg' ? 'm4a' : 'ogg']) {
+      try { const buf = await decode(ac, await fetchBuf(file, e)); buffers.set(file, buf); stats.loaded++; return; } catch {}
+    }
+    failed.add(file); stats.failed++;
+  }
+  function preload() {
+    if (loading || !doFetch || !win) return false;
+    const ac = audioCtx(win); if (!ac || !ac.decodeAudioData) return false;
+    loading = true; ext = pickSfxExt(win); stats.files = LOAD_ORDER.length;
+    const queue = [...LOAD_ORDER];
+    const worker = async () => { while (queue.length) await loadOne(ac, queue.shift()); };
+    Promise.all(Array.from({ length: 6 }, worker)).catch(() => {});
+    return true;
+  }
+  /** Desbloqueo de audio (iOS/Chrome): crea el contexto dentro de un gesto, lo reanuda y reproduce un búfer mudo; luego precarga. */
+  function unlock() {
+    if (!win) return false;
+    const ac = audioCtx(win); if (!ac) return false;
+    try { if (!unlocked && ac.createBuffer && ac.createBufferSource) { const b = ac.createBuffer(1, 1, 22050), s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0); } } catch {}
+    unlocked = true; preload();
+    return ac.state !== 'suspended';
+  }
+  if (win && typeof win.addEventListener === 'function') {
+    const evs = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+    const h = () => { if (unlock()) evs.forEach(t => win.removeEventListener(t, h, true)); };
+    evs.forEach(t => { try { win.addEventListener(t, h, true); } catch {} });
+  }
+
+  function playFile(name, n) {
+    const r = resolveSfx(name, n); if (!r) return false;
+    const buf = buffers.get(r.file); if (!buf) return false;
+    const ac = audioCtx(win); if (!ac || !ac.createBufferSource) return false;
+    try {
+      const src = ac.createBufferSource(), g = ac.createGain();
+      src.buffer = buf; try { src.playbackRate.value = r.rate; } catch {}
+      try { g.gain.value = SFX_FILE_GAIN * Math.max(0, Math.min(1, Number(volume()) || 0)); } catch {}
+      src.connect(g); g.connect(out(ac));
+      const lead = name === 'check' ? 0 : (Date.now() - lastCheck < 350 && (name === 'correct' || name === 'wrong' || name === 'heartLost') ? LEAD_AFTER_CHECK : 0);
+      if (name === 'check') lastCheck = Date.now();
+      src.start(ac.currentTime + 0.005 + lead);
+      return true;
+    } catch { return false; }
+  }
+
+  const api = {};
+  for (const name of EVERY_SOUND_NAMES) {
+    const fallback = synth[name] || synth[SYNTH_ALIAS[name]];
+    api[name] = (n = 0) => {
+      if (muted() || !win) return;
+      let via = 'synth';
+      if (playFile(name, n)) { via = 'file'; stats.fromFile++; } else { stats.fromSynth++; try { fallback(n); } catch {} }
+      if (log.length >= 200) log.shift();
+      log.push({ name, via, file: resolveSfx(name, n)?.file, n, at: Date.now() });
+    };
+  }
+  api.unlockAudio = unlock; api.preload = preload; api.log = log; api.stats = () => ({ ...stats, ext, buffers: buffers.size, failed: [...failed] });
+  return api;
+}
+
