@@ -388,6 +388,16 @@
    "url": "https://muse.ai/files/1271298526072844/1687293856370504/882g4oxridh52renejcn0nbx/ingles-que-paga-modulo-14-carro-usado-v1.mp4",
    "sha256": "0ec6e9ad703d61944e5b47c7235b4b36c57373cdd1a2512234f2054164e2ab10",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod15-seguro-carro-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 15: seguro-carro",
+   "titulo": "INGLÉS QUE PAGA 15: seguro-carro",
+   "fecha": "2026-12-14T19:22:44.872431-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2641244319718647/kd3fplqauqlihenc6bdv6uj9/ingles-que-paga-modulo-15-seguro-carro-v1.mp4",
+   "sha256": "889f334428d988d8c2e57a45486e5274dda047a0dbf75c5828e980e2e9c545d6",
+   "modo": "bolsa"
   }
  ]
 }
