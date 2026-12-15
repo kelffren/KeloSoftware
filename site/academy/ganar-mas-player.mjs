@@ -903,6 +903,24 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       else if (outcome === 'assisted') noteText = 'Pasas por constancia: lo intentaste ' + attempts + ' veces hablando, y eso también es aprender. Esta frase queda en tu repaso, con prioridad, para pulirla. Sigue.';
       else noteText = 'Te falta un poco: necesitas ' + VOICE_PASS + '. ' + (res.mode === 'words' && res.missing.length ? 'Repite estas palabras: ' + res.missing.join(', ') + '. ' : 'Escucha el modelo lento y dilo completo, con voz clara. ') + (res.validVoice ? 'Si lo intentas una vez más hablando, pasas igual y la frase queda en tu repaso.' : 'Ojo: no detecté tu voz (silencio o ruido no cuentan como intento).');
       result.append(el('p', noteText, 'gm30-score-note'));
+      /* mejora 17/50 enganche: «Dilo como él» — nota de parecido amable con el modelo, barra que se llena.
+       * Solo con voz detectada; sin voz no se inventa parecido. Bandas de ánimo, nunca de vergüenza. */
+      if (res.validVoice) {
+        const like = el('div', undefined, 'gm-imita');
+        const likeTxt = pct >= 85 ? '¡Casi su gemelo! Así suena un nativo.'
+          : pct >= 65 ? 'Suenas muy parecido al modelo. Una toma más y lo clavas.'
+          : pct >= VOICE_PASS ? 'Se te entiende y ya suena a la frase. Va saliendo.'
+          : 'Primera toma: así empieza todo actor. Escúchalo lento y otra vez.';
+        like.append(el('p', 'Dilo como él · parecido con el modelo: ' + pct + '%', 'gm-imita-title'));
+        const track = el('div', undefined, 'gm-imita-track'); track.setAttribute('role', 'progressbar');
+        track.setAttribute('aria-label', 'Parecido con el modelo: ' + pct + ' por ciento');
+        track.setAttribute('aria-valuenow', String(pct)); track.setAttribute('aria-valuemin', '0'); track.setAttribute('aria-valuemax', '100');
+        const fill = el('span', undefined, 'gm-imita-fill'); fill.style.width = '0%';
+        track.append(fill);
+        like.append(track, el('p', likeTxt, 'gm-imita-note'));
+        result.append(like);
+        later(() => { fill.style.width = pct + '%'; }, 60);
+      }
       /* mejora 16/50 enganche: tu onda contra la onda nativa, lado a lado */
       try {
         const N = 28;
