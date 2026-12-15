@@ -384,7 +384,7 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   <button class="c-seguir" id="c-seguir" type="button">¡A por la siguiente! ▶</button>
 </div>
 <button id="pasar-oleada" type="button">Pasar &rsaquo;</button>
-<script src="../kelo-arbol-bus.js?v=2"></script>
+<script src="../kelo-arbol-bus.js?v=3"></script>
 <script src="../kelo-audio/words-data.js"></script>
 <script>
 'use strict';
@@ -1139,6 +1139,8 @@ function muestraFicha(n){seleccionada=n;
     :n.nv>=9?`${n.pts.toLocaleString('es')} pts · nivel máximo ✦`
     :`${n.pts.toLocaleString('es')} pts · faltan ${(UMBRALES[n.nv+1]-n.pts).toLocaleString('es')} para N${n.nv+1}`;
   $('#f-detalle').textContent=apagado?`Conexiones ${enc}/${vs.length}`:`Aciertos ${n.a}/${n.a+n.i} · Conexiones ${enc}/${vs.length}`;
+  const fj=$('#f-jugar');fj.href='../word-rush/?palabra='+encodeURIComponent(n.word.toUpperCase());
+  fj.textContent='▶ '+n.word.toUpperCase()+' en Word Rush';
   const btn=$('#practicar');
   btn.textContent=apagado?'Practicar para descubrirla':'Practicar';
   btn.classList.toggle('descubrir',apagado);
@@ -1161,10 +1163,14 @@ function componentes(){const visto=new Set(),comp=new Map();let id=0;
     while(pila.length){const u=pila.pop();comp.set(u,id);
       for(const v of vecinas[u])if(nodos[v].p&&!visto.has(v)){visto.add(v);pila.push(v)}}}return comp}
 function progresoReal(){if(!esMuestra)return;esMuestra=false;
+function sumaHoyPagina(n,nueva,puntos){if(!n.oficial)return;
+  try{const d=JSON.parse(localStorage.getItem(CLAVE)||'{}');d.dias=d.dias||{};
+    const hoy=diaDe(),r=d.dias[hoy]||(d.dias[hoy]={enc:0,pts:0});
+    if(nueva)r.enc++;r.pts+=puntos;localStorage.setItem(CLAVE,JSON.stringify(d))}catch(e){}}
   for(const n of nodos)if(n.f==='Muestra'){n.p=0;n.a=0;n.i=0;n.pts=0;n.nv=1;n.f='';n.t=0;n.u=0}}
 function registrarVista(palabra,origen){progresoReal();const i=indice.get(String(palabra).toLowerCase());
   if(i==null)return false;const n=nodos[i];if(n.t)return true;
-  n.t=Date.now();n.u=n.t;n.f=origen||'Árbol';n.pts+=5;sincroniza(n);ultima=n.clave;guarda();
+  n.t=Date.now();n.u=n.t;n.f=origen||'Árbol';n.pts+=5;sincroniza(n);ultima=n.clave;guarda();sumaHoyPagina(n,true,5);
   ignicion(n,'descubrir');if(typeof suena==='function')suena('encender');
   if(seleccionada===n)muestraFicha(n);contador();return true}
 function registrarAcierto(palabra,origen,base){progresoReal();const i=indice.get(String(palabra).toLowerCase());
@@ -1172,7 +1178,7 @@ function registrarAcierto(palabra,origen,base){progresoReal();const i=indice.get
   const k=n.clave+'|'+(origen||'Árbol');sesionArbol[k]=(sesionArbol[k]||0)+1;
   let pts=base||10;if(sesionArbol[k]>3)pts=Math.max(2,Math.ceil(pts/2));
   if(!n.t){n.t=Date.now();n.f=origen||'Árbol';n.pts+=5}
-  n.a++;n.pts+=pts;n.u=Date.now();sincroniza(n);ultima=n.clave;guarda();
+  n.a++;n.pts+=pts;n.u=Date.now();sincroniza(n);ultima=n.clave;guarda();sumaHoyPagina(n,!estaba,pts+(estaba?0:5));
   ignicion(n,n.nv>=9&&nvAntes<9?'n9':n.nv>nvAntes?'nivel':!estaba?'descubrir':'acierto');
   const grupos=new Set(vecinas[i].filter(j=>antes.has(j)).map(j=>antes.get(j)));
   if(grupos.size>=2){ondas.push({x:n.x,y:n.y,r:n.r,vida:1});
@@ -1394,7 +1400,8 @@ function pintaMision(){const t=totales(),clave=t.enc+'|'+t.pts;
     $('#m-significa').textContent=t.enc===0&&!esMuestra?'Tu árbol empieza en 0. Enciende tu primera palabra jugando:'
       :(prox.meaning?'«'+prox.meaning+'» · ':'')+'al verla se enciende en Nivel 1';
     const j=JUEGOS.wordrush,cta=$('#m-cta');
-    cta.href=j.url;cta.textContent='▶ Enciéndela en '+j.nombre;
+    cta.href=j.url+'?palabra='+encodeURIComponent(prox.word.toUpperCase());
+    cta.textContent='▶ Enciéndela '+prox.word.toUpperCase()+' en '+j.nombre;
     $('#m-aqui').textContent='o practícala aquí'}
   else{const casi=casiNivel();misionNodo=casi?casi.n:null;
     $('#m-palabra').textContent='¡721/721! 🌳';
@@ -1459,8 +1466,15 @@ function cargaMisionDia(){if(misionDia&&misionDia.dia===diaDe())return misionDia
     racha:(g&&g.racha)||0,ultimoHecha:(g&&g.ultimoHecha)||null};
   misionDia=g;guardaMisionDia();return g}
 function guardaMisionDia(){try{localStorage.setItem(MISION_CLAVE,JSON.stringify(misionDia))}catch(e){}}
-function pintaHoy(){const g=cargaMisionDia(),t=totales();
-  const nuevas=Math.max(0,t.enc-g.baseEnc),pts=Math.max(0,t.pts-g.basePts);
+function hoyCruzado(){let encT=0;const hoy=diaDe();
+  for(const n of nodos)if(n.oficial&&n.t>1&&diaDe(n.t)===hoy)encT++;
+  let libro={enc:0,pts:0};try{const d=JSON.parse(localStorage.getItem(CLAVE)||'{}');
+    libro=(d.dias&&d.dias[hoy])||libro}catch(e){}
+  return{enc:Math.max(libro.enc|0,encT),pts:libro.pts|0}}
+function pintaHoy(){const g=cargaMisionDia(),t=totales(),hoy=hoyCruzado();
+  /* la misión cuenta lo de hoy venga del juego que venga (Word/Time/Lingo/RPG):
+     max entre el avance desde la base y el libro diario/marcas del bus */
+  const nuevas=Math.max(0,t.enc-g.baseEnc,hoy.enc),pts=Math.max(0,t.pts-g.basePts,hoy.pts);
   if(!g.hecha&&(nuevas>=3||pts>=40)){g.hecha=true;
     const ayer=diaDe(Date.now()-864e5);
     g.racha=g.ultimoHecha===ayer?g.racha+1:1;g.ultimoHecha=g.dia;guardaMisionDia();
@@ -1470,7 +1484,7 @@ function pintaHoy(){const g=cargaMisionDia(),t=totales();
     ?`✅ Misión de hoy completa · <span class="racha">🔥 racha ${g.racha} día${g.racha>1?'s':''}</span>`
     :`🎯 Hoy: enciende ${Math.min(nuevas,3)}/3 palabras nuevas o suma ${Math.min(pts,40)}/40 pts${g.racha?` · <span class="racha">🔥 racha ${g.racha}</span>`:''}`;
   return g}
-window.KeloArbol.misionHoy=()=>{const g=cargaMisionDia();return{dia:g.dia,hecha:g.hecha,racha:g.racha}};
+window.KeloArbol.misionHoy=()=>{const g=cargaMisionDia(),h=hoyCruzado();return{dia:g.dia,hecha:g.hecha,racha:g.racha,hoyEnc:h.enc,hoyPts:h.pts}};
 (function(){const kf=$('#m-kelffren');if(kf)kf.classList.add('pose-'+(new Date().getDate()%3))})();
 const pintaMisionBase=pintaMision;pintaMision=function(){pintaMisionBase();pintaCasi();pintaHoy()};
 $('#m-aqui').onclick=()=>{if(!misionNodo)return;muestraFicha(misionNodo);

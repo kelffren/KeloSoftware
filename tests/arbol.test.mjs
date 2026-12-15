@@ -68,6 +68,16 @@ t('c9 ejemplo etiquetado',page.includes('id="ejemplo"')&&page.includes('no es tu
 t('c9 respaldo recuperable',page.includes('kelo-arbol-respaldo-v1')&&page.includes('op-respaldo'));
 t('c9 contador misma fuente',page.includes('function contador(){const t=progresoTotal()')&&page.includes('function totales(){const t=progresoTotal()'));
 t('c9 guarda preserva campos bus',page.includes('Object.assign({},previo,'));
+// ciclo 10: misión cruzada + CTA palabra prometida
+({bus,store}=entorno());
+bus.registrarAcierto('be','Word Rush');bus.registrarVista('the you','Time Rush');
+t('c10 bus estadoHoy cruzado',bus.estadoHoy().encendidas===3&&bus.estadoHoy().puntos===25);
+t('c10 libro diario en misma clave',!!JSON.parse(store['kelo-arbol-v1']).dias);
+({bus}=entorno({'kelo-arbol-v1':JSON.stringify({v:2,m:{be:{pts:15,t:Date.now(),f:'Word Rush'},the:{pts:5,t:Date.now(),f:'Time Rush'}},ultima:'the'})}));
+t('c10 retroactivo por marcas t sin libro',bus.estadoHoy().encendidas===2&&bus.estadoHoy().puntos===0);
+t('c10 CTA palabra prometida',page.includes("?palabra='+encodeURIComponent(prox.word.toUpperCase())")&&page.includes("'▶ Enciéndela '+prox.word.toUpperCase()"));
+t('c10 ficha enlace palabra',page.includes("fj.href='../word-rush/?palabra='"));
+t('c10 misión hoy cruzado página',page.includes('function hoyCruzado()')&&page.includes('hoy.enc')&&page.includes('sumaHoyPagina'));
 // sintaxis de todos los scripts inline (cazó un } perdido en ciclo 5)
 for(const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g)){
   let bien=true;try{new Function(m[1])}catch(e){bien=false}
