@@ -205,3 +205,11 @@ test('pago rápido en el gancho (ciclo 9 bucle curso): frase de hoy audible ante
   assert.ok(player.includes('Tu frase de hoy, en los primeros 10 segundos'), 'pago visible en el gancho');
   assert.ok(player.includes('Escuchar la frase de hoy'), 'botón de audio en el gancho');
 });
+
+test('racha visible sin culpa (ciclo 10 bucle curso): se muestra en Tu ruta', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('routeStreak(localStorage)'), 'la racha registrada se lee en la ruta');
+  assert.ok(ui.includes('tu racha sigue viva'), 'mensaje sin culpa');
+  assert.ok(ui.includes('sin presión'), 'sin racha no hay castigo');
+});
