@@ -740,3 +740,9 @@
 .gm-mission{margin:0;padding:13px 16px;border-radius:16px;border:1px solid rgba(212,175,55,.5);background:linear-gradient(120deg,rgba(212,175,55,.18),rgba(255,255,255,.04));font-size:16.5px;line-height:1.45;color:#f5f5f7;animation:gm30-block-in .45s var(--ease,ease) both}
 .gm-mission strong{color:#e8c766}
 @media (prefers-reduced-motion:reduce){.gm-mission{animation:none}}
+
+/* mejora 4/50 enganche: barra viva «solo unos minutos» */
+.gm-livebar{position:relative;height:26px;margin:8px 2px 2px;border-radius:99px;background:#241d10;border:1px solid rgba(212,175,55,.4);overflow:hidden}
+.gm-livebar-fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;background:linear-gradient(90deg,#b8912f,#e8c766);transition:width .7s var(--ease,ease)}
+.gm-livebar-label{position:relative;display:flex;align-items:center;justify-content:center;height:100%;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#f5f5f7;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+@media (prefers-reduced-motion:reduce){.gm-livebar-fill{transition:none}}

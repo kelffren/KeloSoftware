@@ -516,3 +516,13 @@ test('mejora 3/50: Kelffren saluda por tu nombre con la misión de hoy (enganche
   assert.ok(player.includes("tu misión de hoy: "), 'misión en una línea');
   assert.ok(player.includes("plan.profile?.name"), 'saluda por tu nombre si hay perfil');
 });
+
+test('mejora 4/50: barra viva «solo unos minutos» que se llena con tu avance (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 4/50 enganche'), 'marcador mejora 4');
+  assert.ok(player.includes('gm-livebar-fill') && player.includes('Solo unos minutos y sales hablando'), 'promesa breve visible');
+  assert.ok(player.includes('liveFill.style.width'), 'la barra se llena con el avance real por pasos');
+  assert.ok(css.includes('.gm-livebar-fill'), 'estilo barra viva');
+});
