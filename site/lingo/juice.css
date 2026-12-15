@@ -286,3 +286,13 @@
   .kl-home .kl-hero-scene, .kl-ob-welcome .kl-ob-guide { display: none; }
   .kl-home .kl-hero-eyebrow { display: none; }
 }
+
+/* Al terminar, mantener libre el reto y el selector de hora.
+   El aviso del Árbol se superpone temporalmente a la ilustración superior. */
+body:has(.kl-result) > div[role="status"][style*="2147483000"] {
+  top: calc(12px + env(safe-area-inset-top));
+  bottom: auto !important;
+  width: min(90vw, 420px);
+  max-height: 20svh;
+  overflow: hidden;
+}

@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     def state():
         return page.evaluate("JSON.parse(localStorage.getItem('kelolingo-v3'))")
     def shot(name):
-        page.wait_for_timeout(420)
+        page.wait_for_timeout(1150 if name == '05-resultado' else 420)
         page.screenshot(path=output / (name+'.png'))
     page.goto(url)
     shot('01-bodega')
@@ -69,6 +69,9 @@ with sync_playwright() as pw:
     assert state()['xp'] == 100 and not state().get('resume')
     assert state()['errors']['u1l1-x2']['due'] == '2026-12-16'
     assert any(m['claimed'] for m in state()['missions']['items'])
+    page.locator('[data-action="calendar"]').scroll_into_view_if_needed()
+    page.wait_for_timeout(3600)
+    shot('05-reto')
     with page.expect_download() as file:
         action('calendar')
     calendar = file.value.path().read_text()
@@ -78,11 +81,25 @@ with sync_playwright() as pw:
     page.reload()
     shot('06-regreso')
     assert state()['xpToday'] == state()['correctToday'] == 0
-    action('start-review')
+    action('edit-goal')
+    action('ob-goal', 2)
+    action('ob-next')
+    assert state()['goalCount'] == 20
+    page.goto(url+'#reto')
+    page.reload()
+    page.wait_for_selector('.kl-lesson')
     answer(2)
     assert state()['errors']['u1l1-x2']['due'] == '2026-12-19'
     page.goto(url+'#leagues')
     page.reload()
     shot('07-liga')
+    page.evaluate("localStorage.clear()")
+    page.goto(url)
+    page.reload()
+    action('ob-place-start')
+    for _ in range(6):
+        action('ob-pick', 0)
+    action('ob-finish')
+    page.wait_for_selector('.kl-lesson')
     assert not errors, errors
     print('PASS: bienvenida, recarga, voz, 10 aciertos, gemas, calendario, regreso y liga')

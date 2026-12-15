@@ -6,7 +6,7 @@
 // verde #1f1a14, dorado #f2b01e (acentos, fonética y recompensas).
 
 import { characterHTML, chestHTML, moodFor, artURL } from './cast.mjs';
-import * as E from './engine.mjs';
+import * as E from './engine.mjs?v=retention-1';
 import { companionHTML, reactionFor } from './companion.mjs';
 import { icon } from './icons.mjs';
 import { offerCardHTML } from './offer.mjs';
@@ -134,7 +134,7 @@ export function homeHTML(state, course, now = new Date(), opts = {}) {
       <div class="kl-hero-body">
       <div class="kl-hero-cta">
         <p class="kl-eyebrow kl-hero-eyebrow">Tu camino · ${esc(course.title)}</p>
-        <h1>${doneCount === 0 ? 'Empieza tu primera lección' : 'Sigue donde ibas'}</h1>
+        <h1>${resume ? 'Retoma tu lección' : doneCount === 0 ? 'Empieza tu primera lección' : 'Sigue donde ibas'}</h1>
         <p class="kl-hero-sub">${esc(current.unit.title)} · <b>${esc(current.lesson.title)}</b><br><span class="kl-scene">${esc(current.lesson.scene)}</span></p>
         ${due ? `<button class="kl-btn kl-btn-primary" data-action="start-review">Repasar ahora · ${due}</button>` : ''}
         <button class="kl-btn kl-btn-gold kl-btn-hero" data-action="start-lesson" data-lesson="${current.lesson.id}">${next}</button>
@@ -187,7 +187,7 @@ export function guestCardHTML(persistent = true) {
 /** BIENVENIDA: pasos welcome → goal → placeAsk → place (6 preguntas) → result. ob = { step, goalMin, q, answers, placed, skipUnits }. */
 export function onboardingHTML(ob, questions = [], now = new Date()) {
   const skip = '<button class="kl-btn kl-btn-text" data-action="ob-skip">Saltar por ahora</button>';
-  const dots = ['welcome', 'goal', 'placeAsk', 'place', 'result'];
+  const dots = ob.edit ? [] : ob.placed ? ['welcome', 'place', 'result'] : ['welcome', 'goal'];
   const bar = `<div class="kl-ob-dots" aria-hidden="true">${dots.map(s => `<i class="${s === ob.step ? 'is-on' : ''}"></i>`).join('')}</div>`;
   let inner;
   if (ob.step === 'welcome') {
@@ -381,11 +381,12 @@ export function resultHTML(state, summary, now = new Date()) {
     </div>
     ${summary.unitJustCompleted ? `<div class="kl-card kl-chest-card"><b>¡Unidad completa!</b><p class="kl-muted">Tu cofre te espera en el Camino.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="path">Ir por mi cofre</button></div>` : ''}
     ${summary.missionGems ? `<p class="kl-note">Incluye ${summary.missionGems} gemas de misiones ya abonadas.</p>` : ''}
-    ${errList}
     ${summary.tomorrow ? `<div class="kl-card"><h3>Tu reto de mañana</h3>
       <p>${esc(summary.tomorrow)}</p>
       <label>Hora local <input type="time" data-role="reminder" value="09:00" required></label>
       <button class="kl-btn kl-btn-ghost" data-action="calendar">Añadir al calendario (.ics)</button></div>` : ''}
+    ${errList}
+    ${summary.nextMission ? `<p class="kl-note">Siguiente misión · ${esc(summary.nextMission.title)} (${summary.nextMission.progress}/${summary.nextMission.target})</p>` : ''}
     ${summary.practice || summary.memory ? '' : offerCardHTML('result')}
     <div class="kl-actions">
       <button class="kl-btn kl-btn-primary" data-action="go" data-view="path">Seguir en el Camino</button>
@@ -406,7 +407,7 @@ export function reviewHTML(state, course, now = new Date()) {
     ${companionHTML(reaction)}
     <div class="kl-card">
       <h1>Repaso de errores</h1>
-      <p class="kl-muted">Repetición espaciada: lo que fallas vuelve al día siguiente, luego a los 3, 7, 16 y 35 días. Cuando lo aciertas en cada vuelta, queda dominado para siempre.</p>
+      <p class="kl-muted">Repetición espaciada: lo que fallas vuelve al día siguiente, luego a los 3, 7, 16 y 35 días. Cada acierto en la fecha indicada amplía el intervalo.</p>
       <p><b>${items.length}</b> ${items.length === 1 ? "ejercicio disponible" : "ejercicios disponibles"} · <b>${totalErrors}</b> en tu lista de repaso</p>
       ${items.length ? `<button class="kl-btn kl-btn-primary" data-action="start-review">Empezar repaso (${items.length})</button>` : `<p class="kl-note">${totalErrors ? 'Próximo repaso · ' + esc(Object.values(state.errors).map(e => e.due).sort()[0]) : 'Aquí aparecerán las frases que te cuesten más.'}</p>`}
     </div>

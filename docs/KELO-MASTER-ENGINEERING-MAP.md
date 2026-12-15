@@ -318,3 +318,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 2026-12-12 UTC · Codex · [Rueda de Business](PRODUCCION.md) · 23b27de4. bos-dock.mjs reutiliza el giro para vendedores y administradores. Valor indirecto medible por toques hasta Ventas, sin precio ni servicio adicional. Chromium aislado pasó en tres anchos. Pendiente Safari con cuenta de ensayo.
 
 - **Menú compartido (KeloMicro.menu)** — site/kelo-micro.js|css: menú contextual + desplegable accesible (data-kelo-dropdown); usado por Reservar/Vender/Contabilidad en site/index.html. Métricas de correo desplegables: site/dashboard/dashboard.js (montarDesplegableCorreos). Pruebas: tests/kelo-menu-dropdown.test.mjs.
+
+### KeloLingo · regreso diario · PR #469
+`site/lingo/main.mjs` enlaza la primera respuesta, el calendario #reto y la alternativa de lectura con `engine.mjs` (refreshDay, checkpoint, resumeLesson, collectRewards). Vistas en render.mjs y juice.css. Guía y pruebas en [README](../site/lingo/README.md).

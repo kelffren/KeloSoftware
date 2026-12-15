@@ -7,10 +7,10 @@
 // alta (archivo de la KELO Audio Library o TTS robusto) en ese mismo momento.
 
 import { COURSE, ALL_EXERCISES, MEMORY_ROUNDS, checkAnswer, spokenAnswer } from './content.mjs';
-import * as E from './engine.mjs';
-import * as R from './render.mjs';
+import * as E from './engine.mjs?v=retention-1';
+import * as R from './render.mjs?v=retention-1';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
-import { speak, unlockAudio } from './audio.mjs';
+import { speak, unlockAudio } from './audio.mjs?v=retention-1';
 import { icon } from './icons.mjs';
 import { createSounds } from './sounds.mjs?v=v10-1';
 import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xpTicks } from './fx.mjs?v=v10-1';
@@ -112,9 +112,12 @@ function finishOnboarding(skipped = false) {
   const profile = E.completeOnboarding(state, { goalMin: ob.goalMin, skipUnits, course: COURSE });
   save();
   trackEvent('lingo_onboarding_done', { goal_min: profile.goalMin, placed_units: profile.placedUnits, skipped, placement: ob.placed && !skipped });
-  const quick = ob.quick;
+  const quick = ob.quick, obPlaced = ob.placed;
   ob = null;
-  if (quick) { view = 'home'; startLesson(COURSE.units[0].lessons[0].id); }
+  if (quick || (obPlaced && !skipped)) {
+    view = 'home';
+    startLesson(E.lessonStates(COURSE, state).find(l => l.isCurrent).lesson.id);
+  }
   else go(skipUnits > 0 ? 'path' : 'home');
 }
 function exportProgress() {
@@ -142,6 +145,8 @@ async function importProgress(file) {
 }
 
 function startLesson(lessonId) {
+  // Una recarga desde el mapa debe ofrecer el mismo punto de retorno que Inicio.
+  try { history.replaceState(null, '', '#home'); } catch {}
   const found = lessonById.get(lessonId); if (!found) return;
   const { lesson, unit } = found;
   const practice = !!state.lessonsDone[lessonId];
@@ -211,8 +216,9 @@ function speakPrompt(rate = 0.95) {
   const ex = currentExercise();
   if (!ex?.say) return;
   const ui = session.ui;
+  const timeout = setTimeout(showVoiceWarning, 4500);
   function showVoiceWarning() {
-    if (!session || session.ui !== ui || ui.reveal || textMode) return;
+    if (!session || session.ui !== ui || ui.reveal || textMode || !isListening(ex)) return;
     textMode = true;
     if (isListening(ex)) paintExercise();
   }
@@ -223,7 +229,7 @@ function speakPrompt(rate = 0.95) {
         ui.prompted = true;
         paintExercise();
       }
-    }).catch(showVoiceWarning);
+    }).catch(showVoiceWarning).finally(() => clearTimeout(timeout));
 }
 
 function doCheck() {
@@ -348,14 +354,18 @@ function finishSession(outOfHearts = false) {
   gems += missionGems;
   save();
   const next = E.lessonStates(COURSE, state).find(l => l.isCurrent);
-  const tomorrow = s.errors.length ? 'Practica de nuevo «' + (s.errors[0].say || s.errors[0].question) + '» en Repaso.'
+  const date = new Date();
+  date.setDate(date.getDate() + 1);
+  const pending = Object.entries(state.errors).filter(([, error]) => error.due <= E.dayKey(date))
+    .map(([id]) => exerciseById.get(id)).find(Boolean);
+  const tomorrow = pending ? 'Practica de nuevo «' + (pending.say || pending.question) + '» en Repaso.'
     : next ? next.lesson.scene + ' · ' + next.lesson.title : 'Practica tus frases favoritas en Memoria.';
   view = 'result';
   const total = s.queue.length ? Math.max(1, new Set(s.queue).size) : 1;
   const accuracy = Math.round(100 * s.correctFirst / total);
   show(R.resultHTML(state, {
     lessonId: s.lessonId || (s.memory ? 'memory' : 'review'), practice: s.practice, memory: !!s.memory, xp: s.xp, gems,
-    tomorrow, missionGems, accuracy, errors: s.errors, perfect: s.errors.length === 0, unitJustCompleted,
+    tomorrow, nextMission: E.dailyMissions(state).find(m => !m.done), missionGems, accuracy, errors: s.errors, perfect: s.errors.length === 0, unitJustCompleted,
   }, new Date()));
   if (unitJustCompleted) sounds.levelUp();
   // El confeti ya cae solo por CSS; aquí solo falta el count-up de números.
@@ -374,6 +384,8 @@ root.addEventListener('click', ev => {
   if (offer) { sounds.offer(); trackEvent('lingo_offer_click', { placement: offer.dataset.offer, embedded }); return; }
   const btn = ev.target.closest('[data-action]'); if (!btn || btn.disabled) return;
   const action = btn.dataset.action;
+  // Los tokens siguen visibles durante la corrección. Evitar que reabran una respuesta ya abonada.
+  if (session?.ui.reveal && !['next', 'toggle-mute', 'exit-lesson', 'listen'].includes(action)) return;
   if (action === 'calendar') { calendarReminder(); return; }
   if (action === 'edit-goal') {
     ob = { edit: true, step: 'goal', goalMin: E.GOAL_OPTIONS.find(g => g.count === state.goalCount)?.min || 10 };
@@ -415,7 +427,7 @@ root.addEventListener('click', ev => {
   else if (action === 'start-memory') { sounds.select(); snapDay(); startMemory(); }
   else if (action === 'exit-lesson') {
     if (session && session.index > 0 && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.setAttribute('aria-label', 'Salir de verdad'); btn.textContent = '?'; return; }
-    const back = session?.memory ? 'home' : 'path';
+    const back = session?.review ? 'review' : 'home';
     session = null; sounds.clickNav(); go(back);
   }
   else if (action === 'listen') { sounds.tap(); speakPrompt(btn.dataset.slow ? 0.65 : 0.95); }
@@ -460,7 +472,7 @@ root.addEventListener('keydown', ev => {
     const hit = picks[Number(ev.key) - 1];
     if (hit) { ev.preventDefault(); hit.click(); return; }
   }
-  if (ev.key === 'Enter' && !ev.target.closest?.('input')) { ev.preventDefault(); root.querySelector('.kl-feedback [data-action="next"]') ? doNext() : doCheck(); }
+  if (ev.key === 'Enter' && !ev.target.closest?.('input,button')) { ev.preventDefault(); root.querySelector('.kl-feedback [data-action="next"]') ? doNext() : doCheck(); }
 });
 
 /** Calendario local opcional. No pide permisos ni transmite datos del alumno. */

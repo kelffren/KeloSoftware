@@ -61,3 +61,10 @@ node --check site/lingo/*.mjs   # sintaxis
   borrar en el mismo PR o dejar como legado; nada de la v3 los importa.
 - No toca ningún otro módulo: Word Rush, Time Rush, login, Library, Meet y Global
   Rooms quedan intactos (verificar sus blobs antes/después, como siempre).
+
+## Retención móvil · 2026-12-15 UTC · PR #469
+
+- Entrada en `/lingo/` desde el navegador. La bienvenida acredita el saludo de la primera lección. Se puede elegir nivel o saltar. Inicio permite cambiar la meta a 5, 10, 20 o 30 aciertos. Los perfiles anteriores conservan la meta en XP hasta elegir otra.
+- `main.mjs` controla las pantallas, la recuperación al abrir, el modo texto y el calendario opcional. `engine.mjs` calcula el día local, conserva en `kelolingo-v3` la cola de la lección en curso con sus reintentos y acredita misiones una vez. La respuesta inmediata no consume el repaso espaciado. `render.mjs` y `juice.css` priorizan la acción en móvil. `audio.mjs` permite bajar la velocidad.
+- El archivo .ics se importa manualmente en un calendario local. Al abrir `/lingo/#reto` se prioriza el repaso disponible, luego la lección y finalmente Memoria. La liga sigue siendo local. Cambiar de navegador o borrar almacenamiento puede perder avances. Exportar desde Inicio antes de cambiar de dispositivo.
+- Prueba desde raíz con `node --test tests/kelolingo*.test.mjs`. Para el recorrido móvil, arrancar `python -m http.server 8088 --directory site` y ejecutar `python tests/kelolingo-retention.py` con Chromium y Playwright. El test usa reloj controlado y voz deshabilitada. Si el audio falla, elegir Usar texto y reintentar Escuchar. Capturas en /tmp/lingo-shots.
