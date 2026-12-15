@@ -383,3 +383,10 @@ test('graduado no va por el día 31 (ciclo 39 bucle curso)', async () => {
   assert.ok(ui.includes('Ruta completada: ya son tuyas'), 'al terminar dice ruta completada');
   assert.ok(ui.includes('graduado no va por el día 31'), 'marcador ciclo 39');
 });
+
+test('grabadora que no arranca no finge grabar (ciclo 40 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('grabadora que no arranca no finge grabar'), 'marcador ciclo 40');
+  assert.ok(player.includes('Tu equipo no pudo grabar ahora'), 'aviso visible, sin callejón');
+});

@@ -808,6 +808,25 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         };
         recorder.start();
       } catch { recorder = null; }
+      if (!recorder) { // ciclo 40: grabadora que no arranca no finge grabar ni deja callejón
+        stream?.getTracks?.().forEach(t => t.stop()); stream = null;
+        status.classList.add('error');
+        status.textContent = 'Tu equipo no pudo grabar ahora. Toca «Grabar mi voz» otra vez, o sigue sin micrófono hoy: la frase queda en tu repaso prioritario.';
+        if (!card.querySelector('.gm30-mic-rescue')) {
+          const rescueBtn = cta('Seguir sin micrófono hoy · frase a mi repaso', () => {
+            const due = Math.min(30, d.n + 1);
+            const existing = plan.cards.find(c => c.day === d.n && c.due === due && !c.done);
+            if (existing) existing.priority = true; else plan.cards.push({ day: d.n, due, done: false, priority: true });
+            writePlan(storage, plan);
+            go.disabled = false; go.classList.remove('is-off');
+            status.textContent = 'Listo: la frase quedó en tu repaso prioritario. Toca el botón de seguir cuando quieras.';
+            rescueBtn.remove();
+          });
+          rescueBtn.classList.add('gm30-mic-rescue');
+          status.after(rescueBtn);
+        }
+        return;
+      }
       const SR = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
       if (SR) {
         try {
