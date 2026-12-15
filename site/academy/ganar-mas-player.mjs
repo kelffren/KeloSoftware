@@ -781,6 +781,14 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       fb.hidden = false;
       fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
       fb.textContent = (timedOut ? '¡Tiempo! ' : ok ? '¡Eso es! ' : 'Casi. ') + (ok ? ep.ok : ep.fail) + ' ' + d.decision.why + (ok ? '' : ' La respuesta era: «' + d.decision.options[d.decision.correct] + '»');
+      /* mejora 18/50 enganche: la consecuencia se ve en el personaje, no solo se lee:
+       * salta de alegría o se encoge con duda, y un letrero de escena lo dice en grande. */
+      stage.dataset.conseq = ok ? 'ok' : 'fail';
+      charFig.classList.remove('gm-conseq--ok', 'gm-conseq--fail'); void charFig.offsetWidth;
+      charFig.classList.add(ok ? 'gm-conseq--ok' : 'gm-conseq--fail');
+      const conseq = el('p', (ok ? '✓ ' : '… ') + shortWho(ep.who) + (ok ? ' sonríe: tu frase movió la escena.' : ' se queda esperando: la escena pide otra frase.'), 'gm-conseq ' + (ok ? 'is-ok' : 'is-fail'));
+      conseq.setAttribute('role', 'status');
+      fb.prepend(conseq);
       sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong'); react(ok ? 'celebra' : 'piensa'); if (ok) sparkleBurst(); else resetCombo(); buzz(ok ? 18 : 30);
       setSpeaker('otro'); showSubs(d.decision.options[d.decision.correct], ok ? ep.ok : ep.fail); narrator.explain([['es', (ok ? '¡Eso es! ' : 'Casi. ') + (ok ? ep.ok : ep.fail)]]);
       stageClock.hidden = true;
