@@ -598,3 +598,13 @@ test('mejora 12/50: Kelffren avanza sobre la barra de progreso (enganche)', asyn
   assert.ok(player.includes("liveKf.style.left = 'calc(' + pct"), 'Kelffren se mueve con el avance');
   assert.ok(css.includes('.gm-livebar-kf{'), 'estilo del marcador');
 });
+
+test('mejora 13/50: reacción distinta al acertar, fallar y completar (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 13/50 enganche'), 'marcador mejora 13');
+  assert.ok(player.includes("reactFx('completa')"), 'reacción al completar episodio');
+  assert.ok(player.includes('REACT_TXT'), 'textos de reacción por tipo');
+  assert.ok(css.includes('@keyframes gm-kf-bounce') && css.includes('@keyframes gm-kf-tilt'), 'animaciones distintas acierto/fallo');
+});
