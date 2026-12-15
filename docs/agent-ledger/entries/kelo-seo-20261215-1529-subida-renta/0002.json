@@ -1,0 +1,21 @@
+{
+  "task": "kelo-seo-20261215-1529-subida-renta",
+  "agent": "muse",
+  "branch": "seo/subida-renta-diseno18",
+  "seq": 2,
+  "time": "2026-12-15T15:31:40.073915-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion subida de renta enlazada hub/blog/sitemap/llms + hover suave en tarjetas de frase",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-suben-la-renta-de-tu-apartamento/index.html",
+    "hub/blog/sitemap 58/llms",
+    "aprende.css diseno 18"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}
