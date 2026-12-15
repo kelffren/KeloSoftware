@@ -176,16 +176,6 @@
    "modo": "siguiente"
   },
   {
-   "id": "kelo-ingles-que-paga-mod06-barberia-20261214",
-   "tipo": "video",
-   "nombre": "INGLÉS QUE PAGA 6: en la barbería te cortan como quieren, di esto y sales como quieres",
-   "titulo": "INGLÉS QUE PAGA 6: en la barbería te cortan como quieren, di esto y sales como quieres",
-   "fecha": "2026-12-14T20:13:48-05:00",
-   "url": "https://muse.ai/files/1271298526072844/1030695016144998/l9wxtp80j9hq2fs6ojfkt8kw/ingles-que-paga-modulo-06-barberia-v1.mp4",
-   "sha256": "7e3be425f58933e886611b40e880d8927a6296b9c8a05d7406023e44121051e2",
-   "modo": "bolsa"
-  },
-  {
    "id": "kelo-controlador-publicidad-prueba-20261214-1531",
    "tipo": "audiencia",
    "accion": "anunciar",
@@ -677,6 +667,16 @@
    "fecha": "2026-12-15T09:41:46-05:00",
    "url": "https://muse.ai/files/1271298526072844/30265957419663269/cyzks4q7w1mink3x11g85szl/ingles-que-paga-modulo-05-farmacia-v1.mp4",
    "sha256": "4e236ce28d4c24f76162564db73c6d769b654d973c4a5b37ec58211a32361e49",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod06-barberia-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 6: en la barbería te cortan como quieren, di esto y sales como quieres",
+   "titulo": "INGLÉS QUE PAGA 6: en la barbería te cortan como quieren, di esto y sales como quieres",
+   "fecha": "2026-12-15T09:42:21-05:00",
+   "url": "https://muse.ai/files/1271298526072844/925318610604870/oll57zaubjx6fgba0e6a9wxl/ingles-que-paga-modulo-06-barberia-v1.mp4",
+   "sha256": "b4f4c3e689a77cb4ae1639aaa25222491c9279bab049af6b7aba53785bc884cf",
    "modo": "bolsa"
   }
  ]
