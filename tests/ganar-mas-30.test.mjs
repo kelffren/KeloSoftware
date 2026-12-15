@@ -859,3 +859,12 @@ test('mejora 39/50: duelo contra tu yo de ayer, tu tiempo a batir (enganche)', a
   assert.ok(ui.includes('Duelo contra tu yo de ayer'), 'Duelo contra tu yo de ayer');
   assert.ok(css.includes('.gm-duel{'), '.gm-duel{');
 });
+
+test('mejora 40/50: liga semanal sana contra tu propio récord (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(ui.includes('mejora 40/50 enganche'), 'mejora 40/50 enganche');
+  assert.ok(ui.includes('Liga semanal'), 'Liga semanal');
+  assert.ok(css.includes('.gm-league{'), '.gm-league{');
+});

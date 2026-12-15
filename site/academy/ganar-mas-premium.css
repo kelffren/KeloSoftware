@@ -1014,3 +1014,13 @@
 .gm-duel-clock{margin:12px 0 6px;font-size:22px;font-weight:900;color:#ffb35c}
 .gm-duel-txt{margin:0 0 12px;color:#f5f5f7;font-weight:700;line-height:1.45}
 .gm-duel-go{margin:0 auto}
+
+/* mejora 40/50 enganche: liga semanal contra tu récord */
+.gm-league{margin:14px 16px;padding:16px;border-radius:18px;background:rgba(196,163,106,.08);border:1px solid rgba(212,175,55,.45)}
+.gm-league-txt{margin:8px 0;color:#f0d488;font-weight:700;text-align:center;line-height:1.45}
+.gm-league-row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.gm-league-label{flex:0 0 118px;color:#f5f5f7;font-weight:800;font-size:13.5px}
+.gm-league-track{flex:1;height:16px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.gm-league-fill{display:block;height:100%;border-radius:99px;background:rgba(216,207,184,.55)}
+.gm-league-fill.is-gold{background:linear-gradient(90deg,#b8912f,#e8c766,#fff3c4);box-shadow:0 0 12px rgba(232,199,102,.8)}
+.gm-league-num{flex:0 0 52px;color:#e8c766;text-align:right}
