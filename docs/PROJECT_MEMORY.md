@@ -1,5 +1,9 @@
 # Memoria operativa KELO Software
 
+## 2026-12-15 UTC · Codex · Una fiesta en el Bronx · PR #469
+- e4393e2, 4d1c099 y 460f21d. Tres agentes probaron con distintos perfiles y un cuarto recorrió el curso original. La primera ronda señaló preguntas ambiguas, pérdida de Memoria y falta de un siguiente paso. En otra ronda eligieron continuar a escenas y rutas. La última repetición del perfil avanzado se interrumpió por cuota. Ambas rutas de cocina se verificaron después en Chromium.
+- Integrado main 58cfd4c. Node 56/56 y Chromium local con vista móvil, 484 ejercicios, 11 cofres, 11 exámenes, 29 tareas A1, ceremonia y 89 palabras. Doce rutas del pasaporte más el cierre en web local y HTML empaquetado por HTTP. Se confirmó la parte oral manualmente en la interfaz de prueba, sin evaluar reconocimiento real. Sin medición humana, sin publicación. Persisten el fallo histórico del registro y el de Cinematic English en Academy.
+
 ## 2026-12-15 UTC · Codex · Retención de KeloLingo · #469
 - Rama codex/lingo-retencion-85cf, commits 8290a5c, fbce8b3 (integra #470) y e112a58. Sin migración externa. Bienvenida con pregunta, guardado, acción móvil, metas por aciertos, día local, repaso, calendario voluntario, modo texto, gemas automáticas y liga local con récord.
 - Node 52/52, cinco regresiones con zona Nueva York y Chromium móvil con reloj simulado PASS. El registro global falla en 20261206-muse-academy-cinematic-english-05/0002 ya en la base. Sin cambiar el histórico. Pendientes revisión, verificación física y publicación autorizada. Ver site/lingo/README.md.

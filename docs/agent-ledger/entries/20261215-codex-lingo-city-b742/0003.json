@@ -1,0 +1,86 @@
+{
+  "task": "20261215-codex-lingo-city-b742",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/lingo-retencion-85cf",
+  "base": "7338653a8def6799c69dd387420b84099537fd75",
+  "summary": "Campaña completa de KeloLingo y rondas de juego con agentes",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/agent-ledger/entries/20261215-codex-lingo-85cf/0001.json",
+    "docs/agent-ledger/entries/20261215-codex-lingo-85cf/0002.json",
+    "docs/agent-ledger/entries/20261215-codex-lingo-85cf/0003.json",
+    "docs/agent-ledger/entries/20261215-codex-lingo-city-b742/0001.json",
+    "docs/agent-ledger/entries/20261215-codex-lingo-city-b742/0002.json",
+    "site/lingo/README.md",
+    "site/lingo/audio.mjs",
+    "site/lingo/city.mjs",
+    "site/lingo/companion.mjs",
+    "site/lingo/content.mjs",
+    "site/lingo/engine.mjs",
+    "site/lingo/index.html",
+    "site/lingo/juice.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo-adventure.py",
+    "tests/kelolingo-assets.test.mjs",
+    "tests/kelolingo-city.test.mjs",
+    "tests/kelolingo-course.py",
+    "tests/kelolingo-p0.test.mjs",
+    "tests/kelolingo-retention.py",
+    "tests/kelolingo-retention.test.mjs",
+    "tests/kelolingo-v4.test.mjs",
+    "tests/kelolingo-v5.test.mjs",
+    "docs/agent-ledger/entries/20261215-codex-lingo-city-b742/"
+  ],
+  "changes": [
+    "Campaña y variantes verificadas en Chromium. Integración con el curso de main 58cfd4c y corrección de la escritura A1."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelolingo*.test.mjs",
+      "result": "PASS",
+      "evidence": "Suite local"
+    },
+    {
+      "command": "python tests/kelolingo-adventure.py",
+      "result": "PASS",
+      "evidence": "Chromium en ambas versiones. 12 rutas y 21 estrellas"
+    },
+    {
+      "command": "python tests/kelolingo-course.py",
+      "result": "PASS",
+      "evidence": "484 ejercicios, ceremonia, 11 exámenes, puerta A1 y 89 palabras"
+    },
+    {
+      "command": "python tests/kelolingo-retention.py",
+      "result": "PASS",
+      "evidence": "Regreso D1, recarga y repaso"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "20261206-muse-academy-cinematic-english-05/0002"
+    },
+    {
+      "command": "node --test tests/academy.test.mjs",
+      "result": "FAIL",
+      "evidence": "Cinematic English, 53 de 54"
+    }
+  ],
+  "blockers": [
+    "Ledger histórico inválido en main",
+    "Academy Cinematic English exige ganarMasCard en tests/academy.test.mjs:49."
+  ],
+  "related": [],
+  "next": "Revisión humana y resolución de los fallos externos al juego antes de producción.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-15T19:58:50.728Z",
+  "previous": "46498046915540fd6c6de37bf12ba9204de71ca874dbc6ea0af626c94cc5bc86"
+}
