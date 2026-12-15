@@ -1355,6 +1355,36 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         el('p', 'Y si un día no puedes, no pasa nada: la llama te espera, sin culpa.', 'gm-streak-note'));
       card.append(fire);
     }
+    /* mejora 34/50 enganche: meta diaria elegida por ti (1, 2 o 3 lecciones) con anillo que se cierra.
+     * Clave separada: nunca toca el progreso del curso. */
+    if (!isReview) {
+      const META_KEY = 'kelo-ganar-mas-meta-v1';
+      const today = new Date().toDateString();
+      let meta = { date: today, goal: 1, done: 0 };
+      try { const v = JSON.parse(storage.getItem(META_KEY) || 'null'); if (v && v.date === today) meta = v; else if (v) meta.goal = v.goal || 1; } catch {}
+      meta.done = (meta.done || 0) + 1;
+      const saveMeta = () => { try { storage.setItem(META_KEY, JSON.stringify(meta)); } catch {} };
+      saveMeta();
+      const box = el('div', undefined, 'gm-goal');
+      const ring = el('div', undefined, 'gm-goal-ring');
+      const ringTxt = el('strong', '', 'gm-goal-num');
+      ring.append(ringTxt);
+      const paint = () => {
+        const pct = Math.min(100, Math.round((meta.done / meta.goal) * 100));
+        ring.style.background = 'conic-gradient(#e8c766 ' + pct + '%, rgba(255,255,255,.12) ' + pct + '%)';
+        ringTxt.textContent = meta.done + '/' + meta.goal;
+        msg.textContent = meta.done >= meta.goal ? 'Meta de hoy cerrada. Tú mandas: ¿una más o mañana?' : 'Vas ' + meta.done + ' de ' + meta.goal + ' hoy. El anillo se cierra contigo.';
+      };
+      const msg = el('p', '', 'gm-goal-txt');
+      const picks = el('div', undefined, 'gm-goal-picks');
+      [1, 2, 3].forEach(g => {
+        const b = btn(g + (g === 1 ? ' lección' : ' lecciones'), () => { meta.goal = g; saveMeta(); paint(); picks.querySelectorAll('button').forEach(x => x.classList.toggle('is-on', x === b)); }, 'gm-goal-pick' + (meta.goal === g ? ' is-on' : ''));
+        picks.append(b);
+      });
+      box.append(el('p', '🎯 Tu meta de hoy, elegida por ti', 'gm-goal-title'), ring, msg, picks);
+      paint();
+      card.append(box);
+    }
     /* mejora 21/50 enganche: cofre de frase secreta — se abre con lección sin fallos;
      * si hoy hubo fallos, el cofre espera mañana sin culpa y la frase sigue tapada. */
     if (!isReview) {
