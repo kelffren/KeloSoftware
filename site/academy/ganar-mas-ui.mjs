@@ -141,6 +141,14 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
   const heroText=el('div',undefined,'gme-map-hero-text');
   heroText.append(el('p','30 conversaciones','gme-eyebrow'),el('h1','Tu ruta'),el('p','Día '+Math.min(Math.max(cur,1),30)+' de 30'));
   hero.append(heroImg,el('div',undefined,'gme-hero-shade'),heroText);wrap.append(hero);
+  /* mejora 36/50 enganche: mapa Tu ruta — camino iluminado en oro hasta tu día, resto en penumbra */
+  {const goldDone=Object.values(plan30d.days).filter(x=>x?.done).length;
+   const gold=el('section',undefined,'gm-gold-path');gold.setAttribute('aria-label','Tu camino en oro: '+goldDone+' de 30 días iluminados');
+   const track=el('div',undefined,'gm-gold-track');const fill=el('span',undefined,'gm-gold-fill');
+   fill.style.width=Math.round(goldDone/30*100)+'%';track.append(fill);
+   gold.append(el('p','✨ Tu camino en oro · '+goldDone+' de 30 días iluminados','gm-gold-title'),track,
+     el('p',goldDone>=30?'Toda la ruta brilla: la iluminaste tú.':'Lo dorado ya es tuyo. Lo que sigue espera en penumbra, a un día de encenderse.','gm-gold-txt'));
+   wrap.append(gold);}
   let week=Math.min(4,Math.ceil(Math.min(Math.max(cur,1),30)/7));
   const lockNote=el('p','','gme-week-sub');lockNote.setAttribute('role','status');lockNote.hidden=true; /* ciclo 33 */
   const tabs=el('div',undefined,'gme-week-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Semanas del curso');
@@ -158,6 +166,7 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
       const title=isClosing?(week===1?'Tu primera conversación':week===2?'HITO 2 · Hablar con tu jefe sin miedo':week===3?'HITO 3 · Contar tu historia':'HITO FINAL · Tu conversación de 10 minutos'):(week===1?GME_WEEK1_TITLES[d]:GME_TITLES[d-1]);
       const li=el('li');
       const row=btn(undefined,()=>{if(!locked)onOpenDay?.(d,'day');else{lockNote.hidden=false;lockNote.textContent='El Día '+d+' se abre al terminar el Día '+cur+' de hoy. Sin saltos: una conversación por día y la historia se entiende.';lockNote.scrollIntoView({behavior:'smooth',block:'center'})}},'gme-tl-row' /* ciclo 42: aviso de candado visible donde tocas, no arriba fuera de pantalla */+(isClosing?' closing':''));
+      row.classList.add(done?'gm-gold-done':isNext?'gm-gold-now':'gm-dim'); /* mejora 36/50 enganche: oro hasta tu día, penumbra después */
       if(locked)row.setAttribute('aria-disabled','true');
       row.setAttribute('aria-label','Día '+d+': '+title+(done?' (completado, repasar)':isNext?' (hoy)':' (bloqueado)'));
       const num=el('span',undefined,'gme-tl-num'+(isNext?' on':done?' done':''));if(done&&!isNext)num.innerHTML=GME_SVG.check;else num.textContent=String(d);

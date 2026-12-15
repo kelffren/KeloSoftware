@@ -968,3 +968,15 @@
 .gm-tomorrow-title{margin:0 0 8px;font-weight:900;color:#ffb35c;font-size:16px}
 .gm-tomorrow-txt{margin:0;color:#f5f5f7;font-weight:700;line-height:1.45}
 .gm-tomorrow-note{margin:12px 0 8px;color:#d8cfb8;font-size:13.5px}
+
+/* mejora 36/50 enganche: mapa en oro y penumbra */
+.gm-gold-path{margin:14px 16px;padding:16px;border-radius:18px;background:linear-gradient(160deg,rgba(232,199,102,.18),rgba(20,16,10,.45));border:1px solid rgba(232,199,102,.55)}
+.gm-gold-title{margin:0 0 10px;font-weight:900;color:#e8c766;font-size:16px;text-align:center}
+.gm-gold-track{height:14px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.gm-gold-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8912f,#e8c766,#fff3c4);box-shadow:0 0 14px rgba(232,199,102,.8)}
+.gm-gold-txt{margin:10px 0 0;color:#f0d488;font-weight:700;text-align:center;font-size:14px}
+.gme-tl-row.gm-gold-done .gme-tl-card{border:1px solid rgba(232,199,102,.85);box-shadow:0 0 16px rgba(232,199,102,.35)}
+.gme-tl-row.gm-gold-now .gme-tl-card{border:2px solid #e8c766;box-shadow:0 0 22px rgba(232,199,102,.65);animation:gm-gold-pulse 1.6s ease-in-out infinite}
+.gme-tl-row.gm-dim{opacity:.62;filter:saturate(.45)}
+@keyframes gm-gold-pulse{0%,100%{box-shadow:0 0 12px rgba(232,199,102,.45)}50%{box-shadow:0 0 26px rgba(232,199,102,.85)}}
+@media (prefers-reduced-motion:reduce){.gme-tl-row.gm-gold-now .gme-tl-card{animation:none}}
