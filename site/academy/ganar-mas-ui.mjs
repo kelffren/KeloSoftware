@@ -351,6 +351,7 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
       b.append(icon('refresh',16),el('span','Día '+c.day+' · «'+personalizeText(d.voice,plan30d.profile)+'»'));
       srs.append(b);
     }
+    if(due.length>5)srs.append(el('p','Y '+(due.length-5)+' repasos más esperando hoy: al terminar estos, los siguientes aparecen aquí. Nada se pierde.','ac-sub')); // ciclo 19: ningún repaso queda invisible
     page.append(srs);
   }
 
