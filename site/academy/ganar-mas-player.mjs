@@ -240,6 +240,14 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* mejora 13/50 enganche: reacción de Kelffren distinta y visible al acertar, fallar y completar */
   const reactBadge = el('span', '', 'gm-react-badge'); reactBadge.hidden = true; reactBadge.setAttribute('aria-hidden', 'true');
   kfWrap.append(reactBadge);
+  /* mejora 47/50 enganche: Kelffren vivo en cada pantalla — mira hacia tu toque y parpadea */
+  const kfLid = el('span', undefined, 'gm-kf-lid'); kfLid.setAttribute('aria-hidden', 'true'); kfWrap.append(kfLid);
+  root.addEventListener('pointerdown', e => { try { const r = kfWrap.getBoundingClientRect();
+    const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / Math.max(1, innerWidth / 2)));
+    kfWrap.style.setProperty('--kf-look', (dx * 7).toFixed(1) + 'px'); kfWrap.classList.add('gm-kf--looking');
+    later(() => kfWrap.classList.remove('gm-kf--looking'), 1600); } catch {} });
+  every(() => { if (disposed || reduced()) return; kfWrap.classList.add('gm-kf--blink');
+    later(() => kfWrap.classList.remove('gm-kf--blink'), 180); }, 3400);
   const REACT_TXT = { acierto: ['¡Eso!', '¡Así se dice!', '¡Lo tienes!'], fallo: ['Casi…', 'Piensa conmigo', 'Otra vez, tú puedes'], completa: ['¡Episodio ganado!'] };
   function reactFx(kind) {
     stage.dataset.react = kind;

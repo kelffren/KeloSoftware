@@ -922,3 +922,12 @@ test('mejora 46/50: ambiente sonoro real por escena bajo la voz (enganche)', asy
   assert.ok(player.includes('Ambiente: la clínica'), 'Ambiente: la clínica');
   assert.ok(css.includes('.gm-amb-chip{'), '.gm-amb-chip{');
 });
+
+test('mejora 47/50: Kelffren mira hacia tu toque y parpadea (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 47/50 enganche'), 'mejora 47/50 enganche');
+  assert.ok(player.includes('--kf-look'), '--kf-look');
+  assert.ok(css.includes('.gm-kf--blink .gm-kf-lid{'), '.gm-kf--blink .gm-kf-lid{');
+});
