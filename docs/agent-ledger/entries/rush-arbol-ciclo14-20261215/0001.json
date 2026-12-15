@@ -1,0 +1,25 @@
+{
+  "task": "rush-arbol-ciclo14-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-arbol-ciclo14-20261215",
+  "base": "065267181ab9daaea05519aa9592dc37e20469aa",
+  "summary": "SFX familia oficial verificable por red: tocar clickNav, acierto correct_0..4 según combo, combo streak, error suave wrong, encender coin, nivel levelUp, misión finish+dailyStreak; cero osciladores; ceremonia desplazada a la derecha (cara libre). Pasada jugando 390x844: nuevo 0/721 -> práctica BE-IN-WELL combo x3 -> 3/721 misión completa celebrada; error corta combo; modal +18 con 12 chips +6 más y 18/721 = cabecera = bus (raíz 2 aparte); casi-nivel GOOD a 15 de N7; red ogg 200 coin/correct_0/1/2/streak/finish/dailyStreak/wrong; capturas ciclo12/14 miradas; único <44 c-seguir por scale oculto (min-height 50).",
+  "paths": [
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "tests/arbol.test.mjs",
+    "docs/agent-ledger/entries/rush-arbol-ciclo14-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Re-auditoría 3 / ojo-oído fundador iPhone",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T12:29:19.000Z",
+  "previous": null
+}

@@ -192,7 +192,7 @@ body.nordico .bres .b-sig{color:#a9c6cc}
 body.nordico .bfiltro.activa{background:linear-gradient(180deg,#ffe9a8,#f5b81e);color:#4a2f05}
 :focus-visible{outline:3px solid #f0a818;outline-offset:2px}body.nordico #mision .m-hoy .racha{color:#ffb81e}
 /* ceremonia de encendido/nivel */
-#ceremonia{position:fixed;left:50%;top:40%;z-index:10;width:min(300px,86vw);max-height:62dvh;overflow:auto;text-align:center;
+#ceremonia{position:fixed;left:57.5%;top:42%;z-index:10;width:min(308px,79vw);max-height:62dvh;overflow:auto;text-align:center;
  transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,1.6,.4,1);
  padding:14px 16px 12px;border:2.5px solid #f0a818;border-radius:20px;color:#3d2a1a;
  background:radial-gradient(ellipse 260px 120px at 50% -10%,rgba(255,233,168,.95),rgba(255,233,168,0) 65%),linear-gradient(180deg,#fffdf8,#f7ecd2);
@@ -1198,14 +1198,15 @@ function registrarAcierto(palabra,origen,base){progresoReal();const i=indice.get
   if(n.nv>nvAntes&&grupos.size<2)avisa(n.nv>=9?`🏆 ${n.word.toUpperCase()} llegó a Nivel 9 · ${n.pts.toLocaleString('es')} pts y sigue sumando`
     :`🌳 ${n.word.toUpperCase()} subió a Nivel ${n.nv} · ${n.pts.toLocaleString('es')} pts`);
   else if(!estaba)avisa(n.oficial?`✦ ${n.word.toUpperCase()} se encendió · ${progresoTotal().enc}/721 encendidas`:`🌱 ${n.word.toUpperCase()} encendido en la raíz de saludos (fuera de las 721)`);
-  if(typeof suena==='function')suena(n.nv>nvAntes?'nivel':!estaba?'encender':'acierto');
+  if(typeof suena==='function')suena(n.nv>nvAntes?'nivel':!estaba?'encender':comboSonido>=2?'acierto'+Math.min(4,comboSonido-1):'acierto');
   if(n.nv>nvAntes&&typeof ceremonia==='function')ceremonia(n.nv>=9?`🏆 ¡${n.word.toUpperCase()} en Nivel 9!`:`🌳 ¡${n.word.toUpperCase()} subió a Nivel ${n.nv}!`,`${n.pts.toLocaleString('es')} pts${n.nv>=9?' y sigue sumando sin techo':' · faltan '+(UMBRALES[n.nv+1]-n.pts)+' para Nivel '+(n.nv+1)}`);
   if(seleccionada===n)muestraFicha(n);contador();return true}
 function registrarFallo(palabra,origen){const i=indice.get(String(palabra).toLowerCase());
   if(i==null)return false;const n=nodos[i];
   const nuevoFallo=!n.t;
   if(nuevoFallo){n.t=Date.now();n.f=origen||'Árbol';n.pts+=5;sincroniza(n);ignicion(n,'descubrir')}
-  n.i++;n.u=Date.now();guarda();
+  n.i++;n.u=Date.now();guarda();comboSonido=0;
+  if(typeof suena==='function')suena('error');
   if(seleccionada===nodos[i])muestraFicha(nodos[i]);return true}
 window.KeloArbol={registrarAcierto,registrarFallo,registrarVista,total:()=>nodos.length,oficiales:()=>OFICIALES.length,
   maestria:p=>{const i=indice.get(String(p).toLowerCase());return i==null?null:nodos[i].p},
@@ -1220,7 +1221,7 @@ $('#altavoz').onclick=()=>seleccionada&&escucha(seleccionada);
 /* --- practicar encadenado (ciclo 13): el mapa también es juego.
    Acierto -> combo/racha de sesión + jugo + siguiente palabra cercana ya
    propuesta («una más») sin salir del Árbol. Error suave: combo a 0. --- */
-let reto=null,comboSesion=0,aciertosSesion=0,siguienteReto=null;
+let reto=null,comboSesion=0,aciertosSesion=0,siguienteReto=null,comboSonido=0;
 function pintaCombo(pop){const el=$('#reto-combo');
   el.innerHTML=comboSesion>=2?`<span class="${pop?'pop':''}">🔥 Combo ×${comboSesion}</span> · ${aciertosSesion} acierto${aciertosSesion>1?'s':''} en esta sesión`
     :aciertosSesion?`✦ ${aciertosSesion} acierto${aciertosSesion>1?'s':''} en esta sesión · encadena el siguiente`
@@ -1244,7 +1245,8 @@ function abreReto(n){if(!n)return;reto=n;registrarVista(reto.word,'Árbol');mues
     b.onclick=()=>{if(b.disabled)return;
       if(op===reto.meaning){b.classList.add('bien');
         for(const x of caja.children)x.disabled=true;
-        comboSesion++;aciertosSesion++;pintaCombo(true);
+        comboSesion++;aciertosSesion++;comboSonido=comboSesion;pintaCombo(true);
+        if(comboSesion>=3&&typeof suena==='function')setTimeout(()=>suena('combo'),300);
         const cajaHoja=document.querySelector('#hoja-reto .caja');
         cajaHoja.classList.add('acierto-flash');setTimeout(()=>cajaHoja.classList.remove('acierto-flash'),650);
         diferirIgnicion=true;registrarAcierto(reto.word,'practica');diferirIgnicion=false;escucha(reto);
@@ -1275,7 +1277,7 @@ $('#reto-cerrar').onclick=()=>{$('#hoja-reto').classList.remove('abierta');
 window.KeloArbol.practica=()=>({combo:comboSesion,aciertos:aciertosSesion,actual:reto?reto.word:null,
   siguiente:siguienteReto?siguienteReto.word:null});
 /* --- opciones --- */
-$('#opciones').onclick=()=>$('#hoja-opciones').classList.add('abierta');
+$('#opciones').onclick=()=>{$('#hoja-opciones').classList.add('abierta');if(typeof suena==='function')suena('tocar')};
 $('#op-cerrar').onclick=()=>$('#hoja-opciones').classList.remove('abierta');
 /* Confirmación dura: un toque NUNCA borra. Paso 1 explica qué se pierde con
    tus números reales; solo el botón rojo del paso 2 ejecuta. Antes de borrar
@@ -1319,8 +1321,8 @@ $('#op-respaldo').onclick=()=>pedirConfirmacion(()=>{
   textoPerdida()+' Se sustituirá por el respaldo guardado.','Sí, recuperar el respaldo',true);
 pintaRespaldo();
 /* --- botones de cámara --- */
-$('#brujula').onclick=vistaRaiz;
-$('#vista-completa').onclick=()=>{vistaCompleta();avisa('Tu territorio completo: 721 palabras')};
+$('#brujula').onclick=()=>{vistaRaiz();if(typeof suena==='function')suena('tocar')};
+$('#vista-completa').onclick=()=>{vistaCompleta();avisa('Tu territorio completo: 721 palabras');if(typeof suena==='function')suena('tocar')};
 $('#ultima').onclick=()=>{const n=nodos[indice.get(ultima)]||nodos[0];
   vuelaA(n.x,n.y,Math.min(W/900,H/1050));muestraFicha(n)};
 /* --- arrastrar, pellizcar, tocar --- */
@@ -1448,7 +1450,13 @@ function pintaMision(){const t=totales(),clave=t.enc+'|'+t.pts;
     $('#m-aqui').textContent=casi?'ver '+casi.n.word.toUpperCase():'ver mi árbol'}}
 /* sonido: solo familia oficial ya en el repo (sfx de KeloLingo, PR #493).
    Cero osciladores. Se desbloquea con el primer toque; silencio guardado. */
+/* cada acción del mapa suena con la familia oficial (verificable por red):
+   tocar nodo clickNav · acierto correct_0..4 según combo · combo streak ·
+   error suave wrong · encender coin · nivel levelUp · misión finish+dailyStreak */
 const SFX={encender:'../lingo/assets/sfx/coin.ogg',acierto:'../lingo/assets/sfx/correct_0.ogg',
+ acierto1:'../lingo/assets/sfx/correct_1.ogg',acierto2:'../lingo/assets/sfx/correct_2.ogg',
+ acierto3:'../lingo/assets/sfx/correct_3.ogg',acierto4:'../lingo/assets/sfx/correct_4.ogg',
+ combo:'../lingo/assets/sfx/streak.ogg',error:'../lingo/assets/sfx/wrong.ogg',
  nivel:'../lingo/assets/sfx/levelUp.ogg',tocar:'../lingo/assets/sfx/clickNav.ogg',
  mision:'../lingo/assets/sfx/finish.ogg',racha:'../lingo/assets/sfx/dailyStreak.ogg'};
 const SONIDO_CLAVE='kelo-arbol-sonido';let sonidoOn=true,audioListo=false;const sfxCache={};
@@ -1479,7 +1487,7 @@ function ceremonia(titulo,detalle,chips){const kf=$('#m-kelffren');
   ceremoniaTimer=setTimeout(()=>$('#ceremonia').classList.remove('ver'),5200)}
 $('#c-seguir').onclick=()=>{$('#ceremonia').classList.remove('ver');suena('tocar');
   if(misionNodo){muestraFicha(misionNodo);vuelaA(misionNodo.x,misionNodo.y,Math.min(W/900,H/1050))}};
-window.KeloArbol.suena=suena;window.KeloArbol.ceremonia=ceremonia;
+window.KeloArbol.suena=suena;window.KeloArbol.ceremonia=ceremonia;window.KeloArbol.sfx=()=>Object.assign({},SFX);
 /* casi-logro: el motor. Palabra más cerca de subir + próximo hito de encendidas */
 const HITOS=[1,5,10,25,50,75,100,150,200,300,400,500,600,721];
 let casiNodo=null;
@@ -1495,7 +1503,7 @@ function pintaCasi(){const casi=casiNivel();casiNodo=casi?casi.n:null;
   $('#m-hito-txt').textContent=enc>=721?'🌳 721/721 · árbol completo'
     :hito-enc===1?(hito===1?'¡Enciende tu primera palabra!':`¡Te falta 1 palabra para ${hito} encendidas!`)
     :`Te faltan ${hito-enc} palabras para ${hito} encendidas (${enc}/721)`}
-$('#m-casi').onclick=()=>{if(!casiNodo)return;muestraFicha(casiNodo);
+$('#m-casi').onclick=()=>{if(!casiNodo)return;suena('tocar');muestraFicha(casiNodo);
   vuelaA(casiNodo.x,casiNodo.y,Math.min(W/900,H/1050));ignicion(casiNodo,'pulso')};
 /* misión del día + racha (clave NUEVA; kelo-arbol-v1 intacto):
    enciende 3 palabras nuevas hoy o suma +40 pts, lo que llegue antes. */
