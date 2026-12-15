@@ -162,7 +162,7 @@ export const CURRICULUM = [
 // Constructores de ejercicios (deterministas: mismos ids y opciones siempre)
 // ---------------------------------------------------------------------------
 
-const TYPES = ['SELECT', 'ASSIST', 'LISTEN_SELECT', 'LISTEN_WRITE', 'TRANSLATE_WRITE', 'MATCH', 'FILL', 'ORDER', 'TRUE_FALSE'];
+const TYPES = ['SELECT', 'ASSIST', 'LISTEN_SELECT', 'LISTEN_WRITE', 'TRANSLATE_WRITE', 'MATCH', 'FILL', 'ORDER', 'TRUE_FALSE', 'SPEAK'];
 
 /** Opciones de opción múltiple: la correcta + 3 distractores deterministas. */
 function optionsFor(lesson, wordIdx, field, seedKey) {
@@ -174,7 +174,7 @@ function optionsFor(lesson, wordIdx, field, seedKey) {
     .map(w => ({ text: w[field], correct: w === correct }));
 }
 
-/** Construye los 10 ejercicios de una lección. Orden fijo, tipos variados. */
+/** Construye los 11 ejercicios de una lección. Orden fijo, tipos variados; cierra hablando (SPEAK). */
 export function buildExercises(lesson) {
   const W = lesson.words, P = lesson.phrases, id = n => `${lesson.id}-x${n}`;
   const ex = [];
@@ -199,6 +199,7 @@ export function buildExercises(lesson) {
   ex.push({ id: id(9), type: 'TRUE_FALSE', question: `¿Verdadero o falso? «${tfWord.en}» significa «${isTrue ? tfWord.es : tfWrong}»`, say: tfWord.en, fon: tfWord.fon, answer: isTrue });
   const trPhrase = P[2];
   ex.push({ id: id(10), type: 'TRANSLATE_WRITE', question: `Escribe en inglés: «${trPhrase.es}»`, say: trPhrase.en, fon: trPhrase.fon, answer: trPhrase.en, accept: [trPhrase.en, trPhrase.en.replace(/[?.!,]/g, '')] });
+  ex.push({ id: id(11), type: 'SPEAK', question: `Dilo en voz alta: «${trPhrase.es}»`, say: trPhrase.en, fon: trPhrase.fon, answer: trPhrase.en, accept: [trPhrase.en] });
   return ex;
 }
 
@@ -230,7 +231,7 @@ export function validateCourse(course = COURSE) {
         if (ok.length !== 1) problems.push(`${e.id}: ${ok.length} respuestas correctas`);
         if (e.options.length < 3) problems.push(`${e.id}: menos de 3 opciones`);
       }
-      if (e.type === 'LISTEN_WRITE' || e.type === 'TRANSLATE_WRITE') { if (!e.answer || !e.accept?.length) problems.push(`${e.id}: sin respuesta válida`); }
+      if (e.type === 'LISTEN_WRITE' || e.type === 'TRANSLATE_WRITE' || e.type === 'SPEAK') { if (!e.answer || !e.accept?.length) problems.push(`${e.id}: sin respuesta válida`); }
       if (e.type === 'ORDER') { if ([...e.tokens].sort().join(' ') !== e.answer.replace(/[?.!,]/g, '').split(' ').sort().join(' ')) problems.push(`${e.id}: tokens no coinciden con la respuesta`); }
       if (e.type === 'MATCH') { if (!e.pairs || e.pairs.length !== 4) problems.push(`${e.id}: MATCH sin 4 pares`); }
       if (e.type === 'TRUE_FALSE' && typeof e.answer !== 'boolean') problems.push(`${e.id}: TRUE_FALSE sin respuesta booleana`);
@@ -238,6 +239,15 @@ export function validateCourse(course = COURSE) {
     }
   }
   return problems;
+}
+
+/** Puntuación de lo dicho (0-1): palabras de la frase que el micrófono reconoció.
+ *  Generosa con el acento: basta el 60% para darlo por dicho; nunca castiga. */
+export function scoreSpeech(exercise, transcript) {
+  const target = normalizeAnswer(exercise?.answer || exercise?.say || '').split(' ').filter(Boolean);
+  const heard = new Set(normalizeAnswer(transcript || '').split(' ').filter(Boolean));
+  if (!target.length || !heard.size) return 0;
+  return target.filter(w => heard.has(w)).length / target.length;
 }
 
 /** Comprueba una respuesta según el tipo de ejercicio. Pura y reutilizable. */
@@ -252,6 +262,7 @@ export function checkAnswer(exercise, given) {
       return (exercise.accept || [exercise.answer]).some(a => normalizeAnswer(a) === normalizeAnswer(given));
     case 'ORDER': return normalizeAnswer((given || []).map(i => exercise.tokens[i]).join(' ')) === normalizeAnswer(exercise.answer.replace(/[?.!,]/g, ''));
     case 'MATCH': return Array.isArray(given) && given.length === exercise.pairs.length && given.every((es, i) => es === exercise.pairs[i].es);
+    case 'SPEAK': return given === true || scoreSpeech(exercise, given) >= 0.6;
     default: return false;
   }
 }

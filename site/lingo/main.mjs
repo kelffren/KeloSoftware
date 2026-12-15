@@ -6,7 +6,7 @@
 // Regla KELO de lectura activa: al acertar, la respuesta correcta se lee en voz
 // alta (archivo de la KELO Audio Library o TTS robusto) en ese mismo momento.
 
-import { COURSE, ALL_EXERCISES, MEMORY_ROUNDS, checkAnswer, spokenAnswer } from './content.mjs';
+import { COURSE, ALL_EXERCISES, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech } from './content.mjs';
 import * as E from './engine.mjs';
 import * as R from './render.mjs';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
@@ -179,6 +179,7 @@ function answerReady() {
   if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE') return !!(ui.typed || '').trim();
   if (ex.type === 'ORDER') return (ui.order || []).length === ex.tokens.length;
   if (ex.type === 'MATCH') return Object.keys(ui.matched || {}).length === ex.pairs.length;
+  if (ex.type === 'SPEAK') return ui.spoke === true;
   return false;
 }
 function paintExercise(feedback = null) {
@@ -191,7 +192,7 @@ function paintExercise(feedback = null) {
   const lesson = session.lessonId ? lessonById.get(session.lessonId).lesson : null;
   const tip = session.index === 0 && lesson?.tip ? `<p class="kl-tip">${R.esc(lesson.tip)}</p>` : '';
   const ready = answerReady();
-  const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check${ready ? '' : ' is-wait'}" data-action="check">${ready ? 'Comprobar' : 'Elige una respuesta'}</button></div>`;
+  const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check${ready ? '' : ' is-wait'}" data-action="check">${ready ? 'Comprobar' : ex.type === 'SPEAK' ? 'Dilo en voz alta' : 'Elige una respuesta'}</button></div>`;
   show(`${R.auroraHTML()}<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}${R.comboMeterHTML(session.combo)}<div class="kl-lesson-body">${companion}${tip}<div class="kl-challenge">${R.exerciseHTML(ex, session.ui)}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
   if (feedback) root.querySelector('[data-action="next"]')?.focus({ preventScroll: true });
   else if (!feedback && (ex.type === 'LISTEN_SELECT' || ex.type === 'LISTEN_WRITE')) speakPrompt();
@@ -212,6 +213,33 @@ function showVoiceWarning() {
   root.prepend(note);
 }
 
+/** SPEAK: reconocimiento de voz si el navegador lo permite. Si no hay micrófono,
+ *  permiso o reconocimiento (iPhone incluido), avisa y deja la vía manual: nunca bloquea ni quita corazón. */
+function startSpeaking() {
+  const ex = currentExercise(); if (!ex || ex.type !== 'SPEAK') return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { session.ui.transcript = ''; session.ui.micUnavailable = true; sounds.tap();
+    const note = root.querySelector('.kl-speak-heard') || root.querySelector('.kl-challenge .kl-muted');
+    if (note) note.textContent = 'Este navegador no deja usar el micrófono aquí. Dilo en voz alta y marca «Ya lo dije en voz alta».';
+    return; }
+  try {
+    const rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 3;
+    session.ui.listening = true; paintExercise();
+    rec.onresult = ev => {
+      const alts = [...(ev.results?.[0] || [])].map(r => r.transcript || '');
+      const best = alts.sort((a, b) => scoreSpeech(ex, b) - scoreSpeech(ex, a))[0] || '';
+      session.ui.listening = false; session.ui.transcript = best;
+      if (scoreSpeech(ex, best) >= 0.6) { session.ui.spoke = true; session.ui.spokeViaMic = true; sounds.select(); }
+      paintExercise();
+    };
+    rec.onerror = () => { session.ui.listening = false; session.ui.transcript = ''; paintExercise();
+      const note = root.querySelector('.kl-challenge .kl-muted');
+      if (note) note.textContent = 'No se pudo usar el micrófono. Dilo en voz alta y marca «Ya lo dije en voz alta»: cuenta igual.'; };
+    rec.onend = () => { if (session?.ui.listening) { session.ui.listening = false; paintExercise(); } };
+    rec.start();
+  } catch { session.ui.listening = false; paintExercise(); }
+}
+
 function doCheck() {
   const ex = currentExercise(); if (!ex) return;
   const ui = session.ui;
@@ -221,6 +249,7 @@ function doCheck() {
   else if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE') { given = root.querySelector('[data-role="write-input"]')?.value || ''; if (!given.trim()) ready = false; }
   else if (ex.type === 'ORDER') { given = ui.order || []; if (given.length !== ex.tokens.length) ready = false; }
   else if (ex.type === 'MATCH') { given = Object.keys(ui.matched || {}).sort((a, b) => a - b).map(i => ui.matched[i]); if (given.length !== ex.pairs.length) ready = false; }
+  else if (ex.type === 'SPEAK') { given = ui.transcript && ui.spokeViaMic ? ui.transcript : true; if (!ui.spoke) ready = false; }
   if (!ready) { root.querySelector('.kl-challenge')?.classList.add('is-need'); return; }
 
   sounds.check();
@@ -377,6 +406,8 @@ root.addEventListener('click', ev => {
     session = null; sounds.clickNav(); go(back);
   }
   else if (action === 'listen') { sounds.tap(); speakPrompt(); }
+  else if (action === 'speak-self') { sounds.select(); session.ui.spoke = true; session.ui.spokeViaMic = false; paintExercise(); }
+  else if (action === 'speak-mic') { startSpeaking(); }
   else if (action === 'check') doCheck();
   else if (action === 'next') { sounds.tap(); doNext(); }
   else if (action === 'pick') { sounds.select(); session.ui.selected = Number(btn.dataset.index); session.ui.reveal = false; paintExercise(); }
