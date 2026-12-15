@@ -947,7 +947,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       const goNext = cta('Seguir ahora · Día ' + (d.n + 1) + ': ' + next.title, () => { dispose(); onNext(d.n + 1); });
       card.append(goNext);
     }
-    const back = cta(d.n >= 30 && !isReview ? 'Fin de temporada · Volver a la ruta' : 'Continuar mañana · Volver a la ruta', () => { dispose(); onDone?.(); });
+    const back = cta(isReview ? 'Repaso hecho · Volver a la ruta' : d.n >= 30 ? 'Fin de temporada · Volver a la ruta' : 'Continuar mañana · Volver a la ruta' // ciclo 41: repaso hecho no dice continuar mañana
+      , () => { dispose(); onDone?.(); });
     card.append(back);
   }
   const MILESTONE_TXT = { 7: 'Conversación de supervivencia completa.', 14: 'Hablar con tu jefe sin miedo.', 21: 'Contar tu historia completa.', 30: 'Conversación real de 10 minutos sin ayuda.' };

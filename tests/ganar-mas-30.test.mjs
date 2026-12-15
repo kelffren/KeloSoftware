@@ -390,3 +390,10 @@ test('grabadora que no arranca no finge grabar (ciclo 40 bucle curso)', async ()
   assert.ok(player.includes('grabadora que no arranca no finge grabar'), 'marcador ciclo 40');
   assert.ok(player.includes('Tu equipo no pudo grabar ahora'), 'aviso visible, sin callejón');
 });
+
+test('repaso hecho no dice continuar mañana (ciclo 41 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('Repaso hecho · Volver a la ruta'), 'salida del repaso bien rotulada');
+  assert.ok(player.includes('repaso hecho no dice continuar mañana'), 'marcador ciclo 41');
+});
