@@ -1,0 +1,25 @@
+{
+  "task": "20261214-muse-login-transparencia-burbujas-01",
+  "agent": "Muse",
+  "model": "Muse",
+  "type": "START",
+  "branch": "agent/muse/login-transparencia-burbujas",
+  "base": "ef481252dcbfceeb401f547ce77f4b9455cfa426",
+  "summary": "Restaurar transparencia de burbuja/chips del login Business OS tras PR #433. Solo CSS.",
+  "paths": [
+    "site/login-fog.css",
+    "docs/agent-ledger/entries/20261214-muse-login-transparencia-burbujas-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "PR #433"
+  ],
+  "next": "Editar CSS y abrir PR",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-14T21:55:00-05:00",
+  "previous": null
+}
