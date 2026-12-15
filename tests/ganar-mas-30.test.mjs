@@ -275,3 +275,10 @@ test('habla sin callejón si hoy no puedes hablar en voz alta (ciclo 25 bucle cu
   assert.ok(player.includes('gm30-quiet-rescue'), 'botón de rescate discreto');
   assert.ok(player.includes('Sin culpa: la frase quedó en tu repaso prioritario'), 'la frase no se regala: vuelve en repaso');
 });
+
+test('racha rota no es tu primer día (ciclo 26 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('Tu historia sigue ahí: hoy sumas un día más, sin presión'), 'veterano sin mensaje falso ni culpa');
+  assert.ok(ui.includes('readActivity(localStorage).length>0'), 'distingue nuevo de veterano por su historia');
+});
