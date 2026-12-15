@@ -243,3 +243,10 @@ test('decide acertado espera tu toque (ciclo 21 bucle curso): la explicación wh
   assert.ok(!player.includes('if (ok) later(() => stepExam(), 1400)'), 'fuera el auto-avance a 1,4 s al acertar');
   assert.ok(player.includes('ciclos 13+21'), 'acierto y fallo avanzan con tu toque');
 });
+
+test('comprensión suave acertada espera tu toque (ciclo 22 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(!player.includes('later(() => stepSoft(qi + 1), 1300)'), 'fuera el auto-avance a 1,3 s');
+  assert.ok(player.includes('Entendido · seguir a hablar'), 'última lleva a hablar con tu toque');
+});
