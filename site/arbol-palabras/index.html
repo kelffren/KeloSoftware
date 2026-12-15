@@ -110,9 +110,9 @@ body.nordico #confirmar{background:linear-gradient(180deg,#2b1214,#1a0b0e);color
 .marca b{position:absolute;top:15px;left:50%;transform:translateX(-50%);font-family:Cinzel,Georgia,serif;
  font-size:9.5px;font-weight:700;color:#8a7550}
 .marca.pasada{background:rgba(255,244,200,.95)}
-#f-pie{display:flex;align-items:center;gap:12px;margin-top:2px}
-#f-detalle{flex:1;min-width:0;font-size:14.5px;font-weight:600;color:#6b5130;white-space:nowrap;line-height:1.2}
-#practicar{flex:0 0 auto;border:2px solid #ffe9a8;border-radius:11px;cursor:pointer;padding:10px 17px;
+#f-pie{display:flex;align-items:center;gap:10px;margin-top:2px;flex-wrap:wrap}
+#f-detalle{flex:1 1 130px;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14.5px;font-weight:600;color:#6b5130;white-space:nowrap;line-height:1.2}
+#practicar{flex:1 1 auto;min-height:48px;border:2px solid #ffe9a8;border-radius:11px;cursor:pointer;padding:10px 17px;
  font-family:Cinzel,Georgia,serif;font-weight:900;font-size:16.5px;letter-spacing:.04em;color:#4a2f05;
  background:linear-gradient(180deg,#ffe9a8,#f5b81e 55%,#d18f0a);
  box-shadow:0 4px 14px rgba(209,143,10,.5),inset 0 1px 0 #fffbe9}
@@ -192,14 +192,14 @@ body.nordico .bres .b-sig{color:#a9c6cc}
 body.nordico .bfiltro.activa{background:linear-gradient(180deg,#ffe9a8,#f5b81e);color:#4a2f05}
 :focus-visible{outline:3px solid #f0a818;outline-offset:2px}body.nordico #mision .m-hoy .racha{color:#ffb81e}
 /* ceremonia de encendido/nivel */
-#ceremonia{position:fixed;left:50%;top:34%;z-index:10;width:min(320px,88vw);text-align:center;
+#ceremonia{position:fixed;left:50%;top:40%;z-index:10;width:min(300px,86vw);max-height:62dvh;overflow:auto;text-align:center;
  transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,1.6,.4,1);
- padding:20px 18px 16px;border:2.5px solid #f0a818;border-radius:20px;color:#3d2a1a;
+ padding:14px 16px 12px;border:2.5px solid #f0a818;border-radius:20px;color:#3d2a1a;
  background:radial-gradient(ellipse 260px 120px at 50% -10%,rgba(255,233,168,.95),rgba(255,233,168,0) 65%),linear-gradient(180deg,#fffdf8,#f7ecd2);
  box-shadow:0 18px 50px rgba(60,40,0,.5),0 0 40px rgba(245,184,30,.45)}
 #ceremonia.ver{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
-#ceremonia .c-estrella{font-size:40px;line-height:1;color:#d18f0a;text-shadow:0 0 18px rgba(245,184,30,.9)}
-#ceremonia .c-titulo{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:24px;line-height:1.15;margin-top:6px}
+#ceremonia .c-estrella{font-size:30px;line-height:1;color:#d18f0a;text-shadow:0 0 18px rgba(245,184,30,.9)}
+#ceremonia .c-titulo{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:21px;line-height:1.15;margin-top:6px}
 #ceremonia .c-detalle{font-size:18px;font-weight:600;color:#6b4a1e;margin-top:4px;line-height:1.25}
 #ceremonia .c-seguir{margin-top:14px;width:100%;min-height:50px;border:2px solid #ffe9a8;border-radius:12px;cursor:pointer;
  background:linear-gradient(180deg,#ffe9a8,#f5b81e 55%,#d18f0a);color:#4a2f05;
@@ -220,9 +220,9 @@ body.nordico #ceremonia .c-detalle{color:#d5e9ec}
 .hoja .caja{width:100%;max-height:88dvh;overflow:auto;background:linear-gradient(180deg,#fffdf8,#f3ecdd);border-top:3px solid #c99b3f;
  border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(40,25,5,.5)}
 .hoja h2{margin:0 0 4px;font-family:Cinzel,Georgia,serif;letter-spacing:.1em;font-size:20px;color:#3d2a1a}
-.hoja p{margin:6px 0;font-size:18px;line-height:1.3}
-.opcion{display:block;width:100%;text-align:left;margin:10px 0;padding:15px 16px;border-radius:12px;cursor:pointer;
- border:2px solid #b08d4f;background:linear-gradient(180deg,#ffffff,#f6f0e2);font-family:inherit;font-size:20px;font-weight:600;color:#3d2a1a}
+.hoja p{margin:5px 0;font-size:16.5px;line-height:1.3}
+.opcion{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:52px;border-radius:12px;cursor:pointer;
+ border:2px solid #b08d4f;background:linear-gradient(180deg,#ffffff,#f6f0e2);font-family:inherit;font-size:18px;font-weight:600;color:#3d2a1a}
 .opcion.bien{border-color:#b97f06;background:linear-gradient(180deg,#ffe9a8,#f5c33c);box-shadow:0 0 16px rgba(245,184,30,.8)}
 .opcion.mal{opacity:.45;text-decoration:line-through}
 #reto-explica{min-height:28px;font-size:19px;font-weight:600}
@@ -1148,7 +1148,8 @@ function muestraFicha(n){seleccionada=n;
     const med=$('#f-medallon');med.classList.remove('fogonazo');void med.offsetWidth;med.classList.add('fogonazo')}
   animaDominio(n);contador()}
 let avisoT=null;
-function avisa(texto){const a=$('#aviso');a.textContent=texto;a.classList.add('ver');
+function avisa(texto){const a=$('#aviso');a.textContent=texto;
+  a.style.bottom=($('#ficha').offsetHeight+26)+'px';a.classList.add('ver');
   clearTimeout(avisoT);avisoT=setTimeout(()=>a.classList.remove('ver'),2600)}
 
 /* marcas de nivel sobre la barra de dominio */
@@ -1163,11 +1164,11 @@ function componentes(){const visto=new Set(),comp=new Map();let id=0;
     while(pila.length){const u=pila.pop();comp.set(u,id);
       for(const v of vecinas[u])if(nodos[v].p&&!visto.has(v)){visto.add(v);pila.push(v)}}}return comp}
 function progresoReal(){if(!esMuestra)return;esMuestra=false;
+  for(const n of nodos)if(n.f==='Muestra'){n.p=0;n.a=0;n.i=0;n.pts=0;n.nv=1;n.f='';n.t=0;n.u=0}}
 function sumaHoyPagina(n,nueva,puntos){if(!n.oficial)return;
   try{const d=JSON.parse(localStorage.getItem(CLAVE)||'{}');d.dias=d.dias||{};
     const hoy=diaDe(),r=d.dias[hoy]||(d.dias[hoy]={enc:0,pts:0});
     if(nueva)r.enc++;r.pts+=puntos;localStorage.setItem(CLAVE,JSON.stringify(d))}catch(e){}}
-  for(const n of nodos)if(n.f==='Muestra'){n.p=0;n.a=0;n.i=0;n.pts=0;n.nv=1;n.f='';n.t=0;n.u=0}}
 function registrarVista(palabra,origen){progresoReal();const i=indice.get(String(palabra).toLowerCase());
   if(i==null)return false;const n=nodos[i];if(n.t)return true;
   n.t=Date.now();n.u=n.t;n.f=origen||'Árbol';n.pts+=5;sincroniza(n);ultima=n.clave;guarda();sumaHoyPagina(n,true,5);

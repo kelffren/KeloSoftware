@@ -78,6 +78,12 @@ t('c10 retroactivo por marcas t sin libro',bus.estadoHoy().encendidas===2&&bus.e
 t('c10 CTA palabra prometida',page.includes("?palabra='+encodeURIComponent(prox.word.toUpperCase())")&&page.includes("'▶ Enciéndela '+prox.word.toUpperCase()"));
 t('c10 ficha enlace palabra',page.includes("fj.href='../word-rush/?palabra='"));
 t('c10 misión hoy cruzado página',page.includes('function hoyCruzado()')&&page.includes('hoy.enc')&&page.includes('sumaHoyPagina'));
+// ciclo 11: toasts sin tapar, compacto, sonido oficial
+t('c11 toast bus arriba',busSrc.includes('--kelo-toast-top')&&!busSrc.includes('--kelo-toast-bottom'));
+t('c11 aviso sobre ficha real',page.includes("a.style.bottom=($('#ficha').offsetHeight+26)+'px'"));
+t('c11 pie ficha sin solape',page.includes('#f-pie{display:flex;align-items:center;gap:10px;margin-top:2px;flex-wrap:wrap}'));
+t('c11 sfx encender/nivel/mision',page.includes("encender:'../lingo/assets/sfx/coin.ogg'")&&page.includes("nivel:'../lingo/assets/sfx/levelUp.ogg'")&&page.includes("mision:'../lingo/assets/sfx/finish.ogg'"));
+t('c11 ceremonia compacta',page.includes('max-height:62dvh'));
 // sintaxis de todos los scripts inline (cazó un } perdido en ciclo 5)
 for(const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g)){
   let bien=true;try{new Function(m[1])}catch(e){bien=false}
