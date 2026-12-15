@@ -498,6 +498,30 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
      box.append(branch);}
    box.append(el('div',undefined,'gm-tree-trunk'));
    page.append(box);}
+  /* mejora 45/50 enganche: recordatorio a tu hora con la frase tapada.
+   * Misma clave de hora que la mejora 35; sin promesa de notificación que no existe. */
+  {const HOUR_KEY='kelo-ganar-mas-hora-v1';
+   let hour='19:00';try{hour=localStorage.getItem(HOUR_KEY)||hour}catch{}
+   const srcDay=DAYS[Math.max(0,Math.min(cur,30)-1)]||DAYS[0];
+   const [en,es]=srcDay.phrases[0];
+   const box=el('section',undefined,'gm-remind');box.setAttribute('aria-label','Recordatorio a tu hora con la frase tapada');
+   const title=el('p','','gm-remind-title');
+   const paint=()=>{title.textContent='⏰ A las '+hour+' te espero con esta frase tapada:'};
+   const hidden=el('strong','«'+es+'» en inglés se dice… ?','gm-remind-hidden');
+   const reveal=btn(undefined,()=>{hidden.textContent=en;hidden.classList.add('is-open');
+     sfx('kelo.sfx.correct');gmeSpeak(en);
+     reveal.querySelector('span').textContent='▶ Escucharla otra vez';},'gme-start gm-remind-go');
+   reveal.append(el('span','¿Te acuerdas? Destapar y escuchar'));
+   const picks=el('div',undefined,'gm-goal-picks');
+   ['7:00','12:00','19:00'].forEach(h=>{
+     const p=btn(h,()=>{hour=h;try{localStorage.setItem(HOUR_KEY,h)}catch{}paint();
+       picks.querySelectorAll('button').forEach(x=>x.classList.toggle('is-on',x===p));},
+       'gm-goal-pick'+(hour===h?' is-on':''));
+     picks.append(p);});
+   box.append(title,hidden,
+     el('p','Dilo en voz alta antes de destapar. Tu hora queda apuntada aquí, contigo.','gm-remind-txt'),
+     reveal,el('p','Elige tu hora:','gm-remind-txt'),picks);
+   paint();page.append(box);}
   /* ——— SRS vencido ——— */
   if(due.length){
     const srs=el('section',undefined,'gm-srs');srs.id='gme-repaso';srs.setAttribute('aria-label','Repaso espaciado de hoy');
