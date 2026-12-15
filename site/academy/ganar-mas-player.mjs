@@ -377,12 +377,16 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       row.append(texts, b1, b2);
       rows.push(row); list.append(row);
     });
-    card.append(list, go);
+    const falta = el('p', 'Te faltan ' + d.phrases.length + ' frases por oír: toca Reproducir la escena, o Oír / Lento en cada frase. Al oírlas todas se abre el avance.', 'gm30-note'); // ciclo 31: avance bloqueado siempre explicado
+    falta.setAttribute('role', 'status');
+    card.append(list, falta, go);
     let playing = false, fromLine = 0, playToken = 0;
     function paintPlay() { playBtn.replaceChildren(el('span', playing ? '❚❚ Pausar la escena' : (fromLine ? '▶ Seguir la escena' : '▶ Reproducir la escena'))); }
     function markHeard(i) {
       heard.add(i); rows[i].classList.add('heard'); dotEls[i].classList.add('done');
       goSpan.textContent = goLabel + ' (' + heard.size + '/' + d.phrases.length + ')';
+      const quedan = d.phrases.length - heard.size;
+      falta.textContent = quedan > 0 ? 'Te falta' + (quedan === 1 ? '' : 'n') + ' ' + quedan + ' frase' + (quedan === 1 ? '' : 's') + ' por oír: toca Seguir la escena, o Oír / Lento en la que falta.' : 'Escena completa oída: ya puedes desarmarla pieza por pieza.';
       if (heard.size >= d.phrases.length) { go.disabled = false; go.classList.remove('is-off'); }
     }
     async function playLine(i, rate = 1) {
