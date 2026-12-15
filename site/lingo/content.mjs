@@ -192,6 +192,28 @@ export const CURRICULUM = [
       [['bill', 'cuenta (del restaurante)', 'BIL'], ['tip', 'propina', 'TIP'], ['dessert', 'postre', 'di-SÉRT'], ['to go', 'para llevar', 'tu GÓU'], ['box', 'caja', 'BOKS'], ['full', 'lleno (de comida)', 'FUL'], ['enjoy', 'disfrutar', 'en-YÓI'], ['again', 'otra vez', 'a-GUÉN']],
       [['The bill, please', 'La cuenta, por favor', 'da BIL, PLIS'], ['Food to go, please', 'Comida para llevar, por favor', 'FUD tu GÓU, PLIS'], ['Thank you, see you again', 'Gracias, nos vemos otra vez', 'zank YU, si yu a-GUÉN']]),
   ], 'A1'),
+  // Unidad 9 · preparación invisible A1: SELECT/ASSIST = leer letreros y
+  // etiquetas; LISTEN = dato corto en anuncio; FILL/ORDER = frase en orden;
+  // TRANSLATE_WRITE = mensaje corto; SPEAK = gustos con razón. Jefe-trampa
+  // de la unidad (u9l4): la respuesta de una palabra -> elegir y decir por qué.
+  U('u9', 'Unidad 9 · Ropa, colores y gustos', 'Di qué llevas puesto, qué te gusta y por qué', [
+    L('u9l1', 'Colores que se ven', 'Eligiendo una camisa en Fordham Road',
+      'Mira tu camisa: ¿es azul o roja? Di el color antes de la ropa, como «blue shirt». Primero el color, después la prenda: así suena en inglés.',
+      [['red', 'rojo', 'RED'], ['blue', 'azul', 'BLU'], ['green', 'verde', 'GRIN'], ['black', 'negro', 'BLAK'], ['white', 'blanco', 'UÁIT'], ['yellow', 'amarillo', 'YÉ-lou'], ['pink', 'rosado', 'PINK'], ['gray', 'gris', 'GRÉI']],
+      [['I want the blue shirt', 'Quiero la camisa azul', 'ai UANT da BLU SHERT'], ['My favorite color is green', 'Mi color favorito es el verde', 'mai FÉI-vo-rit KÓ-lor is GRIN'], ['The black shoes are new', 'Los zapatos negros son nuevos', 'da BLAK SHUS ar NIU']]),
+    L('u9l2', 'Ropa de cada día', 'Vistiéndote para ir al trabajo',
+      'En la mañana te pones la camisa y los zapatos. Nombra cada prenda al ponértela y en una semana ya sale sola, sin pensar.',
+      [['shirt', 'camisa', 'SHERT'], ['pants', 'pantalón', 'PANTS'], ['dress', 'vestido', 'DRES'], ['shoes', 'zapatos', 'SHUS'], ['hat', 'gorra / sombrero', 'JAT'], ['jacket', 'chaqueta', 'YÁ-ket'], ['socks', 'medias / calcetines', 'SOKS'], ['glasses', 'gafas / lentes', 'GLÁ-ses']],
+      [['I need new shoes', 'Necesito zapatos nuevos', 'ai NID NIU SHUS'], ['My hat is in the bag', 'Mi gorra está en la bolsa', 'mai JAT is in da BAG'], ['This dress is beautiful', 'Este vestido es bonito', 'dis DRES is BIÚ-ti-ful']]),
+    L('u9l3', 'Lo que te gusta', 'Hablando de fútbol con amigos en el parque',
+      '«I like soccer» y ya dijiste tu gusto. Agrega «because» y una razón cortita: así hablas más y nadie te deja en una sola palabra.',
+      [['like', 'gustar / me gusta', 'LÁIK'], ['love', 'encantar', 'LOV'], ['music', 'música', 'MIÚ-sik'], ['soccer', 'fútbol', 'SÓ-ker'], ['movies', 'películas', 'MÚ-vis'], ['dance', 'bailar', 'DANS'], ['sing', 'cantar', 'SING'], ['play', 'jugar', 'PLÉI']],
+      [['I like music very much', 'Me gusta mucho la música', 'ai LÁIK MIÚ-sik VÉ-ri mach'], ['I love soccer with my friends', 'Me encanta el fútbol con mis amigos', 'ai LOV SÓ-ker uiz mai FRENDS'], ['We dance on Saturday', 'Bailamos el sábado', 'ui DANS on SÁ-ter-dei']]),
+    L('u9l4', 'Elegir y decir por qué', 'Eligiendo un regalo para tu mamá',
+      'No digas solo «yes». Di qué eliges y por qué: «I like it because it is pretty». Elegir con razón es hablar de verdad.',
+      [['because', 'porque', 'bi-KÓS'], ['favorite', 'favorito', 'FÉI-vo-rit'], ['pretty', 'bonito / lindo', 'PRÍ-ti'], ['fun', 'divertido', 'FAN'], ['easy', 'fácil', 'Í-si'], ['hard', 'difícil', 'JARD'], ['same', 'igual', 'SÉIM'], ['different', 'diferente', 'DÍ-fe-rent']],
+      [['I like it because it is pretty', 'Me gusta porque es bonito', 'ai LÁIK it bi-KÓS it is PRÍ-ti'], ['My favorite food is chicken', 'Mi comida favorita es el pollo', 'mai FÉI-vo-rit FUD is CHÍ-ken'], ['This game is fun and easy', 'Este juego es divertido y fácil', 'dis GUÉIM is FAN and Í-si']]),
+  ], 'A1'),
 ];
 
 

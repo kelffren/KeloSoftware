@@ -17,10 +17,10 @@ const D = s => new Date(s);
 t('currículo válido: validateCourse sin problemas', () => {
   assert.deepEqual(validateCourse(), []);
 });
-t('8 unidades, 32 lecciones, 352 ejercicios', () => {
-  assert.equal(COURSE.units.length, 8);
-  assert.equal(ALL_LESSONS.length, 32);
-  assert.equal(ALL_EXERCISES.length, 352);
+t('9 unidades, 36 lecciones, 396 ejercicios', () => {
+  assert.equal(COURSE.units.length, 9);
+  assert.equal(ALL_LESSONS.length, 36);
+  assert.equal(ALL_EXERCISES.length, 396);
 });
 t('ruta densa A1-C1: nivel en cada lección, explicación simple, densidad visible', () => {
   assert.deepEqual(LEVEL_IDS, ['A1','A2','B1','B2','C1']);
@@ -31,7 +31,7 @@ t('ruta densa A1-C1: nivel en cada lección, explicación simple, densidad visib
     assert.ok(explanationText(l).startsWith(`Nivel ${l.level}.`), `${l.id} texto de voz sin nivel`);
   }
   const d = densityStats();
-  assert.equal(d.lessons, 32); assert.ok(d.words >= 250 && d.phrases >= 96 && d.exercises === 352);
+  assert.equal(d.lessons, 36); assert.ok(d.words >= 280 && d.phrases >= 108 && d.exercises === 396);
   const s = E.freshState(D('2026-12-15T10:00:00'));
   assert.ok(R.homeHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('Tu ruta de A1 a C1'));
   assert.ok(R.pathHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('kl-level'));
@@ -289,7 +289,7 @@ t('fin de curso: ceremonia con certificado, resumen y siguiente paso', () => {
   assert.equal(E.courseComplete(COURSE, s), false);
   for (const l of ALL_LESSONS) s.lessonsDone[l.id] = { at: '2026-12-15', perfect: false };
   assert.equal(E.courseComplete(COURSE, s), true);
-  const sum = E.courseSummary(COURSE, s); assert.equal(sum.done, 32); assert.equal(sum.total, 32);
+  const sum = E.courseSummary(COURSE, s); assert.equal(sum.done, 36); assert.equal(sum.total, 36);
   const html = R.graduationHTML(s, COURSE, D('2026-12-15T10:00:00'));
   for (const k of ['Curso completado', 'certifica', '../television/', '../libro/', 'time-rush', 'word-rush', 'data-view="review"']) assert.ok(html.includes(k), `ceremonia sin ${k}`);
   const res = R.resultHTML(s, { lessonId: 'u6l4', practice: false, xp: 10, gems: 5, accuracy: 100, errors: [], perfect: true, unitJustCompleted: true, courseComplete: true }, D('2026-12-15T10:00:00'));
@@ -343,7 +343,7 @@ t('liga: cierre de semana asciende, desciende o mantiene y se celebra', () => {
   assert.ok(R.leaguesHTML(s, nextMon).includes('cierra el domingo'));
 });
 
-t('pasada completa de alumno: 32 lecciones, corazones a cero, repaso, tienda, cofre, onboarding', () => {
+t('pasada completa de alumno: 36 lecciones, corazones a cero, repaso, tienda, cofre, onboarding', () => {
   const now = D('2026-12-15T10:00:00');
   const s = E.freshState(now);
   assert.ok(E.needsOnboarding(s));
@@ -368,7 +368,7 @@ t('pasada completa de alumno: 32 lecciones, corazones a cero, repaso, tienda, co
       assert.ok(!E.claimChest(s, unit.id).ok, 'cofre reclamable dos veces');
     }
   }
-  assert.equal(E.courseSummary(COURSE, s).done, 32);
+  assert.equal(E.courseSummary(COURSE, s).done, 36);
   assert.ok(R.graduationHTML(s, COURSE, now).includes('Curso completado'));
   // corazones a cero: no completa, pero hay salida y el error entra a repaso de mañana
   const s2 = E.freshState(now); E.completeOnboarding(s2, { goalMin: 10, course: COURSE, now });
