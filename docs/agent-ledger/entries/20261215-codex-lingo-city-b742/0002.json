@@ -1,0 +1,37 @@
+{
+  "task": "20261215-codex-lingo-city-b742",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/lingo-retencion-85cf",
+  "base": "7338653a8def6799c69dd387420b84099537fd75",
+  "summary": "Campaña completa de KeloLingo y rondas de juego con agentes",
+  "paths": [
+    "docs/agent-ledger/entries/20261215-codex-lingo-city-b742/0001.json",
+    "site/lingo/city.mjs",
+    "site/lingo/companion.mjs",
+    "site/lingo/content.mjs",
+    "site/lingo/engine.mjs",
+    "site/lingo/index.html",
+    "site/lingo/juice.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo-assets.test.mjs",
+    "tests/kelolingo-city.test.mjs",
+    "tests/kelolingo-course.py",
+    "tests/kelolingo-v5.test.mjs",
+    "docs/agent-ledger/entries/20261215-codex-lingo-city-b742/"
+  ],
+  "changes": [
+    "Rondas de juego móvil y partida de 240 ejercicios. Seis capítulos, doce rutas, final, memoria breve, persistencia y revisión de respuestas."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Validar recorridos completos y archivo autónomo",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T04:32:25.915Z",
+  "previous": "b4c2e118bd8e8974929f9f15a57bad1b36a12c7f48ca55291e5a683534276bf2"
+}

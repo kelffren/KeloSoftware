@@ -406,3 +406,10 @@ export function resumeLesson(state, lesson) {
     correctFirst: r.correctFirst, missionGems: r.missionGems, failedIds: new Set(r.failed),
     errors: r.failed.map(id => ids.get(id)) };
 }
+
+/** Bloques de cinco tarjetas sin saltar el último bloque incompleto. */
+export function memoryBlock(state, length) {
+  const start = state.memoryOffset;
+  const offset = Number.isInteger(start) && start >= 0 && start < length && start % 5 === 0 ? start : 0;
+  return { offset, count: Math.min(5, length - offset) };
+}

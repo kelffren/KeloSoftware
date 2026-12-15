@@ -32,6 +32,7 @@ function shuffled(items, seed) {
 /** Normaliza una respuesta escrita: minúsculas, sin puntuación final ni espacios extra. */
 export function normalizeAnswer(text) {
   return String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[-‐‑–]/g, ' ').replace(/[’‘]/g, "'")
     .replace(/[¿?¡!.,;:'"]/g, '').replace(/\s+/g, ' ').trim();
 }
 
@@ -178,7 +179,8 @@ function optionsFor(lesson, wordIdx, field, seedKey) {
 export function buildExercises(lesson) {
   const W = lesson.words, P = lesson.phrases, id = n => `${lesson.id}-x${n}`;
   const ex = [];
-  ex.push({ id: id(1), type: 'SELECT', question: `¿Cómo se dice «${W[0].es}»?`, say: W[0].en, fon: W[0].fon, options: optionsFor(lesson, 0, 'en', id(1)) });
+  ex.push({ id: id(1), type: 'SELECT', question: lesson.id === 'u4l1' ? 'Buscas un empleo. Completa «I am looking for a ___».'
+    : `¿Cómo se dice «${W[0].es}»?`, say: W[0].en, fon: W[0].fon, options: optionsFor(lesson, 0, 'en', id(1)) });
   ex.push({ id: id(2), type: 'ASSIST', question: W[1].en, say: W[1].en, fon: W[1].fon, options: optionsFor(lesson, 1, 'es', id(2)) });
   ex.push({ id: id(3), type: 'LISTEN_SELECT', question: 'Escucha y elige el significado correcto', say: W[2].en, fon: W[2].fon, options: optionsFor(lesson, 2, 'es', id(3)) });
   const fillPhrase = P[0];
@@ -199,6 +201,7 @@ export function buildExercises(lesson) {
   ex.push({ id: id(9), type: 'TRUE_FALSE', question: `¿Verdadero o falso? «${tfWord.en}» significa «${isTrue ? tfWord.es : tfWrong}»`, say: tfWord.en, fon: tfWord.fon, answer: isTrue });
   const trPhrase = P[2];
   ex.push({ id: id(10), type: 'TRANSLATE_WRITE', question: `Escribe en inglés: «${trPhrase.es}»`, say: trPhrase.en, fon: trPhrase.fon, answer: trPhrase.en, accept: [trPhrase.en, trPhrase.en.replace(/[?.!,]/g, '')] });
+  if (lesson.id === 'u4l1') ex[9].accept.push('Is this a full-time job?', 'Is the job full time?');
   return ex;
 }
 

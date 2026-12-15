@@ -119,7 +119,7 @@ t('feedback como hoja inferior (bottom sheet) a todo ancho que sube', () => {
   assert.ok(css.includes('box-shadow:0 -14px 34px'), 'hoja sin sombra ascendente');
   assert.ok(css.includes('.kl-feedback{animation:kl-slide-up'), 'la hoja no sube (v4)');
   // ux-1 intacto: Comprobar con estado, vibración, teclado 1-4 y paso N de M.
-  for (const marker of ['is-wait', 'navigator.vibrate', '[1-4]', 'de ${session.queue.length}']) {
+  for (const marker of ['is-wait', 'navigator.vibrate', '[1-4]', 'de ${total}']) {
     assert.ok(mainSrc.includes(marker) || css.includes(marker), `se perdió ${marker} de ux-1`);
   }
   assert.ok(mainSrc.includes('MEMORY_ROUNDS'), 'se perdió Memoria en main.mjs');

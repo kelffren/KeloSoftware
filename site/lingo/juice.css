@@ -296,3 +296,94 @@ body:has(.kl-result) > div[role="status"][style*="2147483000"] {
   max-height: 20svh;
   overflow: hidden;
 }
+
+/* Preguntas compactas y respuestas accesibles por encima del pie. */
+.kl-lesson .kl-lesson-head [data-action="exit-lesson"] { width: auto; padding: 6px; font-weight: 800; }
+.kl-lesson .kl-step { white-space: nowrap; font-size: 12px; }
+.kl-lesson .kl-tip { cursor: pointer; padding: 8px 12px; }
+.kl-lesson .kl-option { min-height: 48px; padding: 7px 10px; font-size: 16px; }
+.kl-lesson .kl-options { gap: 8px; }
+.kl-lesson .kl-challenge { gap: 9px; padding: 13px; }
+.kl-lesson .kl-lesson-body { gap: 8px; }
+.kl-lesson .kl-feedback small { grid-column: 1 / -1; }
+.kl-result .kl-cast-row { height: 128px; }
+.kl-result .kl-cast-row > * { max-height: 125px; }
+.kl-result .kl-continue { margin: 0; }
+@media (max-height: 800px) {
+  .kl-lesson .kl-lesson-body > :not(.kl-challenge,.kl-tip) { display: none; }
+  .kl-lesson { gap: 7px; padding: 8px 10px; }
+  .kl-lesson .kl-lesson-head { gap: 5px; }
+  .kl-lesson .kl-ex-q { font-size: 19px; }
+  .kl-lesson .kl-lesson-foot { padding-top: 6px; }
+}
+
+/* Pasaporte del Bronx. Colores de línea, sellos y billetes con el arte propio de cada unidad. */
+.city, .city * { box-sizing: border-box; }
+.city { position: relative; max-width: 520px; margin: auto; display: grid; gap: 14px; padding: 4px 0 30px; }
+.city h1, .city h2, .city p, .city small { margin: 0; line-height: 1.28; }
+.city h1 { font-size: clamp(22px, 6vw, 30px); }
+.city h2 { font-size: clamp(21px, 5vw, 25px); }
+.city p { line-height: 1.42; }
+.city-nav, .city-speaker, .city-location, .city-link, .city-stop {
+  display: flex; align-items: center; gap: 12px; text-align: left;
+}
+.city-nav, .city-speaker { justify-content: space-between; color: #674412; font-size: 14px; }
+.city-back, .city-tools button {
+  color: #075d58; background: transparent; border: none; font: inherit; font-weight: 800;
+  min-height: 44px; padding: 6px; cursor: pointer;
+}
+.city-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px; }
+.city-tools button { background: #fffdf5; box-shadow: 0 3px 0 #dfc08c; border: 1px solid #ebd09e; border-radius: 14px; font-size: 14px; }
+.kl-btn.city-link {
+  display: flex; background: linear-gradient(115deg,#085d59,#0b716c); color: white; justify-content: start;
+  padding: 9px 14px; box-shadow: 0 5px 0 #053e3a; font-size: 17px; line-height: 1.2; text-align: left;
+}
+.city-link img { width: 48px; height: 48px; object-fit: contain; }
+.city-link svg { width: 23px; margin-left: auto; flex-shrink: 0; }
+.city-link small, .city small { display: block; font-size: 12px; font-weight: 850; letter-spacing: .05em; }
+.city-link small { color: #ffe092; margin-bottom: 3px; }
+.city-cover {
+  padding: 20px; color: white; border-radius: 24px; background: linear-gradient(100deg,#092d34 5%,#083937d8 60%,#0a344180),
+    url("assets/art/escena-ny-escritorio.webp") center / cover;
+}
+.city-cover small { color: #ffdc83; }
+.city-cover h1 { color: white; margin: 8px 0; }
+.city-cover p { font-size: 15px; max-width: 28ch; }
+.city-stops { display: grid; gap: 10px; position: relative; }
+.city-stops::before { content:''; position: absolute; top: 18px; bottom: 18px; left: 23px; width: 6px; background: #13857b; }
+.city-stop {
+  border: 1px solid #ead1a1; position: relative; background: white; padding: 8px 12px;
+  border-radius: 18px; font: inherit; color: inherit; cursor: pointer; box-shadow: 0 3px 0 #e6c58b;
+}
+.city-stop:disabled { color: #685c49; cursor: default; background: #f1ead9; }
+.city-stop small { color: #816017; margin-top: 4px; }
+.city-stop img { width: 48px; height: 48px; object-fit: contain; }
+.city-no { background: #096e65; color: white; font-weight: 900; border-radius: 50%; width: 27px; height: 27px; display: grid; place-items: center; flex-shrink: 0; }
+.city-location img { width: 74px; height: 74px; object-fit: contain; }
+.city-location small, .city-ticket small { color: #81520a; margin-bottom: 5px; }
+.city-rail { display: flex; gap: 6px; }
+.city-rail i { height: 8px; border-radius: 8px; background: #e8d9b7; flex: 1; }
+.city-rail i.done { background: #0b8b78; }
+.city-setup { font-size: 15px; }
+.city-ticket {
+  display: grid; gap: 13px; background: #fffefb; border: 1px solid #e6cb97;
+  padding: 16px; border-radius: 22px; box-shadow: 0 6px 0 #e3c381,0 12px 25px #7b480915;
+}
+.city-speaker b { color: #08665f; font-size: 18px; }
+.city-speaker .kl-listen { margin: 0; }
+.city-choices { display: grid; gap: 10px; border-top: 2px dashed #efd9b2; padding-top: 14px; }
+.city-choices .kl-option { padding: 10px; font-size: 16px; line-height: 1.25; }
+.city-choices button:disabled { opacity: .62; background: #ffe4dc; }
+.city-credit, .city-earned { color: #00614f; font-weight: 900; }
+.city-clue { padding: 10px; background: #fff0ca; border-radius: 12px; font-weight: 700; }
+.city-won { text-align: center; justify-items: center; }
+.city-won > img { width: 100px; height: 100px; object-fit: contain; }
+.city-won .kl-actions { width: 100%; }
+.city button:focus-visible { outline: 3px solid #09857d; outline-offset: 3px; }
+@media (prefers-reduced-motion:no-preference) {
+  .city-won > img { animation: kl-pop .4s ease-out; }
+}
+.city-help summary { font-size: 14px; color: #00655d; font-weight: 800; cursor: pointer; padding: 5px 0; }
+.city-help p { font-size: 15px; margin-top: 6px; }
+.city-finish { display: flex; width: 100%; justify-content: space-between; }
+.city-finish img { width: 15%; object-fit: contain; }
