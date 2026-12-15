@@ -568,3 +568,12 @@ test('mejora 9/50: cuenta atrás suave con latido visual sin castigo (enganche)'
   assert.ok(player.includes("classList.toggle('is-heartbeat'"), 'latido en los últimos segundos');
   assert.ok(css.includes('@keyframes gm-heartbeat'), 'animación de latido');
 });
+
+test('mejora 10/50: destellos dorados en cada acierto (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 10/50 enganche'), 'marcador mejora 10');
+  assert.ok((player.match(/sparkleBurst\(\)/g) || []).length >= 3, 'destellos en primera victoria, Comprueba y Decide');
+  assert.ok(css.includes('@keyframes gm-sparkle-fly'), 'animación de destellos');
+});
