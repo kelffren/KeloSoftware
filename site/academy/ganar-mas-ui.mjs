@@ -423,6 +423,26 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
    box.append(el('h2','⚔️ Duelo contra tu yo de ayer','ac-h2'),
      el('strong',en,'gm-duel-phrase'),el('p',es,'gm-duel-es'),clock,msg,go);
    page.append(box);}
+  /* mejora 40/50 enganche: liga semanal sana contra tu propio récord, sin humillar a nadie */
+  {let act=[];try{act=readActivity(localStorage)}catch{}
+   const now=new Date();now.setHours(12,0,0,0);
+   const monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));
+   const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+   const thisWeek=act.filter(s=>s>=key(monday)).length;
+   const byWeek={};act.forEach(s=>{const d=new Date(s+'T12:00:00');const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));byWeek[key(m)]=(byWeek[key(m)]||0)+1});
+   const record=Math.max(thisWeek,...Object.values(byWeek),0);
+   const league=thisWeek>=6?'Liga Oro':thisWeek>=4?'Liga Plata':thisWeek>=2?'Liga Bronce':'Liga de arranque';
+   const box=el('section',undefined,'gm-league');box.setAttribute('aria-label','Liga semanal contra tu propio récord');
+   const row=(label,n,gold)=>{const r=el('div',undefined,'gm-league-row');
+     const track=el('div',undefined,'gm-league-track');const fill=el('span',undefined,'gm-league-fill'+(gold?' is-gold':''));
+     fill.style.width=Math.round(n/7*100)+'%';track.append(fill);
+     r.append(el('span',label,'gm-league-label'),track,el('strong',n+' días','gm-league-num'));return r};
+   box.append(el('h2','🏆 Liga semanal · '+league,'ac-h2'),
+     el('p','Aquí no compites contra nadie: compites contra tu mejor semana.','gm-league-txt'),
+     row('Tú, esta semana',thisWeek,true),row('Tu récord semanal',record,false),
+     el('p',thisWeek>=record&&record>0?'Estás en tu récord. Un día más y lo rompes tú solo.':
+       'Te faltan '+(record-thisWeek+1)+' días activos para romper tu récord. A tu ritmo, sin culpa.','gm-league-txt'));
+   page.append(box);}
   /* ——— SRS vencido ——— */
   if(due.length){
     const srs=el('section',undefined,'gm-srs');srs.id='gme-repaso';srs.setAttribute('aria-label','Repaso espaciado de hoy');
