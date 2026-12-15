@@ -865,10 +865,17 @@ function zoneStats(z){ const list=W.filter(w=>w[3]===z);
 function nextZoneAfter(z){ const i=ZONES.findIndex(x=>x[1]===z);
   for(let k=1;k<=ZONES.length;k++){ const zn=ZONES[(i+k)%ZONES.length][1];
     if(zoneStats(zn).dn<zoneStats(zn).tot)return zn; } return null; }
+// Ciclo 4: próximo desbloqueo alcanzable (nunca «te faltan 314 y casi»).
+const LOGROS=[[1,'🌱 Primera palabra'],[3,'🔥 Trío en racha'],[5,'✋ Mano llena'],[10,'🥇 Diez de oro'],[25,'🚇 Veinticinco de calle'],[50,'💼 Cincuenta que pagan'],[100,'💯 Club de las 100'],[200,'🗽 Neoyorquino'],[350,'👑 Mitad del mapa'],[500,'🏆 Quinientas'],[721,'👑 Las 721']];
+function nextLogro(){ const n=S.done.length;
+  const hit=LOGROS.find(l=>l[0]===n), next=LOGROS.find(l=>l[0]>n);
+  return {n,hit:hit?hit[1]:null,next:next?{meta:next[0],nombre:next[1],faltan:next[0]-n}:null}; }
+function logroChip(){ const L=nextLogro();
+  return L.next?'<span>🎖️ Próximo logro: '+L.next.nombre+' · te faltan '+L.next.faltan+'</span>':'<span>👑 Todos los logros</span>'; }
 function purposeChips(w){ const st=zoneStats(w[3]), nz=nextZoneAfter(w[3]);
   return '<div class="purpose"><span>🏆 Ganas: «'+esc(w[0].toUpperCase())+'» tuya + cofre</span>'
     +'<span>'+esc(w[3])+' '+st.dn+'/'+st.tot+'</span>'
-    +(nz?'<span>➡️ Siguiente zona: '+esc(nz)+'</span>':'<span>👑 Última zona</span>')+'</div>'; }
+    +(nz?'<span>➡️ Siguiente zona: '+esc(nz)+'</span>':'<span>👑 Última zona</span>')+logroChip()+'</div>'; }
 
 // ---- Sesión: palabra foco + rondas rápidas mezcladas ----
 let focus=null, queue=[], qi=0, combo=1, hearts=3, score=0, timer=null, timeLeft=0, bossHP=0, locked=false, ses=null;
@@ -909,7 +916,7 @@ function viewMap(openZone){
   app.innerHTML=(openZone?'':'<div class="stage mini">'+daniel(kfPick('mapa'))
     +'<div class="bubble">Toca un lugar. Dentro ves cada palabra y si ya la sabes.<small>'+S.done.length+' de '+NW+'.</small></div></div>')
     +'<div class="viewhead"><button class="back" id="back">Inicio</button><h2>Tu mapa</h2></div>'
-    +'<div class="purpose strip"><span>🎯 Meta: las '+NW+' palabras</span><span>🏆 Llevas '+S.done.length+'</span><span>➡️ Estás en '+esc(cur||'')+'</span></div>'
+    +'<div class="purpose strip"><span>🎯 Meta: las '+NW+' palabras</span><span>🏆 Llevas '+S.done.length+'</span><span>➡️ Estás en '+esc(cur||'')+'</span>'+logroChip()+'</div>'
     +'<div class="map">'+ZONES.map(([e,z])=>{
         const list=W.map((w,i)=>({w,i})).filter(x=>x.w[3]===z);
         const tot=list.length, dn=list.filter(x=>S.done.includes(x.w[0])).length;
@@ -1264,9 +1271,13 @@ function chest(early){
   }
   save();
   const left=W.filter(x=>x[3]===w[3]&&!S.done.includes(x[0])).length;
-  const casi = early ? 'Esta palabra todavía no es tuya: sin corazones no se conquista. Repásala y vuelve a intentarlo.' : left===1 ? '¡Te falta 1 palabra para cerrar '+w[3]+'!'
-    : left>1 ? 'Te faltan '+left+' en '+w[3]+'. Una ronda más y casi.'
-    : '¡Zona '+w[3]+' cerrada! 🏆';
+  const L=nextLogro();
+  if(!early&&L.hit)setTimeout(()=>sfxFile('levelUp',.9),700);
+  const casi = early ? 'Esta palabra todavía no es tuya: sin corazones no se conquista. Repásala y vuelve a intentarlo.'
+    : left===0 ? '¡Zona '+w[3]+' cerrada! 🏆'
+    : (L.hit?'🎖️ ¡Logro desbloqueado: '+L.hit+'! ':'')
+      +(L.next?'Te faltan '+L.next.faltan+' palabra'+(L.next.faltan===1?'':'s')+' para «'+L.next.nombre+'» ('+L.n+'/'+L.next.meta+').':'')
+      +' En '+w[3]+' llevas '+(zoneStats(w[3]).dn)+'/'+zoneStats(w[3]).tot+'.';
   const comment=kfResultComment({ok:ses?ses.ok:0,bad:ses?ses.bad:0,best:ses?ses.best:0,
     earlyBad:ses?ses.earlyBad:0,lateRun:ses?ses.lateRun:0,early:!!early}); // comentario con lo que pasó DE VERDAD
   const nz=ZONES.map(z=>z[1]).find(z=>W.some(x=>x[3]===z&&!S.done.includes(x[0])));

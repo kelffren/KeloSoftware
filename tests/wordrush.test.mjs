@@ -16,4 +16,7 @@ ok(h.includes('Toca para seguir'),'c2 feedback a un toque');
 for(const f of ['finish','dailyStreak','goalReached','gem','coin','chestOpen','streak'])
   ok(h.includes("'"+f+"'"),'c3 sfx familia: '+f);
 ok(h.includes('COMBO ×')&&h.includes('comboPop'),'c3 milestone combo visual');
+ok(h.includes('const LOGROS')&&h.includes('Próximo logro'),'c4 escalera de logros');
+ok(!h.includes('Una ronda más y casi'),'c4 fuera el casi-logro falso');
+ok(h.includes('Logro desbloqueado'),'c4 desbloqueo celebrado en resultado');
 console.log('PASS',n,'checks');
