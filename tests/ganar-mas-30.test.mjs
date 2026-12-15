@@ -289,3 +289,11 @@ test('episodio de hoy con miniatura propia del día (ciclo 27 bucle curso): armo
   assert.ok(ui.includes("'./assets/ganar-mas-espacio/thumb-dia-'+day+'.webp'"), 'home usa la miniatura propia del día');
   assert.ok(!ui.includes('escena-semana-'), 'fuera la imagen compartida de semana');
 });
+
+test('decide: el reloj espera a que leas (ciclo 28 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('Ya leí la pregunta · empieza el reloj'), 'puerta de lectura antes del reloj');
+  assert.ok(player.includes('byIndex.forEach(b => { b.disabled = true; });'), 'opciones bloqueadas hasta empezar: no se responde sin reloj');
+  assert.ok(player.includes('const startClock = () =>'), 'el temporizador nace con tu toque, no al pintar');
+});
