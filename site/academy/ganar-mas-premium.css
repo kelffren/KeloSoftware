@@ -1052,3 +1052,14 @@
 .gm-badge-icon{font-size:30px;line-height:1}
 .gm-badge-label{color:#fff;font-size:13px;line-height:1.25}
 .gm-badge-sub{color:#d8cfb8;font-size:11.5px;font-weight:700}
+
+/* mejora 44/50 enganche: árbol de palabras en oro */
+.gm-tree{margin:14px 16px;padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(60,90,40,.18),rgba(20,16,10,.5));border:1px solid rgba(212,175,55,.45)}
+.gm-tree-txt{margin:8px 0 12px;color:#f0d488;font-weight:700;text-align:center;line-height:1.45}
+.gm-tree-branch{margin:10px 0;padding:10px 12px;border-left:4px solid rgba(255,255,255,.15);border-radius:0 14px 14px 0;background:rgba(255,255,255,.03)}
+.gm-tree-branch.is-lit{border-left-color:#e8c766;background:linear-gradient(90deg,rgba(232,199,102,.16),transparent)}
+.gm-tree-branch-title{color:#fff;font-size:14px}
+.gm-tree-leaves{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.gm-tree-leaf{padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:800;color:rgba(245,245,247,.45);border:1px solid rgba(255,255,255,.15)}
+.gm-tree-leaf.is-gold{color:#241d10;background:linear-gradient(90deg,#b8912f,#e8c766);border-color:#e8c766;box-shadow:0 0 10px rgba(232,199,102,.55)}
+.gm-tree-trunk{width:26px;height:54px;margin:6px auto 0;border-radius:8px 8px 4px 4px;background:linear-gradient(90deg,#4a3319,#7a5a2e,#4a3319)}

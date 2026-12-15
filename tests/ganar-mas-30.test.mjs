@@ -895,3 +895,12 @@ test('mejora 43/50: insignias por hitos reales, primera llamada y primer jefe (e
   assert.ok(ui.includes('Primera llamada'), 'Primera llamada');
   assert.ok(css.includes('.gm-badge.is-got{'), '.gm-badge.is-got{');
 });
+
+test('mejora 44/50: árbol de palabras, cada rama en oro (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(ui.includes('mejora 44/50 enganche'), 'mejora 44/50 enganche');
+  assert.ok(ui.includes('Tu árbol de palabras'), 'Tu árbol de palabras');
+  assert.ok(css.includes('.gm-tree-leaf.is-gold{'), '.gm-tree-leaf.is-gold{');
+});
