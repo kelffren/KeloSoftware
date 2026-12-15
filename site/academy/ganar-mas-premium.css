@@ -1024,3 +1024,11 @@
 .gm-league-fill{display:block;height:100%;border-radius:99px;background:rgba(216,207,184,.55)}
 .gm-league-fill.is-gold{background:linear-gradient(90deg,#b8912f,#e8c766,#fff3c4);box-shadow:0 0 12px rgba(232,199,102,.8)}
 .gm-league-num{flex:0 0 52px;color:#e8c766;text-align:right}
+
+/* mejora 41/50 enganche: frase del día en portada */
+.gm-daily{margin:14px 16px;padding:16px;border-radius:18px;text-align:center;background:linear-gradient(160deg,rgba(232,199,102,.16),rgba(20,16,10,.45));border:1px solid rgba(232,199,102,.55)}
+.gm-daily-title{margin:0 0 8px;font-weight:900;color:#e8c766;font-size:15px;}
+.gm-daily-phrase{display:block;font-size:23px;color:#fff;line-height:1.3}
+.gm-daily-es{margin:6px 0 12px;color:#f0d488;font-weight:700}
+.gm-daily-hear{margin:0 auto}
+.gm-daily-next{margin:12px 0 0;color:#d8cfb8;font-size:13.5px;font-weight:700}
