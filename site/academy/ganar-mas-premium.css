@@ -828,3 +828,11 @@
 .gm-wave-bars.is-mine span{background:linear-gradient(180deg,#9be7c4,#2f9e6e)}
 @keyframes gm-wave-in{0%{transform:scaleY(.15);opacity:0}100%{transform:scaleY(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.gm-wave-bars span{animation:none}}
+
+/* mejora 17/50 enganche: «Dilo como él», parecido amable con el modelo */
+.gm-imita{margin:12px 0;padding:12px;border-radius:16px;background:rgba(196,163,106,.07);border:1px solid rgba(212,175,55,.35)}
+.gm-imita-title{margin:0 0 8px;font-weight:800;color:#f0d488}
+.gm-imita-track{height:14px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.gm-imita-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8912f,#e8c766,#fff3c4);transition:width 1s cubic-bezier(.2,1.2,.4,1)}
+.gm-imita-note{margin:8px 0 0;color:#f5f5f7}
+@media (prefers-reduced-motion:reduce){.gm-imita-fill{transition:none}}
