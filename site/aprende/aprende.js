@@ -404,3 +404,39 @@
     });
   }
 })();
+
+/* Diseno 16: escuchar todas las frases seguidas, como una clase. */
+(function () {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.frase'));
+  if (!cards.length || !('speechSynthesis' in window)) return;
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'btn escuchar-todas';
+  btn.textContent = 'Escuchar todas las frases';
+  btn.setAttribute('aria-pressed', 'false');
+  cards[0].parentNode.insertBefore(btn, cards[0]);
+  var playing = false;
+  function stop() {
+    playing = false; window.speechSynthesis.cancel();
+    btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = 'Escuchar todas las frases';
+    cards.forEach(function (c) { c.classList.remove('sonando'); });
+  }
+  btn.addEventListener('click', function () {
+    if (playing) { stop(); return; }
+    playing = true; btn.setAttribute('aria-pressed', 'true');
+    btn.textContent = 'Detener';
+    var i = 0;
+    (function next() {
+      if (!playing) return;
+      if (i >= cards.length) { stop(); return; }
+      var card = cards[i++];
+      cards.forEach(function (c) { c.classList.remove('sonando'); });
+      card.classList.add('sonando');
+      var u = new SpeechSynthesisUtterance(card.querySelector('.en').textContent);
+      u.lang = 'en-US'; u.rate = 0.92;
+      u.onend = function () { setTimeout(next, 450); };
+      u.onerror = function () { setTimeout(next, 450); };
+      window.speechSynthesis.speak(u);
+    })();
+  });
+})();
