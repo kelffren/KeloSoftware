@@ -39,4 +39,7 @@ ok(h.includes('Victoria parcial')&&h.includes('countDailyRound'),'c9 victoria pa
 ok(h.includes('parkedToday')&&h.includes('descansa'),'c9 palabra aparcada tras 2 parciales');
 ok(h.includes('descubiertas 🌳')&&h.includes('arbolChip'),'c9 portada refleja bus');
 ok(h.includes('+5 descubierta'),'c9 primera recompensa visible <10s');
+ok(h.includes('PROMISED')&&h.includes("get('palabra')")&&h.includes('startSession(PROMISED)'),'c10 ?palabra=THE arranca la prometida');
+ok(h.includes("has('prueba')"),'c10 ?prueba=45 intacta con palabra');
+ok(h.includes('--kelo-toast-bottom:282px')&&h.includes('toastZone'),'c10 toast sin tapar botones/cara');
 console.log('PASS',n,'checks');

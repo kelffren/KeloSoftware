@@ -322,6 +322,10 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
   #app:has(#play) .stage.hero .bubble small{font-size:12px}
   .foot{margin-top:6px;font-size:11px;line-height:1.4}
 }
+/* Ciclo 10: toast del bus sin tapar botones ni la cara de Kelffren. El bus
+   lee --kelo-toast-bottom: en portada/resultado va sobre el dock de botones;
+   en partida toastZone() lo sube a la franja del logo. */
+:root{--kelo-toast-bottom:282px}
 </style></head><body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="wrap">
@@ -907,6 +911,10 @@ function wordHead(w){ return '<div class="wordhead"><div class="word">'+w[0].toU
 // Etiqueta de opción en dos líneas: palabra en inglés + fonética (y significado opcional).
 function optLabel(o,mean){ return '<span class="opt-word">'+o[0].toUpperCase()+'</span>'
   +'<span class="opt-phon">'+o[1]+(mean?' <span class="opt-mean">· '+o[2]+'</span>':'')+'</span>'; }
+// Ciclo 10: el Árbol promete «Enciéndela THE» y aquí se cumple: ?palabra=THE
+// arranca esa palabra; si no existe en el mazo, misión normal sin romper.
+const PROMISED=(()=>{ try{ const raw=(new URLSearchParams(location.search).get('palabra')||'').trim().toLowerCase();
+  return raw?(W.find(w=>w[0]===raw)||null):null; }catch(e){ return null; } })();
 function nextWord(){ let i=W.findIndex(w=>!S.done.includes(w[0])&&!parkedToday(w[0]));
   if(i<0)i=W.findIndex(w=>!S.done.includes(w[0]));
   return i<0?Math.floor(Math.random()*W.length):i; }
@@ -935,6 +943,8 @@ function purposeChips(w){ const st=zoneStats(w[3]), nz=nextZoneAfter(w[3]);
   return '<div class="purpose"><span>🏆 Ganas: «'+esc(w[0].toUpperCase())+'» tuya + cofre</span>'
     +'<span>'+esc(w[3])+' '+st.dn+'/'+st.tot+'</span>'
     +(nz?'<span>➡️ Siguiente zona: '+esc(nz)+'</span>':'<span>👑 Última zona</span>')+arbolChip()+logroChip()+dailyChip()+'</div>'; }
+function toastZone(zone){ try{ document.documentElement.style.setProperty('--kelo-toast-bottom',
+  zone==='game'?'calc(100dvh - 60px)':'282px'); }catch(e){} }
 function arbolChip(){ const e=arbolEstado(); if(!e||!e.descubiertas)return '';
   return '<span>🌳 Árbol: '+e.descubiertas+'/721 descubiertas'
     +(e.masterizadas?' · 👑 '+e.masterizadas+' dominadas':'')+'</span>'; }
@@ -948,7 +958,7 @@ function ringSVG(pct,color){
 }
 function home(){
   clearInterval(timer); kfCompanionArm(false);
-  const nw=W[nextWord()];
+  const nw=PROMISED||W[nextWord()]; toastZone('home');
   // Saludo con memoria: primera vez / regreso el mismo día / tras 1+ días,
   // con la hora y las palabras dominadas reales. S.visit = última visita.
   const dayMs=86400000, today0=new Date().setHours(0,0,0,0);
@@ -963,12 +973,12 @@ function home(){
     +'<h1>Word <span>Rush</span></h1>'
     +'<p class="sub">Las '+NW+' palabras que sí se usan en Nueva York.</p>'
     +(DECK_OK?'':'<div class="deckwarn" role="alert">⚠️ No se pudo cargar el mazo de 721 palabras (revisa tu conexión). Por ahora solo hay '+NW+' palabras básicas.<br><button class="navlink" id="retryDeck">Reintentar</button></div>')
-    +(nw? '<div class="mission"><div class="kicker">MISIÓN DE HOY</div><p>Aprende «'+esc(nw[0].toUpperCase())+'» · '+esc(nw[1])+'.</p><p class="where">'+esc(WHERE[nw[3]]||'')+'</p><span class="zonechip" style="color:'+(ACCENT[nw[3]]||'#161A21')+'">'+esc(nw[3])+'</span>'+purposeChips(nw)+'</div>' : '')
+    +(nw? '<div class="mission"><div class="kicker">'+(PROMISED?'MISIÓN DEL ÁRBOL 🌳':'MISIÓN DE HOY')+'</div><p>'+(PROMISED?'Enciende':'Aprende')+' «'+esc(nw[0].toUpperCase())+'» · '+esc(nw[1])+'.</p><p class="where">'+esc(WHERE[nw[3]]||'')+'</p><span class="zonechip" style="color:'+(ACCENT[nw[3]]||'#161A21')+'">'+esc(nw[3])+'</span>'+purposeChips(nw)+'</div>' : '')
     +'<button class="btn gold" id="play">Jugar</button>'
     +'<div class="navrow"><button class="navlink" id="goMap">🗺️ Mapa</button>'
     +'<button class="navlink" id="goColl">🏆 Colección</button></div>';
   hud();
-  document.getElementById('play').addEventListener('pointerdown',()=>{ sfxPop(); startSession(); },{once:true});
+  document.getElementById('play').addEventListener('pointerdown',()=>{ sfxPop(); startSession(PROMISED||undefined); },{once:true});
   const rd=document.getElementById('retryDeck'); if(rd)rd.addEventListener('click',()=>location.reload());
   document.getElementById('goMap').addEventListener('pointerdown',()=>{ sfxPop(); viewMap(); });
   document.getElementById('goColl').addEventListener('pointerdown',()=>{ sfxPop(); viewCollection(); });
@@ -1122,7 +1132,7 @@ function next(){
   renderRound(r);
 }
 // Presentación integrada en 5 s: escucha → fonética gigante → úsala. Sin pantallas muertas.
-function intro(w){ let rv=null; try{rv=window.KeloArbolBus?.registrarVista(w[0],'Word Rush')}catch(e){} // 🌳 verla la descubre
+function intro(w){ toastZone('game'); let rv=null; try{rv=window.KeloArbolBus?.registrarVista(w[0],'Word Rush')}catch(e){} // 🌳 verla la descubre
   if(rv&&rv.nuevas)setTimeout(()=>{ flyXP('🌳 +5 descubierta',innerWidth*0.66,innerHeight*0.30); sfxFile('unlock',.5); },550); // primera recompensa visible <10 s
   app.innerHTML = '<div class="stage mini">'+daniel(kfPick('entrada'))+'<div class="bubble">Palabra nueva: escúchala y hazla tuya.<small>Al conquistarla se enciende en tu Árbol 🌳</small></div></div>'
     +'<div class="card fit intro"><div class="kicker">PALABRA NUEVA</div>'
@@ -1140,7 +1150,7 @@ function intro(w){ let rv=null; try{rv=window.KeloArbolBus?.registrarVista(w[0],
   document.getElementById('meanTap').addEventListener('pointerdown',e=>{e.preventDefault();speakMeaning(w);});
   document.getElementById('go').addEventListener('pointerdown',()=>{ sfxPop(); qi++; next(); },{once:true});
 }
-function roundShell(mood,line,small,body){
+function roundShell(mood,line,small,body){ toastZone('game');
   const st=combo>=3?'celebra':mood; // combo alto: Kelffren sigue celebrando mientras dure la racha
   app.innerHTML = '<div class="stage mini">'+daniel(st)+'<div class="bubble">'+line
     +(small?'<small>'+small+'</small>':'')+'</div></div>'
@@ -1270,7 +1280,7 @@ function orderRound(w){
 }
 // Jefe final: barra de vida, 3 golpes rápidos, screen shake + hit-stop
 let bossHits=0;
-function bossIntro(w){
+function bossIntro(w){ toastZone('game');
   bossHP=3; bossHits=0;
   app.innerHTML='<div class="stage mini">'+daniel(kfPick('jefe'))+'<div class="bubble">¡El jefe! Tres golpes y la palabra es tuya. ⚔️</div></div>'
     +'<div class="card fit intro"><div class="kicker">JEFE</div>'
@@ -1333,7 +1343,7 @@ function bossHit(good,w,x,y){ try{const B=window.KeloArbolBus; if(B)(good?B.regi
 // Resultado de la ronda: puntuación grande, palabra aprendida, cierre «te falta 1» y cofre variable
 const CHEST_SVG='<svg viewBox="0 0 96 72" width="72" height="54" aria-hidden="true"><rect x="8" y="30" width="80" height="36" rx="8" fill="#8A5A12"/><path d="M8 34a40 26 0 0 1 80 0z" fill="#B9822E"/><rect x="8" y="30" width="80" height="7" fill="#E9C46A"/><rect x="42" y="24" width="12" height="22" rx="3" fill="#F4D35E" stroke="#8A5A12" stroke-width="2"/><circle cx="48" cy="35" r="3.4" fill="#8A5A12"/><path d="M20 14l2.4 5 5.6.8-4 4 1 5.6-5-2.6-5 2.6 1-5.6-4-4 5.6-.8z" fill="#F4D35E"/><path d="M74 8l1.8 3.8 4.2.6-3 3 .7 4.2-3.7-2-3.7 2 .7-4.2-3-3 4.2-.6z" fill="#E9C46A"/></svg>';
 function chest(early,reason){
-  if(ses&&ses.closed)return; if(ses)ses.closed=true;
+  if(ses&&ses.closed)return; if(ses)ses.closed=true; toastZone('result');
   clearInterval(timer); clearInterval(capTimer); kfCompanionArm(false); if(!early)sfxFinish(); else sfxFile('unlock',.7);
   const w=focus;
   // v6.5: en parcial la palabra NO se conquista; ciclo 9: pero lo ganado se
@@ -1404,7 +1414,7 @@ document.addEventListener('keydown',e=>{
   const t=document.activeElement;
   if(t&&(t.tagName==='BUTTON'||t.getAttribute('role')==='button')){
     e.preventDefault(); t.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); }});
-home();
+if(PROMISED&&!new URLSearchParams(location.search).has('prueba'))startSession(PROMISED); else home();
 // El primer video ya viene con autoplay; lo registramos en el observador de
 // visibilidad para pausarlo fuera de pantalla (en los renders siguientes lo
 // hace kfSet al crear cada video).
