@@ -46,5 +46,7 @@ test('miniaturas propias días 8-30 y ruta muestra 29-30 (ciclos 2-4 bucle curso
     assert.ok(existsSync(new URL('../site/academy/assets/ganar-mas-espacio/thumb-dia-' + d + '.webp', import.meta.url)), 'thumb-dia-' + d);
   assert.ok(ui.includes("'thumb-dia-'+d+'.webp'"), 'la ruta usa thumb-dia-N en los 30 días');
   assert.ok(ui.includes('to=week===4?30:week*7'), 'la semana 4 muestra hasta el día 30');
-  assert.ok(ui.includes('EXAMEN FINAL · 10 minutos'), 'el cierre visible es el examen final');
+  assert.ok(ui.includes('HITO FINAL · Tu conversación de 10 minutos'), 'el cierre visible es el hito final');
+  assert.ok(ui.includes('const GME_TITLES=DAYS.map(d=>d.title)'), 'título de ruta = título de lección, fuente única');
+  assert.ok(!ui.includes('En el hotel: el huésped') && !ui.includes('En el taller: explicar el problema'), 'fuera títulos de otro curso');
 });

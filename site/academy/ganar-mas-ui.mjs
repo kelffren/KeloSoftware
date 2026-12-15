@@ -35,7 +35,7 @@ export function ganarMasCard(state,{onOpen,compact}={}){
  * TopBar/Home/tabbar de client/src/App.tsx + theme.css, assets del espacio en
  * ./assets/ganar-mas-espacio/. Títulos/semanas/frase día 1: course.ts del espacio. */
 const GME_WEEKS=[['Supervivencia','A1'],['Rutina y trabajo','A2'],['Historias y opiniones','Núcleo B1'],['Mundo real sin guion','B1 funcional']];
-const GME_TITLES=['Saludar y preguntar','Hola, me llamo…','Precio y entrega','Pedir comida sin señalar','El subway sin perderte','Números, horas y días','JEFE · Tu primera semana','Contar tu día: la rutina','El pasado: qué hiciste ayer','Planes: going to y will','En el taller: explicar el problema','En el hotel: el huésped','La queja: WhatsApp y llamada','JEFE · El día completo de trabajo','El cliente que entra (Cinematic)','Negociar el precio','Contar tu historia: presente perfecto','Dar tu opinión con razones','Si pasa esto…: condicionales plantilla','Hablar de dinero: el aumento','JEFE · Opiniones e historias','El inglés real: gonna, wanna, gotta','Los sonidos que te delatan','La llamada con el cliente','Del WhatsApp al cierre','Cuando algo sale mal','El landlord y la renta','En la clínica, sin traductor','Conversación sin guion I','EXAMEN FINAL · 10 minutos de conversación'];
+const GME_TITLES=DAYS.map(d=>d.title); // fuente única: título de ruta = título de lección (armonía ciclo 5)
 const GME_SVG={
  menu:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 17h16"/></svg>',
  temple:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7M2 11l10-7 10 7H2z"/></svg>',
@@ -148,7 +148,7 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
     const from=(week-1)*7+1,to=week===4?30:week*7;
     for(let d=from;d<=to;d++){
       const done=!!plan30d.days[d]?.done,isNext=d===cur&&cur<=30,locked=!done&&!isNext,isClosing=d===to;
-      const title=isClosing?(week===1?'Tu primera conversación':week===2?'Tu rutina y tu trabajo':week===3?'Opinar y contar historias':'EXAMEN FINAL · 10 minutos'):(week===1?GME_WEEK1_TITLES[d]:GME_TITLES[d-1]);
+      const title=isClosing?(week===1?'Tu primera conversación':week===2?'HITO 2 · Hablar con tu jefe sin miedo':week===3?'HITO 3 · Contar tu historia':'HITO FINAL · Tu conversación de 10 minutos'):(week===1?GME_WEEK1_TITLES[d]:GME_TITLES[d-1]);
       const li=el('li');
       const row=btn(undefined,()=>{if(!locked)onOpenDay?.(d,'day')},'gme-tl-row'+(isClosing?' closing':''));
       row.disabled=locked;
