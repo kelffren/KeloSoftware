@@ -678,6 +678,66 @@
    "url": "https://muse.ai/files/1271298526072844/925318610604870/oll57zaubjx6fgba0e6a9wxl/ingles-que-paga-modulo-06-barberia-v1.mp4",
    "sha256": "b4f4c3e689a77cb4ae1639aaa25222491c9279bab049af6b7aba53785bc884cf",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod07-mudanza-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 7: mudanza",
+   "titulo": "INGLÉS QUE PAGA 7: mudanza",
+   "fecha": "2026-12-15T04:48:15.964017-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1188909527025363/0v52p433t8np7p57fzq683rq/ingles-que-paga-modulo-07-mudanza-v1.mp4",
+   "sha256": "ec2aa08630edb4706d10993f2490a551eb8d8c6713f52c0aa50a8d3be872e073",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod08-vecino-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 8: vecino",
+   "titulo": "INGLÉS QUE PAGA 8: vecino",
+   "fecha": "2026-12-15T04:48:27.681718-05:00",
+   "url": "https://muse.ai/files/1271298526072844/4280146352283612/sdmz1kcdt6i9qkxetzkonbwo/ingles-que-paga-modulo-08-vecino-v1.mp4",
+   "sha256": "f3d0f583ec003db74300bc1ab242d8070bade9ed5d65876089c639fa63eeb2d2",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod09-plomero-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 9: plomero",
+   "titulo": "INGLÉS QUE PAGA 9: plomero",
+   "fecha": "2026-12-15T04:48:37.148255-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1801339247609928/7hcmnqmhwaf8fnbrqkiujdf1/ingles-que-paga-modulo-09-plomero-v1.mp4",
+   "sha256": "e8ed519cae7e1996569fd0fb7b39cd05b618592a8acc4e23367375e3b72ba56e",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod10-internet-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 10: internet",
+   "titulo": "INGLÉS QUE PAGA 10: internet",
+   "fecha": "2026-12-15T04:49:46.050566-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2337900677001925/jhgfezro1378ebcgdrx1874n/ingles-que-paga-modulo-10-internet-v1.mp4",
+   "sha256": "b077e350097086919896f8ed1062356247c6ab7c362ea0d9c338d2dda23c039f",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod11-grua-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 11: grua",
+   "titulo": "INGLÉS QUE PAGA 11: grua",
+   "fecha": "2026-12-15T04:50:28.599434-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1670747181187030/yk5mgs0v45rgaxqw2l1mo9jz/ingles-que-paga-modulo-11-grua-v1.mp4",
+   "sha256": "f954b3f5770d048f4529f115b998754abc543d6e8b07f43401c59ceaa203cf56",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod38-alquiler-carro-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 38: alquiler-carro",
+   "titulo": "INGLÉS QUE PAGA 38: alquiler-carro",
+   "fecha": "2026-12-15T04:50:47.540484-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1519561830272934/0d1p8d5brlljce00j376hqky/ingles-que-paga-modulo-38-alquiler-carro-v1.mp4",
+   "sha256": "e4d6fb3362a2f4cf4cabb756f2f8030a73e5632527b9cb7d1a0c65ccc79a350f",
+   "modo": "bolsa"
   }
  ]
 }
