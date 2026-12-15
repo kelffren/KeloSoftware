@@ -14,7 +14,7 @@ export const ART_FILES = [
   'guia-saluda', 'guia-salta', 'guia-piensa', 'guia-triste', 'guia-celebra', 'guia-senala',
   'chispa', 'cofre-cerrado', 'cofre-abierto',
   'nodo-bloqueado', 'nodo-disponible', 'nodo-completado', 'nodo-jefe',
-  'unidad-1', 'unidad-2', 'unidad-3', 'unidad-4', 'unidad-5', 'unidad-6', 'fondo-mapa',
+  'unidad-1', 'unidad-2', 'unidad-3', 'unidad-4', 'unidad-5', 'unidad-6', 'fondo-mapa', 'escena-ny-escritorio', 'escena-ny-movil',
 ].map(n => n + '.webp');
 export const artURL = (name) => ART_BASE + name + '.webp';
 

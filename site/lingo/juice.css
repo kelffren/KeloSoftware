@@ -185,7 +185,74 @@
 /* Fondo suave del mapa */
 .kl-world .kl-map{background:url("assets/art/fondo-mapa.webp") center/cover no-repeat;border-radius:26px;box-shadow:inset 0 0 0 1px rgba(31,26,20,.06)}
 .kl-trail-bg{stroke:rgba(255,255,255,.85)}
+
+/* ============ v8 · ALEGRE: tema claro y luminoso, escena 3D de Nueva York en el inicio, tarjetas con volumen ============ */
+.kl-aurora-a{background:radial-gradient(closest-side,rgba(40,200,190,.26),transparent 100%)}
+.kl-aurora-b{background:radial-gradient(closest-side,rgba(242,176,30,.34),transparent 100%)}
+.kl-aurora-c{background:radial-gradient(closest-side,rgba(192,138,75,.22),transparent 100%)}
+/* Compañero: guía 3D + bocadillo (ya no hay tarjeta de video) */
+.klf{background:transparent;border:0;box-shadow:none;padding:0;align-items:flex-end;gap:8px}
+.klf-guide{flex:none;line-height:0;margin-bottom:-4px}
+.klf-bubble{position:relative;background:#fff;border:2px solid #fff;border-radius:20px;padding:12px 15px;box-shadow:0 5px 0 #ebddba,0 10px 22px rgba(143,94,0,.12);margin-bottom:12px;color:var(--ink);font-weight:700}
+.klf-bubble::before{content:"";position:absolute;left:-9px;bottom:16px;border:9px solid transparent;border-right-color:#fff;border-left:0;filter:drop-shadow(-2px 2px 0 #ebddba)}
+/* Inicio: escena + cuerpo claro */
+.kl-hero{padding:0;color:var(--ink);background:#fffdf6;border:2px solid #fff;box-shadow:0 7px 0 #e9cf86,0 24px 44px rgba(143,94,0,.24)}
+.kl-hero::before{display:none}
+.kl-hero-scene{position:relative;height:320px;overflow:hidden;border-radius:26px 26px 0 0;background:#8fd0f3}
+.kl-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 78%;display:block}
+.kl-hero-scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(rgba(255,253,246,0),#fffdf6);pointer-events:none}
+.kl-hero-guide{position:absolute;left:12px;bottom:-8px;z-index:3;margin:0;line-height:0;filter:drop-shadow(0 10px 8px rgba(31,26,20,.25))}
+.kl-hero-bubble{position:absolute;z-index:4;top:16px;right:14px;left:40%;margin:0;background:#fff;border:2px solid #fff;color:var(--ink);font-size:16px;line-height:1.3;font-weight:800;padding:12px 15px;border-radius:22px;box-shadow:0 5px 0 #e9cf86,0 12px 24px rgba(31,26,20,.18);animation:kl-bubble-in .6s cubic-bezier(.2,1.5,.4,1) .25s both}
+.kl-hero-bubble::after{content:"";position:absolute;left:18px;bottom:-14px;border:9px solid transparent;border-top:14px solid #fff;border-bottom:0;filter:drop-shadow(0 3px 0 #e9cf86)}
+@keyframes kl-bubble-in{from{opacity:0;transform:translateY(-8px) scale(.85)}to{opacity:1;transform:none}}
+.kl-cloud{position:absolute;z-index:1;top:34px;left:-130px;width:92px;height:30px;border-radius:99px;background:rgba(255,255,255,.88);animation:kl-cloud-drift 26s linear infinite;pointer-events:none}
+.kl-cloud::before,.kl-cloud::after{content:"";position:absolute;border-radius:50%;background:inherit}
+.kl-cloud::before{width:40px;height:40px;left:14px;top:-18px}.kl-cloud::after{width:30px;height:30px;left:46px;top:-12px}
+.kl-cloud-b{top:62px;width:64px;height:22px;opacity:.7;animation-duration:34s;animation-delay:-14s}
+@keyframes kl-cloud-drift{from{transform:translateX(0)}to{transform:translateX(780px)}}
+.kl-glint{position:absolute;z-index:2;width:16px;height:16px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:kl-glint 2.6s ease-in-out infinite;pointer-events:none}
+.kl-glint-a{left:58%;top:36%}.kl-glint-b{left:14%;top:30%;animation-delay:.9s;width:12px;height:12px}.kl-glint-c{left:84%;top:60%;animation-delay:1.7s}
+@keyframes kl-glint{0%,100%{transform:scale(.3) rotate(0);opacity:.2}50%{transform:scale(1.15) rotate(45deg);opacity:1}}
+.kl-hero-body{padding:6px 16px 20px}
+.kl-hero-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:0;align-items:stretch}
+.kl-goal{width:auto;margin:0;padding:12px 8px 28px;border-radius:22px;background:linear-gradient(165deg,#ffe28a,#f2b01e);box-shadow:0 6px 0 #b87a00,0 12px 18px rgba(143,94,0,.22);display:grid;justify-items:center;min-height:132px}
+.kl-goal .kl-ring{width:78px;height:78px}
+.kl-ring-bg{stroke:rgba(31,26,20,.16)}.kl-ring-fg{stroke:#1f1a14}
+.kl-goal-num{top:12px;height:78px;color:var(--ink)}.kl-goal-num small{opacity:.85;font-size:9px}
+.kl-goal-label{top:auto;bottom:8px;color:var(--ink);font-size:10.5px}
+.kl-hero-streak{margin:0;display:grid;justify-items:center;align-content:center;gap:0;text-align:center;padding:10px 8px;border:0;border-radius:22px;background:linear-gradient(165deg,#c9f7f2,#6fe0d8);box-shadow:0 6px 0 #0b7f7b,0 12px 18px rgba(11,127,123,.22);color:var(--ink);font-size:13px}
+.kl-hero-streak>.kl-streak-txt{display:grid;justify-items:center;line-height:1.1;margin-top:2px}.kl-hero-streak b{font-size:34px;font-weight:900;color:var(--ink)}.kl-hero-streak small{font-size:12.5px;font-weight:800}
+.kl-hero-streak .kc-chispa{margin-bottom:-2px}
+.kl-hero-cta{margin-top:22px}
+.kl-hero-cta h1{color:var(--ink);font-size:28px}
+.kl-hero-eyebrow{color:var(--gold-ink)}
+.kl-hero-sub{color:#4a3f31}.kl-hero-sub .kl-scene{color:#9c5a18}
+.kl-hero-progress{color:#5a4e3f}
+.kl-btn-hero{background:linear-gradient(#ffd75e,#f2b01e);border-color:#b87a00;border-bottom-width:2px;box-shadow:0 7px 0 #8f5e00,0 16px 24px rgba(143,94,0,.30),inset 0 2px 0 rgba(255,255,255,.6);color:var(--ink);font-weight:900;margin-bottom:6px}
+.kl-btn-hero:active{transform:translateY(5px)!important;box-shadow:0 2px 0 #8f5e00,0 6px 10px rgba(143,94,0,.25),inset 0 2px 0 rgba(255,255,255,.6)}
+.kl-btn-ghost{background:linear-gradient(#17a39b,#0b7f7b);color:#fff;border-color:#075f5c;border-bottom-width:2px;box-shadow:0 5px 0 #075f5c,inset 0 2px 0 rgba(255,255,255,.28)}
+.kl-btn-ghost:active{box-shadow:0 1px 0 #075f5c}
+/* Camino: banners de unidad con color vivo (sin negro) */
+.kl-world .kl-unit-head{background:linear-gradient(150deg,var(--unit-accent,#0b7f7b),color-mix(in srgb,var(--unit-accent,#0b7f7b) 70%,#000) 140%)}
+/* Resultado: claro y festivo, con la escena de fondo */
+.kl-result{background:radial-gradient(110% 60% at 82% -5%,rgba(242,176,30,.32),transparent 55%),linear-gradient(170deg,#fff0c4,#fff7e6 42%,#dff6f3);color:var(--ink)}
+.kl-result::before{content:"";position:absolute;left:0;right:0;top:0;height:300px;background:url("assets/art/escena-ny-movil.webp") 50% 55%/cover no-repeat;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent);pointer-events:none}
+.kl-result>*{position:relative}
+.kl-result h1{color:var(--ink)}
+.kl-result .klf{background:transparent;justify-content:center}
+.kl-result .klf-guide{display:none}.kl-result .klf-bubble{text-align:center;margin-bottom:6px}.kl-result .klf-bubble::before{display:none}
+.kl-result .kl-card{background:#fff;border-color:var(--line);color:var(--ink)}
+.kl-result .kl-muted,.kl-result .kl-note{color:#4a3f31}
+.kl-result-card{background:#fff;border:2px solid #fff;color:var(--ink);box-shadow:0 5px 0 #ebddba,0 10px 16px rgba(143,94,0,.12)}
+.kl-result-card span{color:#5a4e3f}
+.kl-result .kl-btn{background:#fff;color:var(--ink);border-color:var(--line)}
+.kl-result .kl-btn-primary{background:linear-gradient(#ffd75e,#f2b01e);color:var(--ink);border-color:#b87a00;box-shadow:0 6px 0 #8f5e00,inset 0 2px 0 rgba(255,255,255,.6)}
+.kl-cast-row .kl-streak-chip{color:var(--ink)}.kl-cast-row .kl-streak-chip b{color:var(--gold-ink)}
+@media (min-width:700px){.kl-hero-scene{height:296px}.kl-result::before{background-image:url("assets/art/escena-ny-escritorio.webp")}}
 @media (prefers-reduced-motion: reduce){
+  .kl-cloud,.kl-glint,.kl-hero-bubble{animation:none!important}
+  .kl-cloud{left:12%}
+  .kl-glint{opacity:.9}
   .kc .kc-img,.kc-cofre .kc-svg,.kl-map .kl-node-art{animation:none!important;transition:none}
   .kc *,.kc,.kc-enter,.kl-map .kl-node,.kl-map .kl-node-row,.kl-map .kl-node.is-current,.kl-map .kl-node-bubble,.kl-map .kl-node.is-unlocking,.kl-feedback .kc,.kl-feedback.is-ok b:first-of-type,.kl-check:not(.is-wait),.kl-option.is-selected,.kl-chest-stage,.kl-chest-gems{animation:none!important;transition:none!important}
   .kc[data-mood=cheer] .kc-body{transform:translateY(-4px)}
