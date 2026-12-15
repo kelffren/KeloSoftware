@@ -818,6 +818,16 @@
    "url": "https://muse.ai/files/1271298526072844/2176674326268124/p79mo9j79e2sk6kfpm8a7o1g/ingles-que-paga-modulo-42-partido-v1.mp4",
    "sha256": "4e3d3cd760956bdcb66573a2a9c4cd3665a5814daf7d7a6f5348055300c52571",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod43-comunidad-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 43: comunidad",
+   "titulo": "INGLÉS QUE PAGA 43: comunidad",
+   "fecha": "2026-12-15T14:49:03.086744-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1216225641148043/pot2j97ckcxxw1yx01l0lo90/ingles-que-paga-modulo-43-comunidad-v1.mp4",
+   "sha256": "6040637e3a4f13cd158decae100b6d1f657124d3dd01cdccade03355b6c83241",
+   "modo": "bolsa"
   }
  ]
 }
