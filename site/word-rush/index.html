@@ -435,6 +435,30 @@ function dailyToday(){ const today=new Date().toDateString();
     S.daily={d:today,rounds:0,goalDone:false};
   S.daily.rounds=safeInt(S.daily.rounds,0); return S.daily; }
 dailyToday();
+// Ciclo 9: techo de sesión real. La promesa es 90 s: a los 90 se cierra tras
+// la tarjeta en curso (o a las 16 respuestas) y a los 120 se cierra sí o sí,
+// con victoria parcial digna: lo ganado se celebra y se guarda.
+const SESSION_SOFT=90, SESSION_HARD=120, SESSION_MAX_ANSWERS=16;
+let capTimer=null;
+function sesElapsed(){ return ses&&ses.t0?(Date.now()-ses.t0)/1000:0; }
+function capReached(){ return !!ses&&(sesElapsed()>=SESSION_SOFT||(ses.answers||0)>=SESSION_MAX_ANSWERS); }
+function countDailyRound(){ if(!ses||ses.counted)return; ses.counted=true;
+  const dd=dailyToday(); dd.rounds++;
+  if(dd.rounds>=DAILY_GOAL&&!dd.goalDone){ dd.goalDone=true; S.gems+=2;
+    setTimeout(()=>{ sfxGoal(); burst(innerWidth/2,innerHeight*0.3,60,true); },900); } }
+// Palabra aparcada: 2 cierres parciales hoy y descansa hasta mañana, para que
+// fallar no eternice la misma misión; otra palabra toma el relevo.
+function parkedToday(slug){ const k=S.park&&S.park[slug];
+  return !!(k&&k.d===new Date().toDateString()&&k.n>=2); }
+function parkWord(slug){ if(!S.park||typeof S.park!=='object')S.park={};
+  const today=new Date().toDateString(), k=S.park[slug];
+  S.park[slug]=(k&&k.d===today)?{d:today,n:k.n+1}:{d:today,n:1};
+  return parkedToday(slug); }
+function checkCap(){ if(!ses||ses.closed)return;
+  if(sesElapsed()>=SESSION_HARD){ chest(true,'tiempo'); return; }
+  if(sesElapsed()>=SESSION_SOFT&&!ses.capWarned){ ses.capWarned=true;
+    const b=document.querySelector('.stage .bubble');
+    if(b)b.innerHTML='Última tarjeta y cerramos con lo ganado. ⏱️<small>Lo conquistado se queda guardado.</small>'; } }
 function dailyDots(){ const d=dailyToday();
   return '●'.repeat(Math.min(d.rounds,DAILY_GOAL))+'○'.repeat(Math.max(0,DAILY_GOAL-d.rounds)); }
 function dailyChip(){ const d=dailyToday();
@@ -450,8 +474,14 @@ function save(){
 function hud(){
   document.getElementById('streak').textContent='🔥 '+S.streak+(S.streak===1?' día':' días');
   const got=DECK_OK?S.done.length:W.filter(w=>S.done.includes(w[0])).length;
-  document.getElementById('xpfill').style.width=Math.max(2,got/NW*100)+'%';
-  document.getElementById('xplabel').textContent=DECK_OK?(S.done.length+' / 721 palabras · ⭐ '+S.xp+' XP · 💎 '+S.gems):('⚠️ Mazo reducido: '+got+' / '+NW+' palabras · ⭐ '+S.xp+' XP');
+  // Ciclo 9: la portada refleja el bus (descubiertas/dominadas en cualquier
+  // modo), no solo las conquistadas aquí: nada de 0/721 tras jugar.
+  const e=arbolEstado(), desc=e?Math.min(721,e.descubiertas||0):0;
+  const shown=Math.max(got,desc);
+  document.getElementById('xpfill').style.width=Math.max(2,shown/NW*100)+'%';
+  document.getElementById('xplabel').textContent=DECK_OK?(shown+' / 721 descubiertas 🌳 · '+S.done.length+' conquistadas'
+    +(e&&e.masterizadas?' · 👑 '+e.masterizadas+' dominadas':'')+' · ⭐ '+S.xp+' XP · 💎 '+S.gems)
+    :('⚠️ Mazo reducido: '+got+' / '+NW+' palabras · ⭐ '+S.xp+' XP');
 }
 // ---- Presión adaptativa (regla del fundador, 2026-12-09 23:52 EST) ----
 // «Si respondes lento el temporizador va lento; si respondes rápido va un
@@ -877,7 +907,9 @@ function wordHead(w){ return '<div class="wordhead"><div class="word">'+w[0].toU
 // Etiqueta de opción en dos líneas: palabra en inglés + fonética (y significado opcional).
 function optLabel(o,mean){ return '<span class="opt-word">'+o[0].toUpperCase()+'</span>'
   +'<span class="opt-phon">'+o[1]+(mean?' <span class="opt-mean">· '+o[2]+'</span>':'')+'</span>'; }
-function nextWord(){ const i=W.findIndex(w=>!S.done.includes(w[0])); return i<0?Math.floor(Math.random()*W.length):i; }
+function nextWord(){ let i=W.findIndex(w=>!S.done.includes(w[0])&&!parkedToday(w[0]));
+  if(i<0)i=W.findIndex(w=>!S.done.includes(w[0]));
+  return i<0?Math.floor(Math.random()*W.length):i; }
 // Propósito en 5 s (ciclo 1): qué gano, cuánto llevo de la zona y qué sigue.
 function zoneStats(z){ const list=W.filter(w=>w[3]===z);
   return {tot:list.length, dn:list.filter(w=>S.done.includes(w[0])).length}; }
@@ -902,7 +934,10 @@ function arbolPanel(w,early){ const e=arbolEstado(); if(!e)return '';
 function purposeChips(w){ const st=zoneStats(w[3]), nz=nextZoneAfter(w[3]);
   return '<div class="purpose"><span>🏆 Ganas: «'+esc(w[0].toUpperCase())+'» tuya + cofre</span>'
     +'<span>'+esc(w[3])+' '+st.dn+'/'+st.tot+'</span>'
-    +(nz?'<span>➡️ Siguiente zona: '+esc(nz)+'</span>':'<span>👑 Última zona</span>')+logroChip()+dailyChip()+'</div>'; }
+    +(nz?'<span>➡️ Siguiente zona: '+esc(nz)+'</span>':'<span>👑 Última zona</span>')+arbolChip()+logroChip()+dailyChip()+'</div>'; }
+function arbolChip(){ const e=arbolEstado(); if(!e||!e.descubiertas)return '';
+  return '<span>🌳 Árbol: '+e.descubiertas+'/721 descubiertas'
+    +(e.masterizadas?' · 👑 '+e.masterizadas+' dominadas':'')+'</span>'; }
 
 // ---- Sesión: palabra foco + rondas rápidas mezcladas ----
 let focus=null, queue=[], qi=0, combo=1, hearts=3, score=0, timer=null, timeLeft=0, bossHP=0, locked=false, ses=null;
@@ -917,9 +952,10 @@ function home(){
   // Saludo con memoria: primera vez / regreso el mismo día / tras 1+ días,
   // con la hora y las palabras dominadas reales. S.visit = última visita.
   const dayMs=86400000, today0=new Date().setHours(0,0,0,0);
-  const greet=kfGreeting({first:!S.done.length&&!S.visit,
+  const busE=arbolEstado(), busDesc=busE?busE.descubiertas||0:0;
+  const greet=kfGreeting({first:!S.done.length&&!busDesc&&!S.visit,
     daysAway:S.visit?Math.round((today0-new Date(S.visit).setHours(0,0,0,0))/dayMs):0,
-    hour:new Date().getHours(), mastered:S.done.length});
+    hour:new Date().getHours(), mastered:Math.max(S.done.length,busDesc)});
   S.visit=Date.now(); save();
   app.innerHTML = '<div class="stage hero">'+daniel(kfPick('entrada'))
     +'<div class="bubble">'+greet
@@ -1029,7 +1065,8 @@ function startSession(word){
   // acumulada de la semana pasada. Se persiste al instante.
   if(Date.now()-(S.paceAt||0)>24*3600*1000){ S.pace=1+(S.pace-1)/2; S.paceAt=Date.now(); }
   paceFactor=S.pace; paceLock=0; paceFails=0; paceDelta=0;
-  ses={ok:0,bad:0,best:0,earlyBad:0,lateRun:0,midDone:false}; // datos reales para el comentario final
+  ses={ok:0,bad:0,best:0,earlyBad:0,lateRun:0,midDone:false,t0:Date.now(),answers:0,counted:false,closed:false,capWarned:false}; // datos reales + techo ciclo 9
+  clearInterval(capTimer); capTimer=setInterval(checkCap,1000);
   kfCompanionArm(true); kfWarm(['fallo','timeout','victoria','logro']);
   focus=(word&&W.includes(word))?word:W[nextWord()]; combo=1; hearts=3; score=0; qi=0;
   save();
@@ -1085,7 +1122,8 @@ function next(){
   renderRound(r);
 }
 // Presentación integrada en 5 s: escucha → fonética gigante → úsala. Sin pantallas muertas.
-function intro(w){ try{window.KeloArbolBus?.registrarVista(w[0],'Word Rush')}catch(e){} // 🌳 verla la descubre
+function intro(w){ let rv=null; try{rv=window.KeloArbolBus?.registrarVista(w[0],'Word Rush')}catch(e){} // 🌳 verla la descubre
+  if(rv&&rv.nuevas)setTimeout(()=>{ flyXP('🌳 +5 descubierta',innerWidth*0.66,innerHeight*0.30); sfxFile('unlock',.5); },550); // primera recompensa visible <10 s
   app.innerHTML = '<div class="stage mini">'+daniel(kfPick('entrada'))+'<div class="bubble">Palabra nueva: escúchala y hazla tuya.<small>Al conquistarla se enciende en tu Árbol 🌳</small></div></div>'
     +'<div class="card fit intro"><div class="kicker">PALABRA NUEVA</div>'
     +wordHead(w)
@@ -1108,7 +1146,9 @@ function roundShell(mood,line,small,body){
     +(small?'<small>'+small+'</small>':'')+'</div></div>'
     +'<div class="card fit">'+hudGame()+body+'<div class="fb" id="fb" aria-live="polite"></div></div>';
   const ex=document.getElementById('exitGame');
-  if(ex)ex.addEventListener('pointerdown',e=>{ e.preventDefault(); sfxPop(); clearInterval(timer); home(); });
+  if(ex)ex.addEventListener('pointerdown',e=>{ e.preventDefault(); sfxPop(); clearInterval(timer); clearInterval(capTimer);
+    if(ses&&(ses.ok+ses.bad)>0){ countDailyRound(); save(); } // salir a medias también cuenta lo jugado hoy
+    if(ses)ses.closed=true; home(); });
 }
 function optionsHTML(opts){
   return '<div class="opts">'+opts.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="optkey">'+'ABCD'[i]+'</span><span class="optbody">'+o+'</span></button>').join('')+'</div>';
@@ -1129,7 +1169,7 @@ function answer(ok,why,x,y,timedOut){
   try{const B=window.KeloArbolBus,cw=queue[qi]&&queue[qi].w; if(B&&cw)(ok?B.registrarAcierto(cw[0],'Word Rush'):B.registrarFallo(cw[0],'Word Rush'));}catch(e){} // 🌳 v6.5: antes se llamaba al objeto como función y el try tragaba el error
   const fb=document.getElementById('fb');
   const frac=settlePace(ok,!!timedOut); // ajusta el ritmo con la fracción usada de esta tarjeta
-  if(ses){ if(ok){ ses.ok++; ses.lateRun++; if(ses.lateRun>ses.best)ses.best=ses.lateRun; }
+  if(ses){ ses.answers=(ses.answers||0)+1; if(ok){ ses.ok++; ses.lateRun++; if(ses.lateRun>ses.best)ses.best=ses.lateRun; }
     else { ses.bad++; if(qi<=3)ses.earlyBad++; ses.lateRun=0; } }
   if(ok){
     // Extra por rapidez calculado con la fracción usada REAL, no con el
@@ -1154,7 +1194,7 @@ function answer(ok,why,x,y,timedOut){
   qi++;
   if(fb)fb.innerHTML+=' <span class="tapnext">Toca para seguir ▸</span>';
   let advDone=false; const adv=()=>{ if(advDone)return; advDone=true;
-    if(hearts<=0){ chest(true); } else next(); };
+    if(hearts<=0){ chest(true); } else if(capReached()){ chest(true,'tiempo'); } else next(); };
   const advT=setTimeout(adv, ok?1200:1700);
   const card=document.querySelector('.card.fit');
   // setTimeout: el toque que respondió no debe contar como «toca para seguir»
@@ -1264,13 +1304,13 @@ function bossRound(w){
     });
   });
   startPaceTimer('boss',()=>{ if(locked)return; locked=true; settlePace(false,true); combo=1; hearts--; sfxBad();
-    setTimeout(()=>{ hearts<=0?chest(true):bossRound(w); },900); });
+    setTimeout(()=>{ hearts<=0?chest(true):(capReached()?chest(true,'tiempo'):bossRound(w)); },900); });
 }
 // Cada golpe del jefe es una tarjeta temporizada más: puntúa y ajusta el
 // ritmo con settlePace, con el mismo factor que el resto de rondas.
 function bossHit(good,w,x,y){ try{const B=window.KeloArbolBus; if(B)(good?B.registrarAcierto(w[0],'Word Rush',15):B.registrarFallo(w[0],'Word Rush'));}catch(e){} // 🌳 jefe = contra reloj +15
   const wrap=document.getElementById('wrap');
-  if(ses){ if(good){ ses.ok++; ses.lateRun++; if(ses.lateRun>ses.best)ses.best=ses.lateRun; }
+  if(ses){ ses.answers=(ses.answers||0)+1; if(good){ ses.ok++; ses.lateRun++; if(ses.lateRun>ses.best)ses.best=ses.lateRun; }
     else { ses.bad++; ses.lateRun=0; } }
   if(good){
     bossHP--; bossHits++; combo++; score+=30*combo; S.xp+=30*combo;
@@ -1286,30 +1326,34 @@ function bossHit(good,w,x,y){ try{const B=window.KeloArbolBus; if(B)(good?B.regi
   setTimeout(()=>{ // hit-stop breve antes del siguiente golpe
     if(bossHP<=0){ qi++; chest(); }
     else if(hearts<=0){ chest(true); }
+    else if(capReached()){ chest(true,'tiempo'); }
     else bossRound(w);
   }, good?650:1400);
 }
 // Resultado de la ronda: puntuación grande, palabra aprendida, cierre «te falta 1» y cofre variable
 const CHEST_SVG='<svg viewBox="0 0 96 72" width="72" height="54" aria-hidden="true"><rect x="8" y="30" width="80" height="36" rx="8" fill="#8A5A12"/><path d="M8 34a40 26 0 0 1 80 0z" fill="#B9822E"/><rect x="8" y="30" width="80" height="7" fill="#E9C46A"/><rect x="42" y="24" width="12" height="22" rx="3" fill="#F4D35E" stroke="#8A5A12" stroke-width="2"/><circle cx="48" cy="35" r="3.4" fill="#8A5A12"/><path d="M20 14l2.4 5 5.6.8-4 4 1 5.6-5-2.6-5 2.6 1-5.6-4-4 5.6-.8z" fill="#F4D35E"/><path d="M74 8l1.8 3.8 4.2.6-3 3 .7 4.2-3.7-2-3.7 2 .7-4.2-3-3 4.2-.6z" fill="#E9C46A"/></svg>';
-function chest(early){
-  clearInterval(timer); kfCompanionArm(false); if(!early)sfxFinish();
+function chest(early,reason){
+  if(ses&&ses.closed)return; if(ses)ses.closed=true;
+  clearInterval(timer); clearInterval(capTimer); kfCompanionArm(false); if(!early)sfxFinish(); else sfxFile('unlock',.7);
   const w=focus;
-  // v6.5: con 0 corazones (early) la palabra NO se conquista ni suma racha; se vuelve a intentar.
+  // v6.5: en parcial la palabra NO se conquista; ciclo 9: pero lo ganado se
+  // celebra y se guarda, y la misión del día + la racha cuentan lo jugado.
+  let parked=false;
   if(!early){
     if(!S.done.includes(w[0]))S.done.push(w[0]);
-    try{window.KeloArbolBus?.desbloquear([w[0]],'Word Rush','palabra conquistada')}catch(e){} // 🌳 conquistar suma maestría (done[] ya encendía; sin doble desbloqueo)
-    const today=new Date().toDateString();
-    streakCheck(); // si la última sesión no fue hoy ni ayer, la racha vuelve a 0 antes de sumar
-    if(S.last!==today){ S.streak++; S.last=today; setTimeout(sfxStreakDay,450); }
-    const dd=dailyToday(); dd.rounds++;
-    if(dd.rounds>=DAILY_GOAL&&!dd.goalDone){ dd.goalDone=true; S.gems+=2;
-      setTimeout(()=>{ sfxGoal(); burst(innerWidth/2,innerHeight*0.3,60,true); },900); }
-  }
+    try{window.KeloArbolBus?.desbloquear([w[0]],'Word Rush','palabra conquistada')}catch(e){} // 🌳 conquistar suma maestría
+  }else parked=parkWord(w[0]);
+  const today=new Date().toDateString();
+  streakCheck();
+  if(S.last!==today){ S.streak++; S.last=today; setTimeout(sfxStreakDay,450); }
+  countDailyRound();
   save();
   const left=W.filter(x=>x[3]===w[3]&&!S.done.includes(x[0])).length;
   const L=nextLogro();
   if(!early&&L.hit)setTimeout(()=>sfxFile('levelUp',.9),700);
-  const casi = early ? 'Esta palabra todavía no es tuya: sin corazones no se conquista. Repásala y vuelve a intentarlo.'
+  const casi = early ? ('«'+esc(w[0].toUpperCase())+'» ya está descubierta en tu Árbol y tus '+score+' puntos se quedan guardados.'
+      +(parked?' Hoy descansa: mañana vuelve y la conquistamos. La siguiente palabra ya te espera.'
+               :' Todavía no es tuya del todo: otra ronda y la conquistamos.'))
     : left===0 ? '¡Zona '+w[3]+' cerrada! 🏆'
     : (L.hit?'🎖️ ¡Logro desbloqueado: '+L.hit+'! ':'')
       +(L.next?'Te faltan '+L.next.faltan+' palabra'+(L.next.faltan===1?'':'s')+' para «'+L.next.nombre+'» ('+L.n+'/'+L.next.meta+').':'')
@@ -1318,10 +1362,10 @@ function chest(early){
     earlyBad:ses?ses.earlyBad:0,lateRun:ses?ses.lateRun:0,early:!!early}); // comentario con lo que pasó DE VERDAD
   const nz=ZONES.map(z=>z[1]).find(z=>W.some(x=>x[3]===z&&!S.done.includes(x[0])));
   const dd2=dailyToday();
-  const farewell=early?'Repásala y la conquistamos en la siguiente.'
+  const farewell=early?('Meta de hoy: '+dd2.rounds+'/'+DAILY_GOAL+' rondas '+dailyDots()+' — lo jugado hoy ya cuenta. Otra ronda a un toque.')
     : dd2.goalDone?'✅ Meta de hoy cumplida (+💎2). Mañana seguimos'+(nz?' con '+nz:'')+' y tu racha crece.'
     : 'Meta de hoy: '+dd2.rounds+'/'+DAILY_GOAL+' rondas '+dailyDots()+' — '+(DAILY_GOAL-dd2.rounds===1?'una más y la cierras.':'te faltan '+(DAILY_GOAL-dd2.rounds)+'.');
-  app.innerHTML='<div class="stage mini">'+daniel(early?kfPick('anima'):kfPick('logro'))+'<div class="bubble">'+(early?'Casi. La repasamos y vuelve a ser tuya.':'¡Palabra conquistada! Mira tu cofre. 🎉')+'</div></div>'
+  app.innerHTML='<div class="stage mini">'+daniel(early?kfPick('anima'):kfPick('logro'))+'<div class="bubble">'+(early?((ses&&ses.ok>0)?'¡Victoria parcial! Lo ganado ya es tuyo. 🌳':'Palabra descubierta: ya brilla en tu Árbol. 🌳'):'¡Palabra conquistada! Mira tu cofre. 🎉')+'</div></div>'
     +'<div class="card fit intro"><div class="kicker">RESULTADO</div>'
     +'<div class="bigscore">'+score+'</div>'
     +'<div class="scorelabel">puntos · ⭐ '+S.xp+' XP · 🔥 '+S.streak+(S.streak===1?' día':' días')+'</div>'
