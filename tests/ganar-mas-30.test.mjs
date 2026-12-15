@@ -677,3 +677,14 @@ test('mejora 20/50: pregunta relámpago sorpresa de 5 s con XP extra (enganche)'
   assert.ok(player.includes('Se acabó el relámpago'), 'timeout amable sin castigo');
   assert.ok(css.includes('@keyframes gm-flash-drain'), 'barra de 5 s que se vacía');
 });
+
+test('mejora 21/50: cofre de frase secreta por lección perfecta (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 21/50 enganche'), 'marcador mejora 21');
+  assert.ok(player.includes('Cofre de frase secreta · lección perfecta'), 'cofre visible al completar');
+  assert.ok(player.includes('sessionFails === 0'), 'solo se abre sin fallos de sesión');
+  assert.ok(player.includes('sin culpa'), 'cerrado sin culpa');
+  assert.ok(css.includes('@keyframes gm-chest-pulse'), 'cofre que late');
+});

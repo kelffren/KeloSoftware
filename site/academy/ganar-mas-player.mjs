@@ -204,6 +204,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   let tipSeed = d.n;
   /* mejora 10/50 enganche: destellos dorados en cada acierto, junto al sonido oficial de acierto */
   let combo = 0;
+  let sessionFails = 0; // mejora 21/50: fallos de la sesión para el cofre (solo pantalla, no se guarda)
   function paintCombo() {
     const mult = Math.min(combo, 5);
     comboChip.hidden = combo < 2;
@@ -246,6 +247,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   }
   function cheer(kind) {
     if (kind === 'fallo') resetCombo();
+    if (kind === 'fallo') sessionFails++;
     react(kind === 'acierto' ? 'celebra' : 'piensa');
     reactFx(kind);
     if (kind === 'acierto') sparkleBurst();
@@ -724,6 +726,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
         if (ok) { done = true; built.textContent = src.en; fb.textContent = '¡Completa! «' + answer.en + '» = ' + answer.es + '.'; sfx('kelo.sfx.correct'); cheer('acierto'); speakPhrase(src.en, 1); fb.append(cta('Entendido · seguir', () => variant ? stepVariant() : stepDecide())); } // ciclo 23: el «EN = ES» espera tu toque
         else { fb.textContent = 'Esa pieza es de otra frase de hoy. Piensa qué significa el hueco: «' + answer.es + '».'; sfx('kelo.sfx.wrong'); b.disabled = true; b.classList.add('wrong'); }
+        if (!ok) sessionFails++;
       }, 'gm30-option');
       opts.append(b);
     }
@@ -790,6 +793,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
         if (ok) { doneEar = true; fb.textContent = '¡Ese oído! Era: «' + target[0] + '» — ' + target[1]; sfx('kelo.sfx.correct'); cheer('acierto'); fb.append(cta('Entendido · seguir', () => stepDecide())); } // ciclo 23: la frase oída espera tu toque
         else { fb.textContent = 'Esa no era. Escucha otra vez y fíjate en la primera palabra.'; sfx('kelo.sfx.wrong'); b.disabled = true; b.classList.add('wrong'); }
+        if (!ok) sessionFails++;
       }, 'gm30-option');
       opts.append(b);
     }
@@ -825,6 +829,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       const conseq = el('p', (ok ? '✓ ' : '… ') + shortWho(ep.who) + (ok ? ' sonríe: tu frase movió la escena.' : ' se queda esperando: la escena pide otra frase.'), 'gm-conseq ' + (ok ? 'is-ok' : 'is-fail'));
       conseq.setAttribute('role', 'status');
       fb.prepend(conseq);
+      if (!ok) sessionFails++;
       sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong'); react(ok ? 'celebra' : 'piensa'); if (ok) sparkleBurst(); else resetCombo(); buzz(ok ? 18 : 30);
       setSpeaker('otro'); showSubs(d.decision.options[d.decision.correct], ok ? ep.ok : ep.fail); narrator.explain([['es', (ok ? '¡Eso es! ' : 'Casi. ') + (ok ? ep.ok : ep.fail)]]);
       stageClock.hidden = true;
@@ -1181,6 +1186,33 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       el('p', 'Mentor · Kelffren', 'gm-credit'),
       el('p', 'Tu voz · grabada solo en tu teléfono', 'gm-credit'));
     card.append(credits);
+    /* mejora 21/50 enganche: cofre de frase secreta — se abre con lección sin fallos;
+     * si hoy hubo fallos, el cofre espera mañana sin culpa y la frase sigue tapada. */
+    if (!isReview) {
+      const bonus = (teach?.template?.examples || []).at(-1) || d.phrases[0];
+      const chest = el('div', undefined, 'gm-chest');
+      if (sessionFails === 0) {
+        chest.append(el('p', '🎁 Cofre de frase secreta · lección perfecta', 'gm-chest-title'),
+          el('p', 'No fallaste ni una hoy. Toca el cofre y ábrelo:', 'gm-chest-txt'));
+        const openBtn = btn(undefined, () => {
+          openBtn.remove();
+          const reveal = el('div', undefined, 'gm-chest-reveal');
+          reveal.append(el('strong', bonus[0], 'gm-chest-phrase'), el('p', bonus[1], 'gm-chest-es'));
+          const hear = btn(undefined, () => speakPhrase(bonus[0], 1), 'gm30-listen');
+          hear.append(icon('volume-2', 18), el('span', 'Oír mi frase secreta'));
+          reveal.append(hear);
+          chest.append(reveal);
+          sfx('kelo.sfx.finish'); sparkleBurst(); buzz([18, 40, 18]); react('celebra');
+        }, 'gm-chest-btn');
+        openBtn.append(el('span', '🎁 Abrir mi cofre'));
+        chest.append(openBtn);
+      } else {
+        chest.append(el('p', '🎁 Cofre de frase secreta', 'gm-chest-title'),
+          el('strong', '«???? ???? ????»', 'gm-cliff-mid-masked'),
+          el('p', 'Hoy la frase secreta sigue tapada: el cofre se abre con una lección sin fallos. Mañana lo intentas otra vez, sin culpa: fallar hoy también te enseñó.', 'gm-chest-txt'));
+      }
+      card.append(chest);
+    }
     if (!isReview && d.n < 30) {
       const nextEp = EPISODES[d.n + 1], nextTheme = THEMES[nextEp.theme];
       const mini = el('div', undefined, 'gm-next-poster gm-env--' + nextEp.theme);
