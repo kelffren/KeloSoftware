@@ -841,7 +841,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const next = DAYS[d.n]; // el siguiente día (índice n = día n+1)
     card.append(el('p', isReview ? 'Esta frase vuelve a su ciclo de repaso. Lo que se repite en voz alta, se queda.' :
       d.n >= 30 ? 'Ruta de 30 días completada. Ya conversas en los temas de tu vida — y sigues aprendiendo: el repaso SRS y las lecciones de profundización te mantienen subiendo.' :
-      'Mañana: «' + next.title + '». ' + next.hook + ' Y tus repasos de hoy vuelven en 1, 3, 7 y 14 días, justo antes de que los olvides.', 'gm30-sub'));
+      'Siguiente: «' + next.title + '». ' + next.hook + ' Y tus repasos de hoy vuelven en 1, 3, 7 y 14 días, justo antes de que los olvides.', 'gm30-sub'));
     if (MILESTONE_TXT[d.n]) { const mile = el('p', undefined, 'gm30-milestone'); mile.append(icon('cap', 16), el('span', ' ' + actOf(d.n).finale + ' ' + MILESTONE_TXT[d.n])); card.append(mile); }
     if (!isReview) { const cliff = el('div', undefined, 'gm30-cliff'); cliff.append(el('span', d.n >= 30 ? 'FIN DE TEMPORADA' : 'EN EL PRÓXIMO EPISODIO…', 'gm30-mini'), el('p', ep.cliff)); card.append(cliff); }
     /* Créditos de episodio: tú como protagonista, el personaje y Kelffren; próximo episodio como póster. */
@@ -863,7 +863,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         el('span', 'Con ' + nextEp.who, 'gm30-poster-who'));
       card.append(mini);
     }
-    react('celebra'); buzz([20, 50, 20]); narrator.explain([['es', isReview ? 'Repaso hecho. Lo que repites en voz alta, se queda.' : 'Episodio ' + d.n + ' ganado, protagonista. ' + (d.n >= 30 ? 'Fin de temporada: ya conversas en los temas de tu vida.' : 'Mañana sigue la historia. Descansa y vuelve.')]]);
+    react('celebra'); buzz([20, 50, 20]); narrator.explain([['es', isReview ? 'Repaso hecho. Lo que repites en voz alta, se queda.' : 'Episodio ' + d.n + ' ganado, protagonista. ' + (d.n >= 30 ? 'Fin de temporada: ya conversas en los temas de tu vida.' : 'La historia sigue: sigue ahora con el próximo episodio o vuelve mañana. Tú mandas.')]]);
     /* Seguir ahora: el enganche se mide aquí — tocar voluntariamente el día siguiente sin volver a la ruta. */
     if (!isReview && d.n < 30 && onNext) {
       const goNext = cta('Seguir ahora · Día ' + (d.n + 1) + ': ' + next.title, () => { dispose(); onNext(d.n + 1); });
