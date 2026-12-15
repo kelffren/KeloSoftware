@@ -1,0 +1,25 @@
+{
+  "task": "rush-arbol-ciclo1-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-arbol-ciclo1-20261215",
+  "base": "233834ef477ece3e8e27bc7719a373c55de6447e",
+  "summary": "Tarjeta TU PRÓXIMA PALABRA (apagada más útil que toca tu fuego) con CTA directo a Word Rush y práctica aquí; ficha inicial = última encendida o próxima, nunca GOOD bloqueada; Pasar ya no tapa la misión.",
+  "paths": [
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "tests/arbol.test.mjs",
+    "docs/agent-ledger/entries/rush-arbol-ciclo1-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 2: casi-logro y próximo hito siempre visibles",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T11:32:48.000Z",
+  "previous": null
+}

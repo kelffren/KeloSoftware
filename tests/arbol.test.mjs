@@ -1,0 +1,45 @@
+// Tests Árbol de Palabras: compatibilidad del bus (eventos viejos siguen
+// encendiendo) + contratos estáticos de la página. node tests/arbol.test.mjs
+import {readFileSync} from 'node:fs';import vm from 'node:vm';
+let ok=0,fail=0;const t=(n,c)=>{c?ok++:(fail++,console.log('FAIL',n))};
+const busSrc=readFileSync(new URL('../site/kelo-arbol-bus.js',import.meta.url),'utf8');
+const page=readFileSync(new URL('../site/arbol-palabras/index.html',import.meta.url),'utf8');
+function entorno(semilla){
+  const store={...(semilla||{})};const eventos=[];
+  const ctx={console,CustomEvent:class{constructor(n,o){this.type=n;this.detail=o?.detail}},
+    localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=String(v)},
+    document:{body:null,createElement:()=>({style:{},setAttribute(){}})},setTimeout,clearTimeout};
+  ctx.window={dispatchEvent:e=>eventos.push(e.type)};ctx.window.localStorage=ctx.localStorage;
+  vm.createContext(ctx);vm.runInContext(busSrc,ctx);
+  return {bus:ctx.window.KeloArbolBus,store,eventos};
+}
+// --- API vieja intacta ---
+let {bus,store,eventos}=entorno();
+for(const f of['registrarVista','registrarAcierto','registrarFallo','desbloquear','desbloquearSiguientes','celebrar','estado','nivelDe'])
+  t('bus.'+f+' existe',typeof bus[f]==='function');
+t('umbrales N9=1400',bus.UMBRALES[9]===1400&&bus.nivelDe(1399)===8&&bus.nivelDe(1400)===9&&bus.nivelDe(99999)===9);
+t('vista descubre +5',bus.registrarVista('hello friend','Time Rush').nuevas===2&&bus.estado().descubiertas===2);
+t('vista repetida no suma',bus.registrarVista('hello','Time Rush').nuevas===0);
+let r=bus.registrarAcierto('good','Word Rush');t('acierto nueva 5+10',r.nuevas===1&&r.puntos===10);
+bus.registrarAcierto('good','Word Rush');bus.registrarAcierto('good','Word Rush');
+r=bus.registrarAcierto('good','Word Rush');t('anti-farmeo 4º mitad',r.puntos===5);
+t('fallo no resta',bus.registrarFallo('good','Word Rush').nuevas===0&&JSON.parse(store['kelo-arbol-v1']).m.good.pts===40);
+t('desbloquear frase tokeniza',bus.desbloquear(['I want water'],'Curso','Día 3').nuevas===3);
+t('desbloquearSiguientes por frecuencia',bus.desbloquearSiguientes(2,'KELO RPG','jefe').nuevas===2);
+t('evento cambio emitido',eventos.includes('kelo-arbol:cambio'));
+t('clave sigue kelo-arbol-v1',!!store['kelo-arbol-v1']);
+// migración v1 {m:{p},ultima} sin perder
+({bus}=entorno({'kelo-arbol-v1':JSON.stringify({m:{good:{p:68,a:4,i:1,f:'Muestra',t:1}},ultima:'good'})}));
+t('migración v1 pts=p*14',bus.estado().puntosTotales===952&&bus.estado().descubiertas===1);
+// basura no rompe
+({bus}=entorno({'kelo-arbol-v1':'{roto'}));t('json roto no rompe',bus.estado().descubiertas===0&&bus.registrarAcierto('hello','X').nuevas===1);
+// --- página: contratos ---
+t('página usa clave kelo-arbol-v1',page.includes("const CLAVE='kelo-arbol-v1'"));
+t('sin osciladores nuevos',!/AudioContext|createOscillator/.test(page));
+t('carga el bus',page.includes('../kelo-arbol-bus.js'));
+// ciclo 1: misión con salida al juego
+t('c1 tarjeta misión',page.includes('id="mision"')&&page.includes('TU PRÓXIMA PALABRA'));
+t('c1 CTA a Word Rush',page.includes("url:'../word-rush/'")&&page.includes('Enciéndela en'));
+t('c1 próxima = apagada útil',page.includes('function proximaPalabra()'));
+t('c1 ficha inicial no es GOOD fija',!page.includes("muestraFicha(nodos[indice.get('good')]);requestAnimationFrame"));
+console.log(`arbol.test: ${ok} ok, ${fail} fail`);process.exit(fail?1:0);
