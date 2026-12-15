@@ -980,3 +980,13 @@
 .gme-tl-row.gm-dim{opacity:.62;filter:saturate(.45)}
 @keyframes gm-gold-pulse{0%,100%{box-shadow:0 0 12px rgba(232,199,102,.45)}50%{box-shadow:0 0 26px rgba(232,199,102,.85)}}
 @media (prefers-reduced-motion:reduce){.gme-tl-row.gm-gold-now .gme-tl-card{animation:none}}
+
+/* mejora 37/50 enganche: cofre semanal */
+.gm-weekchest{margin:14px 16px;padding:16px;border-radius:18px;text-align:center;background:linear-gradient(160deg,rgba(232,199,102,.16),rgba(20,16,10,.45));border:1px dashed rgba(232,199,102,.75)}
+.gm-weekchest-title{margin:0 0 8px;font-weight:900;color:#e8c766;font-size:16px}
+.gm-weekchest-pips{display:flex;justify-content:center;gap:8px;font-size:20px;color:rgba(255,255,255,.35)}
+.gm-weekchest-pip.on{color:#e8c766;text-shadow:0 0 10px rgba(232,199,102,.9)}
+.gm-weekchest-txt{margin:10px 0;color:#f5f5f7;font-weight:700;line-height:1.45}
+.gm-weekchest-phrase{display:block;font-size:22px;color:#fff;margin:6px 0}
+.gm-weekchest-es{margin:0 0 10px;color:#f0d488;font-weight:700}
+.gm-weekchest-hear{margin:6px auto 0}
