@@ -352,6 +352,23 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .card.fit.resultcard .mean{font-size:16px;margin:4px 0}
 .card.fit.resultcard .arbolpanel{padding:10px 12px;margin-top:8px;font-size:14px}
 .card.fit.resultcard .chest{min-height:56px}
+/* Ciclo 13: portada sin pliegue — Jugar entero y Mapa/Colección visibles
+   sin scroll en 390x844 (sin scrollbar): héroe flexible, misión compacta,
+   pie fuera solo en portada. */
+#app:has(#play){overflow:hidden}
+#app:has(#play)~.foot{display:none}
+#app:has(#play)>.stage.hero{min-height:96px}
+#app:has(#play) h1{font-size:38px;margin:8px 0 2px}
+#app:has(#play) .sub{font-size:16px}
+#app:has(#play) .mission{padding:13px 16px;margin-top:11px}
+#app:has(#play) .mission p{font-size:17px;margin-top:4px}
+#app:has(#play) .mission .where{margin-top:3px;font-size:13px}
+#app:has(#play) .purpose{margin-top:8px;gap:5px}
+#app:has(#play) .purpose span{padding:5px 9px;font-size:12px}
+#app:has(#play) .zonechip{margin-top:7px}
+#app:has(#play) #play{margin-top:11px;padding:15px}
+#app:has(#play) .navrow{margin-top:4px}
+#app:has(#play) .navlink{min-height:44px;padding:9px}
 </style></head><body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="wrap">
@@ -359,7 +376,7 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 <div class="top"><div class="logo">KELO <b>WORD RUSH</b></div>
 <div class="pills"><span class="pill flame" id="streak">🔥 0 días</span></div></div>
 <div class="xpbar"><i id="xpfill" style="width:2%"></i></div>
-<div class="xplabel" id="xplabel">0 / 721 palabras conquistadas</div>
+<div class="xplabel" id="xplabel">0/721 encendidas 🌳</div>
 <div class="voicenote" id="savenote" role="status" hidden></div>
 </div>
 <div id="app"></div>
@@ -510,10 +527,9 @@ function hud(){
   const got=DECK_OK?S.done.length:W.filter(w=>S.done.includes(w[0])).length;
   // Ciclo 9: la portada refleja el bus (descubiertas/dominadas en cualquier
   // modo), no solo las conquistadas aquí: nada de 0/721 tras jugar.
-  const e=arbolEstado(), desc=e?Math.min(721,e.descubiertas||0):0;
-  const shown=Math.max(got,desc);
+  const e=arbolEstado(), shown=encendidas(); // cifra única oficial del bus
   document.getElementById('xpfill').style.width=Math.max(2,shown/NW*100)+'%';
-  document.getElementById('xplabel').textContent=DECK_OK?(shown+' / 721 descubiertas 🌳 · '+S.done.length+' conquistadas'
+  document.getElementById('xplabel').textContent=DECK_OK?(shown+'/721 encendidas 🌳 · 🏆 '+S.done.length+' tuyas aquí'
     +(e&&e.masterizadas?' · 👑 '+e.masterizadas+' dominadas':'')+' · ⭐ '+S.xp+' XP · 💎 '+S.gems)
     :('⚠️ Mazo reducido: '+got+' / '+NW+' palabras · ⭐ '+S.xp+' XP');
 }
@@ -963,11 +979,15 @@ function logroChip(){ const L=nextLogro();
   return L.next?'<span>🎖️ Próximo logro: '+L.next.nombre+' · te faltan '+L.next.faltan+'</span>':'<span>👑 Todos los logros</span>'; }
 // Ciclo 6: Árbol visible con su API existente (estado), sin tocar el bus.
 function arbolEstado(){ try{ return window.KeloArbolBus?window.KeloArbolBus.estado():null; }catch(e){ return null; } }
+// Ciclo 13: UNA sola cifra en todo KELO: «X/721 encendidas», la oficial del
+// bus (misma etiqueta que el Árbol). Lo demás se etiqueta distinto
+// (tuyas aquí, dominadas, puntos) y nunca compite como /721.
+function encendidas(){ const e=arbolEstado(); return e?Math.min(721,e.descubiertas||0):S.done.length; }
 function arbolPanel(w,early){ const e=arbolEstado(); if(!e)return '';
   return '<div class="arbolpanel">🌳 <b>Tu Árbol de Palabras</b><br>'
-    +(early?'«'+esc(w[0].toUpperCase())+'» ya está descubierta; conquistarla la enciende del todo.'
+    +(early?'«'+esc(w[0].toUpperCase())+'» ya está encendida; conquistarla la hace tuya del todo.'
            :'✨ «'+esc(w[0].toUpperCase())+'» encendida en tu Árbol.')
-    +'<br><span>'+e.descubiertas+' descubiertas · '+e.puntosTotales+' puntos de maestría'
+    +'<br><span>'+encendidas()+'/721 encendidas · '+e.puntosTotales+' puntos de maestría'
     +(e.masterizadas?' · '+e.masterizadas+' dominadas':'')+'</span></div>'; }
 function purposeChips(w){ const st=zoneStats(w[3]), nz=nextZoneAfter(w[3]);
   return '<div class="purpose"><span>🏆 Ganas: «'+esc(w[0].toUpperCase())+'» tuya + cofre</span>'
@@ -976,7 +996,7 @@ function purposeChips(w){ const st=zoneStats(w[3]), nz=nextZoneAfter(w[3]);
 function toastZone(zone){ try{ document.documentElement.style.setProperty('--kelo-toast-bottom',
   zone==='game'?'calc(100dvh - 60px)':'282px'); }catch(e){} }
 function arbolChip(){ const e=arbolEstado(); if(!e||!e.descubiertas)return '';
-  return '<span>🌳 Árbol: '+e.descubiertas+'/721 descubiertas'
+  return '<span>🌳 '+encendidas()+'/721 encendidas'
     +(e.masterizadas?' · 👑 '+e.masterizadas+' dominadas':'')+'</span>'; }
 
 // ---- Sesión: palabra foco + rondas rápidas mezcladas ----
@@ -995,7 +1015,7 @@ function home(){
   const busE=arbolEstado(), busDesc=busE?busE.descubiertas||0:0;
   const greet=kfGreeting({first:!S.done.length&&!busDesc&&!S.visit,
     daysAway:S.visit?Math.round((today0-new Date(S.visit).setHours(0,0,0,0))/dayMs):0,
-    hour:new Date().getHours(), mastered:Math.max(S.done.length,busDesc)});
+    hour:new Date().getHours(), mastered:busDesc||S.done.length});
   S.visit=Date.now(); save();
   app.innerHTML = '<div class="stage hero">'+daniel(kfPick('entrada'))
     +'<div class="bubble">'+greet
@@ -1017,9 +1037,9 @@ function viewMap(openZone){
   clearInterval(timer);
   const cur=(W[nextWord()]||[])[3];
   app.innerHTML=(openZone?'':'<div class="stage mini">'+daniel(kfPick('mapa'))
-    +'<div class="bubble">Toca un lugar. Dentro ves cada palabra y si ya la sabes.<small>'+S.done.length+' de '+NW+'.</small></div></div>')
+    +'<div class="bubble">Toca un lugar. Dentro ves cada palabra y si ya la sabes.<small>'+encendidas()+'/721 encendidas 🌳 · '+S.done.length+' tuyas aquí.</small></div></div>')
     +'<div class="viewhead"><button class="back" id="back">Inicio</button><h2>Tu mapa</h2></div>'
-    +'<div class="purpose strip"><span>🎯 Meta: las '+NW+' palabras</span><span>🏆 Llevas '+S.done.length+'</span><span>➡️ Estás en '+esc(cur||'')+'</span>'+logroChip()+'</div>'
+    +'<div class="purpose strip"><span>🎯 Meta: las '+NW+' palabras</span><span>🏆 '+S.done.length+' tuyas aquí</span><span>➡️ Estás en '+esc(cur||'')+'</span>'+logroChip()+'</div>'
     +'<div class="map">'+ZONES.map(([e,z])=>{
         const list=W.map((w,i)=>({w,i})).filter(x=>x.w[3]===z);
         const tot=list.length, dn=list.filter(x=>S.done.includes(x.w[0])).length;
@@ -1078,8 +1098,8 @@ function viewCollection(){
   app.innerHTML='<div class="stage mini">'+daniel(mine.length?kfPick('logro'):kfPick('entrada'))
     +'<div class="bubble">'+(mine.length?'Tu colección ya tiene '+mine.length+' palabras tuyas. Toca una y suena.':'Aquí guardarás tus palabras. La primera llega en tu primera ronda.')+'</div></div>'
     +'<div class="viewhead"><button class="back" id="back">Inicio</button><h2>Tu colección</h2></div>'
-    +'<div class="purpose strip"><span>🏆 '+mine.length+' de '+NW+' tuyas</span><span>🔊 Toca una y suena</span><span>➡️ Cada ronda suma 1</span>'+(arbolEstado()?'<span>🌳 Árbol: '+arbolEstado().descubiertas+' descubiertas</span>':'')+'</div>'
-    +(mine.length? '<p class="sub" style="margin-top:12px">'+mine.length+' de '+NW+'. Toca una y suena.</p>'
+    +'<div class="purpose strip"><span>🏆 '+mine.length+' tuyas aquí</span><span>🔊 Toca una y suena</span><span>➡️ Cada ronda suma 1</span>'+(arbolEstado()?'<span>🌳 '+encendidas()+'/721 encendidas</span>':'')+'</div>'
+    +(mine.length? '<p class="sub" style="margin-top:12px">'+mine.length+' tuyas aquí. Toca una y suena.</p>'
       +'<input class="find" id="find" type="search" enterkeyhint="search" placeholder="Buscar palabra, zona o lugar" aria-label="Buscar en tu colección">'
       +'<p class="sub nomatch" id="nomatch" hidden>Nada con ese nombre.</p>'
       +mine.map(w=>'<div class="collcard" data-w="'+esc(w[0])+'" data-blob="'+esc((w[0]+' '+w[1]+' '+w[2]+' '+w[3]+' '+(WHERE[w[3]]||'')).toLowerCase())+'"><div class="cword">'+esc(w[0].toUpperCase())
@@ -1163,7 +1183,7 @@ function next(){
 }
 // Presentación integrada en 5 s: escucha → fonética gigante → úsala. Sin pantallas muertas.
 function intro(w){ toastZone('game'); let rv=null; try{rv=window.KeloArbolBus?.registrarVista(w[0],'Word Rush')}catch(e){} // 🌳 verla la descubre
-  if(rv&&rv.nuevas)setTimeout(()=>{ flyXP('🌳 +5 descubierta',innerWidth*0.66,innerHeight*0.30); sfxFile('unlock',.5); },550); // primera recompensa visible <10 s
+  if(rv&&rv.nuevas)setTimeout(()=>{ flyXP('🌳 +5 encendida',innerWidth*0.66,innerHeight*0.30); sfxFile('unlock',.5); },550); // primera recompensa visible <10 s
   app.innerHTML = '<div class="stage mini">'+daniel(kfPick('entrada'))+'<div class="bubble">Palabra nueva: escúchala y hazla tuya.<small>Al conquistarla se enciende en tu Árbol 🌳</small></div></div>'
     +'<div class="card fit intro"><div class="kicker">PALABRA NUEVA</div>'
     +wordHead(w)
@@ -1399,12 +1419,12 @@ function chest(early,reason){
   const L=nextLogro();
   if(!early&&L.hit)setTimeout(()=>sfxFile('levelUp',.9),700);
   const casi = early ? ((reason==='respuestas'?'Cerramos a las 20 respuestas, sin eternizar: ':'')
-      +'«'+esc(w[0].toUpperCase())+'» ya está descubierta en tu Árbol y tus '+score+' puntos se quedan guardados.'
+      +'«'+esc(w[0].toUpperCase())+'» ya está encendida en tu Árbol y tus '+score+' puntos se quedan guardados.'
       +(parked?' Hoy descansa: mañana vuelve y la conquistamos. La siguiente palabra ya te espera.'
                :' Todavía no es tuya del todo: otra ronda y la conquistamos.'))
     : left===0 ? '¡Zona '+w[3]+' cerrada! 🏆'
     : (L.hit?'🎖️ ¡Logro desbloqueado: '+L.hit+'! ':'')
-      +(L.next?'Te faltan '+L.next.faltan+' palabra'+(L.next.faltan===1?'':'s')+' para «'+L.next.nombre+'» ('+L.n+'/'+L.next.meta+').':'')
+      +(L.next?'Te faltan '+L.next.faltan+' palabra'+(L.next.faltan===1?'':'s')+' para «'+L.next.nombre+'» ('+L.n+'/'+L.next.meta+' tuyas).':'')
       +' En '+w[3]+' llevas '+(zoneStats(w[3]).dn)+'/'+zoneStats(w[3]).tot+'.';
   const comment=kfResultComment({ok:ses?ses.ok:0,bad:ses?ses.bad:0,best:ses?ses.best:0,
     earlyBad:ses?ses.earlyBad:0,lateRun:ses?ses.lateRun:0,early:!!early}); // comentario con lo que pasó DE VERDAD
@@ -1413,7 +1433,7 @@ function chest(early,reason){
   const farewell=early?('Meta de hoy: '+dd2.rounds+'/'+DAILY_GOAL+' rondas '+dailyDots()+' — lo jugado hoy ya cuenta. Otra ronda a un toque.')
     : dd2.goalDone?'✅ Meta de hoy cumplida (+💎2). Mañana seguimos'+(nz?' con '+nz:'')+' y tu racha crece.'
     : 'Meta de hoy: '+dd2.rounds+'/'+DAILY_GOAL+' rondas '+dailyDots()+' — '+(DAILY_GOAL-dd2.rounds===1?'una más y la cierras.':'te faltan '+(DAILY_GOAL-dd2.rounds)+'.');
-  app.innerHTML='<div class="stage mini">'+daniel(early?kfPick('anima'):kfPick('logro'))+'<div class="bubble">'+(early?((ses&&ses.ok>0)?'¡Victoria parcial! Lo ganado ya es tuyo. 🌳':'Palabra descubierta: ya brilla en tu Árbol. 🌳'):'¡Palabra conquistada! Mira tu cofre. 🎉')+'</div></div>'
+  app.innerHTML='<div class="stage mini">'+daniel(early?kfPick('anima'):kfPick('logro'))+'<div class="bubble">'+(early?((ses&&ses.ok>0)?'¡Victoria parcial! Lo ganado ya es tuyo. 🌳':'Palabra encendida: ya brilla en tu Árbol. 🌳'):'¡Palabra conquistada! Mira tu cofre. 🎉')+'</div></div>'
     +'<div class="card fit intro resultcard"><div class="kicker">RESULTADO</div>'
     +'<div class="bigscore">'+score+'</div>'
     +'<div class="scorelabel">puntos · ⭐ '+S.xp+' XP · 🔥 '+S.streak+(S.streak===1?' día':' días')+'</div>'

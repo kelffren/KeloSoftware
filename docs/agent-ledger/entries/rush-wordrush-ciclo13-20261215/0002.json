@@ -1,0 +1,39 @@
+{
+  "task": "rush-wordrush-ciclo13-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-wordrush-ciclo13-20261215",
+  "base": "1ad2b3930864871b546b92819dc1a3591e04bcc3",
+  "summary": "Una sola cifra visible: X/721 encendidas oficial del bus en cabecera, chips, mapa, colección y resultado; tuyas aquí/dominadas/puntos etiquetados distinto, nunca /721. Portada compacta: Jugar entero (bottom 788/844) y Mapa/Colección visibles sin scroll ni scrollbar (appScroll=client 736).",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo13-20261215/"
+  ],
+  "changes": [
+    "conteo único encendidas",
+    "otros números etiquetados",
+    "portada sin scroll"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node work/tests/wordrush.test.mjs",
+      "result": "PASS",
+      "evidence": "PASS 52 checks"
+    },
+    {
+      "command": "node herramientas/verify12.mjs fail ciclo13",
+      "result": "PASS",
+      "evidence": "home play bottom 788/844 appScroll=appClient=736 label 0/721 encendidas; tras fallar label 1/721 = bus descubiertas 1; captura ciclo13-inicio mirada"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 14: aire en opciones y resultado con acciones visibles.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T12:25:31.000Z",
+  "previous": "b3461af7f520f071130b56a8de76a13252c53073d33f632f587a01d40e8d2276"
+}
