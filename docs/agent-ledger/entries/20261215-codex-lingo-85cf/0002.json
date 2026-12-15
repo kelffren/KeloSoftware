@@ -1,0 +1,33 @@
+{
+  "task": "20261215-codex-lingo-85cf",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/lingo-retencion-85cf",
+  "base": "485497a435c375c452396dd49cde4edb2271db9b",
+  "summary": "Diez correcciones de retención en KeloLingo",
+  "paths": [
+    "docs/agent-ledger/entries/20261215-codex-lingo-85cf/0001.json",
+    "site/lingo/audio.mjs",
+    "site/lingo/engine.mjs",
+    "site/lingo/index.html",
+    "site/lingo/juice.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo-assets.test.mjs",
+    "tests/kelolingo-retention.py",
+    "docs/agent-ledger/entries/20261215-codex-lingo-85cf/"
+  ],
+  "changes": [
+    "Implementación inicial y prueba móvil. Integrar en paralelo el nuevo control de volumen de main."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Revalidar después de integrar #470",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T03:50:13.829Z",
+  "previous": "f96ddfa30b133603d5e2dcb1bb08834ce96dfbe4d55633261269a2be5ebd966c"
+}

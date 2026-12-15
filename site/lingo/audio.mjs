@@ -94,6 +94,7 @@ export async function speak(win, text, { lang = 'en-US', rate = 0.95, onUnavaila
       try {
         currentAudio?.pause?.();
         currentAudio = new win.Audio(new URL('../kelo-audio/' + file, import.meta.url).href);
+        currentAudio.playbackRate = rate / 0.95;
         await currentAudio.play();
         return true;
       } catch { /* cae al TTS */ }

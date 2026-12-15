@@ -270,3 +270,19 @@
 .kl-guide{top:18px}
 .kl-guide.is-right{left:calc(50% + 46px)}.kl-guide.is-left{right:calc(50% + 46px)}
 
+
+/* Mantener el siguiente paso antes de las estadísticas en pantallas pequeñas. */
+.kl-home .kl-hero-scene { height: clamp(150px, 23svh, 220px); }
+.kl-home .kl-hero-guide { transform: scale(.78); transform-origin: left bottom; }
+.kl-home .kl-hero-bubble { top: 10px; font-size: 14px; padding: 9px; }
+.kl-home .kl-hero-meta { margin: 16px 0; }
+.kl-home .kl-hero-cta { margin-top: 10px; }
+.kl-home .kl-btn-hero { margin-block: 8px; }
+.kl-audio-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.kl-audio-controls .kl-listen { min-height: 44px; margin: 0; }
+.kl-result input[type=time] { font: inherit; padding: 8px; margin-bottom: 12px; }
+.kl-ob-welcome .kl-actions { display: grid; gap: 12px; }
+@media (max-height: 640px), (max-width: 355px) {
+  .kl-home .kl-hero-scene, .kl-ob-welcome .kl-ob-guide { display: none; }
+  .kl-home .kl-hero-eyebrow { display: none; }
+}

@@ -58,6 +58,9 @@ function sanitize(s, now) {
   out.errors = out.errors && typeof out.errors === 'object' ? out.errors : {};
   out.xpByWeek = out.xpByWeek && typeof out.xpByWeek === 'object' ? out.xpByWeek : {};
   out.chests = out.chests && typeof out.chests === 'object' ? out.chests : {};
+  if (![5, 10, 20, 30].includes(out.goalCount)) delete out.goalCount;
+  if (!Number.isSafeInteger(out.correctToday) || out.correctToday < 0) out.correctToday = 0;
+  refreshDay(out, now);
   const p = out.profile;
   out.profile = p && typeof p === 'object' && p.done === true && GOAL_OPTIONS.some(g => g.xp === p.goalXp)
     ? { done: true, goalMin: p.goalMin, goalXp: p.goalXp, placedUnits: Number.isInteger(p.placedUnits) ? Math.max(0, Math.min(MAX_PLACEMENT_SKIP, p.placedUnits)) : 0, at: typeof p.at === 'string' ? p.at : null }
@@ -123,9 +126,24 @@ export function minutesToNextHeart(state, now = new Date()) {
   return Math.ceil((cycle - (elapsed % cycle)) / 60000);
 }
 
+/** Fechas locales de calendario, incluso en noches de cambio de hora. */
+function reviewDate(now, level) {
+  const date = new Date(now);
+  date.setDate(date.getDate() + REVIEW_INTERVALS_DAYS[level]);
+  return dayKey(date);
+}
+
+/** Abrir la app reinicia los contadores, pero nunca concede racha. */
+export function refreshDay(state, now = new Date()) {
+  if (state.xpDay === dayKey(now)) return;
+  state.xpDay = dayKey(now);
+  state.xpToday = 0;
+  state.correctToday = 0;
+}
+
 function markDay(state, now) {
   const t = dayKey(now);
-  if (state.xpDay !== t) { state.xpDay = t; state.xpToday = 0; }
+  refreshDay(state, now);
   if (state.lastDay === t) return;
   const y = new Date(now); y.setDate(y.getDate() - 1);
   state.streak = state.lastDay === dayKey(y) ? state.streak + 1 : 1;
@@ -134,6 +152,7 @@ function markDay(state, now) {
 
 function addXp(state, amount, now) {
   markDay(state, now);
+  state.correctToday = (state.correctToday || 0) + 1;
   state.xp += amount; state.xpToday += amount;
   const wk = weekKey(now);
   state.xpByWeek[wk] = (state.xpByWeek[wk] || 0) + amount;
@@ -157,16 +176,16 @@ export function recordAnswer(state, exercise, correct, { practice = false, now =
     addXp(state, gain, now); out.xpGained = gain;
     state.exerciseDone[exercise.id] = true;
     bumpMission(state, 'correct', 1, now);
-    if (err) {
+    if (err && err.due <= dayKey(now)) {
       out.review = true;
       bumpMission(state, 'review', 1, now);
       const level = (err.level || 0) + 1;
       if (level >= REVIEW_INTERVALS_DAYS.length) delete state.errors[exercise.id];
-      else state.errors[exercise.id] = { ...err, level, due: dayKey(new Date(now.getTime() + REVIEW_INTERVALS_DAYS[level] * 86400000)) };
+      else state.errors[exercise.id] = { ...err, level, due: reviewDate(now, level) };
     }
   } else {
     if (!practice && state.hearts > 0) { state.hearts -= 1; state.heartsAt = now.getTime(); out.heartLost = true; }
-    state.errors[exercise.id] = { fails: (err?.fails || 0) + 1, level: 0, due: dayKey(new Date(now.getTime() + REVIEW_INTERVALS_DAYS[0] * 86400000)), lessonId: exercise.lessonId || err?.lessonId || null };
+    state.errors[exercise.id] = { fails: (err?.fails || 0) + 1, level: 0, due: reviewDate(now, 0), lessonId: exercise.lessonId || err?.lessonId || null };
   }
   return out;
 }
@@ -255,10 +274,10 @@ export function leagueTable(state, now = new Date()) {
   const seed = seedFrom(wk);
   const dayIdx = (now.getDay() + 6) % 7; // 0 = lunes
   const rivals = LEAGUE_RIVALS.slice(0, 9).map((name, i) => {
-    const base = 40 + ((seed >> (i % 16)) + i * 37) % 160;
+    const base = 40 + ((seed >>> (i % 16)) + i * 37) % 160;
     return { name, xp: Math.round(base * (0.35 + dayIdx * 0.13)), me: false };
   });
-  const mine = { name: 'Tú', xp: state.xpByWeek[wk] || 0, me: true };
+  const mine = { name: 'Tú', xp: Math.max(0, Number(state.xpByWeek[wk]) || 0), me: true };
   const rows = [...rivals, mine].sort((a, b) => b.xp - a.xp).map((r, i) => ({ ...r, rank: i + 1 }));
   const myRank = rows.find(r => r.me).rank;
   const league = LEAGUES[Math.min(LEAGUES.length - 1, Math.floor((state.xp || 0) / 500))];
@@ -304,10 +323,10 @@ export function sessionOutcome({ outOfHearts = false, errors = 0 } = {}) {
 // Onboarding / meta diaria / exportar-importar progreso
 // ---------------------------------------------------------------------------
 export const GOAL_OPTIONS = [
-  { min: 5, xp: 20, label: 'Tranquilo' },
-  { min: 10, xp: 50, label: 'Constante' },
-  { min: 15, xp: 80, label: 'En serio' },
-  { min: 20, xp: 120, label: 'Intenso' },
+  { min: 5, count: 5, xp: 20, label: 'Tranquilo' },
+  { min: 10, count: 10, xp: 50, label: 'Constante' },
+  { min: 15, count: 20, xp: 80, label: 'En serio' },
+  { min: 20, count: 30, xp: 120, label: 'Intenso' },
 ];
 export const DEFAULT_GOAL_XP = 50;
 export const MAX_PLACEMENT_SKIP = 3;
@@ -350,3 +369,40 @@ export function parseImport(text, now = new Date()) {
 }
 
 export { dayKey };
+
+/** Los perfiles anteriores conservan su meta XP hasta que elijan una por aciertos. */
+export function goalProgress(state) {
+  return state.goalCount
+    ? { value: state.correctToday || 0, target: state.goalCount, unit: 'aciertos' }
+    : { value: state.xpToday || 0, target: dailyGoalXp(state), unit: 'XP' };
+}
+
+/** Abono idempotente, compartido entre respuestas y cierre de lección. */
+export function collectRewards(state, now = new Date()) {
+  return dailyMissions(state, now).filter(m => m.done && !m.claimed)
+    .reduce((sum, m) => sum + (claimMission(state, m.id, now).gemsGained || 0), 0);
+}
+
+/** Guarda solo referencias al contenido, sin texto introducido por el alumno.
+ * El progreso y los premios se escriben juntos en el mismo estado local. */
+export function checkpoint(state, session) {
+  if (!session.lessonId || session.practice) return;
+  const { lessonId, queue, index, xp, combo, correctFirst, missionGems = 0 } = session;
+  state.resume = { lessonId, queue: [...queue], index: index + 1, xp, combo, correctFirst,
+    missionGems, failed: [...(session.failedIds || [])] };
+}
+
+/** Descarta puntos de retorno incompatibles con la versión del curso. */
+export function resumeLesson(state, lesson) {
+  const r = state.resume;
+  if (!r || r.lessonId !== lesson.id || state.lessonsDone[lesson.id]) return null;
+  const ids = new Map(lesson.exercises.map(e => [e.id, e]));
+  if (!Array.isArray(r.queue) || !Array.isArray(r.failed) ||
+      ![r.index, r.xp, r.combo, r.correctFirst, r.missionGems].every(n => Number.isSafeInteger(n) && n >= 0) ||
+      r.index > r.queue.length || r.index < 1 || r.queue.length > ids.size + r.index ||
+      lesson.exercises.some((e, i) => r.queue[i] !== e.id) ||
+      ![...r.queue, ...r.failed].every(id => ids.has(id))) return null;
+  return { queue: [...r.queue], index: r.index, attempts: r.index, xp: r.xp, combo: r.combo,
+    correctFirst: r.correctFirst, missionGems: r.missionGems, failedIds: new Set(r.failed),
+    errors: r.failed.map(id => ids.get(id)) };
+}
