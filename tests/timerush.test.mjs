@@ -275,3 +275,12 @@ test('bucle: propósito en 5 s según estado real', () => {
   assert.equal(leerBucle('basura').rondas, 0);
   assert.match(fechaClave(new Date(2026, 11, 15)), /^2026-12-15$/);
 });
+import { comboMeta } from '../site/academy/time-rush/rush-loop.mjs';
+import { NEED as NEED2, MULT as MULT2 } from '../site/academy/time-rush/session.mjs';
+test('bucle: meta de combo visible y sonido principal sin oscilador', () => {
+  assert.match(comboMeta(0, 0, NEED2, MULT2), /3 aciertos más y subes a ×1\.5/);
+  assert.match(comboMeta(5, 0, NEED2, MULT2), /máximo/);
+  const audio = readFileSync(new URL('../site/academy/time-rush/audio.mjs', import.meta.url), 'utf8');
+  for (const f of ['correct_', 'streak', 'matchOk', 'goalReached', 'unlock']) assert.ok(audio.includes(f), f);
+  assert.doesNotMatch(audio, /case 'correct': \{[^}]*note\(/);
+});

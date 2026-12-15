@@ -17,3 +17,9 @@ export function leerBucle(raw) {
   try { const s = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
     return { ...estadoVacio(), ...s, dias: s.dias || {} }; } catch { return estadoVacio(); }
 }
+/** Meta del combo: cuánto falta para el siguiente multiplicador. */
+export function comboMeta(fire, streak, NEED, MULT) {
+  if (fire >= MULT.length - 1) return '🔥 Multiplicador máximo ×' + MULT[fire];
+  const faltan = Math.max(1, NEED[fire] - streak);
+  return `🔥 ${faltan} acierto${faltan === 1 ? '' : 's'} más y subes a ×${MULT[fire + 1]}`;
+}
