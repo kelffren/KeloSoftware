@@ -1,0 +1,13 @@
+// Word Rush — tests estáticos por ciclo (sin red). Correr: node work/tests/wordrush.test.mjs
+import fs from 'node:fs';
+const h=fs.readFileSync(new URL('../site/word-rush/index.html',import.meta.url),'utf8');
+let n=0; const ok=(c,m)=>{n++; if(!c){console.error('FAIL',m);process.exit(1);} console.log('ok',n,m);};
+// Intocables
+ok(h.includes('prueba-45.js')&&h.includes('data-juego="Word Rush"'),'?prueba=45 intacto');
+ok(h.includes("const SAVE_KEY='kelo-word-rush'"),'clave localStorage conservada');
+ok(!/createOscillator|OscillatorNode/.test(h),'cero osciladores');
+ok(h.includes('../kelo-audio/words-data.js'),'datos 721 externos intactos');
+// Ciclo 1 propósito
+ok(h.includes('function purposeChips')&&h.includes('Siguiente zona'),'c1 propósito: ganas/zona/siguiente');
+ok(h.includes('Meta: las')&&h.includes('Cada ronda suma 1'),'c1 propósito en mapa y colección');
+console.log('PASS',n,'checks');

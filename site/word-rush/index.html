@@ -134,6 +134,7 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .navrow{display:flex;gap:10px;margin-top:14px}
 .navlink{flex:1;background:none;border:0;color:#5C5644;font-size:16px;font-weight:700;padding:12px;min-height:44px;cursor:pointer}
 .mission{background:#fff;border:1px solid #EFE7D3;border-radius:22px;padding:18px 20px;margin-top:20px;box-shadow:0 8px 20px rgba(31,27,10,.05)}
+.purpose{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.purpose span{background:#F7F1E1;border:1px solid #EFE0BC;color:#5C4A12;border-radius:999px;padding:7px 11px;font-size:13px;font-weight:800;line-height:1.25}.purpose.strip{margin:10px 0 2px}
 .mission p{margin:6px 0 0;font-size:18px;font-weight:700;line-height:1.4}
 .card{background:#fff;border:1px solid #EFE7D3;border-radius:26px;padding:24px;box-shadow:0 14px 34px rgba(31,27,10,.08);animation:pop .3s cubic-bezier(.2,1.4,.4,1);margin-top:10px}
 .kicker{color:#8A8171;font-size:12px;font-weight:800;letter-spacing:.08em}
@@ -851,6 +852,16 @@ function wordHead(w){ return '<div class="wordhead"><div class="word">'+w[0].toU
 function optLabel(o,mean){ return '<span class="opt-word">'+o[0].toUpperCase()+'</span>'
   +'<span class="opt-phon">'+o[1]+(mean?' <span class="opt-mean">· '+o[2]+'</span>':'')+'</span>'; }
 function nextWord(){ const i=W.findIndex(w=>!S.done.includes(w[0])); return i<0?Math.floor(Math.random()*W.length):i; }
+// Propósito en 5 s (ciclo 1): qué gano, cuánto llevo de la zona y qué sigue.
+function zoneStats(z){ const list=W.filter(w=>w[3]===z);
+  return {tot:list.length, dn:list.filter(w=>S.done.includes(w[0])).length}; }
+function nextZoneAfter(z){ const i=ZONES.findIndex(x=>x[1]===z);
+  for(let k=1;k<=ZONES.length;k++){ const zn=ZONES[(i+k)%ZONES.length][1];
+    if(zoneStats(zn).dn<zoneStats(zn).tot)return zn; } return null; }
+function purposeChips(w){ const st=zoneStats(w[3]), nz=nextZoneAfter(w[3]);
+  return '<div class="purpose"><span>🏆 Ganas: «'+esc(w[0].toUpperCase())+'» tuya + cofre</span>'
+    +'<span>'+esc(w[3])+' '+st.dn+'/'+st.tot+'</span>'
+    +(nz?'<span>➡️ Siguiente zona: '+esc(nz)+'</span>':'<span>👑 Última zona</span>')+'</div>'; }
 
 // ---- Sesión: palabra foco + rondas rápidas mezcladas ----
 let focus=null, queue=[], qi=0, combo=1, hearts=3, score=0, timer=null, timeLeft=0, bossHP=0, locked=false, ses=null;
@@ -875,7 +886,7 @@ function home(){
     +'<h1>Word <span>Rush</span></h1>'
     +'<p class="sub">Las '+NW+' palabras que sí se usan en Nueva York.</p>'
     +(DECK_OK?'':'<div class="deckwarn" role="alert">⚠️ No se pudo cargar el mazo de 721 palabras (revisa tu conexión). Por ahora solo hay '+NW+' palabras básicas.<br><button class="navlink" id="retryDeck">Reintentar</button></div>')
-    +(nw? '<div class="mission"><div class="kicker">MISIÓN DE HOY</div><p>Aprende «'+esc(nw[0].toUpperCase())+'» · '+esc(nw[1])+'.</p><p class="where">'+esc(WHERE[nw[3]]||'')+'</p><span class="zonechip" style="color:'+(ACCENT[nw[3]]||'#161A21')+'">'+esc(nw[3])+'</span></div>' : '')
+    +(nw? '<div class="mission"><div class="kicker">MISIÓN DE HOY</div><p>Aprende «'+esc(nw[0].toUpperCase())+'» · '+esc(nw[1])+'.</p><p class="where">'+esc(WHERE[nw[3]]||'')+'</p><span class="zonechip" style="color:'+(ACCENT[nw[3]]||'#161A21')+'">'+esc(nw[3])+'</span>'+purposeChips(nw)+'</div>' : '')
     +'<button class="btn gold" id="play">Jugar</button>'
     +'<div class="navrow"><button class="navlink" id="goMap">🗺️ Mapa</button>'
     +'<button class="navlink" id="goColl">🏆 Colección</button></div>';
@@ -891,6 +902,7 @@ function viewMap(openZone){
   app.innerHTML=(openZone?'':'<div class="stage mini">'+daniel(kfPick('mapa'))
     +'<div class="bubble">Toca un lugar. Dentro ves cada palabra y si ya la sabes.<small>'+S.done.length+' de '+NW+'.</small></div></div>')
     +'<div class="viewhead"><button class="back" id="back">Inicio</button><h2>Tu mapa</h2></div>'
+    +'<div class="purpose strip"><span>🎯 Meta: las '+NW+' palabras</span><span>🏆 Llevas '+S.done.length+'</span><span>➡️ Estás en '+esc(cur||'')+'</span></div>'
     +'<div class="map">'+ZONES.map(([e,z])=>{
         const list=W.map((w,i)=>({w,i})).filter(x=>x.w[3]===z);
         const tot=list.length, dn=list.filter(x=>S.done.includes(x.w[0])).length;
@@ -949,6 +961,7 @@ function viewCollection(){
   app.innerHTML='<div class="stage mini">'+daniel(mine.length?kfPick('logro'):kfPick('entrada'))
     +'<div class="bubble">'+(mine.length?'Tu colección ya tiene '+mine.length+' palabras tuyas. Toca una y suena.':'Aquí guardarás tus palabras. La primera llega en tu primera ronda.')+'</div></div>'
     +'<div class="viewhead"><button class="back" id="back">Inicio</button><h2>Tu colección</h2></div>'
+    +'<div class="purpose strip"><span>🏆 '+mine.length+' de '+NW+' tuyas</span><span>🔊 Toca una y suena</span><span>➡️ Cada ronda suma 1</span></div>'
     +(mine.length? '<p class="sub" style="margin-top:12px">'+mine.length+' de '+NW+'. Toca una y suena.</p>'
       +'<input class="find" id="find" type="search" enterkeyhint="search" placeholder="Buscar palabra, zona o lugar" aria-label="Buscar en tu colección">'
       +'<p class="sub nomatch" id="nomatch" hidden>Nada con ese nombre.</p>'

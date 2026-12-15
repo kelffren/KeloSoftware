@@ -1,0 +1,24 @@
+{
+  "task": "rush-wordrush-ciclo1-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-wordrush-ciclo1-20261215",
+  "base": "3382f104959503a2552b332fe2c988ebabf3f146",
+  "summary": "Chips de propósito en Inicio/Mapa/Colección: qué ganas, progreso de zona y siguiente zona.",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo1-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 2: otra ronda a un toque.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T10:11:08.000Z",
+  "previous": null
+}
