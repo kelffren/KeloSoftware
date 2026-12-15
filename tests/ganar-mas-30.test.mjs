@@ -814,3 +814,12 @@ test('mejora 34/50: meta diaria elegida por ti con anillo que se cierra (enganch
   assert.ok(player.includes('Tu meta de hoy, elegida por ti'), 'Tu meta de hoy, elegida por ti');
   assert.ok(css.includes('.gm-goal-ring{'), '.gm-goal-ring{');
 });
+
+test('mejora 35/50: tu yo de mañana con la hora que elegiste (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 35/50 enganche'), 'mejora 35/50 enganche');
+  assert.ok(player.includes('Tu yo de mañana'), 'Tu yo de mañana');
+  assert.ok(css.includes('.gm-tomorrow{'), '.gm-tomorrow{');
+});
