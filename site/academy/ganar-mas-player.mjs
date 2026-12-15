@@ -1329,6 +1329,20 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       } else lvl.append(el('p', 'Título máximo. La calle ya te conoce.', 'gm-level-txt'));
       card.append(lvl);
     }
+    /* mejora 31/50 enganche: deuda abierta — la primera frase de mañana suena 2 s y se corta */
+    if (!isReview && d.n < 30) {
+      const debt = el('div', undefined, 'gm-debt');
+      debt.append(el('p', '🎧 Escucha 2 segundos de mañana…', 'gm-debt-title'));
+      const hearBtn = btn(undefined, () => {
+        speakPhrase(next.phrases[0][0], 1);
+        later(() => { try { globalThis.speechSynthesis?.cancel(); } catch {} note.hidden = false; sfx('kelo.sfx.correct'); }, 2000);
+      }, 'gm30-listen');
+      hearBtn.append(icon('volume-2', 18), el('span', 'Oír el adelanto'));
+      const note = el('p', '…y ahí se corta. Mañana la dices tú, completa. ¿Te quedas con la duda?', 'gm-debt-txt');
+      note.hidden = true;
+      debt.append(hearBtn, note);
+      card.append(debt);
+    }
     /* mejora 21/50 enganche: cofre de frase secreta — se abre con lección sin fallos;
      * si hoy hubo fallos, el cofre espera mañana sin culpa y la frase sigue tapada. */
     if (!isReview) {
