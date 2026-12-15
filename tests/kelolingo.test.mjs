@@ -280,4 +280,16 @@ t('fin de curso: ceremonia con certificado, resumen y siguiente paso', () => {
   assert.ok(res.includes('data-view="graduation"'), 'resultado sin salida a ceremonia');
 });
 
+t('ecosistema: Inicio, resultado y sin-corazones sin callejón', () => {
+  const s = E.freshState(D('2026-12-15T10:00:00')); s.lessonsDone.u1l1 = { at: 'x' };
+  const home = R.homeHTML(s, COURSE, D('2026-12-15T10:00:00'));
+  for (const k of ['../television/', '../libro/', '../academy/time-rush/', '../word-rush/', '../arbol-palabras/', '../rpg/']) assert.ok(home.includes(k), `inicio sin ${k}`);
+  const res = R.resultHTML(s, { lessonId: 'u1l1', practice: false, xp: 10, gems: 5, accuracy: 90, errors: [], perfect: false, unitJustCompleted: false }, D('2026-12-15T10:00:00'));
+  assert.ok(res.includes('kl-eco') && res.includes('../television/'), 'resultado sin ecosistema');
+  const nh = R.noHeartsHTML({ ...s, hearts: 0, gems: 0 }, D('2026-12-15T10:00:00'));
+  assert.ok(nh.includes('data-view="home"') && nh.includes('kl-eco'), 'sin corazones es callejón');
+  const rev = R.reviewHTML(s, COURSE, D('2026-12-15T10:00:00'));
+  assert.ok(rev.includes('data-view="path"'), 'repaso vacío sin salida');
+});
+
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);
