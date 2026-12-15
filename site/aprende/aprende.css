@@ -401,3 +401,9 @@ body.practica .frase.revelada .es{filter:none;opacity:1}
 .tarjetas .frase:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.14)}
 }
 @media (prefers-reduced-motion:reduce){.tarjetas .frase{transition:none}.tarjetas .frase:hover{transform:none}}
+
+/* Pasada de diseno 19 (2026-12-15): foco visible premium al navegar
+   con teclado y seleccion de texto en color de marca, como las guias
+   profesionales del nicho (BBC Learning English, SpanishDict). */
+::selection{background:#ffd54d;color:#1a1a2e}
+a:focus-visible,button:focus-visible{outline:3px solid #ffd54d;outline-offset:2px;border-radius:6px}

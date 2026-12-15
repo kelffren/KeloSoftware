@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261215-1829-jefe-grita",
+  "agent": "muse",
+  "branch": "seo/jefe-grita-diseno19",
+  "seq": 1,
+  "time": "2026-12-15T18:32:14.237478-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO E8: pagina jefe te grita + diseno 19 foco visible",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
