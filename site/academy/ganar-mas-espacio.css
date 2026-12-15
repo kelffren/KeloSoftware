@@ -87,7 +87,7 @@ body:has(.gm-espacio) #content,body:has(.gm-espacio) .gm-course{transform:none!i
 .gme-tl-card{display:flex;min-width:0;flex:1;align-items:center;gap:8px;border-bottom:1px solid var(--border);padding:3px 0}
 .gme-tl-card>img{height:58px;width:106px;flex:none;border-radius:12px;object-fit:cover;display:block}
 .gme-tl-texts{min-width:0;flex:1}
-.gme-tl-texts strong{display:block;font-size:17px;font-weight:800;line-height:1.15;letter-spacing:-.03em;white-space:nowrap}
+.gme-tl-texts strong{display:block;font-size:17px;font-weight:800;line-height:1.15;letter-spacing:-.03em;white-space:normal;overflow-wrap:break-word}
 .gme-tl-row.closing .gme-tl-card{margin:4px 0;gap:4px;border:1px solid var(--bronze-soft);border-radius:16px;background:color-mix(in srgb,#efe7db 55%,var(--bg2));padding:0 4px 0 0}
 .gme-tl-row.closing .gme-tl-card>img{height:72px;width:104px;border-radius:15px 0 0 15px}
 .gme-tl-row.closing .gme-tl-texts strong{white-space:normal;font-size:clamp(15.5px,4.25vw,17.5px);letter-spacing:-.045em}
