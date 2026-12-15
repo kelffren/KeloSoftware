@@ -429,3 +429,10 @@ test('salir de Paso 2 grabando apaga el micrófono (ciclo 45 bucle curso)', asyn
   assert.ok(ui.includes('salir de Paso 2 grabando apaga el micrófono'), 'marcador ciclo 45');
   assert.ok(!ui.includes("btn(undefined,onExit,'gme-menu')"), 'fuera la salida que dejaba el mic abierto');
 });
+
+test('Repaso sin vencidos en el mapa también lo dice (ciclo 46 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('Repaso sin vencidos en el mapa también lo dice'), 'marcador ciclo 46');
+  assert.ok(!ui.includes("scrollToId(due?'gme-repaso':'gme-ruta')"), 'fuera el toque Repaso mudo en el mapa');
+});
