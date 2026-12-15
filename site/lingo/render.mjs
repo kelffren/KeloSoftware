@@ -135,9 +135,11 @@ export function homeHTML(state, course, now = new Date(), opts = {}) {
       </div>
       <div class="kl-hero-cta">
         <p class="kl-eyebrow kl-hero-eyebrow">Tu camino · ${esc(course.title)}</p>
-        <h1>${doneCount === 0 ? 'Empieza tu primera lección' : 'Sigue donde ibas'}</h1>
+        <h1>${doneCount >= states.length ? '¡Curso completado!' : doneCount === 0 ? 'Empieza tu primera lección' : 'Sigue donde ibas'}</h1>
         <p class="kl-hero-sub">${esc(current.unit.title)} · <b>${esc(current.lesson.title)}</b><br><span class="kl-scene">${esc(current.lesson.scene)}</span></p>
-        <button class="kl-btn kl-btn-gold kl-btn-hero" data-action="start-lesson" data-lesson="${current.lesson.id}">Continuar</button>
+        ${doneCount >= states.length
+          ? '<button class="kl-btn kl-btn-gold kl-btn-hero" data-action="go" data-view="graduation">Ver mi ceremonia</button>'
+          : `<button class="kl-btn kl-btn-gold kl-btn-hero" data-action="start-lesson" data-lesson="${current.lesson.id}">Continuar</button>`}
         <button class="kl-btn kl-btn-ghost" data-action="start-memory">Memoria · 89 rondas</button>
         <p class="kl-progress-line kl-hero-progress">${doneCount} de ${states.length} lecciones completadas · ${state.xp} XP en total</p>
       </div>
@@ -157,10 +159,7 @@ export function homeHTML(state, course, now = new Date(), opts = {}) {
         <b>${icon('shop')} Tienda de gemas</b><span>Recarga corazones con tus gemas KELO</span>
       </button>
     </div>
-    <div class="kl-rpg-links">
-      <a class="kl-rpg-link kl-rpg-boss" href="../rpg/?tab=jefes">${icon('trophy')} Jefe de capítulo</a>
-      <a class="kl-rpg-link kl-rpg-mastery" href="../rpg/?tab=maestria">${icon('target')} RPG · Maestría</a>
-    </div>
+    ${ecosystemHTML('home')}
     ${doneCount >= 1 ? offerCardHTML('home') : ''}
     ${guestCardHTML(opts.persistent !== false)}
     <p class="kl-note">Gratis y dentro de KELO. Tu progreso se guarda en este teléfono.</p>
@@ -416,6 +415,7 @@ export function resultHTML(state, summary, now = new Date()) {
     ${summary.unitJustCompleted ? `<div class="kl-card kl-chest-card"><b>¡Unidad completa!</b><p class="kl-muted">Tu cofre te espera en el Camino.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="path">Ir por mi cofre</button></div>` : ''}
     ${errList}
     ${summary.practice || summary.memory ? '' : offerCardHTML('result')}
+    ${ecosystemHTML('result')}
     <div class="kl-actions">
       <button class="kl-btn kl-btn-primary" data-action="go" data-view="path">Seguir en el Camino</button>
       <button class="kl-btn" data-action="go" data-view="home">Ir a Inicio</button>
@@ -437,7 +437,7 @@ export function reviewHTML(state, course, now = new Date()) {
       <h1>Repaso de errores</h1>
       <p class="kl-muted">Repetición espaciada: lo que fallas vuelve al día siguiente, luego a los 3, 7, 16 y 35 días. Cuando lo aciertas en cada vuelta, queda dominado para siempre.</p>
       <p><b>${items.length}</b> ejercicios vencidos hoy · <b>${totalErrors}</b> en tu lista de repaso</p>
-      ${items.length ? `<button class="kl-btn kl-btn-primary" data-action="start-review">Empezar repaso (${items.length})</button>` : '<p class="kl-note">Vuelve mañana: tu repaso se llena solo con lo que falles en las lecciones.</p>'}
+      ${items.length ? `<button class="kl-btn kl-btn-primary" data-action="start-review">Empezar repaso (${items.length})</button>` : '<p class="kl-note">Vuelve mañana: tu repaso se llena solo con lo que falles en las lecciones.</p><div class="kl-actions"><button class="kl-btn kl-btn-primary" data-action="go" data-view="path">Seguir en el Camino</button></div>'}
     </div>
     ${items.length ? `<div class="kl-card"><h3>Lo que toca hoy</h3><ul class="kl-err-list">${items.map(({ e, lesson }) => `<li><b>${esc(e.say || e.question)}</b> <span class="kl-muted">· ${esc(lesson.title)} · fallado ${state.errors[e.id].fails} vez${state.errors[e.id].fails === 1 ? '' : 'es'}</span></li>`).join('')}</ul></div>` : ''}
   </section>`;
@@ -514,5 +514,6 @@ export function noHeartsHTML(state, now = new Date()) {
     <div class="kl-actions">
       <button class="kl-btn kl-btn-gold" data-action="refill" ${state.gems < E.GEMS_TO_REFILL ? 'disabled' : ''}>Recargar por ${E.GEMS_TO_REFILL} gemas</button>
       <button class="kl-btn kl-btn-primary" data-action="go" data-view="path">Practicar y recuperar</button>
-    </div></div></section>`;
+      <button class="kl-btn" data-action="go" data-view="home">Ir a Inicio</button>
+    </div></div>${ecosystemHTML('no-hearts')}</section>`;
 }

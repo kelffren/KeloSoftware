@@ -1,0 +1,42 @@
+{
+  "task": "20261215-muse-kelolingo-bucle-03",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-bucle-03-ecosistema",
+  "base": "cae214317136a021f9da7bd1d570abf6a47d4eef",
+  "summary": "Inicio, resultado y sin-corazones enlazan directo KELO (television), libro gratis, Time Rush, Word Rush, Árbol de Palabras y RPG (rutas verificadas 200). Repaso vacío sale al Camino; curso completo en Inicio lleva a la ceremonia. Tests 33/33.",
+  "paths": [
+    "site/lingo/index.html",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-bucle-03/"
+  ],
+  "changes": [
+    "site/lingo/render.mjs: ecosistema en home/result/noHearts, repaso vacío con salida, hero curso completo",
+    "site/lingo/index.html: cache-bust bucle3",
+    "tests: ecosistema 33/33"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "33/33 PASS"
+    },
+    {
+      "command": "curl rutas ecosistema",
+      "result": "PASS",
+      "evidence": "television/libro/time-rush/word-rush/arbol/rpg = 200"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-bucle-02"
+  ],
+  "next": "Ciclo 4: respaldo de progreso visible tras hitos",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T09:46:31.000Z",
+  "previous": "78981f2905d09bc2b2a90975bcd2ec63b3df0370276474339c3488f2edecb358"
+}
