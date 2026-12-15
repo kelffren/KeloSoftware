@@ -933,3 +933,8 @@
 .gm-level-track{height:14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
 .gm-level-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8912f,#e8c766,#fff3c4);transition:width .9s cubic-bezier(.2,1.2,.4,1)}
 .gm-level-txt{margin:8px 0 0;color:#d8cfb8;font-size:14px}
+
+/* mejora 31/50 enganche: deuda abierta de mañana */
+.gm-debt{margin:14px 0;padding:16px;border-radius:18px;text-align:center;background:rgba(20,16,10,.55);border:1px solid rgba(232,199,102,.5)}
+.gm-debt-title{margin:0 0 10px;font-weight:900;color:#f5f5f7;font-size:16px}
+.gm-debt-txt{margin:10px 0 0;color:#e8c766;font-weight:700}
