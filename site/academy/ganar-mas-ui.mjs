@@ -466,6 +466,21 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
    box.append(el('h2','🖼️ Tu álbum de escenas','ac-h2'),
      el('p','Coleccionadas '+doneDays+' de 30. Cada escena que vives se queda en tu álbum: toca una dorada y revívela.','gm-album-txt'),grid);
    page.append(box);}
+  /* mejora 43/50 enganche: insignias por hitos reales de tu vida, no por puntos vacíos */
+  {const BADGES=[[1,'🤝','Primer cliente'],[7,'🗣️','Primera conversación completa'],[9,'💼','Primera entrevista'],
+     [14,'👔','Primer jefe, sin miedo'],[15,'🏠','Primer landlord'],[17,'🏥','Primera clínica'],
+     [18,'📞','Primera llamada'],[24,'💵','Primer aumento pedido'],[30,'👑','Conversación de 10 minutos']];
+   const earned=BADGES.filter(([d])=>plan30d.days[d]?.done).length;
+   const box=el('section',undefined,'gm-badges');box.setAttribute('aria-label','Insignias de hitos reales: '+earned+' de '+BADGES.length);
+   const grid=el('div',undefined,'gm-badges-grid');
+   BADGES.forEach(([d,icon,label])=>{const got=!!plan30d.days[d]?.done;
+     const cell=el('div',undefined,'gm-badge'+(got?' is-got':''));
+     cell.append(el('span',got?icon:'🔒','gm-badge-icon'),el('strong',label,'gm-badge-label'),
+       el('span',got?'Ganada · Día '+d:'Se gana en el Día '+d,'gm-badge-sub'));
+     grid.append(cell);});
+   box.append(el('h2','🏅 Insignias de tu vida real','ac-h2'),
+     el('p','Ganadas '+earned+' de '+BADGES.length+'. No son puntos: son escenas que ya viviste en inglés.','gm-badges-txt'),grid);
+   page.append(box);}
   /* ——— SRS vencido ——— */
   if(due.length){
     const srs=el('section',undefined,'gm-srs');srs.id='gme-repaso';srs.setAttribute('aria-label','Repaso espaciado de hoy');

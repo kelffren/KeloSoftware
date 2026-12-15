@@ -1042,3 +1042,13 @@
 .gm-album-cell.is-done{border:2px solid #e8c766;box-shadow:0 0 12px rgba(232,199,102,.5)}
 .gm-album-cell.is-done img{filter:none;opacity:1}
 .gm-album-num{position:absolute;left:4px;bottom:4px;padding:1px 7px;border-radius:99px;background:rgba(20,16,10,.82);color:#e8c766;font-size:11px;font-weight:900}
+
+/* mejora 43/50 enganche: insignias de hitos reales */
+.gm-badges{margin:14px 16px;padding:16px;border-radius:18px;background:rgba(196,163,106,.08);border:1px solid rgba(212,175,55,.45)}
+.gm-badges-txt{margin:8px 0 12px;color:#f0d488;font-weight:700;text-align:center;line-height:1.45}
+.gm-badges-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gm-badge{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:12px 6px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);opacity:.62}
+.gm-badge.is-got{opacity:1;background:linear-gradient(160deg,rgba(232,199,102,.22),rgba(20,16,10,.5));border:1px solid #e8c766;box-shadow:0 0 14px rgba(232,199,102,.4)}
+.gm-badge-icon{font-size:30px;line-height:1}
+.gm-badge-label{color:#fff;font-size:13px;line-height:1.25}
+.gm-badge-sub{color:#d8cfb8;font-size:11.5px;font-weight:700}
