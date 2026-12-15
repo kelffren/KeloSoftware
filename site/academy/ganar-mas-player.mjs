@@ -1243,6 +1243,12 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const num = el('strong', '0'); xpNode.append(num, el('span', first && !isReview ? ' XP nuevos · total ' + plan.xp + ' XP' : ' XP · tu voz y tu memoria, al día'));
     countUp(num, first && !isReview ? d.xp : plan.xp || 0);
     card.append(xpNode);
+    /* mejora 29/50 enganche: monedas doradas que caen mientras el XP cuenta */
+    if (first && !isReview && !reduced()) {
+      const coins = el('div', undefined, 'gm-coins'); coins.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 9; i++) { const c = el('span', '🪙', 'gm-coin'); c.style.animationDelay = (i * 0.13) + 's'; coins.append(c); }
+      card.append(coins);
+    }
     const next = DAYS[d.n]; // el siguiente día (índice n = día n+1)
     card.append(el('p', isReview ? 'Esta frase vuelve a su ciclo de repaso. Lo que se repite en voz alta, se queda.' :
       d.n >= 30 ? 'Ruta de 30 días completada. Ya conversas en los temas de tu vida — y sigues aprendiendo: el repaso SRS y las lecciones de profundización te mantienen subiendo.' :
