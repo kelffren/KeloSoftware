@@ -1,0 +1,42 @@
+{
+  "task": "rush-timerush-ciclo11-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-timerush-ciclo11-20261215",
+  "base": "09ba7d1e148b5034613158e0b5d11b12a6cfb621",
+  "summary": "Ronda sin aire muerto: hueco feedback→Terminar de ~115px a 31px repartiendo en stage/prompt/respuestas de 92px (≥44px, revierte en pantallas ≤700px de alto); fin con retained sin margen muerto. Aviso TTS solo cuando de verdad no hay voz (sin synth o 0 voces tras esperar 900ms la lista iOS; interrupciones/timeout con voces no avisan), persistente y descartable con un toque sin reaparecer en la sesión. Sonido familia oficial, cero osciladores nuevos (el único createOscillator es el atmosférico preexistente sin tocar). Pasada completa portada cruzada→ronda→fin→otra ronda jugada y capturada 390x844.",
+  "paths": [
+    "site/academy/time-rush/audio.mjs",
+    "site/academy/time-rush/fx.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/rush-loop.css",
+    "site/academy/time-rush/rush-loop.mjs",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo11-20261215/"
+  ],
+  "changes": [
+    "Ronda sin aire muerto: hueco feedback→Terminar de ~115px a 31px repartiendo en stage/prompt/respuestas de 92px (≥44px, revierte en pantallas ≤700px de alto); fin con retained sin margen muerto. Aviso TTS solo cuando de verdad no hay voz (sin synth o 0 voces tras esperar 900ms la lista iOS; interrupciones/timeout con voces no avisan), persistente y descartable con un toque sin reaparecer en la sesión. Sonido familia oficial, cero osciladores nuevos (el único createOscillator es el atmosférico preexistente sin tocar). Pasada completa portada cruzada→ronda→fin→otra ronda jugada y capturada 390x844."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test work/tests/timerush.test.mjs",
+      "result": "PASS",
+      "evidence": "PASS 46/46"
+    },
+    {
+      "command": "node verificar.mjs ciclo11",
+      "result": "PASS",
+      "evidence": "capturas/ciclo11-*.png miradas; ronda feedback→stop 31px, respuestas 92px; toast sin tapar; confeti-cara-max=0; voicenote 58px descartado con toque; otra ronda play t=44.1"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Re-auditoría independiente ≥9,5.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T12:07:30.000Z",
+  "previous": "60b6e20f913f7dc8deffdc7f496766781eb809e743066390997bd62405aa7c3c"
+}

@@ -40,6 +40,17 @@ export function pickVoice(lang) {
     || vs.filter(x => (lang === 'es' ? /^es/i : /^en/i).test(x.lang))[0] || null;
 }
 let voiceFailHandler = null;
+/**
+ * ¿Merece aviso visible? Solo cuando de verdad no hay voz: sin speechSynthesis
+ * o sin ninguna voz en el equipo tras esperar la lista. Una interrupción
+ * (cancel al tocar otra palabra, error 'interrupted'/'canceled') o un timeout
+ * con voces presentes NO avisa: en iPhone real hay voces y el aviso estorbaba.
+ */
+export function shouldNotifyVoiceFail({ hasSynth = true, voices = 0, error = '' } = {}) {
+  if (!hasSynth) return true;
+  if (/interrupt|cancel/i.test(error || '')) return false;
+  return voices === 0;
+}
 /** The UI registers here to show a visible notice when the device gives no voice at all (never mute silence). */
 export function setVoiceFailHandler(fn) { voiceFailHandler = typeof fn === 'function' ? fn : null; }
 function notifyVoiceFail() { try { voiceFailHandler?.(); } catch {} }
@@ -57,15 +68,15 @@ function voicesReady(ms = 350) {
  */
 export async function speakTTS(text, lang = 'en', rate = 1) {
   const synth = globalThis.speechSynthesis;
-  if (!synth || !globalThis.SpeechSynthesisUtterance) { notifyVoiceFail(); return { ok: false, via: 'none' }; }
-  await voicesReady();
+  if (!synth || !globalThis.SpeechSynthesisUtterance) { if (shouldNotifyVoiceFail({ hasSynth: false })) notifyVoiceFail(); return { ok: false, via: 'none' }; }
+  await voicesReady(900); // la lista de voces iOS llega async: esperar antes de declarar «sin voz»
   const speakNow = () => new Promise(res => {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang === 'es' ? 'es-ES' : 'en-US'; u.rate = (lang === 'es' ? 0.95 : 0.9) * rate; u.volume = 1;
     u.voice = pickVoice(lang);
-    const end = ok => { clearTimeout(t); res({ ok, via: 'browser' }); };
-    const t = setTimeout(() => end(false), Math.max(4000, String(text).length * 160));
-    u.onend = () => end(true); u.onerror = () => end(false);
+    const end = (ok, error = '') => { clearTimeout(t); res({ ok, via: 'browser', error }); };
+    const t = setTimeout(() => end(false, 'timeout'), Math.max(4000, String(text).length * 160));
+    u.onend = () => end(true); u.onerror = e => end(false, e?.error || 'error');
     try { synth.speak(u); } catch { end(false); }
   });
   let out;
@@ -73,7 +84,7 @@ export async function speakTTS(text, lang = 'en', rate = 1) {
     if (synth.speaking || synth.pending) { synth.cancel(); out = await new Promise(r => setTimeout(r, 60)).then(speakNow); }
     else out = await speakNow();
   } catch { out = { ok: false, via: 'none' }; }
-  if (!out.ok) notifyVoiceFail();
+  if (!out.ok && shouldNotifyVoiceFail({ voices: voicesCache.length, error: out.error })) notifyVoiceFail();
   return out;
 }
 
