@@ -198,8 +198,26 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   }
   /* Reacción hablada breve con consejo rotativo: compañía viva, nunca loro. */
   let tipSeed = d.n;
+  /* mejora 10/50 enganche: destellos dorados en cada acierto, junto al sonido oficial de acierto */
+  function sparkleBurst() {
+    try {
+      const host = body.querySelector('.gm30-card') || body;
+      const burst = el('span', undefined, 'gm-sparkles'); burst.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 14; i++) {
+        const s = el('span', undefined, 'gm-sparkle');
+        const ang = (i / 14) * Math.PI * 2, dist = 70 + (i % 4) * 26;
+        s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+        s.style.setProperty('--dy', Math.sin(ang) * dist * 0.62 + 'px');
+        s.style.animationDelay = (i % 5) * 45 + 'ms';
+        burst.append(s);
+      }
+      host.append(burst);
+      later(() => burst.remove(), 1300);
+    } catch {}
+  }
   function cheer(kind) {
     react(kind === 'acierto' ? 'celebra' : 'piensa');
+    if (kind === 'acierto') sparkleBurst();
     narrator.explain([['es', tipFor(kind, tipSeed++)]]);
   }
   function buzz(ms) { try { navigator.vibrate?.(ms); } catch {} }
@@ -393,7 +411,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
             won = true; b.classList.add('is-win');
             win.querySelectorAll('.gm-first-win-opt').forEach(x => { x.disabled = true; });
             fb.textContent = '¡Primera victoria! Esa es tu frase. Ya empezaste ganando.';
-            sfx('kelo.sfx.correct'); react('celebra'); buzz(18);
+            sfx('kelo.sfx.correct'); react('celebra'); sparkleBurst(); buzz(18);
           } else {
             b.disabled = true; b.classList.add('is-miss');
             fb.textContent = 'Esa es otra de hoy. Sin castigo: toca la que destapaste.';
@@ -712,7 +730,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       fb.hidden = false;
       fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
       fb.textContent = (timedOut ? '¡Tiempo! ' : ok ? '¡Eso es! ' : 'Casi. ') + (ok ? ep.ok : ep.fail) + ' ' + d.decision.why + (ok ? '' : ' La respuesta era: «' + d.decision.options[d.decision.correct] + '»');
-      sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong'); react(ok ? 'celebra' : 'piensa'); buzz(ok ? 18 : 30);
+      sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong'); react(ok ? 'celebra' : 'piensa'); if (ok) sparkleBurst(); buzz(ok ? 18 : 30);
       setSpeaker('otro'); showSubs(d.decision.options[d.decision.correct], ok ? ep.ok : ep.fail); narrator.explain([['es', (ok ? '¡Eso es! ' : 'Casi. ') + (ok ? ep.ok : ep.fail)]]);
       stageClock.hidden = true;
       byIndex.forEach((b, i) => { b.disabled = true; if (i === d.decision.correct) b.classList.add('right'); else if (i === idx) b.classList.add('wrong'); });
