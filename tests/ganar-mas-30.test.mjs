@@ -198,3 +198,10 @@ test('mecánica distinta diaria alternando (ciclo 8 bucle curso): ordenar impar,
   assert.ok(player.includes("const variant = isReview ? null : d.n % 2 === 1 ? 'order' : 'ear';"), 'variante todos los días, alternando');
   assert.ok(!player.includes('d.n % 4'), 'fuera la variante solo cada 4 días');
 });
+
+test('pago rápido en el gancho (ciclo 9 bucle curso): frase de hoy audible antes de empezar', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('Tu frase de hoy, en los primeros 10 segundos'), 'pago visible en el gancho');
+  assert.ok(player.includes('Escuchar la frase de hoy'), 'botón de audio en el gancho');
+});
