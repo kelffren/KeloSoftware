@@ -951,3 +951,14 @@
 .gm-streak-txt{margin:8px 0 0;font-weight:900;color:#ffb35c;font-size:16px}
 .gm-streak-note{margin:6px 0 0;color:#d8cfb8;font-size:13.5px}
 @media (prefers-reduced-motion:reduce){.gm-streak-flame{animation:none}}
+
+/* mejora 34/50 enganche: meta diaria con anillo */
+.gm-goal{margin:14px 0;padding:16px;border-radius:18px;text-align:center;background:rgba(196,163,106,.08);border:1px solid rgba(212,175,55,.45)}
+.gm-goal-title{margin:0 0 12px;font-weight:900;color:#e8c766;font-size:16px}
+.gm-goal-ring{width:104px;height:104px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative}
+.gm-goal-ring::after{content:'';position:absolute;inset:11px;border-radius:50%;background:#1c160d}
+.gm-goal-num{position:relative;z-index:1;font-size:26px;color:#fff}
+.gm-goal-txt{margin:12px 0;color:#f5f5f7;font-weight:700}
+.gm-goal-picks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.gm-goal-pick{padding:10px 16px;border-radius:99px;border:1px solid rgba(232,199,102,.6);background:transparent;color:#f0d488;font-weight:800;cursor:pointer}
+.gm-goal-pick.is-on{background:linear-gradient(90deg,#b8912f,#e8c766);color:#241d10}
