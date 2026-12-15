@@ -751,3 +751,12 @@ test('mejora 27/50: una más y desbloqueas, premio tapado a medias (enganche)', 
   assert.ok(player.includes('Una más y desbloqueas'), 'Una más y desbloqueas');
   assert.ok(css.includes('.gm-unlock{'), '.gm-unlock{');
 });
+
+test('mejora 28/50: resumen de poder: hoy ya puedes decir (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 28/50 enganche'), 'mejora 28/50 enganche');
+  assert.ok(player.includes('Hoy ya puedes decir'), 'Hoy ya puedes decir');
+  assert.ok(css.includes('.gm-power{'), '.gm-power{');
+});
