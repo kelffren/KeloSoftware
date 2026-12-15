@@ -1,0 +1,37 @@
+{
+  "task": "20261215-muse-kelolingo-denso-08",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-denso-08-a2-u13",
+  "base": "afa546d1845921f0afdb27cbe57cd8290b6f3d48",
+  "summary": "Ciclo 8 del bucle A1-C1: Unidad 13 A2 citas y transporte (4 lecciones nivel A2 visible, explicación niño-8 ≤240 sin jerga, 10 tipos escuchar/hablar/leer/escribir, examen de unidad 16 preguntas automático, jefe-trampa hora de cita no es hora de llegada y tres de la tarde -> llegar quince minutos antes con tarjeta, preparación invisible A2 Key en comentarios). Densidad 410 palabras/156 frases/52 lecciones/572 ejercicios + 29 tareas puerta A1. Tests 41/41, pasada alumno 52 lecciones sin bloqueos. Voz u12/u13 pendiente: la fábrica no verificó su clave de host en este ciclo, audio detrás sin bloquear.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-denso-08/"
+  ],
+  "changes": [
+    "site/lingo/content.mjs: Unidad 13 A2 (4 lecciones, jefe-trampa, mapeo preparación invisible)",
+    "site/lingo/index.html: denso8",
+    "tests 41/41 (52 lecciones, densidad 410/156/572, A2=12)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "41/41 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-denso-07"
+  ],
+  "next": "Ciclo 9: Unidad 14 A2 (banco y escuela) + recoger voz u12 y encolar u13",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T22:05:04.000Z",
+  "previous": "2bcbe39eaecdac4c55e9c0142fd463b3d001644b59d8eea45f6d9262bffb9414"
+}
