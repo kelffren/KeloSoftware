@@ -1,20 +1,20 @@
 {
- "version": 1,
+ "version": 2,
  "tonic": "C major",
  "events": {
   "press": {
    "cat": "ui",
-   "dur": 0.088,
-   "ch": 1,
-   "lufs": -26.8,
-   "tp": -7.0,
+   "dur": 0.22,
+   "ch": 2,
+   "lufs": -19.0,
+   "tp": -3.0,
    "ogg": "press.ogg",
    "m4a": "press.m4a",
-   "bytes_ogg": 574,
-   "bytes_m4a": 1836,
+   "bytes_ogg": 3312,
+   "bytes_m4a": 3803,
    "sources": [
-    "impact-sounds/impactSoft_medium_001.ogg",
-    "ui-audio/click2.ogg"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "release": {
@@ -34,33 +34,32 @@
   },
   "tap": {
    "cat": "ui",
-   "dur": 0.171,
-   "ch": 1,
-   "lufs": -25.1,
-   "tp": -7.0,
+   "dur": 0.22,
+   "ch": 2,
+   "lufs": -19.0,
+   "tp": -3.0,
    "ogg": "tap.ogg",
    "m4a": "tap.m4a",
-   "bytes_ogg": 1123,
-   "bytes_m4a": 2503,
+   "bytes_ogg": 3312,
+   "bytes_m4a": 3803,
    "sources": [
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "ui-audio/click3.ogg"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "select": {
    "cat": "ui",
-   "dur": 0.305,
-   "ch": 1,
-   "lufs": -27.5,
-   "tp": -7.0,
+   "dur": 0.22,
+   "ch": 2,
+   "lufs": -19.0,
+   "tp": -3.0,
    "ogg": "select.ogg",
    "m4a": "select.m4a",
-   "bytes_ogg": 1780,
-   "bytes_m4a": 3513,
+   "bytes_ogg": 3312,
+   "bytes_m4a": 3803,
    "sources": [
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "music-jingles/Steel jingles (notas recortadas)",
-    "ui-audio/click4.ogg"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "deselect": {
@@ -202,199 +201,182 @@
   },
   "xp": {
    "cat": "ui",
-   "dur": 0.175,
-   "ch": 1,
-   "lufs": -24.5,
-   "tp": -6.9,
+   "dur": 0.14,
+   "ch": 2,
+   "lufs": -19.0,
+   "tp": -3.0,
    "ogg": "xp.ogg",
    "m4a": "xp.m4a",
-   "bytes_ogg": 1180,
-   "bytes_m4a": 2560,
+   "bytes_ogg": 2601,
+   "bytes_m4a": 2769,
    "sources": [
-    "music-jingles/Steel jingles (notas recortadas)",
-    "ui-audio/click3.ogg"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "check": {
    "cat": "fb",
-   "dur": 0.392,
-   "ch": 1,
-   "lufs": -19.4,
+   "dur": 0.22,
+   "ch": 2,
+   "lufs": -19.0,
    "tp": -3.0,
    "ogg": "check.ogg",
    "m4a": "check.m4a",
-   "bytes_ogg": 3277,
-   "bytes_m4a": 5386,
+   "bytes_ogg": 3312,
+   "bytes_m4a": 3803,
    "sources": [
-    "casino-audio/card-slide-4.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "ui-audio/click3.ogg"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "matchOk": {
    "cat": "fb",
-   "dur": 0.385,
-   "ch": 1,
-   "lufs": -24.2,
-   "tp": -3.0,
+   "dur": 0.9,
+   "ch": 2,
+   "lufs": -18.0,
+   "tp": -9.1,
    "ogg": "matchOk.ogg",
    "m4a": "matchOk.m4a",
-   "bytes_ogg": 3514,
-   "bytes_m4a": 5507,
+   "bytes_ogg": 14240,
+   "bytes_m4a": 12063,
    "sources": [
-    "interface-sounds/glass_002.ogg",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "correct_0": {
    "cat": "fb",
-   "dur": 0.578,
-   "ch": 1,
-   "lufs": -20.7,
-   "tp": -3.0,
+   "dur": 0.85,
+   "ch": 2,
+   "lufs": -18.0,
+   "tp": -7.2,
    "ogg": "correct_0.ogg",
    "m4a": "correct_0.m4a",
-   "bytes_ogg": 4760,
-   "bytes_m4a": 7393,
+   "bytes_ogg": 11707,
+   "bytes_m4a": 11313,
    "sources": [
-    "casino-audio/card-slide-1.ogg",
-    "interface-sounds/glass_001.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "correct_1": {
    "cat": "fb",
-   "dur": 0.492,
-   "ch": 1,
-   "lufs": -22.8,
-   "tp": -3.0,
+   "dur": 0.85,
+   "ch": 2,
+   "lufs": -18.0,
+   "tp": -7.5,
    "ogg": "correct_1.ogg",
    "m4a": "correct_1.m4a",
-   "bytes_ogg": 4255,
-   "bytes_m4a": 6450,
+   "bytes_ogg": 12436,
+   "bytes_m4a": 11158,
    "sources": [
-    "casino-audio/card-slide-1.ogg",
-    "interface-sounds/glass_002.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "correct_2": {
    "cat": "fb",
-   "dur": 0.434,
-   "ch": 1,
-   "lufs": -24.7,
-   "tp": -3.0,
+   "dur": 0.85,
+   "ch": 2,
+   "lufs": -18.0,
+   "tp": -8.0,
    "ogg": "correct_2.ogg",
    "m4a": "correct_2.m4a",
-   "bytes_ogg": 3949,
-   "bytes_m4a": 5905,
+   "bytes_ogg": 12100,
+   "bytes_m4a": 11201,
    "sources": [
-    "casino-audio/card-slide-1.ogg",
-    "interface-sounds/glass_003.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "correct_3": {
    "cat": "fb",
-   "dur": 0.451,
-   "ch": 1,
-   "lufs": -21.5,
-   "tp": -3.0,
+   "dur": 0.85,
+   "ch": 2,
+   "lufs": -18.0,
+   "tp": -8.6,
    "ogg": "correct_3.ogg",
    "m4a": "correct_3.m4a",
-   "bytes_ogg": 3906,
-   "bytes_m4a": 6238,
+   "bytes_ogg": 12630,
+   "bytes_m4a": 11138,
    "sources": [
-    "casino-audio/card-slide-1.ogg",
-    "casino-audio/chips-handle-2.ogg",
-    "interface-sounds/glass_001.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "correct_4": {
    "cat": "fb",
-   "dur": 0.411,
-   "ch": 1,
-   "lufs": -20.5,
-   "tp": -2.9,
+   "dur": 0.85,
+   "ch": 2,
+   "lufs": -18.0,
+   "tp": -9.0,
    "ogg": "correct_4.ogg",
    "m4a": "correct_4.m4a",
-   "bytes_ogg": 3643,
-   "bytes_m4a": 5721,
+   "bytes_ogg": 12084,
+   "bytes_m4a": 11320,
    "sources": [
-    "casino-audio/card-slide-1.ogg",
-    "casino-audio/chips-handle-3.ogg",
-    "interface-sounds/glass_002.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "wrong": {
    "cat": "fb",
-   "dur": 0.642,
-   "ch": 1,
-   "lufs": -17.0,
-   "tp": -3.0,
+   "dur": 0.65,
+   "ch": 2,
+   "lufs": -18.0,
+   "tp": -8.9,
    "ogg": "wrong.ogg",
    "m4a": "wrong.m4a",
-   "bytes_ogg": 5614,
-   "bytes_m4a": 8175,
+   "bytes_ogg": 7880,
+   "bytes_m4a": 8808,
    "sources": [
-    "impact-sounds/impactSoft_medium_002.ogg",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "heartLost": {
    "cat": "fb",
-   "dur": 0.847,
-   "ch": 1,
-   "lufs": -21.3,
-   "tp": -3.0,
+   "dur": 0.95,
+   "ch": 2,
+   "lufs": -18.0,
+   "tp": -10.4,
    "ogg": "heartLost.ogg",
    "m4a": "heartLost.m4a",
-   "bytes_ogg": 5577,
-   "bytes_m4a": 10306,
+   "bytes_ogg": 11369,
+   "bytes_m4a": 12509,
    "sources": [
-    "impact-sounds/impactGlass_light_001.ogg",
-    "impact-sounds/impactSoft_heavy_000.ogg",
-    "impact-sounds/impactSoft_heavy_001.ogg",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "noHearts": {
    "cat": "fb",
-   "dur": 1.313,
-   "ch": 1,
-   "lufs": -16.6,
-   "tp": -3.0,
+   "dur": 0.95,
+   "ch": 2,
+   "lufs": -18.0,
+   "tp": -10.4,
    "ogg": "noHearts.ogg",
    "m4a": "noHearts.m4a",
-   "bytes_ogg": 9508,
-   "bytes_m4a": 15286,
+   "bytes_ogg": 11369,
+   "bytes_m4a": 12509,
    "sources": [
-    "impact-sounds/impactSoft_heavy_002.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "streak": {
    "cat": "fb",
-   "dur": 0.727,
-   "ch": 1,
-   "lufs": -20.1,
-   "tp": -3.0,
+   "dur": 1.0,
+   "ch": 2,
+   "lufs": -18.0,
+   "tp": -9.0,
    "ogg": "streak.ogg",
    "m4a": "streak.m4a",
-   "bytes_ogg": 5671,
-   "bytes_m4a": 9050,
+   "bytes_ogg": 15145,
+   "bytes_m4a": 13013,
    "sources": [
-    "casino-audio/card-fan-1.ogg",
-    "interface-sounds/glass_003.ogg",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "star_1": {
@@ -502,20 +484,17 @@
   },
   "unlock": {
    "cat": "fb",
-   "dur": 0.702,
-   "ch": 1,
-   "lufs": -21.9,
-   "tp": -3.0,
+   "dur": 0.9,
+   "ch": 2,
+   "lufs": -18.0,
+   "tp": -9.1,
    "ogg": "unlock.ogg",
    "m4a": "unlock.m4a",
-   "bytes_ogg": 5897,
-   "bytes_m4a": 8808,
+   "bytes_ogg": 14240,
+   "bytes_m4a": 12063,
    "sources": [
-    "casino-audio/card-fan-2.ogg",
-    "impact-sounds/impactPlate_light_001.ogg",
-    "interface-sounds/glass_006.ogg",
-    "music-jingles/Steel jingles (notas recortadas)",
-    "ui-audio/click1.ogg"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "offer": {
@@ -535,53 +514,32 @@
   },
   "finish": {
    "cat": "jg",
-   "dur": 2.371,
+   "dur": 2.2,
    "ch": 2,
-   "lufs": -16.1,
-   "tp": -1.5,
+   "lufs": -15.0,
+   "tp": -5.3,
    "ogg": "finish.ogg",
    "m4a": "finish.m4a",
-   "bytes_ogg": 40811,
-   "bytes_m4a": 58789,
+   "bytes_ogg": 28463,
+   "bytes_m4a": 27805,
    "sources": [
-    "casino-audio/card-fan-1.ogg",
-    "impact-sounds/impactBell_heavy_000.ogg",
-    "impact-sounds/impactSoft_heavy_003.ogg",
-    "interface-sounds/glass_001.ogg",
-    "interface-sounds/glass_002.ogg",
-    "interface-sounds/glass_003.ogg",
-    "interface-sounds/glass_004.ogg",
-    "interface-sounds/glass_005.ogg",
-    "interface-sounds/glass_006.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "levelUp": {
    "cat": "jg",
-   "dur": 2.289,
+   "dur": 2.2,
    "ch": 2,
-   "lufs": -14.6,
-   "tp": -1.5,
+   "lufs": -15.0,
+   "tp": -5.3,
    "ogg": "levelUp.ogg",
    "m4a": "levelUp.m4a",
-   "bytes_ogg": 40278,
-   "bytes_m4a": 57260,
+   "bytes_ogg": 28463,
+   "bytes_m4a": 27805,
    "sources": [
-    "casino-audio/card-fan-1.ogg",
-    "casino-audio/chip-lay-1.ogg",
-    "casino-audio/chip-lay-2.ogg",
-    "casino-audio/chip-lay-3.ogg",
-    "impact-sounds/impactBell_heavy_000.ogg",
-    "impact-sounds/impactPlate_light_002.ogg",
-    "interface-sounds/glass_001.ogg",
-    "interface-sounds/glass_002.ogg",
-    "interface-sounds/glass_003.ogg",
-    "interface-sounds/glass_004.ogg",
-    "interface-sounds/glass_005.ogg",
-    "interface-sounds/glass_006.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "chestOpen": {
@@ -615,73 +573,47 @@
   },
   "dailyStreak": {
    "cat": "jg",
-   "dur": 2.324,
+   "dur": 1.0,
    "ch": 2,
-   "lufs": -14.0,
-   "tp": -2.4,
+   "lufs": -15.0,
+   "tp": -6.0,
    "ogg": "dailyStreak.ogg",
    "m4a": "dailyStreak.m4a",
-   "bytes_ogg": 43077,
-   "bytes_m4a": 59101,
+   "bytes_ogg": 15314,
+   "bytes_m4a": 13025,
    "sources": [
-    "casino-audio/card-shuffle.ogg",
-    "impact-sounds/impactBell_heavy_000.ogg",
-    "interface-sounds/glass_001.ogg",
-    "interface-sounds/glass_002.ogg",
-    "interface-sounds/glass_003.ogg",
-    "interface-sounds/glass_004.ogg",
-    "interface-sounds/glass_005.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "goalReached": {
    "cat": "jg",
-   "dur": 1.859,
+   "dur": 2.2,
    "ch": 2,
-   "lufs": -15.2,
-   "tp": -1.5,
+   "lufs": -15.0,
+   "tp": -5.3,
    "ogg": "goalReached.ogg",
    "m4a": "goalReached.m4a",
-   "bytes_ogg": 32783,
-   "bytes_m4a": 47119,
+   "bytes_ogg": 28463,
+   "bytes_m4a": 27805,
    "sources": [
-    "casino-audio/chips-collide-1.ogg",
-    "casino-audio/chips-collide-2.ogg",
-    "casino-audio/chips-collide-3.ogg",
-    "casino-audio/chips-collide-4.ogg",
-    "impact-sounds/impactBell_heavy_000.ogg",
-    "impact-sounds/impactPlate_light_000.ogg",
-    "interface-sounds/glass_001.ogg",
-    "interface-sounds/glass_002.ogg",
-    "interface-sounds/glass_003.ogg",
-    "interface-sounds/glass_004.ogg",
-    "interface-sounds/glass_005.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   },
   "onboardingDone": {
    "cat": "jg",
-   "dur": 2.658,
+   "dur": 0.9,
    "ch": 2,
-   "lufs": -17.1,
-   "tp": -1.5,
+   "lufs": -15.0,
+   "tp": -6.1,
    "ogg": "onboardingDone.ogg",
    "m4a": "onboardingDone.m4a",
-   "bytes_ogg": 46008,
-   "bytes_m4a": 67740,
+   "bytes_ogg": 14407,
+   "bytes_m4a": 12105,
    "sources": [
-    "casino-audio/card-fan-1.ogg",
-    "impact-sounds/impactBell_heavy_000.ogg",
-    "interface-sounds/glass_001.ogg",
-    "interface-sounds/glass_002.ogg",
-    "interface-sounds/glass_003.ogg",
-    "interface-sounds/glass_004.ogg",
-    "interface-sounds/glass_005.ogg",
-    "interface-sounds/glass_006.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "music-jingles/Steel jingles (notas recortadas)"
+    "kelo-original/familia.py",
+    "kelo-original/generar.py"
    ]
   }
  }
