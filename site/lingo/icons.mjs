@@ -57,6 +57,7 @@ ICONS.missions = ICONS.target;
 ICONS.store = ICONS.shop;
 ICONS.streak = ICONS.flame;
 ICONS.fire = ICONS.flame;
+ICONS.speakerOff = S('<path d="M4 9.6v4.8h3.4L12 18.6V5.4L7.4 9.6H4Z"/><path d="M16 9.4l5 5.2"/><path d="M21 9.4l-5 5.2"/>');
 ICONS.xp = ICONS.bolt;
 
 /** Nombres canónicos del set (sin alias). */

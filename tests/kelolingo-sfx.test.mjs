@@ -103,7 +103,7 @@ test('sfx: los eventos nuevos están enganchados en la app', () => {
   const main = read('main.mjs'), fx = read('fx.mjs'), rpg = read('rpg-chest.mjs');
   for (const m of ['sounds.check()', 'sounds.noHearts()', 'sounds.onboardingDone()', 'sounds.offer()', 'sounds.tab()', 'sounds.deselect()', 'sounds.coin()', 'sounds.dailyStreak()', 'sounds.goalReached()', '{ sounds }']) assert.ok(main.includes(m), 'main sin ' + m);
   assert.ok(fx.includes('chestShake') && fx.includes('modalClose')); assert.ok(rpg.includes('modalOpen') && rpg.includes('modalClose'));
-  assert.ok(main.includes("sounds.mjs?v=v9-1"));
+  assert.ok(main.includes("sounds.mjs?v=v10-1"));
 });
 
 test('sfx: NOTICE.md registra cada pack con URL y licencia CC0; sin ElevenLabs ni Duolingo como fuente; demo sin enlazar', () => {

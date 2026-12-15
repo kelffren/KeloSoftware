@@ -71,6 +71,12 @@ export function podiumHTML(rows) {
     `<div class="kl-podium-col is-rank${r.rank}${r.me ? ' is-me' : ''}"><span class="kl-podium-name">${esc(r.name)}</span><span class="kl-podium-xp">${r.xp} XP</span><span class="kl-podium-step">${r.rank}</span></div>`).join('')}</div>`;
 }
 
+/** Botón de silencio de efectos (usa state.muted, ya persistido). Pulsado = silenciado. */
+export function muteBtnHTML(state) {
+  const m = state?.muted === true;
+  return `<button type="button" class="kl-icon-btn kl-mute" data-action="toggle-mute" aria-label="Silenciar efectos de sonido" aria-pressed="${m}" title="${m ? 'Efectos silenciados: toca para activarlos' : 'Silenciar efectos'}">${icon(m ? 'speakerOff' : 'speaker')}</button>`;
+}
+
 /** Barra superior de juego: racha, XP de hoy, gemas y corazones. */
 export function topBarHTML(state, now = new Date()) {
   const hearts = Array.from({ length: E.MAX_HEARTS }, (_, i) =>
@@ -84,6 +90,7 @@ export function topBarHTML(state, now = new Date()) {
       <span class="kl-chip kl-chip-gems" title="Gemas KELO">${icon('gem')} <b>${state.gems}</b></span>
       <span class="kl-chip" title="Corazones${esc(nextHeart)}">${hearts}</span>
     </div>
+    ${muteBtnHTML(state)}
   </header>`;
 }
 
@@ -285,6 +292,7 @@ export function lessonHeadHTML(state, percent, label = '') {
     <div class="kl-bar" role="progressbar" aria-valuenow="${Math.round(percent)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div>
     ${label ? `<span class="kl-step">${esc(label)}</span>` : ''}
     <span class="kl-hearts">${hearts}</span>
+    ${muteBtnHTML(state)}
   </div>`;
 }
 

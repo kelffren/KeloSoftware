@@ -274,8 +274,8 @@ export function leagueTable(state, now = new Date()) {
   const seed = seedFrom(wk);
   const dayIdx = (now.getDay() + 6) % 7; // 0 = lunes
   const rivals = LEAGUE_RIVALS.slice(0, 9).map((name, i) => {
-    const base = 40 + ((seed >>> (i % 16)) + i * 37) % 160;
-    return { name, xp: Math.round(base * (0.35 + dayIdx * 0.13)), me: false };
+    const base = 40 + (((seed >>> (i % 16)) + i * 37) % 160); // >>> : sin signo (antes salían XP negativos)
+    return { name, xp: Math.max(0, Math.round(base * (0.35 + dayIdx * 0.13))), me: false };
   });
   const mine = { name: 'Tú', xp: Math.max(0, Number(state.xpByWeek[wk]) || 0), me: true };
   const rows = [...rivals, mine].sort((a, b) => b.xp - a.xp).map((r, i) => ({ ...r, rank: i + 1 }));

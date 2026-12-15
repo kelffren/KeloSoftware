@@ -11,8 +11,9 @@ import * as E from './engine.mjs';
 import * as R from './render.mjs';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio } from './audio.mjs';
-import { createSounds } from './sounds.mjs?v=v9-1';
-import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xpTicks } from './fx.mjs?v=v9-1';
+import { icon } from './icons.mjs';
+import { createSounds } from './sounds.mjs?v=v10-1';
+import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xpTicks } from './fx.mjs?v=v10-1';
 import { placementQuestions, placementResult } from './onboarding.mjs';
 import { track as trackEvent } from './offer.mjs';
 import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=rpg3'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
@@ -293,6 +294,15 @@ function celebrateDay(s) {
   if (goalHit) setTimeout(() => sounds.goalReached(), at);
   daySnap = null;
 }
+/** Silencia / activa los efectos: guarda state.muted y actualiza todos los botones sin repintar la pantalla. */
+function toggleMute() {
+  state.muted = state.muted !== true; save();
+  root.querySelectorAll('[data-action="toggle-mute"]').forEach(b => {
+    b.setAttribute('aria-pressed', String(state.muted)); b.innerHTML = icon(state.muted ? 'speakerOff' : 'speaker');
+    b.title = state.muted ? 'Efectos silenciados: toca para activarlos' : 'Silenciar efectos';
+  });
+  if (!state.muted) sounds.tap();
+}
 let chestBusy = false;
 function doNext() {
   if (chestBusy || !session?.ui.reveal) return;
@@ -396,6 +406,7 @@ root.addEventListener('click', ev => {
     else if (action === 'ob-finish') { sounds.onboardingDone(); finishOnboarding(false); return; }
     sounds.select(); show(R.onboardingHTML(ob, PQ)); return;
   }
+  if (action === 'toggle-mute') { toggleMute(); return; }
   if (action === 'export-progress') { exportProgress(); return; }
   if (action === 'import-progress') { root.querySelector('[data-role="import-file"]')?.click(); return; }
   if (action === 'go') { if (btn.closest('.kl-nav')) sounds.tab(); else sounds.clickNav(); go(btn.dataset.view); }
