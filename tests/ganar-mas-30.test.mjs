@@ -688,3 +688,13 @@ test('mejora 21/50: cofre de frase secreta por lección perfecta (enganche)', as
   assert.ok(player.includes('sin culpa'), 'cerrado sin culpa');
   assert.ok(css.includes('@keyframes gm-chest-pulse'), 'cofre que late');
 });
+
+test('mejora 22/50: errores que enseñan con humor (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 22/50 enganche'), 'marcador mejora 22');
+  assert.ok(player.includes('Kelffren actúa el malentendido'), 'Kelffren actúa el lío');
+  assert.ok((player.match(/fb\.append\(humorEl\(\)\)/g) || []).length >= 3, 'humor en Comprueba, hueco y oído');
+  assert.ok(css.includes('.gm-humor{'), 'tarjeta de humor');
+});
