@@ -808,6 +808,16 @@
    "url": "https://muse.ai/files/1271298526072844/1487765462826036/98o0xo8vi7akr5y1wifrh19x/ingles-que-paga-modulo-41-concierto-v1.mp4",
    "sha256": "7fd75f6fa26aa2bd18cf640c1bd4beca2700db4659344c3e28c7683d907fc753",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod42-partido-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 42: partido en el estadio, di esto y lo vives como local",
+   "titulo": "INGLÉS QUE PAGA 42: partido en el estadio, di esto y lo vives como local",
+   "fecha": "2026-12-15T18:54:48-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2176674326268124/p79mo9j79e2sk6kfpm8a7o1g/ingles-que-paga-modulo-42-partido-v1.mp4",
+   "sha256": "4e3d3cd760956bdcb66573a2a9c4cd3665a5814daf7d7a6f5348055300c52571",
+   "modo": "bolsa"
   }
  ]
 }
