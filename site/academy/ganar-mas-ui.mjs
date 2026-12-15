@@ -308,7 +308,7 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
     const lastMile=[7,14,21,30].filter(m=>m<cur).pop();
     if(lastMile)pressure.append(el('p','Hito superado · día '+lastMile+': '+MILESTONES[lastMile],'gm-mile-line'));
   }
-  if(meta.startedAt!=null&&today>cur&&cur<=30)pressure.append(el('p','Vas '+(today-cur)+' día(s) por detrás de tu calendario. Ponte al día hoy: completa el día '+cur+' y tu repaso pendiente. El tiempo va a pasar igual; que te encuentre hablando.','gm-late'));
+  if(meta.startedAt!=null&&today>cur&&cur<=30)pressure.append(el('p','Tu ruta te espera en el día '+cur+', sin deuda: hoy una conversación y sigues, a tu ritmo. Lo que ya hablaste sigue siendo tuyo.','gm-late')) // ciclo 20: atraso sin culpa, enganche sano;
   const nextMile=[7,14,21,30].find(m=>m>=cur);
   if(nextMile)pressure.append(el('p','Próximo hito · día '+nextMile+': '+MILESTONES[nextMile],'gm-mile-next'));
   page.append(pressure);
