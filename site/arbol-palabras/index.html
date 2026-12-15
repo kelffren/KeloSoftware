@@ -150,7 +150,29 @@ body.nordico #mision .m-hoy{color:#d5e9ec}
 #mision .m-kelffren.pose-2{transform:rotate(4deg) scale(1.04)}
 #mision .m-kelffren.pose-celebra{animation:kelffren-salta .7s ease}
 @keyframes kelffren-salta{0%{transform:translateY(0)}40%{transform:translateY(-7px) rotate(-5deg)}100%{transform:translateY(0)}}
-@media (prefers-reduced-motion:reduce){#mision .m-kelffren.pose-celebra{animation:none}}body.nordico #mision .m-hoy .racha{color:#ffb81e}
+@media (prefers-reduced-motion:reduce){#mision .m-kelffren.pose-celebra{animation:none}}
+#buscar-input{width:100%;min-height:50px;margin-top:10px;padding:12px 14px;border-radius:12px;
+ border:2px solid #b08d4f;background:#fffdf8;color:#3d2a1a;font-family:inherit;font-size:18px;font-weight:600}
+#buscar-filtros{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bfiltro{min-height:44px;padding:8px 13px;border-radius:999px;cursor:pointer;border:1.5px solid #b08d4f;
+ background:linear-gradient(180deg,#fffdf8,#f1eadd);color:#3d2a1a;font-family:inherit;font-size:15.5px;font-weight:700}
+.bfiltro.activa{background:linear-gradient(180deg,#ffe9a8,#f5b81e);color:#4a2f05}
+#buscar-resultados{margin-top:8px}
+.bres{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:6px 0;padding:9px 12px;cursor:pointer;
+ text-align:left;border:1.5px solid #b08d4f;border-radius:12px;background:linear-gradient(180deg,#ffffff,#f6f0e2);
+ font-family:inherit;color:#3d2a1a}
+.bres .b-pal{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:17px}
+.bres .b-sig{flex:1;font-size:16px;font-weight:600;color:#5a4020;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bres .b-est{font-size:14.5px;font-weight:700;color:#8a6a35;white-space:nowrap}
+#zonas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.zona{padding:8px 10px;border:1.5px solid #b08d4f;border-radius:11px;font-size:14.5px;font-weight:700}
+.zona .z-barra{height:7px;margin-top:5px;border-radius:99px;background:rgba(120,90,40,.25);overflow:hidden}
+.zona .z-barra i{display:block;height:100%;background:linear-gradient(90deg,#f5b81e,#ffe9a8)}
+body.nordico #buscar-input{background:#0d1828;color:#e6f3f4;border-color:rgba(110,215,225,.5)}
+body.nordico .bfiltro{background:linear-gradient(180deg,#18293f,#0d1828);color:#e6f3f4}
+body.nordico .bfiltro.activa{color:#4a2f05}
+body.nordico .bres{background:linear-gradient(180deg,#18293f,#0d1828);color:#e6f3f4}
+body.nordico .bres .b-sig{color:#a9c6cc}body.nordico #mision .m-hoy .racha{color:#ffb81e}
 /* ceremonia de encendido/nivel */
 #ceremonia{position:fixed;left:50%;top:34%;z-index:10;width:min(320px,88vw);text-align:center;
  transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,1.6,.4,1);
@@ -271,6 +293,7 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
 <div id="acciones">
   <button class="accion" id="vista-completa">Territorio</button>
   <button class="accion" id="ultima">Última</button>
+  <button class="accion" id="buscar">🔎 Buscar</button>
   <button class="accion" id="compartir">Compartir</button>
   <button class="accion" id="opciones">Opciones</button>
 </div>
@@ -307,6 +330,22 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
     <button class="opcion" id="op-sonido">Sonido: sí 🔊</button>
     <p style="font-size:15px;opacity:.8">La raíz de saludos (HELLO, HI, ARE, MY, THANKS, IS) sostiene el árbol. Alrededor viven las 721 palabras oficiales NGSL-Spoken 1.2 de Browne &amp; Culligan (2017), CC BY-SA 4.0, adaptadas para KELO. Tu progreso se guarda en este navegador.</p>
     <button class="cerrar" id="op-cerrar">Cerrar</button>
+  </div>
+</div>
+<div class="hoja" id="hoja-buscar" role="dialog" aria-modal="true" aria-labelledby="buscar-titulo">
+  <div class="caja">
+    <h2 id="buscar-titulo">Buscar en tu árbol</h2>
+    <p id="zonas-resumen"></p>
+    <div id="zonas"></div>
+    <input id="buscar-input" type="search" placeholder="Escribe una palabra en inglés o español…" aria-label="Buscar palabra">
+    <div id="buscar-filtros">
+      <button type="button" data-f="todas" class="bfiltro activa">Todas</button>
+      <button type="button" data-f="encendidas" class="bfiltro">🔥 Encendidas</button>
+      <button type="button" data-f="apagadas" class="bfiltro">🔒 Apagadas</button>
+      <button type="button" data-f="casi" class="bfiltro">✦ Casi nivel</button>
+    </div>
+    <div id="buscar-resultados"></div>
+    <button class="cerrar" id="buscar-cerrar">Volver al árbol</button>
   </div>
 </div>
 <div id="aviso" role="status"></div>
@@ -1368,6 +1407,40 @@ $('#m-aqui').onclick=()=>{if(!misionNodo)return;muestraFicha(misionNodo);
   vuelaA(misionNodo.x,misionNodo.y,Math.min(W/900,H/1050));
   if(misionNodo.p>0)ignicion(misionNodo,'pulso')};
 window.KeloArbol.proxima=()=>misionNodo?misionNodo.word:null;
+
+/* buscar + zonas con propósito: qué zona te falta y dónde se juega */
+let filtroBuscar='todas';
+function bandas(){const out=[];for(let d=1;d<=721;d+=100){const h=Math.min(721,d+99);
+  const zona=nodos.filter(n=>n.oficial&&n.rank>=d&&n.rank<=h);
+  out.push({d,h,enc:zona.filter(n=>n.p>0).length,total:zona.length})}return out}
+function pintaZonas(){const bs=bandas(),floja=[...bs].sort((a,b)=>a.enc/a.total-b.enc/b.total)[0];
+  $('#zonas-resumen').innerHTML=floja.enc>=floja.total?'🌳 Todas las zonas encendidas: a por los Nivel 9.'
+    :`Tu zona más floja: <strong>palabras ${floja.d}–${floja.h}</strong> (${floja.enc}/${floja.total}). Se enciende jugando en <a href="../word-rush/">Word Rush</a> o <a href="../academy/time-rush/">Time Rush</a>.`;
+  $('#zonas').innerHTML=bs.map(z=>`<div class="zona">${z.d}–${z.h} · ${z.enc}/${z.total}<div class="z-barra"><i style="width:${Math.round(z.enc/z.total*100)}%"></i></div></div>`).join('')}
+function pintaResultados(){const q=$('#buscar-input').value.trim().toLowerCase();
+  let lista=nodos.filter(n=>n.oficial||n.clave==='hello');
+  if(filtroBuscar==='encendidas')lista=lista.filter(n=>n.p>0);
+  if(filtroBuscar==='apagadas')lista=lista.filter(n=>!n.p);
+  if(filtroBuscar==='casi')lista=lista.filter(n=>n.p>0&&n.nv<9&&(UMBRALES[n.nv+1]-n.pts)<=30)
+    .sort((a,b)=>(UMBRALES[a.nv+1]-a.pts)-(UMBRALES[b.nv+1]-b.pts));
+  if(q)lista=lista.filter(n=>n.clave.includes(q)||(n.meaning||'').toLowerCase().includes(q));
+  if(filtroBuscar!=='casi')lista.sort((a,b)=>(a.rank||0)-(b.rank||0));
+  const caja=$('#buscar-resultados');caja.replaceChildren();
+  if(!lista.length){caja.innerHTML='<p>Nada por aquí. Prueba otra palabra o quita el filtro.</p>';return}
+  lista.slice(0,30).forEach(n=>{const b=document.createElement('button');b.type='button';b.className='bres';
+    b.innerHTML=`<span class="b-pal">${n.word.toUpperCase()}</span><span class="b-sig">${n.meaning||''}</span>`+
+      `<span class="b-est">${n.p?`Nv ${n.nv} · ${n.pts.toLocaleString('es')} pts`:'🔒 apagada'}</span>`;
+    b.onclick=()=>{$('#hoja-buscar').classList.remove('abierta');muestraFicha(n);
+      vuelaA(n.x,n.y,Math.min(W/900,H/1050));if(n.p>0)ignicion(n,'pulso');suena('tocar')};
+    caja.append(b)});
+  if(lista.length>30)caja.insertAdjacentHTML('beforeend',`<p>…y ${lista.length-30} más: escribe para afinar.</p>`)}
+$('#buscar').onclick=()=>{pintaZonas();pintaResultados();$('#hoja-buscar').classList.add('abierta');
+  suena('tocar');setTimeout(()=>$('#buscar-input').focus(),60)};
+$('#buscar-cerrar').onclick=()=>$('#hoja-buscar').classList.remove('abierta');
+$('#buscar-input').addEventListener('input',pintaResultados);
+document.querySelectorAll('.bfiltro').forEach(b=>b.onclick=()=>{filtroBuscar=b.dataset.f;
+  document.querySelectorAll('.bfiltro').forEach(x=>x.classList.toggle('activa',x===b));pintaResultados();suena('tocar')});
+window.KeloArbol.bandas=bandas;
 /* --- arranque --- */
 carga();pintaMision();
 muestraFicha((nodos[indice.get(ultima)]&&nodos[indice.get(ultima)].p>0)?nodos[indice.get(ultima)]:(misionNodo||nodos[indice.get('hello')]));
