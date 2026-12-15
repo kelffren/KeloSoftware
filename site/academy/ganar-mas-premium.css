@@ -938,3 +938,8 @@
 .gm-debt{margin:14px 0;padding:16px;border-radius:18px;text-align:center;background:rgba(20,16,10,.55);border:1px solid rgba(232,199,102,.5)}
 .gm-debt-title{margin:0 0 10px;font-weight:900;color:#f5f5f7;font-size:16px}
 .gm-debt-txt{margin:10px 0 0;color:#e8c766;font-weight:700}
+
+/* mejora 32/50 enganche: problema de la siguiente escena */
+.gm-nextscene{margin:14px 0 10px;padding:16px;border-radius:18px;text-align:center;background:linear-gradient(160deg,rgba(232,199,102,.2),rgba(20,16,10,.45));border:1px solid rgba(232,199,102,.65);animation:gm-half-in .55s ease both}
+.gm-nextscene-title{display:block;font-size:20px;color:#fff;margin:6px 0}
+.gm-nextscene-hook{margin:0;color:#f0d488;font-weight:700}
