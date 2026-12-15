@@ -558,3 +558,13 @@ test('mejora 8/50: seguir donde ibas en un toque desde portada (enganche)', asyn
   assert.ok(ui.includes('Seguir donde ibas · paso '), 'punto exacto en el botón de portada');
   assert.ok(ui.includes('kelo-ganar-mas-resume-v1'), 'lee la reanudación real, sin tocar progreso');
 });
+
+test('mejora 9/50: cuenta atrás suave con latido visual sin castigo (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 9/50 enganche'), 'marcador mejora 9');
+  assert.ok(player.includes('sin castigo: si se acaba, te explico y sigues'), 'sin castigo dicho en pantalla');
+  assert.ok(player.includes("classList.toggle('is-heartbeat'"), 'latido en los últimos segundos');
+  assert.ok(css.includes('@keyframes gm-heartbeat'), 'animación de latido');
+});
