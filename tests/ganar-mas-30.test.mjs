@@ -474,3 +474,10 @@ test('salir de Paso 2 mientras pide permiso no abre el micrófono después (cicl
   assert.ok(ui.includes('if(gone){stream?.getTracks().forEach(t=>t.stop());'), 'si ya saliste, las pistas se paran y no se graba');
   assert.ok((ui.match(/gone=true/g) || []).length >= 2, 'salir y seguir marcan gone');
 });
+
+test('silenciar en Paso 2 silencia de verdad (ciclo 52 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('silenciar en Paso 2 silencia de verdad'), 'marcador ciclo 52');
+  assert.ok((ui.match(/if\(voiceOn\)gmeSpeak/g) || []).length >= 3, 'Escuchar, Más lento y Por partes respetan el silencio');
+});

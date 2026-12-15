@@ -240,14 +240,14 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   phrase.style.fontSize=(data.phrase.length>55?23:data.phrase.length>38?25:27)+'px';
   page.append(phrase,el('p',data.phraseEs,'gme-lesson-phrase-es'));
   const listenRow=el('div',undefined,'gme-listen-row');
-  const listen=btn(undefined,()=>gmeSpeak(data.phrase,.95),'gme-outline-btn');listen.innerHTML=GME_SVG.volume;listen.append(el('span','Escuchar'));
-  const slower=btn(undefined,()=>gmeSpeak(data.phrase,.55),'gme-outline-btn');slower.innerHTML=GME_SVG.gauge;slower.append(el('span','Más lento'));
+  const listen=btn(undefined,()=>{if(voiceOn)gmeSpeak(data.phrase,.95)},'gme-outline-btn'); /* ciclo 52: silenciar en Paso 2 silencia de verdad, Escuchar no suena tras silenciar */listen.innerHTML=GME_SVG.volume;listen.append(el('span','Escuchar'));
+  const slower=btn(undefined,()=>{if(voiceOn)gmeSpeak(data.phrase,.55)},'gme-outline-btn');slower.innerHTML=GME_SVG.gauge;slower.append(el('span','Más lento'));
   listenRow.append(listen,slower);page.append(listenRow);
   page.append(el('h2','Por partes','gme-parts-title'));
   const parts=el('ol',undefined,'gme-parts');
   for(const [en,es] of data.parts){
     const li=el('li');
-    const row=btn(undefined,()=>gmeSpeak(en,.8),'gme-part-row');
+    const row=btn(undefined,()=>{if(voiceOn)gmeSpeak(en,.8)},'gme-part-row');
     row.setAttribute('aria-label',en+': '+es+'. Toca para oírla');
     const enEl=el('strong',en);enEl.lang='en';
     const sp=el('span',undefined,'gme-part-sp');sp.innerHTML=GME_SVG.volume;
