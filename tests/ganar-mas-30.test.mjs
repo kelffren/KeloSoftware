@@ -550,3 +550,11 @@ test('mejora 7/50: vista previa del premio al abrir (enganche)', async () => {
   assert.ok(player.includes('Al salir podrás decir'), 'premio visible antes de empezar');
   assert.ok(player.includes('d.phrases.length') && player.includes('d.xp'), 'frases y XP reales del día');
 });
+
+test('mejora 8/50: seguir donde ibas en un toque desde portada (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('mejora 8/50 enganche'), 'marcador mejora 8');
+  assert.ok(ui.includes('Seguir donde ibas · paso '), 'punto exacto en el botón de portada');
+  assert.ok(ui.includes('kelo-ganar-mas-resume-v1'), 'lee la reanudación real, sin tocar progreso');
+});

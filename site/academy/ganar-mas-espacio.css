@@ -208,3 +208,8 @@ body:has(.gme-lesson) #scroll{padding-top:0}
 .gme-lesson .gme-parts-title{margin-top:16px;padding-top:12px}
 .gme-lesson .gme-part-row{padding:10px 0}
 .gme-lesson .gme-record{margin-top:14px}
+
+/* mejora 8/50 enganche: seguir donde ibas desde portada */
+.gme-start.gme-resume{animation:gme-resume-pulse 1.8s ease-in-out infinite}
+@keyframes gme-resume-pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.55)}50%{box-shadow:0 0 0 9px rgba(212,175,55,0)}}
+@media (prefers-reduced-motion:reduce){.gme-start.gme-resume{animation:none}}
