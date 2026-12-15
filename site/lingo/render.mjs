@@ -297,6 +297,7 @@ export function pathHTML(state, course, now = new Date()) {
     return `<section class="kl-unit kl-world" style="--unit-accent:${UNIT_ACCENTS[ui % UNIT_ACCENTS.length]}">
       <header class="kl-unit-head"><img class="kl-unit-art" src="${artURL('unidad-' + (ui % 6 + 1))}" alt="" width="256" height="256" loading="lazy" decoding="async" draggable="false"><div><h2>${levelBadgeHTML(unit.level)} ${esc(unit.title)}</h2><p>${esc(unit.desc)}</p></div><span class="kl-unit-num">Unidad ${ui + 1}</span></header>
       <div class="kl-path kl-map" style="height:${H}px">${trail}${nodes}${chest}</div>
+      ${complete ? `<button class="kl-btn kl-btn-primary" data-action="start-exam" data-unit="${unit.id}">Examen de la unidad · 16 preguntas</button>` : `<p class="kl-muted">Al cerrar las 4 lecciones se abre el examen de la unidad: 16 preguntas mezcladas.</p>`}
     </section>`;
   }).join('');
   const reaction = reactionFor('lessonStart', E.dayKey(now));
@@ -433,7 +434,7 @@ export function resultHTML(state, summary, now = new Date()) {
     ${confetti}
     <div class="kl-cast-row">${characterHTML('kelito', { size: 150, mood: 'jump', enter: true })}${characterHTML('chispa', { size: 78, mood: 'cheer', enter: true })}<span class="kl-streak-chip"><b>${state.streak}</b>${state.streak === 1 ? 'día de racha' : 'días de racha'}</span></div>
     ${companionHTML(reaction)}
-    <h1>${summary.memory ? '¡89 rondas de memoria!' : summary.practice ? '¡Práctica completada!' : '¡Lección completada!'}</h1>
+    <h1>${summary.exam ? (summary.accuracy >= 80 ? '¡Examen aprobado!' : 'Examen terminado: repasa y vuelve') : summary.memory ? '¡89 rondas de memoria!' : summary.practice ? '¡Práctica completada!' : '¡Lección completada!'}</h1>
     ${starsHTML(summary.accuracy)}
     <div class="kl-results">
       <div class="kl-result-card is-xp"><span>XP ganada</span><b class="kl-count" data-count-up="${summary.xp}" data-prefix="+">+${summary.xp}</b></div>
