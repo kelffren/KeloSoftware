@@ -119,9 +119,16 @@ function hearItem(item) {
   const r = resolveListen(item, libraryManifest);
   if (r.url) audio.readAloud(r); else audio.say(item.en);
 }
-/** Aviso visible cuando el equipo no puede dar voz (lo dispara audio.mjs). */
+/** Aviso cuando el equipo de verdad no da voz (audio.mjs solo avisa entonces):
+ *  persistente hasta que el jugador lo descarta con un toque; no reaparece en la sesión. */
+let voiceNoteDismissed = false;
 function showVoiceNote() {
-  for (const id of ['voiceNote', 'voiceNoteG']) { const el = $(id); if (el) { el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 6000); } }
+  if (voiceNoteDismissed) return;
+  for (const id of ['voiceNote', 'voiceNoteG']) { const el = $(id); if (el) el.hidden = false; }
+}
+function wireVoiceNotes() {
+  for (const id of ['voiceNote', 'voiceNoteG']) { const el = $(id); if (!el) continue;
+    el.onclick = () => { voiceNoteDismissed = true; for (const i2 of ['voiceNote', 'voiceNoteG']) if ($(i2)) $(i2).hidden = true; }; }
 }
 let qStart = 0, slowDone = false, midDone = false, arbolNuevas = 0, arbolPalabras = []; // 🌳 palabras nuevas esta partida // compañero: instante de la pregunta, compañía por tardanza (1 vez), comentario de mitad (1 vez)
 /** Kelffren animado reacciona en la zona de juego con CLIPS y pools
@@ -133,7 +140,7 @@ function buddyReact(cls) {
 }
 
 async function boot() {
-  wirePortada();
+  wirePortada(); wireVoiceNotes();
   load();
   const s = saved.prefs || {}; for (const [k, id] of [['voice', 'pVoice'], ['music', 'pMusic'], ['sound', 'pSound'], ['fx', 'pFx']]) if (k in s) $(id).checked = s[k];
   fx.mountFx($('fx'), $('stage')); fx.setFaceGuard([$('trHero'), $('trBuddy'), $('trEndBuddy')]); // Guardián de la Cara

@@ -363,3 +363,25 @@ test('ciclo10: misión del día cuenta lo cruzado de hoy', () => {
   assert.equal(nuevo.encendidasHoy, 0, 'primera vez: no se inventa pasado');
   assert.equal(nuevo.encendidas, 5);
 });
+
+import { shouldNotifyVoiceFail } from '../site/academy/time-rush/audio.mjs';
+test('ciclo11: aviso TTS solo sin voz de verdad y descartable', () => {
+  assert.equal(shouldNotifyVoiceFail({ hasSynth: false }), true);
+  assert.equal(shouldNotifyVoiceFail({ voices: 0, error: 'synthesis-failed' }), true);
+  assert.equal(shouldNotifyVoiceFail({ voices: 12, error: 'interrupted' }), false, 'iPhone con voces: no estorba');
+  assert.equal(shouldNotifyVoiceFail({ voices: 12, error: 'canceled' }), false);
+  assert.equal(shouldNotifyVoiceFail({ voices: 12, error: 'timeout' }), false);
+  const game = readFileSync(new URL('../site/academy/time-rush/game.mjs', import.meta.url), 'utf8');
+  assert.ok(game.includes('voiceNoteDismissed') && game.includes('wireVoiceNotes'));
+  assert.doesNotMatch(game, /voiceNote[\s\S]{0,200}setTimeout/, 'persistente: sin auto-ocultado');
+  const html = readFileSync(new URL('../site/academy/time-rush/index.html', import.meta.url), 'utf8');
+  assert.match(html, /Toca aquí para cerrar/);
+});
+test('ciclo11: tercio inferior compactado, botones ≥44px, sin osciladores nuevos', () => {
+  const css = readFileSync(new URL('../site/academy/time-rush/rush-loop.css', import.meta.url), 'utf8');
+  assert.match(css, /\.tr-answers button\{min-height:92px/);
+  assert.match(css, /@media \(max-height:700px\)/, 'pantallas bajas revierten');
+  assert.match(css, /\.tr-stop\{min-height:48px\}/);
+  const audio = readFileSync(new URL('../site/academy/time-rush/audio.mjs', import.meta.url), 'utf8');
+  assert.ok(audio.includes('lingo/assets/sfx'), 'familia oficial de sonidos');
+});
