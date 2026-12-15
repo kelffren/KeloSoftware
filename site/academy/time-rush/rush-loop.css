@@ -17,3 +17,11 @@
   background:linear-gradient(160deg,#FFF8E1,#F6ECD4);border:1px solid #E3CF9E;color:#5A4300;font-weight:850;font-size:15px;line-height:1.35}
 .rl-fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 12px 0}
 .rl-fila .rl-chip{flex:1 1 auto;justify-content:center;text-align:center}
+.rl-arbol{margin:12px auto 4px;max-width:340px;padding:14px;border-radius:18px;text-align:center;
+  background:linear-gradient(160deg,#F2FBEA,#E4F3D2);border:1px solid #B9D98F;color:#23400E}
+.rl-arbol b{font-size:16px}
+.rl-palabras{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.rl-palabras span{padding:6px 10px;border-radius:999px;background:#fff;border:1px solid #B9D98F;
+  font-size:13px;font-weight:800;color:#2E5A12}
+.rl-mapa{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:999px;
+  background:#2E7D32;color:#fff;font-weight:900;text-decoration:none}

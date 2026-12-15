@@ -303,3 +303,9 @@ test('bucle: misión del día y racha persistente por días seguidos', () => {
   assert.match(rachaTexto(s, '2026-12-16'), /en juego/);
   const m = misionDelDia(s, '2026-12-15'); assert.ok(m.meta > 0 && m.progreso <= m.meta);
 });
+test('bucle: Árbol visible al terminar con enlace al mapa', () => {
+  const html = readFileSync(new URL('../site/academy/time-rush/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('../../arbol-palabras/') && html.includes('rlPalabras'));
+  const game = readFileSync(new URL('../site/academy/time-rush/game.mjs', import.meta.url), 'utf8');
+  assert.ok(game.includes('arbolPalabras') && game.includes("registrarAcierto(q.item.en,'Time Rush',15)"));
+});
