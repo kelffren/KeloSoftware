@@ -249,20 +249,44 @@ export function claimMission(state, missionId, now = new Date()) {
 export const LEAGUES = ['Liga Bronx', 'Liga Harlem', 'Liga Queens', 'Liga Brooklyn', 'Liga Manhattan'];
 export const LEAGUE_RIVALS = ['Ashley de Harlem', 'Bryan del Bronx', 'Carmen de Queens', 'Derek de Brooklyn', 'Elena de Washington Heights', 'Frank de Yonkers', 'Gisela del Bronx', 'Héctor de Brooklyn', 'Iris de Queens', 'José de Manhattan'];
 
-/** Tabla semanal: tú + 9 compañeros generados. Su XP crece con el día de la semana. */
-export function leagueTable(state, now = new Date()) {
-  const wk = weekKey(now);
+/** Tabla de una semana concreta: tú + 9 compañeros generados (declarado en pantalla). */
+export function leagueTableFor(state, wk, dayIdx = 6) {
   const seed = seedFrom(wk);
-  const dayIdx = (now.getDay() + 6) % 7; // 0 = lunes
   const rivals = LEAGUE_RIVALS.slice(0, 9).map((name, i) => {
-    const base = 40 + (((seed >>> (i % 16)) + i * 37) % 160); // >>> : sin signo (antes salían XP negativos)
+    const base = 40 + (((seed >>> (i % 16)) + i * 37) % 160);
     return { name, xp: Math.max(0, Math.round(base * (0.35 + dayIdx * 0.13))), me: false };
   });
   const mine = { name: 'Tú', xp: state.xpByWeek[wk] || 0, me: true };
   const rows = [...rivals, mine].sort((a, b) => b.xp - a.xp).map((r, i) => ({ ...r, rank: i + 1 }));
   const myRank = rows.find(r => r.me).rank;
-  const league = LEAGUES[Math.min(LEAGUES.length - 1, Math.floor((state.xp || 0) / 500))];
-  return { league, week: wk, rows, myRank, promotion: myRank <= 3, relegation: myRank >= 9 };
+  const level = Number.isInteger(state.leagueLevel) ? Math.max(0, Math.min(LEAGUES.length - 1, state.leagueLevel))
+    : Math.min(LEAGUES.length - 1, Math.floor((state.xp || 0) / 500));
+  return { league: LEAGUES[level], level, week: wk, rows, myRank, promotion: myRank <= 3, relegation: myRank >= 9 };
+}
+
+/** Tabla semanal en curso: el XP de los compañeros crece con el día de la semana. */
+export function leagueTable(state, now = new Date()) {
+  return leagueTableFor(state, weekKey(now), (now.getDay() + 6) % 7);
+}
+
+/** Cierre de semana REAL: al cambiar de semana, el puesto final de la anterior
+ *  asciende (top 3, +20 gemas), desciende (2 últimos) o mantiene la liga, y queda
+ *  guardado para celebrarlo. Sin XP esa semana no hay descenso (no castiga ausencias). */
+export function settleLeague(state, now = new Date()) {
+  const wk = weekKey(now);
+  if (!state.leagueWeek) { state.leagueWeek = wk; return null; }
+  if (state.leagueWeek === wk) return null;
+  const prev = leagueTableFor(state, state.leagueWeek, 6);
+  const played = (state.xpByWeek[state.leagueWeek] || 0) > 0;
+  let outcome = 'stay';
+  if (played && prev.promotion && prev.level < LEAGUES.length - 1) outcome = 'promoted';
+  else if (played && prev.relegation && prev.level > 0) outcome = 'relegated';
+  state.leagueLevel = prev.level + (outcome === 'promoted' ? 1 : outcome === 'relegated' ? -1 : 0);
+  if (outcome === 'promoted') state.gems += 20;
+  state.leagueResult = { week: state.leagueWeek, rank: prev.myRank, outcome,
+                         league: LEAGUES[state.leagueLevel], gems: outcome === 'promoted' ? 20 : 0, seen: false };
+  state.leagueWeek = wk;
+  return state.leagueResult;
 }
 
 // ---------------------------------------------------------------------------

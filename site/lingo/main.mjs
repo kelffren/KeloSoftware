@@ -78,7 +78,7 @@ function animateCounts(scope = root) {
 
 function go(name) {
   session = null; view = name;
-  E.regenHearts(state); save();
+  E.regenHearts(state); E.settleLeague(state); save();
   const now = new Date();
   if (name === 'home') show(R.homeHTML(state, COURSE, now, { persistent }));
   else if (name === 'path') show(R.pathHTML(state, COURSE, now));
@@ -397,6 +397,7 @@ root.addEventListener('click', ev => {
   }
   if (action === 'toggle-mute') { toggleMute(); return; }
   if (action === 'export-progress') { exportProgress(); return; }
+  if (action === 'league-ack') { sounds.gem(); if (state.leagueResult) state.leagueResult.seen = true; save(); btn.closest('.kl-league-result')?.remove(); return; }
   if (action === 'backup-snooze') { sounds.tap(); E.snoozeBackup(state); save(); btn.closest('.kl-backup')?.remove(); return; }
   if (action === 'import-progress') { root.querySelector('[data-role="import-file"]')?.click(); return; }
   if (action === 'go') { if (btn.closest('.kl-nav')) sounds.tab(); else sounds.clickNav(); go(btn.dataset.view); }
