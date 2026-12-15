@@ -853,3 +853,14 @@
 .gm-cliff-mid-txt{margin:6px 0;color:#f5f5f7}
 .gm-cliff-mid-masked{display:block;font-size:22px;letter-spacing:.14em;color:#e8c766;text-shadow:0 0 18px rgba(232,199,102,.45)}
 @media (prefers-reduced-motion:reduce){.gm-cliff-mid{animation:none}}
+
+/* mejora 20/50 enganche: pregunta relámpago sorpresa de 5 s */
+.gm-flash{margin:14px 0;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(232,199,102,.2),rgba(196,163,106,.06));border:1px solid rgba(232,199,102,.7);animation:gm-conseq-in .45s cubic-bezier(.2,1.5,.4,1) both}
+.gm-flash-title{margin:0;font-weight:900;color:#e8c766;letter-spacing:.02em}
+.gm-flash-q{margin:8px 0;color:#f5f5f7;font-size:17px}
+.gm-flash-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0 12px}
+.gm-flash-fill{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#fff3c4,#e8c766);animation:gm-flash-drain 5s linear both}
+.gm-flash.is-done .gm-flash-fill{animation-play-state:paused}
+@keyframes gm-flash-drain{0%{width:100%}100%{width:0%}}
+.gm-flash-fb{margin:10px 0 0;color:#f0d488;font-weight:700}
+@media (prefers-reduced-motion:reduce){.gm-flash{animation:none}.gm-flash-fill{animation-duration:5s}}

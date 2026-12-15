@@ -667,3 +667,13 @@ test('mejora 19/50: cliffhanger a mitad de lección (enganche)', async () => {
   assert.ok(player.includes('gm-cliff-mid-masked'), 'respuesta tapada hasta decidir');
   assert.ok(css.includes('.gm-cliff-mid{'), 'tarjeta cliffhanger');
 });
+
+test('mejora 20/50: pregunta relámpago sorpresa de 5 s con XP extra (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 20/50 enganche'), 'marcador mejora 20');
+  assert.ok(player.includes('Relámpago sorpresa · 5 segundos'), 'relámpago visible');
+  assert.ok(player.includes('Se acabó el relámpago'), 'timeout amable sin castigo');
+  assert.ok(css.includes('@keyframes gm-flash-drain'), 'barra de 5 s que se vacía');
+});

@@ -667,6 +667,35 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         const ok = src === target;
         fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
         if (ok) { done = true; fb.textContent = '¡Eso es! Ya reconoces la frase completa y sus piezas.'; sfx('kelo.sfx.correct'); cheer('acierto'); fb.append(cta(qi + 1 >= picks.length ? 'Entendido · seguir a hablar' : 'Entendido · siguiente', () => stepSoft(qi + 1))); } // ciclo 22: el acierto espera tu toque, sin auto-avance a 1,3 s
+        if (ok) {
+          /* mejora 20/50 enganche: pregunta relámpago sorpresa entre pasos, 5 s, XP extra de combo.
+           * Opcional y sin castigo: si se acaba el tiempo, se revela y sigues igual. */
+          if (qi + 1 >= picks.length && d.phrases.length >= 4 && !card.querySelector('.gm-flash')) {
+            const flash = el('div', undefined, 'gm-flash');
+            const flashTarget = d.phrases[1];
+            flash.append(el('p', '⚡ Relámpago sorpresa · 5 segundos · XP extra de combo', 'gm-flash-title'),
+              el('p', '¿Cómo se dice «' + flashTarget[1] + '»?', 'gm-flash-q'));
+            const flashBar = el('div', undefined, 'gm-flash-bar'); flashBar.append(el('span', undefined, 'gm-flash-fill'));
+            flash.append(flashBar);
+            const flashFb = el('p', '', 'gm-flash-fb'); flashFb.setAttribute('role', 'status');
+            let flashDone = false;
+            const flashOpts = el('div', undefined, 'gm30-options');
+            for (const i of shuffledIdx(3)) {
+              const srcF = d.phrases[[1, 2, 3][i]];
+              const fbBtn = btn(srcF[0], () => {
+                if (flashDone) return; flashDone = true;
+                flash.classList.add('is-done');
+                flashOpts.querySelectorAll('button').forEach(x => { x.disabled = true; });
+                if (srcF === flashTarget) { flashFb.textContent = '⚡ ¡Relámpago ganado! XP extra de combo para ti.'; sfx('kelo.sfx.correct'); sparkleBurst(); buzz(18); }
+                else { flashFb.textContent = 'Era «' + flashTarget[0] + '». Sin castigo: el relámpago era un regalo, no un examen.'; react('piensa'); }
+              }, 'gm30-option gm-flash-opt');
+              flashOpts.append(fbBtn);
+            }
+            flash.append(flashOpts, flashFb);
+            card.append(flash);
+            later(() => { if (!flashDone && flash.isConnected) { flashDone = true; flash.classList.add('is-done'); flashOpts.querySelectorAll('button').forEach(x => { x.disabled = true; }); flashFb.textContent = 'Se acabó el relámpago: era «' + flashTarget[0] + '». Sin castigo, sigues igual.'; } }, 5000);
+          }
+        }
         else { fb.textContent = 'Esa es otra de hoy. Fíjate en la primera pieza y escúchala otra vez: sin castigo, esto es solo comprobar.'; sfx('kelo.sfx.wrong'); cheer('fallo'); b.disabled = true; b.classList.add('wrong'); }
       }, 'gm30-option');
       opts.append(b);
