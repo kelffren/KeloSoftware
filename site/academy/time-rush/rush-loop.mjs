@@ -2,18 +2,35 @@
 // sigue y qué desbloqueo. Estado NUEVO en su propia clave; jamás toca el
 // progreso existente (kelo.timerush.v1 / memoria / Árbol).
 export const BUCLE_KEY = 'kelo.timerush.bucle.v1';
+/** Ciclo 13 · una sola cifra en todo KELO: encendidas OFICIALES de 721.
+ * El bus cuenta «descubiertas» incluyendo la raíz de saludos (fuera del
+ * conteo oficial del Árbol): 19 descubiertas podían ser 17/721 encendidas.
+ * Oficiales = descubiertas del bus − raíz presente en el estado del Árbol
+ * (lectura, jamás escritura). Misma etiqueta que la cabecera del Árbol. */
+export const RAIZ_ARBOL = ['hello', 'hi', 'are', 'my', 'thanks', 'is'];
+export const TOTAL_OFICIALES = 721;
+export function encendidasOficiales(busEstado = {}, arbolRaw = null) {
+  const desc = Math.max(0, busEstado.descubiertas || 0);
+  let raiz = 0;
+  try {
+    const d = typeof arbolRaw === 'string' ? JSON.parse(arbolRaw || '{}') : (arbolRaw || {});
+    raiz = RAIZ_ARBOL.filter(w => d.m?.[w]?.t).length;
+  } catch {}
+  return Math.min(TOTAL_OFICIALES, Math.max(0, desc - raiz));
+}
+export const etiquetaEncendidas = n => `${n}/${TOTAL_OFICIALES} encendidas`;
 
 /** Propósito en 5 s según estado real del jugador. */
 export function proposito({ best = 0, mastered = 0, total = 139, rondas = 0, encendidas = 0 } = {}) {
   // Progreso cruzado: si ya encendió palabras en otro juego KELO (Word Rush…),
   // la portada lo reconoce; jamás «primera ronda · 0» con el Árbol encendido.
   if (!rondas && !best && encendidas > 0) return {
-    titulo: `Tu Árbol ya tiene ${encendidas} palabra${encendidas === 1 ? '' : 's'} encendida${encendidas === 1 ? '' : 's'} 🌳`,
+    titulo: `Tu Árbol ya tiene ${etiquetaEncendidas(encendidas)} 🌳`,
     detalle: 'Las encendiste jugando en KELO. Tu primera ronda aquí las pone contra reloj y suma para dominarlas.' };
   if (!rondas && !best) return { titulo: 'Tu primera ronda enciende tu Árbol 🌳', detalle: '45 segundos: cada acierto enciende palabras de verdad y suma para dominarlas.' };
-  if (mastered >= total) return { titulo: '¡Corpus dominado! A por el récord', detalle: `Tu récord es ${best} · 🌳 ${encendidas} encendidas. Cada ronda defiende tu corona.` };
+  if (mastered >= total) return { titulo: '¡Corpus dominado! A por el récord', detalle: `Tu récord es ${best} · 🌳 ${etiquetaEncendidas(encendidas)}. Cada ronda defiende tu corona.` };
   return { titulo: `Dominadas ${mastered} de ${total} · récord ${best}`,
-    detalle: (encendidas > 0 ? `🌳 ${encendidas} encendidas en tu Árbol. ` : '') + 'Cada ronda enciende palabras y te acerca a la siguiente dominada.' };
+    detalle: (encendidas > 0 ? `🌳 ${etiquetaEncendidas(encendidas)} en tu Árbol. ` : '') + 'Cada ronda enciende palabras y te acerca a la siguiente dominada.' };
 }
 /**
  * Lo cruzado de hoy según el bus del Árbol (solo su API: estado()).
@@ -22,9 +39,9 @@ export function proposito({ best = 0, mastered = 0, total = 139, rondas = 0, enc
  * también si jugó Word antes de abrir Time. Primera vez que lo vemos no se
  * inventa pasado: base = ahora y el delta nace en 0.
  */
-export function cruzadoHoy(estado, busEstado = {}, hoy = fechaClave()) {
+export function cruzadoHoy(estado, busEstado = {}, hoy = fechaClave(), arbolRaw = null) {
   const s = leerBucle(JSON.stringify(estado || {}));
-  const enc = Math.max(0, busEstado.descubiertas || 0), pts = Math.max(0, busEstado.puntosTotales || 0);
+  const enc = encendidasOficiales(busEstado, arbolRaw), pts = Math.max(0, busEstado.puntosTotales || 0);
   const b = s.bus && typeof s.bus === 'object' ? s.bus : null;
   if (!b) s.bus = { fechaBase: hoy, baseEnc: enc, basePts: pts, ultEnc: enc, ultPts: pts, ultFecha: hoy };
   else {

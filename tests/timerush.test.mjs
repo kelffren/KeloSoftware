@@ -344,11 +344,11 @@ test('ciclo9: toast sin tapar botones y sin duplicar el aviso del Árbol', () =>
 import { cruzadoHoy } from '../site/academy/time-rush/rush-loop.mjs';
 test('ciclo10: portada refleja progreso cruzado del bus', () => {
   const p = proposito({ best: 0, mastered: 0, total: 139, rondas: 0, encendidas: 1 });
-  assert.match(p.titulo, /1 palabra encendida/); assert.doesNotMatch(p.titulo, /primera ronda/);
-  assert.match(proposito({ best: 900, mastered: 2, total: 139, rondas: 3, encendidas: 15 }).detalle, /15 encendidas/);
+  assert.match(p.titulo, /1\/721 encendidas/); // ciclo13: etiqueta oficial única assert.doesNotMatch(p.titulo, /primera ronda/);
+  assert.match(proposito({ best: 900, mastered: 2, total: 139, rondas: 3, encendidas: 15 }).detalle, /15\/721 encendidas/);
   const game = readFileSync(new URL('../site/academy/time-rush/game.mjs', import.meta.url), 'utf8');
   assert.ok(game.includes('KeloArbolBus?.estado') && game.includes('kelo-arbol:cambio'), 'lee el bus por su API y en vivo');
-  assert.match(game, /Math\.max\(mastered, Math\.min\(enc, corpus\.length\)\)/, 'el X de 139 nunca es 0 con el Árbol encendido');
+  assert.ok(game.includes('de ${corpus.length} dominadas'), 'ciclo13: el X de 139 se etiqueta dominadas, nunca encendidas');
 });
 test('ciclo10: misión del día cuenta lo cruzado de hoy', () => {
   let s = estadoVacio();
@@ -398,4 +398,17 @@ test('ciclo12: toast del bus nunca sobre la cara ni botones; dock resultado sin 
   assert.ok(html.includes('id="rlDock"') && html.includes('id="rlMapa"'));
   const portada = readFileSync(new URL('../site/academy/time-rush/portada.css', import.meta.url), 'utf8');
   assert.match(portada, /\.portada-lede \{[^}]*font-size: 23\.5px/, '«Aprende inglés» libre del brazo');
+});
+import { encendidasOficiales, etiquetaEncendidas } from '../site/academy/time-rush/rush-loop.mjs';
+test('ciclo13: una sola cifra oficial X/721 (la raíz no infla el conteo)', () => {
+  const m = {}; for (const w of ['be','the','today','hi','is']) m[w] = { t: 1, pts: 25 };
+  const raw = JSON.stringify({ v: 2, m });
+  assert.equal(encendidasOficiales({ descubiertas: 5 }, raw), 3, '5 descubiertas − 2 raíz = 3/721');
+  assert.equal(encendidasOficiales({ descubiertas: 19 }, JSON.stringify({ m: { hi: { t: 1 }, is: { t: 1 } } })), 17, 'caso auditoría: 19 → 17/721 como el Árbol');
+  assert.equal(encendidasOficiales({ descubiertas: 0 }, null), 0);
+  assert.equal(encendidasOficiales({}, 'basura'), 0, 'sin estado legible no inventa');
+  assert.equal(etiquetaEncendidas(17), '17/721 encendidas');
+  const game = readFileSync(new URL('../site/academy/time-rush/game.mjs', import.meta.url), 'utf8');
+  assert.ok(!game.includes('descubiertas || 0} encendidas'), 'descubiertas jamás etiquetadas encendidas');
+  assert.ok(game.includes('frases más'), 'chips ocultos se cuentan, no se esconden');
 });
