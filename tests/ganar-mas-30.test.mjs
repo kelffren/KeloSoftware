@@ -627,3 +627,13 @@ test('mejora 15/50: karaoke palabra iluminada al ritmo de la voz (enganche)', as
   assert.ok(player.includes('karaokeToken'), 'karaoke anterior se cancela al cambiar de frase');
   assert.ok(css.includes('.gm-karaoke-word.is-on'), 'palabra encendida en oro');
 });
+
+test('mejora 16/50: tu onda contra la onda nativa (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 16/50 enganche'), 'marcador mejora 16');
+  assert.ok(player.includes('Tu voz contra la nativa'), 'comparación visible tras grabar');
+  assert.ok(player.includes('liveSamples.slice'), 'tu onda sale de tu grabación real');
+  assert.ok(css.includes('.gm-wave-bars.is-mine'), 'onda propia en verde, nativa en oro');
+});
