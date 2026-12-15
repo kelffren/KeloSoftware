@@ -325,6 +325,25 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       const mission = el('p', undefined, 'gm-mission');
       mission.append(el('strong', who + ', tu misión de hoy: '), document.createTextNode(d.title.charAt(0).toLowerCase() + d.title.slice(1) + ' en inglés, sin congelarte.'));
       card.append(mission);
+      /* mejora 6/50 enganche: elección A/B «¿qué te pasa hoy?» y Kelffren adapta el ejemplo a tu caso */
+      const ab = el('div', undefined, 'gm-ab');
+      ab.append(el('p', '¿Qué te pasa hoy? Elige y adapto tu ejemplo:', 'gm-ab-q'));
+      const abFb = el('p', '', 'gm-ab-fb'); abFb.setAttribute('role', 'status');
+      const abOpts = [
+        ['Me congelo al hablar', 'Entonces hoy manda tu frase tapada: una sola, corta y tuya. La destapas, la oyes y la dices. Sin discursos.'],
+        ['Entiendo, pero no respondo', 'Entonces hoy entrenamos responder rápido: tu frase sale en los primeros segundos y la repites hasta que salga sola.'],
+      ];
+      for (const [label, answer] of abOpts) {
+        const b = btn(undefined, () => {
+          ab.querySelectorAll('.gm-ab-opt').forEach(x => x.classList.toggle('is-picked', x === b));
+          abFb.textContent = 'Kelffren: ' + answer;
+          react('piensa'); buzz(10);
+        }, 'gm-ab-opt');
+        b.append(el('span', label));
+        ab.append(b);
+      }
+      ab.append(abFb);
+      card.append(ab);
     }
     const poster = el('div', undefined, 'gm30-poster');
     poster.append(el('span', 'TEMPORADA 1 · ' + actOf(d.n).name.toUpperCase() + ' · EPISODIO ' + d.n, 'gm30-poster-kicker'),

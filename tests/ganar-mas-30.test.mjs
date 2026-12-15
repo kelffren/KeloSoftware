@@ -534,3 +534,11 @@ test('mejora 5/50: primera victoria en el gancho tocando tu frase (enganche)', a
   assert.ok(player.includes('Tu primera victoria de hoy') && player.includes('¡Primera victoria!'), 'victoria inmediata visible');
   assert.ok(player.includes('Sin castigo: toca la que destapaste'), 'fallar no castiga');
 });
+
+test('mejora 6/50: elección A/B que adapta el ejemplo (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 6/50 enganche'), 'marcador mejora 6');
+  assert.ok(player.includes('¿Qué te pasa hoy?') && player.includes('Me congelo al hablar'), 'elección visible al abrir');
+  assert.ok(player.includes('adapto tu ejemplo'), 'Kelffren adapta el ejemplo a tu caso');
+});
