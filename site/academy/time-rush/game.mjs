@@ -198,7 +198,7 @@ function loop() {
 function nextQuestion() {
   if (!g?.running) return; locked = false;
   const q = ask(g, performance.now()), it = q.item;
-  try{window.KeloArbolBus?.registrarVista(it.en,'Time Rush')}catch(e){} // 🌳 verla la descubre (Nivel 1)
+  try{arbolNuevas+=window.KeloArbolBus?.registrarVista(it.en,'Time Rush')?.nuevas||0}catch(e){} // 🌳 verla la descubre (Nivel 1)
   qStart = performance.now(); slowDone = false; // para la compañía por tardanza y el acierto rápido
   // Kelffren reacciona al tipo real de pregunta: escucha → pool escucha;
   // dorada → pool nueva; normal → pool pregunta (o celebra si el combo va alto)

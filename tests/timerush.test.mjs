@@ -309,3 +309,8 @@ test('bucle: Árbol visible al terminar con enlace al mapa', () => {
   const game = readFileSync(new URL('../site/academy/time-rush/game.mjs', import.meta.url), 'utf8');
   assert.ok(game.includes('arbolPalabras') && game.includes("registrarAcierto(q.item.en,'Time Rush',15)"));
 });
+test('bucle: UI sin solapes y botones ≥44px', () => {
+  const css = readFileSync(new URL('../site/academy/time-rush/rush-loop.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('padding:8px 10px 10px 94px') && css.includes('.tr-modebtn{min-height:44px}'));
+  assert.ok(css.includes('.rl-laurel'));
+});
