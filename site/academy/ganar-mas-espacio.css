@@ -195,3 +195,16 @@ body:has(.gme-lesson) #scroll{padding-top:0}
 .gme-rec-caption{margin-top:3px}
 .gme-kelffren-say{font-size:14px;line-height:1.3}
 .gme-lesson .gme-brand span{font-size:15px}
+
+/* Paso 2 pro días 2–30 (muestra aprobada 2026-12-15): Kelffren alterna de lado */
+.gme-kelffren-card.gme-flip>img{transform:scaleX(-1)}
+.gme-kelffren-card.gme-flip .gme-kelffren-shade{background:linear-gradient(270deg,var(--bg2),color-mix(in srgb,var(--bg2) 78%,transparent),transparent)}
+.gme-kelffren-card.gme-flip .gme-kelffren-text{margin-left:auto}
+.gme-lesson-phrase{white-space:normal;text-wrap:balance}
+.gme-lesson .gme-lesson-title{margin-top:10px}
+.gme-lesson .gme-kelffren-card{margin-top:12px}
+.gme-lesson .gme-lesson-phrase{margin-top:14px}
+.gme-lesson .gme-listen-row{margin-top:12px}
+.gme-lesson .gme-parts-title{margin-top:16px;padding-top:12px}
+.gme-lesson .gme-part-row{padding:10px 0}
+.gme-lesson .gme-record{margin-top:14px}
