@@ -267,3 +267,11 @@ test('examen reanudado sigue en tu pregunta tras recargar (ciclo 24 bucle curso)
   assert.ok(player.includes('let examQi = readResumeQi()'), 'al volver se restaura la pregunta');
   assert.ok(player.includes('examQi = 0; narrator.unlock()'), 'empezar desde el principio reinicia el examen');
 });
+
+test('habla sin callejón si hoy no puedes hablar en voz alta (ciclo 25 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('Hoy no puedo hablar en voz alta'), 'salida visible desde el inicio, sin provocar error de micrófono');
+  assert.ok(player.includes('gm30-quiet-rescue'), 'botón de rescate discreto');
+  assert.ok(player.includes('Sin culpa: la frase quedó en tu repaso prioritario'), 'la frase no se regala: vuelve en repaso');
+});

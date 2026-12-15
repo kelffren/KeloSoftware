@@ -815,7 +815,20 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       status.textContent = 'Te escucho: di la frase completa, en voz alta.';
       later(() => { if (recording) { try { recorder?.stop(); } catch {} try { recog?.stop(); } catch {} } }, 15000);
     };
-    card.append(recBtn, status, result, go);
+    /* ciclo 25: si hoy no puedes hablar en voz alta (bus, trabajo, timidez) no es callejón:
+     * misma tarjeta prioritaria que el rescate de micrófono; la frase no se regala. */
+    const quietBtn = cta('Hoy no puedo hablar en voz alta · frase a mi repaso', () => {
+      if (!go.disabled) { quietBtn.remove(); return; }
+      const due = Math.min(30, d.n + 1);
+      const existing = plan.cards.find(c => c.day === d.n && c.due === due && !c.done);
+      if (existing) existing.priority = true; else plan.cards.push({ day: d.n, due, done: false, priority: true });
+      writePlan(storage, plan);
+      go.disabled = false; go.classList.remove('is-off');
+      status.textContent = 'Sin culpa: la frase quedó en tu repaso prioritario para decirla en voz alta cuando puedas. Toca seguir.';
+      quietBtn.remove();
+    });
+    quietBtn.classList.add('gm30-quiet-rescue');
+    card.append(recBtn, status, result, quietBtn, go);
   }
 
   /* ——— Paso 9 · EXAMEN (recuperación sin apuntes, solo sobre lo explicado: 3 preguntas, 5 en hitos) ——— */
