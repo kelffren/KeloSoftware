@@ -1,0 +1,35 @@
+{
+  "task": "rush-arbol-ciclo7-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-arbol-ciclo7-20261215",
+  "base": "47f4bf373b6a9f9c0a8cbd76007889279219a2ed",
+  "summary": "Hoja Buscar: bandas 1-100...601-721 con encendidas/total, tu zona más floja y dónde se juega (Word/Time Rush); buscador EN/ES con filtros encendidas/apagadas/casi nivel; tocar resultado vuela a la palabra.",
+  "paths": [
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "tests/arbol.test.mjs",
+    "docs/agent-ledger/entries/rush-arbol-ciclo7-20261215/"
+  ],
+  "changes": [
+    "Zonas con propósito",
+    "Buscador con filtros",
+    "Resultado vuela al nodo"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/arbol.test.mjs",
+      "result": "PASS",
+      "evidence": "arbol.test: 42 ok, 0 fail"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 8: sin callejones, a11y, rendimiento y bus",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T11:34:43.000Z",
+  "previous": "389c31d46d1619613dde0ed564a4722a015946f753b2055f6054e54c48b48da7"
+}
