@@ -221,3 +221,10 @@ test('examen acertado espera tu toque (ciclo 18 bucle curso): la explicación no
   assert.ok(player.includes('Entendido · ver mi resultado'), 'última pregunta lleva al resultado con tu toque');
   assert.ok(!player.includes('qi >= QS.length ? completeDay(false) : ask(), 1300'), 'fuera el auto-avance a 1,3 s');
 });
+
+test('repaso de hoy dice cuántos quedan (ciclo 19 bucle curso): nada invisible tras los 5', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes("due.length>5"), 'solo cuando hay más de los 5 mostrados');
+  assert.ok(ui.includes('repasos más esperando hoy'), 'el resto se cuenta en pantalla');
+});
