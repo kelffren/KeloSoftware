@@ -117,7 +117,7 @@
     sumaHoy(d, clave, r.nueva, puntos + (r.nueva ? 5 : 0));
     if (w.nv > antes) subidas.push({ palabra: clave.toUpperCase(), nv: w.nv });
     d.ultima = clave;
-    return r.nueva;
+    return { nueva: r.nueva, oficial: OFICIALES.indexOf(clave) >= 0 };
   }
   function avisaSubidas(subidas) {
     if (!subidas.length) return;
@@ -128,36 +128,39 @@
   function registrarVista(texto, fuente) {
     try {
       var lista = tokens(texto); if (!lista.length) return { nuevas: 0 };
-      var d = lee(), nuevas = 0, subidas = [];
-      lista.forEach(function (c) { if (!d.m[c] || !d.m[c].t) { if (suma(d, c, fuente || 'KELO', 0, subidas)) nuevas++; } });
-      if (nuevas) guarda(d);
-      return { nuevas: nuevas };
+      var d = lee(), nuevas = 0, nuevasRaiz = 0, subidas = [];
+      lista.forEach(function (c) { if (!d.m[c] || !d.m[c].t) { var r = suma(d, c, fuente || 'KELO', 0, subidas);
+        if (r.nueva) { if (r.oficial) nuevas++; else nuevasRaiz++; } } });
+      if (nuevas || nuevasRaiz) guarda(d);
+      return { nuevas: nuevas, nuevasRaiz: nuevasRaiz };
     } catch (e) { return { nuevas: 0 }; }
   }
   function registrarAcierto(texto, fuente, base) {
     try {
       var lista = tokens(texto); if (!lista.length) return { nuevas: 0, subidas: [] };
-      var d = lee(), nuevas = 0, subidas = [], ganados = 0;
+      var d = lee(), nuevas = 0, nuevasRaiz = 0, subidas = [], ganados = 0;
       lista.forEach(function (c) {
         var k = c + '|' + (fuente || 'KELO');
         sesion[k] = (sesion[k] || 0) + 1;
         var pts = base || 10;
         if (sesion[k] > 3) pts = Math.max(2, Math.ceil(pts / 2));
         ganados += pts;
-        if (suma(d, c, fuente || 'KELO', pts, subidas)) nuevas++;
+        var r = suma(d, c, fuente || 'KELO', pts, subidas);
+        if (r.nueva) { if (r.oficial) nuevas++; else nuevasRaiz++; }
         d.m[c].a++;
       });
       guarda(d); avisaSubidas(subidas);
-      return { nuevas: nuevas, subidas: subidas, puntos: ganados };
+      return { nuevas: nuevas, nuevasRaiz: nuevasRaiz, subidas: subidas, puntos: ganados };
     } catch (e) { return { nuevas: 0, subidas: [] }; }
   }
   function registrarFallo(texto, fuente) {
     try {
       var lista = tokens(texto); if (!lista.length) return { nuevas: 0 };
-      var d = lee(), nuevas = 0, subidas = [];
-      lista.forEach(function (c) { if (suma(d, c, fuente || 'KELO', 0, subidas)) nuevas++; d.m[c].i++; });
+      var d = lee(), nuevas = 0, nuevasRaiz = 0, subidas = [];
+      lista.forEach(function (c) { var r = suma(d, c, fuente || 'KELO', 0, subidas);
+        if (r.nueva) { if (r.oficial) nuevas++; else nuevasRaiz++; } d.m[c].i++; });
       guarda(d);
-      return { nuevas: nuevas };
+      return { nuevas: nuevas, nuevasRaiz: nuevasRaiz };
     } catch (e) { return { nuevas: 0 }; }
   }
   function desbloquear(palabras, fuente, motivo) {
@@ -165,12 +168,13 @@
       var lista = [];
       (palabras || []).forEach(function (p) { tokens(p).forEach(function (c) { if (lista.indexOf(c) < 0) lista.push(c); }); });
       if (!lista.length) return { nuevas: 0, total: 0 };
-      var d = lee(), nuevas = 0, subidas = [], ejemplo = null;
-      lista.forEach(function (c) { if (suma(d, c, fuente || 'KELO', 10, subidas)) { nuevas++; ejemplo = ejemplo || c.toUpperCase(); } });
+      var d = lee(), nuevas = 0, nuevasRaiz = 0, subidas = [], ejemplo = null;
+      lista.forEach(function (c) { var r = suma(d, c, fuente || 'KELO', 10, subidas);
+        if (r.nueva) { if (r.oficial) { nuevas++; ejemplo = ejemplo || c.toUpperCase(); } else nuevasRaiz++; } });
       guarda(d); avisaSubidas(subidas);
       if (nuevas === 1) toast('🌳 ' + ejemplo + ' se encendió en tu Árbol');
       else if (nuevas > 1) toast('🌳 +' + nuevas + ' palabras en tu Árbol' + (motivo ? ' · ' + motivo : ''));
-      return { nuevas: nuevas, total: lista.length };
+      return { nuevas: nuevas, nuevasRaiz: nuevasRaiz, total: lista.length };
     } catch (e) { return { nuevas: 0, total: 0 }; }
   }
   /* Recompensa sin vocabulario propio (RPG): siguientes apagadas por frecuencia. */
@@ -185,12 +189,19 @@
   function celebrar(n, fuente) {
     if (n > 0) toast(n === 1 ? '🌳 +1 palabra nueva en tu Árbol' : '🌳 +' + n + ' palabras nuevas en tu Árbol');
   }
+  /* CONTEO ÚNICO (ciclo 12): encendidas/descubiertas/puntos = SOLO las 721
+     oficiales, igual que la cabecera del Árbol. La raíz de saludos va aparte
+     con su etiqueta (raizDescubiertas/puntosRaiz), nunca mezclada en /721. */
   function estado() {
     try {
-      var d = lee(), desc = 0, mas = 0, total = 0, porFuente = {};
-      for (var k in d.m) { var w = d.m[k]; if (w.t) { desc++; total += w.pts; if (w.nv >= 9) mas++; porFuente[w.f] = (porFuente[w.f] || 0) + 1; } }
-      return { descubiertas: desc, masterizadas: mas, puntosTotales: total, porFuente: porFuente, ultima: d.ultima };
-    } catch (e) { return { descubiertas: 0, masterizadas: 0, puntosTotales: 0, porFuente: {} }; }
+      var d = lee(), enc = 0, raiz = 0, mas = 0, total = 0, ptsRaiz = 0, porFuente = {};
+      for (var k in d.m) { var w = d.m[k]; if (!w.t || !(w.pts > 0)) continue;
+        if (OFICIALES.indexOf(k) >= 0) { enc++; total += w.pts; if (w.nv >= 9) mas++; porFuente[w.f] = (porFuente[w.f] || 0) + 1; }
+        else { raiz++; ptsRaiz += w.pts; } }
+      return { encendidas: enc, descubiertas: enc, totalOficiales: OFICIALES.length,
+        raizDescubiertas: raiz, masterizadas: mas, puntosTotales: total, puntosRaiz: ptsRaiz,
+        porFuente: porFuente, ultima: d.ultima };
+    } catch (e) { return { encendidas: 0, descubiertas: 0, totalOficiales: OFICIALES.length, raizDescubiertas: 0, masterizadas: 0, puntosTotales: 0, puntosRaiz: 0, porFuente: {} }; }
   }
 
   /* aditivo (2026-12-15): la siguiente palabra apagada por frecuencia,

@@ -18,7 +18,7 @@ let {bus,store,eventos}=entorno();
 for(const f of['registrarVista','registrarAcierto','registrarFallo','desbloquear','desbloquearSiguientes','celebrar','estado','nivelDe'])
   t('bus.'+f+' existe',typeof bus[f]==='function');
 t('umbrales N9=1400',bus.UMBRALES[9]===1400&&bus.nivelDe(1399)===8&&bus.nivelDe(1400)===9&&bus.nivelDe(99999)===9);
-t('vista descubre +5',bus.registrarVista('hello friend','Time Rush').nuevas===2&&bus.estado().descubiertas===2);
+t('vista descubre +5',bus.registrarVista('hello friend','Time Rush').nuevas===1&&bus.estado().descubiertas===1&&bus.estado().raizDescubiertas===1);
 t('vista repetida no suma',bus.registrarVista('hello','Time Rush').nuevas===0);
 let r=bus.registrarAcierto('good','Word Rush');t('acierto nueva 5+10',r.nuevas===1&&r.puntos===10);
 bus.registrarAcierto('good','Word Rush');bus.registrarAcierto('good','Word Rush');
@@ -32,7 +32,7 @@ t('clave sigue kelo-arbol-v1',!!store['kelo-arbol-v1']);
 ({bus}=entorno({'kelo-arbol-v1':JSON.stringify({m:{good:{p:68,a:4,i:1,f:'Muestra',t:1}},ultima:'good'})}));
 t('migración v1 pts=p*14',bus.estado().puntosTotales===952&&bus.estado().descubiertas===1);
 // basura no rompe
-({bus}=entorno({'kelo-arbol-v1':'{roto'}));t('json roto no rompe',bus.estado().descubiertas===0&&bus.registrarAcierto('hello','X').nuevas===1);
+({bus}=entorno({'kelo-arbol-v1':'{roto'}));t('json roto no rompe',bus.estado().descubiertas===0&&bus.registrarAcierto('hello','X').nuevas===0&&bus.estado().raizDescubiertas===1);
 // --- página: contratos ---
 t('página usa clave kelo-arbol-v1',page.includes("const CLAVE='kelo-arbol-v1'"));
 t('sin osciladores nuevos',!/AudioContext|createOscillator/.test(page));
@@ -84,6 +84,17 @@ t('c11 aviso sobre ficha real',page.includes("a.style.bottom=($('#ficha').offset
 t('c11 pie ficha sin solape',page.includes('#f-pie{display:flex;align-items:center;gap:10px;margin-top:2px;flex-wrap:wrap}'));
 t('c11 sfx encender/nivel/mision',page.includes("encender:'../lingo/assets/sfx/coin.ogg'")&&page.includes("nivel:'../lingo/assets/sfx/levelUp.ogg'")&&page.includes("mision:'../lingo/assets/sfx/finish.ogg'"));
 t('c11 ceremonia compacta',page.includes('max-height:62dvh'));
+
+// ciclo 12: conteo único oficial, raíz aparte, modal honesto
+({bus}=entorno());let rv=bus.registrarVista('hello hi are my thanks is be the','Time Rush');
+t('c12 nuevas solo oficiales',rv.nuevas===2&&rv.nuevasRaiz===6);
+let e12=bus.estado();
+t('c12 estado enc=desc oficiales',e12.encendidas===2&&e12.descubiertas===2&&e12.totalOficiales===721&&e12.raizDescubiertas===6);
+t('c12 puntos oficiales sin raíz',e12.puntosTotales===10&&e12.puntosRaiz===30);
+bus.registrarAcierto('hello','X');t('c12 acierto raíz no infla /721',bus.estado().encendidas===2);
+t('c12 modal +N oficial y total',page.includes('ofi=nuevasVisita.filter(n=>n.oficial)')&&page.includes('ahora ${enc}/721 encendidas'));
+t('c12 chips 12 de N honesto',page.includes("'Te muestro 12 de '+ofi.length")&&page.includes("'+(lista.length-12)+' más'"));
+t('c12 raíz etiquetada',page.includes('fuera de las 721')&&page.includes("n.oficial?'':'raíz · '"));
 // sintaxis de todos los scripts inline (cazó un } perdido en ciclo 5)
 for(const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g)){
   let bien=true;try{new Function(m[1])}catch(e){bien=false}
