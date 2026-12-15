@@ -1,0 +1,41 @@
+{
+  "task": "20261215-muse-kelolingo-bucle-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-bucle-01-speak",
+  "base": "004875040b1f7d20d7e99c1a6c138f654c924bba",
+  "summary": "Cada lección cierra con SPEAK (11 ejercicios, 264 total, 10 tipos): frase en grande, escuchar, micrófono con reconocimiento en-US generoso con el acento (>=60% de palabras) y alternativa «Ya lo dije en voz alta» siempre visible. Sin micrófono/permiso no bloquea ni quita corazón. Sonidos aprobados intactos, login intacto, prueba-45 intacta.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-bucle-01/"
+  ],
+  "changes": [
+    "site/lingo/content.mjs: SPEAK x11 por lección, scoreSpeech, validación",
+    "site/lingo/render.mjs: pantalla SPEAK mic+manual",
+    "site/lingo/main.mjs: reconocimiento de voz con fallback sin bloqueo",
+    "site/lingo/kelolingo.css: estilos SPEAK tacto >=56px",
+    "site/lingo/index.html: meta 10 tipos",
+    "tests/kelolingo.test.mjs: 264/10 tipos + prueba SPEAK (31/31)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "31/31 PASS (antes 30/30); node --check OK"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 2: fin de curso con ceremonia y siguiente paso",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T09:43:51.000Z",
+  "previous": "9611d2308402a375faf3f42d4621112fc4cba08d1c2c50366fc4bdc95cfe80b0"
+}

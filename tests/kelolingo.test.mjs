@@ -1,10 +1,10 @@
 // Pruebas de KeloLingo COMPLETO (Node, sin dependencias): node tests/kelolingo.test.mjs
-// Verifican el currículo (240 ejercicios, 9 tipos, todo resoluble), el motor de
+// Verifican el currículo (264 ejercicios, 10 tipos, todo resoluble), el motor de
 // juego (XP/gemas/corazones/racha/misiones/liga/cofres/repaso/migración v2),
 // el compañero Kelffren y los marcadores de marca en el render y el CSS.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, validateCourse, checkAnswer, normalizeAnswer } from '../site/lingo/content.mjs';
+import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, validateCourse, checkAnswer, normalizeAnswer, scoreSpeech } from '../site/lingo/content.mjs';
 import * as E from '../site/lingo/engine.mjs';
 import { reactionFor, CLIPS, LINES, companionHTML, clipUrls, alphaFormat, isSafariOrIOS, enhanceCompanions } from '../site/lingo/companion.mjs';
 import * as R from '../site/lingo/render.mjs';
@@ -17,17 +17,17 @@ const D = s => new Date(s);
 t('currículo válido: validateCourse sin problemas', () => {
   assert.deepEqual(validateCourse(), []);
 });
-t('6 unidades, 24 lecciones, 240 ejercicios', () => {
+t('6 unidades, 24 lecciones, 264 ejercicios', () => {
   assert.equal(COURSE.units.length, 6);
   assert.equal(ALL_LESSONS.length, 24);
-  assert.equal(ALL_EXERCISES.length, 240);
+  assert.equal(ALL_EXERCISES.length, 264);
 });
-t('los 9 tipos de ejercicio existen y aparecen en cada lección', () => {
-  assert.equal(EXERCISE_TYPES.length, 9);
+t('los 10 tipos de ejercicio existen y aparecen en cada lección', () => {
+  assert.equal(EXERCISE_TYPES.length, 10);
   for (const l of ALL_LESSONS) {
     const types = new Set(l.exercises.map(e => e.type));
     for (const type of EXERCISE_TYPES) assert.ok(types.has(type), `${l.id} sin tipo ${type}`);
-    assert.equal(l.exercises.length, 10);
+    assert.equal(l.exercises.length, 11);
   }
 });
 t('cada ejercicio es resoluble con su propia respuesta correcta', () => {
@@ -206,13 +206,14 @@ t('render: Inicio, Camino, Resultado, Repaso, Liga y Misiones llevan a Kelffren 
   assert.ok(pages.path.includes('is-locked'), 'camino sin nodos bloqueados');
   assert.ok(pages.home.includes('start-lesson'), 'inicio sin continuar');
 });
-t('render: los 9 tipos de ejercicio pintan su control', () => {
+t('render: los 10 tipos de ejercicio pintan su control', () => {
   for (const lesson of ALL_LESSONS.slice(0, 1)) for (const ex of lesson.exercises) {
     const html = R.exerciseHTML(ex, {});
     assert.ok(html.length > 80, `${ex.id} pinta vacío`);
     if (ex.type === 'MATCH') assert.ok(html.includes('match-left'));
     if (ex.type === 'ORDER') assert.ok(html.includes('pick-token'));
     if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE') assert.ok(html.includes('write-input'));
+    if (ex.type === 'SPEAK') { assert.ok(html.includes('speak-mic') && html.includes('speak-self'), 'SPEAK sin micrófono ni vía manual'); }
   }
 });
 t('CSS con la paleta KELO oficial y sin placeholders en ningún archivo', () => {
@@ -254,6 +255,17 @@ t('main.mjs monta la escena (enhanceCompanions) tras cada render', () => {
   const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
   assert.ok(main.includes("from './companion.mjs'") && main.includes('enhanceCompanions'), 'main no importa el montaje del compañero');
   assert.ok(main.includes('enhanceCompanions(root)'), 'show() no monta el compañero tras pintar');
+});
+
+t('SPEAK: micrófono generoso con el acento y vía manual sin bloqueo', () => {
+  const ex = ALL_EXERCISES.find(e => e.type === 'SPEAK');
+  assert.ok(checkAnswer(ex, true), 'marcar «ya lo dije» debe contar');
+  assert.ok(checkAnswer(ex, ex.answer), 'transcripción exacta debe contar');
+  assert.equal(scoreSpeech(ex, ''), 0);
+  assert.ok(scoreSpeech(ex, ex.answer) === 1);
+  for (const l of ALL_LESSONS) assert.equal(l.exercises.filter(e => e.type === 'SPEAK').length, 1, `${l.id} sin SPEAK de cierre`);
+  const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
+  assert.ok(main.includes('SpeechRecognition') && main.includes('speak-self'), 'main sin reconocimiento ni alternativa');
 });
 
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);

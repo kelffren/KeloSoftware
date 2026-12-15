@@ -295,7 +295,7 @@ export function exerciseHTML(ex, ui = {}) {
   const head = `<p class="kl-ex-type">${esc({
     SELECT: 'Elige la respuesta', ASSIST: '¿Qué significa?', LISTEN_SELECT: 'Escucha y elige',
     LISTEN_WRITE: 'Escucha y escribe', TRANSLATE_WRITE: 'Traduce al inglés', MATCH: 'Empareja',
-    FILL: 'Completa la frase', ORDER: 'Ordena la frase', TRUE_FALSE: '¿Verdadero o falso?',
+    FILL: 'Completa la frase', ORDER: 'Ordena la frase', TRUE_FALSE: '¿Verdadero o falso?', SPEAK: 'Ahora dilo tú',
   }[ex.type] || 'Ejercicio')}</p>`;
   let body = '';
   if (ex.type === 'SELECT' || ex.type === 'ASSIST' || ex.type === 'FILL') {
@@ -325,6 +325,14 @@ export function exerciseHTML(ex, ui = {}) {
         <button class="kl-option ${ui.selected === true ? 'is-selected' : ''} ${ui.reveal ? (ex.answer === true ? 'is-correct' : (ui.selected === true ? 'is-wrong' : '')) : ''}" data-action="pick-tf" data-value="true" ${ui.reveal ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">A</span><span class="kl-opt-text">Verdadero</span></button>
         <button class="kl-option ${ui.selected === false ? 'is-selected' : ''} ${ui.reveal ? (ex.answer === false ? 'is-correct' : (ui.selected === false ? 'is-wrong' : '')) : ''}" data-action="pick-tf" data-value="false" ${ui.reveal ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">B</span><span class="kl-opt-text">Falso</span></button>
       </div>`;
+  } else if (ex.type === 'SPEAK') {
+    body = `<h2 class="kl-ex-q">${esc(ex.question)}</h2>
+      <p class="kl-speak-phrase" lang="en">${esc(ex.answer)}</p>${listenBtn()}${fonLine(ex)}
+      <div class="kl-speak-actions">
+        <button class="kl-btn kl-btn-primary kl-speak-mic${ui.listening ? ' is-listening' : ''}" data-action="speak-mic" ${ui.reveal ? 'disabled' : ''} aria-live="polite">${ui.listening ? 'Escuchándote… habla ahora' : 'Hablar con el micrófono'}</button>
+        <button class="kl-btn kl-speak-self${ui.spoke ? ' is-selected' : ''}" data-action="speak-self" ${ui.reveal ? 'disabled' : ''}>Ya lo dije en voz alta</button>
+      </div>
+      ${ui.transcript ? `<p class="kl-speak-heard" role="status">Te escuché: «${esc(ui.transcript)}»${ui.spoke ? ' · ¡Eso es!' : ' · Casi: repítelo o marca que ya lo dijiste, sin perder corazón.'}</p>` : '<p class="kl-muted">Sin micrófono o sin permiso no pasa nada: dilo en voz alta y marca el botón. Nunca te bloquea.</p>'}`;
   }
   return `${head}${body}`;
 }
