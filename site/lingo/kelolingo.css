@@ -469,3 +469,15 @@ button,input{touch-action:manipulation}
 .kl-guest .kl-actions-row .kl-btn{flex:1 1 140px;padding:12px 14px}
 .kl-io-msg{min-height:1.2em;margin:0;font-size:13px}
 .kl-warn{border-color:#D9A39F;background:#FFF3F1}
+
+/* ===== v10: botón de silencio de efectos + aviso del Árbol en tema claro ===== */
+.kl-mute{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:14px;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);box-shadow:0 3px 0 rgba(31,26,20,.14);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kl-mute svg{width:24px;height:24px}
+.kl-mute[aria-pressed="true"]{background:#fde3d4;color:#9c3b14;border-color:#e9a888}
+.kl-mute:focus-visible{outline:3px solid var(--teal,#0b7f7b);outline-offset:2px}
+.kl-top .kl-mute{margin-left:2px}
+@media (max-width:480px){.kl-top{flex-wrap:wrap;row-gap:6px}.kl-top .kl-stats{order:3;flex:1 1 100%;justify-content:flex-start}.kl-top .kl-mute{margin-left:auto}}
+.kl-lesson-head .kl-mute{width:44px;height:44px}
+/* El aviso "subió a Nivel" lo crea kelo-arbol-bus.js con estilo oscuro en línea: en Lingo se pinta claro. */
+body > div[role="status"][style*="2147483000"]{background:linear-gradient(180deg,#fffdf6,#fff1c9)!important;color:#1f1a14!important;border:2px solid #f2b01e!important;box-shadow:0 8px 24px rgba(31,26,20,.18),0 0 0 3px rgba(255,255,255,.7)!important;font-family:inherit!important}
+.kl-league-row.is-me{background:#fff1c9!important;color:#1f1a14!important;border:2px solid #f2b01e!important}.kl-league-row.is-me *{color:#1f1a14!important}

@@ -88,7 +88,11 @@ export const SFX_FILES = {
 };
 export const SFX_ALL_FILES = [...new Set(Object.values(SFX_FILES).flat())];
 export const SFX_VERSION = '1';
-const SFX_FILE_GAIN = 0.6;                         // los archivos van masterizados fuertes; aquí se bajan a un nivel de app
+export const SFX_FILE_GAIN = 0.36;                  // v10: -40 % respecto a la v9 (0.6); los archivos van masterizados fuertes y aquí se bajan a nivel de app
+export const SFX_JINGLE_TRIM = 0.8;                 // los jingles largos (-14 LUFS) sobresalen más que la UI: otro -20 %
+const JINGLE_FILES = new Set(['finish', 'levelUp', 'chestOpen', 'dailyStreak', 'goalReached', 'onboardingDone']);
+/** Ganancia final de un archivo (pura, testeable). */
+export const sfxGainFor = (file, volume = 1) => SFX_FILE_GAIN * (JINGLE_FILES.has(file) ? SFX_JINGLE_TRIM : 1) * Math.max(0, Math.min(1, Number(volume) || 0));
 const STREAK_STEPS = [0, 2, 4, 5, 7];              // más allá de la 5ª variante el acierto sigue subiendo de tono (diatónico, hasta +7)
 const XP_STEPS = [0, 2, 4, 7, 9, 12, 14, 16];      // pentatónica de Do
 const LEAD_AFTER_CHECK = 0.11;                     // el resultado entra justo tras el "comprobar"
@@ -209,7 +213,7 @@ export function createSounds(win, { muted = () => false, volume = () => 1, base,
     try {
       const src = ac.createBufferSource(), g = ac.createGain();
       src.buffer = buf; try { src.playbackRate.value = r.rate; } catch {}
-      try { g.gain.value = SFX_FILE_GAIN * Math.max(0, Math.min(1, Number(volume()) || 0)); } catch {}
+      try { g.gain.value = sfxGainFor(r.file, volume()); } catch {}
       src.connect(g); g.connect(out(ac));
       const lead = name === 'check' ? 0 : (Date.now() - lastCheck < 350 && (name === 'correct' || name === 'wrong' || name === 'heartLost') ? LEAD_AFTER_CHECK : 0);
       if (name === 'check') lastCheck = Date.now();
