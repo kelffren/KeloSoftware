@@ -1,0 +1,25 @@
+{
+  "task": "rush-arbol-ciclo3-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-arbol-ciclo3-20261215",
+  "base": "398d6620be4f788b2000fadff77733a31640019d",
+  "summary": "Sonido solo sfx ya en el repo (coin/correct/levelUp/clickNav/finish/dailyStreak de KeloLingo): encender, acierto, nivel, tocar nodo; silencio en Opciones. Subir de nivel abre ceremonia. Aviso ya no tapa la ficha ni se trunca.",
+  "paths": [
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "tests/arbol.test.mjs",
+    "docs/agent-ledger/entries/rush-arbol-ciclo3-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 4: misión del día y racha",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T11:33:34.000Z",
+  "previous": null
+}

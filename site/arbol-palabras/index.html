@@ -138,6 +138,22 @@ body.nordico #mision .m-aqui{color:#ffe9a8}
 #mision .m-hito-txt{margin-top:3px;font-size:14px;font-weight:700;color:#8a6a35}
 body.nordico #mision .m-casi{color:#ffe9a8;background:rgba(245,184,30,.12)}
 body.nordico #mision .m-hito-txt{color:#8fd3da}
+/* ceremonia de encendido/nivel */
+#ceremonia{position:fixed;left:50%;top:34%;z-index:10;width:min(320px,88vw);text-align:center;
+ transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,1.6,.4,1);
+ padding:20px 18px 16px;border:2.5px solid #f0a818;border-radius:20px;color:#3d2a1a;
+ background:radial-gradient(ellipse 260px 120px at 50% -10%,rgba(255,233,168,.95),rgba(255,233,168,0) 65%),linear-gradient(180deg,#fffdf8,#f7ecd2);
+ box-shadow:0 18px 50px rgba(60,40,0,.5),0 0 40px rgba(245,184,30,.45)}
+#ceremonia.ver{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+#ceremonia .c-estrella{font-size:40px;line-height:1;color:#d18f0a;text-shadow:0 0 18px rgba(245,184,30,.9)}
+#ceremonia .c-titulo{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:24px;line-height:1.15;margin-top:6px}
+#ceremonia .c-detalle{font-size:18px;font-weight:600;color:#6b4a1e;margin-top:4px;line-height:1.25}
+#ceremonia .c-seguir{margin-top:14px;width:100%;min-height:50px;border:2px solid #ffe9a8;border-radius:12px;cursor:pointer;
+ background:linear-gradient(180deg,#ffe9a8,#f5b81e 55%,#d18f0a);color:#4a2f05;
+ font-family:Cinzel,Georgia,serif;font-weight:900;font-size:16px;box-shadow:0 4px 14px rgba(209,143,10,.5)}
+body.nordico #ceremonia{color:#ffe9a8;background:radial-gradient(ellipse 260px 120px at 50% -10%,rgba(255,190,40,.35),rgba(255,190,40,0) 65%),linear-gradient(180deg,#16263b,#08111e)}
+body.nordico #ceremonia .c-detalle{color:#d5e9ec}
+@media (prefers-reduced-motion:reduce){#ceremonia{transition:none}}
 
 /* hojas: practicar y opciones */
 .hoja{position:fixed;inset:0;z-index:9;display:none;align-items:flex-end;background:rgba(40,26,8,.45)}
@@ -153,9 +169,9 @@ body.nordico #mision .m-hito-txt{color:#8fd3da}
 #reto-explica{min-height:28px;font-size:19px;font-weight:600}
 .cerrar{margin-top:8px;width:100%;padding:13px;border-radius:12px;border:2px solid #b08d4f;cursor:pointer;
  background:linear-gradient(180deg,#4d3517,#33220e);color:var(--oro2);font-family:Cinzel,Georgia,serif;font-weight:700;font-size:15px;letter-spacing:.06em}
-#aviso{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);z-index:8;
+#aviso{position:fixed;left:50%;bottom:calc(296px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);z-index:8;
  background:rgba(58,39,14,.92);color:var(--oro2);border:1px solid var(--oro);border-radius:999px;padding:8px 18px;font-size:17px;font-weight:600;
- opacity:0;pointer-events:none;transition:.35s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+ opacity:0;pointer-events:none;transition:.35s;max-width:92vw;text-align:center;line-height:1.2}
 #aviso.ver{opacity:1;transform:translateX(-50%)}
 /* botón Pasar de la oleada de igniciones al entrar con palabras nuevas */
 #pasar-oleada{position:fixed;bottom:calc(292px + env(safe-area-inset-bottom));left:10px;z-index:8;cursor:pointer;
@@ -265,11 +281,18 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
     <button class="opcion" id="op-muestra">Restaurar muestra (como la foto)</button>
     <button class="opcion" id="op-fuego">Encender el fuego otra vez 🔥</button>
     <button class="opcion" id="op-estilo">Estilo</button>
+    <button class="opcion" id="op-sonido">Sonido: sí 🔊</button>
     <p style="font-size:15px;opacity:.8">La raíz de saludos (HELLO, HI, ARE, MY, THANKS, IS) sostiene el árbol. Alrededor viven las 721 palabras oficiales NGSL-Spoken 1.2 de Browne &amp; Culligan (2017), CC BY-SA 4.0, adaptadas para KELO. Tu progreso se guarda en este navegador.</p>
     <button class="cerrar" id="op-cerrar">Cerrar</button>
   </div>
 </div>
 <div id="aviso" role="status"></div>
+<div id="ceremonia" role="alertdialog" aria-label="Celebración">
+  <div class="c-estrella" aria-hidden="true">✦</div>
+  <div class="c-titulo" id="c-titulo"></div>
+  <div class="c-detalle" id="c-detalle"></div>
+  <button class="c-seguir" id="c-seguir" type="button">¡A por la siguiente! ▶</button>
+</div>
 <button id="pasar-oleada" type="button">Pasar &rsaquo;</button>
 <script src="../kelo-arbol-bus.js?v=2"></script>
 <script src="../kelo-audio/words-data.js"></script>
@@ -1049,7 +1072,7 @@ function componentes(){const visto=new Set(),comp=new Map();let id=0;
 function registrarVista(palabra,origen){const i=indice.get(String(palabra).toLowerCase());
   if(i==null)return false;const n=nodos[i];if(n.t)return true;
   n.t=Date.now();n.u=n.t;n.f=origen||'Árbol';n.pts+=5;sincroniza(n);ultima=n.clave;guarda();
-  ignicion(n,'descubrir');
+  ignicion(n,'descubrir');if(typeof suena==='function')suena('encender');
   if(seleccionada===n)muestraFicha(n);contador();return true}
 function registrarAcierto(palabra,origen,base){const i=indice.get(String(palabra).toLowerCase());
   if(i==null)return false;const n=nodos[i],antes=componentes(),estaba=n.p>0,nvAntes=n.nv;
@@ -1065,6 +1088,8 @@ function registrarAcierto(palabra,origen,base){const i=indice.get(String(palabra
   if(n.nv>nvAntes&&grupos.size<2)avisa(n.nv>=9?`🏆 ${n.word.toUpperCase()} llegó a Nivel 9 · ${n.pts.toLocaleString('es')} pts y sigue sumando`
     :`🌳 ${n.word.toUpperCase()} subió a Nivel ${n.nv} · ${n.pts.toLocaleString('es')} pts`);
   else if(!estaba)avisa(`✦ ${n.word.toUpperCase()} se encendió en tu árbol · Nivel ${n.nv}`);
+  if(typeof suena==='function')suena(n.nv>nvAntes?'nivel':!estaba?'encender':'acierto');
+  if(n.nv>nvAntes&&typeof ceremonia==='function')ceremonia(n.nv>=9?`🏆 ¡${n.word.toUpperCase()} en Nivel 9!`:`🌳 ¡${n.word.toUpperCase()} subió a Nivel ${n.nv}!`,`${n.pts.toLocaleString('es')} pts${n.nv>=9?' y sigue sumando sin techo':' · faltan '+(UMBRALES[n.nv+1]-n.pts)+' para Nivel '+(n.nv+1)}`);
   if(seleccionada===n)muestraFicha(n);contador();return true}
 function registrarFallo(palabra,origen){const i=indice.get(String(palabra).toLowerCase());
   if(i==null)return false;const n=nodos[i];
@@ -1150,7 +1175,7 @@ function suelta(e){const eraTap=punteros.size===1&&inicio&&movido<9&&Date.now()-
     let mejor=null,bd=1e12;
     for(const n of nodos){const dx=n.x-wx,dy=n.y-wy,d=dx*dx+dy*dy;
       if(d<bd){bd=d;mejor=n}}
-    if(mejor&&bd<Math.pow(Math.max(mejor.r+16,42/cam.z),2)){muestraFicha(mejor);
+    if(mejor&&bd<Math.pow(Math.max(mejor.r+16,42/cam.z),2)){muestraFicha(mejor);if(typeof suena==='function')suena('tocar');
       if(mejor.p>0)ignicion(mejor,'pulso')}}}
 lienzo.addEventListener('pointerup',suelta);
 lienzo.addEventListener('pointercancel',e=>punteros.delete(e.pointerId));
@@ -1244,6 +1269,29 @@ function pintaMision(){const prox=proximaPalabra();
     $('#m-significa').textContent=casi?`Todo encendido. A por el Nivel 9 de ${casi.n.word.toUpperCase()}.`:'Árbol completo y masterizado.';
     const cta=$('#m-cta');cta.href=JUEGOS.timerush.url;cta.textContent='▶ Sigue sumando en Time Rush';
     $('#m-aqui').textContent=casi?'ver '+casi.n.word.toUpperCase():'ver mi árbol'}}
+/* sonido: solo familia oficial ya en el repo (sfx de KeloLingo, PR #493).
+   Cero osciladores. Se desbloquea con el primer toque; silencio guardado. */
+const SFX={encender:'../lingo/assets/sfx/coin.ogg',acierto:'../lingo/assets/sfx/correct_0.ogg',
+ nivel:'../lingo/assets/sfx/levelUp.ogg',tocar:'../lingo/assets/sfx/clickNav.ogg',
+ mision:'../lingo/assets/sfx/finish.ogg',racha:'../lingo/assets/sfx/dailyStreak.ogg'};
+const SONIDO_CLAVE='kelo-arbol-sonido';let sonidoOn=true,audioListo=false;const sfxCache={};
+try{sonidoOn=localStorage.getItem(SONIDO_CLAVE)!=='no'}catch(e){}
+addEventListener('pointerdown',()=>{audioListo=true},{once:true});
+function suena(tipo){if(!sonidoOn||!audioListo||!SFX[tipo])return;
+  try{const au=sfxCache[tipo]||(sfxCache[tipo]=new Audio(SFX[tipo]));
+    au.currentTime=0;au.volume=tipo==='tocar'?.5:.9;au.play().catch(()=>{})}catch(e){}}
+function pintaSonido(){$('#op-sonido').textContent=sonidoOn?'Sonido: sí 🔊':'Sonido: no 🔇'}
+$('#op-sonido').onclick=()=>{sonidoOn=!sonidoOn;audioListo=true;
+  try{localStorage.setItem(SONIDO_CLAVE,sonidoOn?'si':'no')}catch(e){}pintaSonido();suena('tocar')};
+pintaSonido();
+/* ceremonia: jugo visual al subir de nivel / completar misión */
+let ceremoniaTimer=null;
+function ceremonia(titulo,detalle){$('#c-titulo').textContent=titulo;$('#c-detalle').textContent=detalle;
+  $('#ceremonia').classList.add('ver');clearTimeout(ceremoniaTimer);
+  ceremoniaTimer=setTimeout(()=>$('#ceremonia').classList.remove('ver'),5200)}
+$('#c-seguir').onclick=()=>{$('#ceremonia').classList.remove('ver');suena('tocar');
+  if(misionNodo){muestraFicha(misionNodo);vuelaA(misionNodo.x,misionNodo.y,Math.min(W/900,H/1050))}};
+window.KeloArbol.suena=suena;window.KeloArbol.ceremonia=ceremonia;
 /* casi-logro: el motor. Palabra más cerca de subir + próximo hito de encendidas */
 const HITOS=[1,5,10,25,50,75,100,150,200,300,400,500,600,721];
 let casiNodo=null;

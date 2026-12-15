@@ -44,4 +44,7 @@ t('c1 próxima = apagada útil',page.includes('function proximaPalabra()'));
 t('c1 ficha inicial no es GOOD fija',!page.includes("muestraFicha(nodos[indice.get('good')]);requestAnimationFrame"));
 t('c2 casi-logro visible',page.includes('id="m-casi"')&&page.includes('pts de Nivel'));
 t('c2 hito encendidas',page.includes('Te faltan')&&page.includes('HITOS'));
+t('c3 sfx oficial repo',page.includes('../lingo/assets/sfx/levelUp.ogg')&&page.includes('../lingo/assets/sfx/coin.ogg'));
+t('c3 ceremonia nivel',page.includes('id="ceremonia"')&&page.includes('subió a Nivel'));
+t('c3 silencio guardado',page.includes("kelo-arbol-sonido"));
 console.log(`arbol.test: ${ok} ok, ${fail} fail`);process.exit(fail?1:0);
