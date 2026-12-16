@@ -140,12 +140,28 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const stageSet = el('div', undefined, 'gm-stage-set'); stageSet.innerHTML = setArt(ep0.theme);
   const stageGrain = el('div', undefined, 'gm-stage-grain');
   stageBg.append(stageSet, stageGrain);
+  if(ep0.theme==='tienda'){
+    const shop=el('img',undefined,'gm-shop-art');
+    shop.alt='';
+    shop.onload=()=>stageSet.replaceChildren(shop);
+    shop.src='./assets/ganar-mas-espacio/tienda-regalos.webp';
+  }
   /* Personajes de verdad: retrato SVG cuidado + nombre COMPLETO (nunca truncado). */
   const charFig = el('figure', undefined, 'gm-fig gm-fig--char');
   const charArt = el('span', undefined, 'gm-fig-art'); charArt.innerHTML = characterArt(ep0.who);
   charFig.append(charArt, el('figcaption', shortWho(ep0.who).toUpperCase(), 'gm-fig-name'));
   const youFig = el('figure', undefined, 'gm-fig gm-fig--you');
   const youArt = el('span', undefined, 'gm-fig-art'); youArt.innerHTML = protagonistArt();
+  if(ep0.theme==='tienda' && ep0.who.includes('Johnson')){
+    for(const slot of [charArt,youArt]){
+      const portrait=el('img');portrait.alt='';
+      portrait.onload=()=>{
+        slot.classList.add('gm-portrait');
+        slot.replaceChildren(portrait);
+      };
+      portrait.src='./assets/ganar-mas-espacio/reparto-tienda.webp';
+    }
+  }
   const profLabel = (plan.profile?.name || '').trim();
   youFig.append(youArt, el('figcaption', profLabel ? profLabel.toUpperCase() + ' · TÚ' : 'TÚ · PROTAGONISTA', 'gm-fig-name'));
   /* WOW 14/100 escena viva: tu avatar con tu inicial y tu nombre editable tocando el lápiz */

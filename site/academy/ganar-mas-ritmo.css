@@ -8,13 +8,8 @@
 .gme-episode-text{position:relative;padding:72px 18px 18px}
 .gme-episode-text .gme-start{padding:15px 10px}
 .gme-practice{margin:14px 0;scroll-margin-top:10px}
-.gme-practice summary{display:flex;align-items:center;gap:8px;border:1px solid #dcc8a8;background:#fffaf2;color:#841529;padding:15px;border-radius:18px;font-size:16px;font-weight:750;cursor:pointer}
 .gme-practice summary::-webkit-details-marker{display:none}
-.gme-practice summary span{margin-left:auto;color:#765632;font-size:12px}
-.gme-practice summary:after{content:'+';font-size:21px}
-.gme-practice[open] summary:after{content:'−'}
 .gme-pairs{margin-top:20px}
-.gme-pairs h2{font:700 26px/1.2 'Playfair Display',Georgia,serif;margin:5px 0}
 .gme-lesson .gme-continue{margin:14px 0;color:white;background:linear-gradient(#ad1d36,#840e22);box-shadow:0 6px 22px #4c14143d;border:0}
 .gme-pair-score{margin:10px 0;min-height:40px;font-size:15px;color:#645042}
 .gme-pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -66,7 +61,7 @@ body:has(.gm30-player) #content{max-width:540px;margin:auto}
 .gm30-player .gm-first-win-opt{padding:11px;min-height:48px}
 .gm30-player .gm-first-win-fb:empty{display:none}
 @media(max-width:360px){
- .gme-practice summary span,.gm30-player .gm30-clock{display:none}
+ .gm30-player .gm30-clock{display:none}
  .gme-hero-text{width:85%}
  .gm-espacio .gme-brand{letter-spacing:.1em}
 }
@@ -96,7 +91,6 @@ body:has(.gm30-player) #content{max-width:540px;margin:auto}
  .gme-lesson .gme-outline-btn{font-size:14px;padding:9px 4px;gap:4px}
  .gme-hero-text h1{font-size:29px}
  .gme-hero-text p:first-child{font-size:11px;letter-spacing:.1em}
- .gme-practice summary:after{margin-left:auto}
 }
 .gm30-player .gm-stage .gm-slug{top:12px;max-width:calc(100% - 76px)}
 .gm30-player .gm-stage .gm-amb-chip{top:50px;pointer-events:none;max-width:calc(100% - 76px)}
@@ -109,3 +103,54 @@ body:has(.gm30-player) #content{max-width:540px;margin:auto}
 .gm30-player[data-step="1"] .gm-stage .gm-amb-chip{top:44px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .gm30-player .gm-stage .gm-frame button.gm-obj{transform:translate(-50%,-50%)!important;z-index:20;touch-action:manipulation}
 .gm30-player .gm-stage .gm-fig-art{pointer-events:none}
+/* Atlas de Kelffren. Cada estado ocupa un tercio de la ilustración. */
+.gme-practice summary{
+ position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;
+ justify-content:center;gap:5px;aspect-ratio:3;overflow:hidden;cursor:pointer;
+ border-radius:21px;background:#112244;color:#fff;box-shadow:0 5px 12px #0f204323;
+}
+.gme-practice summary img{position:absolute;z-index:-1;top:0;left:0;width:100%;height:auto;pointer-events:none}
+.gme-practice summary[data-art=ear] img{top:-200%}
+.gme-practice summary[data-art=win] img{top:-100%}
+.gme-practice summary>*:not(img){margin-left:5%}
+.gme-challenge-label{font-size:clamp(9px,2.5vw,11px);font-weight:800;letter-spacing:.14em;color:#ffd28a}
+.gme-practice summary strong{font:700 clamp(18px,5.2vw,23px)/1.1 'Playfair Display',Georgia,serif;max-width:51%}
+.gme-challenge-action{font-size:13px;font-weight:800;background:#ffe0a6;padding:5px 15px;border-radius:24px;color:#14234b}
+.gme-practice[open] .gme-challenge-action{background:#ffffff1f;color:white}
+.gme-pairs{margin-top:13px}
+.gme-modes,.gme-ear-controls{display:flex;gap:6px;padding:4px;border-radius:18px;background:#ebe6de}
+.gme-modes button,.gme-ear-controls button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:42px;border:0;border-radius:14px;font-size:15px;font-weight:750;color:#655341;background:transparent}
+.gme-modes [aria-pressed=true]{color:#8a1530;background:#fffdfb;box-shadow:0 2px 6px #4a231623}
+.gme-pair-meter{margin-top:14px}
+.gme-pair-meter .filled{background:#187962}
+.gme-pair-score{text-align:center;min-height:22px;font-size:14px;margin:11px 0;color:#564639}
+.gme-pair-grid{gap:12px 10px}
+.gme-pair-grid .gme-pair{min-height:80px}
+.gme-pair[lang=en]:not(.matched):not(.miss):not([aria-pressed=true]){background:#f1f5ff;border-color:#c5d3ec;box-shadow:0 4px #becde5;color:#142f5b}
+.gme-pair[aria-pressed=true]{outline:2px solid #b77828}
+.gme-pair.matched{background:#e1f6ee;border-color:#91c8b4;color:#165742}
+.gme-pair.miss{opacity:1;color:#891d33}
+.gme-pairs .gme-start{margin-top:17px}
+.gme-switch,.gme-hint{display:block;border:0;margin:4px auto;background:transparent;font-size:15px;font-weight:700;color:#8a1530;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.gme-ear-controls{background:transparent;padding:0;gap:10px}
+.gme-ear-controls button{color:white;background:#172c52;min-height:53px;border-radius:20px}
+.gme-ear-controls button+button{background:#fffcf6;border:1px solid #cbb18c;color:#694625}
+.gme-transcript:not(:empty){display:block;margin:14px 0;text-align:center;font-size:19px}
+.gme-ear-choices{display:grid;gap:12px}
+.gme-ear-choices button{min-height:58px}
+.gme-ear-choices button:disabled:not(.miss):not(.matched){opacity:.62}
+.gm-stage-set .gm-shop-art{display:block;object-fit:cover;width:100%;height:100%}
+@media(max-width:360px){
+ .gme-practice summary{gap:3px}
+ .gme-challenge-label{letter-spacing:.08em}
+ .gme-practice summary strong{font-size:17px}
+ .gme-pair-grid .gme-pair{padding:9px 6px;font-size:14px}
+}
+.gme-lesson .gme-pair.matched:disabled,.gme-lesson .gme-pair.miss:disabled{opacity:1}
+.gm30-player .gm-stage .gm-fig-art.gm-portrait{width:clamp(118px,36vw,148px);height:auto;aspect-ratio:1;overflow:hidden}
+.gm-portrait>img{display:block;width:200%;max-width:none;height:100%}
+.gm-fig--you .gm-portrait>img{margin-left:-100%}
+.gm-portrait~.gm-fig-name{margin-top:-14px;z-index:2}
+.gm-fig:has(.gm-portrait) .gm-you-avatar{top:-10px;right:1px}
+.gm-fig:has(.gm-portrait) .gm-you-edit{top:29px;right:-2px}
+.gm30-player .gm-stage.has-subs .gm-fig-art.gm-portrait{width:114px}

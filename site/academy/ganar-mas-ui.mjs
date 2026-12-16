@@ -232,69 +232,173 @@ export function gmePaso2Data(day,profile){
   if(say.length<70&&sent[1]&&(say+' '+sent[1]).length<=112)say+=' '+sent[1];
   return{title:d.title,say,phrase:voice,phraseEs,parts};
 }
-// Una ronda no modifica el examen, los XP ni la programación de repaso.
-function pairGame(phrases,play,hear){
+// Las rondas son opcionales. Sólo el reproductor de la lección acredita XP.
+function practiceGame(phrases,play,hear,stop,voiceEnabled){
+  const practice=el('details',undefined,'gme-practice');
+  const summary=el('summary');
+  const art=el('img');art.src='./assets/ganar-mas-espacio/kelffren-retos.webp';art.alt='';
+  const label=el('span',undefined,'gme-challenge-label');
+  const title=el('strong');
+  const action=el('span',undefined,'gme-challenge-action');
+  summary.append(art,label,title,action);
   const panel=el('section',undefined,'gme-pairs');
-  const title=el('h2','Encuentra la traducción');
-  const score=el('p',undefined,'gme-pair-score');score.setAttribute('role','status');
-  const grid=el('div',undefined,'gme-pair-grid');
+  const modes=el('div',undefined,'gme-modes');
+  const pairs=btn('Parejas',()=>{if(mode!=='pairs')round('pairs')});
+  const ear=btn('De oído',()=>{if(mode!=='ear')round('ear')});
+  modes.append(pairs,ear);
   const meter=el('div',undefined,'gme-pair-meter');
   meter.setAttribute('aria-hidden','true');
-  const next=btn('Otra ronda',round,'gme-start');
-  const shuffle=items=>{
+  const score=el('p',undefined,'gme-pair-score');score.setAttribute('role','status');
+  const board=el('div',undefined,'gme-board');
+  const next=btn('Otra ronda',()=>round(mode),'gme-start');
+  const switchMode=btn('',()=>round(mode==='pairs'?'ear':'pairs'),'gme-switch');
+  panel.append(modes,meter,score,board,next,switchMode);
+  practice.append(summary,panel);
+
+  let mode='pairs',reserve,hits,errors,firstTry,won=false;
+  const difficult=new Map();
+  let attempt=0;
+  function retry(item){difficult.set(item,++attempt)}
+  function shuffle(items){
     const out=[...items];
     for(let i=out.length-1;i>0;i--){
       const j=Math.floor(Math.random()*(i+1));
       [out[i],out[j]]=[out[j],out[i]];
     }
     return out;
-  };
-  let reserve;
-  function round(){
-    const pool=shuffle(phrases);
-    // Cada día tiene cinco frases. La que faltó sale en la siguiente ronda.
-    if(reserve&&pool[4]===reserve)[pool[0],pool[4]]=[pool[4],pool[0]];
+  }
+  function banner(){
+    summary.dataset.art=won?'win':mode;
+    label.textContent=won?'RETO SUPERADO':'RETO RÁPIDO';
+    title.textContent=won?(errors?'¡Lo lograste!':'¡Perfecto!'):mode==='ear'?'Afina el oído':'Une las parejas';
+    action.textContent=practice.open?'Cerrar −':won?'Ver resultado':hits?'Continuar ›':'Jugar ›';
+  }
+  function advance(item,clean){
+    if(clean){firstTry++;difficult.delete(item)}
+    meter.children[hits++].classList.add('filled');
+    play(hits===meter.childElementCount?(errors?'finish':'levelUp'):'correct');
+  }
+  function finish(){
+    won=true;banner();
+    score.textContent=firstTry+' de '+hits+' al primer intento. '+(errors?'Las más difíciles vuelven primero.':'¡Todas a la primera!');
+    next.hidden=switchMode.hidden=false;
+    switchMode.textContent=mode==='pairs'?'Probar de oído':'Jugar a las parejas';
+    practice.scrollIntoView({block:'start'});
+  }
+  function round(type){
+    if(practice.isConnected)stop();
+    mode=type;won=false;hits=errors=firstTry=0;
+    pairs.setAttribute('aria-pressed',String(type==='pairs'));
+    ear.setAttribute('aria-pressed',String(type==='ear'));
+    board.replaceChildren();
+    next.hidden=switchMode.hidden=true;
+    const pool=shuffle(phrases).sort((a,b)=>(difficult.get(b)||0)-(difficult.get(a)||0));
+    // Cuatro de las cinco frases del episodio. Rotar la que quedó fuera.
+    if(reserve&&pool[4]===reserve)[pool[3],pool[4]]=[pool[4],pool[3]];
     reserve=pool[4];
     const set=pool.slice(0,4);
     meter.replaceChildren(...set.map(()=>el('span')));
+    banner();
+    if(type==='pairs')pairBoard(set);else listenBoard(set);
+    if(practice.open){play('select');practice.scrollIntoView({block:'start'})}
+  }
+  function pairBoard(set){
+    const grid=el('div',undefined,'gme-pair-grid');
     const right=shuffle(set);
     if(right.every((item,i)=>item===set[i]))right.push(right.shift());
-    let picked=null,hits=0,misses=0;
-    next.hidden=true;
-    grid.replaceChildren();
-    score.textContent='0 / '+set.length+' · Toca una frase y su traducción.';
+    let picked=null;
+    const missed=new Set();
+    score.textContent='Toca una frase y su traducción.';
     function tile(pair,side){
       const b=btn(pair[side],()=>{
         grid.querySelectorAll('.miss').forEach(x=>x.classList.remove('miss'));
-        if(side===0)hear(pair[0]);else play('tokenPlace');
         picked?.b.setAttribute('aria-pressed','false');
         if(!picked||picked.side===side){
           picked=picked?.b===b?null:{b,pair,side};
           b.setAttribute('aria-pressed',String(!!picked));
+          if(!picked){stop();play('tokenRemove')}
+          else if(side===0)hear(pair[0]);else play('tokenPlace');
           return;
         }
         if(pair===picked.pair){
-          meter.children[hits++].classList.add('filled');
           for(const node of [picked.b,b]){node.disabled=true;node.classList.add('matched')}
-          const done=hits===set.length;
-          play(done?'kelo.sfx.finish':'kelo.sfx.correct');
-          score.textContent=hits+' / '+set.length+' · '+(done?(misses?'¡Ronda completa!':'¡Ronda perfecta!'):'¡Bien! '+pair[1]);
-          if(done){next.hidden=false;next.scrollIntoView({block:'nearest'})}
+          advance(pair,!missed.has(pair));
+          score.textContent=hits+' / '+set.length+' · '+pair[1];
+          if(hits===set.length){
+            // Dejar una guía bilingüe en lugar del tablero desordenado.
+            for(const pair of set)grid.append(...rows.get(pair));
+            finish();
+          }
         }else{
-          misses++;play('wrong');
+          errors++;play('wrong');
+          for(const value of [pair,picked.pair]){missed.add(value);retry(value)}
           b.classList.add('miss');picked.b.classList.add('miss');
-          score.textContent=hits+' / '+set.length+' · No coinciden. Prueba otra pareja.';
+          score.textContent='No coinciden. Prueba otra pareja.';
         }
+        if(side===0)hear(pair[0]);
         picked=null;
       },'gme-pair');
       b.lang=side?'es':'en';b.setAttribute('aria-pressed','false');
       return b;
     }
-    set.forEach((pair,i)=>grid.append(tile(pair,1),tile(right[i],0)));
-    if(panel.isConnected){grid.firstChild.focus({preventScroll:true});title.scrollIntoView({block:'nearest'})}
+    const rows=new Map(set.map(pair=>[pair,[tile(pair,1),tile(pair,0)]]));
+    set.forEach((pair,i)=>grid.append(rows.get(pair)[0],rows.get(right[i])[1]));
+    board.append(grid);
   }
-  panel.append(el('p','PRÁCTICA RÁPIDA','gme-eyebrow'),title,meter,score,grid,next);
-  round();return panel;
+  function listenBoard(set){
+    const current=set[hits];
+    let failed=false,answered=false,ready=false;
+    score.textContent='¿Qué significa lo que escuchas?';
+    const prompt=el('div',undefined,'gme-ear-controls');
+    const transcript=el('strong','','gme-transcript');transcript.lang='en';
+    const choices=el('div',undefined,'gme-ear-choices');
+    function listen(rate){
+      if(!voiceEnabled()){score.textContent='Voz silenciada. Actívala arriba o toca «Ver frase».';return}
+      ready=true;
+      if(!answered)score.textContent='¿Qué significa lo que escuchas?';
+      const token=++request;
+      hear(current[0],rate).then(ok=>{
+        if(!ok&&token===request&&practice.open&&prompt.isConnected&&!answered)
+          score.textContent='Prueba otra vez o toca «Ver frase».';
+      });
+    }
+    let request=0;
+    const normal=btn('Escuchar',()=>listen(.95));
+    normal.insertAdjacentHTML('afterbegin',GME_SVG.volume);
+    const slow=btn('Más lento',()=>listen(.65));
+    const hint=btn('Ver frase',()=>{ready=true;transcript.textContent=current[0];hint.hidden=true},'gme-hint');
+    prompt.append(normal,slow);
+    board.replaceChildren(prompt,hint,transcript,choices);
+    const options=shuffle([current,...shuffle(phrases.filter(x=>x!==current)).slice(0,2)]);
+    for(const item of options){
+      const choice=btn(item[1],()=>{
+        if(answered)return;
+        if(!ready){score.textContent='Toca Escuchar o Ver frase antes de elegir.';return}
+        if(item!==current){
+          failed=true;errors++;retry(current);
+          choice.disabled=true;choice.classList.add('miss');play('wrong');
+          score.textContent='Esa opción sería «'+item[0]+'». Escucha otra vez.';
+          return;
+        }
+        answered=true;advance(current,!failed);
+        for(const option of choices.children)option.disabled=true;
+        choice.classList.add('matched');hint.hidden=true;
+        transcript.textContent=current[0];
+        if(hits===set.length){finish();return}
+        score.textContent='¡Correcto! '+hits+' de '+set.length;
+        const more=btn('Siguiente frase',()=>{stop();listenBoard(set)},'gme-start gme-ear-next');
+        board.append(more);more.scrollIntoView({block:'nearest'});
+      },'gme-pair');
+      choices.append(choice);
+    }
+    if(practice.open){practice.scrollIntoView({block:'start'});normal.focus({preventScroll:true})}
+  }
+  round('pairs');
+  practice.addEventListener('toggle',()=>{
+    stop();banner();
+    if(practice.open){play('select');practice.scrollIntoView({block:'start'})}
+  });
+  return practice;
 }
 
 export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
@@ -359,16 +463,12 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   const autoChip=el('p','Escucha y repite en voz alta.','gm-autoplay-chip');autoChip.setAttribute('role','status');page.append(autoChip);
   const welcome=setTimeout(()=>{if(voiceOn&&page.isConnected){phrase.classList.add('gm-autoplay-pulse');gmeSpeak(data.phrase,.95,host);setTimeout(()=>phrase.classList.remove('gm-autoplay-pulse'),2600)}},450);
   page.addEventListener('click',()=>clearTimeout(welcome),{capture:true,once:true});
-  const practice=el('details',undefined,'gme-practice');
-  const summary=el('summary','Une las parejas');
-  summary.append(el('span','Ronda rápida'));
-  practice.append(summary,pairGame(personalizeDay(DAYS[day-1],storage?readPlan(storage).profile:null).phrases,
+  const practice=practiceGame(personalizeDay(DAYS[day-1],storage?readPlan(storage).profile:null).phrases,
     effect=>{if(voiceOn)sfx(effect)},
-    en=>{if(voiceOn){stopPlayback();gmeSpeak(en,.95,host)}}));
-  practice.addEventListener('toggle',()=>{
-    stopPlayback();
-    if(practice.open)practice.scrollIntoView({block:'start'});
-  });
+    (en,rate=.95)=>{
+      if(!voiceOn)return Promise.resolve(false);
+      stopPlayback();return gmeSpeak(en,rate);
+    },stopPlayback,()=>voiceOn);
   page.append(practice);
   page.append(el('h2','Por partes','gme-parts-title'));
   const parts=el('ol',undefined,'gme-parts');

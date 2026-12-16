@@ -22,7 +22,7 @@ p = b.new_page(
 )
 errors = []
 p.on("pageerror", lambda e: errors.append(str(e)))
-p.set_default_timeout(22000)
+p.set_default_timeout(45000)
 p.route("**/pwa-update.js*", lambda route: route.abort())
 url = os.getenv("URL", "http://localhost:8872/academy/?view=ganar-mas")
 p.goto(url, wait_until="domcontentloaded")
@@ -79,7 +79,56 @@ for i in range(0, 8, 2):
 assert p.locator(".gme-pair-meter .filled").count() == 4
 assert p.locator(".matched").count() == 8
 shot("done")
-tap(".gme-pairs .gme-start")
+# Al terminar, cada fila es una traducción correcta.
+translations = {
+    "Hello! How can I help you today?": "¡Hola! ¿Cómo puedo ayudarle hoy?",
+    "What are you looking for?": "¿Qué está buscando?",
+    "Could you tell me your budget?": "¿Podría decirme su presupuesto?",
+    "I am looking for a gift.": "Estoy buscando un regalo.",
+    "Let me show you.": "Déjeme mostrarle.",
+}
+for i in range(0, 8, 2):
+    assert translations[tiles.nth(i + 1).inner_text()] == tiles.nth(i).inner_text()
+tap(".gme-switch")
+shot("ear")
+check()
+tap(".gme-ear-choices button")
+assert "antes de elegir" in p.locator(".gme-pair-score").inner_text()
+tap(".gme-mute")
+tap(".gme-ear-controls button")
+assert "silenciada" in p.locator(".gme-pair-score").inner_text()
+tap(".gme-mute")
+for n in range(4):
+    if n == 0:
+        for selector, rate in [
+            ("button:first-child", 0.95),
+            ("button:last-child", 0.65),
+        ]:
+            tap(".gme-ear-controls " + selector)
+            p.wait_for_function(
+                """rate=>[...document.querySelectorAll('audio')].some(a=>!a.paused && !a.muted && a.currentTime>.07 && Math.abs(a.playbackRate-rate)<.02)""",
+                arg=rate,
+            )
+    tap(".gme-hint")
+    prompt = p.locator(".gme-transcript").inner_text()
+    correct = translations[prompt]
+    choices = p.locator(".gme-ear-choices")
+    if n == 0:
+        choices.locator("button").filter(has_not_text=correct).first.tap()
+        assert choices.locator(".miss").count() == 1
+        retry = prompt
+    choices.get_by_text(correct, exact=True).tap()
+    assert choices.locator(".matched").count() == 1
+    if n < 3:
+        tap(".gme-ear-next")
+shot("earwin")
+assert "3 de 4" in p.locator(".gme-pair-score").inner_text()
+tap(".gme-pairs > .gme-start")
+tap(".gme-hint")
+assert p.locator(".gme-transcript").inner_text() == retry
+tap(".gme-modes button:first-child")
+
+
 assert p.locator(".matched").count() == 0
 tap(".gme-continue")
 shot("hook")
