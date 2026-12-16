@@ -387,3 +387,8 @@ body:has(.kl-result) > div[role="status"][style*="2147483000"] {
 .city-help p { font-size: 15px; margin-top: 6px; }
 .city-finish { display: flex; width: 100%; justify-content: space-between; }
 .city-finish img { width: 15%; object-fit: contain; }
+
+/* Inicio: el guía respira — cabeza y mano nunca cortadas por el borde (2026-12-16) */
+.kl-home .kl-hero-scene{height:clamp(205px,27svh,245px)}
+.kl-home .kl-hero-guide{left:18px;bottom:2px;transform:scale(.72);transform-origin:left bottom}
+.kl-home .kl-cloud{display:none}
