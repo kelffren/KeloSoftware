@@ -1,0 +1,37 @@
+{
+  "task": "20261216-muse-kelolingo-denso-16",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-denso-16-a2-puerta",
+  "base": "584d151741ef9f66de53f19d42839060cc89b881",
+  "summary": "Ciclo 16 del bucle A1-C1: puerta A2 simulado estilo A2 Key jugable (Leer/escribir 20 con correo 25+ palabras 3 puntos e historia 35+ en 3 escenas, Escuchar 12 con cambio de idea al final, Hablar 6 turnos en 2 partes foto-gustos en pareja simulada con Kelffren; nota por parte, aprobado 8/10 y ninguna parte <6/10, error con explicación simple y botón a la unidad A2 que lo repara, listo para presentarte sin promesa), auditoría de cobertura A2 por script PASS (escuchar 80, leer 240, escribir 80, hablar 40, ordenar 40; todo en 10 unidades). Densidad 634 palabras/240 frases/80 lecciones/880 ejercicios + 29 tareas puerta A1 + 38 tareas puerta A2. Tests 42/42, pasada alumno 80 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261216-muse-kelolingo-denso-16/"
+  ],
+  "changes": [
+    "site/lingo/content.mjs: Puerta A2 (20 leer/escribir + 12 escuchar + 6 hablar, nota por parte)",
+    "site/lingo/index.html: denso16",
+    "tests 42/42 (puerta A2, cobertura A2, densidad 634/240/880)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "42/42 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261216-muse-kelolingo-denso-15"
+  ],
+  "next": "Ciclo 17: B1 Unidad 21; sin voz clon",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-16T14:07:28.000Z",
+  "previous": "90ce53b32eed09908e7499fd3a4c9afc39635fc56f2939a75b0e1df63d4f1d33"
+}

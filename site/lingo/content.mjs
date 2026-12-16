@@ -661,7 +661,7 @@ export function spokenAnswer(exercise) {
 
 // ---------------------------------------------------------------------------
 // Puerta de nivel: simulado estilo Cambridge (orden 2026-12-15 05:03/05:10).
-// Tareas ORIGINALES KELO (simulado-a1.json), motor reutilizable por nivel:
+// Tareas ORIGINALES KELO (simulado-a1.json + puerta A2 ciclo 16), motor reutilizable por nivel:
 // partes con tiempo amable, nota por parte, aprobado 8/10 y ninguna parte
 // bajo 6/10, error con explicación simple y unidad que lo repara.
 // ---------------------------------------------------------------------------
@@ -1267,6 +1267,784 @@ export const LEVEL_GATES = [{
       "On Sunday I cook with my family. I like it because we talk a lot."
      ],
      "reviewUnit": "u6",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    }
+   ]
+  }
+ ]
+}, {
+ "level": "A2",
+ "name": "Puerta A2 · Simulado estilo A2 Key",
+ "note": "Tareas originales KELO, no es certificación oficial Cambridge. Escuchar se puede oír 2 veces. Pasas con 8 de cada 10 y ninguna parte bajo 6 de cada 10. Si pasas: estás listo para presentarte, nunca es promesa de aprobar el real.",
+ "parts": [
+  {
+   "id": "reading_writing",
+   "name": "Leer y escribir",
+   "minutes": 20,
+   "exercises": [
+    {
+     "id": "gate-a2-read-1",
+     "type": "SELECT",
+     "question": "Notice at work: 'Friday shift starts at 7, not 6. Come at 6:45 with your card.' What time do you come?",
+     "options": [
+      {
+       "text": "6:00",
+       "correct": false
+      },
+      {
+       "text": "6:45",
+       "correct": true
+      },
+      {
+       "text": "7:45",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u15",
+     "why": "Lee hasta el final: el dato bueno suele venir al final, no en la primera línea."
+    },
+    {
+     "id": "gate-a2-read-2",
+     "type": "SELECT",
+     "question": "Message: 'Hi Ana, the meeting is on Tuesday now, not Monday. See you at 3.' The meeting is on…",
+     "options": [
+      {
+       "text": "Monday",
+       "correct": false
+      },
+      {
+       "text": "Tuesday",
+       "correct": true
+      },
+      {
+       "text": "Friday",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u13",
+     "why": "Lee hasta el final: el dato bueno suele venir al final, no en la primera línea."
+    },
+    {
+     "id": "gate-a2-read-3",
+     "type": "SELECT",
+     "question": "Sign at the clinic: 'Bring your card and come 15 minutes early.' You must bring…",
+     "options": [
+      {
+       "text": "money only",
+       "correct": false
+      },
+      {
+       "text": "your card",
+       "correct": true
+      },
+      {
+       "text": "a friend",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u13",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra del texto."
+    },
+    {
+     "id": "gate-a2-read-4",
+     "type": "SELECT",
+     "question": "Email: 'Dear Mr. Lee, I cannot work on Sunday because my daughter is sick. I can work on Saturday.' He can work on…",
+     "options": [
+      {
+       "text": "Sunday",
+       "correct": false
+      },
+      {
+       "text": "Saturday",
+       "correct": true
+      },
+      {
+       "text": "Monday",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u15",
+     "why": "Lee hasta el final: el dato bueno suele venir al final, no en la primera línea."
+    },
+    {
+     "id": "gate-a2-read-5",
+     "type": "SELECT",
+     "question": "Yesterday we ___ to the park with my family.",
+     "options": [
+      {
+       "text": "go",
+       "correct": false
+      },
+      {
+       "text": "went",
+       "correct": true
+      },
+      {
+       "text": "goes",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u11",
+     "why": "Ayer ya pasó: usa la forma de ayer, como went, worked o was."
+    },
+    {
+     "id": "gate-a2-read-6",
+     "type": "SELECT",
+     "question": "Tomorrow I ___ my mother at the station.",
+     "options": [
+      {
+       "text": "meet",
+       "correct": true
+      },
+      {
+       "text": "met",
+       "correct": false
+      },
+      {
+       "text": "meets yesterday",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u11",
+     "why": "Mañana todavía no pasa: habla de mañana con will o con el plan simple."
+    },
+    {
+     "id": "gate-a2-read-7",
+     "type": "SELECT",
+     "question": "This jacket is $40. That jacket is $55. This jacket is…",
+     "options": [
+      {
+       "text": "more expensive",
+       "correct": false
+      },
+      {
+       "text": "cheaper",
+       "correct": true
+      },
+      {
+       "text": "the biggest",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u12",
+     "why": "Compara las dos cosas y elige con una razón clara."
+    },
+    {
+     "id": "gate-a2-read-8",
+     "type": "SELECT",
+     "question": "Of the three stores, this one has the ___ price.",
+     "options": [
+      {
+       "text": "best",
+       "correct": true
+      },
+      {
+       "text": "better",
+       "correct": false
+      },
+      {
+       "text": "good yesterday",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u12",
+     "why": "Compara las dos cosas y elige con una razón clara."
+    },
+    {
+     "id": "gate-a2-read-9",
+     "type": "SELECT",
+     "question": "Bank notice: 'Free account. Monthly fee: $12.' The account costs…",
+     "options": [
+      {
+       "text": "nothing every month",
+       "correct": false
+      },
+      {
+       "text": "$12 every month",
+       "correct": true
+      },
+      {
+       "text": "$12 one time only",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u14",
+     "why": "Mira el total completo: precio, cargos y letra pequeña antes de decidir."
+    },
+    {
+     "id": "gate-a2-read-10",
+     "type": "SELECT",
+     "question": "Medicine label: 'Take one pill in the morning and one at night. Do not take more.' In one day you take…",
+     "options": [
+      {
+       "text": "one pill",
+       "correct": false
+      },
+      {
+       "text": "two pills",
+       "correct": true
+      },
+      {
+       "text": "four pills",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u16",
+     "why": "La dosis es la dosis: no se dobla. Lee la etiqueta y pregunta si no entiendes."
+    },
+    {
+     "id": "gate-a2-read-11",
+     "type": "SELECT",
+     "question": "Apartment ad: '$900 a month. Heat included. No pets.' The heat is…",
+     "options": [
+      {
+       "text": "extra money",
+       "correct": false
+      },
+      {
+       "text": "in the price",
+       "correct": true
+      },
+      {
+       "text": "not in the house",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u17",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra del texto."
+    },
+    {
+     "id": "gate-a2-read-12",
+     "type": "SELECT",
+     "question": "School note: 'Only people on your list can pick up your child.' A new person says 'I am family.' The school must…",
+     "options": [
+      {
+       "text": "give the child fast",
+       "correct": false
+      },
+      {
+       "text": "call your emergency contact",
+       "correct": true
+      },
+      {
+       "text": "open the door",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u18",
+     "why": "Solo personas de tu lista. Si alguien nuevo viene, la escuela te llama primero."
+    },
+    {
+     "id": "gate-a2-read-13",
+     "type": "SELECT",
+     "question": "Flight: '$120. Bag: $60. No changes.' With a bag, the total is…",
+     "options": [
+      {
+       "text": "$120",
+       "correct": false
+      },
+      {
+       "text": "$180",
+       "correct": true
+      },
+      {
+       "text": "$60",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u19",
+     "why": "Mira el total completo: precio, cargos y letra pequeña antes de decidir."
+    },
+    {
+     "id": "gate-a2-read-14",
+     "type": "SELECT",
+     "question": "Choose the correct sentence:",
+     "options": [
+      {
+       "text": "I worked yesterday and I was tired.",
+       "correct": true
+      },
+      {
+       "text": "I work yesterday and I am tired last night.",
+       "correct": false
+      },
+      {
+       "text": "Yesterday I working and tired.",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u20",
+     "why": "Ayer ya pasó: usa la forma de ayer, como went, worked o was."
+    },
+    {
+     "id": "gate-a2-read-15",
+     "type": "SELECT",
+     "question": "Text: 'The library class is free, but you must sign up first.' To join the class you must…",
+     "options": [
+      {
+       "text": "pay first",
+       "correct": false
+      },
+      {
+       "text": "sign up first",
+       "correct": true
+      },
+      {
+       "text": "bring a bag",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u18",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra del texto."
+    },
+    {
+     "id": "gate-a2-read-16",
+     "type": "SELECT",
+     "question": "My brother is taller ___ me.",
+     "options": [
+      {
+       "text": "then",
+       "correct": false
+      },
+      {
+       "text": "than",
+       "correct": true
+      },
+      {
+       "text": "that yesterday",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u12",
+     "why": "Compara las dos cosas y elige con una razón clara."
+    },
+    {
+     "id": "gate-a2-read-17",
+     "type": "SELECT",
+     "question": "Notice: 'The train to Queens is slow today. Take the bus at the corner.' Today it is better to take…",
+     "options": [
+      {
+       "text": "the train",
+       "correct": false
+      },
+      {
+       "text": "the bus",
+       "correct": true
+      },
+      {
+       "text": "a plane",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u13",
+     "why": "Lee hasta el final: el dato bueno suele venir al final, no en la primera línea."
+    },
+    {
+     "id": "gate-a2-read-18",
+     "type": "SELECT",
+     "question": "Boss message: 'Can you stay two more hours today? I will write the hours for you.' Your extra hours will be…",
+     "options": [
+      {
+       "text": "only in your head",
+       "correct": false
+      },
+      {
+       "text": "written down",
+       "correct": true
+      },
+      {
+       "text": "free",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u15",
+     "why": "Horas extra con papel: horas anotadas y por escrito, siempre."
+    },
+    {
+     "id": "gate-a2-write-1",
+     "type": "TRANSLATE_WRITE",
+     "question": "Escribe un correo corto a la maestra de tu hijo: saluda, di que mañana tu hijo llega tarde porque tiene cita, y da las gracias. 25 palabras o más. Incluye las palabras sorry y tomorrow. Puedes empezar con «Dear teacher, I am sorry…».",
+     "answer": "Dear teacher, I am sorry, but tomorrow my son will arrive late because he has a doctor appointment in the morning. He will come to school after the appointment. Thank you very much for your help.",
+     "accept": [
+      "Dear teacher, I am sorry, but tomorrow my son will arrive late because he has a doctor appointment in the morning. He will come to school after the appointment. Thank you very much for your help."
+     ],
+     "writeCheck": {
+      "minWords": 25,
+      "must": [
+       "sorry",
+       "tomorrow"
+      ]
+     },
+     "reviewUnit": "u14",
+     "why": "Cubre los tres puntos: saluda, di el problema de mañana y da las gracias. 25 palabras o más."
+    },
+    {
+     "id": "gate-a2-write-2",
+     "type": "TRANSLATE_WRITE",
+     "question": "Escribe una historia corta de tu ayer en 3 escenas: qué hiciste, qué pasó después y cómo terminó. 35 palabras o más. Incluye las palabras yesterday, then y finally. Puedes empezar con «Yesterday I…».",
+     "answer": "Yesterday I worked in the morning and then I cooked lunch for my family at home. Then we walked to the park and my children played with their friends for one hour. Finally, we went home, watched a movie together, and I slept early because I was very tired.",
+     "accept": [
+      "Yesterday I worked in the morning and then I cooked lunch for my family at home. Then we walked to the park and my children played with their friends for one hour. Finally, we went home, watched a movie together, and I slept early because I was very tired."
+     ],
+     "writeCheck": {
+      "minWords": 35,
+      "must": [
+       "yesterday",
+       "then",
+       "finally"
+      ]
+     },
+     "reviewUnit": "u20",
+     "why": "Tres escenas en orden: primero, después y al final. 35 palabras o más."
+    }
+   ]
+  },
+  {
+   "id": "listening",
+   "name": "Escuchar",
+   "minutes": 12,
+   "exercises": [
+    {
+     "id": "gate-a2-listen-1",
+     "type": "LISTEN_SELECT",
+     "question": "What time is the appointment now?",
+     "say": "Your appointment was at ten, but the doctor changed it. Please come at eleven thirty.",
+     "options": [
+      {
+       "text": "10:00",
+       "correct": false
+      },
+      {
+       "text": "11:30",
+       "correct": true
+      },
+      {
+       "text": "12:30",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u13",
+     "why": "Escucha hasta la última palabra: a veces cambian de idea al final."
+    },
+    {
+     "id": "gate-a2-listen-2",
+     "type": "LISTEN_SELECT",
+     "question": "How much does he pay in total?",
+     "say": "The phone is eighty dollars, plus ten dollars tax. The total is ninety dollars.",
+     "options": [
+      {
+       "text": "$80",
+       "correct": false
+      },
+      {
+       "text": "$90",
+       "correct": true
+      },
+      {
+       "text": "$10",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u12",
+     "why": "Mira el total completo: precio, cargos y letra pequeña antes de decidir."
+    },
+    {
+     "id": "gate-a2-listen-3",
+     "type": "LISTEN_SELECT",
+     "question": "Where do they meet?",
+     "say": "Let's meet at the park... no, wait, it is raining. Let's meet at the library at four.",
+     "options": [
+      {
+       "text": "the park",
+       "correct": false
+      },
+      {
+       "text": "the library",
+       "correct": true
+      },
+      {
+       "text": "the station",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u11",
+     "why": "Escucha hasta la última palabra: a veces cambian de idea al final."
+    },
+    {
+     "id": "gate-a2-listen-4",
+     "type": "LISTEN_SELECT",
+     "question": "What must she bring?",
+     "say": "For your new account, bring your ID and a letter with your address.",
+     "options": [
+      {
+       "text": "only money",
+       "correct": false
+      },
+      {
+       "text": "ID and address letter",
+       "correct": true
+      },
+      {
+       "text": "a photo of your house",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u14",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra del texto."
+    },
+    {
+     "id": "gate-a2-listen-5",
+     "type": "LISTEN_SELECT",
+     "question": "When does his shift end?",
+     "say": "Today you start at six and finish at two. Tomorrow you finish at three.",
+     "options": [
+      {
+       "text": "at 2 today",
+       "correct": true
+      },
+      {
+       "text": "at 3 today",
+       "correct": false
+      },
+      {
+       "text": "at 6 today",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u15",
+     "why": "Escucha hasta la última palabra: a veces cambian de idea al final."
+    },
+    {
+     "id": "gate-a2-listen-6",
+     "type": "LISTEN_SELECT",
+     "question": "How does he feel?",
+     "say": "I had a headache yesterday, but today I feel much better, thank you.",
+     "options": [
+      {
+       "text": "sick today",
+       "correct": false
+      },
+      {
+       "text": "better today",
+       "correct": true
+      },
+      {
+       "text": "tired yesterday only",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u16",
+     "why": "Escucha hasta la última palabra: a veces cambian de idea al final."
+    },
+    {
+     "id": "gate-a2-listen-7",
+     "type": "LISTEN_SELECT",
+     "question": "What is wrong in the kitchen?",
+     "say": "The kitchen is clean, but water is coming from under the sink. We need help today.",
+     "options": [
+      {
+       "text": "the door is open",
+       "correct": false
+      },
+      {
+       "text": "water under the sink",
+       "correct": true
+      },
+      {
+       "text": "no food in the kitchen",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u17",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra del texto."
+    },
+    {
+     "id": "gate-a2-listen-8",
+     "type": "LISTEN_SELECT",
+     "question": "Who can pick up the child?",
+     "say": "Only Maria and your brother can pick up your daughter. Nobody else.",
+     "options": [
+      {
+       "text": "any family member",
+       "correct": false
+      },
+      {
+       "text": "Maria and your brother",
+       "correct": true
+      },
+      {
+       "text": "the teacher",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u18",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra del texto."
+    },
+    {
+     "id": "gate-a2-listen-9",
+     "type": "LISTEN_SELECT",
+     "question": "What does the ticket include?",
+     "say": "This ticket is cheap, but the bag is not included. A bag costs fifty dollars more.",
+     "options": [
+      {
+       "text": "bag included",
+       "correct": false
+      },
+      {
+       "text": "bag costs more",
+       "correct": true
+      },
+      {
+       "text": "free hotel",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u19",
+     "why": "Mira el total completo: precio, cargos y letra pequeña antes de decidir."
+    },
+    {
+     "id": "gate-a2-listen-10",
+     "type": "LISTEN_SELECT",
+     "question": "What are her plans?",
+     "say": "Last year I studied at night. Next year I want a better job in a hospital.",
+     "options": [
+      {
+       "text": "study last year only",
+       "correct": false
+      },
+      {
+       "text": "a better job next year",
+       "correct": true
+      },
+      {
+       "text": "sleep at night",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u20",
+     "why": "Escucha hasta la última palabra: a veces cambian de idea al final."
+    },
+    {
+     "id": "gate-a2-listen-11",
+     "type": "LISTEN_SELECT",
+     "question": "Which train does he take?",
+     "say": "The downtown train is very slow today, so I take the bus to work.",
+     "options": [
+      {
+       "text": "the downtown train",
+       "correct": false
+      },
+      {
+       "text": "the bus",
+       "correct": true
+      },
+      {
+       "text": "the uptown train",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u13",
+     "why": "Escucha hasta la última palabra: a veces cambian de idea al final."
+    },
+    {
+     "id": "gate-a2-listen-12",
+     "type": "LISTEN_SELECT",
+     "question": "What does the boss promise?",
+     "say": "Stay two more hours today and I will write your extra hours on paper for you.",
+     "options": [
+      {
+       "text": "free hours",
+       "correct": false
+      },
+      {
+       "text": "extra hours on paper",
+       "correct": true
+      },
+      {
+       "text": "a day off today",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u15",
+     "why": "Horas extra con papel: horas anotadas y por escrito, siempre."
+    }
+   ]
+  },
+  {
+   "id": "speaking",
+   "name": "Hablar en pareja simulada",
+   "minutes": 8,
+   "exercises": [
+    {
+     "id": "gate-a2-speak-1",
+     "type": "SPEAK",
+     "question": "Parte 1 · Tell me about your day yesterday. Marco: Yesterday I… Then I… Finally I… Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "Yesterday I worked in the morning. Then I cooked with my family. Finally I walked in the park.",
+     "answer": "Yesterday I worked in the morning. Then I cooked with my family. Finally I walked in the park.",
+     "accept": [
+      "Yesterday I worked in the morning. Then I cooked with my family. Finally I walked in the park."
+     ],
+     "reviewUnit": "u20",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a2-speak-2",
+     "type": "SPEAK",
+     "question": "Parte 1 · What are your plans for next year? Marco: Next year I want to… because… For example… Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "Next year I want to get a better job because I want to help my family. For example, I study English every night.",
+     "answer": "Next year I want to get a better job because I want to help my family. For example, I study English every night.",
+     "accept": [
+      "Next year I want to get a better job because I want to help my family. For example, I study English every night."
+     ],
+     "reviewUnit": "u20",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a2-speak-3",
+     "type": "SPEAK",
+     "question": "Parte 1 · What do you like doing with your family? Why? Marco: I like… because… We usually… Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "I like cooking with my family because we talk and laugh. We usually cook rice and chicken on Sunday.",
+     "answer": "I like cooking with my family because we talk and laugh. We usually cook rice and chicken on Sunday.",
+     "accept": [
+      "I like cooking with my family because we talk and laugh. We usually cook rice and chicken on Sunday."
+     ],
+     "reviewUnit": "u18",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a2-speak-4",
+     "type": "SPEAK",
+     "question": "Parte 2 · Foto-gustos con Kelffren: park or beach? Which do you like more? Marco: I like the… more because… What about you? Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "I like the park more because it is near my house and my children can play. What about you?",
+     "answer": "I like the park more because it is near my house and my children can play. What about you?",
+     "accept": [
+      "I like the park more because it is near my house and my children can play. What about you?"
+     ],
+     "reviewUnit": "u19",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a2-speak-5",
+     "type": "SPEAK",
+     "question": "Parte 2 · Kelffren dice: 'I like the beach.' Reacciona e invita a decidir: Marco: That sounds good, but… How about…? Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "That sounds good, but the beach is far today. How about the park this Sunday and the beach next month?",
+     "answer": "That sounds good, but the beach is far today. How about the park this Sunday and the beach next month?",
+     "accept": [
+      "That sounds good, but the beach is far today. How about the park this Sunday and the beach next month?"
+     ],
+     "reviewUnit": "u19",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a2-speak-6",
+     "type": "SPEAK",
+     "question": "Parte 2 · Decidan juntos y cierra: Marco: So, we go to… on… because… See you there! Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "So, we go to the park on Sunday because it is near and free. See you there!",
+     "answer": "So, we go to the park on Sunday because it is near and free. See you there!",
+     "accept": [
+      "So, we go to the park on Sunday because it is near and free. See you there!"
+     ],
+     "reviewUnit": "u18",
      "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
     }
    ]
