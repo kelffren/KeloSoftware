@@ -1088,6 +1088,56 @@
    "url": "https://muse.ai/files/1271298526072844/1182719727562387/szu1nz79yvfeoccez3k66aqh/alberson-pieza41-letras-trampa-tanda41-ligero720.mp4",
    "sha256": "1b849cc768eb76698e6ca2570e4d51929eb74cdc02853d890ec8cb9c42946e6c",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza42-20261216",
+   "tipo": "video",
+   "nombre": "Good evening, sir: el saludo segun tu hora",
+   "titulo": "Good evening, sir: el saludo segun tu hora",
+   "fecha": "2026-12-16T18:15:04.902632-05:00",
+   "url": "https://muse.ai/files/1271298526072844/3829827877167275/ol3prcbd9c0cqbdipcx3fypb/alberson-pieza42-saludos-hora-tanda42-ligero720.mp4",
+   "sha256": "72c70a65e97844546afe142415192599922510229f50b2779131bf9d86a30a8c",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza43-20261216",
+   "tipo": "video",
+   "nombre": "Excuse me, please: la cortesia que abre puertas",
+   "titulo": "Excuse me, please: la cortesia que abre puertas",
+   "fecha": "2026-12-16T18:15:05.083123-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1382526077217734/0811592myjwja9w91v6zrtbv/alberson-pieza43-cortesia-tanda43-ligero720.mp4",
+   "sha256": "04a03221b3619a030b4a3781becebdd4d2c71d582c554965cf02003ecd4d3123",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza44-20261216",
+   "tipo": "video",
+   "nombre": "Sorry, I didn't hear you: disculparte bien",
+   "titulo": "Sorry, I didn't hear you: disculparte bien",
+   "fecha": "2026-12-16T18:15:05.369213-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1702143828114438/0q5t6jadiif299izj0j81pr9/alberson-pieza44-disculparse-tanda44-ligero720.mp4",
+   "sha256": "eacb2517e6f59e84e705bc6e2f355749987441cf8cf3b3577a3843150790e07f",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza45-20261216",
+   "tipo": "video",
+   "nombre": "Can you repeat that slowly: que te repitan despacio",
+   "titulo": "Can you repeat that slowly: que te repitan despacio",
+   "fecha": "2026-12-16T18:15:05.571172-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1858705152066727/945kw79ltnfsu4qs09k4jlnl/alberson-pieza45-pedir-repitan-tanda45-ligero720.mp4",
+   "sha256": "13fd5a4a1b02c10c9145f3ae2b9f1727d29a85237ac483c63d7b7b189532e3ec",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza46-20261216",
+   "tipo": "video",
+   "nombre": "What do you mean: no entiendo sin sonar grosero",
+   "titulo": "What do you mean: no entiendo sin sonar grosero",
+   "fecha": "2026-12-16T18:15:05.806437-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1800693930998560/i2qrnn0w8pj38681h12656oo/alberson-pieza46-no-entiendo-tanda46-ligero720.mp4",
+   "sha256": "f32d01b2dc1c9bb69bf57fad535702e922b2aff4c3f8d2f753e6ca2cd864ec41",
+   "modo": "bolsa"
   }
  ]
 }
