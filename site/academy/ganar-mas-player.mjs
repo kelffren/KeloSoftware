@@ -43,7 +43,9 @@ function ttsSpeak(text, rate = 1) {
     try {
       const ss = globalThis.speechSynthesis;
       if (!ss) return resolve(false);
-      ss.cancel();
+      /* ciclo 56 voces: sin cancel() justo antes de speak() (en iPhone sale mudo); solo cortar si ya habla */
+      const wasSpeaking = !!(ss.speaking || ss.pending);
+      if (wasSpeaking) ss.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-US'; u.rate = rate;
       const pick = () => { const v = ss.getVoices().find(v => /^en[-_]US/i.test(v.lang)) || ss.getVoices().find(v => /^en/i.test(v.lang)); if (v) u.voice = v; };
@@ -52,7 +54,8 @@ function ttsSpeak(text, rate = 1) {
       const done = ok => resolve(ok);
       u.onend = () => done(true); u.onerror = () => done(false);
       setTimeout(() => done(true), 9000);
-      ss.speak(u);
+      const go = () => { try { ss.resume?.(); ss.speak(u); } catch { resolve(false); } };
+      if (wasSpeaking) setTimeout(go, 90); else go();
     } catch { resolve(false); }
   });
 }
