@@ -988,6 +988,56 @@
    "url": "https://muse.ai/files/1271298526072844/1932613701418458/lqzzhmxz2hs80xaaa8e4wt3n/alberson-pieza31-entonacion-wh-tanda31-ligero720.mp4",
    "sha256": "aeeae52703171a741a1ad31ebe462dd85eeb7140bbbb0a0d0c88edbeb67d37d8",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza32-20261216",
+   "tipo": "video",
+   "nombre": "ALBERSON 32: THIRTY NOT THIRTEEN",
+   "titulo": "ALBERSON 32: THIRTY NOT THIRTEEN",
+   "fecha": "2026-12-16T16:06:17.916770-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1793399542628298/7i3vebhmqclx58g5dimopux1/alberson-pieza32-trece-treinta-tanda32-ligero720.mp4",
+   "sha256": "ab0fe6a78706039349c9c127b980b80c9a505c9f777c98e1fda82ab59ab305f5",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza33-20261216",
+   "tipo": "video",
+   "nombre": "ALBERSON 33: HUNDRED THOUSAND MILLION",
+   "titulo": "ALBERSON 33: HUNDRED THOUSAND MILLION",
+   "fecha": "2026-12-16T16:06:18.186945-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1556057237583175/p61ngtn5m5w2x3pmjxd3tuvh/alberson-pieza33-numeros-grandes-tanda33-ligero720.mp4",
+   "sha256": "7ddf2e6e6cc5ca4e5ef3886110506e05ea93dbf5fc7ef931d3c0b83692d45e05",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza34-20261216",
+   "tipo": "video",
+   "nombre": "ALBERSON 34: DOLLARS AND CENTS",
+   "titulo": "ALBERSON 34: DOLLARS AND CENTS",
+   "fecha": "2026-12-16T16:06:18.501778-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2161677554709568/xfoulv6h65b0n4o4wql4wnot/alberson-pieza34-dinero-centavos-tanda34-ligero720.mp4",
+   "sha256": "82ce01bdb8abe9fabdc1e89895c8e0576cfdef1cd8a1e4ffe38b7bab4f3efd9f",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza35-20261216",
+   "tipo": "video",
+   "nombre": "ALBERSON 35: HALF PAST SEVEN",
+   "titulo": "ALBERSON 35: HALF PAST SEVEN",
+   "fecha": "2026-12-16T16:06:19.134603-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2121284228548548/ajgj3eg5smap843p1lu4d8ir/alberson-pieza35-la-hora-tanda35-ligero720.mp4",
+   "sha256": "03f8a641850142709d06199a6af22a87eb4dddac83690ae44fa9113df1f5c332",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza36-20261216",
+   "tipo": "video",
+   "nombre": "ALBERSON 36: WEDNESDAY THURSDAY",
+   "titulo": "ALBERSON 36: WEDNESDAY THURSDAY",
+   "fecha": "2026-12-16T16:06:19.529099-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2522711484805195/lot88q0m89e5s79eo01ifzxm/alberson-pieza36-dias-semana-tanda36-ligero720.mp4",
+   "sha256": "cc50fd2f0cccf9184495799b69b5b58ef9e91427bace85c5e6948c6472050bee",
+   "modo": "bolsa"
   }
  ]
 }
