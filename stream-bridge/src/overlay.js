@@ -1,18 +1,18 @@
 'use strict';
 // Capa de pantalla tipo OBS (orden del fundador 2026-12-13: «constrúyelo,
-// esto es potentísimo»): QR + banner premium encima del video, quemados por
+// esto es potentísimo»): desde 2026-12-15 22:18 ET sin QR (orden «Aplícalo
+// al directo y quita el QR»): trío CTA animado 👍 + SUBSCRIBE + 🔔 estilo
+// Talk English (asset cta-trio.mov con alfa, bucle 7 s) quemado por
 // el alimentador ffmpeg de cada episodio. Cambia solo al cambiar de video,
 // sin reiniciar codificador ni destinos. Si algo falla, el motor emite sin
 // capa: el overlay jamás tumba la emisora.
 //
-// Posición (corregida 2026-12-14 sobre frame real Día 6 en directo): los
-// subtítulos quemados de la narración ocupan 2-3 líneas y su primera línea
-// sube hasta ~y=580 en 720p; el banner anterior (y=534, fondo 616) la tapaba.
-// Por eso el banner va a la IZQUIERDA en zona de torsos, con el fondo en
-// y=558: por encima de la primera línea de subtítulos y por debajo de las
-// caras y del chip de decisión del episodio. Si la tarjeta del Modo
-// Audiencia está en pantalla, el banner se oculta (la tarjeta manda) y
-// queda solo el QR abajo a la DERECHA.
+// Posición del trío (Guardián de la Cara, verificado sobre frame real
+// módulo 44): ARRIBA EN EL CENTRO en horizontal, entre título (izquierda)
+// y contador FRASE (derecha), sobre la onda y entre las cabezas; con
+// barra de meta Audiencia baja justo debajo de ella. En vertical arriba
+// en el centro en zona segura (bajo la UI de la plataforma), sin tapar
+// handle ni subtítulos. Sin QR ni texto «Escanea» en ningún perfil.
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -21,7 +21,7 @@ const { pesoDeFecha } = require('./queue');
 const qrcode = require('../public/qrcode.js'); // generador QR ya vendorizado (MIT, Arase)
 
 const CANAL_YOUTUBE = 'https://www.youtube.com/@keloenglish';
-const ETIQUETA_QR = 'Escanea · video completo';
+const ETIQUETA_QR = 'SUBSCRIBE · YouTube @keloenglish'; // sin QR desde 2026-12-15
 
 // Solo enlaces de YouTube de verdad: el QR nunca apunta a otra cosa.
 function youtubeValida(raw) {
@@ -121,22 +121,32 @@ const FUENTES = [
 function buscarFuente(existe = fs.existsSync) { return FUENTES.find((f) => { try { return existe(f); } catch { return false; } }) || null; }
 
 // Geometría según perfil. s = escala respecto a 1280×720.
-function layout(w, h) {
+function layout(w, h, opts = {}) {
   const s = Math.min(w / 1280, h / 720);
   const r = (n) => Math.max(2, Math.round(n * s));
   const vertical = h > w;
-  const qrCard = { w: r(150), h: r(196) };
-  qrCard.x = w - r(24) - qrCard.w;
-  const banner = { x: r(24), h: r(72) };
+  // Con la barra de meta del Modo Audiencia (arriba centro) la tarjeta
+  // baja justo debajo de ella y encoge un poco para no pisar la onda.
+  const conMeta = !vertical && !!opts.conMeta;
+  const qrCard = conMeta ? { w: r(138), h: r(180) } : { w: r(150), h: r(196) };
+  const banner = { x: r(24), h: r(82) };
   banner.w = vertical ? w - r(48) : Math.min(r(640), w - r(24) - qrCard.w - r(48));
-  banner.y = h - r(234); // fondo en h-162 (558 en 720p): libre la 1ª línea de subtítulos
-  qrCard.y = vertical ? banner.y - qrCard.h - r(16) : h - r(24) - qrCard.h;
+  banner.y = h - r(186);
+  // Solo QR (03:29 ET), arriba centro en horizontal (03:55 ET: abajo a la
+  // derecha tapaba la pastilla de Rose); en vertical, arriba a la derecha.
+  qrCard.x = vertical ? w - r(24) - qrCard.w : Math.round((w - qrCard.w) / 2);
+  qrCard.y = vertical ? r(24) : (conMeta ? r(58) : r(14));
+  // Trío CTA: horizontal ~21% del ancho arriba centro; vertical 56% del
+  // ancho en zona segura superior. Asset 560×140 (4:1).
+  const ctaW = vertical ? Math.round(w * 0.56) : r(264);
+  const cta = { w: ctaW, h: Math.round(ctaW / 4), x: Math.round((w - ctaW) / 2),
+    y: vertical ? Math.round(h * 0.075) : (conMeta ? r(58) : r(12)) };
   return {
-    s, banner,
+    s, banner, cta,
     qrCard,
     qr: { x: qrCard.x + r(12), y: qrCard.y + r(10), lado: qrCard.w - r(24) },
-    tituloPx: r(24), linea2Px: r(16), etiquetaPx: r(15),
-    maxTitulo: Math.max(14, Math.floor((banner.w - r(44)) / (r(24) * 0.58))),
+    tituloPx: r(29), linea2Px: r(18), etiquetaPx: r(15),
+    maxTitulo: Math.max(14, Math.floor((banner.w - r(44)) / (r(29) * 0.52))),
   };
 }
 const escTexto = (t) => String(t).replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'").replace(/%/g, '\\%');
@@ -163,8 +173,8 @@ function filtrosAudiencia(p, aud, fuente) {
     if (fuente) out.push(`drawtext=fontfile='${escFuente(fuente)}':text='${escTexto(`META ${aud.meta.actual}/${aud.meta.objetivo} ${aud.meta.tipo}`)}':fontsize=${r(19)}:fontcolor=${marfil}:x=${x}+(${w}-text_w)/2:y=${y + r(8)}`);
   }
   if (aud.tren && fuente) {
-    // Chip del tren encima de la tarjeta QR (derecha, zona de torsos):
-    // arriba en el centro rozaría frentes; aquí no tapa caras ni subtítulos.
+    // Chip del tren abajo a la derecha (zona de torsos): arriba en el
+    // centro rozaría frentes; aquí no tapa caras ni subtítulos.
     const w = r(150), x = p.w - r(24) - w, y = p.h - r(268);
     out.push(`drawbox=x=${x}:y=${y}:w=${w}:h=${r(52)}:color=${vino}:t=fill`,
       `drawbox=x=${x}:y=${y}:w=${w}:h=${r(52)}:color=${dorado}@0.95:t=2`,
@@ -194,25 +204,18 @@ function filtrosAudiencia(p, aud, fuente) {
   return out;
 }
 function filtroOverlay(p, spec, fuente) {
-  const L = layout(p.w, p.h), b = L.banner, c = L.qrCard;
+  const L = layout(p.w, p.h, { conMeta: !!spec.audiencia?.meta }), b = L.banner;
   const vino = '0x3d0a1a@0.90', dorado = '0xc9a24b', marfil = '0xf7f1e3';
   const partes = [
     `[0:v]scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps}[base]`,
-    `[1:v]scale=${L.qr.lado}:${L.qr.lado}:flags=neighbor[qr]`,
+    `[1:v]scale=${L.cta.w}:${L.cta.h}:flags=bilinear,format=rgba[cta]`,
   ];
   if (spec.soloAudiencia) {
-    // Capa QR/banner apagada pero Modo Audiencia jugando: solo su tarjeta.
-    partes.push('[base][qr]overlay=x=-10000:y=-10000:shortest=1[conqr]');
+    // Capa CTA apagada pero Modo Audiencia jugando: solo su tarjeta.
+    partes.push('[base][cta]overlay=x=-10000:y=-10000:shortest=1[conqr]');
   } else {
-    const conTarjeta = !!(spec.audiencia && spec.audiencia.tarjeta);
-    partes.push(
-      (conTarjeta ? '[base]null' :
-      `[base]drawbox=x=${b.x}:y=${b.y}:w=${b.w}:h=${b.h}:color=${vino}:t=fill` +
-      `,drawbox=x=${b.x}:y=${b.y}:w=${b.w}:h=${b.h}:color=${dorado}@0.95:t=2` +
-      `,drawbox=x=${b.x}:y=${b.y}:w=${Math.max(4, Math.round(7 * L.s))}:h=${b.h}:color=${dorado}:t=fill`) +
-      `,drawbox=x=${c.x}:y=${c.y}:w=${c.w}:h=${c.h}:color=0xf7f1e3@0.96:t=fill` +
-      `,drawbox=x=${c.x}:y=${c.y}:w=${c.w}:h=${c.h}:color=${dorado}@0.95:t=2[bg]`,
-      `[bg][qr]overlay=x=${L.qr.x}:y=${L.qr.y}:shortest=1[conqr]`);
+    // Solo trío CTA animado (orden 2026-12-15 22:18 ET): sin QR ni banner.
+    partes.push(`[base][cta]overlay=x=${L.cta.x}:y=${L.cta.y}:shortest=1[conqr]`);
   }
   const aud = filtrosAudiencia(p, spec.audiencia, fuente);
   if (!fuente) { partes.push(`[conqr]${aud.length ? aud.join(',') + ',' : ''}format=yuv420p[v]`); return partes.join(';'); }
@@ -220,19 +223,13 @@ function filtroOverlay(p, spec, fuente) {
   const tx = b.x + Math.round(24 * L.s);
   // Título largo: se encoge la letra antes que cortarlo (Guardián de la
   // Cara: nada de texto montado ni cortado en bordes).
-  const titulo = spec.banner.titulo;
+  const titulo = spec.banner?.titulo || '';
   const tituloPx = titulo.length > L.maxTitulo
     ? Math.max(Math.round(19 * L.s), Math.floor(L.tituloPx * L.maxTitulo / titulo.length)) : L.tituloPx;
   const maxTitulo = Math.floor(L.maxTitulo * L.tituloPx / tituloPx);
-  const bannerTextos = (spec.soloAudiencia || (spec.audiencia && spec.audiencia.tarjeta)) ? [] : [
-    `drawtext=${ff}:text='${escTexto(truncar(titulo, maxTitulo))}':fontsize=${tituloPx}:fontcolor=${marfil}:x=${tx}:y=${b.y + Math.round(10 * L.s)}`,
-    `drawtext=${ff}:text='${escTexto(spec.banner.linea2)}':fontsize=${L.linea2Px}:fontcolor=${dorado}:x=${tx}:y=${b.y + Math.round(42 * L.s)}`,
-  ];
-  const textos = [...bannerTextos, ...(spec.soloAudiencia ? [] : [
-    `drawtext=${ff}:text='Escanea':fontsize=${L.etiquetaPx}:fontcolor=0x3d0a1a:x=${c.x}+(${c.w}-text_w)/2:y=${L.qr.y + L.qr.lado + Math.round(7 * L.s)}`,
-    `drawtext=${ff}:text='video completo':fontsize=${L.etiquetaPx}:fontcolor=0x3d0a1a:x=${c.x}+(${c.w}-text_w)/2:y=${L.qr.y + L.qr.lado + Math.round(29 * L.s)}`,
-  ])];
-  partes.push(`[conqr]${[...textos, ...aud].join(',')},format=yuv420p[v]`);
+  const textos = []; // el trío ya lleva su texto quemado en el asset
+  const extra = [...textos, ...aud];
+  partes.push(`[conqr]${extra.length ? extra.join(',') + ',' : ''}format=yuv420p[v]`);
   return partes.join(';');
 }
 
@@ -243,10 +240,18 @@ function prepararOverlay({ dataDir, videos = [], actual = null, ahora = Date.now
   const banner = datosBanner(actual, ahora);
   const dir = path.join(dataDir, 'overlay');
   fs.mkdirSync(dir, { recursive: true });
-  const hash = crypto.createHash('sha256').update(destino.url).digest('hex').slice(0, 16);
-  const qrPngPath = path.join(dir, `qr-${hash}.png`);
-  if (!fs.existsSync(qrPngPath)) fs.writeFileSync(qrPngPath, qrPng(destino.url));
-  return { ...destino, etiqueta: ETIQUETA_QR, banner, qrPng: qrPngPath };
+  // Asset del trío animado (bucle 7 s con alfa) en data/overlay: data/
+  // nunca lo toca el autoactualizador. La copia canónica vive en el repo
+  // (stream-bridge/assets/cta-trio.mov, la baja el autoactualizador) y se
+  // siembra sola a data/ la primera vez o si se borró. Si ni así existe,
+  // lanza y el motor emite sin capa (jamás QR de repuesto).
+  const ctaAsset = path.join(dir, 'cta-trio.mov');
+  if (!fs.existsSync(ctaAsset)) {
+    const canonico = path.join(__dirname, '..', 'assets', 'cta-trio.mov');
+    if (!fs.existsSync(canonico)) throw new Error('falta asset cta-trio.mov');
+    fs.copyFileSync(canonico, ctaAsset);
+  }
+  return { ...destino, etiqueta: ETIQUETA_QR, banner, qrPng: null, ctaAsset };
 }
 module.exports = { CANAL_YOUTUBE, ETIQUETA_QR, youtubeValida, limpiarTitulo, elegirDestinoQR,
   datosBanner, truncar, qrPng, buscarFuente, layout, filtroOverlay, filtrosAudiencia, prepararOverlay };

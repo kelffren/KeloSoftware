@@ -1,0 +1,21 @@
+{
+  "task": "kelo-libro-grupo-traqueo-20261216",
+  "agent": "muse",
+  "branch": "fix/libro-grupo-traqueado",
+  "seq": 2,
+  "time": "2026-12-16T00:46:42.048441-05:00",
+  "type": "FINISH",
+  "previous": "0001.json",
+  "summary": "Boton de la comunidad pasa por go.keloacademy.com/go/libro-grupo (cuenta clic en OVH, redirige al grupo); destino editable en tracking_links sin tocar la web",
+  "changes": [
+    "site/kelobiblioteca/entrega.mjs: WHATSAPP_URL = go/libro-grupo; flujo backend tambien usa la constante traqueada",
+    "OVH tracking_links: libro-grupo -> chat.whatsapp.com (verificado 302, clic de prueba borrado)",
+    "Registro local kelo-links + semilla backend actualizados"
+  ],
+  "tests": [
+    "node --check entrega.mjs OK",
+    "node --test tests/library-delivery.test.mjs 21/21 PASS",
+    "curl localhost OVH /go/libro-grupo 302 al grupo, evento de prueba eliminado"
+  ],
+  "next": "Verificar en vivo tras deploy Pages que entrega.mjs sirve go/libro-grupo"
+}

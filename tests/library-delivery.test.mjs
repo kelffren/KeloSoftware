@@ -73,10 +73,11 @@ test('lead válido: entrega inmediata con token, descarga y correo enviado', asy
   assert.equal(sent[0].bookSlug, 'el-codigo-del-ingles');
   assert.match(sent[0].html, /Descargar mi libro gratis \(PDF\)/); // link directo del libro en el correo, sí o sí
   assert.match(sent[0].html, /libro-01-el-codigo-del-ingles-telefono\.pdf/);
-  assert.match(sent[0].html, /chat\.whatsapp\.com/); // grupo solo como invitación opcional
+  assert.match(sent[0].html, /go\.keloacademy\.com\/go\/correo-whatsapp/); // grupo traqueado, solo invitación opcional
+  assert.doesNotMatch(sent[0].html, /chat\.whatsapp\.com/); // nunca el directo en el correo
   assert.match(sent[0].html, /opcional/);
   assert.doesNotMatch(sent[0].html + sent[0].text, /desbloquear/i);
-  assert.ok(sent[0].html.indexOf('Descargar mi libro gratis (PDF)') < sent[0].html.indexOf('chat.whatsapp.com'),
+  assert.ok(sent[0].html.indexOf('Descargar mi libro gratis (PDF)') < sent[0].html.indexOf('go.keloacademy.com/go/correo-whatsapp'),
     'descarga primero, grupo después');
 });
 
@@ -176,10 +177,10 @@ test('buildEmail: link directo del libro primero, grupo opcional, sin desbloquea
   assert.ok(withWa.html.includes(`href="${dl}"`), 'CTA al link rastreado del libro');
   assert.match(withWa.html, /opcional, tu libro ya es tuyo/);
   assert.doesNotMatch(withWa.html + withWa.text, /desbloquear|te espera dentro/i);
-  assert.ok(withWa.html.indexOf('Descargar mi libro gratis (PDF)') < withWa.html.indexOf('chat.whatsapp.com'),
+  assert.ok(withWa.html.indexOf('Descargar mi libro gratis (PDF)') < withWa.html.indexOf('go.keloacademy.com/go/correo-whatsapp'),
     'la descarga va antes que el grupo');
   assert.ok(withWa.text.indexOf(dl) > -1
-    && withWa.text.indexOf(dl) < withWa.text.indexOf('chat.whatsapp.com'),
+    && withWa.text.indexOf(dl) < withWa.text.indexOf('go.keloacademy.com/go/correo-whatsapp'),
     'texto: primero el libro, luego el grupo opcional');
   // Sin downloadUrl rastreado, el CTA cae al enlace de entrega:
   const plain = buildEmail({name:'Ana', book, deliveryUrl:'https://ejemplo/entrega', whatsappUrl:''});

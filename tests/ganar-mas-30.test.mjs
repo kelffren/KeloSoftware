@@ -833,87 +833,6 @@ test('mejora 36/50: mapa Tu ruta en oro hasta tu día, resto en penumbra (enganc
   assert.ok(css.includes('.gm-gold-path{'), '.gm-gold-path{');
 });
 
-test('mejora 37/50: cofre semanal al completar 5 días, frase de la calle (enganche)', async () => {
-  const { readFileSync } = await import('node:fs');
-  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
-  assert.ok(ui.includes('mejora 37/50 enganche'), 'mejora 37/50 enganche');
-  assert.ok(ui.includes('Cofre semanal'), 'Cofre semanal');
-  assert.ok(css.includes('.gm-weekchest{'), '.gm-weekchest{');
-});
-
-test('mejora 38/50: tarjetas de repaso memoria con volteo y sonido (enganche)', async () => {
-  const { readFileSync } = await import('node:fs');
-  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
-  assert.ok(ui.includes('mejora 38/50 enganche'), 'mejora 38/50 enganche');
-  assert.ok(ui.includes('Memoria de hoy'), 'Memoria de hoy');
-  assert.ok(css.includes('.gm-mem-card.is-flipped'), '.gm-mem-card.is-flipped');
-});
-
-test('mejora 39/50: duelo contra tu yo de ayer, tu tiempo a batir (enganche)', async () => {
-  const { readFileSync } = await import('node:fs');
-  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
-  assert.ok(ui.includes('mejora 39/50 enganche'), 'mejora 39/50 enganche');
-  assert.ok(ui.includes('Duelo contra tu yo de ayer'), 'Duelo contra tu yo de ayer');
-  assert.ok(css.includes('.gm-duel{'), '.gm-duel{');
-});
-
-test('mejora 40/50: liga semanal sana contra tu propio récord (enganche)', async () => {
-  const { readFileSync } = await import('node:fs');
-  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
-  assert.ok(ui.includes('mejora 40/50 enganche'), 'mejora 40/50 enganche');
-  assert.ok(ui.includes('Liga semanal'), 'Liga semanal');
-  assert.ok(css.includes('.gm-league{'), '.gm-league{');
-});
-
-test('mejora 41/50: frase del día en portada con Escuchar, cambia cada día (enganche)', async () => {
-  const { readFileSync } = await import('node:fs');
-  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
-  assert.ok(ui.includes('mejora 41/50 enganche'), 'mejora 41/50 enganche');
-  assert.ok(ui.includes('Escuchar la de hoy'), 'Escuchar la de hoy');
-  assert.ok(css.includes('.gm-daily{'), '.gm-daily{');
-});
-
-test('mejora 42/50: álbum de escenas completadas, colección que se llena (enganche)', async () => {
-  const { readFileSync } = await import('node:fs');
-  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
-  assert.ok(ui.includes('mejora 42/50 enganche'), 'mejora 42/50 enganche');
-  assert.ok(ui.includes('Tu álbum de escenas'), 'Tu álbum de escenas');
-  assert.ok(css.includes('.gm-album-grid{'), '.gm-album-grid{');
-});
-
-test('mejora 43/50: insignias por hitos reales, primera llamada y primer jefe (enganche)', async () => {
-  const { readFileSync } = await import('node:fs');
-  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
-  assert.ok(ui.includes('mejora 43/50 enganche'), 'mejora 43/50 enganche');
-  assert.ok(ui.includes('Primera llamada'), 'Primera llamada');
-  assert.ok(css.includes('.gm-badge.is-got{'), '.gm-badge.is-got{');
-});
-
-test('mejora 44/50: árbol de palabras, cada rama en oro (enganche)', async () => {
-  const { readFileSync } = await import('node:fs');
-  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
-  assert.ok(ui.includes('mejora 44/50 enganche'), 'mejora 44/50 enganche');
-  assert.ok(ui.includes('Tu árbol de palabras'), 'Tu árbol de palabras');
-  assert.ok(css.includes('.gm-tree-leaf.is-gold{'), '.gm-tree-leaf.is-gold{');
-});
-
-test('mejora 45/50: recordatorio a tu hora con la frase tapada (enganche)', async () => {
-  const { readFileSync } = await import('node:fs');
-  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
-  assert.ok(ui.includes('mejora 45/50 enganche'), 'mejora 45/50 enganche');
-  assert.ok(ui.includes('¿Te acuerdas? Destapar y escuchar'), '¿Te acuerdas? Destapar y escuchar');
-  assert.ok(css.includes('.gm-remind{'), '.gm-remind{');
-});
-
 test('mejora 46/50: ambiente sonoro real por escena bajo la voz (enganche)', async () => {
   const { readFileSync } = await import('node:fs');
   const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
@@ -958,23 +877,18 @@ test('mejora 50/50: final de semana cinematográfico con tu voz (enganche)', asy
   assert.ok(css.includes('.gm-weekfilm-strip{'), '.gm-weekfilm-strip{');
 });
 
-test('ciclo 54: certificado de protagonista al cerrar el Día 30 (secuencia)', async () => {
-  const { readFileSync } = await import('node:fs');
-  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
-  assert.ok(player.includes('ciclo 54 enganche'), 'ciclo 54 enganche');
-  assert.ok(player.includes('CERTIFICADO DE PROTAGONISTA'), 'CERTIFICADO DE PROTAGONISTA');
-  assert.ok(css.includes('.gm-cert{'), '.gm-cert{');
-});
-
-test('ciclo 55: frase de bolsillo de hoy para usar en la calle (secuencia)', async () => {
+test('orden fundador 2026-12-16: fuera del curso NO, dentro de la lección SÍ (candado)', async () => {
   const { readFileSync } = await import('node:fs');
   const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
-  assert.ok(ui.includes('ciclo 55 enganche'), 'ciclo 55 enganche');
-  assert.ok(ui.includes('FRASE DE BOLSILLO DE HOY'), 'FRASE DE BOLSILLO DE HOY');
-  assert.ok(ui.includes('La usé hoy en la calle'), 'La usé hoy en la calle');
-  assert.ok(css.includes('.gm-pocket{'), '.gm-pocket{');
+  for (const fuera of ['Tu álbum de escenas','Liga semanal','Duelo contra tu yo de ayer','FRASE DE BOLSILLO','Memoria de hoy','Cofre semanal','Insignias de tu vida real','Tu árbol de palabras','gm-daily','gm-remind'])
+    assert.ok(!ui.includes(fuera), 'fuera de la home: '+fuera);
+  assert.ok(!player.includes('CERTIFICADO DE PROTAGONISTA'), 'sin certificado');
+  for (const cls of ['.gm-album{','.gm-league{','.gm-duel{','.gm-pocket{','.gm-cert{'])
+    assert.ok(!css.includes(cls), 'sin CSS lavado: '+cls);
+  assert.ok(ui.includes('ciclo 57 enganche'), 'dentro: entrada KeloLingo sigue');
+  assert.ok(player.includes('mejora 46/50 enganche'), 'dentro: ambiente de escena sigue');
 });
 
 test('ciclo 56: voces que suenan, clip de la casa primero y sin cancel mudo (secuencia)', async () => {
@@ -988,4 +902,141 @@ test('ciclo 56: voces que suenan, clip de la casa primero y sin cancel mudo (sec
   assert.ok(audio.includes('cancelledAt + 90') && audio.includes('setTimeout(go, wait)'), 'sin cancel justo antes de speak');
   assert.ok(audio.includes('Tu teléfono no dio voz'), 'aviso visible si no hay voz');
   assert.ok(css.includes('.gm-voice-note{'), '.gm-voice-note{');
+});
+
+test('ciclo 57: entrada KeloLingo, la frase suena sola al entrar al Paso 2 (secuencia)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(ui.includes('ciclo 57 enganche'), 'ciclo 57 enganche');
+  assert.ok(ui.includes('Escúchala: suena sola al entrar'), 'chip visible de entrada');
+  assert.ok(ui.includes('voiceOn&&page.isConnected'), 'no suena si silencias o sales');
+  assert.ok(css.includes('.gm-autoplay-chip{'), '.gm-autoplay-chip{');
+});
+
+
+test('WOW 1/100 escena viva: personajes parpadean 2-4 s', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 1/100'), 'WOW 1 presente');
+  assert.ok(player.includes('2000 + Math.random() * 2000'), 'ritmo 2-4 s');
+  assert.ok(css.includes('.gm-fig--blink .gm-lid{'), 'parpado visible');
+});
+
+test('WOW 2/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 2/100'), "WOW 2 player.includes('WOW 2/100')");
+  assert.ok(player.includes("classList.toggle('gm-talking'"), 'WOW 2 player.includes("classList.toggle(\'gm-ta');
+  assert.ok(css.includes('@keyframes gm-lip'), "WOW 2 css.includes('@keyframes gm-lip')");
+});
+
+test('WOW 3/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 3/100'), "WOW 3 player.includes('WOW 3/100')");
+  assert.ok(player.includes('gm-look-left'), "WOW 3 player.includes('gm-look-left')");
+  assert.ok(css.includes('.gm-fig.gm-look-right .gm-fig-art{'), "WOW 3 css.includes('.gm-fig.gm-look-right .gm-");
+});
+
+test('WOW 4/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 4/100'), "WOW 4 player.includes('WOW 4/100')");
+  assert.ok(player.includes('1568, 2093'), "WOW 4 player.includes('1568, 2093')");
+  assert.ok(css.includes('@keyframes gm-bell-swing'), "WOW 4 css.includes('@keyframes gm-bell-swing')");
+});
+
+test('WOW 5/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 5/100'), "WOW 5 player.includes('WOW 5/100')");
+  assert.ok(player.includes('gm-door-light--open'), "WOW 5 player.includes('gm-door-light--open')");
+  assert.ok(css.includes('.gm-door-light--open{'), "WOW 5 css.includes('.gm-door-light--open{')");
+});
+
+test('WOW 7/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 7/100'), "WOW 7 player.includes('WOW 7/100')");
+  assert.ok(player.includes('gm-parallax-touch'), "WOW 7 player.includes('gm-parallax-touch')");
+  assert.ok(css.includes('.gm-stage-bg.gm-parallax-touch{'), "WOW 7 css.includes('.gm-stage-bg.gm-parallax-t");
+});
+
+test('WOW 8/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 8/100'), "WOW 8 player.includes('WOW 8/100')");
+  assert.ok(player.includes('the counter'), "WOW 8 player.includes('the counter')");
+  assert.ok(css.includes('.gm-obj--open{'), "WOW 8 css.includes('.gm-obj--open{')");
+});
+
+test('WOW 9/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 9/100'), "WOW 9 player.includes('WOW 9/100')");
+  assert.ok(player.includes('gm-kf--alive'), "WOW 9 player.includes('gm-kf--alive')");
+  assert.ok(css.includes('@keyframes gm-kf-breath'), "WOW 9 css.includes('@keyframes gm-kf-breath')");
+});
+
+test('WOW 10/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 10/100'), "WOW 10 player.includes('WOW 10/100')");
+  assert.ok(player.includes('gm-kf--pointing'), "WOW 10 player.includes('gm-kf--pointing')");
+  assert.ok(css.includes('.gm-kf--pointing .gm-kf-point{'), "WOW 10 css.includes('.gm-kf--pointing .gm-kf-po");
+});
+
+test('WOW 11/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 11/100'), "WOW 11 player.includes('WOW 11/100')");
+  assert.ok(player.includes('gm-pushin'), "WOW 11 player.includes('gm-pushin')");
+  assert.ok(css.includes('@keyframes gm-pushin'), "WOW 11 css.includes('@keyframes gm-pushin')");
+});
+
+test('WOW 12/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 12/100'), "WOW 12 player.includes('WOW 12/100')");
+  assert.ok(player.includes('gm-daylight--dusk'), "WOW 12 player.includes('gm-daylight--dusk')");
+  assert.ok(css.includes('.gm-daylight--night{'), "WOW 12 css.includes('.gm-daylight--night{')");
+});
+
+test('WOW 13/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 13/100'), "WOW 13 player.includes('WOW 13/100')");
+  assert.ok(player.includes('gm-dust'), "WOW 13 player.includes('gm-dust')");
+  assert.ok(css.includes('@keyframes gm-dust-float'), "WOW 13 css.includes('@keyframes gm-dust-float')");
+});
+
+test('WOW 14/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 14/100'), "WOW 14 player.includes('WOW 14/100')");
+  assert.ok(player.includes('gm-you-avatar'), "WOW 14 player.includes('gm-you-avatar')");
+  assert.ok(css.includes('.gm-you-edit{'), "WOW 14 css.includes('.gm-you-edit{')");
+});
+
+test('WOW 15/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 15/100'), "WOW 15 player.includes('WOW 15/100')");
+  assert.ok(player.includes('gm-smile'), "WOW 15 player.includes('gm-smile')");
+  assert.ok(css.includes('.gm-smile .gm-mouth{'), "WOW 15 css.includes('.gm-smile .gm-mouth{')");
 });

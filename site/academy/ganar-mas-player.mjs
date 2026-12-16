@@ -132,6 +132,16 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const youArt = el('span', undefined, 'gm-fig-art'); youArt.innerHTML = protagonistArt();
   const profLabel = (plan.profile?.name || '').trim();
   youFig.append(youArt, el('figcaption', profLabel ? profLabel.toUpperCase() + ' · TÚ' : 'TÚ · PROTAGONISTA', 'gm-fig-name'));
+  /* WOW 14/100 escena viva: tu avatar con tu inicial y tu nombre editable tocando el lápiz */
+  const youName = youFig.querySelector('.gm-fig-name');
+  const youAvatar = el('span', (profLabel || 'T').slice(0, 1).toUpperCase(), 'gm-you-avatar'); youAvatar.setAttribute('aria-hidden', 'true');
+  const youEdit = btn('✎', () => { const input = el('input', undefined, 'gm-you-input'); input.value = profLabel; input.maxLength = 24;
+      input.setAttribute('aria-label', 'Tu nombre en la escena'); youName.replaceChildren(input);
+      const save = () => { const name = input.value.trim().slice(0, 24); if (!name) return;
+        try { const p = readPlan(storage); writePlan(storage, { ...p, profile: { ...(p.profile || {}), name } }); } catch {}
+        youName.textContent = name.toUpperCase() + ' · TÚ'; youAvatar.textContent = name.slice(0, 1).toUpperCase(); };
+      input.addEventListener('change', save); input.addEventListener('blur', save); input.focus(); }, 'gm-you-edit');
+  youEdit.setAttribute('aria-label', 'Editar tu nombre'); youFig.append(youAvatar, youEdit);
   const mentorBand = el('div', undefined, 'gm-mentor-band');
   const kfWrap = el('div', undefined, 'gm-kf'); kfWrap.setAttribute('aria-label', 'Kelffren, tu mentor');
   const mentorText = el('div', undefined, 'gm-mentor-text');
@@ -155,8 +165,33 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* mejora 46/50 enganche: ambiente sonoro real por escena, bajo la voz — cada lugar suena a su lugar */
   const AMB_TXT = { calle: '♪ Ambiente: tu calle, tráfico lejos', deli: '♪ Ambiente: el deli, campanita de la puerta', tienda: '♪ Ambiente: la tienda, campanita al entrar', clinica: '♪ Ambiente: la clínica, sala en calma', oficina: '♪ Ambiente: la oficina, teclas lejos', apartamento: '♪ Ambiente: tu apartamento, la casa respira', telefono: '♪ Ambiente: la llamada, línea abierta' };
   const ambChip = el('span', AMB_TXT[loc0.ambience] || '♪ Ambiente de la escena', 'gm-amb-chip');
+  /* WOW 8/100 escena viva: objetos de la escena etiquetados en inglés al tocarlos, se oyen */
+  const OBJ = { tienda: [['the counter', 'el mostrador', 18, 30], ['the shelf', 'el estante', 50, 16], ['the door', 'la puerta', 82, 30]],
+    deli: [['the menu', 'el menú', 50, 14], ['the counter', 'el mostrador', 20, 30], ['the coffee', 'el café', 80, 34]],
+    calle: [['the street', 'la calle', 50, 18], ['the train', 'el tren', 80, 30], ['the corner', 'la esquina', 18, 32]],
+    oficina: [['the desk', 'el escritorio', 24, 32], ['the boss', 'el jefe', 76, 26], ['the schedule', 'el horario', 50, 14]],
+    clinica: [['the doctor', 'el médico', 76, 26], ['the pharmacy', 'la farmacia', 22, 30], ['the appointment', 'la cita', 50, 14]],
+    apartamento: [['the rent', 'la renta', 50, 14], ['the kitchen', 'la cocina', 20, 30], ['the key', 'la llave', 80, 32]],
+    telefono: [['the phone', 'el teléfono', 50, 20], ['the number', 'el número', 22, 32], ['the message', 'el mensaje', 78, 32]] }[loc0.ambience] || [];
+  OBJ.forEach(([en, es, x, y]) => { const dot = btn('✦', () => { try { narrator.unlock(); } catch {}
+      dot.textContent = en + ' · ' + es; dot.classList.add('gm-obj--open'); speakPhrase(en); }, 'gm-obj');
+    dot.style.left = x + '%'; dot.style.top = y + '%'; dot.setAttribute('aria-label', 'Objeto: ' + en + ', ' + es + '. Toca para oírlo');
+    frame.append(dot); });
   ambChip.setAttribute('aria-hidden', 'true'); frame.append(ambChip);
   root.append(stage);
+  /* WOW 5/100 escena viva: la puerta se abre y entra luz al empezar la escena */
+  const doorLight = el('div', undefined, 'gm-door-light'); doorLight.setAttribute('aria-hidden', 'true'); frame.append(doorLight);
+  /* WOW 12/100 escena viva: la luz de la escena sigue tu hora real, amanecer/día/atardecer/noche */
+  const dayLight = el('div', undefined, 'gm-daylight'); dayLight.setAttribute('aria-hidden', 'true');
+  const hr = new Date().getHours();
+  dayLight.classList.add(hr < 6 || hr >= 21 ? 'gm-daylight--night' : hr < 10 ? 'gm-daylight--dawn' : hr >= 17 ? 'gm-daylight--dusk' : 'gm-daylight--day');
+  frame.append(dayLight);
+  /* WOW 13/100 escena viva: polvo dorado flotando en la luz de la escena */
+  if (!reduced()) for (let i = 0; i < 16; i++) { const mote = el('span', undefined, 'gm-dust'); mote.setAttribute('aria-hidden', 'true');
+    mote.style.left = (4 + Math.random() * 92) + '%'; mote.style.top = (18 + Math.random() * 70) + '%';
+    mote.style.animationDelay = (-Math.random() * 9) + 's'; mote.style.animationDuration = (7 + Math.random() * 6) + 's';
+    frame.append(mote); }
+  later(() => doorLight.classList.add('gm-door-light--open'), 350); later(() => doorLight.remove(), 3400);
   try { kfScene = createKelffrenScene(kfWrap, { base: '../assets/kelffren-escena/', initial: 'saluda' }); } catch { kfScene = null; }
   if (!kfScene) { const f = el('img', undefined, 'gm-kf-fallback'); f.src = KELFFREN.saludo; f.alt = 'Kelffren, tu mentor'; kfWrap.append(f); }
   narrator = createNarrator({ storage, bubble: mentorBubble });
@@ -168,6 +203,16 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (event.target.matches('audio[controls]')) { narrator.cancel(); stopCourseVoice(); }
   }, true);
   root.addEventListener('pointerdown', () => narrator.unlock(), { once: true });
+  /* WOW 4/100 escena viva: campanita de verdad al abrir la escena (tienda/deli), suena en tu primer toque */
+  if (['tienda', 'deli'].includes(loc0.ambience)) { const bell = el('span', '🔔', 'gm-door-bell'); bell.setAttribute('aria-hidden', 'true'); frame.append(bell); later(() => bell.remove(), 2600); }
+  root.addEventListener('pointerdown', () => { if (!['tienda', 'deli'].includes(loc0.ambience)) return;
+    try { if (storage.getItem('kelo-ganar-mas-cine-sound') === 'off') return;
+      const AC = globalThis.AudioContext || globalThis.webkitAudioContext; const ctx = new AC(); ctx.resume?.();
+      [1568, 2093].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; o.type = 'sine';
+        const t0 = ctx.currentTime + i * 0.16; g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.055, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.1);
+        o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + 1.2); });
+      setTimeout(() => { try { ctx.close(); } catch {} }, 1800); } catch {} }, { once: true });
   const body = el('div', undefined, 'gm30-body'); root.append(body);
   /* Cámara, reacción de Kelffren y háptica suave: el lenguaje de la serie. */
   const CAMERAS = ['open', 'scene', 'freeze', 'freeze', 'soft', 'turn', 'practice', 'decide', 'exam', 'credits'];
@@ -178,8 +223,15 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (speaker === 'none') speakerChip.hidden = true;
   }
   function setSpeaker(who) { // 'tu' | 'otro' | 'kelffren'
+  /* WOW 2/100 escena viva: boca que se mueve al hablar, ritmo irregular tipo amplitud de voz */
+  [charArt, youArt].forEach(art => { const m = el('span', undefined, 'gm-mouth'); m.setAttribute('aria-hidden', 'true'); art.append(m); });
     stage.dataset.speaker = who;
     stage.classList.toggle('gm-zoom-speaker', who !== 'none'); // mejora 48/50 enganche: la cámara se acerca suave a quien habla
+    stage.classList.remove('gm-pushin'); if (who !== 'none') { void stage.offsetWidth; stage.classList.add('gm-pushin'); } /* WOW 11/100 push-in cinematográfico lento al que habla */
+    charFig.classList.toggle('gm-talking', who === 'otro'); youFig.classList.toggle('gm-talking', who === 'tu'); /* WOW 2/100 lip-sync */
+    /* WOW 3/100 escena viva: tú miras a quien habla, ella te mira a ti cuando hablas tú */
+    youFig.classList.toggle('gm-look-left', who === 'otro'); charFig.classList.toggle('gm-look-right', who === 'tu');
+    charFig.classList.toggle('gm-look-right', who === 'kelffren'); youFig.classList.toggle('gm-look-left', who === 'kelffren');
     /* Sin chip duplicado: la etiqueta completa bajo cada retrato + la luz de foco ya dicen
      * quién habla. El chip solo aparece cuando habla Kelffren desde la banda de mentor. */
     speakerChip.hidden = true;
@@ -231,11 +283,25 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   kfWrap.append(reactBadge);
   /* mejora 47/50 enganche: Kelffren vivo en cada pantalla — mira hacia tu toque y parpadea */
   const kfLid = el('span', undefined, 'gm-kf-lid'); kfLid.setAttribute('aria-hidden', 'true'); kfWrap.append(kfLid);
+  kfWrap.classList.add('gm-kf--alive'); /* WOW 9/100 escena viva: Kelffren respira y se balancea, nunca estatua */
+  /* WOW 10/100 escena viva: Kelffren señala la frase activa cuando suena en pantalla */
+  const kfPoint = el('span', '👉', 'gm-kf-point'); kfPoint.setAttribute('aria-hidden', 'true'); kfWrap.append(kfPoint);
+  /* WOW 1/100 escena viva: los personajes de la escena parpadean cada 2-4 s, cada uno a su ritmo */
+  [charArt, youArt].forEach(art => { ['gm-lid gm-lid--l', 'gm-lid gm-lid--r'].forEach(c => { const lid = el('span', undefined, c); lid.setAttribute('aria-hidden', 'true'); art.append(lid); }); });
+  function blinkFig(fig) { if (disposed || reduced()) return; fig.classList.add('gm-fig--blink');
+    later(() => fig.classList.remove('gm-fig--blink'), 170);
+    later(() => blinkFig(fig), 2000 + Math.random() * 2000); }
+  later(() => blinkFig(charFig), 900); later(() => blinkFig(youFig), 1600);
   root.addEventListener('pointerdown', e => { try { const r = kfWrap.getBoundingClientRect();
     const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / Math.max(1, innerWidth / 2)));
     kfWrap.style.setProperty('--kf-look', (dx * 7).toFixed(1) + 'px'); kfWrap.classList.add('gm-kf--looking');
     later(() => kfWrap.classList.remove('gm-kf--looking'), 1600); } catch {} });
   every(() => { if (disposed || reduced()) return; kfWrap.classList.add('gm-kf--blink');
+  /* WOW 7/100 escena viva: parallax leve del fondo siguiendo tu toque */
+  root.addEventListener('pointerdown', e => { try { if (reduced()) return;
+    const dx = (e.clientX / Math.max(1, innerWidth) - .5) * -14, dy = (e.clientY / Math.max(1, innerHeight) - .5) * -8;
+    stageBg.style.setProperty('--gm-px', dx.toFixed(1) + 'px'); stageBg.style.setProperty('--gm-py', dy.toFixed(1) + 'px');
+    stageBg.classList.add('gm-parallax-touch'); } catch {} });
     later(() => kfWrap.classList.remove('gm-kf--blink'), 180); }, 3400);
   const REACT_TXT = { acierto: ['¡Eso!', '¡Así se dice!', '¡Lo tienes!'], fallo: ['Casi…', 'Piensa conmigo', 'Otra vez, tú puedes'], completa: ['¡Episodio ganado!'] };
   function reactFx(kind) {
@@ -261,6 +327,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (kind === 'fallo') resetCombo();
     if (kind === 'fallo') sessionFails++;
     react(kind === 'acierto' ? 'celebra' : 'piensa');
+    if (kind === 'acierto') { charFig.classList.add('gm-smile'); later(() => charFig.classList.remove('gm-smile'), 2600); } /* WOW 15/100 el cliente sonríe si aciertas */
     reactFx(kind);
     if (kind === 'acierto') sparkleBurst();
     if (kind === 'acierto') pulseFx('acierto'); // mejora 49/50: se siente en la mano y se ve
@@ -271,6 +338,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   function showSubs(en, es) {
     duckAmbience(true); later(() => duckAmbience(false), 2600); // mejora 46/50: el ambiente baja solo bajo la voz de la escena
     stageSubs.hidden = false; stage.classList.add('has-subs'); subEs.textContent = es;
+    kfWrap.classList.add('gm-kf--pointing'); later(() => kfWrap.classList.remove('gm-kf--pointing'), 2800); /* WOW 10/100 señala la frase */
     /* mejora 15/50 enganche: karaoke — la palabra se ilumina al ritmo de la voz nativa */
     const words = String(en || '').split(/\s+/).filter(Boolean);
     subEn.replaceChildren(...words.flatMap((w, i) => i ? [document.createTextNode(' '), el('span', w, 'gm-karaoke-word')] : [el('span', w, 'gm-karaoke-word')]));
@@ -1479,24 +1547,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         box.append(el('p', '🎙️ Y esta es tu voz sobre el montaje: «' + bestTake.phrase + '»', 'gm-weekfilm-txt'), a); }
       else box.append(el('p', '🎙️ La próxima semana tu voz grabada suena sobre este montaje.', 'gm-weekfilm-txt'));
       card.append(box);
-    }
-    /* ciclo 54 enganche (secuencia tras las 50): certificado de protagonista al cerrar el Día 30 —
-     * colección visible con tu nombre, tu XP y tu mejor frase; compartir lleva solo texto. */
-    if (!isReview && d.n >= 30) {
-      const cert = el('div', undefined, 'gm-cert');
-      cert.append(el('p', '🎓 CERTIFICADO DE PROTAGONISTA', 'gm-cert-kicker'),
-        el('strong', (plan.profile?.name || '').trim() || 'Protagonista KELO', 'gm-cert-name'),
-        el('p', 'Completó los 30 días de Inglés para Ganar Más · ' + (plan.xp || 0) + ' XP · conversación real de 10 minutos sin ayuda.', 'gm-cert-txt'),
-        el('p', bestTake ? 'Tu frase de graduación: «' + bestTake.phrase + '» (' + bestTake.score + '/100)' : 'Tu frase de graduación: «' + d.voice + '»', 'gm-cert-phrase'),
-        el('p', 'Firmado · Kelffren, tu mentor · @keloacademy', 'gm-cert-sign'));
-      const shareCert = btn(undefined, async () => {
-        const txt = '🎓 Completé los 30 días de Inglés para Ganar Más (' + (plan.xp || 0) + ' XP). Ya converso en inglés en los temas de mi vida. · @keloacademy';
-        try { if (navigator.share) { await navigator.share({ text: txt }); return; } throw 0; }
-        catch { try { await navigator.clipboard.writeText(txt); shareCert.querySelector('span').textContent = 'Copiado · pégalo donde quieras'; } catch {} }
-      }, 'gm-cert-share');
-      shareCert.append(icon('share', 18), el('span', 'Compartir mi certificado'));
-      cert.append(shareCert);
-      card.append(cert);
     }
     /* mejora 32/50 enganche: el problema de la siguiente escena, justo antes de «Seguir ahora» */
     if (!isReview && d.n < 30 && onNext) {

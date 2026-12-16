@@ -1,0 +1,19 @@
+{
+  "task": "kelo-correo-whatsapp-traqueo-20261216",
+  "agent": "muse",
+  "branch": "fix/libro-grupo-traqueado",
+  "seq": 2,
+  "time": "2026-12-16T00:54:17.152009-05:00",
+  "type": "FINISH",
+  "previous": "0001.json",
+  "summary": "Correo de entrega y reenvio llevan go/correo-whatsapp (cuenta clic, redirige al grupo); secuencia de 7 correos no menciona WhatsApp, nada que cambiar ahi",
+  "changes": [
+    "src/library/delivery.mjs: EMAIL_WHATSAPP_URL en buildEmail html+texto; whatsappUrl queda como interruptor",
+    "tests: correo sin chat.whatsapp directo, con go/correo-whatsapp",
+    "OVH tracking_links correo-whatsapp -> grupo (302 verificado, clic prueba borrado); registro kelo-links y semilla actualizados"
+  ],
+  "tests": [
+    "node --test tests/library-delivery.test.mjs 21/21 PASS"
+  ],
+  "next": "Manual Deploy Render kelo-software-inbox y verificar Live"
+}

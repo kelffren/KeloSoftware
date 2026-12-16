@@ -1,0 +1,27 @@
+{
+  "task": "20261216-muse-kelolingo-denso-12",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-12-a2-u17",
+  "base": "9eddef1bb0e0895b31dc376c014b79d5061908b2",
+  "summary": "Ciclo 12 del bucle A1-C1: Unidad 17 A2 casa y renta con detalle (4 lecciones nivel A2 visible, explicación niño-8 ≤240 sin jerga, 10 tipos escuchar/hablar/leer/escribir, examen de unidad 16 preguntas automático, jefe-trampa barato solo efectivo sin recibo -> no pagues sin verlo y sin recibo por escrito, preparación invisible A2 Key en comentarios). Densidad 538 palabras/204 frases/68 lecciones/748 ejercicios + 29 tareas puerta A1. Tests 41/41, pasada alumno 68 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; explicaciones nuevas con respaldo voz del teléfono, sin encolar ni recoger audios.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261216-muse-kelolingo-denso-12/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-denso-11"
+  ],
+  "next": "Ciclo 13: Unidad 18 A2 (familia y comunidad con detalle); sin voz clon",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-16T06:04:29.000Z",
+  "previous": null
+}

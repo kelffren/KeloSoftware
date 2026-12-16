@@ -29,6 +29,7 @@ class Station {
     this.maxTimer = null;
     this.overlayInfo = null;   // capa de pantalla: a qué apunta el QR ahora
     this.currentOffset = 0;    // segundos ya sonados al (re)arrancar el alimentador
+    this.flv = null;           // cabecera+secuencias FLV para destinos tardíos
   }
   log(line) {
     const keys = [...this.dests.values()].map((d) => d.plainKey).filter(Boolean);
@@ -68,13 +69,10 @@ class Station {
     this.startedAt = Date.now();
     this.feedErrors = 0;
     this.log(`emisora «${this.cfg.name}» en vivo (${this.cfg.profile}${this.cfg.loop ? ', bucle' : ''})`);
+    this.flv = phone ? null : { buf: Buffer.alloc(0), header: null, seq: new Map() };
     this.master.stdout.on('data', (chunk) => {
-      for (const d of this.dests.values()) {
-        if (d.proc && d.proc.stdin.writable) {
-          if (d.proc.stdin.writableLength > 8 * 1024 * 1024) { this.log(`destino ${d.name}: demasiado lento, reiniciando`); d.proc.kill('SIGKILL'); }
-          else d.proc.stdin.write(chunk);
-        }
-      }
+      if (phone) { this._forwardRaw(chunk); return; }
+      for (const tag of flvTags(this.flv, chunk)) this._forwardTag(tag);
     });
     this.master.stderr.on('data', (b) => {
       const s = b.toString();
@@ -90,7 +88,7 @@ class Station {
       }
     });
     for (const id of this.cfg.destinationIds) this.startDest(id);
-    if (!phone) this.playCurrent(this.queue.start());
+    if (!phone) this.playCurrent(this._primerVideo());
     if (this.cfg.maxMinutes > 0) {
       this.maxTimer = setTimeout(() => { this.log('duración máxima alcanzada, deteniendo'); this.stop(); }, this.cfg.maxMinutes * 60000);
     }
@@ -172,7 +170,7 @@ class Station {
         this.log(`video «${v.name}» no se pudo reproducir, salto al siguiente`);
         if (this.feedErrors >= Math.max(3, this.queue.library.length)) { this.log('demasiados videos ilegibles, deteniendo'); this.stop(); return; }
       } else this.feedErrors = 0;
-      this.playCurrent(this.queue.advance());
+      this.playCurrent(this._siguienteVideo());
     });
     this.log(`ahora: ${v.name}`);
   }
@@ -213,6 +211,12 @@ class Station {
       return { mode, live: false };
     }
     const playNow = this.queue.add(videoId, mode, v.fecha);
+    // DJ: el forzado manda, pero queda en el historial/reserva central
+    // para que ninguna otra emisora lo ponga encima ni en 60 min.
+    try {
+      if (playNow) this.ctx.dj?.registrarInicio(this, playNow);
+      else if (this.queue.forcedNext) this.ctx.dj?.reservar(this, this.queue.forcedNext);
+    } catch {}
     if (playNow) {
       const oldV = this.feederV, oldA = this.feederA;
       this.feederV = null; this.feederA = null; // su exit ya no avanza la cola
@@ -228,13 +232,84 @@ class Station {
     if (!this.queue) return null;
     const name = (id) => (id ? (this.ctx.getVideo(id)?.name || id) : null);
     const p = this.queue.peek();
+    // Con DJ el «siguiente» es el previsto por el planificador central
+    // (la bolsa local ya no decide); forzado sigue saliendo de la cola.
+    let next = p.next; let resto = p.queue;
+    if (this._conDJ() && !this.queue.forcedNext) {
+      try { next = this.ctx.dj.prever(this)?.videoId || null; resto = []; } catch {}
+    }
     return {
       current: p.current ? { id: p.current, name: name(p.current), peso: p.pesos[p.current] || 1,
         sinceSec: this.currentSince ? Math.floor((Date.now() - this.currentSince) / 1000) : 0 } : null,
-      next: p.next ? { id: p.next, name: name(p.next), peso: p.pesos[p.next] || 1 } : null,
-      queue: p.queue.map((id) => ({ id, name: name(id), peso: p.pesos[id] || 1 })),
+      next: next ? { id: next, name: name(next), peso: p.pesos[next] || 1 } : null,
+      queue: resto.map((id) => ({ id, name: name(id), peso: p.pesos[id] || 1 })),
       libraryCount: p.library.length,
     };
+  }
+
+  // --- DJ Overdrive central (ctx.dj, ver dj.js) ---------------------------
+  // Con DJ y bucle, el siguiente clip lo asigna el planificador central
+  // (ningún clip repetido entre emisoras en 60 min ni simultáneo); la cola
+  // viva sigue mandando en los forzados ahora/siguiente. Sin DJ o sin
+  // bucle, comportamiento de siempre, pero el inicio se registra en el
+  // historial del DJ para que las demás emisoras lo esquiven.
+  _conDJ() { return !!(this.ctx.dj && this.cfg.loop !== false); }
+  _primerVideo() {
+    if (this._conDJ()) {
+      try {
+        const id = this.ctx.dj.pedir(this);
+        if (id) { this.queue.current = id; this.queue.lastPlayed = id; return id; }
+      } catch (e) { this.log(`DJ falló al arrancar, uso la bolsa: ${e.message}`); }
+    }
+    const id = this.queue.start();
+    if (id) try { this.ctx.dj?.registrarInicio(this, id); } catch {}
+    return id;
+  }
+  _siguienteVideo() {
+    if (this.queue.forcedNext) {
+      const id = this.queue.advance(); // forzado del fundador: manda siempre
+      try { this.ctx.dj?.registrarInicio(this, id); } catch {}
+      return id;
+    }
+    if (this._conDJ()) {
+      try {
+        const id = this.ctx.dj.pedir(this);
+        if (id) { this.queue.current = id; this.queue.lastPlayed = id; return id; }
+      } catch (e) { this.log(`DJ falló, uso la bolsa: ${e.message}`); }
+    }
+    const id = this.queue.advance();
+    if (id) try { this.ctx.dj?.registrarInicio(this, id); } catch {}
+    return id;
+  }
+
+  _forwardRaw(chunk) {
+    for (const d of this.dests.values()) {
+      if (d.proc && d.proc.stdin.writable) {
+        if (d.proc.stdin.writableLength > 8 * 1024 * 1024) { this.log(`destino ${d.name}: demasiado lento, reiniciando`); d.proc.kill('SIGKILL'); }
+        else d.proc.stdin.write(chunk);
+      }
+    }
+  }
+  // Destino que entra/reconecta a mitad de directo: sin cabecera FLV ni
+  // sequence headers su ffmpeg muere («could not find codec parameters»,
+  // visto 2026-12-14 al conectar YouTube con Kick ya en vivo). Se le
+  // reenvían cabecera+secuencias y los tags desde un límite limpio, con
+  // timestamps rebasados a su entrada.
+  _forwardTag(tag) {
+    const ts = flvTagTs(tag);
+    for (const d of this.dests.values()) {
+      if (!d.proc || !d.proc.stdin.writable) continue;
+      if (d.proc.stdin.writableLength > 8 * 1024 * 1024) {
+        this.log(`destino ${d.name}: demasiado lento, reiniciando`); d.proc.kill('SIGKILL'); continue;
+      }
+      if (d.flvProc !== d.proc) {
+        if (!this.flv?.header) continue;
+        d.flvProc = d.proc; d.flvBase = ts;
+        d.proc.stdin.write(this.flv.header);
+        for (const seq of this.flv.seq.values()) d.proc.stdin.write(flvRetag(seq, 0));
+      }
+      d.proc.stdin.write(flvRetag(tag, Math.max(0, ts - d.flvBase)));
+    }
   }
   startDest(destId) {
     const dest = this.ctx.getDestination(destId);
@@ -255,7 +330,7 @@ class Station {
     const okTimer = setTimeout(() => { if (d.proc === proc) { d.state = 'conectado'; d.connectedAt = Date.now(); this.log(`${dest.name}: conectado`); } }, 3000);
     proc.on('exit', (code) => {
       clearTimeout(okTimer);
-      if (d.proc === proc) d.proc = null;
+      if (d.proc === proc) { d.proc = null; d.flvProc = null; }
       if (!d.enabled || this.state !== 'en-vivo') { d.state = 'detenido'; return; }
       d.state = 'reintentando';
       d.restarts += 1;
@@ -265,17 +340,18 @@ class Station {
     });
   }
   feedPhone(chunk) { if (this.master?.stdin?.writable) this.master.stdin.write(chunk); }
-  stopDest(destId) {
+  stopDest(destId, motivo) {
     const d = this.dests.get(destId);
     if (!d) return;
     d.enabled = false;
     if (d.timer) clearTimeout(d.timer);
     if (d.proc) d.proc.kill('SIGTERM');
     d.state = 'detenido';
-    this.log(`${d.name}: detenido por el usuario`);
+    this.log(`${d.name}: detenido${motivo ? ` (${motivo})` : ' por el usuario'}`);
   }
   stop() {
     this.state = 'detenida';
+    try { this.ctx.dj?.liberar(this); } catch {}
     if (this.maxTimer) clearTimeout(this.maxTimer);
     for (const id of [...this.dests.keys()]) this.stopDest(id);
     for (const f of [this.feederV, this.feederA]) if (f) try { f.kill('SIGKILL'); } catch {}
@@ -299,4 +375,41 @@ class Station {
     };
   }
 }
-module.exports = { Station };
+
+// --- FLV: troceo por tags y replay para destinos tardíos ------------------
+function flvTagTs(tag) {
+  return (tag[4] << 16 | tag[5] << 8 | tag[6] | tag[7] << 24) >>> 0;
+}
+function flvRetag(tag, ts) {
+  const out = Buffer.from(tag);
+  out[4] = (ts >> 16) & 0xff; out[5] = (ts >> 8) & 0xff;
+  out[6] = ts & 0xff; out[7] = (ts >> 24) & 0xff;
+  return out;
+}
+// Alimenta el parser con chunks arbitrarios; devuelve tags completos y
+// cachea cabecera + metadata/sequence headers en state.
+function flvTags(state, chunk) {
+  state.buf = state.buf.length ? Buffer.concat([state.buf, chunk]) : chunk;
+  const tags = [];
+  if (!state.header) {
+    if (state.buf.length < 13) return tags;
+    if (state.buf.toString('ascii', 0, 3) !== 'FLV') { state.buf = Buffer.alloc(0); return tags; }
+    state.header = Buffer.from(state.buf.subarray(0, 13));
+    state.buf = state.buf.subarray(13);
+  }
+  for (;;) {
+    if (state.buf.length < 11) break;
+    const size = state.buf[1] << 16 | state.buf[2] << 8 | state.buf[3];
+    const total = 11 + size + 4;
+    if (state.buf.length < total) break;
+    const tag = Buffer.from(state.buf.subarray(0, total));
+    state.buf = state.buf.subarray(total);
+    const type = tag[0]; const data = tag.subarray(11, 11 + size);
+    if (type === 18 && !state.seq.has('meta')) state.seq.set('meta', tag);
+    else if (type === 9 && size > 1 && (data[0] & 0x0f) === 7 && data[1] === 0) state.seq.set('avc', tag);
+    else if (type === 8 && size > 1 && (data[0] >> 4) === 10 && data[1] === 0) state.seq.set('aac', tag);
+    tags.push(tag);
+  }
+  return tags;
+}
+module.exports = { Station, flvTags, flvRetag, flvTagTs };

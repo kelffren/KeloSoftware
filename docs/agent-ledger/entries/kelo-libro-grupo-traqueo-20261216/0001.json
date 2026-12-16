@@ -1,0 +1,13 @@
+{
+  "task": "kelo-libro-grupo-traqueo-20261216",
+  "agent": "muse",
+  "branch": "fix/libro-grupo-traqueado",
+  "seq": 1,
+  "time": "2026-12-16T00:46:42.048441-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Traqueador go/libro-grupo en boton Unirme a la comunidad de la pagina del libro (orden fundador 2026-12-16)",
+  "changes": [],
+  "tests": [],
+  "next": "Codigo creado en BD OVH y verificado 302 al grupo; cambiar entrega.mjs y publicar"
+}

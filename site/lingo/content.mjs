@@ -358,6 +358,54 @@ export const CURRICULUM = [
       [['cover my shift', 'cubrir mi turno', 'KÁ-ver mai SHIFT'], ['swap shifts', 'cambiar turnos', 'SUAP SHIFTS'], ['sick day', 'día por enfermedad', 'SIK DÉI'], ['vacation', 'vacaciones', 'vei-KÉI-shon'], ['report', 'reporte / informe', 'ri-PÓRT'], ['problem', 'problema', 'PRÓ-blem'], ['done', 'terminado / listo', 'DON'], ['check', 'revisar', 'CHEK']],
       [['Can you cover my shift on Sunday?', '¿Puedes cubrir mi turno el domingo?', 'kan yu KÁ-ver mai SHIFT on SÁN-dei'], ['I need a sick day tomorrow', 'Necesito un día por enfermedad mañana', 'ai NID a SIK DÉI tu-MÓ-rou'], ['Please put my extra hours in writing', 'Por favor pon mis horas extra por escrito', 'PLIS put mai ÉX-tra ÁU-ers in RÁI-ting']]),
   ], 'A2'),
+  // Unidad 16 · A2 salud con detalle, preparación invisible: LISTEN =
+  // síntoma, hora de la pastilla y resultado sin perder el dato final
+  // (A2 Key); SELECT/ASSIST = leer la etiqueta de la medicina; ORDER =
+  // pasos de la visita en orden; SPEAK = contar qué te duele con razón;
+  // WRITE = mensaje corto a la clínica. Jefe-trampa (u16l4): te dicen
+  // toma dos si duele mucho -> la dosis no se dobla, se pregunta antes.
+  U('u16', 'Unidad 16 · Salud con detalle', 'Cuenta qué te duele, toma tu medicina bien y entiende tus resultados', [
+    L('u16l1', 'Qué te duele y desde cuándo', 'En la clínica, contándole a la enfermera',
+      'Te duele la espalda desde ayer: di I have back pain since yesterday. Decir qué duele y desde cuándo ayuda al doctor a cuidarte bien y rápido.',
+      [['headache', 'dolor de cabeza', 'JED-eik'], ['back pain', 'dolor de espalda', 'BAK PÉIN'], ['sore throat', 'dolor de garganta', 'SOR ZRÓUT'], ['dizzy', 'mareado', 'DÍ-si'], ['nausea', 'náusea / ganas de vomitar', 'NÓ-sha'], ['rash', 'salpullido en la piel', 'RASH'], ['swelling', 'hinchazón', 'SUÉ-ling'], ['since yesterday', 'desde ayer', 'SINS YÉS-ter-dei']],
+      [['I have back pain since yesterday', 'Tengo dolor de espalda desde ayer', 'ai JAV BAK PÉIN SINS YÉS-ter-dei'], ['I feel dizzy with nausea today', 'Me siento mareado con náusea hoy', 'ai FIL DÍ-si uiz NÓ-sha tu-DÉI'], ['The swelling started this morning', 'La hinchazón empezó esta mañana', 'da SUÉ-ling STÁR-ted dis MÓR-ning']]),
+    L('u16l2', 'Tu medicina bien tomada', 'En la farmacia, leyendo la etiqueta',
+      'La etiqueta dice una pastilla dos veces al día con comida. Si la tomas a tu manera, no cura igual: sigue la etiqueta como un mapa, paso a paso.',
+      [['pill', 'pastilla', 'PIL'], ['dose', 'dosis / cantidad de una vez', 'DÓUS'], ['twice a day', 'dos veces al día', 'TUÁIS a DÉI'], ['take with food', 'tomar con comida', 'téik uiz FUD'], ['refill', 'relleno de tu medicina', 'ri-FIL'], ['side effect', 'efecto malo de la medicina', 'SÁID i-FEKT'], ['do not drive', 'no manejes', 'du nat DRÁIV'], ['instructions', 'instrucciones', 'in-STRÁK-shons']],
+      [['Take one pill twice a day', 'Toma una pastilla dos veces al día', 'téik uan PIL TUÁIS a DÉI'], ['Please take it with food', 'Por favor tómala con comida', 'PLIS téik it uiz FUD'], ['I need a refill this week', 'Necesito un relleno esta semana', 'ai NID a ri-FIL dis UÍK']]),
+    L('u16l3', 'Pruebas y resultados', 'Esperando tus resultados en la clínica',
+      'Te sacan sangre hoy y el resultado llega el viernes. Pregunta when are my results ready y vuelve a tu cita de control aunque te sientas mejor.',
+      [['blood test', 'prueba de sangre', 'BLAD TEST'], ['blood pressure', 'presión de la sangre', 'BLAD PRÉ-shor'], ['x-ray', 'radiografía / foto de los huesos', 'EX-rei'], ['nurse', 'enfermera o enfermero', 'NERS'], ['results', 'resultados', 'ri-SÁLTS'], ['follow up', 'cita de control', 'FÓ-lou AP'], ['referral', 'pase a otro doctor', 'ri-FÉ-ral'], ['lab', 'laboratorio', 'LAB']],
+      [['When are my results ready?', '¿Cuándo están listos mis resultados?', 'juen ar mai ri-SÁLTS RÉ-di'], ['The nurse checks my blood pressure', 'La enfermera revisa mi presión', 'da NERS CHEKS mai BLAD PRÉ-shor'], ['I need a follow up next month', 'Necesito una cita de control el próximo mes', 'ai NID a FÓ-lou AP NEXT MONT']]),
+    L('u16l4', 'La dosis no se dobla', 'En casa, con dolor y la pastilla en la mano',
+      'Te duele mucho y un amigo dice toma dos pastillas. No: la dosis no se dobla sin preguntar. Di can I take two y llama a la clínica primero.',
+      [['urgent care', 'clínica rápida sin cita', 'ÉR-yent KÉAR'], ['copay', 'lo que pagas tú en la visita', 'KÓU-pei'], ['generic', 'medicina igual y más barata', 'ye-NÉ-rik'], ['brand name', 'nombre de marca', 'BRAND NÉIM'], ['warning', 'aviso de cuidado', 'UÓR-ning'], ['call the doctor', 'llama al doctor', 'KOL da DÓK-tor'], ['chest pain', 'dolor en el pecho', 'CHEST PÉIN'], ['breathing', 'respirar / respiración', 'BRÍ-ding']],
+      [['Can I take two pills today?', '¿Puedo tomar dos pastillas hoy?', 'kan ai téik TU PILS tu-DÉI'], ['Is generic medicine the same?', '¿La medicina genérica es la misma?', 'is ye-NÉ-rik MÉ-di-sin da SÉIM'], ['Chest pain is a warning, call the doctor', 'El dolor en el pecho es un aviso, llama al doctor', 'CHEST PÉIN is a UÓR-ning, KOL da DÓK-tor']]),
+  ], 'A2'),
+  // Unidad 17 · A2 casa y renta con detalle, preparación invisible: LISTEN =
+  // precio, servicios incluidos y fecha de mudanza sin perder el dato final
+  // (A2 Key); SELECT/ASSIST = leer el anuncio y el contrato; ORDER = pasos
+  // para rentar en orden; SPEAK = pedir un arreglo con razón; WRITE = mensaje
+  // corto al casero. Jefe-trampa (u17l4): apartamento barato, solo efectivo
+  // y sin recibo -> no pagues sin verlo y sin recibo por escrito.
+  U('u17', 'Unidad 17 · Casa y renta con detalle', 'Busca casa, entiende tu contrato y pide arreglos sin perder tu dinero', [
+    L('u17l1', 'Buscar tu apartamento', 'Mirando anuncios en el teléfono, café en mano',
+      'Ves un anuncio bonito y barato. Antes de enamorarte pregunta are utilities included: si luz y agua van aparte, la renta real es más alta.',
+      [['for rent', 'se renta', 'for RENT'], ['studio', 'apartamento de un solo cuarto', 'STÚ-di-ou'], ['one bedroom', 'un cuarto para dormir', 'uan BÉD-rum'], ['utilities included', 'luz y agua incluidos', 'yu-TÍ-li-tis in-KLÚ-ded'], ['broker fee', 'cargo del corredor', 'BRÓU-ker FI'], ['viewing', 'visita para ver la casa', 'VIÚ-ing'], ['move in', 'mudarse a vivir', 'MUV IN'], ['neighborhood', 'barrio', 'NÉI-bor-jud']],
+      [['Is this apartment for rent?', '¿Este apartamento se renta?', 'is dis a-PÁRT-ment for RENT'], ['Are utilities included in the rent?', '¿La luz y el agua están incluidos en la renta?', 'ar yu-TÍ-li-tis in-KLÚ-ded in da RENT'], ['Can I see it this Saturday?', '¿Puedo verlo este sábado?', 'kan ai SI it dis SÁ-ter-dei']]),
+    L('u17l2', 'Tu contrato sin sorpresas', 'En la mesa, leyendo el contrato con calma',
+      'El contrato dice cuánto pagas y cuándo. Busca tu due date y el late fee: pagar un día tarde puede costarte dinero extra cada mes.',
+      [['lease renewal', 'renovar el contrato', 'LIS ri-NÚ-al'], ['rent increase', 'subida de la renta', 'RENT ÍN-kris'], ['late fee', 'cargo por pagar tarde', 'LÉIT FI'], ['due date', 'fecha de pago', 'DU DÉIT'], ['tenant', 'inquilino, el que renta', 'TÉ-nant'], ['notice', 'aviso con tiempo', 'NÓU-tis'], ['month to month', 'mes a mes, sin contrato largo', 'MONZ tu MONZ'], ['security deposit', 'depósito de seguridad', 'si-KIÚ-ri-ti di-PÓ-sit']],
+      [['When is the rent due date?', '¿Cuál es la fecha de pago de la renta?', 'juen is da RENT DU DÉIT'], ['How much is the late fee?', '¿Cuánto es el cargo por pagar tarde?', 'jau MACH is da LÉIT FI'], ['I need thirty days notice', 'Necesito aviso de treinta días', 'ai NID ZÉR-ti DÉIS NÓU-tis']]),
+    L('u17l3', 'Arreglos en tu casa', 'La cocina con una gotera, cubeta en el piso',
+      'Cae agua del techo y pones una cubeta. Di there is a leak in the kitchen y pide tu arreglo por escrito, con fecha, para que no se olvide.',
+      [['leak', 'gotera / fuga de agua', 'LIK'], ['clogged drain', 'desagüe tapado', 'KLOGD DRÉIN'], ['no hot water', 'sin agua caliente', 'NÓU JOT UÓ-ter'], ['heating', 'calefacción / calor de la casa', 'JÍ-ting'], ['radiator', 'radiador', 'RÉI-di-ei-tor'], ['superintendent', 'encargado del edificio', 'sú-per-in-TÉN-dent'], ['work order', 'orden de arreglo', 'UÉRK ÓR-der'], ['exterminator', 'el que mata insectos', 'ex-TÉR-mi-nei-tor']],
+      [['There is a leak in the kitchen', 'Hay una gotera en la cocina', 'déar is a LIK in da KÍ-chen'], ['We have no hot water today', 'Hoy no tenemos agua caliente', 'ui JAV NÓU JOT UÓ-ter tu-DÉI'], ['Please send the superintendent tomorrow', 'Por favor manda al encargado mañana', 'PLIS SEND da sú-per-in-TÉN-dent tu-MÓ-rou']]),
+    L('u17l4', 'Barato sin recibo, no', 'Un anuncio demasiado bueno, solo efectivo',
+      'Te ofrecen casa barata pero solo efectivo y sin recibo. Di I need a written receipt: si no hay recibo ni visita, tu dinero puede desaparecer.',
+      [['cash only', 'solo efectivo', 'KASH ÓUN-li'], ['written receipt', 'recibo por escrito', 'RÍ-ten ri-SÍT'], ['scam', 'estafa / trampa de dinero', 'SKAM'], ['too good to be true', 'demasiado bueno para ser verdad', 'TU GUD tu bi TRU'], ['verify', 'comprobar que es verdad', 'VÉ-ri-fai'], ['wire transfer', 'envío de dinero al instante', 'UÁIAR TRÁNS-fer'], ['in person', 'en persona, cara a cara', 'in PÉR-son'], ['walk away', 'irte sin pagar', 'UOK a-UÉI']],
+      [['I need a written receipt, please', 'Necesito un recibo por escrito, por favor', 'ai NID a RÍ-ten ri-SÍT, PLIS'], ['Can I see the apartment in person?', '¿Puedo ver el apartamento en persona?', 'kan ai SI di a-PÁRT-ment in PÉR-son'], ['Cash only with no receipt is a scam', 'Solo efectivo sin recibo es una estafa', 'KASH ÓUN-li uiz NÓU ri-SÍT is a SKAM']]),
+  ], 'A2'),
 ];
 
 
