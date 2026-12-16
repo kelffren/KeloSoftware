@@ -27,7 +27,7 @@ const DEFAULT_MAX_BYTES = 2 * 1024 * 1024 * 1024; // 2 GiB por video
 const permanent = (msg) => Object.assign(new Error(msg), { permanent: true });
 
 // Calidades que Muse puede pedir por manifiesto (perfiles de lib.js).
-const CALIDADES = ['horizontal', 'horizontal720', 'vertical', 'vertical720'];
+const CALIDADES = ['horizontal', 'horizontal720', 'horizontal480', 'horizontal360', 'vertical', 'vertical720'];
 // Modo Audiencia: Muse interactúa con la audiencia solo cuando el fundador
 // se lo manda (un comando) y el puente lo ejecuta idempotente por id.
 const ACCIONES_AUDIENCIA = ['activar', 'desactivar', 'reto_ahora', 'votacion_ahora', 'anunciar', 'meta'];

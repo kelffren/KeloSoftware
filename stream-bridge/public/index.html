@@ -137,30 +137,30 @@ border-radius:20px;border:2px solid var(--bronce);color:var(--vino);background:#
 <section class="card banner-publica" id="bannerPublica">
  <h2>Estás en la página pública</h2>
  <p class="nota" style="font-size:15.5px">Esto <b>NO es tu panel</b>: es solo la puerta de entrada.<br>
- Tu panel vive en tu PC. Escanea su QR y entras directo, sin escribir nada.</p>
+ Tu panel vive en tu servidor KELO. Entra con tu código de emparejamiento.</p>
  <p class="nota"><button class="del" id="btnOtrasFormas" type="button" style="color:var(--vino);font-weight:700">Otras formas de entrar ›</button></p>
 </section>
 <section class="card" id="cardTuPc" style="display:none;text-align:center;border-color:var(--bronce)">
- <h2>💻 Tu PC · KELO Stream</h2>
- <p class="nota" style="font-size:15.5px">Este iPhone ya está enlazado con tu PC. Entra directo, sin QR ni código.</p>
+ <h2>🖥️ Tu servidor · KELO Stream</h2>
+ <p class="nota" style="font-size:15.5px">Este iPhone ya está enlazado con tu servidor KELO. Entra directo, sin código.</p>
  <button class="btn salir" id="btnEntrarPc" type="button">Entrar a mi panel</button>
- <p class="nota" style="margin-top:10px">¿No entra? Tu PC pudo cambiar de dirección: escanea su QR aquí abajo o usa los 2 números que muestra.</p>
+ <p class="nota" style="margin-top:10px">¿No entra? Usa el código de emparejamiento de tu servidor KELO aquí abajo.</p>
 </section>
 
 <section class="card oculto" id="qrCard">
  <h2>📱 Tu iPhone entra escaneando esto</h2>
  <div id="qrBox"></div>
- <p class="nota" style="text-align:center">Abre la cámara del iPhone, apunta al código y toca el enlace. Entras ya emparejado, sin escribir nada. (Mismo WiFi que esta PC.)</p>
+ <p class="nota" style="text-align:center">Abre la cámara del iPhone, apunta al código y toca el enlace. Entras ya emparejado, sin escribir nada. (Tu servidor KELO, desde cualquier red.)</p>
  <p id="qrEstado">Esperando tu iPhone…</p>
  <div id="qrDatos"></div>
  <p id="qrRescate"></p>
 </section>
 <section class="card" id="conexion">
- <h2>Entra con el código de tu PC</h2>
- <label>Código de emparejamiento (el de 6 dígitos que muestra tu PC)</label>
+ <h2>Entra a tu panel del servidor</h2>
+ <label>Código de emparejamiento de tu servidor KELO (6 dígitos)</label>
  <input id="pairCode" inputmode="numeric" placeholder="123456">
  <button class="btn" id="btnPair">Entrar a mi panel ✓</button>
- <p class="nota" style="text-align:center;font-size:15.5px;margin-top:16px"><b>¿Ya estabas dentro y te sacó?</b><br>Escribe los 2 números que salen en tu PC:</p>
+ <p class="nota" style="text-align:center;font-size:15.5px;margin-top:16px"><b>¿Ya estabas dentro y te sacó?</b><br>Escribe los 2 números de rescate de tu servidor:</p>
  <div class="rescate-cajas"><input id="rescate1" inputmode="numeric" maxlength="1" aria-label="Primer número"><input id="rescate2" inputmode="numeric" maxlength="1" aria-label="Segundo número"></div>
 
  <details style="margin-top:12px"><summary class="nota">Conexión avanzada (servidor con HTTPS)</summary>
@@ -169,13 +169,13 @@ border-radius:20px;border:2px solid var(--bronce);color:var(--vino);background:#
  <label>Token de administrador</label>
  <input id="bridgeToken" type="password" placeholder="Token del servidor">
  <button class="btn sec" id="btnConnect">Conectar con token</button></details>
- <p class="nota" id="connState">Sin conectar. Todo se guarda solo en este navegador.</p>
+ <p class="nota" id="connState">Sin conectar. Al entrar una vez, este navegador queda emparejado con tu servidor y no te lo vuelve a pedir.</p>
 </section>
 
 <div id="panel" class="oculto" style="display:grid;gap:16px">
 <section class="card" id="quickCard" style="text-align:center">
  <h2 style="font-size:24px">Tu directo</h2>
- <p class="nota" id="quickInfo">Sin conectar todavía: empareja tu teléfono con el QR o escribe el código de tu PC.</p>
+ <p class="nota" id="quickInfo">Sin conectar todavía: empareja tu teléfono con el código de tu servidor KELO.</p>
  <button class="btn salir" id="btnQuick">▶ SALIR EN VIVO</button>
  <p class="nota" id="quickState"></p>
  <p class="nota" id="museState"></p>
@@ -230,8 +230,15 @@ border-radius:20px;border:2px solid var(--bronce);color:var(--vino);background:#
 
  <label class="switch-row"><input type="checkbox" id="overlayToggle" checked>
  <span><b>Capa de pantalla: QR + banner</b><br>
- <span class="nota">Encima del video sale el título del episodio y un código QR al video completo en YouTube, para que quien te ve en Kick caiga en YouTube en un toque. Cambia solo con cada episodio.</span></span></label>
+ <span class="nota">Encima del video sale la animación de suscribirse a YouTube (me gusta, SUBSCRIBE y campana), para que quien te ve en Kick caiga en YouTube. Sin código QR.</span></span></label>
  <p class="nota" id="overlayState"></p>
+</details>
+<details class="card acordeon"><summary>Ciclos YouTube 11:55 · Facebook 7:55</summary>
+
+ <label class="switch-row"><input type="checkbox" id="cicloYtToggle" checked>
+ <span><b>Cerrar y reabrir cada destino solo (YouTube 11:55, Facebook 7:55)</b><br>
+ <span class="nota">YouTube solo archiva directos de menos de 12 horas (solo lo archivado público cuenta para Partner) y Facebook corta a las 8 horas. Cada destino se cierra a su hora, espera unos minutos a que archive y se reabre solo con la misma clave; los demás destinos no se tocan. Si pulsas DETENER en una emisora, sus ciclos no se reabren.</span></span></label>
+ <p class="nota" id="cicloYtState"></p>
 </details>
 <details class="card acordeon"><summary>Actualizaciones</summary>
 
@@ -268,6 +275,7 @@ border-radius:20px;border:2px solid var(--bronce);color:var(--vino);background:#
  <div id="destinations"></div>
  <label>1 · Toca la plataforma</label>
  <div class="plat">
+  <button type="button" data-plat="kick" class="sel">K Kick</button>
   <button type="button" data-plat="youtube">▶ YouTube</button>
   <button type="button" data-plat="facebook">f Facebook</button>
   <button type="button" data-plat="tiktok">♪ TikTok</button>
@@ -282,13 +290,13 @@ border-radius:20px;border:2px solid var(--bronce);color:var(--vino);background:#
   <option value="tiktok">TikTok</option>
   <option value="instagram">Instagram</option>
   <option value="otro">Otro RTMP</option>
-  <option value="kick" disabled>Kick — fase final (próximamente)</option>
+  <option value="kick" selected>Kick</option>
  </select>
  <label>URL del servidor RTMP</label>
  <input id="dUrl2" placeholder="rtmp://a.rtmp.youtube.com/live2">
  </details>
  <label>Nombre (ej. YouTube canal principal)</label>
- <input id="dName" placeholder="YouTube — KELO English">
+ <input id="dName" value="Kick — keloenglish" placeholder="Kick — keloenglish">
  <p class="nota" id="dNote"></p>
  <label>3 · Pega aquí tu clave (una sola vez, queda guardada)</label>
  <input id="dKey" type="password" placeholder="Pega la clave aquí" style="font-size:19px;padding:16px">
@@ -305,6 +313,8 @@ border-radius:20px;border:2px solid var(--bronce);color:var(--vino);background:#
   <div><label>Formato</label>
    <select id="sProfile"><option value="horizontal">Horizontal 1080p (YouTube/Facebook)</option>
    <option value="horizontal720">Horizontal 720p (equipo justo)</option>
+   <option value="horizontal480">Horizontal 480p (6 emisoras)</option>
+   <option value="horizontal360">Horizontal 360p (pruebas)</option>
    <option value="vertical">Vertical 1080p (TikTok/Instagram)</option>
    <option value="vertical720">Vertical 720p (equipo justo)</option></select></div>
   <div><label>Duración máxima</label>
@@ -418,7 +428,7 @@ function render(){
     const pill={conectado:'vivo',conectando:'espera',reintentando:'espera',detenido:'off'};
     return `<div class="card" style="margin-bottom:12px;background:#fffdf8">
      <div class="row"><div><b style="font-size:17px">${esc(st.name)}</b>
-     <div class="meta">${st.profile==='vertical'?'Vertical 1080×1920':'Horizontal 1920×1080'}${st.loop?' · bucle':''}${st.maxMinutes?' · máx '+dur(st.maxMinutes*60):''}</div></div>
+     <div class="meta">${({horizontal:'Horizontal 1920×1080',horizontal720:'Horizontal 1280×720',horizontal480:'Horizontal 854×480',horizontal360:'Horizontal 640×360',vertical:'Vertical 1080×1920',vertical720:'Vertical 720×1280'})[st.profile]||st.profile}${st.loop?' · bucle':''}${st.maxMinutes?' · máx '+dur(st.maxMinutes*60):''}</div></div>
      ${live&&st.status.queue?`<div style="background:#f7f2ea;border:1px solid #e3d5bd;border-radius:12px;padding:10px 12px;margin-top:10px">
        <div><span class="pill vivo">AHORA</span> <b>${esc(st.status.queue.current?.name||'—')}</b>${chipPeso(st.status.queue.current?.peso||1)} <span class="meta">· lleva ${dur(st.status.queue.current?.sinceSec||0)}</span></div>
        <div style="margin-top:4px"><span class="pill espera">SIGUIENTE</span> ${esc(st.status.queue.next?.name||'—')}${chipPeso(st.status.queue.next?.peso||1)}</div>
@@ -446,7 +456,7 @@ $('dPlatform').onchange=()=>{delete $('dUrl2').dataset.touched;syncPreset()};
 $('dUrl2').oninput=e=>e.target.dataset.touched=1;
 
 $('btnPair').onclick=async()=>{
-  const code=$('pairCode').value.trim(); if(!code) return msg('Pon el código de 6 dígitos de tu PC.');
+  const code=$('pairCode').value.trim(); if(!code) return msg('Pon el código de 6 dígitos de tu servidor KELO.');
   try{ const r=await fetch(location.origin+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,metodo:window.__metodoPair||'Código'})});
     const j=await r.json(); if(!r.ok) throw new Error(j.error);
     base=location.origin; token=j.token; $('btnConnect').click();
@@ -455,7 +465,7 @@ $('btnPair').onclick=async()=>{
 $('btnConnect').onclick=async()=>{
   if($('bridgeUrl').value.trim()) base=$('bridgeUrl').value.trim();
   if($('bridgeToken').value.trim()) token=$('bridgeToken').value.trim();
-  if(!base||!token) return msg('Empareja con el código de tu PC o pon dirección y token.');
+  if(!base||!token) return msg('Empareja con el código de tu servidor KELO o pon dirección y token.');
   try{ await refresh();
     localStorage.setItem('keloStreamUrl',base); localStorage.setItem('keloStreamToken',token);
     $('panel').classList.remove('oculto'); $('connState').textContent='Conectado ✓';
@@ -534,6 +544,16 @@ async function refreshQuick(){
   const ka=quick.keepAwake||{enabled:true};
   $('keepAwakeToggle').checked=ka.enabled!==false;
   $('overlayToggle').checked=quick.overlay!==false;
+  const cy=quick.cicloYoutube;
+  if(cy){ $('cicloYtToggle').checked=cy.enabled!==false;
+    const hora=ms=>new Date(ms).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'});
+    const linea=c=>{ const plat=c.plataforma==='facebook'?'Facebook 7:55':'YouTube 11:55';
+      return c.fase==='emitiendo'?plat+' · '+c.destino+' ('+c.emisora+') · cierre y reapertura a las '+hora(c.cierrePrevisto)+' (quedan '+dur(c.restanteSec||0)+')'
+        :c.fase==='pausa'?plat+' · '+c.destino+' ('+c.emisora+') · archivado, reapertura a las '+hora(c.pausaHasta)
+        :plat+' · '+c.destino+' ('+c.emisora+') · reabriendo con la misma clave…'; };
+    $('cicloYtState').textContent=cy.enabled===false?'Ciclos automáticos pausados: YouTube/Facebook no se cerrarán solos.'
+      :(cy.ciclos&&cy.ciclos.length)?cy.ciclos.map(linea).join(' · ')
+      :'Esperando a que YouTube o Facebook estén en vivo para empezar su cuenta.'; }
   const ov=quick.station?.status.overlay;
   $('overlayState').textContent=quick.overlay===false?'Capa apagada: el directo sale sin QR ni banner.'
     :ov?.url?('El QR apunta ahora a: '+(ov.tipo==='impulso'?'el video en impulso 🔥':ov.tipo==='actual'?'el episodio que suena':'tu canal de YouTube')+' · '+ov.url)
@@ -563,6 +583,11 @@ window.addVideoLive=async(sid,mode)=>{
 $('overlayToggle').onchange=async e=>{
   try{ await api('/api/settings',{method:'POST',body:JSON.stringify({overlay:e.target.checked})});
     msg(e.target.checked?'Capa de pantalla activada ✓':'Capa de pantalla apagada'); refreshQuick();
+  }catch(err){ msg(err.message); }
+};
+$('cicloYtToggle').onchange=async e=>{
+  try{ await api('/api/settings',{method:'POST',body:JSON.stringify({cicloYoutube:e.target.checked})});
+    msg(e.target.checked?'Ciclo YouTube 11:55 activado ✓':'Ciclo YouTube pausado'); refreshQuick();
   }catch(err){ msg(err.message); }
 };
 $('keepAwakeToggle').onchange=async e=>{
@@ -718,7 +743,7 @@ if(base&&token) $('btnConnect').click();
       const vivo=typeof quick!=='undefined'&&quick?.station?.status.state==='en-vivo';
       if(vivo) setChip('EN VIVO · '+(quick.destinations||[]).join(' · '),'vivo');
       else if(!document.body.classList.contains('estado-pc')) setChip('Listo para salir en vivo','listo');
-      else setChip('Tu PC · panel listo','listo');
+      else setChip('Tu servidor · panel listo','listo');
     }
   };
   const audRes=()=>{ const st=$('audienciaState'), r=$('audResumen'); if(st&&r) r.textContent='· '+(st.textContent.split('.')[0]||'Muse juega con tu chat'); };
@@ -748,7 +773,7 @@ if(base&&token) $('btnConnect').click();
     try{ const r=await fetch('/health',{cache:'no-store'}); if(!r.ok) throw 0;
       if(reconectando){ reconectando=false; espera=2000; setChip('Conectado ✓','listo'); msg('Conectado otra vez ✓'); refresh().catch(()=>{}); }
       setTimeout(vigilaConexion,5000);
-    }catch{ reconectando=true; setChip('Reconectando… busca tu PC');
+    }catch{ reconectando=true; setChip('Reconectando con tu servidor…');
       setTimeout(vigilaConexion,espera); espera=Math.min(espera*2,15000); }
   };
   vigilaConexion();

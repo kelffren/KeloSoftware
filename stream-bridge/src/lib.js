@@ -7,18 +7,22 @@ const net = require('node:net');
 // la plataforma entrega URL+clave solo a cuentas habilitadas.
 const PRESETS = {
   youtube:   { label: 'YouTube',   url: 'rtmp://a.rtmp.youtube.com/live2', enabled: true, keyPage: 'https://www.youtube.com/live_dashboard', keyHint: 'En YouTube: Crear → Emitir en directo → copia tu «Clave de transmisión».' },
-  facebook:  { label: 'Facebook',  url: 'rtmps://live-api-s.facebook.com:443/rtmp', enabled: true, keyPage: 'https://www.facebook.com/live/producer/', keyHint: 'En Facebook Live Producer: elige tu página → copia la «Clave de transmisión».' },
-  tiktok:    { label: 'TikTok',    url: '', enabled: true, note: 'Pega la URL que te dé TikTok Live Center (solo cuentas con acceso RTMP).', keyPage: 'https://www.tiktok.com/livecenter', keyHint: 'En TikTok Live Center copia la URL del servidor y la clave (solo cuentas con acceso RTMP).' },
-  instagram: { label: 'Instagram', url: '', enabled: true, note: 'Pega la URL que te dé Instagram Live Producer (si tu cuenta lo tiene habilitado).', keyPage: 'https://business.facebook.com/latest/live_producer', keyHint: 'En Live Producer copia la URL y la clave (si tu cuenta lo tiene habilitado).' },
+  facebook:  { label: 'Facebook',  url: 'rtmps://live-api-s.facebook.com:443/rtmp', enabled: true, keyPage: 'https://www.facebook.com/live/producer/', keyHint: 'En Facebook Live Producer: elige la página KeloAcademy → Ajustes avanzados → activa «Clave persistente» → copia la clave. Máx. 8 h por directo.' },
+  tiktok:    { label: 'TikTok',    url: '', enabled: true, note: 'URL+clave nuevas por sesión (LIVE Producer). Vertical 9:16.', keyPage: 'https://livecenter.tiktok.com/producer', keyHint: 'TikTok LIVE Producer: copia URL del servidor (copiar-servidor tiktok) y luego la clave (copiar-llave tiktok).' },
+  instagram: { label: 'Instagram', url: '', enabled: true, note: 'URL+clave nuevas por sesión (Live Producer web). Vertical 9:16, clave no estática.', keyPage: 'https://www.instagram.com', keyHint: 'instagram.com → Crear → Video en vivo: copia URL (copiar-servidor instagram) y luego la clave (copiar-llave instagram).' },
   otro:      { label: 'Otro RTMP', url: '', enabled: true },
-  kick:      { label: 'Kick',      url: '', enabled: false, note: 'Fase final: todavía no funcional en v1.' },
+  kick:      { label: 'Kick',      url: 'rtmps://fa723fc1b171.global-contribute.live-video.net:443/app', enabled: true, keyPage: 'https://dashboard.kick.com/settings/stream', keyHint: 'En Kick: Panel del creador → Ajustes → Transmisión → copia tu clave de transmisión.' },
 };
 // Perfil 720 = guía anti-cortes Kick 2026-12-12: 720p30, 3000 kbps CBR,
 // keyframe 2 s, AAC 128k/48 kHz (bufsize = bitrate, sin ráfagas).
 const PROFILES = {
   horizontal:    { w: 1920, h: 1080, fps: 30, vBitrate: '4500k', aBitrate: '160k', label: 'Horizontal 1080p' },
   horizontal720: { w: 1280, h: 720,  fps: 30, vBitrate: '3000k', aBitrate: '128k', label: 'Horizontal 720p (recomendado, sin cortes)' },
-  horizontal360: { w: 640,  h: 360,  fps: 30, vBitrate: '800k',  aBitrate: '96k',  label: 'Horizontal 360p (equipo muy justo / pruebas)', preset: 'ultrafast' },
+  // 480p: prueba A/B 6 emisoras YouTube (2026-12-14): 6 codificadores
+  // 854x480 a ~1500k caben donde 6x720p no; audio 128k intacto.
+  horizontal480: { w: 854,  h: 480,  fps: 15, vBitrate: '1500k', aBitrate: '128k', label: 'Horizontal 480p (6 emisoras / equipo justo)', preset: 'ultrafast' },
+  horizontal360: { w: 640,  h: 360,  fps: 15, vBitrate: '800k',  aBitrate: '96k',  label: 'Horizontal 360p (equipo muy justo / pruebas)', preset: 'ultrafast' },
+  horizontal240: { w: 426,  h: 240,  fps: 15, vBitrate: '500k',  aBitrate: '96k',  label: 'Horizontal 240p (10 emisoras)', preset: 'ultrafast' },
   vertical:      { w: 1080, h: 1920, fps: 30, vBitrate: '4500k', aBitrate: '160k', label: 'Vertical 1080p' },
   vertical720:   { w: 720,  h: 1280, fps: 30, vBitrate: '3000k', aBitrate: '128k', label: 'Vertical 720p' },
 };
@@ -154,7 +158,8 @@ function capacityVerdict({ speedX, profile, uploadMbps }) {
   const cpuOk = speedX >= 1.15;
   const byUpload = uploadMbps > 0 ? Math.max(0, Math.floor((uploadMbps * 0.8) / mbps)) : null;
   const maxDest = byUpload === null ? null : Math.min(byUpload, 10);
-  const lower = profile.endsWith('720') ? null : profile + '720';
+  const lower = { horizontal: 'horizontal720', horizontal720: 'horizontal480',
+    horizontal480: 'horizontal360', horizontal360: 'horizontal240', vertical: 'vertical720' }[profile] || null;
   let msg;
   if (!cpuOk && lower) msg = `Este equipo va justo codificando en ${PROFILES[profile].label} (${speedX.toFixed(2)}x tiempo real). Baja a ${PROFILES[lower].label} y saldrá suave.`;
   else if (byUpload === null) msg = `El equipo codifica ${PROFILES[profile].label} a ${speedX.toFixed(2)}x tiempo real: fuerza de sobra. Falta medir tu subida a internet para saber en cuántos sitios a la vez.`;
@@ -185,7 +190,7 @@ function liveMasterArgs(profile) {
   return ['-hide_banner', '-loglevel', 'info',
     '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', `${p.w}x${p.h}`, '-r', String(p.fps), '-i', 'pipe:0',
     '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', 'pipe:3',
-    '-c:v', 'libx264', '-preset', p.preset || 'veryfast', '-profile:v', 'high',
+    '-c:v', 'libx264', '-preset', p.preset || 'veryfast', '-profile:v', 'high', '-threads', '2', '-x264-params', 'threads=2',
     '-b:v', p.vBitrate, '-maxrate', p.vBitrate, '-bufsize', p.vBitrate,
     '-g', String(p.fps * 2), '-keyint_min', String(p.fps),
     '-c:a', 'aac', '-b:a', p.aBitrate, '-ar', '48000', '-ac', '2',

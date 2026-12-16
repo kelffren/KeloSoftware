@@ -3,10 +3,11 @@ const test = require('node:test');
 const assert = require('node:assert');
 const L = require('../src/lib');
 
-test('presets: YouTube/Facebook conocidos, Kick deshabilitado al final', () => {
+test('presets: YouTube/Facebook/Kick conocidos y habilitados (sincronizado con OVH)', () => {
   assert.equal(L.PRESETS.youtube.url, 'rtmp://a.rtmp.youtube.com/live2');
   assert.match(L.PRESETS.facebook.url, /^rtmps:\/\/live-api-s\.facebook\.com/);
-  assert.equal(L.PRESETS.kick.enabled, false);
+  assert.equal(L.PRESETS.kick.enabled, true);
+  assert.match(L.PRESETS.kick.url, /^rtmps:\/\/.+\.global-contribute\.live-video\.net:443\/app$/);
   assert.equal(Object.keys(L.PRESETS).at(-1), 'kick');
 });
 test('cifrado de clave ida y vuelta, sin texto plano', () => {
@@ -27,7 +28,7 @@ test('auth timing-safe', () => {
 });
 test('validación destino: esquema, kick, IPs privadas', async () => {
   assert.equal(await L.validateDestination({ platform: 'youtube' }), 'rtmp://a.rtmp.youtube.com/live2');
-  await assert.rejects(L.validateDestination({ platform: 'kick', url: 'rtmp://x/live' }), /fase final/);
+  assert.match(await L.validateDestination({ platform: 'kick' }), /global-contribute\.live-video\.net/);
   await assert.rejects(L.validateDestination({ platform: 'otro', url: 'http://ejemplo.com/live' }), /rtmp/);
   await assert.rejects(L.validateDestination({ platform: 'otro', url: 'rtmp://127.0.0.1/live' }), /privada/);
   await assert.rejects(L.validateDestination({ platform: 'otro', url: 'rtmp://192.168.1.5/live' }), /privada/);

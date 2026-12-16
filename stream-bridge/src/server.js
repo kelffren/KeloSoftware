@@ -7,12 +7,16 @@ const crypto = require('node:crypto');
 const { execFile, spawn } = require('node:child_process');
 const { PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, last4, validateDestination, capacityVerdict, chooseQuickStation, pairUrl, lanIpsFrom } = require('./lib');
 const { Station } = require('./engine');
+const { DJ } = require('./dj');
 const { MuseBridge, mapModo, DEFAULT_MANIFEST_URL } = require('./muse-bridge');
 const { KeepAwake } = require('./keepawake');
 const { youtubeValida, limpiarTitulo, elegirDestinoQR } = require('./overlay');
 const { Audiencia } = require('./audiencia');
 const { Updater, RESTART_EXIT_CODE } = require('./updater');
 const { Emparejados, Rescate, nombreDispositivo } = require('./emparejar');
+const { crearAutoArranque, estadoDeseado, marcarDeseado, ENCENDIDO, DETENIDO_MANUAL } = require('./autostart');
+const { crearCicloYoutube } = require('./ciclo-youtube');
+const { asignarDestinoAEmisora, buscarEmisora, slugificar, nombreDesdeSlug, SLUG_RE } = require('./adopcion-destino');
 
 const PORT = Number(process.env.PORT || 8787);
 const DATA = process.env.STREAM_DATA_DIR || path.join(__dirname, '..', 'data');
@@ -55,6 +59,25 @@ const ctx = {
   getVideo: (x) => db.videos.find((v) => v.id === x),
   overlayEnabled: () => db.overlay !== false,
   audienciaSpec: () => audiencia.overlaySpec(),
+};
+// DJ Overdrive central: un planificador para todas las emisoras (ver
+// dj.js). Estado persistente en db.dj: al reiniciar/desplegar el historial
+// rodante evita que las emisoras se resincronicen en el mismo clip.
+const listaEmisorasDJ = () => db.stations
+  .filter((c) => c.source !== 'telefono')
+  .map((c) => ({ id: c.slug || c.id, slug: c.slug || null, name: c.name,
+    videoIds: c.videoIds || [], activa: stations.get(c.id)?.state === 'en-vivo' }));
+const dj = new DJ({ estado: db.dj || null, persistir: () => save() });
+db.dj = dj.estado;
+const idDJ = (st) => st.cfg.slug || st.cfg.id;
+ctx.dj = {
+  pedir: (st) => dj.pedir({ emisoraId: idDJ(st), videos: db.videos, emisoras: listaEmisorasDJ() })?.videoId || null,
+  prever: (st) => dj.prever({ emisoraId: idDJ(st), videos: db.videos, emisoras: listaEmisorasDJ() }),
+  registrarInicio: (st, videoId) => { const v = ctx.getVideo(videoId);
+    if (v) dj.registrarInicio({ emisoraId: idDJ(st), video: v, videos: db.videos, emisoras: listaEmisorasDJ() }); },
+  reservar: (st, videoId) => { const v = ctx.getVideo(videoId);
+    if (v) dj.reservar({ emisoraId: idDJ(st), video: v, videos: db.videos, emisoras: listaEmisorasDJ() }); },
+  liberar: (st) => dj.liberar(idDJ(st)),
 };
 // --- Modo Audiencia: Muse interactúa con la audiencia por un comando del
 // fundador (manifiesto o botón). Apagado por defecto; se apaga solo al
@@ -105,6 +128,19 @@ db.stations.forEach(stationOf);
 // Pantalla protegida: solo mientras haya una emisora en vivo (ver keepawake.js).
 const keepAwake = new KeepAwake({ enabled: db.keepAwake !== false });
 const syncKeepAwake = () => keepAwake.sync([...stations.values()].some((x) => x.state === 'en-vivo'));
+// Auto-apertura: al arrancar el puente, cada emisora cuyo estado deseado
+// sea «encendido» (por defecto) sale sola con sus destinos guardados.
+// DETENER a mano guarda «detenido-manual» y no se re-prende hasta que el
+// fundador la prenda. STREAM_AUTOSTART=0 lo apaga (solo pruebas).
+const autoArranque = crearAutoArranque({
+  db, stationOf, save, syncKeepAwake,
+  enabled: process.env.STREAM_AUTOSTART !== '0',
+});
+// Ciclo YouTube 11:55: cierra y reabre solo el envío a YouTube para que
+// cada ciclo quede archivado público y cuente para Partner. Kick intacto,
+// DETENER manual manda. Interruptor en el panel (settings.cicloYoutube).
+const cicloYoutube = crearCicloYoutube({ db, save, stationOf, estadoDeseado });
+setInterval(() => { try { cicloYoutube.tick(); } catch (e) { console.log('[ciclo-youtube] error:', e.message); } }, 5000).unref();
 setInterval(syncKeepAwake, 1000).unref(); // caza fin de video, duración máxima y cortes
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { keepAwake.stop(); process.exit(0); });
 process.on('exit', () => keepAwake.stop());
@@ -176,18 +212,20 @@ function probe(file) {
 // y el puente los descarga solo (ver muse-bridge.js). Sin subir a mano.
 function ensureMuseStation() {
   let cfg = db.stations.find((x) => x.id === db.quickStationId && x.source !== 'telefono')
-    || chooseQuickStation(db)
-    || db.stations.find((x) => x.source !== 'telefono');
+    || db.stations.find((x) => x.source !== 'telefono' && !x.slug);
   if (!cfg) {
     cfg = { id: id(), name: 'Mi directo', source: 'video',
       profile: db.capacity?.recommendedProfile || 'horizontal720', loop: true, shuffle: true,
-      maxMinutes: 0, videoIds: [], destinationIds: db.destinations.map((d) => d.id) };
+      maxMinutes: 0, videoIds: [], destinationIds: [] };
     db.stations.push(cfg);
   }
-  // Si la clave de YouTube se pegó después de llegar los videos, la emisora
-  // rápida hereda los destinos que haya (solo si aún no tenía ninguno).
-  if (!cfg.destinationIds.length && db.destinations.length)
-    cfg.destinationIds = db.destinations.map((d) => d.id);
+  // Si la clave se pegó después de llegar los videos, la emisora rápida
+  // hereda los destinos SIN emisora (solo si aún no tenía ninguno). Los
+  // destinos de emisoras satélite (slug) nunca caen en la principal.
+  if (!cfg.destinationIds.length && db.destinations.length) {
+    const asignados = new Set(db.stations.flatMap((s) => s.destinationIds || []));
+    cfg.destinationIds = db.destinations.filter((d) => !asignados.has(d.id)).map((d) => d.id);
+  }
   db.quickStationId = cfg.id;
   return cfg;
 }
@@ -217,6 +255,7 @@ async function registerMuseVideo(item, tmpPath, { size }) {
   const cfg = ensureMuseStation();
   stationOf(cfg).addVideo(v.id, mapModo(item.modo)); // bolsa/siguiente/ahora: cola viva v3
   save();
+  autoArranque.intentar('video nuevo en la bolsa');
   return v;
 }
 // Item "actualizar": completa titulo/youtube/fecha de un video ya en la
@@ -248,12 +287,13 @@ async function museCommand(item) {
   if (item.accion === 'detener') {
     const cfg = db.stations.find((x) => x.id === db.quickStationId && x.source !== 'telefono')
       || chooseQuickStation(db);
-    if (cfg) { stationOf(cfg).stop(); syncKeepAwake(); }
+    if (cfg) { marcarDeseado(cfg, DETENIDO_MANUAL); save(); stationOf(cfg).stop(); syncKeepAwake(); }
     return;
   }
   const cfg = ensureMuseStation();
   if (!cfg.videoIds.length) throw new Error('aún no hay videos para salir en vivo');
-  if (!cfg.destinationIds.length) throw new Error('aún falta conectar el destino (YouTube) en Ajustes');
+  if (!cfg.destinationIds.length) throw new Error('aún falta conectar el destino (Kick) en Destinos');
+  marcarDeseado(cfg, ENCENDIDO);
   stationOf(cfg).start(); syncKeepAwake(); save();
 }
 db.museBridge = { seenIds: [], lastSent: null, lastError: null, lastCheckAt: null, ...(db.museBridge || {}) };
@@ -376,11 +416,15 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    // Estado del DJ central: emisora -> clip/tema/desde/siguiente previsto.
+    if (resource === 'dj' && req.method === 'GET')
+      return send(res, 200, { dj: dj.estadoPublico({ videos: db.videos, emisoras: listaEmisorasDJ() }) });
+
     if (resource === 'presets' && req.method === 'GET')
       return send(res, 200, { presets: PRESETS, profiles: Object.fromEntries(Object.entries(PROFILES).map(([k, v]) => [k, v.label])) });
 
     if (resource === 'settings') {
-      if (req.method === 'GET') return send(res, 200, { keepAwake: keepAwake.status(), overlay: db.overlay !== false });
+      if (req.method === 'GET') return send(res, 200, { keepAwake: keepAwake.status(), overlay: db.overlay !== false, cicloYoutube: cicloYoutube.status() });
       if (req.method === 'POST') {
         const b = await readJson(req);
         if (typeof b.keepAwake === 'boolean') { db.keepAwake = b.keepAwake; save(); keepAwake.setEnabled(b.keepAwake); syncKeepAwake(); }
@@ -388,7 +432,10 @@ const server = http.createServer(async (req, res) => {
           db.overlay = b.overlay; save();
           for (const st of stations.values()) if (st.state === 'en-vivo') st.refreshOverlay();
         }
-        return send(res, 200, { keepAwake: keepAwake.status(), overlay: db.overlay !== false });
+        if (typeof b.cicloYoutube === 'boolean') cicloYoutube.setEnabled(b.cicloYoutube);
+        if (typeof b.cicloYoutubeInicio === 'number')
+          cicloYoutube.reanclar(b.cicloYoutubeInicio, b.cicloYoutubeDestId || undefined);
+        return send(res, 200, { keepAwake: keepAwake.status(), overlay: db.overlay !== false, cicloYoutube: cicloYoutube.status() });
       }
     }
 
@@ -405,11 +452,83 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'GET') return send(res, 200, { destinations: db.destinations.map(pubDest) });
       if (req.method === 'POST') {
         const b = await readJson(req);
-        if (!b.name?.trim()) throw new Error('ponle un nombre al destino (ej. YouTube canal principal)');
+        // Adopción a emisora concreta (Llaves Seguras con emisora):
+        // {name, platform, url, key, emisora:'podcast-rose', perfil:'horizontal480'}.
+        // Sin emisora, comportamiento de siempre (principal adopta).
+        const emisoraPedida = b.emisora ?? b.stationSlug ?? b.stationId ?? b.station ?? null;
+        const perfilPedido = b.perfil ?? b.profile ?? null;
+        if (perfilPedido && !PROFILES[perfilPedido])
+          throw new Error(`perfil no válido: ${perfilPedido} (válidos: ${Object.keys(PROFILES).join(', ')})`);
+        if (emisoraPedida && !SLUG_RE.test(slugificar(emisoraPedida)))
+          throw new Error('emisora destino no válida: usa un slug como podcast-rose');
+        if (!b.name?.trim()) b.name = (PRESETS[b.platform]?.label || 'Destino') + ' — ' +
+          (emisoraPedida ? nombreDesdeSlug(slugificar(emisoraPedida)) : 'KELO');
         if (!b.key?.trim()) throw new Error('falta la clave de transmisión');
+        // Con emisora indicada, re-copiar la misma llave (mismo nombre y
+        // plataforma) actualiza ese destino en vez de duplicarlo.
+        const existente = emisoraPedida
+          ? db.destinations.find((x) => x.platform === b.platform &&
+              x.name.trim().toLowerCase() === b.name.trim().toLowerCase()) || null
+          : null;
+        const stationPrevia = emisoraPedida ? buscarEmisora(db, emisoraPedida) : null;
+        if (stationPrevia && perfilPedido && stationPrevia.profile !== perfilPedido &&
+            stationOf(stationPrevia).state === 'en-vivo')
+          throw new Error(`la emisora «${stationPrevia.name}» está en vivo con perfil ${stationPrevia.profile}; deténla antes de cambiar a ${perfilPedido} (la llave no se guardó)`);
         const cleanUrl = await validateDestination(b, { allowLocal: ALLOW_LOCAL });
-        const d = { id: id(), name: b.name.trim(), platform: b.platform, url: cleanUrl, keyEnc: encryptKey(b.key.trim(), SECRET) };
-        db.destinations.push(d); save();
+        let d; let actualizada = false;
+        if (existente) {
+          d = existente; d.url = cleanUrl;
+          d.keyEnc = encryptKey(b.key.trim(), SECRET); actualizada = true;
+        } else {
+          d = { id: id(), name: b.name.trim(), platform: b.platform, url: cleanUrl, keyEnc: encryptKey(b.key.trim(), SECRET) };
+          db.destinations.push(d);
+        }
+        if (emisoraPedida) {
+          const { station, creada, retiradaDe } = asignarDestinoAEmisora(db, d.id, {
+            emisora: emisoraPedida, perfil: perfilPedido,
+            nombreEmisora: b.nombreEmisora || b.stationName || null,
+          });
+          // Solo esa emisora: si el destino estaba en otra en vivo, se
+          // corta ahí (la principal no lo recibe ni lo conserva).
+          for (const sid of retiradaDe) {
+            const otra = db.stations.find((s) => s.id === sid);
+            if (otra) stationOf(otra).stopDest(d.id, 'destino reasignado a otra emisora');
+          }
+          save();
+          const st = stationOf(station);
+          let enVivo = false;
+          if (estadoDeseado(station) === ENCENDIDO) {
+            const enPausaCiclo = db.cicloYoutube?.ciclos?.[d.id]?.fase === 'pausa';
+            if (st.state === 'en-vivo' && !enPausaCiclo) {
+              if (actualizada) st.stopDest(d.id, 'clave actualizada'); // reentra solo con la clave nueva
+              st.startDest(d.id); enVivo = true;
+            } else if (st.state !== 'en-vivo' && station.videoIds?.length) {
+              autoArranque.intentar('destino asignado a su emisora');
+              enVivo = st.state === 'en-vivo';
+            }
+          }
+          console.log(`[adopcion] destino «${d.name}» ${actualizada ? 'actualizado' : 'guardado'} solo en emisora «${station.name}» (${station.slug || station.id}, ${station.profile})${creada ? ' — emisora creada preparada' : ''}${enVivo ? ' — en vivo' : ' — preparada, sin salir aún'}.`);
+          return send(res, actualizada ? 200 : 201, {
+            destination: pubDest(d), actualizada,
+            station: { id: station.id, slug: station.slug || null, name: station.name,
+              profile: station.profile, creada, preparada: !station.videoIds?.length, enVivo },
+            asignadoSoloA: station.slug || station.id,
+          });
+        }
+        // Servidor: la emisora de la bolsa adopta el primer destino que se
+        // conecte (si no, SALIR EN VIVO crearía otra emisora con 1 video).
+        const cfgAdopta = db.stations.find((x) => x.id === db.quickStationId && x.source !== 'telefono');
+        if (cfgAdopta && !cfgAdopta.destinationIds.includes(d.id)) cfgAdopta.destinationIds.push(d.id);
+        save();
+        // «Que todo se abra solo»: destino recién conectado entra solo al
+        // directo (o lo arranca), salvo que el fundador lo detuvo a mano.
+        if (cfgAdopta && estadoDeseado(cfgAdopta) === ENCENDIDO) {
+          const stAdopta = stationOf(cfgAdopta);
+          if (stAdopta.state === 'en-vivo') {
+            stAdopta.startDest(d.id);
+            console.log(`[auto-apertura] destino «${d.name}» conectado solo al directo en vivo.`);
+          } else autoArranque.intentar('destino nuevo conectado');
+        }
         return send(res, 201, { destination: pubDest(d) });
       }
       if (req.method === 'DELETE' && rid) {
@@ -488,13 +607,14 @@ const server = http.createServer(async (req, res) => {
       }
       const cfgQ = chooseQuickStation(db);
       const state = { ready: !!cfgQ, keepAwake: keepAwake.status(), overlay: db.overlay !== false, audiencia: audiencia.estado(), muse: museBridge.status(), update: updater.status(), hasVideo: db.videos.length > 0, hasDestination: db.destinations.length > 0,
+        autoStart: cfgQ ? estadoDeseado(cfgQ) : null, cicloYoutube: cicloYoutube.status(),
         station: cfgQ ? pubStation(cfgQ) : null,
         videos: cfgQ ? cfgQ.videoIds.map((x) => ctx.getVideo(x)?.name).filter(Boolean) : [],
         destinations: cfgQ ? cfgQ.destinationIds.map((x) => ctx.getDestination(x)?.name).filter(Boolean) : [] };
       if (req.method === 'GET') return send(res, 200, state);
-      if (!cfgQ) throw new Error(state.hasVideo ? 'Conecta primero un destino (YouTube/Facebook) en Ajustes.' : 'Sube primero un video en Ajustes.');
-      if (req.method === 'POST' && rid === 'start') { db.quickStationId = cfgQ.id; save(); stationOf(cfgQ).start(); syncKeepAwake(); }
-      else if (req.method === 'POST' && rid === 'stop') { stationOf(cfgQ).stop(); syncKeepAwake(); }
+      if (!cfgQ) throw new Error(state.hasVideo ? 'Conecta primero un destino (Kick) en Destinos.' : 'Sube primero un video en Ajustes.');
+      if (req.method === 'POST' && rid === 'start') { db.quickStationId = cfgQ.id; marcarDeseado(cfgQ, ENCENDIDO); save(); stationOf(cfgQ).start(); syncKeepAwake(); }
+      else if (req.method === 'POST' && rid === 'stop') { marcarDeseado(cfgQ, DETENIDO_MANUAL); save(); stationOf(cfgQ).stop(); syncKeepAwake(); }
       else return send(res, 404, { error: 'no encontrado' });
       return send(res, 200, { ...state, station: pubStation(cfgQ) });
     }
@@ -504,7 +624,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST' && !rid) {
         const b = await readJson(req);
         const cfgS = cleanStation(b); cfgS.id = id();
-        db.stations.push(cfgS); if (cfgS.source !== 'telefono') db.quickStationId = cfgS.id; save();
+        db.stations.push(cfgS); if (cfgS.source !== 'telefono' && !cfgS.slug) db.quickStationId = cfgS.id; save();
         return send(res, 201, { station: pubStation(cfgS) });
       }
       const cfgS = db.stations.find((s) => s.id === rid);
@@ -513,12 +633,15 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'PUT') {
         if (st.state === 'en-vivo') throw new Error('detén la emisora antes de editarla');
         Object.assign(cfgS, cleanStation(await readJson(req), cfgS)); save();
+        // Emisora preparada que recibe videos/destino: sale sola si su
+        // estado deseado es encendido (DETENER manual sigue mandando).
+        if (estadoDeseado(cfgS) === ENCENDIDO) autoArranque.intentar('emisora editada');
         return send(res, 200, { station: pubStation(cfgS) });
       }
       if (req.method === 'DELETE') { st.stop(); stations.delete(rid); db.stations = db.stations.filter((s) => s.id !== rid); save(); return send(res, 200, { ok: true }); }
       if (req.method === 'POST' && action === 'start') {
         if (cfgS.source === 'telefono') throw new Error('esta emisora es de cámara del teléfono: inicia desde «Directo desde este teléfono»');
-        db.quickStationId = cfgS.id; save(); st.start(); syncKeepAwake(); return send(res, 200, { station: pubStation(cfgS) });
+        if (!cfgS.slug) db.quickStationId = cfgS.id; marcarDeseado(cfgS, ENCENDIDO); save(); st.start(); syncKeepAwake(); return send(res, 200, { station: pubStation(cfgS) });
       }
       // Cola viva: meter un video sin apagar el directo. body {videoId, mode:'ahora'|'siguiente'|'cola'}
       if (req.method === 'POST' && action === 'videos') {
@@ -527,7 +650,7 @@ const server = http.createServer(async (req, res) => {
         const r = st.addVideo(b.videoId, b.mode || 'cola'); save();
         return send(res, 200, { ok: true, ...r, station: pubStation(cfgS) });
       }
-      if (req.method === 'POST' && action === 'stop') { st.stop(); syncKeepAwake(); return send(res, 200, { station: pubStation(cfgS) }); }
+      if (req.method === 'POST' && action === 'stop') { marcarDeseado(cfgS, DETENIDO_MANUAL); save(); st.stop(); syncKeepAwake(); return send(res, 200, { station: pubStation(cfgS) }); }
       if (req.method === 'POST' && action === 'destinations' && sub) {
         const b = await readJson(req);
         if (b.enabled) { if (!cfgS.destinationIds.includes(sub)) cfgS.destinationIds.push(sub); save(); st.startDest(sub); }
@@ -553,6 +676,8 @@ function cleanStation(b, prev = {}) {
     maxMinutes: Math.max(0, Math.min(1440, Number(b.maxMinutes ?? prev.maxMinutes ?? 0) || 0)),
     videoIds: Array.isArray(b.videoIds) ? b.videoIds.filter((x) => ctx.getVideo(x)) : (prev.videoIds || []),
     destinationIds: Array.isArray(b.destinationIds) ? b.destinationIds.filter((x) => ctx.getDestination(x)) : (prev.destinationIds || []),
+    autoStart: estadoDeseado(prev),
+    slug: b.slug ? slugificar(b.slug) : (prev.slug || undefined),
   };
 }
 
@@ -618,6 +743,7 @@ server.listen(PORT, () => {
   console.log(`  Código de emparejamiento:        ${PAIR_CODE}`);
   console.log('  Deja esta ventana abierta mientras transmites.');
   if (museBridge.state.enabled) museBridge.start();
+  autoArranque.programar(); // el directo se abre solo (salvo DETENER manual)
   console.log('==============================================');
   // Autoactualización al arrancar, sin bloquear: si hay versión nueva se
   // aplica y el .bat relanza; sin internet, sigue con la actual.
