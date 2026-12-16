@@ -1186,3 +1186,9 @@
 @keyframes gm-pushin{from{scale:1;translate:0 0}to{scale:1.045;translate:0 -5px}}
 .gm-stage .gm-fig{transition:transform 2.6s cubic-bezier(.22,.61,.21,1),opacity .8s ease,filter .8s ease}
 @media (prefers-reduced-motion:reduce){.gm-stage.gm-pushin .gm-frame{animation:none}}
+/* WOW 12/100 escena viva: velo de luz por hora real sobre la escena, caras libres */
+.gm-daylight{position:absolute;inset:0;pointer-events:none;z-index:1;mix-blend-mode:soft-light}
+.gm-daylight--dawn{background:linear-gradient(180deg,rgba(255,183,120,.85),rgba(255,120,90,.35) 70%,transparent)}
+.gm-daylight--day{background:linear-gradient(180deg,rgba(255,240,200,.45),transparent 65%)}
+.gm-daylight--dusk{background:linear-gradient(180deg,rgba(255,140,70,.8),rgba(120,60,140,.45) 75%,transparent)}
+.gm-daylight--night{background:linear-gradient(180deg,rgba(40,60,140,.75),rgba(10,16,50,.5) 80%,transparent)}
