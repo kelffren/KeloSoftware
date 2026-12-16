@@ -1,5 +1,9 @@
 # Memoria operativa KELO Software
 
+## 2026-12-16 UTC · Codex · Inglés para la vida real · PR #653
+- 0f9c85dc, 2c7fb3ab y f5e64c2f. Paso 2 de la captura, acceso en español y práctica de 30 días con archivos de voz, controles del móvil y efectos del pack KELO. Integrado el comportamiento del ciclo 56. Se evita que el escenario tape controles en móvil.
+- Reproducción con WebKit y Chromium sin síntesis, incluyendo silencio y efectos. Decodificadas 807 pistas con señal. Las pruebas de audio y de ruta pasan 111/111. Conjunto Ganar Más 149/154 con cinco fallos previos en comprobaciones de portada, mapa y orden. Registro global bloqueado por 20261206-muse-academy-cinematic-english-05/0002. Siguiente comprobación en Google con iPhone físico.
+
 ## 2026-12-16 UTC · Codex · Voz móvil en KeloLingo · PR #649
 - 18e900c0. Reproducción inmediata con controles nativos para reducir silencios en iPhone. Se conservan los MP3 originales. Se completan 431 frases y ocho explicaciones con voces sintéticas. Las 631 pistas se decodificaron con señal. Se corrigió una interrupción al cambiar de ejercicio en Chromium.
 - Pasan 59 pruebas Node, reproducción sin voz instalada en WebKit y Chromium emulando iPhone, recorrido de retención y efectos. La primera explicación de producción sí avanzaba en WebKit antes del cambio. Falta confirmar salida física en Google para iPhone. El registro global continúa bloqueado por 20261206-muse-academy-cinematic-english-05/0002.
