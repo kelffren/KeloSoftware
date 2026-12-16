@@ -445,3 +445,9 @@ h2[id]{scroll-margin-top:84px}
 @media(hover:hover){.frase:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(18,59,44,.16)}}
 .frase:active{transform:translateY(-1px)}
 @media(prefers-reduced-motion:reduce){.frase{transition:none}.frase:hover,.frase:active{transform:none}}
+
+/* Pasada de diseno 25 (2026-12-16): botones Escuchar/Copiar con
+   objetivo tactil de 44px, el estandar de las guias profesionales
+   del nicho (Babbel, SpanishDict); comodo con una mano en el movil. */
+.acciones .btn{min-height:44px;padding:10px 18px;font-size:15px}
+@media(prefers-reduced-motion:reduce){.acciones .btn{transition:none}}
