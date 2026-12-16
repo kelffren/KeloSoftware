@@ -382,6 +382,30 @@ export const CURRICULUM = [
       [['urgent care', 'clínica rápida sin cita', 'ÉR-yent KÉAR'], ['copay', 'lo que pagas tú en la visita', 'KÓU-pei'], ['generic', 'medicina igual y más barata', 'ye-NÉ-rik'], ['brand name', 'nombre de marca', 'BRAND NÉIM'], ['warning', 'aviso de cuidado', 'UÓR-ning'], ['call the doctor', 'llama al doctor', 'KOL da DÓK-tor'], ['chest pain', 'dolor en el pecho', 'CHEST PÉIN'], ['breathing', 'respirar / respiración', 'BRÍ-ding']],
       [['Can I take two pills today?', '¿Puedo tomar dos pastillas hoy?', 'kan ai téik TU PILS tu-DÉI'], ['Is generic medicine the same?', '¿La medicina genérica es la misma?', 'is ye-NÉ-rik MÉ-di-sin da SÉIM'], ['Chest pain is a warning, call the doctor', 'El dolor en el pecho es un aviso, llama al doctor', 'CHEST PÉIN is a UÓR-ning, KOL da DÓK-tor']]),
   ], 'A2'),
+  // Unidad 17 · A2 casa y renta con detalle, preparación invisible: LISTEN =
+  // precio, servicios incluidos y fecha de mudanza sin perder el dato final
+  // (A2 Key); SELECT/ASSIST = leer el anuncio y el contrato; ORDER = pasos
+  // para rentar en orden; SPEAK = pedir un arreglo con razón; WRITE = mensaje
+  // corto al casero. Jefe-trampa (u17l4): apartamento barato, solo efectivo
+  // y sin recibo -> no pagues sin verlo y sin recibo por escrito.
+  U('u17', 'Unidad 17 · Casa y renta con detalle', 'Busca casa, entiende tu contrato y pide arreglos sin perder tu dinero', [
+    L('u17l1', 'Buscar tu apartamento', 'Mirando anuncios en el teléfono, café en mano',
+      'Ves un anuncio bonito y barato. Antes de enamorarte pregunta are utilities included: si luz y agua van aparte, la renta real es más alta.',
+      [['for rent', 'se renta', 'for RENT'], ['studio', 'apartamento de un solo cuarto', 'STÚ-di-ou'], ['one bedroom', 'un cuarto para dormir', 'uan BÉD-rum'], ['utilities included', 'luz y agua incluidos', 'yu-TÍ-li-tis in-KLÚ-ded'], ['broker fee', 'cargo del corredor', 'BRÓU-ker FI'], ['viewing', 'visita para ver la casa', 'VIÚ-ing'], ['move in', 'mudarse a vivir', 'MUV IN'], ['neighborhood', 'barrio', 'NÉI-bor-jud']],
+      [['Is this apartment for rent?', '¿Este apartamento se renta?', 'is dis a-PÁRT-ment for RENT'], ['Are utilities included in the rent?', '¿La luz y el agua están incluidos en la renta?', 'ar yu-TÍ-li-tis in-KLÚ-ded in da RENT'], ['Can I see it this Saturday?', '¿Puedo verlo este sábado?', 'kan ai SI it dis SÁ-ter-dei']]),
+    L('u17l2', 'Tu contrato sin sorpresas', 'En la mesa, leyendo el contrato con calma',
+      'El contrato dice cuánto pagas y cuándo. Busca tu due date y el late fee: pagar un día tarde puede costarte dinero extra cada mes.',
+      [['lease renewal', 'renovar el contrato', 'LIS ri-NÚ-al'], ['rent increase', 'subida de la renta', 'RENT ÍN-kris'], ['late fee', 'cargo por pagar tarde', 'LÉIT FI'], ['due date', 'fecha de pago', 'DU DÉIT'], ['tenant', 'inquilino, el que renta', 'TÉ-nant'], ['notice', 'aviso con tiempo', 'NÓU-tis'], ['month to month', 'mes a mes, sin contrato largo', 'MONZ tu MONZ'], ['security deposit', 'depósito de seguridad', 'si-KIÚ-ri-ti di-PÓ-sit']],
+      [['When is the rent due date?', '¿Cuál es la fecha de pago de la renta?', 'juen is da RENT DU DÉIT'], ['How much is the late fee?', '¿Cuánto es el cargo por pagar tarde?', 'jau MACH is da LÉIT FI'], ['I need thirty days notice', 'Necesito aviso de treinta días', 'ai NID ZÉR-ti DÉIS NÓU-tis']]),
+    L('u17l3', 'Arreglos en tu casa', 'La cocina con una gotera, cubeta en el piso',
+      'Cae agua del techo y pones una cubeta. Di there is a leak in the kitchen y pide tu arreglo por escrito, con fecha, para que no se olvide.',
+      [['leak', 'gotera / fuga de agua', 'LIK'], ['clogged drain', 'desagüe tapado', 'KLOGD DRÉIN'], ['no hot water', 'sin agua caliente', 'NÓU JOT UÓ-ter'], ['heating', 'calefacción / calor de la casa', 'JÍ-ting'], ['radiator', 'radiador', 'RÉI-di-ei-tor'], ['superintendent', 'encargado del edificio', 'sú-per-in-TÉN-dent'], ['work order', 'orden de arreglo', 'UÉRK ÓR-der'], ['exterminator', 'el que mata insectos', 'ex-TÉR-mi-nei-tor']],
+      [['There is a leak in the kitchen', 'Hay una gotera en la cocina', 'déar is a LIK in da KÍ-chen'], ['We have no hot water today', 'Hoy no tenemos agua caliente', 'ui JAV NÓU JOT UÓ-ter tu-DÉI'], ['Please send the superintendent tomorrow', 'Por favor manda al encargado mañana', 'PLIS SEND da sú-per-in-TÉN-dent tu-MÓ-rou']]),
+    L('u17l4', 'Barato sin recibo, no', 'Un anuncio demasiado bueno, solo efectivo',
+      'Te ofrecen casa barata pero solo efectivo y sin recibo. Di I need a written receipt: si no hay recibo ni visita, tu dinero puede desaparecer.',
+      [['cash only', 'solo efectivo', 'KASH ÓUN-li'], ['written receipt', 'recibo por escrito', 'RÍ-ten ri-SÍT'], ['scam', 'estafa / trampa de dinero', 'SKAM'], ['too good to be true', 'demasiado bueno para ser verdad', 'TU GUD tu bi TRU'], ['verify', 'comprobar que es verdad', 'VÉ-ri-fai'], ['wire transfer', 'envío de dinero al instante', 'UÁIAR TRÁNS-fer'], ['in person', 'en persona, cara a cara', 'in PÉR-son'], ['walk away', 'irte sin pagar', 'UOK a-UÉI']],
+      [['I need a written receipt, please', 'Necesito un recibo por escrito, por favor', 'ai NID a RÍ-ten ri-SÍT, PLIS'], ['Can I see the apartment in person?', '¿Puedo ver el apartamento en persona?', 'kan ai SI di a-PÁRT-ment in PÉR-son'], ['Cash only with no receipt is a scam', 'Solo efectivo sin recibo es una estafa', 'KASH ÓUN-li uiz NÓU ri-SÍT is a SKAM']]),
+  ], 'A2'),
 ];
 
 
