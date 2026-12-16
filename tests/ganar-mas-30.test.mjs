@@ -989,3 +989,13 @@ test('ciclo 56: voces que suenan, clip de la casa primero y sin cancel mudo (sec
   assert.ok(audio.includes('Tu teléfono no dio voz'), 'aviso visible si no hay voz');
   assert.ok(css.includes('.gm-voice-note{'), '.gm-voice-note{');
 });
+
+test('ciclo 57: entrada KeloLingo, la frase suena sola al entrar al Paso 2 (secuencia)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(ui.includes('ciclo 57 enganche'), 'ciclo 57 enganche');
+  assert.ok(ui.includes('Escúchala: suena sola al entrar'), 'chip visible de entrada');
+  assert.ok(ui.includes('voiceOn&&page.isConnected'), 'no suena si silencias o sales');
+  assert.ok(css.includes('.gm-autoplay-chip{'), '.gm-autoplay-chip{');
+});
