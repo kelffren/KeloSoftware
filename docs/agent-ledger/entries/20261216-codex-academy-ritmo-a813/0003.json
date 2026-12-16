@@ -1,0 +1,63 @@
+{
+  "task": "20261216-codex-academy-ritmo-a813",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/academy-ritmo-a813",
+  "base": "9910cfc7975999b51ff2a91b2d7c102a39119113",
+  "summary": "Mejorar la experiencia móvil y continuidad de las prácticas de Inglés para la vida real",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261216-codex-academy-ritmo-a813/0001.json",
+    "docs/agent-ledger/entries/20261216-codex-academy-ritmo-a813/0002.json",
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ritmo.css",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-30.test.mjs",
+    "tests/ganar-mas-cine.test.mjs",
+    "tests/ganar-mas-explica.test.mjs",
+    "tests/ganar-mas-ritmo.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261216-codex-academy-ritmo-a813/"
+  ],
+  "changes": [
+    "61fefedd y 075f76be en PR #658. Práctica y reanudación verificadas. Se corrigió el toque que perdía su objetivo en las estrellas de la escena."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas*.test.mjs",
+      "result": "PASS",
+      "evidence": "159 de 159"
+    },
+    {
+      "command": "python tests/ganar-mas-ritmo.py y W=320 WEBKIT=1 python tests/ganar-mas-ritmo.py",
+      "result": "PASS",
+      "evidence": "Parejas, escena, toque en objeto, reanudación, examen y día 2 en Chromium y WebKit"
+    },
+    {
+      "command": "python tests/ganar-mas-audio.py y WEBKIT=1 python tests/ganar-mas-audio.py",
+      "result": "PASS",
+      "evidence": "MP3 normal, lento y por partes, silencio y efectos"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Incidencia previa en main, cierre 20261206-muse-academy-cinematic-english-05/0002"
+    }
+  ],
+  "blockers": [
+    "Prueba del fundador y de su hermana pendiente antes de producción",
+    "Validación global de main bloqueada por 20261206-muse-academy-cinematic-english-05/0002"
+  ],
+  "related": [],
+  "next": "Prueba del fundador y su hermana antes de producción. Resolver el fallo histórico del registro en una intervención separada.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-16T06:53:26.556Z",
+  "previous": "9599e2271c19967062a2b89512b22d7ad73f2a0a63d21e9e8537982af07fb9ee"
+}

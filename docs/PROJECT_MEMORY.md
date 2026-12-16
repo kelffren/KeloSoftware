@@ -1,5 +1,23 @@
 # Memoria operativa KELO Software
 
+## 2026-12-16 UTC · Codex · Cámara interactiva · PR #658
+- 93445752. Cámara automática por hablante, primer plano, plano general y navegación por frase con gestos y botones. Respuesta de acierto y combo con movimiento reducido opcional.
+- 159 pruebas Node, recorrido móvil y reproducción de voz y efectos en Chromium y WebKit. El fundador solicita publicar en main. Pendiente verificar producción. El registro global falla en la entrada histórica 20261206-muse-academy-cinematic-english-05/0002.
+
+## 2026-12-16 UTC · Codex · Menús, interacción y sonido · PR #658
+- c796a994. Inicio, Ruta, Repaso y Método comparten navegación. Menú de efectos y retos directos, iconos WebP originales y mezclas de acierto y error en AAC y Vorbis. La voz conserva su control propio.
+- 159 pruebas Node correctas, recorrido móvil y sonido en Chromium y WebKit. La vista previa personal se probó también con el HTML empaquetado. Falta la prueba familiar antes de producción. Persiste el fallo global histórico del registro.
+
+## 2026-12-16 UTC · Codex · Arte y oído en Academy · PR #658
+- 8d90a23a. Tres archivos WebP de arte original, ronda de oído en los 30 episodios, repaso por orden del último fallo y parejas resueltas en filas bilingües. Se conservan la progresión y los XP del curso.
+- 159 pruebas Node correctas. Playwright comprobó el flujo en Chromium a 390 px y WebKit a 320 px, incluyendo error, acierto, reintento, silencio, dos velocidades y paso al siguiente día. WebKit abrió el HTML local con HTTPS bloqueado hasta la escena de tienda. FFmpeg decodificó los 136 archivos de las 150 frases predeterminadas.
+- Falta prueba del fundador y su hermana. Sin datos de retención ni publicación. El registro global falla por 20261206-muse-academy-cinematic-english-05/0002.
+
+## 2026-12-16 UTC · Codex · Práctica móvil de inglés · PR #658
+- 61fefedd y 075f76be integran #682. Parejas opcionales dentro de la lección, recuperación de frase, objetivos táctiles estables y acceso al día siguiente. No se incluyó el prototipo de pestañas externas.
+- Pasan 159 pruebas de curso, audio y recorrido de parejas, escena, reanudación y examen con entrada al día 2 en Chromium de 390 px y WebKit de 320 px. Se sembraron puntos de control para el desglose y el examen. Sin dispositivo físico ni datos de retención.
+- Pendientes la prueba del fundador y su hermana y el bloqueo histórico del registro en 20261206-muse-academy-cinematic-english-05/0002. Sin publicar en producción.
+
 ## 2026-12-16 UTC · Codex · Inglés para la vida real · PR #653
 - 0f9c85dc, 2c7fb3ab y f5e64c2f. Paso 2 de la captura, acceso en español y práctica de 30 días con archivos de voz, controles del móvil y efectos del pack KELO. Integrado el comportamiento del ciclo 56. Se evita que el escenario tape controles en móvil.
 - Reproducción con WebKit y Chromium sin síntesis, incluyendo silencio y efectos. Decodificadas 807 pistas con señal. Las pruebas de audio y de ruta pasan 111/111. Conjunto Ganar Más 149/154 con cinco fallos previos en comprobaciones de portada, mapa y orden. Registro global bloqueado por 20261206-muse-academy-cinematic-english-05/0002. Siguiente comprobación en Google con iPhone físico.

@@ -16,9 +16,9 @@ test('assets del espacio copiados y referenciados', () => {
     assert.ok(ui.includes(a)||ui.includes('escena-semana-'), a);
   }
 });
-test('una sola barra Curso/Repaso/Método y shell global oculto', () => {
+test('una sola barra Inicio/Ruta/Repaso/Método y shell global oculto', () => {
   assert.match(css, /body:has\(\.gm-espacio\) \.top,body:has\(\.gm-espacio\) #nav\{display:none\}/);
-  for (const s of ["'Curso'","'Repaso'","'Método'"]) assert.ok(ui.includes(s), s);
+  for (const s of ["'Inicio'","'Ruta'","'Repaso'","'Método'"]) assert.ok(ui.includes(s), s);
   assert.ok(index.includes('ganar-mas-espacio.css'));
 });
 test('lección paso 2 y mapa Tu ruta: elementos de las fotos del fundador', () => {
@@ -29,8 +29,8 @@ test('lección paso 2 y mapa Tu ruta: elementos de las fotos del fundador', () =
     assert.ok(ui.includes(a)||ui.includes('thumb-dia-'), a);
   }
 });
-test('pestaña Curso abre Tu ruta y fuera la lista vieja por actos', () => {
-  assert.ok(ui.includes("mkTab('Curso',GME_SVG.temple,true,()=>onShowMap?onShowMap()"));
+test('pestaña Ruta abre Tu ruta y fuera la lista vieja por actos', () => {
+  assert.ok(ui.includes("gmeTabbar({map:false,onHome,onRoute:onShowMap,openMenu,due:due.length})"));
   assert.ok(ui.includes('Ver Tu ruta'));
   assert.ok(!ui.includes('gm-act-head'));
 });
@@ -65,6 +65,6 @@ test('Paso 2 pro extendido a días 2–30 (veredicto fundador 2026-12-15): plant
   assert.ok(ui.includes("const flip=day%2===0"), 'Kelffren alterna de lado día a día');
   assert.ok(ui.includes("phrase.style.whiteSpace='normal'"), 'frase larga envuelve, sin nowrap');
   assert.ok(css.includes('.gme-kelffren-card.gme-flip'), 'CSS del lado alterno');
-  assert.ok(app.includes("if(mode==='day'){disposeCinema=ui.ganarMasLessonPaso2(box,{day:dayN,storage"), 'todos los días entran por Paso 2 pro');
+  assert.ok(app.includes("if(['day','pairs','ear'].includes(mode)){disposeCinema=ui.ganarMasLessonPaso2(box,{day:dayN,entry:mode,storage"), 'todos los días entran por Paso 2 pro');
   assert.ok(!app.includes('dayN===1&&mode'), 'ya no es solo el Día 1');
 });

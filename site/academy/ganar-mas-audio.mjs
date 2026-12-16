@@ -14,7 +14,18 @@ refreshVoices();
 try { win.speechSynthesis.addEventListener('voiceschanged', refreshVoices); } catch {}
 let soundOn = true;
 try { soundOn = win.localStorage.getItem('kelo-ganar-mas-cine-sound') !== 'off'; } catch {}
-const sounds = createSounds(win, { muted: () => !soundOn });
+// Mezclas propias de Academy. El resto del pack y el respaldo quedan compartidos.
+async function effectFile(url) {
+  const match = /\/((?:correct_[0-4]|wrong)\.(?:ogg|m4a))\?/.exec(url);
+  if (match) {
+    try {
+      const response = await win.fetch(new URL('./assets/sfx/' + match[1], import.meta.url));
+      if (response.ok) return response;
+    } catch {}
+  }
+  return win.fetch(url);
+}
+const sounds = createSounds(win, { muted: () => !soundOn, fetchImpl: effectFile });
 export function setEffects(enabled) {
   soundOn = enabled;
   if (!enabled) { quietUntil = 0; sounds.stop(); }

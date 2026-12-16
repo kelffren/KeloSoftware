@@ -1,0 +1,35 @@
+{
+  "task": "20261216-codex-academy-arte-b927",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/academy-ritmo-a813",
+  "base": "5b1a1abc527cd56b08f110d23cae49c158638495",
+  "summary": "Siguiente iteración de #658, arte de práctica y prueba de juego dentro de la lección",
+  "paths": [
+    "docs/agent-ledger/entries/20261216-codex-academy-arte-b927/0001.json",
+    "site/academy/app.mjs",
+    "site/academy/assets/ganar-mas-espacio/kelffren-retos.webp",
+    "site/academy/assets/ganar-mas-espacio/reparto-tienda.webp",
+    "site/academy/assets/ganar-mas-espacio/tienda-regalos.webp",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ritmo.css",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-ritmo.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261216-codex-academy-arte-b927/"
+  ],
+  "changes": [
+    "Arte original WebP para tres estados de Kelffren, la tienda y el reparto. Reto de oído, repaso alineado y prioridad al fallo más reciente tras detectar un orden inestable en Chromium."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar en móvil y archivo local, registrar y entregar en #658.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-16T07:48:24.321Z",
+  "previous": "dc59f5843c8919958159b4368584ddf6092a0bab16229b4acf3cac2cbbbdd059"
+}

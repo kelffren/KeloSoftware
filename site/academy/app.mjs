@@ -24,8 +24,8 @@ let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},set
 const store=createStore(storage);
 /* Pantallas pesadas de «Inglés para Ganar Más»: se bajan al entrar al curso, no al abrir la academia. */
 let gmTok=0,gmUiMod,gmPlayerMod;
-const gmUi=()=>gmUiMod?Promise.resolve(gmUiMod):import('./ganar-mas-ui.mjs?v=dentro-1').then(m=>gmUiMod=m);
-const gmPlayer=()=>gmPlayerMod?Promise.resolve(gmPlayerMod):import('./ganar-mas-player.mjs?v=dentro-1').then(m=>gmPlayerMod=m);
+const gmUi=()=>gmUiMod?Promise.resolve(gmUiMod):import('./ganar-mas-ui.mjs?v=cine4').then(m=>gmUiMod=m);
+const gmPlayer=()=>gmPlayerMod?Promise.resolve(gmPlayerMod):import('./ganar-mas-player.mjs?v=cine4').then(m=>gmPlayerMod=m);
 const FLOW_OF={lingo:'lingo',wordrush:'wordrush',tiktok:'tiktok',timerush:'timerush',library:'biblioteca'};
 const visit=id=>{try{markVisit(storage,id)}catch{/* sin almacenamiento */}};
 let courses=[], query='',category='',offset=0,active=null;
@@ -198,7 +198,7 @@ function openGanarMasDay(dayN,mode='day'){clear();view='discover';markNav();whee
  /* Todos los días: primero la pantalla Paso 2 pro (muestra Día 2 aprobada 2026-12-15, extendida a 2–30); «Seguir la lección» entra al reproductor real. */
  visit('ganar');const t=gmTok;
  Promise.all([gmUi(),gmPlayer()]).then(([ui,pl])=>{if(t!==gmTok)return;
-  if(mode==='day'){disposeCinema=ui.ganarMasLessonPaso2(box,{day:dayN,storage,onExit:openGanarMas,onContinue:()=>{clear();disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas,onNext:(n)=>openGanarMasDay(n),onReview:(n)=>openGanarMasDay(n,'review')});top()}});top();return}
+  if(['day','pairs','ear'].includes(mode)){disposeCinema=ui.ganarMasLessonPaso2(box,{day:dayN,entry:mode,storage,onExit:openGanarMas,onContinue:()=>{clear();disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas,onNext:(n)=>openGanarMasDay(n),onReview:(n)=>openGanarMasDay(n,'review')});top()}});top();return}
   disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas,onNext:(n)=>openGanarMasDay(n),onReview:(n)=>openGanarMasDay(n,'review')});top()})}
 
 function mine(state,stats){

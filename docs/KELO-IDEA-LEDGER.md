@@ -134,3 +134,16 @@ Alumno gratuito de móvil. Reproducir frases y explicaciones desde archivos ayud
 
 ### 2026-12-16 · PR #653 · Inglés para la vida real
 Estudiante móvil de la ruta gratuita de 30 días. Llevar la experiencia de escucha de KeloLingo al Paso 2 y al reproductor. Hipótesis de valor indirecto para Academy al reducir abandonos por silencio. Medir paso a práctica tras escuchar y retorno al día siguiente. Se añaden unos 20 MB en servidor, con descarga por frase y sin API de pago. Sin cambios de acceso o precios. Riesgos de pronunciación sintética, audio interrumpido y voz del equipo para textos personalizados. Verificación de cobertura y reproducción en tests/ganar-mas-audio*. Falta confirmar salida física en iPhone.
+
+### 2026-12-16 · PR #658 · Propuesta dentro del episodio
+
+El alumno de inglés puede reconocer cuatro traducciones, oírlas y volver a jugar con la frase que faltó. Usa las cinco frases del episodio y los sonidos existentes. Sin coste por ronda, puntos artificiales ni cambios en el acceso gratuito. El valor esperado para Academy es indirecto, por continuidad. Se descarta la portada con pestañas para respetar #682. La alternativa de seguir la lección sin jugar permanece visible. Riesgo de distraer del aprendizaje oral. Evaluar, tras la prueba del fundador y su hermana, cuántos pasan al diálogo, completan el primer día y vuelven al día siguiente. Aún no hay datos de retención.
+
+### 2026-12-16 · PR #658 · Prueba de oído y arte
+
+El estudiante puede escuchar, pedir la transcripción, repetir más despacio y reconocer el significado en una ronda de cuatro frases. Se prioriza el error más reciente al repetir. Se eligió ilustración original de Kelffren y la tienda en archivos WebP y se reutilizaron los MP3 y efectos existentes. Sin servicio nuevo por partida. El beneficio esperado para Academy es la continuidad del aprendizaje gratuito. Medir repeticiones voluntarias, respuestas correctas al siguiente intento y continuación del episodio. Riesgo de distracción, con salida directa a la lección. Prueba familiar pendiente antes de producción.
+
+### 2026-12-16 · PR #658 · Accesos de práctica y efectos
+El alumno puede abrir los retos desde Repaso sin esperar tareas vencidas. Se conserva la ruta y se separan efectos y voz. Propuesta gratuita con recursos estáticos, sin pagos por intento ni cambios en XP. Se busca aumentar el inicio voluntario de una segunda ronda sin distraer de la lección. Evaluar aperturas de Repaso, repetición y finalización del episodio después de la prueba familiar. Sin datos de retención aún.
+
+- 2026-12-16 · Academy #658 · El alumno que atiende a clientes puede repetir una frase y ver quién habla. Hipótesis de mejora de la finalización del primer episodio y del retorno a 24 h. Vigilar abandono en el diálogo y mareo. Plano general y movimiento reducido disponibles. Sin nuevas dependencias ni coste de servicio.

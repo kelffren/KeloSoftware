@@ -1,0 +1,83 @@
+{
+  "task": "20261216-codex-academy-menu-c218",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/academy-ritmo-a813",
+  "base": "b3cab7f5f0442dd29a9c7bd96ea04c301c6fa183",
+  "summary": "Iterar menús, interacción táctil y sonidos de respuesta en Academy #658",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261216-codex-academy-menu-c218/0001.json",
+    "docs/agent-ledger/entries/20261216-codex-academy-menu-c218/0002.json",
+    "site/academy/app.mjs",
+    "site/academy/assets/ganar-mas-espacio/menu-retos.webp",
+    "site/academy/assets/sfx/README.md",
+    "site/academy/assets/sfx/correct_0.m4a",
+    "site/academy/assets/sfx/correct_0.ogg",
+    "site/academy/assets/sfx/correct_1.m4a",
+    "site/academy/assets/sfx/correct_1.ogg",
+    "site/academy/assets/sfx/correct_2.m4a",
+    "site/academy/assets/sfx/correct_2.ogg",
+    "site/academy/assets/sfx/correct_3.m4a",
+    "site/academy/assets/sfx/correct_3.ogg",
+    "site/academy/assets/sfx/correct_4.m4a",
+    "site/academy/assets/sfx/correct_4.ogg",
+    "site/academy/assets/sfx/wrong.m4a",
+    "site/academy/assets/sfx/wrong.ogg",
+    "site/academy/ganar-mas-audio.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ritmo.css",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/ganar-mas-voz.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-30.test.mjs",
+    "tests/ganar-mas-port-espacio.test.mjs",
+    "tests/ganar-mas-ritmo.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261216-codex-academy-menu-c218/"
+  ],
+  "changes": [
+    "c796a994 en #658. Vista previa privada actualizada y probada. Sin cambios en producción."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas*.test.mjs",
+      "result": "PASS",
+      "evidence": "159 de 159"
+    },
+    {
+      "command": "tests/ganar-mas-ritmo.py y tests/ganar-mas-audio.py en Chromium y WebKit",
+      "result": "PASS",
+      "evidence": "Menú, rutas, práctica, repaso, audio y día 2"
+    },
+    {
+      "command": "ffmpeg -xerror en los archivos de assets/sfx",
+      "result": "PASS",
+      "evidence": "12 archivos decodificados"
+    },
+    {
+      "command": "Prueba Playwright en puerto 3000",
+      "result": "PASS",
+      "evidence": "Recorrido del HTML de la vista previa hasta la escena"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Cierre previo no válido en main"
+    }
+  ],
+  "blockers": [
+    "Validación familiar previa a producción",
+    "Fallo histórico del registro global 20261206-muse-academy-cinematic-english-05/0002"
+  ],
+  "related": [],
+  "next": "Validar con el fundador y su hermana antes de producción. Corregir el fallo histórico por separado.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-16T08:23:16.458Z",
+  "previous": "8db62225be752e761b81e5e5286cb9a8f9a0fe73ac1664b5fa1b368db8f2a182"
+}

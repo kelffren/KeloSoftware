@@ -1,0 +1,68 @@
+{
+  "task": "20261216-codex-academy-arte-b927",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/academy-ritmo-a813",
+  "base": "5b1a1abc527cd56b08f110d23cae49c158638495",
+  "summary": "Siguiente iteración de #658, arte de práctica y prueba de juego dentro de la lección",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261216-codex-academy-arte-b927/0001.json",
+    "docs/agent-ledger/entries/20261216-codex-academy-arte-b927/0002.json",
+    "site/academy/app.mjs",
+    "site/academy/assets/ganar-mas-espacio/kelffren-retos.webp",
+    "site/academy/assets/ganar-mas-espacio/reparto-tienda.webp",
+    "site/academy/assets/ganar-mas-espacio/tienda-regalos.webp",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ritmo.css",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-ritmo.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261216-codex-academy-arte-b927/"
+  ],
+  "changes": [
+    "8d90a23a en #658. Prueba de los retos y la escena con arte original, controles de voz y recuperación de fallos."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas*.test.mjs",
+      "result": "PASS",
+      "evidence": "159 de 159"
+    },
+    {
+      "command": "python tests/ganar-mas-ritmo.py y W=320 WEBKIT=1 python tests/ganar-mas-ritmo.py",
+      "result": "PASS",
+      "evidence": "Parejas, oído, voz lenta, silencio, reintento del último fallo, escena, reanudación, examen y día 2"
+    },
+    {
+      "command": "WebKit local con HTTPS bloqueado",
+      "result": "PASS",
+      "evidence": "Dos retos, grabaciones a dos velocidades y escena"
+    },
+    {
+      "command": "ffmpeg -xerror -f concat sobre la lista de MP3",
+      "result": "PASS",
+      "evidence": "136 pistas para las 150 frases predeterminadas"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Cierre anterior no válido en main"
+    }
+  ],
+  "blockers": [
+    "Prueba del fundador y su hermana pendiente",
+    "El registro global falla por la entrada histórica 20261206-muse-academy-cinematic-english-05/0002"
+  ],
+  "related": [],
+  "next": "Validación del fundador y su hermana antes del despliegue. Resolver por separado el antecedente del registro.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-16T07:49:35.332Z",
+  "previous": "08526b76432f989e71a79cad86162cf7e07c1269e4884b89d051f451a6e8f75d"
+}

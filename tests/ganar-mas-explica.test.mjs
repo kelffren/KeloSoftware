@@ -71,7 +71,7 @@ test('orden de la lección en el reproductor: explicar antes que preguntar', () 
   assert.ok(player.includes("cta(last ? 'Ya entiendo las piezas: la plantilla'"), 'deconstrucción → plantilla');
   assert.ok(player.includes("cta('Lo tengo: comprobar sin reloj', () => stepSoft(0))"), 'plantilla → comprensión suave');
   assert.ok(player.includes('rescue ? stepExam() : stepGap()'), 'voz → andamio (rescate de examen aparte)');
-  assert.ok(player.includes('later(() => stepExam()'), 'decide → examen');
+  assert.ok(player.includes("cta('Entendido · seguir al examen', () => stepExam())"), 'decide → examen');
   assert.ok(!player.includes('a decidir\')') && !player.includes('Ya las escuché: a decidir'), 'nunca más escuchar → decidir directo');
 });
 
