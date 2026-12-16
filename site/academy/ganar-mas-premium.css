@@ -1164,3 +1164,6 @@
 .gm-door-light{position:absolute;inset:0;background:linear-gradient(105deg,transparent 52%,rgba(255,226,160,.0) 62%,rgba(255,226,160,.55) 78%,rgba(255,244,214,.85) 100%);clip-path:polygon(100% 0,100% 100%,100% 100%);transition:clip-path 1.6s ease,opacity 1.2s ease;pointer-events:none;z-index:1}
 .gm-door-light--open{clip-path:polygon(100% 0,100% 100%,38% 100%)}
 @media (prefers-reduced-motion:reduce){.gm-door-light{display:none}}
+/* WOW 7/100 escena viva: el fondo se desplaza unos px contra tu toque, los personajes no */
+.gm-stage-bg.gm-parallax-touch{transform:translate(var(--gm-px,0),var(--gm-py,0)) scale(1.04);transition:transform .8s ease}
+@media (prefers-reduced-motion:reduce){.gm-stage-bg.gm-parallax-touch{transform:none}}
