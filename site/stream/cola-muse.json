@@ -898,6 +898,46 @@
    "url": "https://muse.ai/files/1271298526072844/1506056851705336/65l9s64ja99jwgxvpqxk8kyh/alberson-pieza06-gonna-tanda6-ligero720-limpio.mp4",
    "sha256": "83d2bbefe89d7d07bd840b713c9b9fa2c03dcc64006c0e6aab48fd37ccff7087",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza17-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 17: book look good (OO corta)",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 17: book look good (OO corta)",
+   "fecha": "2026-12-16T13:02:08.100647-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1783631730143821/51ulh81txwfnnn4ihkvsfi7c/alberson-pieza17-book-tanda17-ligero720.mp4",
+   "sha256": "6d412ad53d3765c08ddf6e61c927ce9b6e1cb89c7861ec140f278f8936dabe06",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza18-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 18: food room soon (OO larga)",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 18: food room soon (OO larga)",
+   "fecha": "2026-12-16T13:02:08.392414-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1631174132095598/clhvkxngqi01waym3wihyrs2/alberson-pieza18-food-tanda18-ligero720.mp4",
+   "sha256": "699bbae435ea57251f8f3bc88ec07d584a35dd8b64d3885fed596c449d2d510d",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza19-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 19: talk walk small",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 19: talk walk small",
+   "fecha": "2026-12-16T13:02:08.913769-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1813531897004940/aol63ip64ztea853rm2iimr6/alberson-pieza19-talk-tanda19-ligero720.mp4",
+   "sha256": "314ae98df5782691107e8bf4715d1aa86c4654e1844ac7f253f3a67f70b56b1b",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza21-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 21: going working sin G final",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 21: going working sin G final",
+   "fecha": "2026-12-16T13:02:09.605093-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1926277452017010/ov6uw3ggm0ddz2hoaz16mvfi/alberson-pieza21-ing-tanda21-ligero720.mp4",
+   "sha256": "15db61ce86a12ae8dd5fdc0c1fc1269405e9ecb880b014d6c4f639d6363ad531",
+   "modo": "bolsa"
   }
  ]
 }
