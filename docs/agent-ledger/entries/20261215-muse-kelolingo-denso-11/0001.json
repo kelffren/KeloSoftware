@@ -1,0 +1,31 @@
+{
+  "task": "20261215-muse-kelolingo-denso-11",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-11-a2-u16",
+  "base": "0b6357d82f5fccbf5a513d7e9ce2af3a89a5c0af",
+  "summary": "Ciclo 11 del bucle A1-C1: Unidad 16 A2 salud con detalle (4 lecciones nivel A2 visible, explicación niño-8 ≤240 sin jerga, 10 tipos escuchar/hablar/leer/escribir, examen de unidad 16 preguntas automático, jefe-trampa toma dos si duele mucho -> la dosis no se dobla, se pregunta antes, preparación invisible A2 Key en comentarios). Densidad 506 palabras/192 frases/64 lecciones/704 ejercicios + 29 tareas puerta A1. Tests 41/41, pasada alumno 64 lecciones sin bloqueos. Voz: u15l1-u15l4 recogidas a la app (60 audios); u16 encolada en kelo-fabrica.",
+  "paths": [
+    "site/lingo/assets/voz/u15l1.mp3",
+    "site/lingo/assets/voz/u15l2.mp3",
+    "site/lingo/assets/voz/u15l3.mp3",
+    "site/lingo/assets/voz/u15l4.mp3",
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-denso-11/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-denso-10"
+  ],
+  "next": "Ciclo 12: Unidad 17 A2 (casa y renta con detalle) + recoger voz u16",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-16T04:07:52.000Z",
+  "previous": null
+}
