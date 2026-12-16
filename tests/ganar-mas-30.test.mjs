@@ -1045,3 +1045,12 @@ test('WOW 5/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
   assert.ok(player.includes('gm-door-light--open'), "WOW 5 player.includes('gm-door-light--open')");
   assert.ok(css.includes('.gm-door-light--open{'), "WOW 5 css.includes('.gm-door-light--open{')");
 });
+
+test('WOW 7/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 7/100'), "WOW 7 player.includes('WOW 7/100')");
+  assert.ok(player.includes('gm-parallax-touch'), "WOW 7 player.includes('gm-parallax-touch')");
+  assert.ok(css.includes('.gm-stage-bg.gm-parallax-touch{'), "WOW 7 css.includes('.gm-stage-bg.gm-parallax-t");
+});
