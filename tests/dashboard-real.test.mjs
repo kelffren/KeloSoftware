@@ -99,9 +99,9 @@ test('panel KELO en vivo: etiquetas claras y estados honestos', () => {
     {enviadosPorPaso:{1:17}, aperturas:{unicos:9, porcentaje:52.9},
      videoClics:{unicos:3, porcentaje:17.6}, descargas:{unicas:4, total:9}, bajas:1},
     {enVivo:true, espectadores:34, seguidores:12},
-    {enVivo:true, espectadores:7});
+    {enVivo:true, espectadores:7, directos:3});
   assert.deepEqual(p, {correos:'26', enviados:'17', abiertos:'9 · ~52.9%',
-    clics:'3 · 17.6%', descargas:'4 · 9 descargas totales', bajas:'1', youtube:'7 viendo ahora', kick:'34 viendo ahora'});
+    clics:'3 · 17.6%', descargas:'4 · 9 descargas totales', bajas:'1', youtube:'7 viendo ahora · 3 directos', kick:'34 viendo ahora'});
   const sin = panelKelo(null, null, {enVivo:false, espectadores:null, seguidores:12});
   assert.equal(sin.correos, '—'); assert.equal(sin.abiertos, '—');
   assert.equal(sin.kick, 'Sin directo ahora · 12 seguidores');
