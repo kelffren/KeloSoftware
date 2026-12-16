@@ -407,3 +407,13 @@ body.practica .frase.revelada .es{filter:none;opacity:1}
    profesionales del nicho (BBC Learning English, SpanishDict). */
 ::selection{background:#ffd54d;color:#1a1a2e}
 a:focus-visible,button:focus-visible{outline:3px solid #ffd54d;outline-offset:2px;border-radius:6px}
+
+/* Pasada de diseno 20 (2026-12-15): la leccion se imprime limpia en
+   papel (frases y dialogo, sin botones ni navegacion), como las guias
+   profesionales del nicho (BBC Learning English, SpanishDict). */
+@media print{
+  .toc,.acciones,.cta-inline,.btn,nav,footer{display:none!important}
+  body{background:#fff;color:#000}
+  .frase,.burbuja{break-inside:avoid;box-shadow:none}
+  a{color:#000;text-decoration:none}
+}
