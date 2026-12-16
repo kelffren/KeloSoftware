@@ -157,6 +157,9 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const ambChip = el('span', AMB_TXT[loc0.ambience] || '♪ Ambiente de la escena', 'gm-amb-chip');
   ambChip.setAttribute('aria-hidden', 'true'); frame.append(ambChip);
   root.append(stage);
+  /* WOW 5/100 escena viva: la puerta se abre y entra luz al empezar la escena */
+  const doorLight = el('div', undefined, 'gm-door-light'); doorLight.setAttribute('aria-hidden', 'true'); frame.append(doorLight);
+  later(() => doorLight.classList.add('gm-door-light--open'), 350); later(() => doorLight.remove(), 3400);
   try { kfScene = createKelffrenScene(kfWrap, { base: '../assets/kelffren-escena/', initial: 'saluda' }); } catch { kfScene = null; }
   if (!kfScene) { const f = el('img', undefined, 'gm-kf-fallback'); f.src = KELFFREN.saludo; f.alt = 'Kelffren, tu mentor'; kfWrap.append(f); }
   narrator = createNarrator({ storage, bubble: mentorBubble });
