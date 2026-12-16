@@ -261,6 +261,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     kfWrap.style.setProperty('--kf-look', (dx * 7).toFixed(1) + 'px'); kfWrap.classList.add('gm-kf--looking');
     later(() => kfWrap.classList.remove('gm-kf--looking'), 1600); } catch {} });
   every(() => { if (disposed || reduced()) return; kfWrap.classList.add('gm-kf--blink');
+  /* WOW 7/100 escena viva: parallax leve del fondo siguiendo tu toque */
+  root.addEventListener('pointerdown', e => { try { if (reduced()) return;
+    const dx = (e.clientX / Math.max(1, innerWidth) - .5) * -14, dy = (e.clientY / Math.max(1, innerHeight) - .5) * -8;
+    stageBg.style.setProperty('--gm-px', dx.toFixed(1) + 'px'); stageBg.style.setProperty('--gm-py', dy.toFixed(1) + 'px');
+    stageBg.classList.add('gm-parallax-touch'); } catch {} });
     later(() => kfWrap.classList.remove('gm-kf--blink'), 180); }, 3400);
   const REACT_TXT = { acierto: ['¡Eso!', '¡Así se dice!', '¡Lo tienes!'], fallo: ['Casi…', 'Piensa conmigo', 'Otra vez, tú puedes'], completa: ['¡Episodio ganado!'] };
   function reactFx(kind) {
