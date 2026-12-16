@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261216-entidad-jsonld",
+  "agent": "muse",
+  "branch": "seo/entidad-jsonld-home-hub",
+  "seq": 1,
+  "time": "2026-12-16T12:40:35.713068-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Entidad JSON-LD EducationalOrganization en home + hub aprende (palancas 17/18 oleada2 frente C)",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance SEO y mergear con autorizacion permanente"
+}
