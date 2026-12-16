@@ -456,6 +456,31 @@ export const CURRICULUM = [
       [['carry on', 'maleta pequeña que llevas contigo', 'KÁ-ri ON'], ['checked bag', 'maleta grande que entregas', 'CHEKT BAG'], ['delayed', 'con retraso, sale tarde', 'di-LÉID'], ['cancelled', 'cancelado, ya no sale', 'KÁN-seld'], ['refund', 'devolución de tu dinero', 'RÍ-fand'], ['change fee', 'cargo por cambiar tu boleto', 'CHÉINCH FI'], ['nonrefundable', 'sin devolución de dinero', 'non-ri-FÁN-da-bol'], ['sold out', 'todo vendido, no queda nada', 'SÓULD ÁUT']],
       [['Is a checked bag included in the price?', '¿Una maleta grande está incluida en el precio?', 'is a CHEKT BAG in-KLÚ-ded in da PRÁIS'], ['This ticket is nonrefundable', 'Este boleto no devuelve tu dinero', 'dis TÍ-ket is non-ri-FÁN-da-bol'], ['My flight is delayed by two hours', 'Mi vuelo tiene dos horas de retraso', 'mai FLÁIT is di-LÉID bai TU ÁU-ers']]),
   ], 'A2'),
+  // Unidad 20 · A2 cierre: tu historia y tus planes, preparación invisible:
+  // LISTEN = ayer, planes y fechas sin perder el dato final (A2 Key);
+  // SELECT/ASSIST = leer mensajes cortos de planes y metas; ORDER = tu
+  // historia en orden (primero, después, al final); SPEAK = contar tu
+  // semana y tu plan con razón; WRITE = mensaje corto con tu meta.
+  // Jefe-trampa (u20l4): te prometen inglés perfecto en siete días si
+  // pagas hoy -> sin prueba y sin total claro no pagues, pide tiempo.
+  U('u20', 'Unidad 20 · Tu historia y tus planes', 'Cuenta tu ayer, di tu mañana y cierra A2 hablando de tu vida', [
+    L('u20l1', 'Contar tu ayer', 'Domingo en casa, contando tu semana',
+      'Tu amigo pregunta qué hiciste el fin de semana. Di last weekend I worked y sigue con at first y after that: tu historia camina sola, sin prisa.',
+      [['last weekend', 'el fin de semana pasado', 'LAST UÍK-end'], ['yesterday morning', 'ayer en la mañana', 'YÉS-ter-dei MÓR-ning'], ['two days ago', 'hace dos días', 'TU DÉIS a-GÓU'], ['last month', 'el mes pasado', 'LAST MANZ'], ['last year', 'el año pasado', 'LAST YÍAR'], ['at first', 'al principio', 'at FÉRST'], ['after that', 'después de eso', 'ÁF-ter DAT'], ['second', 'segundo, el que va después del primero', 'SÉ-kond']],
+      [['Last weekend I worked two days', 'El fin de semana pasado trabajé dos días', 'LAST UÍK-end ai UÉRKt TU DÉIS'], ['After that my brother felt better', 'Después de eso mi hermano se sintió mejor', 'ÁF-ter DAT mai BRÁ-der FELT BÉ-ter'], ['Two days ago I visited my mother', 'Hace dos días visité a mi mamá', 'TU DÉIS a-GÓU ai VÍ-si-ted mai MÁ-der']]),
+    L('u20l2', 'Tus planes de mañana', 'En la cocina, hablando de tu futuro',
+      'Quieres contar tu plan sin enredarte. Di next month I start a new job y añade tu meta: un paso, una fecha y una razón simple bastan.',
+      [['next month', 'el mes que viene', 'NEXT MANZ'], ['next year', 'el año que viene', 'NEXT YÍAR'], ['in the future', 'en el futuro, más adelante', 'in da FIÚ-chur'], ['someday', 'algún día', 'SÁM-dei'], ['one day', 'un día, cuando llegue el momento', 'UAN DÉI'], ['goal', 'meta, lo que quieres lograr', 'GÓUL'], ['dream', 'sueño, lo que quieres para tu vida', 'DRIM'], ['hope', 'esperanza / espero que sí', 'JÓUP']],
+      [['Next month I start a new job', 'El mes que viene empiezo un trabajo nuevo', 'NEXT MANZ ai START a NIU YOB'], ['My goal is to speak English every day', 'Mi meta es hablar inglés todos los días', 'mai GÓUL is tu SPIK ÍN-glish ÉV-ri DÉI'], ['One day I want my own business', 'Un día quiero mi propio negocio', 'UAN DÉI ai UANT mai ÓUN BÍS-nes']]),
+    L('u20l3', 'Mejorar paso a paso', 'Practicando en el tren, sin pena',
+      'Te equivocas hablando y quieres parar. Di I learn from my mistakes y sigue step by step: equivocarte también es avanzar, no es fallar.',
+      [['step by step', 'paso a paso', 'STEP bai STEP'], ['little by little', 'poco a poco', 'LÍ-tol bai LÍ-tol'], ['every day', 'todos los días', 'ÉV-ri DÉI'], ['once a week', 'una vez por semana', 'UANS a UÍK'], ['twice a week', 'dos veces por semana', 'TUÁIS a UÍK'], ['practice', 'practicar', 'PRÁK-tis'], ['improve', 'mejorar', 'im-PRÚV'], ['mistake', 'error / equivocación', 'mis-TÉIK']],
+      [['I practice English every day', 'Practico inglés todos los días', 'ai PRÁK-tis ÍN-glish ÉV-ri DÉI'], ['I learn from my mistakes', 'Aprendo de mis errores', 'ai LERN from mai mis-TÉIKS'], ['Little by little I improve my English', 'Poco a poco mejoro mi inglés', 'LÍ-tol bai LÍ-tol ai im-PRÚV mai ÍN-glish']]),
+    L('u20l4', 'Sin magia, paso a paso', 'Un anuncio promete inglés perfecto en siete días',
+      'Te prometen inglés perfecto en siete días si pagas hoy. Di I need time to decide: sin prueba y sin total claro, no pagues por una promesa.',
+      [['decide', 'decidir, elegir con calma', 'di-SÁID'], ['choose', 'elegir', 'CHUS'], ['promise', 'promesa', 'PRÓ-mis'], ['keep going', 'seguir adelante, no parar', 'KIP GÓU-ing'], ['give up', 'rendirse, dejar de intentar', 'GUIV AP'], ['try again', 'intentarlo otra vez', 'TRÁI a-GUÉN'], ['proud', 'orgulloso de lo que lograste', 'PRÁUD'], ['ready for', 'listo para lo que sigue', 'RÉ-di for']],
+      [['I need time to decide, please', 'Necesito tiempo para decidir, por favor', 'ai NID TÁIM tu di-SÁID, PLIS'], ['Please keep going and never give up', 'Por favor sigue adelante y nunca te rindas', 'PLIS KIP GÓU-ing and NÉ-ver GUIV AP'], ['I am proud of my English now', 'Estoy orgulloso de mi inglés ahora', 'ai am PRÁUD ov mai ÍN-glish NÁU']]),
+  ], 'A2'),
 ];
 
 
