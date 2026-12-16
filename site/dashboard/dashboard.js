@@ -189,14 +189,14 @@ export function montarDesplegableCorreos(root = document, storage = globalThis.l
 
 export function wireActions(root, demo) {
   const on = (sel, fn) => root.querySelectorAll(sel).forEach(button => button.addEventListener('click', e => { if (demo) { e.preventDefault(); toast('Demo: ' + (e.currentTarget.dataset.demo || 'acción')); return; } fn(e); }));
-  on('[data-act="agenda"]', () => import('./hoja-crm.mjs?v=hoja-1').then(m => {
-    if (!m.openHojaCrm('Agenda', 'Tus citas y entregas')) return;
+  on('[data-act="agenda"]', () => import('./hoja-crm.mjs?v=hoja-2').then(m => {
+    if (!m.openHojaCrm('Agenda', 'Tus citas y entregas', 'agenda')) return;
     const f = $('crmFilter'); if (f) { f.value = 'agenda'; f.dispatchEvent(new Event('change')); }
   }).catch(() => toast('No se pudo abrir Agenda. Recarga la página.')));
   on('[data-act="academy"]', () => window.KeloPhone?.open('academy'));
   on('[data-act="telefono"]', () => window.KeloPhone?.open('phone'));
-  const openVender = () => import('./hoja-crm.mjs?v=hoja-1').then(m => {
-    if (!m.openHojaCrm('Vender', 'Clientes, reservas y agenda comercial')) return;
+  const openVender = () => import('./hoja-crm.mjs?v=hoja-2').then(m => {
+    if (!m.openHojaCrm('Vender', 'Clientes, reservas y agenda comercial', 'vender')) return;
     // Si quedó el filtro de Reservar/Agenda, Vender abre en todas las
     // oportunidades; si no, refresca conservando el cliente abierto.
     const f = $('crmFilter');

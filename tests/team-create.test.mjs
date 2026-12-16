@@ -81,5 +81,5 @@ test('el formulario ofrece el selector de permiso y el botón de reintento', () 
   assert.match(app, /createSellerWithRole/);
   assert.match(app, /Vendedor creado como administrador/);
   assert.match(app, /quedó como vendedor/);
-  assert.match(read('site/index.html'), /app\.js\?v=vendedor-admin-1/);
+  assert.match(read('site/index.html'), /app\.js\?v=formularios-3-1/);
 });
