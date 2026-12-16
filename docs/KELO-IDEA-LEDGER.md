@@ -138,3 +138,7 @@ Estudiante móvil de la ruta gratuita de 30 días. Llevar la experiencia de escu
 ### 2026-12-16 · PR #658 · Propuesta dentro del episodio
 
 El alumno de inglés puede reconocer cuatro traducciones, oírlas y volver a jugar con la frase que faltó. Usa las cinco frases del episodio y los sonidos existentes. Sin coste por ronda, puntos artificiales ni cambios en el acceso gratuito. El valor esperado para Academy es indirecto, por continuidad. Se descarta la portada con pestañas para respetar #682. La alternativa de seguir la lección sin jugar permanece visible. Riesgo de distraer del aprendizaje oral. Evaluar, tras la prueba del fundador y su hermana, cuántos pasan al diálogo, completan el primer día y vuelven al día siguiente. Aún no hay datos de retención.
+
+### 2026-12-16 · PR #658 · Prueba de oído y arte
+
+El estudiante puede escuchar, pedir la transcripción, repetir más despacio y reconocer el significado en una ronda de cuatro frases. Se prioriza el error más reciente al repetir. Se eligió ilustración original de Kelffren y la tienda en archivos WebP y se reutilizaron los MP3 y efectos existentes. Sin servicio nuevo por partida. El beneficio esperado para Academy es la continuidad del aprendizaje gratuito. Medir repeticiones voluntarias, respuestas correctas al siguiente intento y continuación del episodio. Riesgo de distracción, con salida directa a la lección. Prueba familiar pendiente antes de producción.

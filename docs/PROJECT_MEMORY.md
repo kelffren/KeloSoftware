@@ -1,5 +1,10 @@
 # Memoria operativa KELO Software
 
+## 2026-12-16 UTC · Codex · Arte y oído en Academy · PR #658
+- 8d90a23a. Tres archivos WebP de arte original, ronda de oído en los 30 episodios, repaso por orden del último fallo y parejas resueltas en filas bilingües. Se conservan la progresión y los XP del curso.
+- 159 pruebas Node correctas. Playwright comprobó el flujo en Chromium a 390 px y WebKit a 320 px, incluyendo error, acierto, reintento, silencio, dos velocidades y paso al siguiente día. WebKit abrió el HTML local con HTTPS bloqueado hasta la escena de tienda. FFmpeg decodificó los 136 archivos de las 150 frases predeterminadas.
+- Falta prueba del fundador y su hermana. Sin datos de retención ni publicación. El registro global falla por 20261206-muse-academy-cinematic-english-05/0002.
+
 ## 2026-12-16 UTC · Codex · Práctica móvil de inglés · PR #658
 - 61fefedd y 075f76be integran #682. Parejas opcionales dentro de la lección, recuperación de frase, objetivos táctiles estables y acceso al día siguiente. No se incluyó el prototipo de pestañas externas.
 - Pasan 159 pruebas de curso, audio y recorrido de parejas, escena, reanudación y examen con entrada al día 2 en Chromium de 390 px y WebKit de 320 px. Se sembraron puntos de control para el desglose y el examen. Sin dispositivo físico ni datos de retención.
