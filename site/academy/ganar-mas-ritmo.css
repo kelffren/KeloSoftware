@@ -107,3 +107,5 @@ body:has(.gm30-player) #content{max-width:540px;margin:auto}
 .gm30-player[data-step="1"] .gm-stage.has-subs .gm-amb-chip{display:none}
 .gm30-player[data-step="1"] .gm-stage .gm-obj{top:33%!important}
 .gm30-player[data-step="1"] .gm-stage .gm-amb-chip{top:44px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.gm30-player .gm-stage .gm-frame button.gm-obj{transform:translate(-50%,-50%)!important;z-index:20;touch-action:manipulation}
+.gm30-player .gm-stage .gm-fig-art{pointer-events:none}
