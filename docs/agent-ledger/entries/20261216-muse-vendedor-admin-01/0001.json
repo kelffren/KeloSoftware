@@ -1,0 +1,27 @@
+{
+  "task": "20261216-muse-vendedor-admin-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/vendedor-admin-01",
+  "base": "595f6ba1a164de0ba9ac56b4bb92a3a5b67c215e",
+  "summary": "Business OS: selector de permiso en Nuevo vendedor para que nazca administrador (orden fundador 2026-12-16 16:31 ET)",
+  "paths": [
+    "site/app.js",
+    "site/index.html",
+    "site/core/team-create.js",
+    "tests/team-create.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261216-muse-vendedor-admin-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar, probar con mocks, captura, PR/merge y verificar en vivo",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-16T21:39:17.000Z",
+  "previous": null
+}
