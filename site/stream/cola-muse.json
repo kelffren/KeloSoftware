@@ -1038,6 +1038,56 @@
    "url": "https://muse.ai/files/1271298526072844/2522711484805195/lot88q0m89e5s79eo01ifzxm/alberson-pieza36-dias-semana-tanda36-ligero720.mp4",
    "sha256": "cc50fd2f0cccf9184495799b69b5b58ef9e91427bace85c5e6948c6472050bee",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza37-20261216",
+   "tipo": "video",
+   "nombre": "In February, not January: los meses sin tropezar",
+   "titulo": "In February, not January: los meses sin tropezar",
+   "fecha": "2026-12-16T17:00:42.988517-05:00",
+   "url": "https://muse.ai/files/1271298526072844/29484617924494604/42j1abzgtcxg6qxkqdomllkw/alberson-pieza37-meses-tanda37-ligero720.mp4",
+   "sha256": "881f0ac01285f097078230cab47d6155017091d3b8627a086b7c45af9e146017",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza38-20261216",
+   "tipo": "video",
+   "nombre": "On March third: tu fecha sin decir March three",
+   "titulo": "On March third: tu fecha sin decir March three",
+   "fecha": "2026-12-16T17:00:42.990324-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1163628856519103/1wkamamjf8zsx0yrko1hepcv/alberson-pieza38-fechas-ordinal-tanda38-ligero720.mp4",
+   "sha256": "cf2835062987f1ca36dfb686843950657cd42233816ff2a032a27759e4556084",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza39-20261216",
+   "tipo": "video",
+   "nombre": "My number is five-five-five: tu teléfono sin la letra O",
+   "titulo": "My number is five-five-five: tu teléfono sin la letra O",
+   "fecha": "2026-12-16T17:00:42.990337-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1469748478659214/7ivtq0ykyej30k84cpaa1hfx/alberson-pieza39-telefono-tanda39-ligero720.mp4",
+   "sha256": "ecf4ff70f301a7b512913aa9f5c6a2dce5fc580cec9a354deb9247835770e0c9",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza40-20261216",
+   "tipo": "video",
+   "nombre": "Can you spell your name: deletrea sin vocales cambiadas",
+   "titulo": "Can you spell your name: deletrea sin vocales cambiadas",
+   "fecha": "2026-12-16T17:00:42.990344-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1821360689164018/jd76roz5y2556rs2nsgafhmr/alberson-pieza40-deletrear-nombre-tanda40-ligero720.mp4",
+   "sha256": "d217e12a718c9f36a8511671f9fd0d93d0850047be9ed5b2ccabed8d5ec39138",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza41-20261216",
+   "tipo": "video",
+   "nombre": "B as in boy: las letras B, V y G sin trampa",
+   "titulo": "B as in boy: las letras B, V y G sin trampa",
+   "fecha": "2026-12-16T17:00:42.990350-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1182719727562387/szu1nz79yvfeoccez3k66aqh/alberson-pieza41-letras-trampa-tanda41-ligero720.mp4",
+   "sha256": "1b849cc768eb76698e6ca2570e4d51929eb74cdc02853d890ec8cb9c42946e6c",
+   "modo": "bolsa"
   }
  ]
 }
