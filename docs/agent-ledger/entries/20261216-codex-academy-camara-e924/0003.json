@@ -1,0 +1,80 @@
+{
+  "task": "20261216-codex-academy-camara-e924",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/academy-ritmo-a813",
+  "base": "84bae58be9b50c6f6fc085cdd2d802ed84d4b785",
+  "summary": "Refinar cámara, animaciones interactivas y publicar Academy #658 en main por petición expresa del fundador. Verificar producción.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/assets/ganar-mas-espacio/kelffren-retos.webp",
+    "site/academy/assets/ganar-mas-espacio/menu-retos.webp",
+    "site/academy/assets/ganar-mas-espacio/reparto-tienda.webp",
+    "site/academy/assets/ganar-mas-espacio/tienda-regalos.webp",
+    "site/academy/assets/sfx/README.md",
+    "site/academy/assets/sfx/correct_0.m4a",
+    "site/academy/assets/sfx/correct_0.ogg",
+    "site/academy/assets/sfx/correct_1.m4a",
+    "site/academy/assets/sfx/correct_1.ogg",
+    "site/academy/assets/sfx/correct_2.m4a",
+    "site/academy/assets/sfx/correct_2.ogg",
+    "site/academy/assets/sfx/correct_3.m4a",
+    "site/academy/assets/sfx/correct_3.ogg",
+    "site/academy/assets/sfx/correct_4.m4a",
+    "site/academy/assets/sfx/correct_4.ogg",
+    "site/academy/assets/sfx/wrong.m4a",
+    "site/academy/assets/sfx/wrong.ogg",
+    "site/academy/ganar-mas-audio.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ritmo.css",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/ganar-mas-voz.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-30.test.mjs",
+    "tests/ganar-mas-cine.test.mjs",
+    "tests/ganar-mas-explica.test.mjs",
+    "tests/ganar-mas-port-espacio.test.mjs",
+    "tests/ganar-mas-ritmo.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261216-codex-academy-camara-e924/"
+  ],
+  "changes": [
+    "93445752 probado en PR #658. Publicación solicitada expresamente en main."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas*.test.mjs",
+      "result": "PASS",
+      "evidence": "159 de 159"
+    },
+    {
+      "command": "python tests/ganar-mas-ritmo.py",
+      "result": "PASS",
+      "evidence": "Chromium 390 y WebKit 320 con movimiento reducido"
+    },
+    {
+      "command": "python tests/ganar-mas-audio.py",
+      "result": "PASS",
+      "evidence": "Chromium y WebKit, voz y efectos"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Cierre anterior no válido en main"
+    }
+  ],
+  "blockers": [
+    "Fallo histórico del registro global 20261206-muse-academy-cinematic-english-05/0002"
+  ],
+  "related": [],
+  "next": "Verificar despliegue y resolver por separado el error histórico del registro.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-16T08:35:59.984Z",
+  "previous": "dcf6563a62ccaf026c9285c1f5db5bbe461e59a4d78fc544b76dae39c8ad8bf9"
+}

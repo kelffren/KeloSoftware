@@ -1,5 +1,9 @@
 # Memoria operativa KELO Software
 
+## 2026-12-16 UTC · Codex · Cámara interactiva · PR #658
+- 93445752. Cámara automática por hablante, primer plano, plano general y navegación por frase con gestos y botones. Respuesta de acierto y combo con movimiento reducido opcional.
+- 159 pruebas Node, recorrido móvil y reproducción de voz y efectos en Chromium y WebKit. El fundador solicita publicar en main. Pendiente verificar producción. El registro global falla en la entrada histórica 20261206-muse-academy-cinematic-english-05/0002.
+
 ## 2026-12-16 UTC · Codex · Menús, interacción y sonido · PR #658
 - c796a994. Inicio, Ruta, Repaso y Método comparten navegación. Menú de efectos y retos directos, iconos WebP originales y mezclas de acierto y error en AAC y Vorbis. La voz conserva su control propio.
 - 159 pruebas Node correctas, recorrido móvil y sonido en Chromium y WebKit. La vista previa personal se probó también con el HTML empaquetado. Falta la prueba familiar antes de producción. Persiste el fallo global histórico del registro.

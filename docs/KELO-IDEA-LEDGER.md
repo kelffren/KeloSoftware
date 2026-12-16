@@ -145,3 +145,5 @@ El estudiante puede escuchar, pedir la transcripción, repetir más despacio y r
 
 ### 2026-12-16 · PR #658 · Accesos de práctica y efectos
 El alumno puede abrir los retos desde Repaso sin esperar tareas vencidas. Se conserva la ruta y se separan efectos y voz. Propuesta gratuita con recursos estáticos, sin pagos por intento ni cambios en XP. Se busca aumentar el inicio voluntario de una segunda ronda sin distraer de la lección. Evaluar aperturas de Repaso, repetición y finalización del episodio después de la prueba familiar. Sin datos de retención aún.
+
+- 2026-12-16 · Academy #658 · El alumno que atiende a clientes puede repetir una frase y ver quién habla. Hipótesis de mejora de la finalización del primer episodio y del retorno a 24 h. Vigilar abandono en el diálogo y mareo. Plano general y movimiento reducido disponibles. Sin nuevas dependencias ni coste de servicio.
