@@ -1,0 +1,29 @@
+{
+  "task": "kelo-seo-20261216-lote-a-largos",
+  "agent": "muse",
+  "branch": "seo/lote-a-largos-articulos-videos",
+  "seq": 2,
+  "time": "2026-12-16T11:43:29.229457-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "11 paginas-leccion nuevas /aprende/ (7 frases Escuchar/Copiar, dialogo, FAQ/schema Article+VideoObject+FAQ+Breadcrumb, ecosistema, video enlazado), hub/blog enlazados, sitemap+lastmod, RSS y llms actualizados",
+  "changes": [
+    "que-decir-en-ingles-en-el-mecanico-sin-que-te-cobren-de-mas",
+    "que-decir-en-ingles-si-se-va-la-luz-en-tu-apartamento",
+    "ingles-para-sacar-tu-licencia-de-manejar-en-usa",
+    "que-decir-en-ingles-si-no-te-dan-tu-bono-en-el-trabajo",
+    "como-hablar-con-un-americano-sin-decir-solo-yes",
+    "como-pedir-direcciones-en-ingles-sin-perderte",
+    "como-preguntar-si-este-tren-va-para-manhattan-en-ingles",
+    "como-cobrar-tu-entrega-en-ingles-sin-pelear",
+    "como-decir-tu-nombre-en-ingles-y-sonar-profesional",
+    "como-saludar-en-ingles-en-tu-primer-dia-en-usa",
+    "como-pedir-en-un-restaurante-en-ingles-sin-sonar-grosero"
+  ],
+  "tests": [
+    "11 slugs nuevos en sitemap con lastmod 2026-12-16",
+    "feed 20 items con las 11 nuevas primero",
+    "diff solo site/aprende + sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200 cada URL, IndexNow, enlazar cada video a su articulo"
+}
