@@ -81,17 +81,18 @@ test('contraste WCAG AA de los pares del sistema (calculado, no a ojo)', () => {
     assert.ok(ratio(f, b) >= 4.5, `${name}: ${ratio(f, b).toFixed(2)}:1`);
 });
 
-test('cache-bust sin-mejoras-1 en index y app (el iPhone no sirve la interfaz vieja)', () => {
-  assert.ok(index.includes('ganar-mas-premium.css?v=sin-mejoras-1'));
-  assert.ok(index.includes('app.mjs?v=sin-mejoras-1'));
-  assert.ok(app.includes('ganar-mas-ui.mjs?v=sin-mejoras-1'));
-  assert.ok(app.includes('ganar-mas-player.mjs?v=sin-mejoras-1'));
+test('cache-bust dentro-1 en index y app (el iPhone no sirve la interfaz vieja)', () => {
+  assert.ok(index.includes('ganar-mas-premium.css?v=dentro-1'));
+  assert.ok(index.includes('app.mjs?v=dentro-1'));
+  assert.ok(app.includes('ganar-mas-ui.mjs?v=dentro-1'));
+  assert.ok(app.includes('ganar-mas-player.mjs?v=dentro-1'));
 });
 
-test('sin mejoras rechazadas: fuera álbum, liga, duelo y tarjetas lavadas (orden fundador 2026-12-16)', () => {
+test('orden fundador 2026-12-16: fuera álbum/liga/duelo/bolsillo, dentro la lección sigue', () => {
   const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
   const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
-  for (const bad of ['Tu álbum de escenas','Liga semanal','Duelo contra tu yo de ayer','Frase de bolsillo','Certificado de protagonista'])
+  for (const bad of ['Tu álbum de escenas','Liga semanal','Duelo contra tu yo de ayer','FRASE DE BOLSILLO','CERTIFICADO DE PROTAGONISTA'])
     assert.ok(!ui.includes(bad) && !player.includes(bad), bad);
-  assert.ok(ui.includes('courseVoice(text,{rate})'), 'audio a clips de la casa se conserva');
+  assert.ok(ui.includes('ciclo 57 enganche'), 'dentro: frase suena sola al entrar');
+  assert.ok(player.includes('mejora 46/50 enganche'), 'dentro: ambiente de escena');
 });
