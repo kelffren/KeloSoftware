@@ -1285,6 +1285,8 @@ function answer(ok,why,x,y,timedOut,precounted){
     if(fb)fb.innerHTML='💪 <b>Casi.</b> '+why+'<br><span class="soft">Sin castigo: vuelve en la siguiente.</span>';
   }
   save();
+  // Patrón KeloLingo: la respuesta correcta se ESCUCHA en el momento de contestar.
+  const aw=queue[qi]&&queue[qi].w; if(aw)setTimeout(()=>speakWord(aw,false),380);
   const c=document.getElementById('combo');
   if(c){ c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); c.textContent='🔥 COMBO ×'+combo; c.classList.toggle('hot',combo>=3); c.style.visibility=combo>1?'visible':'hidden'; }
   qi++;
