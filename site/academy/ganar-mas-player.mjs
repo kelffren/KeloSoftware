@@ -176,6 +176,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const hr = new Date().getHours();
   dayLight.classList.add(hr < 6 || hr >= 21 ? 'gm-daylight--night' : hr < 10 ? 'gm-daylight--dawn' : hr >= 17 ? 'gm-daylight--dusk' : 'gm-daylight--day');
   frame.append(dayLight);
+  /* WOW 13/100 escena viva: polvo dorado flotando en la luz de la escena */
+  if (!reduced()) for (let i = 0; i < 16; i++) { const mote = el('span', undefined, 'gm-dust'); mote.setAttribute('aria-hidden', 'true');
+    mote.style.left = (4 + Math.random() * 92) + '%'; mote.style.top = (18 + Math.random() * 70) + '%';
+    mote.style.animationDelay = (-Math.random() * 9) + 's'; mote.style.animationDuration = (7 + Math.random() * 6) + 's';
+    frame.append(mote); }
   later(() => doorLight.classList.add('gm-door-light--open'), 350); later(() => doorLight.remove(), 3400);
   try { kfScene = createKelffrenScene(kfWrap, { base: '../assets/kelffren-escena/', initial: 'saluda' }); } catch { kfScene = null; }
   if (!kfScene) { const f = el('img', undefined, 'gm-kf-fallback'); f.src = KELFFREN.saludo; f.alt = 'Kelffren, tu mentor'; kfWrap.append(f); }
