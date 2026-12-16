@@ -168,6 +168,16 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (event.target.matches('audio[controls]')) { narrator.cancel(); stopCourseVoice(); }
   }, true);
   root.addEventListener('pointerdown', () => narrator.unlock(), { once: true });
+  /* WOW 4/100 escena viva: campanita de verdad al abrir la escena (tienda/deli), suena en tu primer toque */
+  if (['tienda', 'deli'].includes(loc0.ambience)) { const bell = el('span', '🔔', 'gm-door-bell'); bell.setAttribute('aria-hidden', 'true'); frame.append(bell); later(() => bell.remove(), 2600); }
+  root.addEventListener('pointerdown', () => { if (!['tienda', 'deli'].includes(loc0.ambience)) return;
+    try { if (storage.getItem('kelo-ganar-mas-cine-sound') === 'off') return;
+      const AC = globalThis.AudioContext || globalThis.webkitAudioContext; const ctx = new AC(); ctx.resume?.();
+      [1568, 2093].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; o.type = 'sine';
+        const t0 = ctx.currentTime + i * 0.16; g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.055, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.1);
+        o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + 1.2); });
+      setTimeout(() => { try { ctx.close(); } catch {} }, 1800); } catch {} }, { once: true });
   const body = el('div', undefined, 'gm30-body'); root.append(body);
   /* Cámara, reacción de Kelffren y háptica suave: el lenguaje de la serie. */
   const CAMERAS = ['open', 'scene', 'freeze', 'freeze', 'soft', 'turn', 'practice', 'decide', 'exam', 'credits'];
