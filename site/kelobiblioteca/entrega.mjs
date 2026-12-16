@@ -26,10 +26,13 @@
 // (sessionStorage); el copy lo explica tal cual, sin simular comprobación.
 
 const API = 'https://kelo-software-inbox.onrender.com';
-// Grupo de WhatsApp del fundador (enlace público de invitación). Va también
-// en el cliente para que el botón aparezca aunque el backend aún no despliegue
-// o no responda (fallback): la confirmación siempre ofrece unirse al grupo.
-const WHATSAPP_URL = 'https://chat.whatsapp.com/INM7pFrjq0G5iOP7OYiIk7?s=cl&p=i&iam=2';
+// Botón «Unirme a la comunidad» traqueado (orden fundador 2026-12-16):
+// pasa por KELO Links (go/libro-grupo, cuenta el clic en OVH) y redirige
+// al grupo de WhatsApp de estudiantes. Va en el cliente para que el botón
+// aparezca aunque el backend no responda (fallback). Registro del código:
+// workspace/kelo-links/REGISTRO-LINKS.md. El destino se cambia en el
+// servidor (tracking_links), no aquí.
+const WHATSAPP_URL = 'https://go.keloacademy.com/go/libro-grupo';
 const RAW = 'https://raw.githubusercontent.com/kelffren/KeloSoftware/main/libros/';
 // Copia mínima del catálogo SOLO para entregar sin backend (la verdad vive en
 // src/library/delivery.mjs). Si un archivo cambia, cambiar en los dos sitios.
@@ -606,7 +609,7 @@ async function openDeliveryToken(token) {
     if (!r.ok || !d?.ok) throw new Error(d?.error || 'invalid');
     current = BOOKS[d.book.slug] || current;
     showDelivery({name:'', email:'', book:d.book, downloadUrl:d.downloadUrl,
-      deliveryUrl:location.href, emailStatus:'sent', whatsappUrl:d.whatsappUrl,
+      deliveryUrl:location.href, emailStatus:'sent', whatsappUrl:WHATSAPP_URL, // botón siempre traqueado, no el directo del backend
       registered:false});
   } catch (e) {
     const invalid = e.message && e.message !== 'invalid' && !/fetch|abort|timeout|network/i.test(e.message);
