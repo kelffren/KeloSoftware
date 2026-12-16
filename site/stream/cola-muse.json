@@ -838,6 +838,66 @@
    "url": "https://muse.ai/files/1271298526072844/2639298063249542/k0phf4smff7mz6da2hcr4ogz/ingles-que-paga-modulo-01-mecanico-muestra-fluida-v5.mp4",
    "sha256": "0c02d57dc2a594ca6a1ee075de526636d07e24f605889838450c2493651c76ad",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza01-limpio-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 1: TH think three thanks",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 1: TH think three thanks",
+   "fecha": "2026-12-16T10:14:41.964886-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2357930371724588/wll3ctm6et3f1di31zntybln/alberson-pieza01-th-tanda1-ligero720-limpio.mp4",
+   "sha256": "8797adeef1e16909d31838b12aab46041794c45116b9a8c9b892209e0afa729b",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza02-limpio-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 2: live no leave",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 2: live no leave",
+   "fecha": "2026-12-16T10:14:42.207451-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2039217370368679/zstbwt4pcrytxzjpz5is50l8/alberson-pieza02-live-tanda2-ligero720-limpio.mp4",
+   "sha256": "ad722c05ef1ab18928678a19c756ae2be68b7b678bc3361525a13955112bd760",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza03-limpio-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 3: water suena wader",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 3: water suena wader",
+   "fecha": "2026-12-16T10:14:42.444008-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1187453397575147/g3oilfkrdprnr12oohhvg04x/alberson-pieza03-water-tanda3-ligero720-limpio.mp4",
+   "sha256": "f434abddd6a4e22ef3d9d858826ee164a57ca2f3ec80f11cd5c494282384fc6a",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza04-limpio-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 4: R americana car park work",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 4: R americana car park work",
+   "fecha": "2026-12-16T10:14:42.651218-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1160467176855979/5kmr4nderc8mh5mcgnr4eueo/alberson-pieza04-car-tanda4-ligero720-limpio.mp4",
+   "sha256": "7bf9898eef9ea501ace6dfe99ebcf96ea0d7540f0f39d57d3a10d2ba3c1b92a0",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza05-limpio-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 5: pasado worked called wanted",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 5: pasado worked called wanted",
+   "fecha": "2026-12-16T10:14:42.765988-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1220788820476523/4gmu73r1y3f92qna6ab4j4wj/alberson-pieza05-worked-tanda5-ligero720-limpio.mp4",
+   "sha256": "a4e26a2b50abd1994536db00b35f34ba2101b2c6c2fbee81edb33dd3a654a4bb",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza06-limpio-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 6: gonna wanna gotta",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 6: gonna wanna gotta",
+   "fecha": "2026-12-16T10:14:42.924028-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1506056851705336/65l9s64ja99jwgxvpqxk8kyh/alberson-pieza06-gonna-tanda6-ligero720-limpio.mp4",
+   "sha256": "83d2bbefe89d7d07bd840b713c9b9fa2c03dcc64006c0e6aab48fd37ccff7087",
+   "modo": "bolsa"
   }
  ]
 }
