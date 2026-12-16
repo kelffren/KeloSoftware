@@ -16,9 +16,12 @@
 // tarjeta como repasada. Entradas: (box, {day, storage, mode, onExit, onDone}). Salida: función dispose() que
 // limpia temporizadores, reconocimiento de voz y micrófono. La voz NUNCA se sube: la grabación vive en un
 // ObjectURL local y las métricas se calculan con WebAudio en el propio equipo.
-// Los clips del curso comparten reproductor con Paso 2 y con el narrador.
-import { courseVoice, stopCourseVoice, prepareMic, warmEffects, setEffects, sfx } from './ganar-mas-audio.mjs?v=1';
+// Audio de las frases: primero el clip generado de la casa (playSpeech); si la frase no tiene clip, voz del
+// dispositivo (speechSynthesis) eligiendo una voz en-US — el patrón robusto de Word Rush, nunca silencio mudo.
+// Prueba: tests/ganar-mas-premium-browser.py (recorrido 390×844) y tests/ganar-mas-30.test.mjs (modelo puro).
 import { el, button as btn, icon, celebrate, countUp } from './ui.mjs';
+import { playSpeech, unlockAudio } from '../shared/kelo-visual/src/speech.js';
+import { sfx } from './sfx.mjs';
 import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, recordRouteActivity, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=escena-premium-1';
 import { EPISODES, THEMES, STEP_SCENE, KELFFREN, SCRIPT, LOCATIONS, shortWho, tipFor, actOf, characterArt, protagonistArt, setArt } from './ganar-mas-cine.mjs?v=escena-premium-1';
@@ -34,12 +37,34 @@ function shuffledIdx(len) {
 
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export function speakPhrase(text, rate = 1, automatic = false) {
-  return courseVoice(text, { rate, automatic });
+/** Voz del dispositivo como respaldo (cuando la frase no tiene clip generado): elige voz en-US y nunca falla en silencio. */
+function ttsSpeak(text, rate = 1) {
+  return new Promise(resolve => {
+    try {
+      const ss = globalThis.speechSynthesis;
+      if (!ss) return resolve(false);
+      ss.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = rate;
+      const pick = () => { const v = ss.getVoices().find(v => /^en[-_]US/i.test(v.lang)) || ss.getVoices().find(v => /^en/i.test(v.lang)); if (v) u.voice = v; };
+      pick();
+      if (!u.voice && ss.getVoices().length === 0) ss.addEventListener('voiceschanged', pick, { once: true });
+      const done = ok => resolve(ok);
+      u.onend = () => done(true); u.onerror = () => done(false);
+      setTimeout(() => done(true), 9000);
+      ss.speak(u);
+    } catch { resolve(false); }
+  });
+}
+/** Habla una frase: clip de la casa si existe; si no, TTS del dispositivo. Devuelve true si sonó algo. */
+export async function speakPhrase(text, rate = 1) {
+  unlockAudio(globalThis.window);
+  const clipped = await playSpeech(text, 'en-US', { rate }).catch(() => false);
+  if (clipped) return true;
+  return ttsSpeak(text, rate);
 }
 
 export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone, onNext, onReview }) {
-  warmEffects();
   const rawD = typeof day === 'number' ? DAYS[day - 1] : day;
   const plan = readPlan(storage);
   const d = personalizeDay(rawD, plan.profile);
@@ -60,7 +85,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch {} recorder = null;
     stream?.getTracks?.().forEach(t => t.stop()); stream = null;
   };
-  const dispose = () => { disposed = true; stopCourseVoice(); timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
+  const dispose = () => { disposed = true; timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
   const every = (fn, ms) => { const t = setInterval(fn, ms); timers.add(t); return t; };
 
   const root = el('div', undefined, 'gm30-player');
@@ -85,25 +110,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const xpChip = el('span', (plan.xp || 0) + ' XP', 'gm30-chip gm30-xp');
   head.append(backB, dayChip, clock, xpChip);
   const stepsBar = el('div', undefined, 'gm30-steps'); stepsBar.setAttribute('aria-hidden', 'true');
-  /* mejora 4/50 enganche: «solo unos minutos» con barra dorada que se llena en vivo con tu avance */
-  const liveBar = el('div', undefined, 'gm-livebar'); liveBar.setAttribute('role', 'progressbar');
-  liveBar.setAttribute('aria-label', 'Tu avance en la lección de hoy');
-  const liveFill = el('span', undefined, 'gm-livebar-fill');
-  const liveLabel = el('span', 'Solo unos minutos y sales hablando', 'gm-livebar-label');
-  /* mejora 12/50 enganche: Kelffren avanza sobre la barra de progreso, paso a paso contigo */
-  const liveKf = el('img', undefined, 'gm-livebar-kf'); liveKf.src = KELFFREN.saludo; liveKf.alt = ''; liveKf.setAttribute('aria-hidden', 'true');
-  liveBar.append(liveFill, liveLabel, liveKf);
-  /* mejora 11/50 enganche: combo de aciertos seguidos con multiplicador XP visible (solo pantalla, no toca progreso guardado) */
-  const comboChip = el('div', '', 'gm-combo'); comboChip.hidden = true; comboChip.setAttribute('aria-live', 'polite');
-  root.append(head, stepsBar, liveBar, comboChip);
-  /* mejora 49/50 enganche: vibración corta al acertar y al completar, donde el teléfono lo permita;
-   * el pulso dorado se ve igual en teléfonos sin vibración (nada se promete que no exista) */
-  const buzzChip = el('div', '✦ Pulso de acierto', 'gm-buzz'); buzzChip.hidden = true;
-  buzzChip.setAttribute('aria-hidden', 'true'); root.append(buzzChip);
-  function pulseFx(kind) { buzz(kind === 'completa' ? [20, 50, 20] : 18);
-    buzzChip.textContent = kind === 'completa' ? '✦✦ Episodio ganado' : '✦ Pulso de acierto';
-    buzzChip.hidden = false; buzzChip.classList.remove('gm-buzz-pop'); void buzzChip.offsetWidth;
-    buzzChip.classList.add('gm-buzz-pop'); later(() => { buzzChip.hidden = true; }, 950); }
+  root.append(head, stepsBar);
   /* ——— ESCENARIO ENVOLVENTE (orden del fundador: «¿y dónde está lo cinematográfico?») ———
    * Un solo escenario persistente para todo el episodio: la localización del día a pantalla
    * completa dentro del reproductor, barras de cine, Kelffren VIVO en su ventana de mentor
@@ -132,16 +139,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const youArt = el('span', undefined, 'gm-fig-art'); youArt.innerHTML = protagonistArt();
   const profLabel = (plan.profile?.name || '').trim();
   youFig.append(youArt, el('figcaption', profLabel ? profLabel.toUpperCase() + ' · TÚ' : 'TÚ · PROTAGONISTA', 'gm-fig-name'));
-  /* WOW 14/100 escena viva: tu avatar con tu inicial y tu nombre editable tocando el lápiz */
-  const youName = youFig.querySelector('.gm-fig-name');
-  const youAvatar = el('span', (profLabel || 'T').slice(0, 1).toUpperCase(), 'gm-you-avatar'); youAvatar.setAttribute('aria-hidden', 'true');
-  const youEdit = btn('✎', () => { const input = el('input', undefined, 'gm-you-input'); input.value = profLabel; input.maxLength = 24;
-      input.setAttribute('aria-label', 'Tu nombre en la escena'); youName.replaceChildren(input);
-      const save = () => { const name = input.value.trim().slice(0, 24); if (!name) return;
-        try { const p = readPlan(storage); writePlan(storage, { ...p, profile: { ...(p.profile || {}), name } }); } catch {}
-        youName.textContent = name.toUpperCase() + ' · TÚ'; youAvatar.textContent = name.slice(0, 1).toUpperCase(); };
-      input.addEventListener('change', save); input.addEventListener('blur', save); input.focus(); }, 'gm-you-edit');
-  youEdit.setAttribute('aria-label', 'Editar tu nombre'); youFig.append(youAvatar, youEdit);
   const mentorBand = el('div', undefined, 'gm-mentor-band');
   const kfWrap = el('div', undefined, 'gm-kf'); kfWrap.setAttribute('aria-label', 'Kelffren, tu mentor');
   const mentorText = el('div', undefined, 'gm-mentor-text');
@@ -159,60 +156,16 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const stageSubs = el('div', undefined, 'gm-stage-subs'); stageSubs.hidden = true; stageSubs.setAttribute('aria-live', 'polite');
   const subEn = el('strong'), subEs = el('span'); stageSubs.append(subEn, subEs);
   const muteBtn = btn(undefined, () => toggleSound(), 'gm-mute');
-  muteBtn.setAttribute('aria-label', 'Ambiente y efectos de la escena');
+  muteBtn.setAttribute('aria-label', 'Sonido ambiente de la escena');
   frame.append(stageBg, charFig, youFig, barTop, barBot, slugChip, speakerChip, freezeChip, recChip, stageClock, stageSubs, muteBtn);
   stage.append(frame, mentorBand);
-  /* mejora 46/50 enganche: ambiente sonoro real por escena, bajo la voz — cada lugar suena a su lugar */
-  const AMB_TXT = { calle: '♪ Ambiente: tu calle, tráfico lejos', deli: '♪ Ambiente: el deli, campanita de la puerta', tienda: '♪ Ambiente: la tienda, campanita al entrar', clinica: '♪ Ambiente: la clínica, sala en calma', oficina: '♪ Ambiente: la oficina, teclas lejos', apartamento: '♪ Ambiente: tu apartamento, la casa respira', telefono: '♪ Ambiente: la llamada, línea abierta' };
-  const ambChip = el('span', AMB_TXT[loc0.ambience] || '♪ Ambiente de la escena', 'gm-amb-chip');
-  /* WOW 8/100 escena viva: objetos de la escena etiquetados en inglés al tocarlos, se oyen */
-  const OBJ = { tienda: [['the counter', 'el mostrador', 18, 30], ['the shelf', 'el estante', 50, 16], ['the door', 'la puerta', 82, 30]],
-    deli: [['the menu', 'el menú', 50, 14], ['the counter', 'el mostrador', 20, 30], ['the coffee', 'el café', 80, 34]],
-    calle: [['the street', 'la calle', 50, 18], ['the train', 'el tren', 80, 30], ['the corner', 'la esquina', 18, 32]],
-    oficina: [['the desk', 'el escritorio', 24, 32], ['the boss', 'el jefe', 76, 26], ['the schedule', 'el horario', 50, 14]],
-    clinica: [['the doctor', 'el médico', 76, 26], ['the pharmacy', 'la farmacia', 22, 30], ['the appointment', 'la cita', 50, 14]],
-    apartamento: [['the rent', 'la renta', 50, 14], ['the kitchen', 'la cocina', 20, 30], ['the key', 'la llave', 80, 32]],
-    telefono: [['the phone', 'el teléfono', 50, 20], ['the number', 'el número', 22, 32], ['the message', 'el mensaje', 78, 32]] }[loc0.ambience] || [];
-  OBJ.forEach(([en, es, x, y]) => { const dot = btn('✦', () => { try { narrator.unlock(); } catch {}
-      dot.textContent = en + ' · ' + es; dot.classList.add('gm-obj--open'); speakPhrase(en); }, 'gm-obj');
-    dot.style.left = x + '%'; dot.style.top = y + '%'; dot.setAttribute('aria-label', 'Objeto: ' + en + ', ' + es + '. Toca para oírlo');
-    frame.append(dot); });
-  ambChip.setAttribute('aria-hidden', 'true'); frame.append(ambChip);
   root.append(stage);
-  /* WOW 5/100 escena viva: la puerta se abre y entra luz al empezar la escena */
-  const doorLight = el('div', undefined, 'gm-door-light'); doorLight.setAttribute('aria-hidden', 'true'); frame.append(doorLight);
-  /* WOW 12/100 escena viva: la luz de la escena sigue tu hora real, amanecer/día/atardecer/noche */
-  const dayLight = el('div', undefined, 'gm-daylight'); dayLight.setAttribute('aria-hidden', 'true');
-  const hr = new Date().getHours();
-  dayLight.classList.add(hr < 6 || hr >= 21 ? 'gm-daylight--night' : hr < 10 ? 'gm-daylight--dawn' : hr >= 17 ? 'gm-daylight--dusk' : 'gm-daylight--day');
-  frame.append(dayLight);
-  /* WOW 13/100 escena viva: polvo dorado flotando en la luz de la escena */
-  if (!reduced()) for (let i = 0; i < 16; i++) { const mote = el('span', undefined, 'gm-dust'); mote.setAttribute('aria-hidden', 'true');
-    mote.style.left = (4 + Math.random() * 92) + '%'; mote.style.top = (18 + Math.random() * 70) + '%';
-    mote.style.animationDelay = (-Math.random() * 9) + 's'; mote.style.animationDuration = (7 + Math.random() * 6) + 's';
-    frame.append(mote); }
-  later(() => doorLight.classList.add('gm-door-light--open'), 350); later(() => doorLight.remove(), 3400);
   try { kfScene = createKelffrenScene(kfWrap, { base: '../assets/kelffren-escena/', initial: 'saluda' }); } catch { kfScene = null; }
   if (!kfScene) { const f = el('img', undefined, 'gm-kf-fallback'); f.src = KELFFREN.saludo; f.alt = 'Kelffren, tu mentor'; kfWrap.append(f); }
   narrator = createNarrator({ storage, bubble: mentorBubble });
   const nControls = narratorControls(narrator, { btn, el });
-  const audioStatus = el('div', undefined, 'gm-audio-status');
-  audioStatus.setAttribute('role', 'status');
-  root.append(nControls.wrap, audioStatus);
-  root.addEventListener('play', event => {
-    if (event.target.matches('audio[controls]')) { narrator.cancel(); stopCourseVoice(); }
-  }, true);
+  root.append(nControls.wrap);
   root.addEventListener('pointerdown', () => narrator.unlock(), { once: true });
-  /* WOW 4/100 escena viva: campanita de verdad al abrir la escena (tienda/deli), suena en tu primer toque */
-  if (['tienda', 'deli'].includes(loc0.ambience)) { const bell = el('span', '🔔', 'gm-door-bell'); bell.setAttribute('aria-hidden', 'true'); frame.append(bell); later(() => bell.remove(), 2600); }
-  root.addEventListener('pointerdown', () => { if (!['tienda', 'deli'].includes(loc0.ambience)) return;
-    try { if (storage.getItem('kelo-ganar-mas-cine-sound') === 'off') return;
-      const AC = globalThis.AudioContext || globalThis.webkitAudioContext; const ctx = new AC(); ctx.resume?.();
-      [1568, 2093].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; o.type = 'sine';
-        const t0 = ctx.currentTime + i * 0.16; g.gain.setValueAtTime(0.0001, t0);
-        g.gain.exponentialRampToValueAtTime(0.055, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.1);
-        o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + 1.2); });
-      setTimeout(() => { try { ctx.close(); } catch {} }, 1800); } catch {} }, { once: true });
   const body = el('div', undefined, 'gm30-body'); root.append(body);
   /* Cámara, reacción de Kelffren y háptica suave: el lenguaje de la serie. */
   const CAMERAS = ['open', 'scene', 'freeze', 'freeze', 'soft', 'turn', 'practice', 'decide', 'exam', 'credits'];
@@ -223,15 +176,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (speaker === 'none') speakerChip.hidden = true;
   }
   function setSpeaker(who) { // 'tu' | 'otro' | 'kelffren'
-  /* WOW 2/100 escena viva: boca que se mueve al hablar, ritmo irregular tipo amplitud de voz */
-  [charArt, youArt].forEach(art => { const m = el('span', undefined, 'gm-mouth'); m.setAttribute('aria-hidden', 'true'); art.append(m); });
     stage.dataset.speaker = who;
-    stage.classList.toggle('gm-zoom-speaker', who !== 'none'); // mejora 48/50 enganche: la cámara se acerca suave a quien habla
-    stage.classList.remove('gm-pushin'); if (who !== 'none') { void stage.offsetWidth; stage.classList.add('gm-pushin'); } /* WOW 11/100 push-in cinematográfico lento al que habla */
-    charFig.classList.toggle('gm-talking', who === 'otro'); youFig.classList.toggle('gm-talking', who === 'tu'); /* WOW 2/100 lip-sync */
-    /* WOW 3/100 escena viva: tú miras a quien habla, ella te mira a ti cuando hablas tú */
-    youFig.classList.toggle('gm-look-left', who === 'otro'); charFig.classList.toggle('gm-look-right', who === 'tu');
-    charFig.classList.toggle('gm-look-right', who === 'kelffren'); youFig.classList.toggle('gm-look-left', who === 'kelffren');
     /* Sin chip duplicado: la etiqueta completa bajo cada retrato + la luz de foco ya dicen
      * quién habla. El chip solo aparece cuando habla Kelffren desde la banda de mentor. */
     speakerChip.hidden = true;
@@ -247,109 +192,13 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   }
   /* Reacción hablada breve con consejo rotativo: compañía viva, nunca loro. */
   let tipSeed = d.n;
-  /* mejora 10/50 enganche: destellos dorados en cada acierto, junto al sonido oficial de acierto */
-  let combo = 0;
-  let sessionFails = 0; // mejora 21/50: fallos de la sesión para el cofre (solo pantalla, no se guarda)
-  let halfCelebrated = false; // mejora 25/50: mitad de camino una sola vez por sesión
-  let bestTake = null; // mejora 26/50: tu mejor grabación de la sesión, solo en tu teléfono
-  function paintCombo() {
-    const mult = Math.min(combo, 5);
-    comboChip.hidden = combo < 2;
-    if (combo >= 2) {
-      comboChip.textContent = 'COMBO ×' + mult + ' · +' + (10 * mult) + ' XP · ' + combo + ' aciertos seguidos';
-      comboChip.classList.remove('gm-combo-pop'); void comboChip.offsetWidth; comboChip.classList.add('gm-combo-pop');
-    }
-  }
-  function resetCombo() { combo = 0; paintCombo(); } // sin culpa: el combo se apaga en silencio, nunca regaña
-  function sparkleBurst() {
-    combo++; paintCombo();
-    try {
-      const host = body.querySelector('.gm30-card') || body;
-      const burst = el('span', undefined, 'gm-sparkles'); burst.setAttribute('aria-hidden', 'true');
-      for (let i = 0; i < 14; i++) {
-        const s = el('span', undefined, 'gm-sparkle');
-        const ang = (i / 14) * Math.PI * 2, dist = 70 + (i % 4) * 26;
-        s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
-        s.style.setProperty('--dy', Math.sin(ang) * dist * 0.62 + 'px');
-        s.style.animationDelay = (i % 5) * 45 + 'ms';
-        burst.append(s);
-      }
-      host.append(burst);
-      later(() => burst.remove(), 1300);
-    } catch {}
-  }
-  /* mejora 13/50 enganche: reacción de Kelffren distinta y visible al acertar, fallar y completar */
-  const reactBadge = el('span', '', 'gm-react-badge'); reactBadge.hidden = true; reactBadge.setAttribute('aria-hidden', 'true');
-  kfWrap.append(reactBadge);
-  /* mejora 47/50 enganche: Kelffren vivo en cada pantalla — mira hacia tu toque y parpadea */
-  const kfLid = el('span', undefined, 'gm-kf-lid'); kfLid.setAttribute('aria-hidden', 'true'); kfWrap.append(kfLid);
-  kfWrap.classList.add('gm-kf--alive'); /* WOW 9/100 escena viva: Kelffren respira y se balancea, nunca estatua */
-  /* WOW 10/100 escena viva: Kelffren señala la frase activa cuando suena en pantalla */
-  const kfPoint = el('span', '👉', 'gm-kf-point'); kfPoint.setAttribute('aria-hidden', 'true'); kfWrap.append(kfPoint);
-  /* WOW 1/100 escena viva: los personajes de la escena parpadean cada 2-4 s, cada uno a su ritmo */
-  [charArt, youArt].forEach(art => { ['gm-lid gm-lid--l', 'gm-lid gm-lid--r'].forEach(c => { const lid = el('span', undefined, c); lid.setAttribute('aria-hidden', 'true'); art.append(lid); }); });
-  function blinkFig(fig) { if (disposed || reduced()) return; fig.classList.add('gm-fig--blink');
-    later(() => fig.classList.remove('gm-fig--blink'), 170);
-    later(() => blinkFig(fig), 2000 + Math.random() * 2000); }
-  later(() => blinkFig(charFig), 900); later(() => blinkFig(youFig), 1600);
-  root.addEventListener('pointerdown', e => { try { const r = kfWrap.getBoundingClientRect();
-    const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / Math.max(1, innerWidth / 2)));
-    kfWrap.style.setProperty('--kf-look', (dx * 7).toFixed(1) + 'px'); kfWrap.classList.add('gm-kf--looking');
-    later(() => kfWrap.classList.remove('gm-kf--looking'), 1600); } catch {} });
-  every(() => { if (disposed || reduced()) return; kfWrap.classList.add('gm-kf--blink');
-  /* WOW 7/100 escena viva: parallax leve del fondo siguiendo tu toque */
-  root.addEventListener('pointerdown', e => { try { if (reduced()) return;
-    const dx = (e.clientX / Math.max(1, innerWidth) - .5) * -14, dy = (e.clientY / Math.max(1, innerHeight) - .5) * -8;
-    stageBg.style.setProperty('--gm-px', dx.toFixed(1) + 'px'); stageBg.style.setProperty('--gm-py', dy.toFixed(1) + 'px');
-    stageBg.classList.add('gm-parallax-touch'); } catch {} });
-    later(() => kfWrap.classList.remove('gm-kf--blink'), 180); }, 3400);
-  const REACT_TXT = { acierto: ['¡Eso!', '¡Así se dice!', '¡Lo tienes!'], fallo: ['Casi…', 'Piensa conmigo', 'Otra vez, tú puedes'], completa: ['¡Episodio ganado!'] };
-  function reactFx(kind) {
-    stage.dataset.react = kind;
-    const txts = REACT_TXT[kind] || [];
-    reactBadge.textContent = txts[tipSeed % Math.max(1, txts.length)] || '';
-    reactBadge.className = 'gm-react-badge gm-react--' + kind;
-    reactBadge.hidden = false;
-    kfWrap.classList.remove('gm-kf--acierto', 'gm-kf--fallo', 'gm-kf--completa'); void kfWrap.offsetWidth;
-    kfWrap.classList.add('gm-kf--' + kind);
-    later(() => { reactBadge.hidden = true; }, kind === 'completa' ? 4200 : 1900);
-  }
-  /* mejora 22/50 enganche: errores que enseñan con humor — Kelffren actúa el malentendido,
-   * te ríes del error y la pieza correcta se queda. Nunca burla de ti: la broma es la escena. */
-  const HUMOR = [
-    'Kelffren actúa el malentendido: pone cara de «¿me pediste un café o un taxi?» — así se siente cuando una pieza cambia. Por eso esta importa.',
-    'Kelffren lo actúa: asiente muy serio… a la frase equivocada. La escena se congela y todos miran. Mejor reírse aquí que en la calle.',
-    'Kelffren actúa el lío: le entrega a ' + 'la persona equivocada lo que no pidió. Ese segundo de confusión es justo el que tu frase correcta evita.',
-  ];
-  let humorSeed = 0;
-  function humorEl() { const h = el('p', '🎭 ' + HUMOR[humorSeed++ % HUMOR.length], 'gm-humor'); h.setAttribute('role', 'status'); return h; }
   function cheer(kind) {
-    if (kind === 'fallo') resetCombo();
-    if (kind === 'fallo') sessionFails++;
     react(kind === 'acierto' ? 'celebra' : 'piensa');
-    if (kind === 'acierto') { charFig.classList.add('gm-smile'); later(() => charFig.classList.remove('gm-smile'), 2600); } /* WOW 15/100 el cliente sonríe si aciertas */
-    reactFx(kind);
-    if (kind === 'acierto') sparkleBurst();
-    if (kind === 'acierto') pulseFx('acierto'); // mejora 49/50: se siente en la mano y se ve
     narrator.explain([['es', tipFor(kind, tipSeed++)]]);
   }
   function buzz(ms) { try { navigator.vibrate?.(ms); } catch {} }
-  let karaokeToken = 0;
   function showSubs(en, es) {
-    duckAmbience(true); later(() => duckAmbience(false), 2600); // mejora 46/50: el ambiente baja solo bajo la voz de la escena
-    stageSubs.hidden = false; stage.classList.add('has-subs'); subEs.textContent = es;
-    kfWrap.classList.add('gm-kf--pointing'); later(() => kfWrap.classList.remove('gm-kf--pointing'), 2800); /* WOW 10/100 señala la frase */
-    /* mejora 15/50 enganche: karaoke — la palabra se ilumina al ritmo de la voz nativa */
-    const words = String(en || '').split(/\s+/).filter(Boolean);
-    subEn.replaceChildren(...words.flatMap((w, i) => i ? [document.createTextNode(' '), el('span', w, 'gm-karaoke-word')] : [el('span', w, 'gm-karaoke-word')]));
-    const token = ++karaokeToken;
-    const spans = subEn.querySelectorAll('.gm-karaoke-word');
-    let at = 120;
-    spans.forEach((sp, i) => {
-      later(() => { if (token !== karaokeToken) return; spans.forEach(x => x.classList.remove('is-on')); sp.classList.add('is-on', 'was-on'); }, at);
-      at += 260 + words[i].length * 55; // ritmo aprox. de la voz: palabras largas, más tiempo
-    });
-    later(() => { if (token === karaokeToken) spans.forEach(x => x.classList.remove('is-on')); }, at + 350);
+    stageSubs.hidden = false; stage.classList.add('has-subs'); subEn.textContent = en; subEs.textContent = es;
     stageSubs.classList.remove('gm-subs-in'); void stageSubs.offsetWidth; stageSubs.classList.add('gm-subs-in');
   }
   function hideSubs() { stageSubs.hidden = true; stage.classList.remove('has-subs'); }
@@ -358,9 +207,9 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
    * y con mute visible persistente. Nunca compite con las voces de la escena. */
   let amb = null, soundOn = true;
   try { soundOn = storage.getItem('kelo-ganar-mas-cine-sound') !== 'off'; } catch {}
-  function paintMute() { muteBtn.textContent = '♪'; muteBtn.classList.toggle('is-off', !soundOn); muteBtn.setAttribute('aria-pressed', String(soundOn)); muteBtn.title = soundOn ? 'Silenciar ambiente y efectos' : 'Activar ambiente y efectos'; }
+  function paintMute() { muteBtn.textContent = '♪'; muteBtn.classList.toggle('is-off', !soundOn); muteBtn.setAttribute('aria-pressed', String(soundOn)); muteBtn.title = soundOn ? 'Silenciar ambiente' : 'Activar ambiente'; }
   function toggleSound() {
-    soundOn = !soundOn; setEffects(soundOn); paintMute();
+    soundOn = !soundOn; paintMute();
     try { storage.setItem('kelo-ganar-mas-cine-sound', soundOn ? 'on' : 'off'); } catch {}
     if (soundOn) startAmbience(); else stopAmbience();
   }
@@ -384,16 +233,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
       src.start(); lfo.start();
       amb = { ctx, src, gain };
-      amb.base = loc0.ambience === 'calle' ? 0.05 : 0.032; amb.lfo = lfo; amb.lfoGain = lfoGain;
-      /* mejora 46/50: firma sonora de cada lugar, lejana y rara, siempre bajo la voz */
-      const SIG = { calle: [392, .010, 2600], clinica: [880, .006, 900], oficina: [2400, .004, 120], apartamento: [120, .008, 3000], telefono: [440, .005, 700] }[loc0.ambience];
-      if (SIG) { const sig = () => { if (!amb || disposed) return;
-          try { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = SIG[0]; o.type = 'sine';
-            g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(SIG[1], ctx.currentTime + 0.08);
-            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + SIG[2] / 1000);
-            o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + SIG[2] / 1000 + 0.1); } catch {}
-          later(sig, 16000 + Math.random() * 18000); };
-        later(sig, 7000); }
       if (['tienda', 'deli'].includes(loc0.ambience)) { // campanita de la puerta, lejana y rara
         const bell = () => { if (!amb || disposed) return;
           try { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 1568; o.type = 'sine';
@@ -410,20 +249,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     try { amb.gain.gain.linearRampToValueAtTime(0.0001, amb.ctx.currentTime + 0.4); const a = amb; setTimeout(() => { try { a.src.stop(); a.ctx.close(); } catch {} }, 500); } catch {}
     amb = null;
   }
-  /* mejora 24/50 enganche: ritmo suave del ambiente en práctica que baja cuando hablas.
-   * Sin asset musical oficial en el repo: se usa el ambiente sonoro que ya suena (nada inventado),
-   * con pulso lento en Practica y bajada automática al grabar tu voz. */
-  function setPracticeRhythm(on) {
-    if (!amb) return;
-    try {
-      amb.lfo.frequency.setTargetAtTime(on ? 0.9 : 0.07, amb.ctx.currentTime, 0.4);
-      amb.lfoGain.gain.setTargetAtTime(on ? 0.015 : 0.008, amb.ctx.currentTime, 0.4);
-    } catch {}
-  }
-  function duckAmbience(down) {
-    if (!amb) return;
-    try { amb.gain.gain.setTargetAtTime(down ? 0.004 : (amb.base || 0.032), amb.ctx.currentTime, 0.25); } catch {}
-  }
   const t0 = Date.now();
   every(() => { const s = Math.floor((Date.now() - t0) / 1000); clock.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 500);
 
@@ -437,12 +262,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     : ['Escena', 'Frases', 'Piezas', 'Plantilla', 'Comprueba', 'Habla', 'Practica', 'Decide', 'Examen', 'Listo'];
   const IX = { phrases: 1, pieces: 2, structure: 3, soft: 4, voice: 5, scaffold: 6, decide: 7, exam: 8 };
   function paintSteps(active) {
-    const pct = Math.round(active / Math.max(1, STEP_NAMES.length - 1) * 100);
-    liveFill.style.width = pct + '%';
-    liveKf.style.left = 'calc(' + pct + '% - ' + (pct * 0.26) + 'px)'; // clamp: nunca cortado en los bordes
-    liveBar.setAttribute('aria-valuenow', String(pct)); liveBar.setAttribute('aria-valuemin', '0'); liveBar.setAttribute('aria-valuemax', '100');
-    liveLabel.textContent = active >= STEP_NAMES.length - 1 ? 'Episodio completo. Lo lograste.'
-      : 'Solo unos minutos y sales hablando · paso ' + (active + 1) + ' de ' + STEP_NAMES.length;
     stepsBar.replaceChildren(...STEP_NAMES.map((name, i) => {
       const s = el('span', name, 'gm30-step' + (i < active ? ' done' : i === active ? ' now' : '')); if (i === active) s.setAttribute('aria-current', 'step');
       return s;
@@ -451,12 +270,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const ep = EPISODES[d.n], theme = THEMES[ep.theme];
   const SCENE_KEYS = ['escena', 'frases', 'piezas', 'plantilla', 'comprueba', 'habla', 'practica', 'decide', 'examen', 'listo'];
   function shell(stepIdx, kicker, title, explainSegs) {
-    narrator.cancel();
-    stopCourseVoice();
-    audioStatus.textContent = '';
     body.replaceChildren();
     paintSteps(stepIdx);
-    setPracticeRhythm(stepIdx === IX.scaffold); // mejora 24/50: pulso suave solo en Practica
     if (!isReview && stepIdx > 0) writeResume(stepIdx); // el gancho (0) no borra: ahí se lee la reanudación
     const card = el('section', undefined, 'gm30-card gm30-in');
     /* El escenario persiste y la cámara corta al paso: apertura, escena, momento congelado
@@ -482,57 +297,17 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (explainSegs !== 'defer') narrator.explain(explainSegs || defaultExplain); else mentorBubble.textContent = 'Empieza la escena: escúchala completa con subtítulos. Cuando el letrero diga TÚ, esa frase pronto será tuya.';
     react(stepIdx === 0 ? 'saluda' : scene.face === 'celebra' ? 'celebra' : scene.face === 'piensa' || scene.face === 'concentrado' || scene.face === 'determinado' ? 'piensa' : 'idle');
     card.append(el('p', kicker, 'gm30-kicker'), el('h2', title, 'gm30-title'));
-    /* mejora 25/50 enganche: celebración de mitad de camino con confeti oficial al pasar
-     * la mitad del episodio (llegar a Habla): se ve, suena y Kelffren celebra contigo. */
-    if (!isReview && stepIdx === IX.voice && !halfCelebrated) {
-      halfCelebrated = true;
-      const half = el('p', '🎉 ¡Mitad del episodio! Ya pasaste la parte difícil: ahora tu voz mueve la escena.', 'gm-half');
-      half.setAttribute('role', 'status');
-      card.append(half);
-      if (!reduced()) later(() => { try { celebrate(card, { pieces: 30 }); } catch {} }, 250);
-      sfx('kelo.sfx.finish'); buzz([16, 40, 16]);
-    }
     body.append(card);
     return card;
   }
   /* Subtítulos EN/ES sincronizados: aparecen cuando la frase suena, como en una serie. */
   /* Subtítulos sobre la imagen, como en una serie (EN blanco, ES dorado). */
   function subtitleBar() { return (enText, esText) => showSubs(enText, esText); }
-  const cta = (label, fn, cls = 'gm30-cta') => { const b = btn(undefined, () => { sfx('tap'); fn(); }, cls); b.append(el('span', label), icon('next', 18)); return b; };
+  const cta = (label, fn, cls = 'gm30-cta') => { const b = btn(undefined, fn, cls); b.append(el('span', label), icon('next', 18)); return b; };
 
   /* ——— Paso 1 · HOOK ——— */
   function stepHook() {
     const card = shell(0, (isReview ? 'Repaso SRS · ' : 'La escena de hoy · ') + d.place, isReview ? 'Toca repasar: ' + d.title : d.title);
-    /* mejora 3/50 enganche: Kelffren te saluda por tu nombre y te da la misión de hoy en una línea */
-    if (!isReview) {
-      const who = (plan.profile?.name || '').trim().split(/\s+/)[0] || 'Protagonista';
-      const mission = el('p', undefined, 'gm-mission');
-      mission.append(el('strong', who + ', tu misión de hoy: '), document.createTextNode(d.title.charAt(0).toLowerCase() + d.title.slice(1) + ' en inglés, sin congelarte.'));
-      card.append(mission);
-      /* mejora 6/50 enganche: elección A/B «¿qué te pasa hoy?» y Kelffren adapta el ejemplo a tu caso */
-      const ab = el('div', undefined, 'gm-ab');
-      ab.append(el('p', '¿Qué te pasa hoy? Elige y adapto tu ejemplo:', 'gm-ab-q'));
-      const abFb = el('p', '', 'gm-ab-fb'); abFb.setAttribute('role', 'status');
-      const abOpts = [
-        ['Me congelo al hablar', 'Entonces hoy manda tu frase tapada: una sola, corta y tuya. La destapas, la oyes y la dices. Sin discursos.'],
-        ['Entiendo, pero no respondo', 'Entonces hoy entrenamos responder rápido: tu frase sale en los primeros segundos y la repites hasta que salga sola.'],
-      ];
-      for (const [label, answer] of abOpts) {
-        const b = btn(undefined, () => {
-          ab.querySelectorAll('.gm-ab-opt').forEach(x => x.classList.toggle('is-picked', x === b));
-          abFb.textContent = 'Kelffren: ' + answer;
-          react('piensa'); buzz(10);
-        }, 'gm-ab-opt');
-        b.append(el('span', label));
-        ab.append(b);
-      }
-      ab.append(abFb);
-      card.append(ab);
-      /* mejora 7/50 enganche: vista previa del premio al abrir, qué podrás decir al salir */
-      const prize = el('p', undefined, 'gm-prize');
-      prize.append(icon('cap', 18), el('span', 'Al salir podrás decir ' + d.phrases.length + ' frases en ' + d.place.toLowerCase() + ' · +' + d.xp + ' XP'));
-      card.append(prize);
-    }
     const poster = el('div', undefined, 'gm30-poster');
     poster.append(el('span', 'TEMPORADA 1 · ' + actOf(d.n).name.toUpperCase() + ' · EPISODIO ' + d.n, 'gm30-poster-kicker'),
       el('strong', '«' + ep.title + '»', 'gm30-poster-title'),
@@ -540,56 +315,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       el('span', 'Con ' + ep.who, 'gm30-poster-who'));
     card.append(poster);
     card.append(el('p', d.hook, 'gm30-hook'));
-    /* mejora 1/50 enganche: gancho de 3 s — el problema ya está en pantalla (d.hook arriba) y la frase
-     * que salva entra tapada con «?» por palabra; lo que necesitas decir sí se lee en español y
-     * destaparla es tu primer toque: suena la frase y Kelffren celebra. Deuda abierta sin quitar nada. */
-    if (!isReview && d.phrases[0]) {
-      const [pen, pes] = d.phrases[0];
-      const pay = el('div', undefined, 'gm30-why gm-hook-mystery');
-      const masked = pen.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ']+/g, w => '?'.repeat(Math.min(w.length, 6)));
-      const enEl = el('strong', masked, 'gm-hook-masked'); enEl.lang = 'en';
-      enEl.setAttribute('aria-label', 'Tu frase de hoy está tapada. Toca Destapar mi frase para verla y oírla.');
-      /* mejora 2/50 enganche: Escuchar gigante con onda que baila mientras la frase suena de verdad */
-      const wave = el('span', undefined, 'gm-listen-wave'); wave.setAttribute('aria-hidden', 'true');
-      for (let i = 0; i < 5; i++) { const b = el('span'); b.style.animationDelay = (i * 110) + 'ms'; wave.append(b); }
-      const soundPhrase = () => { pb.classList.add('is-sounding'); speakPhrase(pen, 1).finally(() => pb.classList.remove('is-sounding')); };
-      const pb = btn(undefined, soundPhrase, 'gm30-listen gm-listen-giant'); pb.append(icon('volume-2', 22), el('span', 'Escuchar mi frase'), wave);
-      const mini = el('span', 'La frase que te salva hoy está tapada', 'gm30-mini');
-      const reveal = btn(undefined, () => { enEl.textContent = pen; enEl.classList.add('is-revealed'); enEl.removeAttribute('aria-label'); mini.textContent = 'Tu frase de hoy, ya es tuya'; reveal.replaceWith(pb); soundPhrase(); buzz(12); react('celebra'); }, 'gm30-listen gm-hook-reveal gm-listen-giant');
-      reveal.append(icon('volume-2', 18), el('span', 'Destapar mi frase y oírla'));
-      pay.append(mini, enEl, el('p', 'Necesitas decir: ' + pes), reveal);
-      card.append(pay);
-    }
-    /* mejora 5/50 enganche: primera victoria en menos de 30 s, antes de cualquier explicación larga */
-    if (!isReview && d.phrases.length >= 3) {
-      const win = el('div', undefined, 'gm30-why gm-first-win');
-      win.append(el('span', 'Tu primera victoria de hoy', 'gm30-mini'),
-        el('p', 'Toca la frase que te salva: la que acabas de destapar.'));
-      const opts = [d.phrases[0], d.phrases[1], d.phrases[2]];
-      const order = shuffledIdx(3);
-      const fb = el('p', '', 'gm-first-win-fb'); fb.setAttribute('role', 'status');
-      let won = false;
-      for (const oi of order) {
-        const [en] = opts[oi];
-        const b = btn(undefined, () => {
-          if (won) return;
-          if (oi === 0) {
-            won = true; b.classList.add('is-win');
-            win.querySelectorAll('.gm-first-win-opt').forEach(x => { x.disabled = true; });
-            fb.textContent = '¡Primera victoria! Esa es tu frase. Ya empezaste ganando.';
-            sfx('kelo.sfx.correct'); react('celebra'); sparkleBurst(); buzz(18);
-          } else {
-            b.disabled = true; b.classList.add('is-miss'); sfx('wrong');
-            fb.textContent = 'Esa es otra de hoy. Sin castigo: toca la que destapaste.';
-            react('piensa');
-          }
-        }, 'gm-first-win-opt');
-        b.lang = 'en'; b.append(el('span', en));
-        win.append(b);
-      }
-      win.append(fb);
-      card.append(win);
-    }
+    if (!isReview && d.phrases[0]) { const [pen, pes] = d.phrases[0]; const pay = el('div', undefined, 'gm30-why'); const pb = btn(undefined, () => speakPhrase(pen, 1), 'gm30-listen'); pb.append(icon('volume-2', 18), el('span', 'Escuchar la frase de hoy')); pay.append(el('span', 'Tu frase de hoy, en los primeros 10 segundos', 'gm30-mini'), el('strong', pen), el('p', pes), pb); card.append(pay); }
     if (teach) { const why = el('div', undefined, 'gm30-why'); why.append(el('span', 'Por qué te sirve hoy', 'gm30-mini'), el('p', teach.why)); card.append(why); }
     const st = el('div', undefined, 'gm30-structure');
     st.append(el('span', 'Hoy te explico primero, paso a paso. Nada de preguntas sin explicación.', 'gm30-mini'), el('strong', d.structure.name), el('p', 'Primero escuchas las frases, luego las desarmamos pieza por pieza y recién después practicas y decides.', 'gm30-pattern'));
@@ -688,8 +414,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       narrator.explain([['es', 'Escena completa. Ahora congelo el momento y desarmamos cada frase, pieza por pieza.']]);
       react('saluda'); buzz(15);
     }
-    function pauseScene() { if (!playing) return; playing = false; playToken++; paintPlay(); stopCourseVoice(); }
-    function stopScene() { pauseScene(); stopCourseVoice(); hideSubs(); }
+    function pauseScene() { if (!playing) return; playing = false; playToken++; paintPlay(); try { speechSynthesis?.cancel(); } catch {} }
+    function stopScene() { pauseScene(); hideSubs(); }
     paintPlay();
     later(async () => { if (disposed || playing || heard.size) return; if (narrator.enabled && narrator.unlocked) await Promise.race([narrator.explain([['es', 'Empieza la escena: escúchala completa con subtítulos. Cuando el letrero diga TÚ, esa frase pronto será tuya.']]), new Promise(r => later(r, 9000))]); if (!disposed && !playing && !heard.size) playScene(0); }, 450); // explicación breve y la película arranca sola tras tu toque
   }
@@ -716,7 +442,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const [en, es] = d.phrases[i];
     const x = explainPhrase(en, es);
     const card = shell(IX.pieces, 'Pieza por pieza · frase ' + (i + 1) + ' de ' + d.phrases.length, en,
-      [['es', 'Congelo el momento. Esta frase significa:'], ['es', es], ['es', 'Escúchala en inglés nativo:'], ['en', en],
+      [['es', 'Congelo el momento. Esta frase significa: ' + es + ' Escúchala en inglés nativo:'], ['en', en],
        ['es', 'Ahora mira sus piezas abajo y toca cada una para oírla sola: te digo qué significa y cómo suena.']]);
     card.append(el('p', '«' + es + '» — así se dice completa. Ahora mira de qué piezas está hecha:', 'gm30-sub'));
     const { wrap, note } = blocksRow(x);
@@ -760,13 +486,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const why = el('div', undefined, 'gm30-why');
     why.append(el('span', 'Por qué va en ese orden', 'gm30-mini'), el('p', teach.orden));
     card.append(why);
-    /* mejora 19/50 enganche: cliffhanger a mitad de lección — deuda abierta hacia Decide,
-     * la respuesta del personaje queda tapada y se destapa solo cuando decides tú. */
-    const cliffMid = el('div', undefined, 'gm-cliff-mid');
-    cliffMid.append(el('span', 'Y ojo con lo que viene…', 'gm30-mini'),
-      el('p', 'Lo que responde ' + shortWho(ep.who) + ' cuando te toque decidir te va a sorprender. Su respuesta está tapada hasta ese momento:', 'gm-cliff-mid-txt'),
-      el('strong', '«???? ???? ????»', 'gm-cliff-mid-masked'));
-    card.append(cliffMid);
     card.append(cta('Lo tengo: comprobar sin reloj', () => stepSoft(0)));
   }
   /* ——— Paso 5 · COMPRENSIÓN SUAVE (reconocer lo ya explicado, sin reloj y sin castigo) ——— */
@@ -789,37 +508,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         const ok = src === target;
         fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
         if (ok) { done = true; fb.textContent = '¡Eso es! Ya reconoces la frase completa y sus piezas.'; sfx('kelo.sfx.correct'); cheer('acierto'); fb.append(cta(qi + 1 >= picks.length ? 'Entendido · seguir a hablar' : 'Entendido · siguiente', () => stepSoft(qi + 1))); } // ciclo 22: el acierto espera tu toque, sin auto-avance a 1,3 s
-        if (ok) {
-          /* mejora 20/50 enganche: pregunta relámpago sorpresa entre pasos, 5 s, XP extra de combo.
-           * Opcional y sin castigo: si se acaba el tiempo, se revela y sigues igual. */
-          if (qi + 1 >= picks.length && d.phrases.length >= 4 && !card.querySelector('.gm-flash')) {
-            const flash = el('div', undefined, 'gm-flash');
-            const flashTarget = d.phrases[1];
-            flash.append(el('p', '⚡ Relámpago sorpresa · 5 segundos · XP extra de combo', 'gm-flash-title'),
-              el('p', '¿Cómo se dice «' + flashTarget[1] + '»?', 'gm-flash-q'));
-            const flashBar = el('div', undefined, 'gm-flash-bar'); flashBar.append(el('span', undefined, 'gm-flash-fill'));
-            flash.append(flashBar);
-            const flashFb = el('p', '', 'gm-flash-fb'); flashFb.setAttribute('role', 'status');
-            let flashDone = false;
-            const flashOpts = el('div', undefined, 'gm30-options');
-            for (const i of shuffledIdx(3)) {
-              const srcF = d.phrases[[1, 2, 3][i]];
-              const fbBtn = btn(srcF[0], () => {
-                if (flashDone) return; flashDone = true;
-                flash.classList.add('is-done');
-                flashOpts.querySelectorAll('button').forEach(x => { x.disabled = true; });
-                if (srcF === flashTarget) { flashFb.textContent = '⚡ ¡Relámpago ganado! XP extra de combo para ti.'; sfx('kelo.sfx.correct'); sparkleBurst(); buzz(18); }
-                else { flashFb.textContent = 'Era «' + flashTarget[0] + '». Sin castigo: el relámpago era un regalo, no un examen.'; react('piensa'); }
-              }, 'gm30-option gm-flash-opt');
-              flashOpts.append(fbBtn);
-            }
-            flash.append(flashOpts, flashFb);
-            card.append(flash);
-            later(() => { if (!flashDone && flash.isConnected) { flashDone = true; flash.classList.add('is-done'); flashOpts.querySelectorAll('button').forEach(x => { x.disabled = true; }); flashFb.textContent = 'Se acabó el relámpago: era «' + flashTarget[0] + '». Sin castigo, sigues igual.'; } }, 5000);
-          }
-        }
         else { fb.textContent = 'Esa es otra de hoy. Fíjate en la primera pieza y escúchala otra vez: sin castigo, esto es solo comprobar.'; sfx('kelo.sfx.wrong'); cheer('fallo'); b.disabled = true; b.classList.add('wrong'); }
-        if (!ok) fb.append(humorEl());
       }, 'gm30-option');
       opts.append(b);
     }
@@ -832,9 +521,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const answer = src.blocks[blankAt];
     const card = shell(IX.scaffold, 'Practica con ayuda · completa el hueco', '¿Qué pieza falta?');
     card.append(el('p', '«' + src.es + '» — ya viste esta frase pieza por pieza. Elige la que falta:', 'gm30-sub'));
-    const rhythmChip = el('p', undefined, 'gm-rhythm');
-    rhythmChip.append(el('span', '♪', 'gm-rhythm-note'), el('span', 'Ritmo suave de práctica: el ambiente respira contigo y baja solo cuando hablas.'));
-    card.append(rhythmChip);
     const built = el('div', undefined, 'gm30-built');
     built.textContent = src.blocks.map((b, i) => i === blankAt ? '____' : b.en).join(' ');
     card.append(built);
@@ -850,8 +536,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
         if (ok) { done = true; built.textContent = src.en; fb.textContent = '¡Completa! «' + answer.en + '» = ' + answer.es + '.'; sfx('kelo.sfx.correct'); cheer('acierto'); speakPhrase(src.en, 1); fb.append(cta('Entendido · seguir', () => variant ? stepVariant() : stepDecide())); } // ciclo 23: el «EN = ES» espera tu toque
         else { fb.textContent = 'Esa pieza es de otra frase de hoy. Piensa qué significa el hueco: «' + answer.es + '».'; sfx('kelo.sfx.wrong'); b.disabled = true; b.classList.add('wrong'); }
-        if (!ok) sessionFails++;
-        if (!ok) fb.append(humorEl());
       }, 'gm30-option');
       opts.append(b);
     }
@@ -871,18 +555,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (target.length > 2 && order.every((v, i) => v === i)) order = [...order.slice(1), order[0]];
     const picked = [];
     const paint = () => {
-      /* mejora 14/50 enganche: cada pieza vuela a su sitio al tocarla */
-      built.replaceChildren();
-      if (!picked.length) built.textContent = '…';
-      picked.forEach((wi, pos) => {
-        const w = el('span', target[wi], 'gm30-built-word' + (pos === picked.length - 1 ? ' gm30-built-fly' : ''));
-        built.append(w, document.createTextNode(' '));
-      });
-      built.setAttribute('aria-label', picked.length ? picked.map(i => target[i]).join(' ') : 'Frase por armar');
+      built.textContent = picked.length ? picked.map(i => target[i]).join(' ') : '…';
       chips.replaceChildren();
       for (const i of order) {
         if (picked.includes(i)) continue;
-        const c = btn(target[i], () => { picked.push(i); if (picked.length < target.length) sfx('tokenPlace'); paint(); check(); }, 'gm30-chip-word');
+        const c = btn(target[i], () => { picked.push(i); paint(); check(); }, 'gm30-chip-word');
         chips.append(c);
       }
     };
@@ -892,10 +569,10 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
       fb.textContent = ok ? '¡Frase armada! Así se dice: «' + d.phrases[0][0] + '»' : 'Casi: el orden era «' + target.join(' ') + '». Tócala otra vez, palabra a palabra.'; cheer(ok ? 'acierto' : 'fallo');
       sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong');
-      if (ok) { speakPhrase(d.phrases[0][0], 1, true); fb.append(cta('Entendido · seguir', () => stepDecide())); } // ciclo 23: la frase armada espera tu toque
-      else fb.append(cta('Entendido · armarla otra vez', () => { sfx('tokenRemove'); picked.length = 0; fb.hidden = true; paint(); })); // ciclo 14: el orden correcto espera tu toque, sin auto-borrado
+      if (ok) { speakPhrase(d.phrases[0][0], 1); fb.append(cta('Entendido · seguir', () => stepDecide())); } // ciclo 23: la frase armada espera tu toque
+      else fb.append(cta('Entendido · armarla otra vez', () => { picked.length = 0; fb.hidden = true; paint(); })); // ciclo 14: el orden correcto espera tu toque, sin auto-borrado
     };
-    const reset = btn('Empezar de nuevo', () => { sfx('tokenRemove'); picked.length = 0; fb.hidden = true; paint(); }, 'gm30-slow');
+    const reset = btn('Empezar de nuevo', () => { picked.length = 0; fb.hidden = true; paint(); }, 'gm30-slow');
     card.append(built, chips, reset, fb);
     paint();
   }
@@ -918,8 +595,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
         if (ok) { doneEar = true; fb.textContent = '¡Ese oído! Era: «' + target[0] + '» — ' + target[1]; sfx('kelo.sfx.correct'); cheer('acierto'); fb.append(cta('Entendido · seguir', () => stepDecide())); } // ciclo 23: la frase oída espera tu toque
         else { fb.textContent = 'Esa no era. Escucha otra vez y fíjate en la primera palabra.'; sfx('kelo.sfx.wrong'); b.disabled = true; b.classList.add('wrong'); }
-        if (!ok) sessionFails++;
-        if (!ok) fb.append(humorEl());
       }, 'gm30-option');
       opts.append(b);
     }
@@ -934,7 +609,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     let left = total, answered = false;
     const barWrap = el('div', undefined, 'gm30-timer'); const barFill = el('span'); barWrap.append(barFill);
     const timeLabel = el('span', total + ' s', 'gm30-time');
-    card.append(barWrap, timeLabel, el('p', 'Cuenta atrás suave, sin castigo: si se acaba, te explico y sigues.', 'gm-decide-calm')); stageClock.hidden = false; /* mejora 9/50 enganche: latido visual sin castigo en Decide */ stageClock.textContent = total + ' s'; setSpeaker('otro');
+    card.append(barWrap, timeLabel); stageClock.hidden = false; stageClock.textContent = total + ' s'; setSpeaker('otro');
     const opts = el('div', undefined, 'gm30-options');
     const fb = el('div', undefined, 'gm30-feedback'); fb.setAttribute('role', 'status'); fb.hidden = true;
     const byIndex = [];
@@ -947,16 +622,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       fb.hidden = false;
       fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
       fb.textContent = (timedOut ? '¡Tiempo! ' : ok ? '¡Eso es! ' : 'Casi. ') + (ok ? ep.ok : ep.fail) + ' ' + d.decision.why + (ok ? '' : ' La respuesta era: «' + d.decision.options[d.decision.correct] + '»');
-      /* mejora 18/50 enganche: la consecuencia se ve en el personaje, no solo se lee:
-       * salta de alegría o se encoge con duda, y un letrero de escena lo dice en grande. */
-      stage.dataset.conseq = ok ? 'ok' : 'fail';
-      charFig.classList.remove('gm-conseq--ok', 'gm-conseq--fail'); void charFig.offsetWidth;
-      charFig.classList.add(ok ? 'gm-conseq--ok' : 'gm-conseq--fail');
-      const conseq = el('p', (ok ? '✓ ' : '… ') + shortWho(ep.who) + (ok ? ' sonríe: tu frase movió la escena.' : ' se queda esperando: la escena pide otra frase.'), 'gm-conseq ' + (ok ? 'is-ok' : 'is-fail'));
-      conseq.setAttribute('role', 'status');
-      fb.prepend(conseq);
-      if (!ok) sessionFails++;
-      sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong'); react(ok ? 'celebra' : 'piensa'); if (ok) sparkleBurst(); else resetCombo(); buzz(ok ? 18 : 30);
+      sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong'); react(ok ? 'celebra' : 'piensa'); buzz(ok ? 18 : 30);
       setSpeaker('otro'); showSubs(d.decision.options[d.decision.correct], ok ? ep.ok : ep.fail); narrator.explain([['es', (ok ? '¡Eso es! ' : 'Casi. ') + (ok ? ep.ok : ep.fail)]]);
       stageClock.hidden = true;
       byIndex.forEach((b, i) => { b.disabled = true; if (i === d.decision.correct) b.classList.add('right'); else if (i === idx) b.classList.add('wrong'); });
@@ -976,7 +642,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const startClock = () => { const iv = every(() => {
       left = Math.max(0, left - 0.25);
       barFill.style.width = (left / total * 100) + '%';
-      timeLabel.textContent = Math.ceil(left) + ' s'; stageClock.textContent = Math.ceil(left) + ' s'; stageClock.classList.toggle('urgent', left <= 5); barWrap.classList.toggle('is-heartbeat', left <= 5 && left > 0); timeLabel.classList.toggle('is-heartbeat', left <= 5 && left > 0);
+      timeLabel.textContent = Math.ceil(left) + ' s'; stageClock.textContent = Math.ceil(left) + ' s'; stageClock.classList.toggle('urgent', left <= 5);
       if (left <= 0) finish(-1, true);
     }, 250);
     timers.add(iv); };
@@ -996,31 +662,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const mb2 = btn('Modelo lento', () => speakPhrase(target, 0.62), 'gm30-slow');
     mBtns.append(mb1, mb2); model.append(mBtns);
     card.append(model);
-    /* mejora 23/50 enganche: modo «sin mirar» — la frase se tapa palabra a palabra hasta
-     * decirla de memoria; destapar siempre a un toque, sin castigo. */
-    const targetEl = model.querySelector('.gm30-target');
-    const blindBtn = btn(undefined, null, 'gm30-slow gm-blind-btn');
-    blindBtn.append(el('span', '🙈 Sin mirar: tápame la frase poco a poco'));
-    let blindAt = 0;
-    const blindWords = target.split(/\s+/).filter(Boolean);
-    blindBtn.onclick = () => {
-      if (blindAt >= blindWords.length) {
-        blindAt = 0; targetEl.textContent = target;
-        blindBtn.querySelector('span').textContent = '🙈 Sin mirar: tápame la frase poco a poco';
-        return;
-      }
-      blindAt++;
-      targetEl.replaceChildren(...blindWords.flatMap((w, i) => {
-        const sp = el('span', i < blindAt ? '●'.repeat(Math.min(w.length, 6)) : w, i < blindAt ? 'gm-blind-word is-hidden' : 'gm-blind-word');
-        return i ? [document.createTextNode(' '), sp] : [sp];
-      }));
-      buzz(8);
-      blindBtn.querySelector('span').textContent = blindAt >= blindWords.length
-        ? '🙈 ¡Toda tapada! Dila de memoria · tocar para destapar'
-        : '🙈 Tapadas ' + blindAt + ' de ' + blindWords.length + ' · tapa otra';
-      if (blindAt >= blindWords.length) { react('celebra'); narrator.explain([['es', 'Toda tapada. Ahora dila de memoria y grábate: eso es hablar de verdad.']]); }
-    };
-    card.append(blindBtn);
     const voicePhrase = d.phrases.find(p => target.startsWith(p[0].replace(/[.?!]$/, '')));
     if (voicePhrase) { const { wrap, note } = blocksRow(explainPhrase(voicePhrase[0], voicePhrase[1])); card.append(wrap, note); }
     const privacy = el('p', undefined, 'gm30-privacy');
@@ -1103,54 +744,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       else if (outcome === 'assisted') noteText = 'Pasas por constancia: lo intentaste ' + attempts + ' veces hablando, y eso también es aprender. Esta frase queda en tu repaso, con prioridad, para pulirla. Sigue.';
       else noteText = 'Te falta un poco: necesitas ' + VOICE_PASS + '. ' + (res.mode === 'words' && res.missing.length ? 'Repite estas palabras: ' + res.missing.join(', ') + '. ' : 'Escucha el modelo lento y dilo completo, con voz clara. ') + (res.validVoice ? 'Si lo intentas una vez más hablando, pasas igual y la frase queda en tu repaso.' : 'Ojo: no detecté tu voz (silencio o ruido no cuentan como intento).');
       result.append(el('p', noteText, 'gm30-score-note'));
-      /* mejora 17/50 enganche: «Dilo como él» — nota de parecido amable con el modelo, barra que se llena.
-       * Solo con voz detectada; sin voz no se inventa parecido. Bandas de ánimo, nunca de vergüenza. */
-      if (res.validVoice) {
-        const like = el('div', undefined, 'gm-imita');
-        const likeTxt = pct >= 85 ? '¡Casi su gemelo! Así suena un nativo.'
-          : pct >= 65 ? 'Suenas muy parecido al modelo. Una toma más y lo clavas.'
-          : pct >= VOICE_PASS ? 'Se te entiende y ya suena a la frase. Va saliendo.'
-          : 'Primera toma: así empieza todo actor. Escúchalo lento y otra vez.';
-        like.append(el('p', 'Dilo como él · parecido con el modelo: ' + pct + '%', 'gm-imita-title'));
-        const track = el('div', undefined, 'gm-imita-track'); track.setAttribute('role', 'progressbar');
-        track.setAttribute('aria-label', 'Parecido con el modelo: ' + pct + ' por ciento');
-        track.setAttribute('aria-valuenow', String(pct)); track.setAttribute('aria-valuemin', '0'); track.setAttribute('aria-valuemax', '100');
-        const fill = el('span', undefined, 'gm-imita-fill'); fill.style.width = '0%';
-        track.append(fill);
-        like.append(track, el('p', likeTxt, 'gm-imita-note'));
-        result.append(like);
-        later(() => { fill.style.width = pct + '%'; }, 60);
-      }
-      /* mejora 16/50 enganche: tu onda contra la onda nativa, lado a lado */
-      try {
-        const N = 28;
-        const waveRow = (label, heights, cls) => {
-          const row = el('div', undefined, 'gm-wave-row');
-          const bars = el('span', undefined, 'gm-wave-bars ' + cls); bars.setAttribute('aria-hidden', 'true');
-          heights.forEach(h => { const b = el('span'); b.style.height = Math.max(12, Math.min(100, h)) + '%'; bars.append(b); });
-          row.append(el('span', label, 'gm-wave-label'), bars);
-          return row;
-        };
-        const words = target.split(/\s+/).filter(Boolean);
-        const nativeH = Array.from({ length: N }, (_, i) => 34 + ((words[i % words.length]?.length || 3) * 13 + (i * 17) % 29) % 62);
-        const cmp = el('div', undefined, 'gm-wave-cmp');
-        cmp.append(el('p', 'Tu voz contra la nativa', 'gm30-mini'), waveRow('Nativa', nativeH, 'is-native'));
-        if (liveSamples && liveSamples.length > 3) {
-          const peak = Math.max(...liveSamples, 0.001);
-          const mineH = Array.from({ length: N }, (_, i) => {
-            const a = Math.floor(i * liveSamples.length / N), b = Math.max(a + 1, Math.floor((i + 1) * liveSamples.length / N));
-            return (Math.max(...liveSamples.slice(a, b)) / peak) * 100;
-          });
-          cmp.append(waveRow('Tu voz', mineH, 'is-mine'));
-        }
-        const hearNative = btn(undefined, () => speakPhrase(target, 1), 'gm30-listen');
-        hearNative.append(icon('volume-2', 18), el('span', 'Escuchar la nativa'));
-        cmp.append(hearNative);
-        result.append(cmp);
-      } catch {}
       if (url) { const a = el('audio'); a.controls = true; a.src = url; a.className = 'gm30-audio'; result.append(el('p', 'Escúchate (solo existe en tu equipo):', 'gm30-mini'), a); }
-      /* mejora 26/50 enganche: guardar tu mejor toma para la pantalla final */
-      if (url && res.validVoice && (!bestTake || pct > bestTake.score)) bestTake = { url, score: pct, phrase: target };
       const dayRec = { ...prev, voiceTries: attempts };
       if (res.validVoice) dayRec.voiceLast = pct;
       if (outcome === 'pass') dayRec.voice = Math.max(prev.voice || 0, pct);
@@ -1178,7 +772,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       if (starting) return; starting = true; // ciclo 47: mientras pide permiso, el segundo toque no abre otro stream huérfano
       transcript = null; chunks = [];
       try {
-        narrator.cancel(); prepareMic();
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch { // ciclo 16: micrófono denegado no es callejón sin salida
         status.classList.add('error');
@@ -1204,7 +797,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
         recorder.onstop = async () => {
           recording = false;
-          duckAmbience(false); // mejora 24/50: el ambiente vuelve al terminar de grabar
           try { liveCtx?.close?.(); } catch {} liveCtx = null;
           recBtn.classList.remove('recording'); stage.classList.remove('is-recording');
           recBtn.querySelector('span').textContent = 'Grabar otra vez';
@@ -1247,7 +839,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         } catch { recog = null; }
       }
       recording = true; starting = false; startedAt = Date.now();
-      duckAmbience(true); // mejora 24/50: el fondo baja para que tu voz mande
       startLiveMeter(stream);
       status.classList.remove('error');
       recBtn.classList.add('recording'); stage.classList.add('is-recording'); setSpeaker('tu'); narrator.cancel();
@@ -1327,12 +918,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const num = el('strong', '0'); xpNode.append(num, el('span', first && !isReview ? ' XP nuevos · total ' + plan.xp + ' XP' : ' XP · tu voz y tu memoria, al día'));
     countUp(num, first && !isReview ? d.xp : plan.xp || 0);
     card.append(xpNode);
-    /* mejora 29/50 enganche: monedas doradas que caen mientras el XP cuenta */
-    if (first && !isReview && !reduced()) {
-      const coins = el('div', undefined, 'gm-coins'); coins.setAttribute('aria-hidden', 'true');
-      for (let i = 0; i < 9; i++) { const c = el('span', '🪙', 'gm-coin'); c.style.animationDelay = (i * 0.13) + 's'; coins.append(c); }
-      card.append(coins);
-    }
     const next = DAYS[d.n]; // el siguiente día (índice n = día n+1)
     card.append(el('p', isReview ? 'Esta frase vuelve a su ciclo de repaso. Lo que se repite en voz alta, se queda.' :
       d.n >= 30 ? 'Ruta de 30 días completada. Ya conversas en los temas de tu vida — y sigues aprendiendo: el repaso SRS y las lecciones de profundización te mantienen subiendo.' :
@@ -1348,173 +933,6 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       el('p', 'Mentor · Kelffren', 'gm-credit'),
       el('p', 'Tu voz · grabada solo en tu teléfono', 'gm-credit'));
     card.append(credits);
-    /* mejora 26/50 enganche: pantalla final con tu mejor frase grabada, lista para
-     * reproducir y compartir. Sin grabación hoy, se dice honesto y suena el modelo. */
-    {
-      const best = el('div', undefined, 'gm-best');
-      if (bestTake) {
-        best.append(el('p', '🏆 Tu mejor frase de hoy · ' + bestTake.score + '/100', 'gm-best-title'),
-          el('strong', '«' + bestTake.phrase + '»', 'gm-best-phrase'));
-        const a = el('audio'); a.controls = true; a.src = bestTake.url; a.className = 'gm30-audio gm-best-audio';
-        best.append(a);
-        const shareBtn = btn(undefined, async () => {
-          const txt = 'Hoy dije en inglés: «' + bestTake.phrase + '» (' + bestTake.score + '/100) · Día ' + d.n + ' de Inglés para Ganar Más · @keloacademy';
-          try { if (navigator.share) { await navigator.share({ text: txt }); return; } throw 0; }
-          catch { try { await navigator.clipboard.writeText(txt); shareBtn.querySelector('span').textContent = 'Copiado · pégalo donde quieras'; } catch {} }
-        }, 'gm-best-share');
-        shareBtn.append(icon('share', 18), el('span', 'Compartir mi frase'));
-        best.append(shareBtn, el('p', 'Tu voz solo existe en tu teléfono: al compartir va el texto, nunca tu grabación.', 'gm-best-note'));
-      } else {
-        best.append(el('p', '🏆 Tu frase de hoy', 'gm-best-title'),
-          el('strong', '«' + d.voice + '»', 'gm-best-phrase'),
-          el('p', 'Hoy no quedó grabación (sin micrófono o sin voz alta): mañana la grabas y aquí sonará tu mejor toma.', 'gm-best-note'));
-        const hear = btn(undefined, () => speakPhrase(d.voice, 1), 'gm30-listen');
-        hear.append(icon('volume-2', 18), el('span', 'Oír cómo suena'));
-        best.append(hear);
-      }
-      card.append(best);
-    }
-    /* mejora 27/50 enganche: «una más y desbloqueas…» — el premio siguiente visible y tapado a medias */
-    if (!isReview && d.n < 30) {
-      const w = next.phrases[0][0].split(/\s+/);
-      const masked = w.slice(0, 2).join(' ') + ' ' + w.slice(2).map(x => '•'.repeat(Math.min(x.length, 6))).join(' ');
-      const un = el('div', undefined, 'gm-unlock');
-      un.append(el('p', '🔓 Una más y desbloqueas…', 'gm-unlock-title'),
-        el('strong', '«' + masked + '»', 'gm-unlock-phrase'),
-        el('p', 'Esa es la primera frase de mañana («' + next.title + '»). Una lección más y es tuya.', 'gm-unlock-txt'));
-      card.append(un);
-    }
-    /* mejora 28/50 enganche: resumen de poder — «hoy ya puedes decir» con check animado por frase */
-    {
-      const power = el('div', undefined, 'gm-power');
-      power.append(el('p', '💪 Hoy ya puedes decir', 'gm-power-title'));
-      d.phrases.forEach(([en], i) => {
-        const row = el('p', undefined, 'gm-power-row'); row.style.animationDelay = (i * 0.22) + 's';
-        row.append(el('span', '✓', 'gm-power-check'), el('span', en));
-        power.append(row);
-      });
-      card.append(power);
-    }
-    /* mejora 30/50 enganche: nivel y título con insignia y barra al siguiente título */
-    {
-      const TITLES = [[0, 'Novato'], [150, 'Superviviente'], [400, 'Vecino del Bronx'], [800, 'Voz de la calle'], [1400, 'Casi nativo'], [2200, 'Leyenda del Bronx']];
-      const xp = plan.xp || 0;
-      let li = 0; TITLES.forEach(([min], i) => { if (xp >= min) li = i; });
-      const cur = TITLES[li], nxt = TITLES[li + 1];
-      const lvl = el('div', undefined, 'gm-level');
-      lvl.append(el('p', '🏅 Nivel ' + (li + 1) + ' · ' + cur[1], 'gm-level-title'));
-      if (nxt) {
-        const pct = Math.min(100, Math.round(((xp - cur[0]) / (nxt[0] - cur[0])) * 100));
-        const track = el('div', undefined, 'gm-level-track'); track.setAttribute('role', 'progressbar');
-        track.setAttribute('aria-label', 'Camino a ' + nxt[1] + ': ' + pct + ' por ciento');
-        const fill = el('span', undefined, 'gm-level-fill'); fill.style.width = '0%'; track.append(fill);
-        lvl.append(track, el('p', 'Te faltan ' + (nxt[0] - xp) + ' XP para ser «' + nxt[1] + '».', 'gm-level-txt'));
-        later(() => { fill.style.width = pct + '%'; }, 80);
-      } else lvl.append(el('p', 'Título máximo. La calle ya te conoce.', 'gm-level-txt'));
-      card.append(lvl);
-    }
-    /* mejora 31/50 enganche: deuda abierta — la primera frase de mañana suena 2 s y se corta */
-    if (!isReview && d.n < 30) {
-      const debt = el('div', undefined, 'gm-debt');
-      debt.append(el('p', '🎧 Escucha 2 segundos de mañana…', 'gm-debt-title'));
-      const hearBtn = btn(undefined, () => {
-        speakPhrase(next.phrases[0][0], 1);
-        later(() => { note.hidden = false; }, 2000);
-      }, 'gm30-listen');
-      hearBtn.append(icon('volume-2', 18), el('span', 'Oír el adelanto'));
-      const note = el('p', '…y ahí se corta. Mañana la dices tú, completa. ¿Te quedas con la duda?', 'gm-debt-txt');
-      note.hidden = true;
-      debt.append(hearBtn, note);
-      card.append(debt);
-    }
-    /* mejora 33/50 enganche: racha con llama que crece por día seguido, sin culpa si se rompe */
-    {
-      let streak = 0;
-      for (let n = d.n; n >= 1 && plan.days[n]?.done; n--) streak++;
-      const fire = el('div', undefined, 'gm-streak');
-      const flame = el('span', '🔥', 'gm-streak-flame');
-      flame.style.fontSize = Math.min(26 + streak * 3, 52) + 'px';
-      fire.append(flame, el('p', streak > 1 ? 'Racha de ' + streak + ' días seguidos. La llama crece contigo.' : 'Tu llama encendió hoy. Mañana crece.',
-        'gm-streak-txt'),
-        el('p', 'Y si un día no puedes, no pasa nada: la llama te espera, sin culpa.', 'gm-streak-note'));
-      card.append(fire);
-    }
-    /* mejora 34/50 enganche: meta diaria elegida por ti (1, 2 o 3 lecciones) con anillo que se cierra.
-     * Clave separada: nunca toca el progreso del curso. */
-    if (!isReview) {
-      const META_KEY = 'kelo-ganar-mas-meta-v1';
-      const today = new Date().toDateString();
-      let meta = { date: today, goal: 1, done: 0 };
-      try { const v = JSON.parse(storage.getItem(META_KEY) || 'null'); if (v && v.date === today) meta = v; else if (v) meta.goal = v.goal || 1; } catch {}
-      meta.done = (meta.done || 0) + 1;
-      const saveMeta = () => { try { storage.setItem(META_KEY, JSON.stringify(meta)); } catch {} };
-      saveMeta();
-      const box = el('div', undefined, 'gm-goal');
-      const ring = el('div', undefined, 'gm-goal-ring');
-      const ringTxt = el('strong', '', 'gm-goal-num');
-      ring.append(ringTxt);
-      const paint = () => {
-        const pct = Math.min(100, Math.round((meta.done / meta.goal) * 100));
-        ring.style.background = 'conic-gradient(#e8c766 ' + pct + '%, rgba(255,255,255,.12) ' + pct + '%)';
-        ringTxt.textContent = meta.done + '/' + meta.goal;
-        msg.textContent = meta.done >= meta.goal ? 'Meta de hoy cerrada. Tú mandas: ¿una más o mañana?' : 'Vas ' + meta.done + ' de ' + meta.goal + ' hoy. El anillo se cierra contigo.';
-      };
-      const msg = el('p', '', 'gm-goal-txt');
-      const picks = el('div', undefined, 'gm-goal-picks');
-      [1, 2, 3].forEach(g => {
-        const b = btn(g + (g === 1 ? ' lección' : ' lecciones'), () => { meta.goal = g; saveMeta(); paint(); picks.querySelectorAll('button').forEach(x => x.classList.toggle('is-on', x === b)); }, 'gm-goal-pick' + (meta.goal === g ? ' is-on' : ''));
-        picks.append(b);
-      });
-      box.append(el('p', '🎯 Tu meta de hoy, elegida por ti', 'gm-goal-title'), ring, msg, picks);
-      paint();
-      card.append(box);
-    }
-    /* mejora 35/50 enganche: «tu yo de mañana» — Kelffren te deja el mensaje con la hora que elegiste.
-     * Clave separada; sin promesa de notificación que no existe. */
-    if (!isReview && d.n < 30) {
-      const HOUR_KEY = 'kelo-ganar-mas-hora-v1';
-      let hour = '19:00';
-      try { hour = storage.getItem(HOUR_KEY) || hour; } catch {}
-      const box = el('div', undefined, 'gm-tomorrow');
-      const msg = el('p', '', 'gm-tomorrow-txt');
-      const paint = () => { msg.textContent = '«Mañana a las ' + hour + ' tu yo te espera con «' + next.title + '». No le falles: ya sabes cómo suena el adelanto.» — Kelffren'; };
-      const picks = el('div', undefined, 'gm-goal-picks');
-      ['7:00', '12:00', '19:00'].forEach(h => {
-        const b = btn(h, () => { hour = h; try { storage.setItem(HOUR_KEY, h); } catch {} paint(); picks.querySelectorAll('button').forEach(x => x.classList.toggle('is-on', x === b)); }, 'gm-goal-pick' + (hour === h ? ' is-on' : ''));
-        picks.append(b);
-      });
-      box.append(el('p', '🌅 Tu yo de mañana', 'gm-tomorrow-title'), msg,
-        el('p', 'Elige tu hora y te lo dejo apuntado aquí:', 'gm-tomorrow-note'), picks);
-      paint();
-      card.append(box);
-    }
-    /* mejora 21/50 enganche: cofre de frase secreta — se abre con lección sin fallos;
-     * si hoy hubo fallos, el cofre espera mañana sin culpa y la frase sigue tapada. */
-    if (!isReview) {
-      const bonus = (teach?.template?.examples || []).at(-1) || d.phrases[0];
-      const chest = el('div', undefined, 'gm-chest');
-      if (sessionFails === 0) {
-        chest.append(el('p', '🎁 Cofre de frase secreta · lección perfecta', 'gm-chest-title'),
-          el('p', 'No fallaste ni una hoy. Toca el cofre y ábrelo:', 'gm-chest-txt'));
-        const openBtn = btn(undefined, () => {
-          openBtn.remove();
-          const reveal = el('div', undefined, 'gm-chest-reveal');
-          reveal.append(el('strong', bonus[0], 'gm-chest-phrase'), el('p', bonus[1], 'gm-chest-es'));
-          const hear = btn(undefined, () => speakPhrase(bonus[0], 1), 'gm30-listen');
-          hear.append(icon('volume-2', 18), el('span', 'Oír mi frase secreta'));
-          reveal.append(hear);
-          chest.append(reveal);
-          sfx('kelo.sfx.finish'); sparkleBurst(); buzz([18, 40, 18]); react('celebra');
-        }, 'gm-chest-btn');
-        openBtn.append(el('span', '🎁 Abrir mi cofre'));
-        chest.append(openBtn);
-      } else {
-        chest.append(el('p', '🎁 Cofre de frase secreta', 'gm-chest-title'),
-          el('strong', '«???? ???? ????»', 'gm-cliff-mid-masked'),
-          el('p', 'Hoy la frase secreta sigue tapada: el cofre se abre con una lección sin fallos. Mañana lo intentas otra vez, sin culpa: fallar hoy también te enseñó.', 'gm-chest-txt'));
-      }
-      card.append(chest);
-    }
     if (!isReview && d.n < 30) {
       const nextEp = EPISODES[d.n + 1], nextTheme = THEMES[nextEp.theme];
       const mini = el('div', undefined, 'gm-next-poster gm-env--' + nextEp.theme);
@@ -1525,55 +943,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         el('span', 'Con ' + nextEp.who, 'gm30-poster-who'));
       card.append(mini);
     }
-    sfx(d.n % 7 === 0 || d.n === 30 ? 'levelUp' : 'finish');
-    react('celebra'); reactFx('completa'); buzz([20, 50, 20]); narrator.explain([['es', isReview ? 'Repaso hecho. Lo que repites en voz alta, se queda.' : 'Episodio ' + d.n + ' ganado, protagonista. ' + (d.n >= 30 ? 'Fin de temporada: ya conversas en los temas de tu vida.' : 'La historia sigue: sigue ahora con el próximo episodio o vuelve mañana. Tú mandas.')]]);
-    pulseFx('completa'); // mejora 49/50: pulso doble al completar el episodio
+    react('celebra'); buzz([20, 50, 20]); narrator.explain([['es', isReview ? 'Repaso hecho. Lo que repites en voz alta, se queda.' : 'Episodio ' + d.n + ' ganado, protagonista. ' + (d.n >= 30 ? 'Fin de temporada: ya conversas en los temas de tu vida.' : 'La historia sigue: sigue ahora con el próximo episodio o vuelve mañana. Tú mandas.')]]);
     /* Seguir ahora: el enganche se mide aquí — tocar voluntariamente el día siguiente sin volver a la ruta. */
-    /* mejora 50/50 enganche: final de semana cinematográfico — montaje de tus escenas con tu voz grabada */
-    if (!isReview && (d.n % 7 === 0 || d.n >= 30)) {
-      const from = Math.max(1, d.n - 6);
-      const box = el('div', undefined, 'gm-weekfilm');
-      box.append(el('p', '🎬 Tu semana en cine · Días ' + from + '–' + d.n, 'gm-weekfilm-title'),
-        el('p', 'Estas escenas ya las viviste tú. Míralas pasar como los créditos de tu película.', 'gm-weekfilm-txt'));
-      const strip = el('div', undefined, 'gm-weekfilm-strip');
-      for (let n = from; n <= d.n; n++) { const e = EPISODES[n], t = THEMES[e.theme];
-        const cell = el('div', undefined, 'gm-weekfilm-cell gm-env--' + e.theme);
-        cell.style.background = t.glow + ',' + t.sky;
-        const set = el('div', undefined, 'gm-next-set'); set.setAttribute('aria-hidden', 'true'); set.innerHTML = setArt(e.theme);
-        cell.append(set, el('span', 'DÍA ' + n, 'gm-weekfilm-day'), el('strong', e.title, 'gm-weekfilm-name'));
-        strip.append(cell); }
-      box.append(strip);
-      if (bestTake) { const a = el('audio'); a.controls = true; a.src = bestTake.url; a.className = 'gm30-audio gm-weekfilm-voice';
-        box.append(el('p', '🎙️ Y esta es tu voz sobre el montaje: «' + bestTake.phrase + '»', 'gm-weekfilm-txt'), a); }
-      else box.append(el('p', '🎙️ La próxima semana tu voz grabada suena sobre este montaje.', 'gm-weekfilm-txt'));
-      card.append(box);
-    }
-    /* ciclo 54 enganche (secuencia tras las 50): certificado de protagonista al cerrar el Día 30 —
-     * colección visible con tu nombre, tu XP y tu mejor frase; compartir lleva solo texto. */
-    if (!isReview && d.n >= 30) {
-      const cert = el('div', undefined, 'gm-cert');
-      cert.append(el('p', '🎓 CERTIFICADO DE PROTAGONISTA', 'gm-cert-kicker'),
-        el('strong', (plan.profile?.name || '').trim() || 'Protagonista KELO', 'gm-cert-name'),
-        el('p', 'Completó los 30 días de Inglés para Ganar Más · ' + (plan.xp || 0) + ' XP · conversación real de 10 minutos sin ayuda.', 'gm-cert-txt'),
-        el('p', bestTake ? 'Tu frase de graduación: «' + bestTake.phrase + '» (' + bestTake.score + '/100)' : 'Tu frase de graduación: «' + d.voice + '»', 'gm-cert-phrase'),
-        el('p', 'Firmado · Kelffren, tu mentor · @keloacademy', 'gm-cert-sign'));
-      const shareCert = btn(undefined, async () => {
-        const txt = '🎓 Completé los 30 días de Inglés para Ganar Más (' + (plan.xp || 0) + ' XP). Ya converso en inglés en los temas de mi vida. · @keloacademy';
-        try { if (navigator.share) { await navigator.share({ text: txt }); return; } throw 0; }
-        catch { try { await navigator.clipboard.writeText(txt); shareCert.querySelector('span').textContent = 'Copiado · pégalo donde quieras'; } catch {} }
-      }, 'gm-cert-share');
-      shareCert.append(icon('share', 18), el('span', 'Compartir mi certificado'));
-      cert.append(shareCert);
-      card.append(cert);
-    }
-    /* mejora 32/50 enganche: el problema de la siguiente escena, justo antes de «Seguir ahora» */
-    if (!isReview && d.n < 30 && onNext) {
-      const teaser = el('div', undefined, 'gm-nextscene');
-      teaser.append(el('span', '🎬 SIGUIENTE ESCENA · DÍA ' + (d.n + 1), 'gm30-mini'),
-        el('strong', '«' + next.title + '»', 'gm-nextscene-title'),
-        el('p', next.hook, 'gm-nextscene-hook'));
-      card.append(teaser);
-    }
     if (!isReview && d.n < 30 && onNext) {
       const goNext = cta('Seguir ahora · Día ' + (d.n + 1) + ': ' + next.title, () => { dispose(); onNext(d.n + 1); });
       card.append(goNext);

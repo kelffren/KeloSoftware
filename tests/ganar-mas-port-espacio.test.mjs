@@ -11,7 +11,7 @@ test('home del espacio: textos exactos de la foto', () => {
     assert.ok(ui.includes(s), s);
 });
 test('assets del espacio copiados y referenciados', () => {
-  for (const a of ['hero-atenea.webp','escena-semana-1.webp','escena-semana-4.webp','kelffren-avatar.webp']) {
+  for (const a of ['hero-atenea.webp','hero-mapa.webp','kelffren-avatar.webp']) {
     assert.ok(existsSync(new URL('../site/academy/assets/ganar-mas-espacio/'+a, import.meta.url)), a);
     assert.ok(ui.includes(a)||ui.includes('escena-semana-'), a);
   }
@@ -55,7 +55,7 @@ test('deuda abierta en días bloqueados (ciclo 6 bucle curso): teaser del hook r
   assert.ok(ui.includes("else if(locked)"), 'solo días bloqueados enseñan teaser');
   assert.ok(ui.includes('DAYS[d-1].hook'), 'teaser sale del hook real de la lección, fuente única');
   assert.ok(ui.includes('gme-tl-teaser'), 'teaser con clase propia');
-  assert.ok(ui.includes('row.disabled=locked'), 'el día sigue bloqueado: deuda abierta, no atajo');
+  assert.ok(ui.includes("if(locked)row.setAttribute('aria-disabled','true')"), 'el día sigue bloqueado: deuda abierta, no atajo');
 });
 
 test('Paso 2 pro extendido a días 2–30 (veredicto fundador 2026-12-15): plantilla desde DAYS', () => {
