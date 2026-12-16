@@ -1,0 +1,21 @@
+{
+  "task": "kelo-seo-20261215-2129-trabajar-enfermo",
+  "agent": "muse",
+  "branch": "seo/trabajar-enfermo-diseno20",
+  "seq": 2,
+  "time": "2026-12-15T21:31:46.873143-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion trabajar enfermo enlazada hub/blog/sitemap/llms + impresion limpia",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-obligan-a-trabajar-enfermo/index.html",
+    "hub/blog/sitemap 60/llms",
+    "aprende.css diseno 20"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}
