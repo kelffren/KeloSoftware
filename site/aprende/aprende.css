@@ -451,3 +451,10 @@ h2[id]{scroll-margin-top:84px}
    del nicho (Babbel, SpanishDict); comodo con una mano en el movil. */
 .acciones .btn{min-height:44px;padding:10px 18px;font-size:15px}
 @media(prefers-reduced-motion:reduce){.acciones .btn{transition:none}}
+
+/* Pasada de diseno 26 (2026-12-16): titulos de seccion con linea
+   dorada corta, jerarquia clara tipo BBC Learning English/Babbel;
+   solo CSS, sin movimiento. */
+main h2{position:relative;padding-bottom:10px}
+main h2::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:4px;border-radius:2px;background:linear-gradient(90deg,#c9a227,#e8c766)}
+@media(prefers-reduced-motion:reduce){main h2::after{transition:none}}
