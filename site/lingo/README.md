@@ -21,11 +21,7 @@ como compañero en todas las pantallas.
 - **Compañero:** Kelffren 3D animado (`../assets/kelffren-*.mp4` + `kelffren-anima.webp`,
   póster `kelffren-3d.webp`) con máquina de reacciones por eventos reales:
   acierto/combo → celebra, fallo → anima, pensar → piensa, corazones bajos → apura.
-- **Audio:** KELO Audio Library (`../kelo-audio/manifest.json`) si la palabra tiene
-  archivo; respaldo TTS robusto (pickVoice, precarga de voces, aviso visible si el
-  equipo no da voz — patrón del PR #187 de Word Rush). Al acertar, la respuesta
-  correcta se lee en voz alta (lectura activa). Efectos: síntesis suave original,
-  solo con función pedagógica (sin whoosh/golpes/pitidos).
+- **Audio.** El índice local `voice-index.mjs` resuelve las frases del curso durante el toque en iPhone. Se reutilizan los MP3 de KELO Audio Library y se completan con `assets/ingles`. Las explicaciones están en `assets/voz`. El reproductor nativo permite pausar y repetir. Si falla la descarga se intenta la voz del equipo. El silencio de los efectos se gestiona por separado.
 - **Persistencia:** `localStorage` clave `kelolingo-v3`. Migra sin pérdida desde
   `kelo-lingo-v2` y `kelo-lingo-v1` (XP, corazones, racha y conteo de retos legado).
 - **Marca:** crema `#FAF6ED`, verde KELO `#263D30`, dorado `#B59A69`. iPhone primero.
@@ -83,3 +79,7 @@ node --check site/lingo/*.mjs   # sintaxis
 El acierto usa las cinco variantes de la tripleta KELO de `assets/sfx`. El botón de silencio controla los efectos y conserva las voces de los ejercicios. Si falla un formato se prueba el otro. Si los dos fallan, el juego continúa sin fabricar tonos. Un toque pendiente caduca a los 125 ms y un resultado a los 420 ms. La lectura de la respuesta empieza a los 510 ms si el alumno sigue en la corrección.
 
 Para probar el audio, servir `site` en el puerto 8088 y ejecutar `python tests/kelolingo-audio.py` con Playwright y Chromium. La prueba observa los archivos decodificados y las reproducciones en Web Audio.
+
+### Prueba de escucha en móvil
+
+Con el mismo servidor local, ejecutar `python tests/kelolingo-voice.py` y `WEBKIT=1 python tests/kelolingo-voice.py` con Playwright y ambos navegadores instalados. Se desactiva la síntesis del dispositivo y se comprueban el gesto, el avance del tiempo y la velocidad. Al ampliar el curso, añadir las nuevas rutas MP3 al índice y comprobar la cobertura con `node --test tests/kelolingo-voice.test.mjs`.
