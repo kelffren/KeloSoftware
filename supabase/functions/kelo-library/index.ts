@@ -2,7 +2,7 @@
 // ningún clic visible espera a Render dormido). Sustituye a Render en:
 //   GET  ?action=open&t=TOKEN        píxel de apertura 1×1 (GIF siempre)
 //   GET  ?action=kick                espectadores Kick keloenglish (caché 45 s)
-//   GET  ?action=youtube             espectadores directo principal YouTube @keloenglish (caché 60 s)
+//   GET  ?action=youtube             suma espectadores de todos los directos YouTube @keloenglish (caché 60 s)
 //   POST {action:'track',token}      clic descarga/video firmado -> registra
 //   POST {action:'delivery-download',token}  descarga desde enlace de entrega
 //   POST {action:'unsubscribe',token}        baja firmada -> optout
@@ -115,18 +115,32 @@ async function kickStatus() {
 }
 
 let ytCache: any = null, ytAt = 0;
+/* Suma TODOS los directos públicos del canal (orden fundador 2026-12-15
+   23:12 ET: «unifica todos los directos de youtube en el conteo»). */
 async function youtubeStatus() {
   if (ytCache && Date.now() - ytAt < 60000) return ytCache;
   try {
-    const r = await fetch('https://www.youtube.com/@keloenglish/live',
-      { headers: { 'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'en-US' },
-        signal: AbortSignal.timeout(8000) });
+    const h = { 'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'en-US' };
+    const r = await fetch('https://www.youtube.com/@keloenglish/streams',
+      { headers: h, signal: AbortSignal.timeout(8000) });
     if (!r.ok) throw new Error('yt_' + r.status);
     const t = await r.text();
-    const m = t.match(/"text":"([\d,]+) watching now"/);
-    const enVivo = t.includes('"isLiveNow":true') || !!m;
-    ytCache = { ok: true, enVivo,
-      espectadores: m ? +m[1].replace(/,/g, '') : null,
+    const ids = [...new Set([...t.matchAll(
+      /"badgeStyle":"THUMBNAIL_OVERLAY_BADGE_STYLE_LIVE","animationActivationTargetId":"([\w-]{11})"/g)]
+      .map(m => m[1]))].slice(0, 10);
+    let espectadores = 0, contados = 0;
+    await Promise.all(ids.map(async id => {
+      try {
+        const w = await fetch('https://www.youtube.com/watch?v=' + id,
+          { headers: h, signal: AbortSignal.timeout(8000) });
+        if (!w.ok) return;
+        const m = (await w.text()).match(/"text":"([\d,]+) watching now"/);
+        if (m) { espectadores += +m[1].replace(/,/g, ''); contados++; }
+      } catch { /* ese directo no suma, no inventa */ }
+    }));
+    ytCache = { ok: true, enVivo: ids.length > 0,
+      espectadores: ids.length ? espectadores : null,
+      directos: ids.length, contados,
       canal: 'keloenglish', actualizado: nowIso() };
     ytAt = Date.now();
   } catch { /* último dato bueno o null honesto */ }
