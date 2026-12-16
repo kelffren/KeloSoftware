@@ -13,11 +13,11 @@ import * as R from './render.mjs?v=city-1';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio } from './audio.mjs?v=city-1';
 import { icon } from './icons.mjs';
-import { createSounds } from './sounds.mjs?v=v11-1';
-import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xpTicks } from './fx.mjs?v=v10-1';
+import { createSounds } from './sounds.mjs?v=pack-12';
+import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xpTicks } from './fx.mjs?v=pack-12';
 import { placementQuestions, placementResult } from './onboarding.mjs';
 import { track as trackEvent } from './offer.mjs';
-import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=rpg3'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
+import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=pack-12'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
 
 const root = document.getElementById('app');
 // Dentro de Academy (iframe ?embed=1) la barra de Lingo pasa arriba para no apilar dos docks inferiores.
@@ -28,7 +28,17 @@ let state = E.loadState(storage);
 let persistent = E.saveState(storage, state);
 const save = () => { persistent = E.saveState(storage, state) && persistent; };
 const sounds = createSounds(window, { muted: () => state.muted === true });
+if (!state.muted) sounds.preload();
 installPressSounds(root, sounds);
+
+// Descartar celebraciones pendientes al cambiar de pantalla o silenciar.
+let scene = 0, effects = 0;
+function later(fn, ms) {
+  const id = scene, enabled = effects;
+  if (!state.muted) setTimeout(() => {
+    if (scene === id && effects === enabled && !document.hidden) fn();
+  }, ms);
+}
 let pendingUnlock = false; // tras completar una lección, el nodo nuevo se "desbloquea" con animación y sonido
 const exerciseById = new Map(ALL_EXERCISES.map(e => [e.id, e]));
 for (const round of MEMORY_ROUNDS) exerciseById.set(round.id, round);
@@ -44,6 +54,7 @@ let view = 'home';
 let session = null; // { queue, index, lessonId|null, practice, review, xp, errors[], attempts, correctFirst, combo }
 
 function show(html) {
+  scene++;
   root.innerHTML = html; root.scrollTop = 0;
   const main = root.querySelector('.kl-main'); if (main) main.scrollTop = 0;
   enhanceCompanions(root);
@@ -140,11 +151,11 @@ async function importProgress(file) {
   const say = t => { const m = msg(); if (m) m.textContent = t; };
   if (!file) return;
   let text = '';
-  try { text = await file.text(); } catch { say('No se pudo leer el archivo.'); return; }
+  try { text = await file.text(); } catch { sounds.locked(); say('No se pudo leer el archivo.'); return; }
   const res = E.parseImport(text);
-  if (!res.ok) { say(res.error === 'size' ? 'El archivo es demasiado grande.' : res.error === 'json' ? 'Ese archivo no es un JSON válido.' : 'Ese archivo no es un progreso de KeloLingo.'); return; }
+  if (!res.ok) { sounds.locked(); say(res.error === 'size' ? 'El archivo es demasiado grande.' : res.error === 'json' ? 'Ese archivo no es un JSON válido.' : 'Ese archivo no es un progreso de KeloLingo.'); return; }
   try { storage.setItem('kelolingo-v3-backup', JSON.stringify(state)); } catch {}
-  state = res.state; save();
+  state = res.state; save(); sounds.unlock();
   trackEvent('lingo_progress_import', { xp: state.xp });
   go('home');
   say(`Progreso importado: ${state.xp} XP y ${Object.keys(state.lessonsDone).length} lecciones.`);
@@ -287,7 +298,7 @@ function startSpeaking() {
   const ex = currentExercise(); if (!ex || ex.type !== 'SPEAK') return;
   const active = session.ui;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { session.ui.transcript = ''; session.ui.micUnavailable = true; sounds.tap();
+  if (!SR) { session.ui.transcript = ''; session.ui.micUnavailable = true; sounds.locked();
     const note = root.querySelector('.kl-speak-heard') || root.querySelector('.kl-challenge .kl-muted');
     if (note) note.textContent = 'Este navegador no deja usar el micrófono aquí. Dilo en voz alta y marca «Ya lo dije en voz alta».';
     return; }
@@ -299,10 +310,10 @@ function startSpeaking() {
       const alts = [...(ev.results?.[0] || [])].map(r => r.transcript || '');
       const best = alts.sort((a, b) => scoreSpeech(ex, b) - scoreSpeech(ex, a))[0] || '';
       session.ui.listening = false; session.ui.transcript = best;
-      if (scoreSpeech(ex, best) >= 0.6) { session.ui.spoke = true; session.ui.spokeViaMic = true; sounds.select(); }
+      if (scoreSpeech(ex, best) >= 0.6) { session.ui.spoke = true; session.ui.spokeViaMic = true; sounds.matchOk(); } else sounds.wrong();
       paintExercise();
     };
-    rec.onerror = () => { if (session?.ui !== active || active.reveal) return; session.ui.listening = false; session.ui.transcript = ''; paintExercise();
+    rec.onerror = () => { if (session?.ui !== active || active.reveal) return; session.ui.listening = false; session.ui.transcript = ''; sounds.locked(); paintExercise();
       const note = root.querySelector('.kl-challenge .kl-muted');
       if (note) note.textContent = 'No se pudo usar el micrófono. Dilo en voz alta y marca «Ya lo dije en voz alta»: cuenta igual.'; };
     rec.onend = () => { if (session?.ui === active && !active.reveal && active.listening) { session.ui.listening = false; paintExercise(); } };
@@ -321,7 +332,7 @@ function doCheck() {
   else if (ex.type === 'ORDER') { given = ui.order || []; if (given.length !== ex.tokens.length) ready = false; }
   else if (ex.type === 'MATCH') { given = Object.keys(ui.matched || {}).sort((a, b) => a - b).map(i => ui.matched[i]); if (given.length !== ex.pairs.length) ready = false; }
   else if (ex.type === 'SPEAK') { given = ui.transcript && ui.spokeViaMic ? ui.transcript : true; if (!ui.spoke) ready = false; }
-  if (!ready) { root.querySelector('.kl-challenge')?.classList.add('is-need'); return; }
+  if (!ready) { sounds.locked(); root.querySelector('.kl-challenge')?.classList.add('is-need'); return; }
 
   sounds.check();
   const ok = checkAnswer(ex, given);
@@ -333,12 +344,8 @@ function doCheck() {
   if (ok) {
     session.combo += 1;
     if (firstTry) { session.correctFirst += 1; if (session.gate) session.gateResults[ex.id] = true; }
-    sounds.correct(session.combo - 1); // sube un semitono con cada acierto seguido
-    if (session.combo >= 3) setTimeout(() => sounds.streak(), 260);
+    sounds.correct(session.combo - 1);
     try { navigator.vibrate?.(10); } catch {}
-    // Lectura activa: la respuesta correcta se escucha en el momento del acierto.
-    const said = spokenAnswer(ex);
-    if (said) speak(window, said, { lang: 'en-US' }).catch(() => {});
   } else {
     session.combo = 0; (session.failedIds ??= new Set()).add(ex.id); if (session.gate && firstTry) session.gateResults[ex.id] = false;
     if (result.heartLost) sounds.heartLost(); else sounds.wrong();
@@ -359,6 +366,15 @@ function doCheck() {
   ui.reveal = true;
   const fb = { ok, combo: session.combo };
   paintExercise(fb);
+  if (ok) {
+    const said = spokenAnswer(ex);
+    // Dejar pasar el ataque de las tres notas. La voz sigue disponible sin efectos.
+    if (said) setTimeout(() => {
+      if (session?.ui === ui && ui.reveal && !chestBusy && !document.hidden)
+        speak(window, said, { lang: 'en-US' }).catch(() => {});
+    }, state.muted ? 0 : 510);
+    if (session.combo % 3 === 0) later(() => sounds.streak(), said ? 1850 : 730);
+  }
   if (ok) floatText(window, root.querySelector('.kl-feedback'), '+' + result.xpGained + ' XP');
   // Corazón perdido (v4): el primer corazón vacío se encoge/roto en CSS.
   if (!ok && result.heartLost) root.querySelector('.kl-hearts .kl-heart.is-empty')?.classList.add('is-lost');
@@ -379,8 +395,8 @@ function celebrateDay(s) {
   const goal = E.goalProgress(state).target, after = E.goalProgress(state).value, before = daySnap.xpToday || 0;
   const streakUp = daySnap.lastDay !== state.lastDay && state.streak > 0, goalHit = before < goal && after >= goal;
   let at = 2500;
-  if (streakUp) { setTimeout(() => sounds.dailyStreak(), at); at += 2400; }
-  if (goalHit) setTimeout(() => sounds.goalReached(), at);
+  if (streakUp) { later(() => sounds.dailyStreak(), at); at += 2400; }
+  if (goalHit) later(() => sounds.goalReached(), at);
   daySnap = null;
 }
 /** Silencia / activa los efectos: guarda state.muted y actualiza todos los botones sin repintar la pantalla. */
@@ -390,12 +406,13 @@ function toggleMute() {
     b.setAttribute('aria-pressed', String(state.muted)); b.innerHTML = icon(state.muted ? 'speakerOff' : 'speaker');
     b.title = state.muted ? 'Efectos silenciados: toca para activarlos' : 'Silenciar efectos';
   });
-  if (!state.muted) sounds.tap();
+  if (state.muted) { effects++; sounds.stop(); } else sounds.tap();
 }
 let chestBusy = false;
 function doNext() {
   if (chestBusy || !session?.ui.reveal) return;
   const active = session;
+  scene++;
   chestBusy = true;
   // Cofre RPG aleatorio entre ejercicios: el servidor decide si aparece.
   maybeChest(() => {
@@ -424,8 +441,6 @@ function finishSession(outOfHearts = false) {
     show(R.auroraHTML() + R.noHeartsHTML(state));
     return;
   }
-  if (s.errors.length === 0) sounds.levelUp(); else sounds.finish();
-  celebrateDay(s);
   let unitJustCompleted = false, gems = s.gems;
   if (s.lessonId && !s.review) {
     const { lesson, unit } = lessonById.get(s.lessonId);
@@ -458,11 +473,14 @@ function finishSession(outOfHearts = false) {
     memoryEnd: s.offset + s.queue.length, memorySize: s.queue.length, restored: s.restored,
     nextLesson: next?.lesson, tomorrow, nextMission: E.dailyMissions(state).find(m => !m.done), missionGems,
   }, new Date()));
-  if (unitJustCompleted) sounds.levelUp();
+  if (unitJustCompleted || s.errors.length === 0) sounds.levelUp(); else sounds.finish();
+  celebrateDay(s);
   // El confeti ya cae solo por CSS; aquí solo falta el count-up de números.
   animateCounts();
   confettiBurst(window, { count: s.errors.length === 0 ? 72 : 40 });
-  starSounds(root, sounds); xpTicks(sounds, 5);
+  starSounds(root, sounds, later);
+  xpTicks(sounds, 4, (fn, ms) => later(fn, 840 + ms));
+  if (gems > 0) later(() => sounds.gem(), 1620);
 }
 
 // ---------------------------------------------------------------------------
@@ -482,43 +500,51 @@ function enterCity(id) {
 }
 
 function reply(choice) {
+  const step = state.trips[chapter]?.step ?? 0;
   const result = City.play(state, chapter, choice);
   if (!result) return;
   save();
   if (result.wrong) { result.miss = choice; sounds.wrong(); }
   else if (result.fork) sounds.select();
-  else if (result.complete) {
-    sounds.finish();
+  else sounds.correct(step);
+  if (result.complete) {
     try { history.replaceState(null, '', '#city'); } catch {}
-  } else sounds.correct(state.trips[chapter].step - 1);
+  }
   show(R.cityHTML(state, chapter, result));
-  if (result.complete) confettiBurst(window, { count: 48 });
+  if (result.complete) {
+    later(() => sounds.finish(), 790);
+    confettiBurst(window, { count: 48 });
+  }
 }
 
 root.addEventListener('click', ev => {
   unlockAudio(window);
+  const hint = ev.target.closest('summary');
+  if (hint) { if (hint.parentElement.open) sounds.deselect(); else sounds.pop(); return; }
   const offer = ev.target.closest('a[data-offer]');
   if (offer) { sounds.offer(); trackEvent('lingo_offer_click', { placement: offer.dataset.offer, embedded }); return; }
   const btn = ev.target.closest('[data-action]'); if (!btn || btn.disabled) return;
   const action = btn.dataset.action;
   // Los tokens siguen visibles durante la corrección. Evitar que reabran una respuesta ya abonada.
   if (session?.ui.reveal && !['next', 'toggle-mute', 'exit-lesson', 'listen'].includes(action)) return;
-  if (action === 'city-start') { enterCity(Number(btn.dataset.id)); return; }
+  if (action === 'city-start') { sounds.select(); enterCity(Number(btn.dataset.id)); return; }
   if (action === 'city-answer') { reply(Number(btn.dataset.choice)); return; }
   if (action === 'city-audio') {
+    sounds.tap();
     const q = City.turn(state, chapter);
     speak(window, q.prompt, { onUnavailable: () => { btn.textContent = 'Voz no disponible'; } }).catch(() => {});
     return;
   }
-  if (action === 'calendar') { calendarReminder(); return; }
+  if (action === 'calendar') { sounds.tap(); calendarReminder(); return; }
   if (action === 'edit-goal') {
+    sounds.modalOpen();
     ob = { edit: true, step: 'goal', goalMin: E.GOAL_OPTIONS.find(g => g.count === state.goalCount)?.min || 10 };
     view = 'onboarding'; show(R.onboardingHTML(ob, PQ)); return;
   }
   if (action.startsWith('ob-') && ob) {
-    if (action === 'ob-cancel') { ob = null; go('home'); return; }
+    if (action === 'ob-cancel') { sounds.modalClose(); ob = null; go('home'); return; }
     if (action === 'ob-try') {
-      if (btn.dataset.choice !== '1') { ob.retry = true; show(R.onboardingHTML(ob, PQ)); return; }
+      if (btn.dataset.choice !== '1') { sounds.wrong(); ob.retry = true; show(R.onboardingHTML(ob, PQ)); return; }
       // La primera respuesta cuenta como el primer ejercicio real del curso.
       const lesson = COURSE.units[0].lessons[0];
       snapDay();
@@ -529,7 +555,7 @@ root.addEventListener('click', ev => {
       save(); sounds.correct(0);
       ob.quick = true; ob.step = 'goal';
     }
-    else if (action === 'ob-next') { finishOnboarding(); return; }
+    else if (action === 'ob-next') { sounds.onboardingDone(); finishOnboarding(); return; }
     else if (action === 'ob-goal') { ob.goalMin = Number(btn.dataset.min); }
     else if (action === 'ob-place-start') { ob.placed = true; ob.step = 'place'; ob.q = 0; ob.answers = []; }
     else if (action === 'ob-place-zero') { ob.placed = false; ob.skipUnits = 0; ob.step = 'result'; }
@@ -540,16 +566,20 @@ root.addEventListener('click', ev => {
     }
     else if (action === 'ob-skip') { sounds.clickNav(); finishOnboarding(true); return; }
     else if (action === 'ob-finish') { sounds.onboardingDone(); finishOnboarding(false); return; }
-    sounds.select(); show(R.onboardingHTML(ob, PQ)); return;
+    if (action === 'ob-pick') {
+      if (ob.answers.at(-1)) sounds.correct(0); else sounds.wrong();
+    } else if (action !== 'ob-try') sounds.select();
+    show(R.onboardingHTML(ob, PQ)); return;
   }
   if (action === 'toggle-mute') { toggleMute(); return; }
-  if (action === 'export-progress') { exportProgress(); return; }
+  if (action === 'export-progress') { sounds.tap(); exportProgress(); return; }
   if (action === 'league-ack') { sounds.gem(); if (state.leagueResult) state.leagueResult.seen = true; save(); btn.closest('.kl-league-result')?.remove(); return; }
   if (action === 'backup-snooze') { sounds.tap(); E.snoozeBackup(state); save(); btn.closest('.kl-backup')?.remove(); return; }
-  if (action === 'import-progress') { root.querySelector('[data-role="import-file"]')?.click(); return; }
+  if (action === 'import-progress') { sounds.tap(); root.querySelector('[data-role="import-file"]')?.click(); return; }
   if (action === 'go') { if (btn.closest('.kl-nav')) sounds.tab(); else sounds.clickNav(); go(btn.dataset.view); }
   else if (action === 'start-lesson') { sounds.select(); snapDay(); startLesson(btn.dataset.lesson); }
   else if (action === 'mission-play') {
+    sounds.select();
     const current = E.lessonStates(COURSE, state).find(l => l.isCurrent);
     snapDay(); startLesson(current?.lesson.id || COURSE.units[0].lessons[0].id);
   }
@@ -563,10 +593,10 @@ root.addEventListener('click', ev => {
     session = null; sounds.clickNav(); go(back);
   }
   else if (action === 'listen') { sounds.tap(); speakPrompt(btn.dataset.slow ? 0.65 : 0.95); }
-  else if (action === 'text-mode') { textMode = true; paintExercise(); }
+  else if (action === 'text-mode') { sounds.select(); textMode = true; paintExercise(); }
   else if (action === 'listen-explica') { sounds.tap(); playExplanation(btn.dataset.lesson); }
   else if (action === 'speak-self') { sounds.select(); session.ui.spoke = true; session.ui.spokeViaMic = false; paintExercise(); }
-  else if (action === 'speak-mic') { startSpeaking(); }
+  else if (action === 'speak-mic') { sounds.tap(); startSpeaking(); }
   else if (action === 'check') doCheck();
   else if (action === 'next') { sounds.tap(); doNext(); }
   else if (action === 'pick') { sounds.select(); session.ui.selected = Number(btn.dataset.index); session.ui.reveal = false; paintExercise(); }
@@ -575,7 +605,7 @@ root.addEventListener('click', ev => {
   else if (action === 'unpick-token') { sounds.tokenRemove(); session.ui.order = (session.ui.order || []).filter(i => i !== Number(btn.dataset.token)); paintExercise(); }
   else if (action === 'match-left') { const i = Number(btn.dataset.index); if (session.ui.matchSel === i) { sounds.deselect(); session.ui.matchSel = null; } else { sounds.select(); session.ui.matchSel = i; } paintExercise(); }
   else if (action === 'match-right') {
-    if (session.ui.matchSel == null) return;
+    if (session.ui.matchSel == null) { sounds.locked(); return; }
     const ex = currentExercise(); const left = session.ui.matchSel;
     if (ex.pairs[left].es === btn.dataset.value) { (session.ui.matched ??= {})[left] = btn.dataset.value; sounds.matchOk(); }
     else { sounds.wrong(); }

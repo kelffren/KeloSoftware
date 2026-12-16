@@ -51,7 +51,7 @@ En Inicio pulsa Pasaporte para elegir una de seis paradas o Jugar escena para en
 | `companion.mjs` | Clips y frases de Kelffren + máquina de reacciones |
 | `render.mjs` | Pantallas puras (estado → HTML): Inicio, Camino, Lección, Resultado, Repaso, Liga, Misiones, Tienda |
 | `audio.mjs` | KELO Audio Library + TTS robusto |
-| `sounds.mjs` | Efectos sintetizados suaves |
+| `sounds.mjs` | Efectos del pack KELO (39 archivos en Opus y AAC) con precarga y silencio |
 | `main.mjs` | Arranque, rutas, sesiones de lección/repaso y eventos |
 
 ## Pruebas
@@ -77,3 +77,9 @@ node --check site/lingo/*.mjs   # sintaxis
 - `main.mjs` controla las pantallas, la recuperación al abrir, el modo texto y el calendario opcional. `engine.mjs` calcula el día local, conserva en `kelolingo-v3` la cola de la lección en curso con sus reintentos y acredita misiones una vez. La respuesta inmediata no consume el repaso espaciado. `render.mjs` y `juice.css` priorizan la acción en móvil. `audio.mjs` permite bajar la velocidad.
 - El archivo .ics se importa manualmente en un calendario local. Al abrir `/lingo/#reto` se prioriza el repaso disponible, luego la lección y finalmente Memoria. La liga sigue siendo local. Cambiar de navegador o borrar almacenamiento puede perder avances. Exportar desde Inicio antes de cambiar de dispositivo.
 - Prueba desde raíz con `node --test tests/kelolingo*.test.mjs`. Para el recorrido móvil, arrancar `python -m http.server 8088 --directory site` y ejecutar `python tests/kelolingo-retention.py` con Chromium y Playwright. El test usa reloj controlado y voz deshabilitada. Si el audio falla, elegir Usar texto y reintentar Escuchar. Capturas en /tmp/lingo-shots.
+
+### Efectos de juego · pack-12
+
+El acierto usa las cinco variantes de la tripleta KELO de `assets/sfx`. El botón de silencio controla los efectos y conserva las voces de los ejercicios. Si falla un formato se prueba el otro. Si los dos fallan, el juego continúa sin fabricar tonos. Un toque pendiente caduca a los 125 ms y un resultado a los 420 ms. La lectura de la respuesta empieza a los 510 ms si el alumno sigue en la corrección.
+
+Para probar el audio, servir `site` en el puerto 8088 y ejecutar `python tests/kelolingo-audio.py` con Playwright y Chromium. La prueba observa los archivos decodificados y las reproducciones en Web Audio.

@@ -1,0 +1,57 @@
+{
+  "task": "20261216-codex-lingo-audio-41cf",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/lingo-audio-41cf",
+  "base": "b0bcc77748c2532af2e75cbe678f9cd228bcf298",
+  "summary": "Revisar, conectar y verificar los efectos de sonido de KeloLingo",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261216-codex-lingo-audio-41cf/0001.json",
+    "docs/agent-ledger/entries/20261216-codex-lingo-audio-41cf/0002.json",
+    "site/lingo/README.md",
+    "site/lingo/fx.mjs",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "site/lingo/rpg-chest.mjs",
+    "site/lingo/sounds.mjs",
+    "tests/kelolingo-assets.test.mjs",
+    "tests/kelolingo-audio.py",
+    "tests/kelolingo-sfx.test.mjs",
+    "tests/kelolingo-v4.test.mjs",
+    "docs/agent-ledger/entries/20261216-codex-lingo-audio-41cf/"
+  ],
+  "changes": [
+    "Implementación y pruebas de audio listas. Verificación global impedida por entrada histórica ajena"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelolingo*.test.mjs",
+      "result": "PASS",
+      "evidence": "Suite local"
+    },
+    {
+      "command": "python tests/kelolingo-audio.py",
+      "result": "PASS",
+      "evidence": "39 muestras y secuencia de acierto, error, silencio y ciudad"
+    },
+    {
+      "command": "python tests/kelolingo-retention.py",
+      "result": "PASS",
+      "evidence": "Lección, recarga y regreso en Chromium"
+    }
+  ],
+  "blockers": [
+    "Ledger histórico inválido en main"
+  ],
+  "related": [],
+  "next": "Verificar publicación y revisar por separado el registro histórico",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-16T01:25:42.736Z",
+  "previous": "77572d5fc4ea5faa2d0c58b6abe169b47a09f29d158aee672679f402e997f035"
+}

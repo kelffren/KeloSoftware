@@ -18,20 +18,18 @@ test('sonidos: 14 originales + 7 nuevos, todos con evento documentado y función
   const s = createSounds(null);
   for (const n of ALL_SOUND_NAMES) { assert.equal(typeof s[n], 'function', n); assert.ok(SOUND_EVENTS[n], 'sin evento: ' + n); s[n](2); }
 });
-test('sonidos: todos suenan con senos (parciales aditivos), respetan mute y no lanzan sin WebAudio completo', () => {
-  const osc = []; let made = 0;
-  class Ctx { constructor() { made++; this.currentTime = 0; this.state = 'running'; this.destination = {}; }
-    createOscillator() { const o = { type: '', frequency: { value: 0 }, connect() {}, start() {}, stop() {} }; osc.push(o); return o; }
-    createGain() { return { gain: { value: 1, setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} }; } resume() {} }
+test('sonidos: sin reproductor no se sintetizan tonos y mute evita intentos', () => {
+  let oscillators = 0;
+  class Ctx { createOscillator() { oscillators++; } }
   const s = createSounds({ AudioContext: Ctx });
-  for (const n of ALL_SOUND_NAMES) { const before = osc.length; s[n](3); assert.ok(osc.length > before, n + ' no produjo notas'); }
-  assert.ok(osc.every(o => o.type === 'sine'));
-  const m = createSounds({ AudioContext: class { constructor() { throw new Error('no debe crearse'); } } }, { muted: () => true });
-  for (const n of ALL_SOUND_NAMES) m[n]();
-  assert.ok(made >= 1);
+  const m = createSounds({ AudioContext: Ctx }, { muted: () => true });
+  for (const n of ALL_SOUND_NAMES) { s[n](3); m[n](); }
+  assert.equal(s.stats().dropped, ALL_SOUND_NAMES.length);
+  assert.equal(oscillators, 0);
+  assert.equal(m.log.length, 0);
 });
 test('sonidos: cada efecto nuevo está cableado a un evento real (main.mjs / fx.mjs)', () => {
-  for (const m of ['sounds.correct(session.combo - 1)', 'sounds.unlock()', 'installPressSounds(root, sounds)', 'starSounds(root, sounds)', 'xpTicks(sounds', 'onOpen: () => sounds.chest()']) assert.ok(main.includes(m), 'main sin ' + m);
+  for (const m of ['sounds.correct(session.combo - 1)', 'sounds.unlock()', 'installPressSounds(root, sounds)', 'starSounds(root, sounds, later)', 'xpTicks(sounds', 'onOpen: () => sounds.chest()']) assert.ok(main.includes(m), 'main sin ' + m);
   for (const m of ['sounds.press()', 'sounds.release()', 'sounds.locked()', 'sounds.star(i)', 'sounds.xpTick(i)', 'sounds?.pop?.()', 'sounds?.gem?.()']) assert.ok(fx.includes(m), 'fx sin ' + m);
 });
 test('elenco: Kelito, Chispa y Cofre con todos sus estados y aria-label', () => {
@@ -74,7 +72,7 @@ test('fx: estrellas y tictac de XP programan un sonido por elemento', () => {
   const t = []; assert.equal(xpTicks({ xpTick: i => t.push(i) }, 4, fn => fn()), 4); assert.deepEqual(t, [0, 1, 2, 3]);
 });
 test('index.html carga juice.css y la versión nueva; peso de los recursos nuevos', () => {
-  assert.ok(html.includes('juice.css') && html.includes('main.mjs?v=city-1'));
+  assert.ok(html.includes('juice.css') && html.includes('main.mjs?v=pack-12'));
   const kb = f => readFileSync(new URL('../site/lingo/' + f, import.meta.url)).length / 1024;
   assert.ok(kb('sounds.mjs') + kb('cast.mjs') + kb('fx.mjs') + kb('juice.css') < 60, 'recursos v6 + sonidos v9 demasiado pesados');
 });

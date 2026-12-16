@@ -324,3 +324,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ### Una fiesta en el Bronx · PR #469
 La aventura de `site/lingo/city.mjs` gestiona seis bifurcaciones y el final. `render.mjs` muestra pasaporte y escenas, y `main.mjs` conserva los avances. Ver [guía](../site/lingo/README.md) y las pruebas kelolingo-city, kelolingo-adventure y kelolingo-course.
+
+### KeloLingo · PR #647 · audio
+`site/lingo/sounds.mjs` carga el pack original y reproduce efectos desde archivos. `main.mjs` coordina aciertos, voz y premios. `fx.mjs` y `rpg-chest.mjs` gestionan los dos tipos de cofre. La voz educativa sigue en `audio.mjs`. Verificación de reproducción con `tests/kelolingo-audio.py`.
