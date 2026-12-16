@@ -720,3 +720,405 @@
 }
 
 .gm-poster-set{position:absolute;inset:0;opacity:.9}.gm-poster-set svg{width:100%;height:100%;display:block}
+
+/* mejora 1/50 enganche: la frase que salva tapada con «?» en el gancho */
+.gm-hook-mystery{border-color:rgba(212,175,55,.55);background:linear-gradient(160deg,rgba(212,175,55,.14),rgba(255,255,255,.05))}
+.gm-hook-masked{font-size:26px;letter-spacing:.1em;color:#e8c766;line-height:1.3;word-break:break-word}
+.gm-hook-masked.is-revealed{color:#f5f5f7;letter-spacing:-.01em;animation:gm30-block-in .45s var(--ease,ease) both}
+.gm-hook-reveal{animation:gm-pulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.gm-hook-reveal{animation:none}.gm-hook-masked.is-revealed{animation:none}}
+
+/* mejora 2/50 enganche: Escuchar gigante con onda al sonar */
+.gm-listen-giant{width:100%;min-height:64px;justify-content:center;font-size:18px;border-radius:20px}
+.gm-listen-wave{display:inline-flex;align-items:center;gap:3px;height:22px;margin-left:4px}
+.gm-listen-wave span{width:4px;height:6px;border-radius:99px;background:currentColor;opacity:.35}
+.gm-listen-giant.is-sounding .gm-listen-wave span{opacity:1;animation:gm-listen-dance .55s ease-in-out infinite alternate}
+@keyframes gm-listen-dance{from{height:6px}to{height:22px}}
+@media (prefers-reduced-motion:reduce){.gm-listen-giant.is-sounding .gm-listen-wave span{animation:none;height:14px}}
+
+/* mejora 3/50 enganche: misión de hoy con tu nombre */
+.gm-mission{margin:0;padding:13px 16px;border-radius:16px;border:1px solid rgba(212,175,55,.5);background:linear-gradient(120deg,rgba(212,175,55,.18),rgba(255,255,255,.04));font-size:16.5px;line-height:1.45;color:#f5f5f7;animation:gm30-block-in .45s var(--ease,ease) both}
+.gm-mission strong{color:#e8c766}
+@media (prefers-reduced-motion:reduce){.gm-mission{animation:none}}
+
+/* mejora 4/50 enganche: barra viva «solo unos minutos» */
+.gm-livebar{position:relative;height:26px;margin:8px 2px 2px;border-radius:99px;background:#241d10;border:1px solid rgba(212,175,55,.4);overflow:hidden}
+.gm-livebar-fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;background:linear-gradient(90deg,#b8912f,#e8c766);transition:width .7s var(--ease,ease)}
+.gm-livebar-label{position:relative;display:flex;align-items:center;justify-content:center;height:100%;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#f5f5f7;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+@media (prefers-reduced-motion:reduce){.gm-livebar-fill{transition:none}}
+
+/* mejora 5/50 enganche: primera victoria en el gancho */
+.gm-first-win{border-color:rgba(212,175,55,.55)}
+.gm-first-win-opt{display:block;width:100%;text-align:left;margin-top:8px;padding:14px 16px;border-radius:16px;border:1px solid var(--ac-line,rgba(255,255,255,.18));background:rgba(255,255,255,.06);color:#f5f5f7;font-size:16.5px;font-weight:650;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.gm-first-win-opt:active{transform:scale(.98)}
+.gm-first-win-opt.is-win{background:linear-gradient(120deg,#b8912f,#e8c766);color:#1a1405;border-color:#e8c766;animation:gm30-block-in .45s var(--ease,ease) both}
+.gm-first-win-opt.is-miss{opacity:.45}
+.gm-first-win-fb{min-height:22px;font-weight:700;color:#e8c766}
+@media (prefers-reduced-motion:reduce){.gm-first-win-opt.is-win{animation:none}}
+
+/* mejora 6/50 enganche: elección A/B que adapta el ejemplo */
+.gm-ab{display:grid;gap:8px}
+.gm-ab-q{margin:2px 0 0;font-weight:750;color:#f5f5f7}
+.gm-ab-opt{padding:13px 16px;border-radius:99px;border:1px solid rgba(212,175,55,.5);background:rgba(255,255,255,.05);color:#f5f5f7;font-size:15.5px;font-weight:650;cursor:pointer;text-align:left;transition:transform .15s,background .15s}
+.gm-ab-opt:active{transform:scale(.98)}
+.gm-ab-opt.is-picked{background:linear-gradient(120deg,#b8912f,#e8c766);color:#1a1405;border-color:#e8c766}
+.gm-ab-fb{min-height:20px;margin:0;color:#e8c766;line-height:1.5}
+
+/* mejora 7/50 enganche: vista previa del premio */
+.gm-prize{display:flex;align-items:center;gap:9px;margin:0;padding:12px 16px;border-radius:16px;background:rgba(212,175,55,.12);border:1px dashed rgba(212,175,55,.6);color:#f3d98b;font-weight:700;font-size:15px}
+
+/* mejora 9/50 enganche: latido visual suave en Decide */
+.gm-decide-calm{margin:4px 0 0;color:#e8c766;font-size:13.5px;font-weight:650}
+.gm30-timer.is-heartbeat{animation:gm-heartbeat .8s ease-in-out infinite}
+.gm30-time.is-heartbeat{display:inline-block;color:#e8c766;font-weight:800;animation:gm-heartbeat .8s ease-in-out infinite}
+@keyframes gm-heartbeat{0%,100%{transform:scale(1)}30%{transform:scale(1.06)}55%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.gm30-timer.is-heartbeat,.gm30-time.is-heartbeat{animation:none}}
+
+/* mejora 10/50 enganche: destellos dorados del acierto */
+.gm30-card{position:relative}
+.gm-sparkles{position:absolute;left:50%;top:38%;width:0;height:0;pointer-events:none;z-index:5}
+.gm-sparkle{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle,#fff3c4,#e8c766 60%,transparent 72%);animation:gm-sparkle-fly .95s ease-out both}
+@keyframes gm-sparkle-fly{0%{transform:translate(0,0) scale(.4);opacity:0}18%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.15);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gm-sparkles{display:none}}
+
+/* mejora 11/50 enganche: combo XP visible */
+.gm-combo{margin:6px auto 0;width:fit-content;padding:6px 16px;border-radius:99px;background:linear-gradient(90deg,#b8912f,#e8c766);color:#241d10;font-size:13.5px;font-weight:800;letter-spacing:.04em;box-shadow:0 4px 18px rgba(232,199,102,.45)}
+.gm-combo-pop{animation:gm-combo-pop .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes gm-combo-pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.gm-combo-pop{animation:none}}
+
+/* mejora 12/50 enganche: Kelffren sobre la barra */
+.gm-livebar-kf{position:absolute;top:50%;left:-13px;width:26px;height:26px;margin-top:-13px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid #e8c766;background:#241d10;box-shadow:0 2px 10px rgba(0,0,0,.55);transition:left .7s var(--ease,ease);z-index:2}
+@media (prefers-reduced-motion:reduce){.gm-livebar-kf{transition:none}}
+
+/* mejora 13/50 enganche: reacciones distintas de Kelffren */
+.gm-kf{position:relative}
+.gm-react-badge{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:3;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.02em;pointer-events:none;animation:gm-react-in .4s cubic-bezier(.2,1.6,.4,1) both}
+.gm-react--acierto{background:linear-gradient(90deg,#b8912f,#e8c766);color:#241d10}
+.gm-react--fallo{background:#2c2417;color:#f0d488;border:1px solid rgba(212,175,55,.55)}
+.gm-react--completa{background:linear-gradient(90deg,#e8c766,#fff3c4);color:#241d10;font-size:13.5px;box-shadow:0 4px 22px rgba(232,199,102,.6)}
+@keyframes gm-react-in{0%{transform:translateX(-50%) scale(.5) rotate(-6deg);opacity:0}100%{transform:translateX(-50%) scale(1) rotate(-3deg);opacity:1}}
+.gm-kf--acierto{animation:gm-kf-bounce .55s ease both}
+.gm-kf--fallo{animation:gm-kf-tilt .7s ease both}
+.gm-kf--completa{animation:gm-kf-bounce .55s ease 3 both}
+@keyframes gm-kf-bounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-9px) scale(1.04)}70%{transform:translateY(2px)}}
+@keyframes gm-kf-tilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-3.5deg)}65%{transform:rotate(2.5deg)}}
+@media (prefers-reduced-motion:reduce){.gm-kf--acierto,.gm-kf--fallo,.gm-kf--completa,.gm-react-badge{animation:none}}
+
+/* mejora 14/50 enganche: piezas que vuelan a su sitio */
+.gm30-built{flex-wrap:wrap;row-gap:6px}
+.gm30-built-word{display:inline-block;padding:2px 10px;margin:2px 1px;border-radius:99px;background:rgba(232,199,102,.16);border:1px solid rgba(212,175,55,.5);color:#f5e3ae;font-weight:700}
+.gm30-built-fly{animation:gm30-fly-in .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes gm30-fly-in{0%{transform:translateY(26px) scale(.6) rotate(-8deg);opacity:0}60%{transform:translateY(-4px) scale(1.12) rotate(2deg);opacity:1}100%{transform:translateY(0) scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){.gm30-built-fly{animation:none}}
+
+/* mejora 15/50 enganche: karaoke de la frase */
+.gm-karaoke-word{transition:color .18s ease,text-shadow .18s ease;border-radius:6px;padding:0 2px}
+.gm-karaoke-word.was-on{color:#f0d488}
+.gm-karaoke-word.is-on{color:#241d10;background:linear-gradient(90deg,#e8c766,#fff3c4);text-shadow:none;box-shadow:0 2px 12px rgba(232,199,102,.55)}
+@media (prefers-reduced-motion:reduce){.gm-karaoke-word{transition:none}}
+
+/* mejora 16/50 enganche: onda contra onda */
+.gm-wave-cmp{margin:12px 0;padding:12px;border-radius:16px;background:rgba(196,163,106,.07);border:1px solid rgba(212,175,55,.35)}
+.gm-wave-row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.gm-wave-label{width:52px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#f0d488;text-transform:uppercase}
+.gm-wave-bars{flex:1;display:flex;align-items:center;gap:2.5px;height:44px}
+.gm-wave-bars span{flex:1;border-radius:99px;min-height:5px;animation:gm-wave-in .5s ease both}
+.gm-wave-bars.is-native span{background:linear-gradient(180deg,#fff3c4,#b8912f)}
+.gm-wave-bars.is-mine span{background:linear-gradient(180deg,#9be7c4,#2f9e6e)}
+@keyframes gm-wave-in{0%{transform:scaleY(.15);opacity:0}100%{transform:scaleY(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.gm-wave-bars span{animation:none}}
+
+/* mejora 17/50 enganche: «Dilo como él», parecido amable con el modelo */
+.gm-imita{margin:12px 0;padding:12px;border-radius:16px;background:rgba(196,163,106,.07);border:1px solid rgba(212,175,55,.35)}
+.gm-imita-title{margin:0 0 8px;font-weight:800;color:#f0d488}
+.gm-imita-track{height:14px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.gm-imita-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8912f,#e8c766,#fff3c4);transition:width 1s cubic-bezier(.2,1.2,.4,1)}
+.gm-imita-note{margin:8px 0 0;color:#f5f5f7}
+@media (prefers-reduced-motion:reduce){.gm-imita-fill{transition:none}}
+
+/* mejora 18/50 enganche: consecuencia visible en el personaje al decidir */
+.gm-conseq{margin:0 0 8px;padding:10px 12px;border-radius:12px;font-weight:800;font-size:16px;animation:gm-conseq-in .45s cubic-bezier(.2,1.5,.4,1) both}
+.gm-conseq.is-ok{background:linear-gradient(90deg,rgba(47,158,110,.35),rgba(232,199,102,.25));color:#c9f5dd;border:1px solid rgba(155,231,196,.6)}
+.gm-conseq.is-fail{background:rgba(255,255,255,.06);color:#f0d488;border:1px solid rgba(212,175,55,.5)}
+@keyframes gm-conseq-in{0%{transform:translateY(14px) scale(.94);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+.gm-conseq--ok{animation:gm-char-cheer .8s ease both}
+.gm-conseq--fail{animation:gm-char-shrink .8s ease both}
+@keyframes gm-char-cheer{0%,100%{transform:translateY(0)}30%{transform:translateY(-14px) rotate(-2deg)}55%{transform:translateY(0)}75%{transform:translateY(-7px) rotate(2deg)}}
+@keyframes gm-char-shrink{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(6px) scale(.94) rotate(2.5deg)}}
+@media (prefers-reduced-motion:reduce){.gm-conseq,.gm-conseq--ok,.gm-conseq--fail{animation:none}}
+
+/* mejora 19/50 enganche: cliffhanger a mitad de lección */
+.gm-cliff-mid{margin:12px 0;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(232,199,102,.16),rgba(196,163,106,.05));border:1px dashed rgba(232,199,102,.65);text-align:left;animation:gm-conseq-in .5s ease both}
+.gm-cliff-mid-txt{margin:6px 0;color:#f5f5f7}
+.gm-cliff-mid-masked{display:block;font-size:22px;letter-spacing:.14em;color:#e8c766;text-shadow:0 0 18px rgba(232,199,102,.45)}
+@media (prefers-reduced-motion:reduce){.gm-cliff-mid{animation:none}}
+
+/* mejora 20/50 enganche: pregunta relámpago sorpresa de 5 s */
+.gm-flash{margin:14px 0;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(232,199,102,.2),rgba(196,163,106,.06));border:1px solid rgba(232,199,102,.7);animation:gm-conseq-in .45s cubic-bezier(.2,1.5,.4,1) both}
+.gm-flash-title{margin:0;font-weight:900;color:#e8c766;letter-spacing:.02em}
+.gm-flash-q{margin:8px 0;color:#f5f5f7;font-size:17px}
+.gm-flash-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0 12px}
+.gm-flash-fill{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#fff3c4,#e8c766);animation:gm-flash-drain 5s linear both}
+.gm-flash.is-done .gm-flash-fill{animation-play-state:paused}
+@keyframes gm-flash-drain{0%{width:100%}100%{width:0%}}
+.gm-flash-fb{margin:10px 0 0;color:#f0d488;font-weight:700}
+@media (prefers-reduced-motion:reduce){.gm-flash{animation:none}.gm-flash-fill{animation-duration:5s}}
+
+/* mejora 21/50 enganche: cofre de frase secreta */
+.gm-chest{margin:14px 0;padding:16px;border-radius:18px;text-align:center;background:radial-gradient(120% 140% at 50% 0%,rgba(232,199,102,.28),rgba(196,163,106,.06));border:1px solid rgba(232,199,102,.7);animation:gm-conseq-in .5s ease both}
+.gm-chest-title{margin:0 0 6px;font-weight:900;color:#e8c766;font-size:17px}
+.gm-chest-txt{margin:6px 0;color:#f5f5f7}
+.gm-chest-btn{min-height:56px;padding:14px 26px;border-radius:99px;border:0;background:linear-gradient(90deg,#b8912f,#e8c766);color:#241d10;font-size:17px;font-weight:900;box-shadow:0 8px 26px rgba(232,199,102,.45);animation:gm-chest-pulse 1.6s ease-in-out infinite}
+@keyframes gm-chest-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.gm-chest-reveal{animation:gm-conseq-in .5s cubic-bezier(.2,1.5,.4,1) both}
+.gm-chest-phrase{display:block;font-size:21px;color:#fff3c4;margin:8px 0 2px}
+.gm-chest-es{margin:2px 0 12px;color:#f0d488}
+@media (prefers-reduced-motion:reduce){.gm-chest,.gm-chest-btn,.gm-chest-reveal{animation:none}}
+
+/* mejora 22/50 enganche: errores con humor, Kelffren actúa el malentendido */
+.gm-humor{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:rgba(232,199,102,.1);border:1px dashed rgba(232,199,102,.55);color:#f5e3ae;line-height:1.45;animation:gm-humor-in .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes gm-humor-in{0%{transform:rotate(-2deg) translateY(10px);opacity:0}100%{transform:rotate(-.6deg) translateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.gm-humor{animation:none}}
+
+/* mejora 23/50 enganche: modo «sin mirar» */
+.gm-blind-btn{display:block;margin:10px auto 0;min-height:48px;padding:12px 20px;border-radius:99px;font-weight:800}
+.gm-blind-word{transition:color .3s ease}
+.gm-blind-word.is-hidden{color:#e8c766;letter-spacing:.08em;text-shadow:0 0 14px rgba(232,199,102,.5)}
+@media (prefers-reduced-motion:reduce){.gm-blind-word{transition:none}}
+
+/* mejora 24/50 enganche: ritmo suave de práctica */
+.gm-rhythm{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 14px;border-radius:99px;background:rgba(196,163,106,.08);border:1px solid rgba(212,175,55,.35);color:#f0d488;font-size:14px}
+.gm-rhythm-note{font-size:20px;color:#e8c766;animation:gm-rhythm-pulse 1.11s ease-in-out infinite}
+@keyframes gm-rhythm-pulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.25);opacity:1}}
+@media (prefers-reduced-motion:reduce){.gm-rhythm-note{animation:none}}
+
+/* mejora 25/50 enganche: celebración de mitad de camino */
+.gm-half{margin:12px 0;padding:14px 16px;border-radius:16px;text-align:center;font-weight:900;font-size:16.5px;color:#241d10;background:linear-gradient(90deg,#b8912f,#e8c766,#fff3c4);box-shadow:0 10px 30px rgba(232,199,102,.45);animation:gm-half-in .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes gm-half-in{0%{transform:translateY(16px) scale(.92);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.gm-half{animation:none}}
+
+/* mejora 26/50 enganche: tu mejor frase en la pantalla final */
+.gm-best{margin:14px 0;padding:18px 16px;border-radius:18px;text-align:center;background:radial-gradient(120% 140% at 50% 0%,rgba(232,199,102,.32),rgba(196,163,106,.07));border:1px solid rgba(232,199,102,.8);box-shadow:0 12px 34px rgba(232,199,102,.25);animation:gm-half-in .55s cubic-bezier(.2,1.5,.4,1) both}
+.gm-best-title{margin:0 0 8px;font-weight:900;color:#e8c766;font-size:17px}
+.gm-best-phrase{display:block;font-size:22px;line-height:1.25;color:#fff;margin:0 0 12px}
+.gm-best-audio{width:100%;max-width:340px;margin:0 auto 12px;display:block}
+.gm-best-share{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:99px;border:0;font-weight:900;font-size:15px;color:#241d10;background:linear-gradient(90deg,#b8912f,#e8c766,#fff3c4);cursor:pointer}
+.gm-best-note{margin:10px 0 0;font-size:13px;color:#d8cfb8}
+@media (prefers-reduced-motion:reduce){.gm-best{animation:none}}
+
+/* mejora 27/50 enganche: una más y desbloqueas */
+.gm-unlock{margin:14px 0;padding:16px;border-radius:18px;text-align:center;background:linear-gradient(160deg,rgba(232,199,102,.16),rgba(20,16,10,.4));border:1px dashed rgba(232,199,102,.75);animation:gm-half-in .55s ease both}
+.gm-unlock-title{margin:0 0 8px;font-weight:900;color:#e8c766;font-size:16px}
+.gm-unlock-phrase{display:block;font-size:20px;color:#fff;letter-spacing:.5px}
+.gm-unlock-txt{margin:8px 0 0;color:#d8cfb8;font-size:14px}
+
+/* mejora 28/50 enganche: resumen de poder */
+.gm-power{margin:14px 0;padding:16px;border-radius:18px;background:rgba(196,163,106,.08);border:1px solid rgba(212,175,55,.4)}
+.gm-power-title{margin:0 0 10px;font-weight:900;color:#e8c766;font-size:16px;text-align:center}
+.gm-power-row{display:flex;gap:10px;align-items:center;margin:8px 0;color:#f5f5f7;font-weight:700;opacity:0;animation:gm-power-in .45s ease both}
+.gm-power-check{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none;border-radius:50%;background:linear-gradient(135deg,#b8912f,#e8c766);color:#241d10;font-weight:900}
+@keyframes gm-power-in{0%{opacity:0;transform:translateX(-14px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gm-power-row{animation:none;opacity:1}}
+
+/* mejora 29/50 enganche: monedas del XP */
+.gm-coins{display:flex;justify-content:center;gap:6px;margin:2px 0 8px;font-size:24px}
+.gm-coin{display:inline-block;opacity:0;animation:gm-coin-drop .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes gm-coin-drop{0%{opacity:0;transform:translateY(-26px) scale(.6) rotate(-30deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gm-coin{animation:none;opacity:1}}
+
+/* mejora 30/50 enganche: nivel y título */
+.gm-level{margin:14px 0;padding:16px;border-radius:18px;text-align:center;background:rgba(196,163,106,.08);border:1px solid rgba(212,175,55,.45)}
+.gm-level-title{margin:0 0 10px;font-weight:900;font-size:18px;color:#e8c766}
+.gm-level-track{height:14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.gm-level-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8912f,#e8c766,#fff3c4);transition:width .9s cubic-bezier(.2,1.2,.4,1)}
+.gm-level-txt{margin:8px 0 0;color:#d8cfb8;font-size:14px}
+
+/* mejora 31/50 enganche: deuda abierta de mañana */
+.gm-debt{margin:14px 0;padding:16px;border-radius:18px;text-align:center;background:rgba(20,16,10,.55);border:1px solid rgba(232,199,102,.5)}
+.gm-debt-title{margin:0 0 10px;font-weight:900;color:#f5f5f7;font-size:16px}
+.gm-debt-txt{margin:10px 0 0;color:#e8c766;font-weight:700}
+
+/* mejora 32/50 enganche: problema de la siguiente escena */
+.gm-nextscene{margin:14px 0 10px;padding:16px;border-radius:18px;text-align:center;background:linear-gradient(160deg,rgba(232,199,102,.2),rgba(20,16,10,.45));border:1px solid rgba(232,199,102,.65);animation:gm-half-in .55s ease both}
+.gm-nextscene-title{display:block;font-size:20px;color:#fff;margin:6px 0}
+.gm-nextscene-hook{margin:0;color:#f0d488;font-weight:700}
+
+/* mejora 33/50 enganche: racha con llama */
+.gm-streak{margin:14px 0;padding:16px;border-radius:18px;text-align:center;background:radial-gradient(120% 140% at 50% 100%,rgba(255,140,40,.25),rgba(20,16,10,.4));border:1px solid rgba(255,160,60,.55)}
+.gm-streak-flame{display:inline-block;line-height:1;animation:gm-flame 1.1s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes gm-flame{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.12) rotate(2deg)}}
+.gm-streak-txt{margin:8px 0 0;font-weight:900;color:#ffb35c;font-size:16px}
+.gm-streak-note{margin:6px 0 0;color:#d8cfb8;font-size:13.5px}
+@media (prefers-reduced-motion:reduce){.gm-streak-flame{animation:none}}
+
+/* mejora 34/50 enganche: meta diaria con anillo */
+.gm-goal{margin:14px 0;padding:16px;border-radius:18px;text-align:center;background:rgba(196,163,106,.08);border:1px solid rgba(212,175,55,.45)}
+.gm-goal-title{margin:0 0 12px;font-weight:900;color:#e8c766;font-size:16px}
+.gm-goal-ring{width:104px;height:104px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative}
+.gm-goal-ring::after{content:'';position:absolute;inset:11px;border-radius:50%;background:#1c160d}
+.gm-goal-num{position:relative;z-index:1;font-size:26px;color:#fff}
+.gm-goal-txt{margin:12px 0;color:#f5f5f7;font-weight:700}
+.gm-goal-picks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.gm-goal-pick{padding:10px 16px;border-radius:99px;border:1px solid rgba(232,199,102,.6);background:transparent;color:#f0d488;font-weight:800;cursor:pointer}
+.gm-goal-pick.is-on{background:linear-gradient(90deg,#b8912f,#e8c766);color:#241d10}
+
+/* mejora 35/50 enganche: tu yo de mañana */
+.gm-tomorrow{margin:14px 0;padding:16px;border-radius:18px;text-align:center;background:linear-gradient(160deg,rgba(255,170,80,.18),rgba(20,16,10,.45));border:1px solid rgba(255,190,100,.55)}
+.gm-tomorrow-title{margin:0 0 8px;font-weight:900;color:#ffb35c;font-size:16px}
+.gm-tomorrow-txt{margin:0;color:#f5f5f7;font-weight:700;line-height:1.45}
+.gm-tomorrow-note{margin:12px 0 8px;color:#d8cfb8;font-size:13.5px}
+
+/* mejora 36/50 enganche: mapa en oro y penumbra */
+.gm-gold-path{margin:14px 16px;padding:16px;border-radius:18px;background:linear-gradient(160deg,rgba(232,199,102,.18),rgba(20,16,10,.45));border:1px solid rgba(232,199,102,.55)}
+.gm-gold-title{margin:0 0 10px;font-weight:900;color:#e8c766;font-size:16px;text-align:center}
+.gm-gold-track{height:14px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.gm-gold-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8912f,#e8c766,#fff3c4);box-shadow:0 0 14px rgba(232,199,102,.8)}
+.gm-gold-txt{margin:10px 0 0;color:#f0d488;font-weight:700;text-align:center;font-size:14px}
+.gme-tl-row.gm-gold-done .gme-tl-card{border:1px solid rgba(232,199,102,.85);box-shadow:0 0 16px rgba(232,199,102,.35)}
+.gme-tl-row.gm-gold-now .gme-tl-card{border:2px solid #e8c766;box-shadow:0 0 22px rgba(232,199,102,.65);animation:gm-gold-pulse 1.6s ease-in-out infinite}
+.gme-tl-row.gm-dim{opacity:.62;filter:saturate(.45)}
+@keyframes gm-gold-pulse{0%,100%{box-shadow:0 0 12px rgba(232,199,102,.45)}50%{box-shadow:0 0 26px rgba(232,199,102,.85)}}
+@media (prefers-reduced-motion:reduce){.gme-tl-row.gm-gold-now .gme-tl-card{animation:none}}
+
+/* mejora 37/50 enganche: cofre semanal */
+
+/* mejora 38/50 enganche: tarjetas de memoria con volteo */
+
+/* mejora 39/50 enganche: duelo contra tu yo de ayer */
+
+/* mejora 40/50 enganche: liga semanal contra tu récord */
+
+/* mejora 41/50 enganche: frase del día en portada */
+
+/* mejora 42/50 enganche: álbum de escenas */
+
+/* mejora 43/50 enganche: insignias de hitos reales */
+.gm-badges{margin:14px 16px;padding:16px;border-radius:18px;background:rgba(196,163,106,.08);border:1px solid rgba(212,175,55,.45)}
+.gm-badges-txt{margin:8px 0 12px;color:#f0d488;font-weight:700;text-align:center;line-height:1.45}
+.gm-badges-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+/* mejora 44/50 enganche: árbol de palabras en oro */
+
+/* mejora 45/50 enganche: recordatorio a tu hora, frase tapada */
+
+
+/* mejora 46/50 enganche: ambiente sonoro por escena, chip visible bajo el slugline */
+.gm-amb-chip{position:absolute;left:12px;top:66px;z-index:7;font-size:11px;font-weight:800;letter-spacing:.04em;color:#ffe9b0;background:rgba(0,0,0,.55);border:1px solid rgba(232,199,102,.45);padding:5px 10px;border-radius:99px;max-width:calc(100% - 96px);white-space:normal;line-height:1.3}
+
+
+/* mejora 47/50 enganche: Kelffren mira hacia tu toque y parpadea, vivo en cada pantalla */
+.gm-stage .gm-kf .kf-scene,.gm-kf-fallback{transition:transform .45s ease;transform:translateX(var(--kf-look,0px))}
+.gm-kf-lid{position:absolute;left:0;right:0;top:0;height:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,rgba(20,16,10,.5),transparent);transition:height .09s ease}
+.gm-kf--blink .gm-kf-lid{height:26%}
+@media (prefers-reduced-motion: reduce){.gm-stage .gm-kf .kf-scene,.gm-kf-fallback{transition:none}}
+
+
+/* mejora 48/50 enganche: transición de escena con zoom suave hacia el personaje que habla */
+.gm-fig{transition:transform .85s cubic-bezier(.22,1,.36,1),opacity .5s ease,filter .5s ease}
+.gm-stage[data-speaker="otro"] .gm-fig--char{transform:scale(1.16) translateY(-6px)}
+.gm-stage[data-speaker="tu"] .gm-fig--you{transform:scale(1.16) translateY(-6px)}
+.gm-stage[data-speaker="otro"] .gm-stage-bg{transform:scale(1.16) translateX(16px);transform-origin:22% 60%}
+.gm-stage[data-speaker="tu"] .gm-stage-bg{transform:scale(1.16) translateX(-16px);transform-origin:78% 60%}
+.gm-stage[data-speaker="kelffren"] .gm-kf{box-shadow:inset 0 0 0 3px rgba(232,199,102,.85),0 0 24px rgba(232,199,102,.45)}
+@media (prefers-reduced-motion: reduce){.gm-fig{transition:none}}
+
+
+/* mejora 49/50 enganche: pulso de acierto visible + vibración donde el teléfono la permita */
+.gm-buzz{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;padding:9px 18px;border-radius:99px;background:linear-gradient(90deg,#b8912f,#e8c766);color:#241d10;font-weight:900;font-size:14px;box-shadow:0 10px 30px rgba(232,199,102,.45);pointer-events:none}
+.gm-buzz[hidden]{display:none}
+.gm-buzz-pop{animation:gm-buzz-pop .5s cubic-bezier(.22,1,.36,1)}
+@keyframes gm-buzz-pop{0%{transform:translateX(-50%) scale(.7);opacity:0}45%{transform:translateX(-50%) scale(1.12);opacity:1}100%{transform:translateX(-50%) scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.gm-buzz-pop{animation:none}}
+
+
+/* mejora 50/50 enganche: final de semana cinematográfico, montaje de tus escenas con tu voz */
+.gm-weekfilm{margin:14px 0;padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(20,16,10,.35));border:1px solid rgba(232,199,102,.55)}
+.gm-weekfilm-title{margin:0 0 6px;font-weight:900;color:#e8c766;font-size:17px;text-align:center}
+.gm-weekfilm-txt{margin:8px 0;color:#f0e6cc;font-weight:700;font-size:13.5px;text-align:center;line-height:1.45}
+.gm-weekfilm-strip{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x mandatory}
+.gm-weekfilm-cell{position:relative;flex:0 0 128px;height:150px;border-radius:14px;overflow:hidden;scroll-snap-align:start;border:1px solid rgba(255,255,255,.25);animation:gm-weekfilm-in .7s ease both}
+.gm-weekfilm-cell:nth-child(2){animation-delay:.12s}.gm-weekfilm-cell:nth-child(3){animation-delay:.24s}.gm-weekfilm-cell:nth-child(4){animation-delay:.36s}.gm-weekfilm-cell:nth-child(5){animation-delay:.48s}.gm-weekfilm-cell:nth-child(6){animation-delay:.6s}.gm-weekfilm-cell:nth-child(7){animation-delay:.72s}
+@keyframes gm-weekfilm-in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.gm-weekfilm-day{position:absolute;left:8px;top:8px;z-index:2;font-size:10px;font-weight:900;letter-spacing:.12em;color:#241d10;background:#e8c766;padding:3px 8px;border-radius:99px}
+.gm-weekfilm-name{position:absolute;left:8px;right:8px;bottom:8px;z-index:2;color:#fff;font-size:13px;line-height:1.25;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.gm-weekfilm-voice{width:100%}
+@media (prefers-reduced-motion: reduce){.gm-weekfilm-cell{animation:none}}
+
+/* ciclo 54: certificado de protagonista Día 30 */
+
+/* ciclo 55: frase de bolsillo de hoy */
+
+/* ciclo 56 voces: aviso visible si el teléfono no da voz, nunca silencio mudo */
+.gm-voice-note{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,420px);margin:0;padding:12px 16px;border-radius:22px;background:#1a1408;color:#ffd98a;border:1px solid #c9a24b;font:600 14px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+
+/* ciclo 57 enganche: chip de entrada KeloLingo + pulso dorado de la frase que suena sola */
+.gm-autoplay-chip{margin:10px auto 0;width:fit-content;max-width:92%;padding:7px 14px;border-radius:999px;background:#f3e5c3;border:1px solid #b8912f;color:#4a3510;font-size:13px;font-weight:700;text-align:center}
+.gm-autoplay-pulse{animation:gm-autoplay-pulse 1.3s ease-in-out 2;text-shadow:0 0 18px rgba(212,175,55,.85)}
+@keyframes gm-autoplay-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+/* WOW 1/100 escena viva: párpados sobre los ojos del retrato (ojos en 41%/59% x, 41% y del SVG) */
+.gm-fig-art{position:relative}
+.gm-lid{position:absolute;top:38.5%;width:13%;height:5.5%;border-radius:50%;background:#8a5a3b;opacity:0;transform:scaleY(.2);transition:opacity .07s,transform .07s;pointer-events:none}
+.gm-lid--l{left:34.5%}.gm-lid--r{left:52.5%}
+.gm-fig--blink .gm-lid{opacity:1;transform:scaleY(1)}
+@media (prefers-reduced-motion:reduce){.gm-lid{display:none}}
+/* WOW 2/100 escena viva: boca sobre la del retrato (53% y), abre/cierra con ritmo de voz */
+.gm-mouth{position:absolute;left:50%;top:51.5%;width:17%;height:4.5%;border-radius:50%;background:#6e332a;opacity:0;transform:translateX(-50%) scaleY(.25);pointer-events:none}
+.gm-talking .gm-mouth{opacity:1;animation:gm-lip .34s steps(3,end) infinite alternate}
+@keyframes gm-lip{0%{transform:translateX(-50%) scaleY(.25)}45%{transform:translateX(-50%) scaleY(1.5)}70%{transform:translateX(-50%) scaleY(.6)}100%{transform:translateX(-50%) scaleY(1.15)}}
+@media (prefers-reduced-motion:reduce){.gm-talking .gm-mouth{animation:none;transform:translateX(-50%) scaleY(.8)}}
+/* WOW 3/100 escena viva: la mirada (retrato entero, leve) gira hacia quien habla */
+.gm-fig .gm-fig-art{transition:transform .55s ease}
+.gm-fig.gm-look-left .gm-fig-art{transform:perspective(420px) rotateY(13deg) translateX(-3px)}
+.gm-fig.gm-look-right .gm-fig-art{transform:perspective(420px) rotateY(-13deg) translateX(3px)}
+@media (prefers-reduced-motion:reduce){.gm-fig.gm-look-left .gm-fig-art,.gm-fig.gm-look-right .gm-fig-art{transform:none}}
+/* WOW 4/100 escena viva: la campanita se ve sonar sobre la puerta al entrar */
+.gm-door-bell{position:absolute;top:34px;right:16px;font-size:22px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));animation:gm-bell-swing .5s ease-in-out 3;transform-origin:top center;pointer-events:none}
+@keyframes gm-bell-swing{0%,100%{transform:rotate(0)}25%{transform:rotate(16deg)}75%{transform:rotate(-16deg)}}
+@media (prefers-reduced-motion:reduce){.gm-door-bell{animation:none}}
+/* WOW 5/100 escena viva: haz de luz de puerta que se abre y se apaga suave, sin tapar caras */
+.gm-door-light{position:absolute;inset:0;background:linear-gradient(105deg,transparent 52%,rgba(255,226,160,.0) 62%,rgba(255,226,160,.55) 78%,rgba(255,244,214,.85) 100%);clip-path:polygon(100% 0,100% 100%,100% 100%);transition:clip-path 1.6s ease,opacity 1.2s ease;pointer-events:none;z-index:1}
+.gm-door-light--open{clip-path:polygon(100% 0,100% 100%,38% 100%)}
+@media (prefers-reduced-motion:reduce){.gm-door-light{display:none}}
+/* WOW 7/100 escena viva: el fondo se desplaza unos px contra tu toque, los personajes no */
+.gm-stage-bg.gm-parallax-touch{transform:translate(var(--gm-px,0),var(--gm-py,0)) scale(1.04);transition:transform .8s ease}
+@media (prefers-reduced-motion:reduce){.gm-stage-bg.gm-parallax-touch{transform:none}}
+/* WOW 8/100 escena viva: puntos dorados tocables sobre los objetos, etiqueta EN·ES al tocar */
+.gm-obj{position:absolute;z-index:3;transform:translate(-50%,-50%);border:1px solid rgba(255,217,138,.8);background:rgba(20,14,6,.72);color:#ffd98a;border-radius:999px;padding:5px 9px;font:800 12px system-ui;cursor:pointer;animation:gm-obj-pulse 2.6s ease-in-out infinite}
+.gm-obj--open{background:#c9a24b;color:#1c1408;animation:none}
+@keyframes gm-obj-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,217,138,.45)}50%{box-shadow:0 0 0 7px rgba(255,217,138,0)}}
+@media (prefers-reduced-motion:reduce){.gm-obj{animation:none}}
+/* WOW 9/100 escena viva: respiración y balanceo de Kelffren (translate/rotate, no pisa el bounce de acierto) */
+.gm-kf--alive{animation:gm-kf-breath 4.4s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes gm-kf-breath{0%,100%{translate:0 0;rotate:-.5deg;scale:1}50%{translate:0 -3px;rotate:.5deg;scale:1.015}}
+@media (prefers-reduced-motion:reduce){.gm-kf--alive{animation:none}}
+/* WOW 10/100 escena viva: la mano de Kelffren entra señalando la frase activa y se retira */
+.gm-kf-point{position:absolute;right:-6px;bottom:16%;font-size:30px;opacity:0;translate:14px 0;transition:opacity .3s ease,translate .3s ease;pointer-events:none;z-index:4;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55))}
+.gm-kf--pointing .gm-kf-point{opacity:1;translate:0 0;animation:gm-kf-point-bob .55s ease-in-out 4}
+@keyframes gm-kf-point-bob{0%,100%{translate:0 0}50%{translate:5px 0}}
+@media (prefers-reduced-motion:reduce){.gm-kf--pointing .gm-kf-point{animation:none}}
+/* WOW 11/100 escena viva: push-in de cine, la cámara se acerca lenta 6 s a quien habla, sin salto */
+.gm-stage.gm-pushin .gm-frame{animation:gm-pushin 6s cubic-bezier(.22,.61,.21,1) forwards}
+@keyframes gm-pushin{from{scale:1;translate:0 0}to{scale:1.045;translate:0 -5px}}
+.gm-stage .gm-fig{transition:transform 2.6s cubic-bezier(.22,.61,.21,1),opacity .8s ease,filter .8s ease}
+@media (prefers-reduced-motion:reduce){.gm-stage.gm-pushin .gm-frame{animation:none}}
+/* WOW 12/100 escena viva: velo de luz por hora real sobre la escena, caras libres */
+.gm-daylight{position:absolute;inset:0;pointer-events:none;z-index:1;mix-blend-mode:soft-light}
+.gm-daylight--dawn{background:linear-gradient(180deg,rgba(255,183,120,.85),rgba(255,120,90,.35) 70%,transparent)}
+.gm-daylight--day{background:linear-gradient(180deg,rgba(255,240,200,.45),transparent 65%)}
+.gm-daylight--dusk{background:linear-gradient(180deg,rgba(255,140,70,.8),rgba(120,60,140,.45) 75%,transparent)}
+.gm-daylight--night{background:linear-gradient(180deg,rgba(40,60,140,.75),rgba(10,16,50,.5) 80%,transparent)}
+/* WOW 13/100 escena viva: motas doradas subiendo despacio en el haz de luz */
+.gm-dust{position:absolute;width:4px;height:4px;border-radius:50%;background:radial-gradient(circle,#ffe9b0,rgba(255,217,138,0) 70%);pointer-events:none;z-index:2;opacity:0;animation:gm-dust-float 9s linear infinite}
+@keyframes gm-dust-float{0%{opacity:0;translate:0 10px}18%{opacity:.9}55%{opacity:.55}100%{opacity:0;translate:9px -46px}}
+@media (prefers-reduced-motion:reduce){.gm-dust{display:none}}
+/* WOW 14/100 escena viva: avatar dorado con tu inicial y lápiz para editar tu nombre en escena */
+.gm-you-avatar{position:absolute;top:6px;right:6px;z-index:4;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffe9b0,#c9a24b);color:#1c1408;font:900 16px system-ui;box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+.gm-you-edit{position:absolute;top:44px;right:8px;z-index:4;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,217,138,.8);background:rgba(20,14,6,.72);color:#ffd98a;font-size:14px;cursor:pointer}
+.gm-you-input{width:110px;border-radius:8px;border:1px solid #c9a24b;background:#1c1408;color:#ffe9b0;padding:4px 7px;font:800 13px system-ui;text-transform:uppercase}
+/* WOW 15/100 escena viva: el cliente sonríe de verdad cuando aciertas, mejillas y rebote leve */
+.gm-smile .gm-mouth{opacity:1;top:50.5%;width:22%;height:9%;background:transparent;border-bottom:4px solid #7c3f34;border-radius:0 0 999px 999px;animation:none;transform:translateX(-50%)}
+.gm-fig.gm-smile{animation:gm-smile-bob .6s ease 2}
+.gm-smile .gm-fig-art{filter:drop-shadow(0 0 16px rgba(255,214,140,.8)) drop-shadow(0 16px 22px rgba(0,0,0,.55))}
+@keyframes gm-smile-bob{0%,100%{translate:0 0}40%{translate:0 -5px}}
+@media (prefers-reduced-motion:reduce){.gm-fig.gm-smile{animation:none}}
