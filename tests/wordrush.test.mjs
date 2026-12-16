@@ -5,6 +5,7 @@ let n=0; const ok=(c,m)=>{n++; if(!c){console.error('FAIL',m);process.exit(1);} 
 // Patrón KeloLingo: unlock en cada toque + elemento reutilizado
 ok(h.includes('function unlockVoice')&&h.includes("addEventListener('pointerdown',unlockVoice,true)"),'lingo unlock en cada toque');
 ok(!h.includes('voiceAudio=new Audio(file)'),'lingo sin Audio nuevo fuera del gesto');
+ok(h.includes('la respuesta correcta se ESCUCHA'),'lingo respuesta suena al contestar');
 // Intocables
 ok(h.includes('prueba-45.js')&&h.includes('data-juego="Word Rush"'),'?prueba=45 intacto');
 ok(h.includes("const SAVE_KEY='kelo-word-rush'"),'clave localStorage conservada');
