@@ -5,7 +5,7 @@ import { courseVoice, stopCourseVoice } from './ganar-mas-audio.mjs?v=1';
 // pueda silenciar la explicación y solo verla; pero debe estar en voz y texto»).
 //
 // Qué hace: cola de voz única para las explicaciones de Kelffren. Cada explicación es una lista de
-// segmentos [idioma, texto]: el español suena con voz en español del dispositivo y el inglés con
+// segmentos [idioma, texto] desde archivos del curso y, si faltan, la voz del dispositivo. El inglés usa
 // voz nativa en-US, cambio limpio dentro de la misma explicación. El texto vive siempre en la
 // burbuja (con el segmento que suena resaltado); silenciar deja solo el texto y la preferencia se
 // guarda entre sesiones. Nunca dos voces encima: una explicación nueva cancela la anterior, y

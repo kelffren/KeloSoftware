@@ -131,3 +131,6 @@ El alumno gratuito recibe confirmación al acertar, equivocarse o ganar premios.
 
 ### 2026-12-16 · KeloLingo · PR #649 · voz desde Google en iPhone
 Alumno gratuito de móvil. Reproducir frases y explicaciones desde archivos ayuda a continuar la lección aunque falten voces instaladas. Valor indirecto propuesto para Academy, medir finalización tras retos de escucha. MP3 bajo demanda, sin pagos ni cambios de acceso. Riesgos de dicción y diferencias entre navegadores. Verificar en teléfono físico y auditar pronunciación. Pruebas técnicas de avance de reproducción y cobertura en tests/kelolingo-voice*.
+
+### 2026-12-16 · PR #653 · Inglés para la vida real
+Estudiante móvil de la ruta gratuita de 30 días. Llevar la experiencia de escucha de KeloLingo al Paso 2 y al reproductor. Hipótesis de valor indirecto para Academy al reducir abandonos por silencio. Medir paso a práctica tras escuchar y retorno al día siguiente. Se añaden unos 20 MB en servidor, con descarga por frase y sin API de pago. Sin cambios de acceso o precios. Riesgos de pronunciación sintética, audio interrumpido y voz del equipo para textos personalizados. Verificación de cobertura y reproducción en tests/ganar-mas-audio*. Falta confirmar salida física en iPhone.
