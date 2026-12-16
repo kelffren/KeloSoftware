@@ -110,7 +110,7 @@ export function buildEmail({name, book, deliveryUrl, whatsappUrl, downloadUrl}) 
   const link = downloadUrl || deliveryUrl; // rastreado descargar.html o PDF directo
   const saludo = first ? `Tu libro está listo, ${esc(first)}` : 'Tu libro está listo';
   const wa = whatsappUrl
-    ? `<p style="margin:0 0 18px;font-size:15px;line-height:1.6">¿Quieres practicar con otros estudiantes? <a href="${esc(whatsappUrl)}" style="color:#263D30;font-weight:700">Únete gratis al grupo de WhatsApp</a> (opcional, tu libro ya es tuyo).</p>`
+    ? `<p style="margin:0 0 18px;font-size:15px;line-height:1.6">¿Quieres practicar con otros estudiantes? <a href="${EMAIL_WHATSAPP_URL}" style="color:#263D30;font-weight:700">Únete gratis al grupo de WhatsApp</a> (opcional, tu libro ya es tuyo).</p>`
     : '';
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;background:#FFFFFF;font-family:Georgia,'Times New Roman',serif;color:#25241F">
@@ -137,7 +137,7 @@ ${book.pages} páginas · PDF ligero para tu teléfono (${book.size}) · edició
 
 Guarda este correo para volver a descargarlo cuando quieras.
 ${whatsappUrl ? `
-¿Quieres practicar con otros estudiantes? Únete gratis al grupo de WhatsApp (opcional, tu libro ya es tuyo): ${whatsappUrl}
+¿Quieres practicar con otros estudiantes? Únete gratis al grupo de WhatsApp (opcional, tu libro ya es tuyo): ${EMAIL_WHATSAPP_URL}
 ` : ''}
 Kelffren, KELO Academy
 
@@ -169,6 +169,15 @@ export function createResendSender(env = process.env, fetchImpl = fetch) {
   send.provider = 'resend';
   return send;
 }
+
+/**
+ * Enlace de la comunidad EN LOS CORREOS, traqueado (orden fundador
+ * 2026-12-16): pasa por KELO Links (go/correo-whatsapp, cuenta el clic
+ * en OVH) y redirige al grupo. Distinto del de la página del libro
+ * (go/libro-grupo) para no mezclar orígenes. El destino se cambia en
+ * el servidor (tracking_links), no aquí. Registro: kelo-links.
+ */
+export const EMAIL_WHATSAPP_URL = 'https://go.keloacademy.com/go/correo-whatsapp';
 
 /** Enlace público de invitación al grupo de WhatsApp del fundador (2026-12-09). */
 export const DEFAULT_WHATSAPP_URL =

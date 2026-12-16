@@ -1,0 +1,13 @@
+{
+  "task": "kelo-correo-whatsapp-traqueo-20261216",
+  "agent": "muse",
+  "branch": "fix/libro-grupo-traqueado",
+  "seq": 1,
+  "time": "2026-12-16T00:54:17.152009-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Traqueador go/correo-whatsapp en enlace de comunidad de los correos de entrega (orden fundador 2026-12-16)",
+  "changes": [],
+  "tests": [],
+  "next": "BD OVH destino grupo verificado 302; buildEmail con EMAIL_WHATSAPP_URL; publicar y Manual Deploy Render"
+}
