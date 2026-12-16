@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261216-acelerar-indexacion",
+  "agent": "muse",
+  "branch": "seo/acelerar-indexacion-lastmod-rss",
+  "seq": 1,
+  "time": "2026-12-16T10:39:40.012749-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Acelerar indexacion: lastmod honesto sitemap + RSS aprende",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
