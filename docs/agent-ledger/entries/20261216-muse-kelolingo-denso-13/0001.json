@@ -1,0 +1,27 @@
+{
+  "task": "20261216-muse-kelolingo-denso-13",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-13-a2-u18",
+  "base": "213945ef645397227ee70c102c132dd32b619274",
+  "summary": "Ciclo 13 del bucle A1-C1: Unidad 18 A2 familia y comunidad con detalle (4 lecciones nivel A2 visible, explicación niño-8 ≤240 sin jerga, 10 tipos escuchar/hablar/leer/escribir, examen de unidad 16 preguntas automático, jefe-trampa alguien nuevo dice soy familia y quiere llevarse a tu hijo -> solo personas de tu lista, llama a mi contacto de emergencia, preparación invisible A2 Key en comentarios). Densidad 570 palabras/216 frases/72 lecciones/792 ejercicios + 29 tareas puerta A1. Tests 41/41, pasada alumno 72 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; explicaciones nuevas con respaldo voz del teléfono, sin encolar ni recoger audios.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261216-muse-kelolingo-denso-13/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261216-muse-kelolingo-denso-12"
+  ],
+  "next": "Ciclo 14: Unidad 19 A2 (viajes y tiempo libre con detalle); sin voz clon",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-16T08:05:59.000Z",
+  "previous": null
+}
