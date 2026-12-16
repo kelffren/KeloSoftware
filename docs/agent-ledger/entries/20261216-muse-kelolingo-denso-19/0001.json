@@ -1,0 +1,27 @@
+{
+  "task": "20261216-muse-kelolingo-denso-19",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-19-b1-u23",
+  "base": "57de6c659579ff55d8ea48b36f56ab6518d58ea2",
+  "summary": "Ciclo 19 del bucle A1-C1: B1 Unidad 23 llamadas y correos cortos (4 lecciones nivel B1 visible: llamada sin miedo, deja tu dato claro, correo corto y claro y jefe-trampa el banco no pide códigos -> nunca compartas tu código secreto, cuelga y llama tú al número oficial de tu tarjeta; mapeo preparación invisible B1 Preliminary en content), examen de unidad 16 preguntas también en u23. Densidad 730 palabras/276 frases/92 lecciones/1012 ejercicios + 29 tareas puerta A1 + 38 tareas puerta A2. Tests 42/42, pasada alumno 92 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261216-muse-kelolingo-denso-19/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261216-muse-kelolingo-denso-18"
+  ],
+  "next": "Ciclo 20: B1 Unidad 24 (entrevistas de trabajo); sin voz clon",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-16T20:04:03.000Z",
+  "previous": null
+}

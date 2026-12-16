@@ -532,6 +532,32 @@ export const CURRICULUM = [
       [['guarantee', 'garantía, promesa de arreglarlo si falla', 'ga-ran-TÍ'], ['hidden fee', 'cargo escondido, cobro que no te dijeron', 'JÍ-den FI'], ['pay extra', 'pagar extra, pagar más de lo dicho', 'péi ÉX-tra'], ['fine print', 'letra pequeña, lo que esconden abajo', 'FÁIN PRINT'], ['no refund', 'sin devolución de dinero', 'NÓU ri-FÁND'], ['store credit', 'crédito de tienda, dinero solo para esa tienda', 'STOR KRÉ-dit'], ['replace it', 'cambiarlo por otro nuevo', 'ri-PLÉIS it'], ['free repair', 'arreglo gratis, sin pagar', 'FRI ri-PÉAR']],
       [['Is there a hidden fee here?', '¿Hay un cargo escondido aquí?', 'is DÉAR a JÍ-den FI JÍAR'], ['Please show me the total first', 'Por favor enséñame el total primero', 'PLIS SHÓU mi da TÓU-tal FÉRST'], ['I will not pay extra without a guarantee', 'No pagaré extra sin una garantía', 'ai uil NOT péi ÉX-tra ui-DÁUT a ga-ran-TÍ']]),
   ], 'B1'),
+  // Unidad 23 · B1: llamadas y correos cortos, preparación invisible:
+  // LISTEN = datos y pedidos en llamada sin perder el número (B1
+  // Preliminary); SELECT/ASSIST = leer correos y mensajes cortos;
+  // ORDER = llamada y correo en orden (saludo, pedido, dato, cierre);
+  // SPEAK = llamar, deletrear y confirmar hablando;
+  // WRITE = correo corto con asunto claro y un solo pedido.
+  // Jefe-trampa (u23l4): te llaman como si fuera tu banco y piden tu
+  // código -> nunca lo des, cuelga y llama tú al número de tu tarjeta.
+  U('u23', 'Unidad 23 · Llamadas y correos cortos', 'Llama sin miedo, deja tu dato claro y escribe correos que sí responden', [
+    L('u23l1', 'Llamada sin miedo', 'En casa, teléfono en la oreja',
+      'Te llaman y hablan muy rápido. Di please speak more slowly: pide calma, repite lo importante y no cuelgues con dudas en la cabeza.',
+      [['hold on', 'espera un momento, no cuelgues', 'JOLD ON'], ['call you back', 'llamarte de vuelta en un rato', 'KOL yu BAK'], ['leave a message', 'dejar un mensaje grabado', 'LIV a MÉ-sich'], ['voicemail', 'buzón de voz, donde quedan mensajes', 'VÓIS-meil'], ['wrong number', 'número equivocado, no es aquí', 'RONG NÁM-ber'], ['speak more slowly', 'habla más despacio, por favor', 'SPIK mor SLÓU-li'], ['say that again', 'di eso otra vez', 'SÉI dat a-GUÉN'], ['hang up', 'colgar, terminar la llamada', 'JANG AP']],
+      [['Please hold on for one minute', 'Por favor espera un minuto', 'PLIS JOLD ON for UAN MÍ-nit'], ['Can you call me back later today?', '¿Puedes llamarme de vuelta más tarde hoy?', 'kan yu KOL mi BAK LÉI-ter tu-DÉI'], ['Sorry this is the wrong number', 'Perdón, este es el número equivocado', 'SÓ-ri dis is da RONG NÁM-ber']]),
+    L('u23l2', 'Deja tu dato claro', 'Con papel y lápiz junto al teléfono',
+      'Te dan un número largo y se te olvida al colgar. Di can you spell your name: anota el dato, repítelo en voz alta y confírmalo antes de cerrar.',
+      [['spell your name', 'deletrea tu nombre, letra por letra', 'SPEL yor NÉIM'], ['confirmation number', 'número que prueba tu reserva o pedido', 'kon-fer-MÉI-shon NÁM-ber'], ['reference number', 'número de tu caso para buscarlo rápido', 'RÉ-fe-rens NÁM-ber'], ['take notes', 'anotar lo importante en papel', 'TÉIK NÓUTS'], ['send a text', 'mandar un mensaje de texto', 'SEND a TEXT'], ['best time to call', 'mejor hora para llamarte', 'BEST TÁIM tu KOL'], ['reach me at', 'me encuentras en este número', 'RICH mi at'], ['extension', 'número extra para llegar a una persona', 'ex-TÉN-shon']],
+      [['Can you spell your name please?', '¿Puedes deletrear tu nombre por favor?', 'kan yu SPEL yor NÉIM PLIS'], ['My confirmation number is on the paper', 'Mi número de confirmación está en el papel', 'mai kon-fer-MÉI-shon NÁM-ber is on da PÉI-per'], ['Please send a text with the address', 'Por favor manda un texto con la dirección', 'PLIS SEND a TEXT uiz di a-DRÉS']]),
+    L('u23l3', 'Correo corto y claro', 'En la computadora, correo abierto',
+      'Tu correo es largo y nadie responde. Di please check the attachment: asunto claro, un solo pedido y cierre amable se lee en diez segundos.',
+      [['subject line', 'asunto del correo, el título corto', 'SÁB-yekt LÁIN'], ['attach a file', 'pegar un archivo al correo', 'a-TACH a FÁIL'], ['attachment', 'archivo pegado que va con el correo', 'a-TÁCH-ment'], ['forward this email', 'pasar este correo a otra persona', 'FÓR-uard dis Í-meil'], ['reply', 'responder un mensaje o correo', 'ri-PLÁI'], ['signature', 'tu nombre al final del correo', 'SÍG-na-chur'], ['send it again', 'mandarlo otra vez', 'SEND it a-GUÉN'], ['best regards', 'saludos cordiales, cierre amable', 'BEST ri-GÁRDS']],
+      [['Please check the attachment today', 'Por favor revisa el archivo adjunto hoy', 'PLIS CHEK di a-TÁCH-ment tu-DÉI'], ['I will reply to this email tonight', 'Responderé este correo esta noche', 'ai uil ri-PLÁI tu dis Í-meil tu-NÁIT'], ['Best regards and thank you very much', 'Saludos cordiales y muchas gracias', 'BEST ri-GÁRDS and ZANK yu VÉ-ri MACH']]),
+    L('u23l4', 'El banco no pide códigos', 'Te llaman y dicen que es urgente',
+      'Te llaman como si fuera tu banco y piden tu código secreto. Di never share your secret code: cuelga y llama tú al número de tu tarjeta.',
+      [['secret code', 'código secreto que solo tú debes saber', 'SÍ-kret KÓUD'], ['never share it', 'nunca lo compartas con nadie', 'NÉ-ver SHÉAR it'], ['official number', 'número verdadero de la empresa', 'o-FÍ-shal NÁM-ber'], ['back of your card', 'parte de atrás de tu tarjeta', 'BAK ov yor KARD'], ['pretend to be', 'hacerse pasar por otra persona', 'pri-TÉND tu BI'], ['urgent call', 'llamada que te apura a actuar ya', 'ÉR-yent KOL'], ['protect your money', 'cuidar tu dinero de ladrones', 'pro-TÉKT yor MÁ-ni'], ['report the call', 'avisar a la empresa de la llamada falsa', 'ri-PÓRT da KOL']],
+      [['Never share your secret code with anyone', 'Nunca compartas tu código secreto con nadie', 'NÉ-ver SHÉAR yor SÍ-kret KÓUD uiz É-ni-uan'], ['I will call the official number myself', 'Yo mismo llamaré al número oficial', 'ai uil KOL di o-FÍ-shal NÁM-ber mai-SÉLF'], ['I will report the call today', 'Reportaré la llamada hoy', 'ai uil ri-PÓRT da KOL tu-DÉI']]),
+  ], 'B1'),
 ];
 
 
