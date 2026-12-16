@@ -406,6 +406,31 @@ export const CURRICULUM = [
       [['cash only', 'solo efectivo', 'KASH ÓUN-li'], ['written receipt', 'recibo por escrito', 'RÍ-ten ri-SÍT'], ['scam', 'estafa / trampa de dinero', 'SKAM'], ['too good to be true', 'demasiado bueno para ser verdad', 'TU GUD tu bi TRU'], ['verify', 'comprobar que es verdad', 'VÉ-ri-fai'], ['wire transfer', 'envío de dinero al instante', 'UÁIAR TRÁNS-fer'], ['in person', 'en persona, cara a cara', 'in PÉR-son'], ['walk away', 'irte sin pagar', 'UOK a-UÉI']],
       [['I need a written receipt, please', 'Necesito un recibo por escrito, por favor', 'ai NID a RÍ-ten ri-SÍT, PLIS'], ['Can I see the apartment in person?', '¿Puedo ver el apartamento en persona?', 'kan ai SI di a-PÁRT-ment in PÉR-son'], ['Cash only with no receipt is a scam', 'Solo efectivo sin recibo es una estafa', 'KASH ÓUN-li uiz NÓU ri-SÍT is a SKAM']]),
   ], 'A2'),
+  // Unidad 18 · A2 familia y comunidad con detalle, preparación invisible:
+  // LISTEN = quién es quién en la familia y a qué hora pasa el autobús sin
+  // perder el dato final (A2 Key); SELECT/ASSIST = leer avisos de la escuela
+  // y del barrio; ORDER = pasos para pedir ayuda en orden; SPEAK = presentar
+  // a tu familia con razón; WRITE = mensaje corto a la escuela. Jefe-trampa
+  // (u18l4): alguien nuevo dice soy familia y quiere llevarse a tu hijo ->
+  // solo personas de tu lista, llama a mi contacto de emergencia.
+  U('u18', 'Unidad 18 · Familia y comunidad con detalle', 'Presenta a tu familia, cuida a tus hijos y pide ayuda en tu barrio', [
+    L('u18l1', 'Tu familia grande', 'Domingo en casa de tu mamá, mesa llena',
+      'En la mesa hay mucha gente y tu amigo pregunta quién es quién. Di this is my cousin y luego tu tía y tu tío: uno por uno, sin prisa.',
+      [['cousin', 'primo o prima', 'KÁ-sin'], ['aunt', 'tía', 'ANT'], ['uncle', 'tío', 'ÁN-kol'], ['nephew', 'sobrino', 'NÉ-fiu'], ['niece', 'sobrina', 'NIS'], ['grandmother', 'abuela', 'GRAND-má-der'], ['grandfather', 'abuelo', 'GRAND-fá-der'], ['grandparents', 'abuelos', 'GRAND-péar-ents']],
+      [['My cousin lives near my house', 'Mi primo vive cerca de mi casa', 'mai KÁ-sin livs NÍAR mai JÁUS'], ['My aunt and uncle live here', 'Mi tía y mi tío viven aquí', 'mai ANT and ÁN-kol LIV JÍAR'], ['My grandmother cooks on Sundays', 'Mi abuela cocina los domingos', 'mai GRAND-má-der KUKS on SÁN-deis']]),
+    L('u18l2', 'Cuidar a tus hijos', 'La puerta de la escuela, mochilas por todos lados',
+      'Trabajas hasta tarde y tu hijo sale temprano. Pregunta is there homework help after school: así queda cuidado y con su tarea hecha.',
+      [['babysitter', 'persona que cuida a tus hijos', 'BÉI-bi-sí-ter'], ['daycare', 'cuidado de niños pequeños', 'DÉI-kéar'], ['childcare', 'cuidado de niños', 'CHÁILD-kéar'], ['school bus', 'autobús de la escuela', 'SKUL BAS'], ['after school', 'después de la escuela', 'ÁF-ter SKUL'], ['homework help', 'ayuda con la tarea', 'JÓUM-uork JELP'], ['summer camp', 'campamento de verano', 'SÁ-mer KAMP'], ['crossing guard', 'persona que cruza niños en la calle', 'KRÓ-sing GARD']],
+      [['We need a babysitter on Friday', 'Necesitamos quien cuide a los niños el viernes', 'ui NID a BÉI-bi-sí-ter on FRÁI-dei'], ['The school bus comes at seven', 'El autobús de la escuela viene a las siete', 'da SKUL BAS KAMS at SÉ-ven'], ['Is there homework help after school?', '¿Hay ayuda con la tarea después de la escuela?', 'is déar JÓUM-uork JELP ÁF-ter SKUL']]),
+    L('u18l3', 'Tu barrio te ayuda', 'El centro del barrio, gente entrando y saliendo',
+      'No tienes comida esta semana y da pena pedir. Di I want a library card y pregunta en el centro: pedir ayuda también es cuidar a tu familia.',
+      [['neighbor', 'vecino o vecina', 'NÉI-bor'], ['community center', 'centro del barrio', 'ko-MIÚ-ni-ti SÉN-ter'], ['library card', 'tarjeta de la biblioteca', 'LÁI-bre-ri KARD'], ['food pantry', 'lugar que regala comida', 'FUD PÁN-tri'], ['volunteer', 'voluntario, ayuda sin cobrar', 'vo-lan-TÍAR'], ['block party', 'fiesta de tu cuadra', 'BLOK PÁR-ti'], ['playground', 'parque de juegos para niños', 'PLÉI-graund'], ['free lunch', 'almuerzo gratis', 'FRI LANCH']],
+      [['My neighbor helps my family', 'Mi vecino ayuda a mi familia', 'mai NÉI-bor JELPS mai FÁ-mi-li'], ['I want a library card, please', 'Quiero una tarjeta de la biblioteca, por favor', 'ai UANT a LÁI-bre-ri KARD, PLIS'], ['We volunteer at the food pantry', 'Ayudamos sin cobrar donde regalan comida', 'ui vo-lan-TÍAR at da FUD PÁN-tri']]),
+    L('u18l4', 'Solo personas de tu lista', 'La escuela llama: alguien quiere llevarse a tu hijo',
+      'Llega alguien nuevo a recoger a tu hijo y dice soy familia. Di please call my emergency contact: solo las personas de tu lista pueden llevárselo.',
+      [['emergency contact', 'persona a la que llaman si pasa algo', 'i-MÉR-yen-si KÓN-takt'], ['relative', 'familiar, de tu familia', 'RÉ-la-tiv'], ['godmother', 'madrina', 'GOD-má-der'], ['godfather', 'padrino', 'GOD-fá-der'], ['birthday party', 'fiesta de cumpleaños', 'BÉRZ-dei PÁR-ti'], ['family dinner', 'cena en familia', 'FÁ-mi-li DÍ-ner'], ['get together', 'reunirse / juntarse', 'GUET tu-GUÉ-der'], ['come over', 'venir a mi casa', 'KAM ÓU-ver']],
+      [['Please call my emergency contact', 'Por favor llamen a mi contacto de emergencia', 'PLIS KOL mai i-MÉR-yen-si KÓN-takt'], ['Only Ana can pick up my son', 'Solo Ana puede recoger a mi hijo', 'ÓUN-li Á-na kan PIK AP mai SAN'], ['Come over for family dinner on Sunday', 'Ven a mi casa a cenar en familia el domingo', 'KAM ÓU-ver for FÁ-mi-li DÍ-ner on SÁN-dei']]),
+  ], 'A2'),
 ];
 
 
