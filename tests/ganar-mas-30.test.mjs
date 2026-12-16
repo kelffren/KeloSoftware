@@ -957,3 +957,12 @@ test('mejora 50/50: final de semana cinematográfico con tu voz (enganche)', asy
   assert.ok(player.includes('Tu semana en cine'), 'Tu semana en cine');
   assert.ok(css.includes('.gm-weekfilm-strip{'), '.gm-weekfilm-strip{');
 });
+
+test('ciclo 54: certificado de protagonista al cerrar el Día 30 (secuencia)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('ciclo 54 enganche'), 'ciclo 54 enganche');
+  assert.ok(player.includes('CERTIFICADO DE PROTAGONISTA'), 'CERTIFICADO DE PROTAGONISTA');
+  assert.ok(css.includes('.gm-cert{'), '.gm-cert{');
+});

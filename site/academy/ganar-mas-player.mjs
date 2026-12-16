@@ -1495,6 +1495,24 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       else box.append(el('p', '🎙️ La próxima semana tu voz grabada suena sobre este montaje.', 'gm-weekfilm-txt'));
       card.append(box);
     }
+    /* ciclo 54 enganche (secuencia tras las 50): certificado de protagonista al cerrar el Día 30 —
+     * colección visible con tu nombre, tu XP y tu mejor frase; compartir lleva solo texto. */
+    if (!isReview && d.n >= 30) {
+      const cert = el('div', undefined, 'gm-cert');
+      cert.append(el('p', '🎓 CERTIFICADO DE PROTAGONISTA', 'gm-cert-kicker'),
+        el('strong', (plan.profile?.name || '').trim() || 'Protagonista KELO', 'gm-cert-name'),
+        el('p', 'Completó los 30 días de Inglés para Ganar Más · ' + (plan.xp || 0) + ' XP · conversación real de 10 minutos sin ayuda.', 'gm-cert-txt'),
+        el('p', bestTake ? 'Tu frase de graduación: «' + bestTake.phrase + '» (' + bestTake.score + '/100)' : 'Tu frase de graduación: «' + d.voice + '»', 'gm-cert-phrase'),
+        el('p', 'Firmado · Kelffren, tu mentor · @keloacademy', 'gm-cert-sign'));
+      const shareCert = btn(undefined, async () => {
+        const txt = '🎓 Completé los 30 días de Inglés para Ganar Más (' + (plan.xp || 0) + ' XP). Ya converso en inglés en los temas de mi vida. · @keloacademy';
+        try { if (navigator.share) { await navigator.share({ text: txt }); return; } throw 0; }
+        catch { try { await navigator.clipboard.writeText(txt); shareCert.querySelector('span').textContent = 'Copiado · pégalo donde quieras'; } catch {} }
+      }, 'gm-cert-share');
+      shareCert.append(icon('share', 18), el('span', 'Compartir mi certificado'));
+      cert.append(shareCert);
+      card.append(cert);
+    }
     /* mejora 32/50 enganche: el problema de la siguiente escena, justo antes de «Seguir ahora» */
     if (!isReview && d.n < 30 && onNext) {
       const teaser = el('div', undefined, 'gm-nextscene');
