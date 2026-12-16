@@ -432,3 +432,8 @@ h2[id]{scroll-margin-top:84px}
 .frase,.tarjeta{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
 .frase:hover,.tarjeta:hover{transform:translateY(-2px);border-color:rgba(201,162,39,.55);box-shadow:0 8px 22px rgba(0,0,0,.12)}
 @media (prefers-reduced-motion:reduce){.frase,.tarjeta{transition:none}.frase:hover,.tarjeta:hover{transform:none}}
+
+/* Pasada de diseno 23 (2026-12-16): la respuesta directa se ve como
+   tarjeta premium con marco dorado y sombra suave, como las guias
+   profesionales del nicho (SpanishDict, BBC Learning English). */
+.respuesta{border:1px solid rgba(201,162,39,.55);border-left:5px solid #c9a227;border-radius:14px;box-shadow:0 10px 26px rgba(18,59,44,.14)}
