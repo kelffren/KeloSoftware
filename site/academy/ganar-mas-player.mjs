@@ -155,6 +155,18 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* mejora 46/50 enganche: ambiente sonoro real por escena, bajo la voz — cada lugar suena a su lugar */
   const AMB_TXT = { calle: '♪ Ambiente: tu calle, tráfico lejos', deli: '♪ Ambiente: el deli, campanita de la puerta', tienda: '♪ Ambiente: la tienda, campanita al entrar', clinica: '♪ Ambiente: la clínica, sala en calma', oficina: '♪ Ambiente: la oficina, teclas lejos', apartamento: '♪ Ambiente: tu apartamento, la casa respira', telefono: '♪ Ambiente: la llamada, línea abierta' };
   const ambChip = el('span', AMB_TXT[loc0.ambience] || '♪ Ambiente de la escena', 'gm-amb-chip');
+  /* WOW 8/100 escena viva: objetos de la escena etiquetados en inglés al tocarlos, se oyen */
+  const OBJ = { tienda: [['the counter', 'el mostrador', 18, 30], ['the shelf', 'el estante', 50, 16], ['the door', 'la puerta', 82, 30]],
+    deli: [['the menu', 'el menú', 50, 14], ['the counter', 'el mostrador', 20, 30], ['the coffee', 'el café', 80, 34]],
+    calle: [['the street', 'la calle', 50, 18], ['the train', 'el tren', 80, 30], ['the corner', 'la esquina', 18, 32]],
+    oficina: [['the desk', 'el escritorio', 24, 32], ['the boss', 'el jefe', 76, 26], ['the schedule', 'el horario', 50, 14]],
+    clinica: [['the doctor', 'el médico', 76, 26], ['the pharmacy', 'la farmacia', 22, 30], ['the appointment', 'la cita', 50, 14]],
+    apartamento: [['the rent', 'la renta', 50, 14], ['the kitchen', 'la cocina', 20, 30], ['the key', 'la llave', 80, 32]],
+    telefono: [['the phone', 'el teléfono', 50, 20], ['the number', 'el número', 22, 32], ['the message', 'el mensaje', 78, 32]] }[loc0.ambience] || [];
+  OBJ.forEach(([en, es, x, y]) => { const dot = btn('✦', () => { try { narrator.unlock(); } catch {}
+      dot.textContent = en + ' · ' + es; dot.classList.add('gm-obj--open'); speakPhrase(en); }, 'gm-obj');
+    dot.style.left = x + '%'; dot.style.top = y + '%'; dot.setAttribute('aria-label', 'Objeto: ' + en + ', ' + es + '. Toca para oírlo');
+    frame.append(dot); });
   ambChip.setAttribute('aria-hidden', 'true'); frame.append(ambChip);
   root.append(stage);
   /* WOW 5/100 escena viva: la puerta se abre y entra luz al empezar la escena */
