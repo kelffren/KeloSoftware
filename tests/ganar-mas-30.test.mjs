@@ -966,3 +966,13 @@ test('ciclo 54: certificado de protagonista al cerrar el Día 30 (secuencia)', a
   assert.ok(player.includes('CERTIFICADO DE PROTAGONISTA'), 'CERTIFICADO DE PROTAGONISTA');
   assert.ok(css.includes('.gm-cert{'), '.gm-cert{');
 });
+
+test('ciclo 55: frase de bolsillo de hoy para usar en la calle (secuencia)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(ui.includes('ciclo 55 enganche'), 'ciclo 55 enganche');
+  assert.ok(ui.includes('FRASE DE BOLSILLO DE HOY'), 'FRASE DE BOLSILLO DE HOY');
+  assert.ok(ui.includes('La usé hoy en la calle'), 'La usé hoy en la calle');
+  assert.ok(css.includes('.gm-pocket{'), '.gm-pocket{');
+});

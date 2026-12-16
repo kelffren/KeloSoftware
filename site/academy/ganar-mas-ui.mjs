@@ -346,6 +346,26 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
   if(nextMile)pressure.append(el('p','Próximo hito · día '+nextMile+': '+MILESTONES[nextMile],'gm-mile-next'));
   page.append(pressure);
 
+  /* ciclo 55 enganche: frase de bolsillo de hoy — usarla en la calle y celebrarlo */
+  {const pocketDay=DAYS[Math.max(0,Math.min(cur,30)-1)]||DAYS[0];
+   const [pEn,pEs]=pocketDay.phrases[0];
+   const POCKET_KEY='kelo.gm.pocket.'+new Date().toISOString().slice(0,10);
+   let pocketUsed=false;try{pocketUsed=localStorage.getItem(POCKET_KEY)==='1'}catch{}
+   const pocket=el('section',undefined,'gm-pocket'+(pocketUsed?' is-used':''));pocket.setAttribute('aria-label','Frase de bolsillo de hoy');
+   const pocketBtn=btn(undefined,()=>{if(pocketUsed)return;pocketUsed=true;
+     try{localStorage.setItem(POCKET_KEY,'1')}catch{}
+     pocket.classList.add('is-used');sfx('kelo.sfx.finish');
+     pocketBtn.querySelector('span').textContent='✓ ¡La usaste hoy en la calle!';
+     try{navigator.vibrate?.(40)}catch{}},'gme-start gm-pocket-go');
+   pocketBtn.append(el('span',pocketUsed?'✓ ¡La usaste hoy en la calle!':'✋ La usé hoy en la calle'));
+   const pocketHear=btn(undefined,()=>{sfx('kelo.sfx.correct');gmeSpeak(pEn)},'gm-pocket-hear');
+   pocketHear.append(el('span','▶ Escucharla'));
+   pocket.append(el('p','👖 FRASE DE BOLSILLO DE HOY','gm-pocket-kicker'),
+     el('strong','«'+pEn+'»','gm-pocket-en'),
+     el('p',pEs+' — llévala contigo y úsala una vez hoy, donde sea. Sin examen: en la vida real.','gm-pocket-txt'),
+     pocketHear,pocketBtn);
+   page.append(pocket);}
+
   /* ——— PERSONALIZACIÓN: la ruta habla de ti (nombre y país reales en tus frases) ——— */
   const prof=el('section',undefined,'gm-pressure gm-profile');prof.setAttribute('aria-label','Personaliza tu ruta');
   const paintProfile=()=>{
