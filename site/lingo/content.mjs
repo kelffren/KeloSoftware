@@ -506,6 +506,32 @@ export const CURRICULUM = [
       [['pressure', 'presión, que te apuren a decir sí', 'PRÉ-shur'], ['popular', 'popular, que mucha gente conoce', 'PÓ-piu-lar'], ['review', 'opinión de alguien que ya lo probó', 'ri-VIÚ'], ['rating', 'nota con estrellas de un producto', 'RÉI-ting'], ['advertisement', 'anuncio que quiere venderte algo', 'ad-ver-TÁIS-ment'], ['compare prices', 'comparar precios antes de comprar', 'kom-PÉAR PRÁI-ses'], ['your own decision', 'tu propia decisión, la tuya', 'yor ÓUN di-SÍ-shon'], ['think for yourself', 'pensar por ti mismo', 'ZINK for yor-SÉLF']],
       [['Please do not pressure me today', 'Por favor no me apures hoy', 'PLIS du NOT PRÉ-shur mi tu-DÉI'], ['I always compare prices before buying', 'Siempre comparo precios antes de comprar', 'ai ÓL-ueis kom-PÉAR PRÁI-ses bi-FOR BÁI-ing'], ['This is my own decision now', 'Esta es mi propia decisión ahora', 'dis is mai ÓUN di-SÍ-shon NÁU']]),
   ], 'B1'),
+  // Unidad 22 · B1: problemas y soluciones, preparación invisible:
+  // LISTEN = problema, lugar y qué necesitas sin perder el dato (B1
+  // Preliminary); SELECT/ASSIST = leer mensajes de ayuda y reclamos;
+  // ORDER = problema en orden (qué pasa, qué pides, para cuándo);
+  // SPEAK = explicar tu problema y pedir la solución hablando;
+  // WRITE = mensaje corto con tu problema y lo que quieres.
+  // Jefe-trampa (u22l4): arreglo gratis pero la letra pequeña cobra
+  // visita y piezas -> total y garantía por escrito antes de aceptar.
+  U('u22', 'Unidad 22 · Problemas y soluciones', 'Di qué pasa, pide la solución y no pagues cargos escondidos', [
+    L('u22l1', 'Se rompió en casa', 'La cocina, con agua en el piso',
+      'Se rompió un tubo y el agua no para. Di we need a plumber as soon as possible: di qué pasa, dónde pasa y qué necesitas, en ese orden.',
+      [['plumber', 'plomero, el que arregla tubos y agua', 'PLÁ-mer'], ['electrician', 'electricista, el que arregla la luz', 'i-lek-TRÍ-shan'], ['stuck', 'atascado, que no se mueve', 'STAK'], ['broken pipe', 'tubo roto', 'BRÓU-ken PÁIP'], ['turn off the water', 'cerrar el agua', 'tern OF da UÓ-ter'], ['as soon as possible', 'lo antes posible, ya', 'as SUN as PÓ-si-bol'], ['in charge', 'a cargo, el responsable del lugar', 'in CHARCH'], ['make sure', 'asegurarse de que algo está bien', 'méik SHUR']],
+      [['We need a plumber as soon as possible', 'Necesitamos un plomero lo antes posible', 'ui NID a PLÁ-mer as SUN as PÓ-si-bol'], ['Please turn off the water now', 'Por favor cierra el agua ahora', 'PLIS tern OF da UÓ-ter NÁU'], ['Can you make sure it is safe?', '¿Puedes asegurarte de que es seguro?', 'kan yu méik SHUR it is SÉIF']]),
+    L('u22l2', 'Pedir una solución', 'En la tienda, con una caja rota',
+      'Tu caja llegó rota y nadie te escucha. Di can customer service solve this problem: pide la solución con calma y di qué quieres en su lugar.',
+      [['complain', 'quejarse, decir que algo está mal', 'kom-PLÉIN'], ['complaint', 'queja, lo que dices cuando algo sale mal', 'kom-PLÉINT'], ['solution', 'solución, la salida del problema', 'so-LÚ-shon'], ['solve', 'resolver, arreglar el problema', 'SOLV'], ['instead', 'en su lugar, en vez de eso', 'in-STÉD'], ['customer service', 'servicio al cliente, los que ayudan', 'KÁS-to-mer SÉR-vis'], ['damaged', 'dañado, roto o golpeado', 'DÁ-michd'], ['missing', 'que falta, que no llegó', 'MÍ-sing']],
+      [['This box arrived damaged yesterday', 'Esta caja llegó dañada ayer', 'dis BOKS a-RÁIVD DÁ-michd YÉS-ter-dei'], ['I would like a solution instead', 'Quisiera una solución en su lugar', 'ai uud LÁIK a so-LÚ-shon in-STÉD'], ['Can customer service solve this problem?', '¿Puede servicio al cliente resolver este problema?', 'kan KÁS-to-mer SÉR-vis SOLV dis PRÓ-blem']]),
+    L('u22l3', 'Llegas tarde, avisa', 'En el carro, camino al trabajo',
+      'Tu carro no arranca y llegas tarde al trabajo. Di el problema real y tu hora de llegada: avisar temprano ayuda más que llegar callado.',
+      [['traffic jam', 'tapón, mucho tráfico parado', 'TRÁ-fik YAM'], ['flat tire', 'goma pinchada, llanta sin aire', 'FLAT TÁI-er'], ['dead battery', 'batería muerta, carro que no arranca', 'DED BÁ-te-ri'], ['locked out', 'quedarse fuera sin llave', 'LOKT ÁUT'], ['tow truck', 'grúa, el camión que lleva carros', 'TÓU TRAK'], ['locksmith', 'cerrajero, el que abre puertas', 'LOK-smiz'], ['spare key', 'llave extra, la de repuesto', 'SPÉAR KI'], ['on my way', 'en camino, ya voy para allá', 'on mai UÉI']],
+      [['I am stuck in a traffic jam', 'Estoy atascado en un tapón', 'ai am STAK in a TRÁ-fik YAM'], ['My car has a flat tire', 'Mi carro tiene una goma pinchada', 'mai KAR JAS a FLAT TÁI-er'], ['I am locked out of my apartment', 'Me quedé fuera de mi apartamento sin llave', 'ai am LOKT ÁUT ov mai a-PÁRT-ment']]),
+    L('u22l4', 'Gratis con letra pequeña', 'Un técnico ofrece arreglo gratis hoy',
+      'Te ofrecen arreglo gratis, pero la letra pequeña cobra la visita. Di please show me the total first: total y garantía por escrito antes de aceptar.',
+      [['guarantee', 'garantía, promesa de arreglarlo si falla', 'ga-ran-TÍ'], ['hidden fee', 'cargo escondido, cobro que no te dijeron', 'JÍ-den FI'], ['pay extra', 'pagar extra, pagar más de lo dicho', 'péi ÉX-tra'], ['fine print', 'letra pequeña, lo que esconden abajo', 'FÁIN PRINT'], ['no refund', 'sin devolución de dinero', 'NÓU ri-FÁND'], ['store credit', 'crédito de tienda, dinero solo para esa tienda', 'STOR KRÉ-dit'], ['replace it', 'cambiarlo por otro nuevo', 'ri-PLÉIS it'], ['free repair', 'arreglo gratis, sin pagar', 'FRI ri-PÉAR']],
+      [['Is there a hidden fee here?', '¿Hay un cargo escondido aquí?', 'is DÉAR a JÍ-den FI JÍAR'], ['Please show me the total first', 'Por favor enséñame el total primero', 'PLIS SHÓU mi da TÓU-tal FÉRST'], ['I will not pay extra without a guarantee', 'No pagaré extra sin una garantía', 'ai uil NOT péi ÉX-tra ui-DÁUT a ga-ran-TÍ']]),
+  ], 'B1'),
 ];
 
 
