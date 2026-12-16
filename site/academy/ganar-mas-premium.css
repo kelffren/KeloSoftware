@@ -1176,3 +1176,8 @@
 .gm-kf--alive{animation:gm-kf-breath 4.4s ease-in-out infinite;transform-origin:50% 92%}
 @keyframes gm-kf-breath{0%,100%{translate:0 0;rotate:-.5deg;scale:1}50%{translate:0 -3px;rotate:.5deg;scale:1.015}}
 @media (prefers-reduced-motion:reduce){.gm-kf--alive{animation:none}}
+/* WOW 10/100 escena viva: la mano de Kelffren entra señalando la frase activa y se retira */
+.gm-kf-point{position:absolute;right:-6px;bottom:16%;font-size:30px;opacity:0;translate:14px 0;transition:opacity .3s ease,translate .3s ease;pointer-events:none;z-index:4;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55))}
+.gm-kf--pointing .gm-kf-point{opacity:1;translate:0 0;animation:gm-kf-point-bob .55s ease-in-out 4}
+@keyframes gm-kf-point-bob{0%,100%{translate:0 0}50%{translate:5px 0}}
+@media (prefers-reduced-motion:reduce){.gm-kf--pointing .gm-kf-point{animation:none}}

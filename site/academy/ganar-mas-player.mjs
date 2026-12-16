@@ -263,6 +263,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* mejora 47/50 enganche: Kelffren vivo en cada pantalla — mira hacia tu toque y parpadea */
   const kfLid = el('span', undefined, 'gm-kf-lid'); kfLid.setAttribute('aria-hidden', 'true'); kfWrap.append(kfLid);
   kfWrap.classList.add('gm-kf--alive'); /* WOW 9/100 escena viva: Kelffren respira y se balancea, nunca estatua */
+  /* WOW 10/100 escena viva: Kelffren señala la frase activa cuando suena en pantalla */
+  const kfPoint = el('span', '👉', 'gm-kf-point'); kfPoint.setAttribute('aria-hidden', 'true'); kfWrap.append(kfPoint);
   /* WOW 1/100 escena viva: los personajes de la escena parpadean cada 2-4 s, cada uno a su ritmo */
   [charArt, youArt].forEach(art => { ['gm-lid gm-lid--l', 'gm-lid gm-lid--r'].forEach(c => { const lid = el('span', undefined, c); lid.setAttribute('aria-hidden', 'true'); art.append(lid); }); });
   function blinkFig(fig) { if (disposed || reduced()) return; fig.classList.add('gm-fig--blink');
@@ -314,6 +316,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   function showSubs(en, es) {
     duckAmbience(true); later(() => duckAmbience(false), 2600); // mejora 46/50: el ambiente baja solo bajo la voz de la escena
     stageSubs.hidden = false; stage.classList.add('has-subs'); subEs.textContent = es;
+    kfWrap.classList.add('gm-kf--pointing'); later(() => kfWrap.classList.remove('gm-kf--pointing'), 2800); /* WOW 10/100 señala la frase */
     /* mejora 15/50 enganche: karaoke — la palabra se ilumina al ritmo de la voz nativa */
     const words = String(en || '').split(/\s+/).filter(Boolean);
     subEn.replaceChildren(...words.flatMap((w, i) => i ? [document.createTextNode(' '), el('span', w, 'gm-karaoke-word')] : [el('span', w, 'gm-karaoke-word')]));
