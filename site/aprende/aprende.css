@@ -458,3 +458,12 @@ h2[id]{scroll-margin-top:84px}
 main h2{position:relative;padding-bottom:10px}
 main h2::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:4px;border-radius:2px;background:linear-gradient(90deg,#c9a227,#e8c766)}
 @media(prefers-reduced-motion:reduce){main h2::after{transition:none}}
+
+/* Pasada de diseno 27 (2026-12-16): lecciones relacionadas como
+   tarjetas tocables con flecha, como las guias profesionales del
+   nicho (Babbel, SpanishDict); solo CSS. */
+.relacionadas{list-style:none;padding:0;display:grid;gap:10px}
+.relacionadas a{display:block;padding:14px 16px;border:1px solid rgba(201,162,39,.45);border-radius:12px;text-decoration:none;font-weight:600;transition:transform .15s ease,border-color .15s ease}
+.relacionadas a::after{content:" 92";color:#c9a227}
+@media(hover:hover){.relacionadas a:hover{border-color:#c9a227;transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){.relacionadas a{transition:none}.relacionadas a:hover{transform:none}}
