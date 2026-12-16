@@ -262,6 +262,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   kfWrap.append(reactBadge);
   /* mejora 47/50 enganche: Kelffren vivo en cada pantalla — mira hacia tu toque y parpadea */
   const kfLid = el('span', undefined, 'gm-kf-lid'); kfLid.setAttribute('aria-hidden', 'true'); kfWrap.append(kfLid);
+  kfWrap.classList.add('gm-kf--alive'); /* WOW 9/100 escena viva: Kelffren respira y se balancea, nunca estatua */
   /* WOW 1/100 escena viva: los personajes de la escena parpadean cada 2-4 s, cada uno a su ritmo */
   [charArt, youArt].forEach(art => { ['gm-lid gm-lid--l', 'gm-lid gm-lid--r'].forEach(c => { const lid = el('span', undefined, c); lid.setAttribute('aria-hidden', 'true'); art.append(lid); }); });
   function blinkFig(fig) { if (disposed || reduced()) return; fig.classList.add('gm-fig--blink');
