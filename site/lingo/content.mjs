@@ -558,6 +558,32 @@ export const CURRICULUM = [
       [['secret code', 'código secreto que solo tú debes saber', 'SÍ-kret KÓUD'], ['never share it', 'nunca lo compartas con nadie', 'NÉ-ver SHÉAR it'], ['official number', 'número verdadero de la empresa', 'o-FÍ-shal NÁM-ber'], ['back of your card', 'parte de atrás de tu tarjeta', 'BAK ov yor KARD'], ['pretend to be', 'hacerse pasar por otra persona', 'pri-TÉND tu BI'], ['urgent call', 'llamada que te apura a actuar ya', 'ÉR-yent KOL'], ['protect your money', 'cuidar tu dinero de ladrones', 'pro-TÉKT yor MÁ-ni'], ['report the call', 'avisar a la empresa de la llamada falsa', 'ri-PÓRT da KOL']],
       [['Never share your secret code with anyone', 'Nunca compartas tu código secreto con nadie', 'NÉ-ver SHÉAR yor SÍ-kret KÓUD uiz É-ni-uan'], ['I will call the official number myself', 'Yo mismo llamaré al número oficial', 'ai uil KOL di o-FÍ-shal NÁM-ber mai-SÉLF'], ['I will report the call today', 'Reportaré la llamada hoy', 'ai uil ri-PÓRT da KOL tu-DÉI']]),
   ], 'B1'),
+  // Unidad 24 · B1: entrevistas de trabajo, preparación invisible:
+  // LISTEN = preguntas de entrevista y datos del puesto (B1 Preliminary);
+  // SELECT/ASSIST = leer ofertas y correos de trabajo;
+  // ORDER = respuesta en orden (qué hago, ejemplo, por qué encajo);
+  // SPEAK = presentarte y preguntar tú también hablando;
+  // WRITE = mensaje corto con tu experiencia y tu fecha de inicio.
+  // Jefe-trampa (u24l4): trabajo fácil que pide dinero para empezar
+  // -> nunca pagues primero, un trabajo real te paga a ti.
+  U('u24', 'Unidad 24 · Entrevistas de trabajo', 'Preséntate con un ejemplo, pregunta el sueldo y no pagues por trabajar', [
+    L('u24l1', 'Cuéntame de ti', 'En una oficina, frente a la encargada',
+      'Entras y te dicen tell me about yourself. Di tu trabajo, una cosa buena tuya y un ejemplo corto: así suenas seguro sin hablar de más.',
+      [['job interview', 'entrevista de trabajo, hablar para conseguir el empleo', 'YOB ÍN-ter-viú'], ['tell me about yourself', 'cuéntame de ti, preséntate', 'TEL mi a-BÁUT yor-SÉLF'], ['strength', 'tu punto fuerte, lo que haces muy bien', 'STRENZ'], ['weakness', 'tu punto débil, lo que te cuesta', 'UÍK-nes'], ['hard worker', 'persona que trabaja duro y bien', 'JARD UÓR-ker'], ['team player', 'persona que trabaja bien con otros', 'TIM PLÉI-er'], ['learn fast', 'aprender rápido, sin tardar mucho', 'LERN FAST'], ['good fit', 'buena opción para ese trabajo', 'GUD FIT']],
+      [['I am a hard worker and I learn fast', 'Trabajo duro y aprendo rápido', 'ai am a JARD UÓR-ker and ai LERN FAST'], ['I work well with a team every day', 'Trabajo bien con un equipo cada día', 'ai UORK UEL uiz a TIM ÉV-ri DÉI'], ['I think I am a good fit for this job', 'Creo que encajo bien en este trabajo', 'ai ZINK ai am a GUD FIT for dis YOB']]),
+    L('u24l2', 'Tu papel y tu horario', 'Con tu hoja en la mano, listo para entrar',
+      'Llevas tu hoja con tu experiencia y te preguntan cuándo empiezas. Di I can start next Monday: fecha clara y papel listo dan confianza.',
+      [['resume', 'hoja con tu experiencia de trabajo', 'RÉ-su-mei'], ['cover letter', 'carta corta que va con tu hoja', 'KÁ-ver LÉ-ter'], ['available to start', 'listo para empezar en esa fecha', 'a-VÉI-la-bol tu START'], ['reference', 'persona que habla bien de tu trabajo', 'RÉ-fe-rens'], ['start date', 'fecha en que empiezas el trabajo', 'START DÉIT'], ['weekend hours', 'horas de sábado y domingo', 'UÍK-end ÁU-ers'], ['night shift', 'turno de noche', 'NÁIT SHIFT'], ['two weeks notice', 'avisar dos semanas antes de irte', 'TU UÍKS NÓU-tis']],
+      [['I can start next Monday morning', 'Puedo empezar el próximo lunes en la mañana', 'ai KAN START NEXT MÁN-dei MÓR-ning'], ['My resume is ready for you today', 'Mi hoja de experiencia está lista para ti hoy', 'mai RÉ-su-mei is RÉ-di for YU tu-DÉI'], ['I can work weekend hours too', 'También puedo trabajar horas el fin de semana', 'ai KAN UORK UÍK-end ÁU-ers TU']]),
+    L('u24l3', 'Pregunta tú también', 'Al final de la entrevista, tu turno de preguntar',
+      'La entrevista casi termina y te toca preguntar. Di what is the salary: sueldo, entrenamiento y próximos pasos se preguntan sin pena.',
+      [['salary', 'sueldo, lo que te pagan por tu trabajo', 'SÁ-la-ri'], ['benefits', 'ayudas extra como salud y días libres', 'BÉ-ne-fits'], ['paid training', 'entrenamiento que te pagan mientras aprendes', 'PÉID TRÉI-ning'], ['days off each week', 'días libres cada semana', 'DÉIS OF ICH UÍK'], ['grow in this job', 'crecer y subir en este trabajo', 'GRÓU in dis YOB'], ['questions for me', 'preguntas para mí, tu turno de preguntar', 'KUÉS-chons for MI'], ['next steps', 'próximos pasos, qué sigue ahora', 'NEXT STEPS'], ['hear back soon', 'recibir respuesta pronto', 'JÍAR BAK SUN']],
+      [['What is the salary for this job?', '¿Cuál es el sueldo de este trabajo?', 'juat is da SÁ-la-ri for dis YOB'], ['Do you offer paid training here?', '¿Ofrecen entrenamiento pagado aquí?', 'du yu Ó-fer PÉID TRÉI-ning JÍAR'], ['When will I hear back from you?', '¿Cuándo recibiré respuesta de ustedes?', 'uen uil ai JÍAR BAK from YU']]),
+    L('u24l4', 'No pagues por trabajar', 'Un mensaje ofrece trabajo fácil y rápido',
+      'Te ofrecen un trabajo fácil, pero piden dinero para empezar. Di I will not pay to start: un trabajo real te paga a ti, tú no pagas primero.',
+      [['training fee', 'cobro por entrenarte antes de empezar', 'TRÉI-ning FI'], ['gift card', 'tarjeta de regalo que usan los ladrones', 'GIFT KARD'], ['send money first', 'mandar dinero primero, antes de todo', 'SEND MÁ-ni FÉRST'], ['real company', 'empresa verdadera, que sí existe', 'RÍ-al KÁM-pa-ni'], ['check the company', 'revisar si la empresa es de verdad', 'CHEK da KÁM-pa-ni'], ['job scam', 'trabajo falso para robarte dinero', 'YOB SKAM'], ['pay to start', 'pagar para poder empezar a trabajar', 'PÉI tu START'], ['official email', 'correo verdadero de la empresa', 'o-FÍ-shal Í-meil']],
+      [['I will not pay to start a job', 'No pagaré para empezar un trabajo', 'ai uil NOT PÉI tu START a YOB'], ['Please send the offer from an official email', 'Por favor manda la oferta desde un correo oficial', 'PLIS SEND di Ó-fer from an o-FÍ-shal Í-meil'], ['I need to check the company first', 'Necesito revisar la empresa primero', 'ai NID tu CHEK da KÁM-pa-ni FÉRST']]),
+  ], 'B1'),
 ];
 
 

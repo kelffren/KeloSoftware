@@ -1,0 +1,27 @@
+{
+  "task": "20261216-muse-kelolingo-denso-20",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-20-b1-u24",
+  "base": "af5c14fa0826f236c5de70b9ec2dfb8b03721677",
+  "summary": "Ciclo 20 del bucle A1-C1: B1 Unidad 24 entrevistas de trabajo (4 lecciones nivel B1 visible: cuéntame de ti, tu papel y tu horario, pregunta tú también y jefe-trampa trabajo falso pide dinero para empezar -> nunca pagues primero, un trabajo real te paga a ti; mapeo preparación invisible B1 Preliminary en content), examen de unidad 16 preguntas también en u24. Densidad 762 palabras/288 frases/96 lecciones/1056 ejercicios + 29 tareas puerta A1 + 38 tareas puerta A2. Tests 42/42, pasada alumno 96 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261216-muse-kelolingo-denso-20/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261216-muse-kelolingo-denso-19"
+  ],
+  "next": "Ciclo 21: B1 Unidad 25 (contar historias completas); sin voz clon",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-16T22:05:07.000Z",
+  "previous": null
+}
