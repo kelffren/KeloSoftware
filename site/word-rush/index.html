@@ -653,10 +653,23 @@ function speakFallback(t,rate,lang){
     u.onstart=()=>{ timerHeld=true; };
     u.onend=()=>{ timerHeld=false; };
     u.onerror=()=>{ timerHeld=false; voiceWarn(); };
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    // cancel+speak en el mismo tick sale mudo en iPhone: si estaba hablando, respiro breve.
+    if(speechSynthesis.speaking||speechSynthesis.pending){ speechSynthesis.cancel(); setTimeout(()=>{ try{speechSynthesis.resume();speechSynthesis.speak(u);}catch(e){voiceWarn();} },60); }
+    else { try{speechSynthesis.resume();}catch(e){} speechSynthesis.speak(u); }
   }catch(e){ voiceWarn(); }
 }
-let voiceAudio=null;
+let voiceAudio=null, voiceUnlocked=false;
+// Patrón KeloLingo (audio.mjs): desbloquear en CADA toque y reutilizar UN solo
+// elemento Audio ya desbloqueado; crear un Audio nuevo fuera del gesto (los
+// setTimeout de intro/escucha) es lo que iOS bloquea en silencio.
+function unlockVoice(){ try{ speechSynthesis.resume(); }catch(e){}
+  try{ if(!voiceAudio){ voiceAudio=new Audio(); voiceAudio.playsInline=true; }
+    if(!voiceUnlocked){ voiceAudio.muted=true;
+      voiceAudio.src='data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA/+M4wAAAAAAAAAAAAEluZm8AAAAPAAAAAwAAAbAAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAQKAAAAAAAAAbD/////////////////////';
+      const p=voiceAudio.play();
+      if(p&&p.then)p.then(()=>{ voiceAudio.pause(); voiceAudio.muted=false; voiceUnlocked=true; }).catch(()=>{ voiceAudio.muted=false; });
+      else { voiceAudio.muted=false; voiceUnlocked=true; } } }catch(e){} }
+addEventListener('pointerdown',unlockVoice,true);
 function playVoice(file){
   // La palabra tiene grabación (generated): suena SU archivo o no suena; el
   // respaldo TTS es SOLO para palabras pending (las que traen la ruta en null).
@@ -664,10 +677,12 @@ function playVoice(file){
   let settled=false;
   const fall=()=>{ if(settled)return; settled=true; timerHeld=false; voiceWarn(); };
   try{
-    if(voiceAudio){ voiceAudio.pause(); voiceAudio.currentTime=0; }
+    if(!voiceAudio){ voiceAudio=new Audio(); voiceAudio.playsInline=true; }
+    voiceAudio.pause();
     try{ speechSynthesis.cancel(); }catch(e){}
     timerHeld=false;
-    voiceAudio=new Audio(file);
+    voiceAudio.muted=false;
+    voiceAudio.src=file;
     voiceAudio.preload='auto';
     voiceAudio.addEventListener('playing',()=>{ timerHeld=true; });
     voiceAudio.addEventListener('ended',()=>{ timerHeld=false; });
