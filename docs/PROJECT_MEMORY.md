@@ -1,5 +1,9 @@
 # Memoria operativa KELO Software
 
+## 2026-12-16 UTC · Codex · Menús, interacción y sonido · PR #658
+- c796a994. Inicio, Ruta, Repaso y Método comparten navegación. Menú de efectos y retos directos, iconos WebP originales y mezclas de acierto y error en AAC y Vorbis. La voz conserva su control propio.
+- 159 pruebas Node correctas, recorrido móvil y sonido en Chromium y WebKit. La vista previa personal se probó también con el HTML empaquetado. Falta la prueba familiar antes de producción. Persiste el fallo global histórico del registro.
+
 ## 2026-12-16 UTC · Codex · Arte y oído en Academy · PR #658
 - 8d90a23a. Tres archivos WebP de arte original, ronda de oído en los 30 episodios, repaso por orden del último fallo y parejas resueltas en filas bilingües. Se conservan la progresión y los XP del curso.
 - 159 pruebas Node correctas. Playwright comprobó el flujo en Chromium a 390 px y WebKit a 320 px, incluyendo error, acierto, reintento, silencio, dos velocidades y paso al siguiente día. WebKit abrió el HTML local con HTTPS bloqueado hasta la escena de tienda. FFmpeg decodificó los 136 archivos de las 150 frases predeterminadas.

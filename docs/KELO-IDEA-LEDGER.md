@@ -142,3 +142,6 @@ El alumno de inglés puede reconocer cuatro traducciones, oírlas y volver a jug
 ### 2026-12-16 · PR #658 · Prueba de oído y arte
 
 El estudiante puede escuchar, pedir la transcripción, repetir más despacio y reconocer el significado en una ronda de cuatro frases. Se prioriza el error más reciente al repetir. Se eligió ilustración original de Kelffren y la tienda en archivos WebP y se reutilizaron los MP3 y efectos existentes. Sin servicio nuevo por partida. El beneficio esperado para Academy es la continuidad del aprendizaje gratuito. Medir repeticiones voluntarias, respuestas correctas al siguiente intento y continuación del episodio. Riesgo de distracción, con salida directa a la lección. Prueba familiar pendiente antes de producción.
+
+### 2026-12-16 · PR #658 · Accesos de práctica y efectos
+El alumno puede abrir los retos desde Repaso sin esperar tareas vencidas. Se conserva la ruta y se separan efectos y voz. Propuesta gratuita con recursos estáticos, sin pagos por intento ni cambios en XP. Se busca aumentar el inicio voluntario de una segunda ronda sin distraer de la lección. Evaluar aperturas de Repaso, repetición y finalización del episodio después de la prueba familiar. Sin datos de retención aún.
