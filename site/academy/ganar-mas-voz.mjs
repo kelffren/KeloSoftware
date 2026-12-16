@@ -1,3 +1,4 @@
+import { courseVoice, stopCourseVoice } from './ganar-mas-audio.mjs?v=1';
 // «Inglés para Ganar Más» — KELFFREN TE EXPLICA EN CADA PANTALLA (orden del fundador 2026-12-10:
 // «en cada página una breve explicación con voz en español, y en nativo inglés cuando pronuncie
 // alguna frase; mi avatar ahí explicando para que el alumno siempre se sienta acompañado, aunque
@@ -28,6 +29,9 @@ export const segmentsText = (segments) => normalizeSegments(segments).map(([, t]
 
 export function createNarrator({ storage, bubble, synth } = {}) {
   const ss = synth ?? globalThis.speechSynthesis;
+  const useClips = !synth && !!globalThis.window?.Audio;
+  const owner = Symbol('explicación');
+  const stop = () => { if (useClips) stopCourseVoice(owner); else try { ss?.cancel?.(); } catch {} };
   let enabled = true;
   try { enabled = storage?.getItem(EXPLAIN_KEY) !== 'off'; } catch {}
   let unlocked = false;
@@ -74,15 +78,19 @@ export function createNarrator({ storage, bubble, synth } = {}) {
     const segs = normalizeSegments(segments);
     last = segs;
     const myToken = ++token;
-    try { ss?.cancel?.(); } catch {}
+    stop();
     speaking = false;
     paint(segs);
-    if (!segs.length || !enabled || (!unlocked && !force) || !ss) return false;
+    if (!segs.length || !enabled || (!unlocked && !force) || (!useClips && !ss)) return false;
     speaking = true; paint(segs);
     for (let i = 0; i < segs.length; i++) {
-      if (destroyed || myToken !== token) { speaking = false; return false; }
+      if (destroyed || myToken !== token) return false;
       paint(segs, i);
-      await speakSegment(segs[i], myToken);
+      const [lang, text] = segs[i];
+      if (useClips) {
+        const ok = await courseVoice(text, { lang, rate: lang === 'en' ? .94 : 1, owner, automatic: !force });
+        if (!ok) break;
+      } else await speakSegment(segs[i], myToken);
     }
     if (myToken === token) { speaking = false; paint(segs); }
     return true;
@@ -93,11 +101,11 @@ export function createNarrator({ storage, bubble, synth } = {}) {
     toggle() {
       enabled = !enabled;
       try { storage?.setItem(EXPLAIN_KEY, enabled ? 'on' : 'off'); } catch {}
-      if (!enabled) { token++; speaking = false; try { ss?.cancel?.(); } catch {} pendingResolve?.(false); paint(last); }
+      if (!enabled) { token++; speaking = false; stop(); pendingResolve?.(false); paint(last); }
       else { unlocked = true; explain(last, { force: true }); }
       return enabled;
     },
-    cancel() { token++; speaking = false; try { ss?.cancel?.(); } catch {} pendingResolve?.(false); if (last.length) paint(last); },
+    cancel() { token++; speaking = false; stop(); pendingResolve?.(false); if (last.length) paint(last); },
     unlock() {
       if (unlocked) return;
       unlocked = true;
@@ -109,7 +117,7 @@ export function createNarrator({ storage, bubble, synth } = {}) {
     get unlocked() { return unlocked; },
     get speaking() { return speaking; },
     get hasSpanishVoice() { return !!pickVoice('es'); },
-    destroy() { destroyed = true; token++; try { ss?.cancel?.(); } catch {} },
+    destroy() { destroyed = true; token++; stop(); },
   };
 }
 

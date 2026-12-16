@@ -486,7 +486,7 @@ test('salir o seguir de Paso 2 apaga la voz que suena (ciclo 53 bucle curso)', a
   const { readFileSync } = await import('node:fs');
   const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
   assert.ok(ui.includes('salir o seguir de Paso 2 apaga la voz que suena'), 'marcador ciclo 53');
-  assert.ok((ui.match(/gone=true;try\{speechSynthesis\.cancel\(\)\}/g) || []).length >= 2, 'salir y seguir cancelan la voz');
+  assert.ok((ui.match(/gone=true;stopPlayback\(\)/g) || []).length >= 2, 'salir y seguir cancelan la voz');
 });
 
 test('mejora 1/50: gancho con la frase que salva tapada con «?» (enganche)', async () => {
