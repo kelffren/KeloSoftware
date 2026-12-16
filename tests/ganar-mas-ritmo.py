@@ -18,7 +18,7 @@ p = b.new_page(
     is_mobile=True,
     has_touch=True,
     ignore_https_errors=True,
-    reduced_motion="reduce",
+    reduced_motion=os.getenv("MOTION","reduce"),
 )
 errors = []
 p.on("pageerror", lambda e: errors.append(str(e)))
@@ -180,6 +180,19 @@ shot("scene")
 check()
 tap(".gm-obj")
 p.locator(".gm-obj--open").wait_for(state="visible")
+tap(".gm-lens")
+assert p.locator(".gm-stage").get_attribute("data-shot") == "close"
+tap(".gm-director button:last-child")
+assert p.locator(".gm-director strong").inner_text() == "2 / 5"
+shot("closeup")
+tap(".gm-director button:nth-of-type(2)")
+assert p.locator(".gm-director strong").inner_text() == "1 / 5"
+tap(".gm-lens")
+assert p.locator(".gm-stage").get_attribute("data-shot") == "wide"
+tap(".gm-director button:nth-of-type(3)")
+assert p.locator(".gm-mouth").count() <= 2
+tap(".gm-lens")
+assert p.locator(".gm-stage").get_attribute("data-shot") == "auto"
 tap(".gm30-back")
 p.locator(".gme-resume").wait_for()
 

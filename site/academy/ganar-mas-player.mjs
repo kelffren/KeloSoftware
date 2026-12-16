@@ -17,13 +17,13 @@
 // limpia temporizadores, reconocimiento de voz y micrófono. La voz NUNCA se sube: la grabación vive en un
 // ObjectURL local y las métricas se calculan con WebAudio en el propio equipo.
 // Los clips del curso comparten reproductor con Paso 2 y con el narrador.
-import { courseVoice, stopCourseVoice, prepareMic, warmEffects, setEffects, sfx } from './ganar-mas-audio.mjs?v=menu3';
+import { courseVoice, stopCourseVoice, prepareMic, warmEffects, setEffects, sfx } from './ganar-mas-audio.mjs?v=cine4';
 import { el, button as btn, icon, celebrate, countUp } from './ui.mjs';
 import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, recordRouteActivity, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=escena-premium-1';
 import { EPISODES, THEMES, STEP_SCENE, KELFFREN, SCRIPT, LOCATIONS, shortWho, tipFor, actOf, characterArt, protagonistArt, setArt } from './ganar-mas-cine.mjs?v=escena-premium-1';
 import { createKelffrenScene } from '../assets/kelffren-escena/scene-player.mjs';
-import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=menu3';
+import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=cine4';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -69,7 +69,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     resumeFns[step]();
   }
   const timers = new Set();
-  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.add(t); return t; };
+  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
   let stream = null, recorder = null, recog = null, disposed = false, kfScene = null, narrator = null;
   const stopMedia = () => {
     try { recog?.stop(); } catch {} recog = null;
@@ -205,7 +205,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     clinica: [['the doctor', 'el médico', 76, 26], ['the pharmacy', 'la farmacia', 22, 30], ['the appointment', 'la cita', 50, 14]],
     apartamento: [['the rent', 'la renta', 50, 14], ['the kitchen', 'la cocina', 20, 30], ['the key', 'la llave', 80, 32]],
     telefono: [['the phone', 'el teléfono', 50, 20], ['the number', 'el número', 22, 32], ['the message', 'el mensaje', 78, 32]] }[loc0.ambience] || [];
-  let pauseForObject;
+  let pauseForObject, clearDirector;
   OBJ.forEach(([en, es, x, y]) => { const dot = btn('✦', () => { try { narrator.unlock(); } catch {}
       pauseForObject?.();
       narrator.cancel();
@@ -260,16 +260,16 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     recChip.hidden = cam !== 'turn';
     if (speaker === 'none') speakerChip.hidden = true;
   }
-  function setSpeaker(who) { // 'tu' | 'otro' | 'kelffren'
   /* WOW 2/100 escena viva: boca que se mueve al hablar, ritmo irregular tipo amplitud de voz */
   [charArt, youArt].forEach(art => { const m = el('span', undefined, 'gm-mouth'); m.setAttribute('aria-hidden', 'true'); art.append(m); });
+  function setSpeaker(who) {
     stage.dataset.speaker = who;
     stage.classList.toggle('gm-zoom-speaker', who !== 'none'); // mejora 48/50 enganche: la cámara se acerca suave a quien habla
-    stage.classList.remove('gm-pushin'); if (who !== 'none') { void stage.offsetWidth; stage.classList.add('gm-pushin'); } /* WOW 11/100 push-in cinematográfico lento al que habla */
+    stage.classList.toggle('gm-pushin', who !== 'none'); /* WOW 11/100 push-in cinematográfico lento al que habla */
     charFig.classList.toggle('gm-talking', who === 'otro'); youFig.classList.toggle('gm-talking', who === 'tu'); /* WOW 2/100 lip-sync */
     /* WOW 3/100 escena viva: tú miras a quien habla, ella te mira a ti cuando hablas tú */
     youFig.classList.toggle('gm-look-left', who === 'otro'); charFig.classList.toggle('gm-look-right', who === 'tu');
-    charFig.classList.toggle('gm-look-right', who === 'kelffren'); youFig.classList.toggle('gm-look-left', who === 'kelffren');
+    if (who === 'kelffren') { charFig.classList.add('gm-look-right'); youFig.classList.add('gm-look-left'); }
     /* Sin chip duplicado: la etiqueta completa bajo cada retrato + la luz de foco ya dicen
      * quién habla. El chip solo aparece cuando habla Kelffren desde la banda de mentor. */
     speakerChip.hidden = true;
@@ -301,6 +301,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   function resetCombo() { combo = 0; paintCombo(); } // sin culpa: el combo se apaga en silencio, nunca regaña
   function sparkleBurst() {
     combo++; paintCombo();
+    if (reduced()) return;
     try {
       const host = body.querySelector('.gm30-card') || body;
       const burst = el('span', undefined, 'gm-sparkles'); burst.setAttribute('aria-hidden', 'true');
@@ -335,12 +336,12 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     kfWrap.style.setProperty('--kf-look', (dx * 7).toFixed(1) + 'px'); kfWrap.classList.add('gm-kf--looking');
     later(() => kfWrap.classList.remove('gm-kf--looking'), 1600); } catch {} });
   every(() => { if (disposed || reduced()) return; kfWrap.classList.add('gm-kf--blink');
+    later(() => kfWrap.classList.remove('gm-kf--blink'), 180); }, 3400);
   /* WOW 7/100 escena viva: parallax leve del fondo siguiendo tu toque */
   root.addEventListener('pointerdown', e => { try { if (reduced()) return;
     const dx = (e.clientX / Math.max(1, innerWidth) - .5) * -14, dy = (e.clientY / Math.max(1, innerHeight) - .5) * -8;
     stageBg.style.setProperty('--gm-px', dx.toFixed(1) + 'px'); stageBg.style.setProperty('--gm-py', dy.toFixed(1) + 'px');
     stageBg.classList.add('gm-parallax-touch'); } catch {} });
-    later(() => kfWrap.classList.remove('gm-kf--blink'), 180); }, 3400);
   const REACT_TXT = { acierto: ['¡Eso!', '¡Así se dice!', '¡Lo tienes!'], fallo: ['Casi…', 'Piensa conmigo', 'Otra vez, tú puedes'], completa: ['¡Episodio ganado!'] };
   function reactFx(kind) {
     stage.dataset.react = kind;
@@ -493,6 +494,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     stopCourseVoice();
     audioStatus.textContent = '';
     body.replaceChildren();
+    clearDirector?.();clearDirector = null;
     pauseForObject = null;
     root.dataset.step = String(stepIdx);
     root.closest('#scroll')?.scrollTo(0, 0);
@@ -670,7 +672,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* ——— Paso 2 · LA ESCENA SE REPRODUCE (diálogo línea a línea, cortes de cámara, subtítulos) ——— */
   function stepListen() {
     const card = shell(IX.phrases, 'La escena completa · escúchala como una serie', '«' + ep.title + '»', 'defer');
-    card.append(el('p', 'Sigue los subtítulos. Cuando veas TÚ, repite la frase. Toca las estrellas para escuchar los objetos.', 'gm30-sub'));
+    card.append(el('p', 'Desliza la escena para cambiar de frase. Toca las estrellas para oír cada objeto. Cuando veas TÚ, repite en voz alta.', 'gm30-sub'));
     const script = SCRIPT[d.n];
     const heard = new Set();
     const goLabel = 'Kelffren congela el momento: desarmar pieza por pieza';
@@ -702,6 +704,56 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     card.append(list, falta, go);
     let playing = false, fromLine = 0, playToken = 0, exploring = false;
     pauseForObject = () => { exploring = true; pauseScene(); hideSubs(); };
+    // El marco permanece quieto para que la cámara nunca desplace los botones.
+    const controlsBar = el('div', undefined, 'gm-director');
+    controlsBar.setAttribute('role','group');
+    controlsBar.setAttribute('aria-label','Controles de la escena');
+    const view = btn('Cámara auto', cycle, 'gm-lens');
+    const rewind = btn('Anterior', () => cue(-1));
+    const repeat = btn('Repetir', () => cue(0));
+    const forward = btn('Siguiente', () => cue(1));
+    const frameCount = el('strong', '1 / ' + d.phrases.length);
+    controlsBar.append(view, frameCount, rewind, repeat, forward);
+    stage.after(controlsBar);
+    let position = 0;
+    rewind.disabled = true;
+    function cycle() {
+      const shots = ['auto','close','wide'];
+      const index = (shots.indexOf(stage.dataset.shot) + 1) % shots.length;
+      stage.dataset.shot = shots[index];
+      view.textContent = ['Cámara auto','Primer plano','Plano general'][index];
+      sfx('tab');
+    }
+    function cue(delta) {
+      const wanted = position + delta;
+      if (wanted < 0 || wanted >= rows.length) return;
+      pauseScene();
+      fromLine = wanted;
+      playLine(wanted, 1);
+      paintPlay();
+    }
+    // Arrastrar de lado cambia el diálogo. El gesto vertical sigue desplazando la página.
+    let finger;
+    frame.onpointerdown = event => {
+      finger = null;
+      if (!event.isPrimary || event.target.closest('button,input')) return;
+      finger = { id:event.pointerId, x:event.clientX, y:event.clientY };
+    };
+    frame.onpointerup = event => {
+      if (finger?.id !== event.pointerId) return;
+      const horizontal = event.clientX - finger.x, vertical = event.clientY - finger.y;
+      finger = null;
+      if (Math.abs(horizontal) > 55 && Math.abs(horizontal) > Math.abs(vertical)*2)
+        cue(horizontal < 0 ? 1 : -1);
+    };
+    frame.onpointercancel = () => { finger = null; };
+    clearDirector = () => {
+      controlsBar.remove();
+      frame.onpointerdown = frame.onpointerup = frame.onpointercancel = null;
+      delete stage.dataset.shot;
+      stageBg.classList.remove('gm-parallax-touch');
+    };
+    stage.dataset.shot = 'auto';
     function paintPlay() { playBtn.replaceChildren(el('span', playing ? '❚❚ Pausar la escena' : (fromLine ? '▶ Seguir la escena' : '▶ Reproducir la escena'))); }
     function markHeard(i) {
       heard.add(i); rows[i].classList.add('heard'); dotEls[i].classList.add('done');
@@ -711,6 +763,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       if (heard.size >= d.phrases.length) { go.disabled = false; go.classList.remove('is-off'); }
     }
     async function playLine(i, rate = 1) {
+      position = i;
+      rewind.disabled = i === 0;
+      forward.disabled = i === d.phrases.length - 1;
+      frameCount.textContent = (i+1) + ' / ' + d.phrases.length;
+      frame.querySelectorAll('.gm-obj--open').forEach(dot => { dot.classList.remove('gm-obj--open'); dot.textContent = '✦'; });
       const [en, es] = d.phrases[i];
       const who = script.who[i] === 'O' ? 'otro' : 'tu';
       setSpeaker(who); showSubs(en, es);

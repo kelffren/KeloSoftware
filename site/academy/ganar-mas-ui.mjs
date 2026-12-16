@@ -5,11 +5,11 @@
 // ecosistema (curso serio vs apps de práctica). Los módulos «Profundiza» salieron de Curso (orden 2026-12-12).
 // El progreso clásico viene de ganar-mas-model.mjs (solo LEE el estado histórico); el de la ruta 30 vive en su
 // propia clave (ganar-mas-days.mjs). Nada se migra y nadie pierde progreso.
-import {el,button as btn,icon,artImage} from './ui.mjs';
+import {el,button as btn,icon,artImage,celebrate} from './ui.mjs';
 import {COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
 import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeDay,personalizeText,routeStreak,readActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-1';
-import {sfx, setEffects, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=menu3';
+import {sfx, setEffects, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=cine4';
 export {leaveCourseAudio};
 
 
@@ -315,6 +315,8 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled,entry){
   const score=el('p',undefined,'gme-pair-score');score.setAttribute('role','status');
   const board=el('div',undefined,'gme-board');
   function feedback(good,message){
+    if(!good)panel.dataset.chain='0';
+    if(good&&!won&&Number(panel.dataset.chain)>1)message=panel.dataset.chain+' seguidas · '+message;
     score.dataset.result=good?'yes':'no';
     score.replaceChildren(gameIcon(good?7:8),el('span',message));
   }
@@ -341,13 +343,35 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled,entry){
     title.textContent=won?(errors?'¡Lo lograste!':'¡Perfecto!'):mode==='ear'?'Afina el oído':'Une las parejas';
     action.textContent=practice.open?'Cerrar −':won?'Ver resultado':hits?'Continuar ›':'Jugar ›';
   }
-  function advance(item,clean){
+  // La ficha viaja al medidor sin mover el botón que se acaba de tocar.
+  function reward(source,goal){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches || !source.animate)return;
+    const start=source.getBoundingClientRect(), end=goal.getBoundingClientRect();
+    const x=start.left+start.width/2, y=start.top+start.height/2;
+    const badge=gameIcon(7);
+    badge.classList.add('gme-flying');
+    badge.style.left=(x-17)+'px';badge.style.top=(y-17)+'px';
+    panel.append(badge);
+    const dx=end.left+end.width/2-x,dy=end.top+end.height/2-y;
+    const flight=badge.animate([
+      {transform:'scale(.4)',opacity:0},
+      {transform:'translateY(-12px) scale(1.2)',opacity:1,offset:.2},
+      {transform:'translate('+dx*.65+'px,'+dy*.65+'px) scale(1)',opacity:1,offset:.69},
+      {transform:'translate('+dx+'px,'+dy+'px) scale(.3)',opacity:0}
+    ],{duration:520,easing:'ease-out'});
+    flight.onfinish=flight.oncancel=()=>badge.remove();
+  }
+  function advance(item,clean,source){
     if(clean){firstTry++;difficult.delete(item)}
-    meter.children[hits++].classList.add('filled');
+    const goal=meter.children[hits++];
+    goal.classList.add('filled');
+    if(hits<meter.childElementCount)reward(source,goal);
+    if(clean)panel.dataset.chain=String(Number(panel.dataset.chain||0)+1);
     play(hits===meter.childElementCount?(errors?'finish':'levelUp'):'correct');
   }
   function finish(){
     won=true;banner();
+    celebrate(practice,{pieces:errors?20:40});
     feedback(true,firstTry+' de '+hits+' al primer intento. '+(errors?'Las más difíciles vuelven primero.':'¡Todas a la primera!'));
     next.hidden=switchMode.hidden=false;
     switchMode.textContent=mode==='pairs'?'Probar de oído':'Jugar a las parejas';
@@ -355,6 +379,7 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled,entry){
   }
   function round(type){
     if(practice.isConnected)stop();
+    panel.dataset.chain='0';
     mode=type;won=false;hits=errors=firstTry=0;
     pairs.setAttribute('aria-pressed',String(type==='pairs'));
     ear.setAttribute('aria-pressed',String(type==='ear'));
@@ -390,7 +415,7 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled,entry){
         }
         if(pair===picked.pair){
           for(const node of [picked.b,b]){node.disabled=true;node.classList.add('matched')}
-          advance(pair,!missed.has(pair));
+          advance(pair,!missed.has(pair),b);
           feedback(true,hits+' / '+set.length+' · '+pair[1]);
           if(hits===set.length){
             // Dejar una guía bilingüe en lugar del tablero desordenado.
@@ -449,7 +474,7 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled,entry){
           feedback(false,'Esa sería «'+item[0]+'». Escucha otra vez.');
           return;
         }
-        answered=true;advance(current,!failed);
+        answered=true;advance(current,!failed,choice);
         for(const option of choices.children)option.disabled=true;
         choice.classList.add('matched');hint.hidden=true;
         transcript.textContent=current[0];

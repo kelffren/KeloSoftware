@@ -99,7 +99,7 @@ body:has(.gm30-player) #content{max-width:540px;margin:auto}
 .gm30-player .gm-stage .gm-obj--open{max-width:35%;z-index:9;overflow-wrap:anywhere}
 .gm30-player:not([data-step="1"]) .gm-stage .gm-obj{display:none}
 .gm30-player[data-step="1"] .gm-stage.has-subs .gm-amb-chip{display:none}
-.gm30-player[data-step="1"] .gm-stage .gm-obj{top:33%!important}
+.gm30-player[data-step="1"] .gm-stage .gm-obj{top:53%!important}
 .gm30-player[data-step="1"] .gm-stage .gm-amb-chip{top:44px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .gm30-player .gm-stage .gm-frame button.gm-obj{transform:translate(-50%,-50%)!important;z-index:20;touch-action:manipulation}
 .gm30-player .gm-stage .gm-fig-art{pointer-events:none}
@@ -253,4 +253,64 @@ body:has(.gm30-player) #content{max-width:540px;margin:auto}
  .gme-map .gme-map-hero-text h1{font-size:36px}
  .gme-map .gme-map-hero-text .gme-eyebrow{font-size:10px;letter-spacing:.1em}
  .gme-hero .gme-hero-text h1+p{font-size:13px}
+}
+
+/* Cámara por capas. Los controles y los subtítulos se quedan en su sitio. */
+.gm30-player .gm-stage.gm-pushin .gm-frame{animation:none}
+.gm-stage[data-shot] .gm-frame{touch-action:pan-y pinch-zoom}
+.gm-stage[data-shot] .gm-stage-set{transform-origin:50% 60%}
+.gm-stage[data-shot] .gm-fig-art{transform-origin:50% 88%}
+.gm-stage[data-shot] .gm-fig-art.gm-portrait :is(.gm-mouth,.gm-lid){display:none}
+.gm-stage[data-shot] .gm-fig-name{position:relative;z-index:2}
+.gm-stage[data-shot] .gm-obj{transition:opacity .22s}
+.gm-stage[data-shot].has-subs .gm-obj:not(.gm-obj--open){opacity:.62}
+.gm-stage[data-shot=wide] .gm-stage-bg{transform:none;animation:none}
+.gm-stage[data-shot=wide] .gm-fig{transform:none;opacity:1;filter:none}
+.gm-stage[data-shot=close] .gm-stage-set{scale:1.16;filter:blur(1.5px) brightness(.78)}
+.gm-stage[data-shot=close] .gm-fig-art{scale:1.18}
+.gm-stage[data-shot=close][data-speaker=tu] .gm-fig--you .gm-fig-art,
+.gm-stage[data-shot=close][data-speaker=otro] .gm-fig--char .gm-fig-art{scale:1.42}
+.gm-stage[data-shot=close][data-speaker=tu] .gm-fig--char,
+.gm-stage[data-shot=close][data-speaker=otro] .gm-fig--you{opacity:.65;filter:brightness(.65)}
+.gm-stage[data-shot]:not([data-shot=wide])[data-speaker=tu] .gm-stage-set{transform-origin:80% 55%}
+.gm-stage[data-shot]:not([data-shot=wide])[data-speaker=otro] .gm-stage-set{transform-origin:20% 55%}
+.gm-stage[data-shot] .gm-stage-subs{bottom:10px;z-index:12;background:#0a1422ea;border-radius:16px}
+.gm-director{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:4px 0 6px}
+.gm-director button{min-height:44px;border:1px solid #d9cbb7;box-shadow:0 3px #d9cbb7;border-radius:15px;font:700 14px system-ui;color:#193054;background:#fffdfa;padding:4px}
+.gm-director button:disabled{opacity:.55;box-shadow:none}
+.gm-director .gm-lens{grid-column:span 2;color:white;background:#213e69;border-color:#213e69;box-shadow:0 3px #0e2545}
+.gm-director strong{align-self:center;text-align:center;color:#684527;font:800 15px system-ui}
+.gm-director button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.gme-practice{position:relative}
+.gme-practice>.ku-confetti{--brand:#de3050;--brand-glow:#2aa9bc;--gold:#ffc445}
+.gme-flying{position:fixed;z-index:50;--toy:34px;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .gm-stage[data-shot] .gm-stage-set{transition:scale 1.05s ease,filter .55s,transform-origin .85s;animation:gm-establish 1.25s ease-out}
+ .gm-stage[data-shot] .gm-fig .gm-fig-art{transition:scale .58s cubic-bezier(.22,.7,.28,1),transform .48s ease}
+ .gm-stage[data-shot=auto][data-speaker=otro] .gm-fig--char .gm-fig-art,
+ .gm-stage[data-shot=auto][data-speaker=tu] .gm-fig--you .gm-fig-art{scale:1.18}
+ .gm-stage[data-shot=auto].has-subs .gm-stage-set{scale:1.09;filter:brightness(.84)}
+ .gm-stage[data-shot] .gm-obj--open{animation:gm-halo .65s ease-out}
+ .gme-practice[open] .gme-pair-grid .gme-pair,.gme-ear-choices .gme-pair{animation:gm-deal .26s ease-out backwards}
+ .gme-practice[open] .gme-pair-grid .gme-pair:nth-child(n+3){animation-delay:45ms}
+ .gme-practice[open] .gme-pair-grid .gme-pair:nth-child(n+5){animation-delay:90ms}
+ .gme-practice[open] .gme-pair-grid .gme-pair:nth-child(n+7){animation-delay:135ms}
+ .gme-practice[open] .gme-board .gme-pair.matched{animation:gme-match .32s ease-out}
+ .gme-practice[open] .gme-board .gme-pair.miss{animation:gme-no .26s ease}
+ .gme-practice[open] .gme-board .gme-pair[aria-pressed=true]{animation:gm-halo .5s ease-out}
+ .gme-pair-meter .filled{animation:gm-goal .48s ease-out}
+ .gme-practice summary[data-art=win] strong{animation:gme-pop .42s ease-out}
+ .gme-practice summary[data-art=win]:after,.gme-episode-text .gme-start:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#fff5 50%,transparent 60%);animation:gm-shine 1s ease-in-out both}
+ .gme-episode-text .gme-start{position:relative;overflow:hidden}
+ .gme-sheet[open] .gme-choice{animation:gm-deal .26s ease-out backwards}
+ .gme-sheet[open] .gme-choice:nth-child(n+3){animation-delay:50ms}
+ .gme-sheet[open] .gme-choice:nth-child(n+5){animation-delay:95ms}
+ @keyframes gm-shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+ @keyframes gm-establish{from{transform:scale(1.15);filter:brightness(.65)}to{transform:scale(1)}}
+ @keyframes gm-halo{from{box-shadow:0 0 0 0 #ffd169dc}to{box-shadow:0 0 0 14px #ffd16900}}
+ @keyframes gm-deal{from{transform:translateY(9px);opacity:.3}}
+ @keyframes gm-goal{50%{transform:scaleY(1.65);background:#e7aa40}}
+}
+@media(prefers-reduced-motion:reduce){
+ .gm-stage[data-shot] *,.gme-practice *{animation:none!important;transition:none!important}
 }
