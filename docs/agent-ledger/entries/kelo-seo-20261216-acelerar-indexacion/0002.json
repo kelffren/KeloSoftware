@@ -1,0 +1,21 @@
+{
+  "task": "kelo-seo-20261216-acelerar-indexacion",
+  "agent": "muse",
+  "branch": "seo/acelerar-indexacion-lastmod-rss",
+  "seq": 2,
+  "time": "2026-12-16T10:39:40.012749-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Sitemap con lastmod en todas las URLs (fecha real de commit) + RSS /aprende/feed.xml enlazado en hub/blog",
+  "changes": [
+    "site/sitemap.xml",
+    "site/aprende/feed.xml",
+    "hub/blog head RSS"
+  ],
+  "tests": [
+    "lastmod en 64/64 URLs",
+    "feed XML 20 items",
+    "diff solo aprende/sitemap/ledger"
+  ],
+  "next": "Verificar en vivo, enviar RSS en Search Console, IndexNow, medir 7/14/28d"
+}
