@@ -1181,3 +1181,8 @@
 .gm-kf--pointing .gm-kf-point{opacity:1;translate:0 0;animation:gm-kf-point-bob .55s ease-in-out 4}
 @keyframes gm-kf-point-bob{0%,100%{translate:0 0}50%{translate:5px 0}}
 @media (prefers-reduced-motion:reduce){.gm-kf--pointing .gm-kf-point{animation:none}}
+/* WOW 11/100 escena viva: push-in de cine, la cámara se acerca lenta 6 s a quien habla, sin salto */
+.gm-stage.gm-pushin .gm-frame{animation:gm-pushin 6s cubic-bezier(.22,.61,.21,1) forwards}
+@keyframes gm-pushin{from{scale:1;translate:0 0}to{scale:1.045;translate:0 -5px}}
+.gm-stage .gm-fig{transition:transform 2.6s cubic-bezier(.22,.61,.21,1),opacity .8s ease,filter .8s ease}
+@media (prefers-reduced-motion:reduce){.gm-stage.gm-pushin .gm-frame{animation:none}}

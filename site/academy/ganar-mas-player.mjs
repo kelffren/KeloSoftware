@@ -207,6 +207,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   [charArt, youArt].forEach(art => { const m = el('span', undefined, 'gm-mouth'); m.setAttribute('aria-hidden', 'true'); art.append(m); });
     stage.dataset.speaker = who;
     stage.classList.toggle('gm-zoom-speaker', who !== 'none'); // mejora 48/50 enganche: la cámara se acerca suave a quien habla
+    stage.classList.remove('gm-pushin'); if (who !== 'none') { void stage.offsetWidth; stage.classList.add('gm-pushin'); } /* WOW 11/100 push-in cinematográfico lento al que habla */
     charFig.classList.toggle('gm-talking', who === 'otro'); youFig.classList.toggle('gm-talking', who === 'tu'); /* WOW 2/100 lip-sync */
     /* WOW 3/100 escena viva: tú miras a quien habla, ella te mira a ti cuando hablas tú */
     youFig.classList.toggle('gm-look-left', who === 'otro'); charFig.classList.toggle('gm-look-right', who === 'tu');
