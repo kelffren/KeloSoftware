@@ -1,14 +1,7 @@
-// KeloLingo · audio.mjs
-// Audio real de KeloLingo (ruta destino: site/lingo/audio.mjs).
-// 1) KELO Audio Library: intenta el manifiesto de site/kelo-audio/ (audios Aria
-//    generados del proyecto) y reproduce el archivo de la palabra si existe.
-// 2) Respaldo TTS robusto con el patrón corregido en Word Rush (PR #187):
-//    precarga de voces (voiceschanged), elección de voz por idioma (pickVoice),
-//    sin doble fallback que se cancele, y aviso visible si el equipo no da voz.
-// Nada de esto usa APIs de pago: archivos propios del repo + voz del dispositivo.
-
+// Las rutas del curso se resuelven sin esperar a la red dentro del gesto de iOS.
+import files from './voice-index.mjs?v=1';
 let manifestPromise = null;
-let manifestMap = null;
+
 
 const slugOf = text => String(text || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const normPhrase = text => String(text || '').toLowerCase().replace(/[^a-z0-9']+/g, ' ').trim();
@@ -48,14 +41,12 @@ function loadManifest(win) {
       if (!res.ok) return null;
       const data = await res.json();
       const parsed = parseManifest(data);
-      manifestMap = parsed;
+
       return parsed;
     } catch { return null; }
   })();
   return manifestPromise;
 }
-
-const slugify = text => String(text || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 let voicesCache = null;
 function ensureVoices(win) {
@@ -77,50 +68,109 @@ export function pickVoice(win, lang = 'en-US') {
   return voices.find(v => v.lang === lang) || voices.find(v => v.lang?.startsWith(base + '-')) || voices.find(v => v.lang?.startsWith(base)) || null;
 }
 
-let currentAudio = null;
+let player, request = 0, cancelPending;
+export const courseAudio = text => files[normPhrase(text)] || null;
 
-/**
- * Lee un texto en inglés (o español) en voz alta.
- * Devuelve Promise<boolean>: true si sonó algo (archivo o TTS).
- * onUnavailable: callback para mostrar el aviso visible si no hay voz (regla PR #187).
- */
-export async function speak(win, text, { lang = 'en-US', rate = 0.95, onUnavailable } = {}) {
-  if (!win || !text) return false;
-  // 1) Archivo real de la KELO Audio Library (palabras y frases en inglés que existan en el manifiesto).
-  if (lang.startsWith('en')) {
-    const parsed = await loadManifest(win);
-    const file = lookupAudio(parsed, text);
-    if (file) {
-      try {
-        currentAudio?.pause?.();
-        currentAudio = new win.Audio(new URL('../kelo-audio/' + file, import.meta.url).href);
-        currentAudio.playbackRate = rate / 0.95;
-        await currentAudio.play();
-        return true;
-      } catch { /* cae al TTS */ }
-    }
+export function stopVoice(win) {
+  request++;
+  cancelPending?.();
+  try { player?.pause(); } catch {}
+  try { win.speechSynthesis?.cancel(); } catch {}
+}
+
+function startFile(win, url, rate, controlsAfter) {
+  // Conservar el reproductor ya autorizado por el usuario entre ejercicios.
+  if (!player) player = new win.Audio(url);
+  else player.src = url;
+  player.muted = false;
+  player.controls = !!controlsAfter;
+  player.hidden = !controlsAfter;
+  if (controlsAfter) {
+    player.style.cssText = 'display:block;width:100%;max-width:360px;margin:8px auto';
+    player.setAttribute('aria-label', 'Reproductor de voz');
+    controlsAfter.after(player);
+  } else if (win.document && player.parentElement !== win.document.body) {
+    // Un reproductor retirado durante el cambio de pantalla puede recibir
+    // AbortError en Chrome. Conectarlo antes de play() evita ese silencio.
+    player.style.display = 'none';
+    win.document.body.append(player);
   }
-  // 2) TTS robusto.
-  if (!win.speechSynthesis || !win.SpeechSynthesisUtterance) { onUnavailable?.(); return false; }
-  ensureVoices(win);
+  player.playbackRate = rate / 0.95;
   return new Promise(resolve => {
+    let done = false;
+    const finish = ok => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cancelPending = null;
+      player.onerror = player.onplaying = null;
+      resolve(ok);
+    };
+    const timer = setTimeout(() => finish(false), 4000);
+    const fail = () => finish(false);
+    cancelPending = fail;
+    player.onerror = fail;
+    player.onplaying = () => finish(true);
     try {
-      win.speechSynthesis.cancel();
-      const u = new win.SpeechSynthesisUtterance(text);
-      u.lang = lang; u.rate = rate;
-      const v = pickVoice(win, lang); if (v) u.voice = v;
-      let done = false;
-      u.onend = () => { if (!done) { done = true; resolve(true); } };
-      u.onerror = () => { if (!done) { done = true; onUnavailable?.(); resolve(false); } };
-      win.speechSynthesis.speak(u);
-      // Safari a veces no dispara eventos si no hay voz: red de seguridad.
-      win.setTimeout(() => { if (!done) { done = true; resolve(!!v); if (!v) onUnavailable?.(); } }, 4000);
-    } catch { onUnavailable?.(); resolve(false); }
+      const playing = player.play();
+      playing?.then(() => finish(true), fail);
+    } catch { fail(); }
   });
 }
 
-/** Desbloquea el audio en el primer gesto del usuario (política de Safari/Chrome). */
+/** Una petición por toque. Un reintento nunca debe cancelar la voz nueva. */
+export async function speak(win, text, { lang = 'en-US', rate = 0.95, file, controlsAfter, onUnavailable } = {}) {
+  if (!win || !text) return false;
+  stopVoice(win);
+  const id = request;
+  if (!file && lang.startsWith('en')) {
+    file = courseAudio(text);
+    if (!file) {
+      const path = lookupAudio(await loadManifest(win), text);
+      if (id !== request) return false;
+      if (path) file = '../kelo-audio/' + path;
+    }
+  }
+  if (file) {
+    try {
+      const ok = await startFile(win, new URL(file, import.meta.url).href, rate, controlsAfter);
+      if (id !== request) return false;
+      if (ok) return true;
+      player.pause();
+      player.remove?.();
+    } catch {}
+  }
+
+  const unavailable = () => { if (id === request) onUnavailable?.(); return false; };
+  if (!win.speechSynthesis || !win.SpeechSynthesisUtterance) return unavailable();
+  return new Promise(resolve => {
+    const finish = ok => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cancelPending = null;
+      resolve(ok || unavailable());
+    };
+    let done = false;
+    const timer = setTimeout(() => finish(false), 3500);
+    cancelPending = () => finish(false);
+    try {
+      const u = new win.SpeechSynthesisUtterance(text);
+      u.lang = lang; u.rate = rate;
+      const v = pickVoice(win, lang); if (v) u.voice = v;
+      u.onstart = u.onend = () => finish(true);
+      u.onerror = () => finish(false);
+      win.speechSynthesis.speak(u);
+    } catch { finish(false); }
+  });
+}
+
+/** iOS distingue el audio multimedia del audio ambiental (interruptor de silencio). */
 export function unlockAudio(win) {
+  try {
+    const session = win.navigator?.audioSession;
+    if (session && session.type !== 'playback') session.type = 'playback';
+  } catch {}
   try { win.speechSynthesis?.resume?.(); } catch {}
   ensureVoices(win);
 }

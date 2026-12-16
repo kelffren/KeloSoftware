@@ -91,7 +91,7 @@ test('audio: el manifiesto real se interpreta y los archivos existen; sin archiv
   const played = []; let spoke = 0;
   const win = {
     fetch: async () => ({ ok: true, json: async () => data }),
-    Audio: class { constructor(u) { played.push(u); } pause() {} async play() {} },
+    Audio: class { constructor(u) { this.src = u; } pause() {} async play() { played.push(this.src); } },
     SpeechSynthesisUtterance: class { constructor(t) { this.text = t; } },
     speechSynthesis: { getVoices: () => [], cancel() {}, speak(u) { spoke++; u.onend?.(); }, addEventListener() {} },
     setTimeout,

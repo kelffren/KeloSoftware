@@ -112,3 +112,10 @@ Cada evento de KeloLingo reproduce un archivo de `assets/sfx/` (.ogg Opus + .m4a
 ## v11 · Familia de sonidos KELO original (2026-12-15)
 
 Orden del fundador: acierto = tripleta alegre C6→E6→G6 elegida por su oído. Familia original KELO (síntesis marimba/glockenspiel, receta `kelo-sonidos/generar.py` + `familia.py`, sin muestras de terceros) sustituye los archivos de: correct_0..4 (sube con el combo), wrong, heartLost, noHearts, tap, press, select, check, streak, dailyStreak, finish, levelUp, goalReached, unlock, onboardingDone, xp (tick) y matchOk. El resto del pack v9 (Kenney CC0) sigue igual. Pico ≤ −3 dBFS, LUFS −15 jingles / −18 eventos.
+
+### Voz de apoyo · diciembre de 2026 · PR #649
+
+Se conservan los audios originales de la biblioteca y las explicaciones de las unidades 1 a 12. Las frases que faltaban en `assets/ingles` y las ocho explicaciones de las unidades 13 y 14 en `assets/voz` se generaron localmente con Piper 1.9.2 sobre los textos de KELO. Se exportó únicamente el audio MP3. Los modelos y el motor no se distribuyen. Las frases de ejemplo inglesas de estas explicaciones usan la voz en inglés.
+
+- [en_US-ljspeech-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD) · datos LJ Speech de dominio público.
+- [es_MX-ald-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/es/es_MX/ald/medium/MODEL_CARD) · datos Ald Mexican Spanish bajo Unlicense.

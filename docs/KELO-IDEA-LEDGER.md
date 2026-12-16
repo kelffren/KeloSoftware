@@ -128,3 +128,6 @@ La aventura gratuita permite al estudiante aplicar inglés de la calle después 
 
 ### 2026-12-16 · KeloLingo · PR #647 · efectos del pack KELO
 El alumno gratuito recibe confirmación al acertar, equivocarse o ganar premios. Para Academy la hipótesis de valor indirecto es aumentar la proporción que termina la lección y vuelve al día siguiente. Medir ambas tasas antes de atribuir impacto. El pack existente KELO y CC0 requiere unos 345 kB en Opus o 378 kB en AAC y decodificación local. Riesgos de saturación y latencia mitigados con silencio persistente, separación de la voz y caducidad de efectos. Sin servicios de pago, barreras de acceso ni cambios en licencias o en la oferta gratuita. Evidencia técnica en tests/kelolingo-audio.py.
+
+### 2026-12-16 · KeloLingo · PR #649 · voz desde Google en iPhone
+Alumno gratuito de móvil. Reproducir frases y explicaciones desde archivos ayuda a continuar la lección aunque falten voces instaladas. Valor indirecto propuesto para Academy, medir finalización tras retos de escucha. MP3 bajo demanda, sin pagos ni cambios de acceso. Riesgos de dicción y diferencias entre navegadores. Verificar en teléfono físico y auditar pronunciación. Pruebas técnicas de avance de reproducción y cobertura en tests/kelolingo-voice*.

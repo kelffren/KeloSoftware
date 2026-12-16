@@ -72,7 +72,7 @@ test('fx: estrellas y tictac de XP programan un sonido por elemento', () => {
   const t = []; assert.equal(xpTicks({ xpTick: i => t.push(i) }, 4, fn => fn()), 4); assert.deepEqual(t, [0, 1, 2, 3]);
 });
 test('index.html carga juice.css y la versión nueva; peso de los recursos nuevos', () => {
-  assert.ok(html.includes('juice.css') && html.includes('main.mjs?v=pack-12'));
+  assert.ok(html.includes('juice.css') && html.includes('main.mjs?v=voice-1'));
   const kb = f => readFileSync(new URL('../site/lingo/' + f, import.meta.url)).length / 1024;
   assert.ok(kb('sounds.mjs') + kb('cast.mjs') + kb('fx.mjs') + kb('juice.css') < 60, 'recursos v6 + sonidos v9 demasiado pesados');
 });

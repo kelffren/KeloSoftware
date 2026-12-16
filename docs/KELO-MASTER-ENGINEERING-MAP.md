@@ -327,3 +327,6 @@ La aventura de `site/lingo/city.mjs` gestiona seis bifurcaciones y el final. `re
 
 ### KeloLingo · PR #647 · audio
 `site/lingo/sounds.mjs` carga el pack original y reproduce efectos desde archivos. `main.mjs` coordina aciertos, voz y premios. `fx.mjs` y `rpg-chest.mjs` gestionan los dos tipos de cofre. La voz educativa sigue en `audio.mjs`. Verificación de reproducción con `tests/kelolingo-audio.py`.
+
+### KeloLingo · voz móvil · PR #649
+`site/lingo/audio.mjs` resuelve las rutas de `voice-index.mjs` sin esperas de red durante el gesto. Reutiliza un reproductor HTML y permite reintentar. `main.mjs` controla la sesión multimedia y los controles visibles. `tests/kelolingo-voice.test.mjs` comprueba cobertura y `tests/kelolingo-voice.py` verifica la reproducción.

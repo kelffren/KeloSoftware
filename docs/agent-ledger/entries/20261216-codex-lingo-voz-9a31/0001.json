@@ -1,0 +1,24 @@
+{
+  "task": "20261216-codex-lingo-voz-9a31",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/lingo-voz-9a31",
+  "base": "dbbe3f71407f1826ccd5ce49fb2f8c93593b4738",
+  "summary": "Corregir escucha de explicaciones y ejercicios en móvil",
+  "paths": [
+    "site/lingo/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-16T01:55:02.379Z",
+  "previous": null
+}
