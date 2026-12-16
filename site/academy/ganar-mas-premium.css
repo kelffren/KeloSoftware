@@ -1135,3 +1135,8 @@
 
 /* ciclo 56 voces: aviso visible si el teléfono no da voz, nunca silencio mudo */
 .gm-voice-note{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,420px);margin:0;padding:12px 16px;border-radius:22px;background:#1a1408;color:#ffd98a;border:1px solid #c9a24b;font:600 14px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+
+/* ciclo 57 enganche: chip de entrada KeloLingo + pulso dorado de la frase que suena sola */
+.gm-autoplay-chip{margin:10px auto 0;width:fit-content;max-width:92%;padding:7px 14px;border-radius:999px;background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.55);color:#f3d97b;font-size:13px;font-weight:700;text-align:center}
+.gm-autoplay-pulse{animation:gm-autoplay-pulse 1.3s ease-in-out 2;text-shadow:0 0 18px rgba(212,175,55,.85)}
+@keyframes gm-autoplay-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
