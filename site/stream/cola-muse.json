@@ -938,6 +938,56 @@
    "url": "https://muse.ai/files/1271298526072844/1926277452017010/ov6uw3ggm0ddz2hoaz16mvfi/alberson-pieza21-ing-tanda21-ligero720.mp4",
    "sha256": "15db61ce86a12ae8dd5fdc0c1fc1269405e9ecb880b014d6c4f639d6363ad531",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza27-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 27: schwa about problem banana",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 27: schwa about problem banana",
+   "fecha": "2026-12-16T15:18:23.893697-05:00",
+   "url": "https://muse.ai/files/1271298526072844/29551969734459410/8kqji1y7ebntp8c1uj9dyc8x/alberson-pieza27-schwa-tanda27-ligero720.mp4",
+   "sha256": "4f3cff85bb06d82278c16a3d92d807ec40001e1b30d4af7947a8ef746d992f8a",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza28-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 28: acento hotel police comfortable",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 28: acento hotel police comfortable",
+   "fecha": "2026-12-16T15:18:24.029722-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1186545760416283/iplwlx84g4qlbo1t8fvkkxwv/alberson-pieza28-acento-tanda28-ligero720.mp4",
+   "sha256": "d9048ce3f19a34dc8a512a497e2c2d42d2dd8db964c95d259bcd313862453370",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza29-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 29: palabras flojas cup of coffee",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 29: palabras flojas cup of coffee",
+   "fecha": "2026-12-16T15:18:24.304334-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1198684255954395/b3442uywmr9ilbb7p51zdhdv/alberson-pieza29-flojas-tanda29-ligero720.mp4",
+   "sha256": "a9297b27de205395f3b50ef786c6df1bb37b8ad839eca48f3007b6e48a84bdc8",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza30-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 30: entonacion si no are you ready",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 30: entonacion si no are you ready",
+   "fecha": "2026-12-16T15:18:24.506595-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1222559593428987/rvv289zezyeaun01tiz9qkug/alberson-pieza30-entonacion-si-no-tanda30-ligero720.mp4",
+   "sha256": "6b1ef6c86022269373c9aa4bcf68d5e422a80bbcb0216b3a26843e8b26a2f149",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza31-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 31: entonacion wh where do you live",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 31: entonacion wh where do you live",
+   "fecha": "2026-12-16T15:18:24.712680-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1932613701418458/lqzzhmxz2hs80xaaa8e4wt3n/alberson-pieza31-entonacion-wh-tanda31-ligero720.mp4",
+   "sha256": "aeeae52703171a741a1ad31ebe462dd85eeb7140bbbb0a0d0c88edbeb67d37d8",
+   "modo": "bolsa"
   }
  ]
 }
