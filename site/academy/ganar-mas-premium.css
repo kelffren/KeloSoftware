@@ -1146,3 +1146,8 @@
 .gm-lid--l{left:34.5%}.gm-lid--r{left:52.5%}
 .gm-fig--blink .gm-lid{opacity:1;transform:scaleY(1)}
 @media (prefers-reduced-motion:reduce){.gm-lid{display:none}}
+/* WOW 2/100 escena viva: boca sobre la del retrato (53% y), abre/cierra con ritmo de voz */
+.gm-mouth{position:absolute;left:50%;top:51.5%;width:17%;height:4.5%;border-radius:50%;background:#6e332a;opacity:0;transform:translateX(-50%) scaleY(.25);pointer-events:none}
+.gm-talking .gm-mouth{opacity:1;animation:gm-lip .34s steps(3,end) infinite alternate}
+@keyframes gm-lip{0%{transform:translateX(-50%) scaleY(.25)}45%{transform:translateX(-50%) scaleY(1.5)}70%{transform:translateX(-50%) scaleY(.6)}100%{transform:translateX(-50%) scaleY(1.15)}}
+@media (prefers-reduced-motion:reduce){.gm-talking .gm-mouth{animation:none;transform:translateX(-50%) scaleY(.8)}}

@@ -178,8 +178,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (speaker === 'none') speakerChip.hidden = true;
   }
   function setSpeaker(who) { // 'tu' | 'otro' | 'kelffren'
+  /* WOW 2/100 escena viva: boca que se mueve al hablar, ritmo irregular tipo amplitud de voz */
+  [charArt, youArt].forEach(art => { const m = el('span', undefined, 'gm-mouth'); m.setAttribute('aria-hidden', 'true'); art.append(m); });
     stage.dataset.speaker = who;
     stage.classList.toggle('gm-zoom-speaker', who !== 'none'); // mejora 48/50 enganche: la cámara se acerca suave a quien habla
+    charFig.classList.toggle('gm-talking', who === 'otro'); youFig.classList.toggle('gm-talking', who === 'tu'); /* WOW 2/100 lip-sync */
     /* Sin chip duplicado: la etiqueta completa bajo cada retrato + la luz de foco ya dicen
      * quién habla. El chip solo aparece cuando habla Kelffren desde la banda de mentor. */
     speakerChip.hidden = true;

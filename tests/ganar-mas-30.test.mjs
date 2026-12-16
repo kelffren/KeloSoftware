@@ -1009,3 +1009,12 @@ test('WOW 1/100 escena viva: personajes parpadean 2-4 s', async () => {
   assert.ok(player.includes('2000 + Math.random() * 2000'), 'ritmo 2-4 s');
   assert.ok(css.includes('.gm-fig--blink .gm-lid{'), 'parpado visible');
 });
+
+test('WOW 2/100 escena viva (orden fundador 2026-12-15 22:59 ET)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 2/100'), "WOW 2 player.includes('WOW 2/100')");
+  assert.ok(player.includes("classList.toggle('gm-talking'"), 'WOW 2 player.includes("classList.toggle(\'gm-ta');
+  assert.ok(css.includes('@keyframes gm-lip'), "WOW 2 css.includes('@keyframes gm-lip')");
+});
