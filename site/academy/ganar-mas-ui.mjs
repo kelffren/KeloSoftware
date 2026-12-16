@@ -9,7 +9,7 @@ import {el,button as btn,icon,artImage} from './ui.mjs';
 import {COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
 import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeDay,personalizeText,routeStreak,readActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-1';
-import {sfx, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=1';
+import {sfx, setEffects, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=menu3';
 export {leaveCourseAudio};
 
 
@@ -62,12 +62,13 @@ function audioStatus(page){
   page.append(note);
   return note;
 }
-function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
+function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap,openMenu}){
   warmEffects();
   audioStatus(page);
   const day=Math.min(Math.max(cur,1),30), week=Math.ceil(day/7), dayCur=DAYS[day-1];
   const top=el('header',undefined,'gme-top');
-  const menu=btn(undefined,()=>onShowMap?onShowMap():scrollToId('gme-ruta'),'gme-menu');menu.setAttribute('aria-label','Ir al mapa de las 30 conversaciones');menu.innerHTML=GME_SVG.menu;
+  const menu=btn(undefined,()=>openMenu('menu'),'gme-menu');
+  menu.setAttribute('aria-label','Menú del curso');menu.setAttribute('aria-haspopup','dialog');menu.innerHTML=GME_SVG.menu;
   const brand=el('p',undefined,'gme-brand');brand.innerHTML=GME_SVG.temple;brand.append(el('span','KELO ACADEMY'));
   const avatar=btn(undefined,onBack,'gme-avatar');avatar.setAttribute('aria-label','Kelffren, tu mentor: volver a la Academia');
   const avImg=el('img');avImg.src='./assets/ganar-mas-espacio/kelffren-avatar.webp';avImg.alt='Kelffren, tu mentor';avatar.append(avImg);
@@ -112,19 +113,8 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
   }
   const mic=btn(undefined,()=>onOpenDay?.(day,'day'),'gme-mic');mic.setAttribute('aria-label',cur>30?'Hablar en voz alta: repasar tu conversación final del Día 30':'Hablar en voz alta: entrar a la lección de hoy'); /* ciclo 38: al terminar el curso el micrófono no muere, repasa el Día 30 hablando */mic.innerHTML=GME_SVG.mic;row.append(mic);
   ruta.append(rHead,row,lockNote);page.append(ruta);
-  const nav=el('nav',undefined,'gme-tabbar');nav.setAttribute('aria-label','Navegación del curso');
-  const navInner=el('div');
-  const mkTab=(label,svg,on,fn,badge)=>{
-    const b=btn(undefined,fn,'gme-tab'+(on?' on':''));if(on)b.setAttribute('aria-current','page');
-    const pill=el('span',undefined,'pill');pill.innerHTML=svg;b.append(pill,el('span',label));
-    if(badge){const bd=el('span',String(badge),'gme-badge');bd.setAttribute('aria-label',badge+' repasos vencidos');b.append(bd)}
-    return b;
-  };
-  navInner.append(
-    mkTab('Curso',GME_SVG.temple,true,()=>onShowMap?onShowMap():scrollToId('gme-ruta')),
-    mkTab('Repaso',GME_SVG.repeat,false,()=>{if(due.length)scrollToId('gme-repaso');else{sfx('locked');lockNote.hidden=false;lockNote.textContent='Sin repasos vencidos hoy: tu memoria va al día. Sigue con la conversación de hoy y vuelve mañana.';scrollToId('gme-ruta')}},due.length), /* ciclo 37: Repaso sin vencidos lo dice, no calla */
-    mkTab('Método',GME_SVG.book,false,()=>scrollToId('gme-metodo',true)));
-  nav.append(navInner);page.append(nav);
+  const onHome=()=>{sfx('tab');document.querySelector('#scroll')?.scrollTo(0,0)};
+  page.append(gmeTabbar({map:false,onHome,onRoute:onShowMap,openMenu,due:due.length}));
   top.id='gme-top';
 }
 
@@ -132,16 +122,89 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
    timeline numerada con miniaturas cinematográficas y cierre con micrófono vintage. */
 const GME_WEEK1_TITLES={1:'Saludar y preguntar',2:'Hola, me llamo…',3:'Precio y entrega',4:'Pedir comida',5:'Viajar en metro',6:'Pedir direcciones'};
 const GME_WEEK_SUB=['Esta semana aprendes a atender a un cliente.','Cuentas tu día, tu pasado y tus planes.','Conversas, opinas y negocias.','Todo mezclado, a velocidad real.'];
-function gmeTabbar({onCurso,onRepaso,onMetodo,due=0}){
+// Una sola barra para el curso y el mapa. Los diálogos conservan la posición de origen.
+function gameIcon(index){
+  const frame=el('span',undefined,'gme-toy');
+  frame.setAttribute('aria-hidden','true');
+  const img=el('img');img.alt='';img.draggable=false;
+  img.src='./assets/ganar-mas-espacio/menu-retos.webp';
+  img.style.left=-(index%3)*100+'%';
+  img.style.top=-Math.floor(index/3)*100+'%';
+  frame.append(img);return frame;
+}
+function gmeTabbar({map,onHome,onRoute,openMenu,due}){
   const nav=el('nav',undefined,'gme-tabbar');nav.setAttribute('aria-label','Navegación del curso');
   const inner=el('div');
-  const mk=(label,svg,on,fn,badge)=>{const b=btn(undefined,fn,'gme-tab'+(on?' on':''));if(on)b.setAttribute('aria-current','page');
-    const pill=el('span',undefined,'pill');pill.innerHTML=svg;b.append(pill,el('span',label));
-    if(badge){const bd=el('span',String(badge),'gme-badge');bd.setAttribute('aria-label',badge+' repasos vencidos');b.append(bd)}return b};
-  inner.append(mk('Curso',GME_SVG.temple,true,onCurso),mk('Repaso',GME_SVG.repeat,false,onRepaso,due),mk('Método',GME_SVG.book,false,onMetodo));
+  const entries=[
+    ['Inicio',onHome],['Ruta',onRoute],
+    ['Repaso',()=>openMenu('review')],['Método',()=>openMenu('guide')]
+  ];
+  entries.forEach(([name,run],i)=>{
+    const b=btn(undefined,run,'gme-tab');
+    b.append(gameIcon(i),el('span',name));
+    if(i===(map?1:0)){b.classList.add('on');b.setAttribute('aria-current','page')}
+    if(i>1)b.setAttribute('aria-haspopup','dialog');
+    if(i===2&&due)b.append(el('span',String(due),'gme-badge'));
+    inner.append(b);
+  });
   nav.append(inner);return nav;
 }
-function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
+
+function courseMenu(page,{type,day,due,onOpenDay,storage,showMap,onBack,showMethod}){
+  stopCourseVoice();sfx('modalOpen');
+  const dialog=el('dialog',undefined,'gme-sheet');
+  const heading=el('h2',type==='review'?'Elige un reto':type==='guide'?'Cómo aprender':'Menú del curso');
+  heading.id='gme-sheet-title';dialog.setAttribute('aria-labelledby',heading.id);
+  const close=btn('×',()=>dialog.close(),'gme-dismiss');close.setAttribute('aria-label','Cerrar menú');
+  const head=el('header');head.append(heading,close);dialog.append(head);
+  function item(icon,label,detail,run){
+    const row=btn(undefined,()=>{dialog.close('go');run()},'gme-choice');
+    const text=el('span');text.append(el('strong',label),el('small',detail));
+    row.append(gameIcon(icon),text);row.insertAdjacentHTML('beforeend',GME_SVG.chev);dialog.append(row);
+    return row;
+  }
+  const challenges=()=>{
+    item(6,'Une las parejas','Conecta cuatro traducciones',()=>onOpenDay(day,'pairs'));
+    item(4,'Afina el oído','Escucha y elige la frase',()=>onOpenDay(day,'ear'));
+  };
+  if(type==='review'){
+    dialog.append(el('p',due.length?'Repasos pendientes · '+due.length:'Sin repasos vencidos hoy. Practica a tu ritmo.'));
+    for(const card of due.slice(0,5))item(2,'Repasar el día '+card.day,GME_TITLES[card.day-1],()=>onOpenDay(card.day,'review'));
+    challenges();
+  }else if(type==='guide'){
+    for(const [index,question,answer] of [
+      [5,'¿Cómo escucho una frase?','Toca Escuchar o Más lento. En Por partes puedes oír cada fragmento por separado.'],
+      [6,'¿Qué pasa si fallo?','Prueba otra vez. En los retos, la última frase que fallaste vuelve primero al jugar otra ronda.'],
+      [2,'¿Qué se guarda?','Los retos sirven para practicar. Al completar un episodio por primera vez recibes sus XP y avanzas en la ruta.']
+    ]){
+      const tip=el('details');const summary=el('summary',question);
+      summary.prepend(gameIcon(index));tip.append(summary,el('p',answer));
+      tip.ontoggle=()=>{if(tip.open)sfx('pop')};dialog.append(tip);
+    }
+    item(3,'Ver el método completo','Aprendizaje, memoria y voz',showMethod);
+  }else{
+    item(1,'Tu ruta','Ver las 30 conversaciones',showMap);
+    challenges();
+    let enabled=true;
+    try{enabled=storage.getItem('kelo-ganar-mas-cine-sound')!=='off'}catch{}
+    const sound=btn(undefined,()=>{
+      enabled=!enabled;setEffects(enabled);
+      try{storage.setItem('kelo-ganar-mas-cine-sound',enabled?'on':'off')}catch{}
+      paint();if(enabled)sfx('matchOk');
+    },'gme-choice');
+    const toggle=el('strong',undefined,'gme-toggle');
+    sound.setAttribute('role','switch');sound.setAttribute('aria-label','Efectos de sonido');
+    function paint(){toggle.textContent=enabled?'Sí':'No';sound.setAttribute('aria-checked',String(enabled))}
+    sound.append(gameIcon(5),el('strong','Efectos de sonido'),toggle);paint();dialog.append(sound);
+    item(0,'Volver a la Academia','Salir del curso',onBack);
+  }
+  dialog.addEventListener('close',()=>{if(dialog.returnValue!=='go')sfx('modalClose');dialog.remove()});
+  dialog.addEventListener('click',event=>{
+    if(event.target===dialog&&event.clientY<dialog.getBoundingClientRect().top)dialog.close();
+  });
+  page.append(dialog);dialog.showModal();
+}
+function gmeMap({cur,plan30d,due,onBack,onOpenDay,openMenu}){
   const wrap=el('div',undefined,'gme-map');wrap.setAttribute('aria-label','Tu ruta de 30 conversaciones');
   const top=el('header',undefined,'gme-top');
   const back=btn(undefined,onBack,'gme-menu');back.setAttribute('aria-label','Volver al curso');back.innerHTML=GME_SVG.chevLeft;
@@ -159,8 +222,8 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
    const gold=el('section',undefined,'gm-gold-path');gold.setAttribute('aria-label','Tu camino en oro: '+goldDone+' de 30 días iluminados');
    const track=el('div',undefined,'gm-gold-track');const fill=el('span',undefined,'gm-gold-fill');
    fill.style.width=Math.round(goldDone/30*100)+'%';track.append(fill);
-   gold.append(el('p','✨ Tu camino en oro · '+goldDone+' de 30 días iluminados','gm-gold-title'),track,
-     el('p',goldDone>=30?'Toda la ruta brilla: la iluminaste tú.':'Lo dorado ya es tuyo. Lo que sigue espera en penumbra, a un día de encenderse.','gm-gold-txt'));
+   gold.append(el('p','Tu camino en oro · '+goldDone+' de 30','gm-gold-title'),track,
+     el('p',goldDone>=30?'Toda la ruta brilla: la iluminaste tú.':'Completa el episodio de hoy para abrir el siguiente.','gm-gold-txt'));
    wrap.append(gold);}
   let week=Math.min(4,Math.ceil(Math.min(Math.max(cur,1),30)/7));
   const lockNote=el('p','','gme-week-sub');lockNote.setAttribute('role','status');lockNote.hidden=true; /* ciclo 33 */
@@ -200,9 +263,10 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
     }
     body.append(list);if(week===4){const bonusHead=el('div',undefined,'gme-week-head');bonusHead.append(el('h2','Bonus empleo'));const a=el('a',undefined,'gme-tl-card');a.href='https://youtu.be/s68h5QU5NtI';a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Ver en YouTube: Si te aprendes estas 10 frases, en 30 días pasas tu entrevista en inglés (no digas "I need job")');const img=el('img');img.src='https://i.ytimg.com/vi/s68h5QU5NtI/hqdefault.jpg';img.alt='';img.loading='lazy';const texts=el('span',undefined,'gme-tl-texts');texts.append(el('strong','Si te aprendes estas 10 frases, en 30 días pasas tu entrevista en inglés (no digas "I need job")'),el('span','Video en YouTube · Bonus empleo'));a.append(img,texts,el('span','▶','gme-tl-state'));body.append(bonusHead,a);const bonusDineroHead=el('div',undefined,'gme-week-head');bonusDineroHead.append(el('h2','Bonus dinero'));const dineroA=el('a',undefined,'gme-tl-card');dineroA.href='https://youtu.be/PdROZfI3LIQ';dineroA.target='_blank';dineroA.rel='noopener';dineroA.setAttribute('aria-label','Ver en YouTube: 10 frases y en un mes abres tu cuenta de banco en inglés sin pagar de más');const dineroImg=el('img');dineroImg.src='https://i.ytimg.com/vi/PdROZfI3LIQ/hqdefault.jpg';dineroImg.alt='';dineroImg.loading='lazy';const dineroTexts=el('span',undefined,'gme-tl-texts');dineroTexts.append(el('strong','10 frases y en un mes abres tu cuenta de banco en inglés sin pagar de más'),el('span','Video en YouTube · Bonus dinero'));dineroA.append(dineroImg,dineroTexts,el('span','▶','gme-tl-state'));body.append(bonusDineroHead,dineroA);const bonusFamiliaHead=el('div',undefined,'gme-week-head');bonusFamiliaHead.append(el('h2','Bonus familia'));const familiaA=el('a',undefined,'gme-tl-card');familiaA.href='https://youtu.be/aq0VvJhqDaY';familiaA.target='_blank';familiaA.rel='noopener';familiaA.setAttribute('aria-label','Ver en YouTube: 10 frases y en un mes hablas inglés en la escuela de tu hijo (no digas "my son is in problem")');const familiaImg=el('img');familiaImg.src='https://i.ytimg.com/vi/aq0VvJhqDaY/hqdefault.jpg';familiaImg.alt='';familiaImg.loading='lazy';const familiaTexts=el('span',undefined,'gme-tl-texts');familiaTexts.append(el('strong','10 frases y en un mes hablas inglés en la escuela de tu hijo (no digas "my son is in problem")'),el('span','Video en YouTube · Bonus familia'));familiaA.append(familiaImg,familiaTexts,el('span','▶','gme-tl-state'));body.append(bonusFamiliaHead,familiaA);}
   };
-  for(let wk=1;wk<=4;wk++){const t=btn(undefined,()=>{week=wk;paint()},'gme-week-tab');t.setAttribute('role','tab');t.append(el('span','Semana '+wk),el('span',undefined,'gme-week-bar'));tabs.append(t)}
+  for(let wk=1;wk<=4;wk++){const t=btn(undefined,()=>{sfx('tab');lockNote.hidden=true;week=wk;paint()},'gme-week-tab');t.setAttribute('role','tab');t.append(el('span','Semana '+wk),el('span',undefined,'gme-week-bar'));tabs.append(t)}
   wrap.append(tabs,lockNote,body);
-  wrap.append(gmeTabbar({due,onCurso:()=>document.querySelector('#scroll')?.scrollTo({top:0,behavior:'smooth'}),onRepaso:()=>{if(due){onBack();scrollToId('gme-repaso')}else{sfx('locked');lockNote.hidden=false;lockNote.textContent='Sin repasos vencidos hoy: tu memoria va al día. Sigue con la conversación de hoy y vuelve mañana.';lockNote.scrollIntoView({behavior:'smooth',block:'center'})}} /* ciclo 46: Repaso sin vencidos en el mapa también lo dice, no calla ni te saca del mapa */,onMetodo:()=>{onBack();scrollToId('gme-metodo',true)}}));
+  const onRoute=()=>{sfx('tab');document.querySelector('#scroll')?.scrollTo(0,0)};
+  wrap.append(gmeTabbar({map:true,onHome:onBack,onRoute,openMenu,due}));
   paint();
   return wrap;
 }
@@ -233,7 +297,7 @@ export function gmePaso2Data(day,profile){
   return{title:d.title,say,phrase:voice,phraseEs,parts};
 }
 // Las rondas son opcionales. Sólo el reproductor de la lección acredita XP.
-function practiceGame(phrases,play,hear,stop,voiceEnabled){
+function practiceGame(phrases,play,hear,stop,voiceEnabled,entry){
   const practice=el('details',undefined,'gme-practice');
   const summary=el('summary');
   const art=el('img');art.src='./assets/ganar-mas-espacio/kelffren-retos.webp';art.alt='';
@@ -245,11 +309,15 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled){
   const modes=el('div',undefined,'gme-modes');
   const pairs=btn('Parejas',()=>{if(mode!=='pairs')round('pairs')});
   const ear=btn('De oído',()=>{if(mode!=='ear')round('ear')});
-  modes.append(pairs,ear);
+  pairs.prepend(gameIcon(6));ear.prepend(gameIcon(4));modes.append(pairs,ear);
   const meter=el('div',undefined,'gme-pair-meter');
   meter.setAttribute('aria-hidden','true');
   const score=el('p',undefined,'gme-pair-score');score.setAttribute('role','status');
   const board=el('div',undefined,'gme-board');
+  function feedback(good,message){
+    score.dataset.result=good?'yes':'no';
+    score.replaceChildren(gameIcon(good?7:8),el('span',message));
+  }
   const next=btn('Otra ronda',()=>round(mode),'gme-start');
   const switchMode=btn('',()=>round(mode==='pairs'?'ear':'pairs'),'gme-switch');
   panel.append(modes,meter,score,board,next,switchMode);
@@ -280,7 +348,7 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled){
   }
   function finish(){
     won=true;banner();
-    score.textContent=firstTry+' de '+hits+' al primer intento. '+(errors?'Las más difíciles vuelven primero.':'¡Todas a la primera!');
+    feedback(true,firstTry+' de '+hits+' al primer intento. '+(errors?'Las más difíciles vuelven primero.':'¡Todas a la primera!'));
     next.hidden=switchMode.hidden=false;
     switchMode.textContent=mode==='pairs'?'Probar de oído':'Jugar a las parejas';
     practice.scrollIntoView({block:'start'});
@@ -290,7 +358,7 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled){
     mode=type;won=false;hits=errors=firstTry=0;
     pairs.setAttribute('aria-pressed',String(type==='pairs'));
     ear.setAttribute('aria-pressed',String(type==='ear'));
-    board.replaceChildren();
+    delete score.dataset.result;board.replaceChildren();
     next.hidden=switchMode.hidden=true;
     const pool=shuffle(phrases).sort((a,b)=>(difficult.get(b)||0)-(difficult.get(a)||0));
     // Cuatro de las cinco frases del episodio. Rotar la que quedó fuera.
@@ -323,7 +391,7 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled){
         if(pair===picked.pair){
           for(const node of [picked.b,b]){node.disabled=true;node.classList.add('matched')}
           advance(pair,!missed.has(pair));
-          score.textContent=hits+' / '+set.length+' · '+pair[1];
+          feedback(true,hits+' / '+set.length+' · '+pair[1]);
           if(hits===set.length){
             // Dejar una guía bilingüe en lugar del tablero desordenado.
             for(const pair of set)grid.append(...rows.get(pair));
@@ -333,7 +401,7 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled){
           errors++;play('wrong');
           for(const value of [pair,picked.pair]){missed.add(value);retry(value)}
           b.classList.add('miss');picked.b.classList.add('miss');
-          score.textContent='No coinciden. Prueba otra pareja.';
+          feedback(false,'No coinciden. Prueba otra pareja.');
         }
         if(side===0)hear(pair[0]);
         picked=null;
@@ -346,6 +414,7 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled){
     board.append(grid);
   }
   function listenBoard(set){
+    delete score.dataset.result;
     const current=set[hits];
     let failed=false,answered=false,ready=false;
     score.textContent='¿Qué significa lo que escuchas?';
@@ -353,9 +422,9 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled){
     const transcript=el('strong','','gme-transcript');transcript.lang='en';
     const choices=el('div',undefined,'gme-ear-choices');
     function listen(rate){
-      if(!voiceEnabled()){score.textContent='Voz silenciada. Actívala arriba o toca «Ver frase».';return}
+      if(!voiceEnabled()){delete score.dataset.result;score.textContent='Voz silenciada. Actívala arriba o toca «Ver frase».';return}
       ready=true;
-      if(!answered)score.textContent='¿Qué significa lo que escuchas?';
+      if(!answered){delete score.dataset.result;score.textContent='¿Qué significa lo que escuchas?'}
       const token=++request;
       hear(current[0],rate).then(ok=>{
         if(!ok&&token===request&&practice.open&&prompt.isConnected&&!answered)
@@ -364,7 +433,7 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled){
     }
     let request=0;
     const normal=btn('Escuchar',()=>listen(.95));
-    normal.insertAdjacentHTML('afterbegin',GME_SVG.volume);
+    normal.prepend(gameIcon(5));
     const slow=btn('Más lento',()=>listen(.65));
     const hint=btn('Ver frase',()=>{ready=true;transcript.textContent=current[0];hint.hidden=true},'gme-hint');
     prompt.append(normal,slow);
@@ -373,11 +442,11 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled){
     for(const item of options){
       const choice=btn(item[1],()=>{
         if(answered)return;
-        if(!ready){score.textContent='Toca Escuchar o Ver frase antes de elegir.';return}
+        if(!ready){feedback(false,'Toca Escuchar o Ver frase antes de elegir.');return}
         if(item!==current){
           failed=true;errors++;retry(current);
           choice.disabled=true;choice.classList.add('miss');play('wrong');
-          score.textContent='Esa opción sería «'+item[0]+'». Escucha otra vez.';
+          feedback(false,'Esa sería «'+item[0]+'». Escucha otra vez.');
           return;
         }
         answered=true;advance(current,!failed);
@@ -385,7 +454,7 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled){
         choice.classList.add('matched');hint.hidden=true;
         transcript.textContent=current[0];
         if(hits===set.length){finish();return}
-        score.textContent='¡Correcto! '+hits+' de '+set.length;
+        feedback(true,'¡Correcto! '+hits+' de '+set.length);
         const more=btn('Siguiente frase',()=>{stop();listenBoard(set)},'gme-start gme-ear-next');
         board.append(more);more.scrollIntoView({block:'nearest'});
       },'gme-pair');
@@ -393,7 +462,7 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled){
     }
     if(practice.open){practice.scrollIntoView({block:'start'});normal.focus({preventScroll:true})}
   }
-  round('pairs');
+  round(entry==='ear'?'ear':'pairs');
   practice.addEventListener('toggle',()=>{
     stop();banner();
     if(practice.open){play('select');practice.scrollIntoView({block:'start'})}
@@ -401,7 +470,7 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled){
   return practice;
 }
 
-export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
+export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue,entry='day'}){
   const data=gmePaso2Data(day,storage?readPlan(storage).profile:null);
   const flip=day%2===0; /* Kelffren alterna de lado día a día (Día 2 aprobado: izquierda) */
   const page=el('div',undefined,'gm-course gm-espacio gme-lesson');box.append(page);
@@ -468,7 +537,7 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
     (en,rate=.95)=>{
       if(!voiceOn)return Promise.resolve(false);
       stopPlayback();return gmeSpeak(en,rate);
-    },stopPlayback,()=>voiceOn);
+    },stopPlayback,()=>voiceOn,entry);
   page.append(practice);
   page.append(el('h2','Por partes','gme-parts-title'));
   const parts=el('ol',undefined,'gme-parts');
@@ -513,6 +582,11 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   page.append(rec,el('p','Escucha tu grabación y compárala con la mía.','gme-rec-caption'),status);
   const cont=btn(undefined,()=>{gone=true;stopPlayback();clearTimeout(recTimer);recTimer=null;if(recorder&&recorder.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());onContinue?.()},'gme-continue'); /* ciclo 36: seguir la lección apaga el micrófono, nunca queda abierto en otra pantalla */cont.append(el('span','Seguir la lección'));cont.insertAdjacentHTML('beforeend',GME_SVG.chev);
   practice.after(cont);
+  if(entry==='pairs'||entry==='ear'){
+    clearTimeout(welcome);
+    practice.open=true;
+    requestAnimationFrame(()=>{if(practice.isConnected)practice.scrollIntoView({block:'start'})});
+  }
   page.addEventListener('click',event=>{
     if(event.target.closest('.gme-part-row,.gme-outline-btn')) status.querySelector('audio')?.pause();
   },true);
@@ -533,9 +607,13 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
   let mapEl=null;
   const hideMap=()=>{sfx('clickNav');mapEl?.remove();mapEl=null;[...page.children].forEach(c=>c.style.display='');document.querySelector('#scroll')?.scrollTo(0,0)};
   const showMap=()=>{if(mapEl)return;stopCourseVoice();sfx('tab');[...page.children].forEach(c=>c.style.display='none');
-    mapEl=gmeMap({cur,plan30d,due:due.length,onBack:hideMap,onOpenDay,scrollToId});page.append(mapEl);
+    mapEl=gmeMap({cur,plan30d,due:due.length,onBack:hideMap,onOpenDay,openMenu});page.append(mapEl);
     document.querySelector('#scroll')?.scrollTo(0,0)};
-  gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap:showMap});
+  function openMenu(type){
+    const showMethod=()=>{if(mapEl)hideMap();scrollToId('gme-metodo',true)};
+    courseMenu(page,{type,day:Math.min(cur,30),due,onOpenDay,storage,showMap,onBack,showMethod});
+  }
+  gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap:showMap,openMenu});
 
   /* ——— PRESIÓN: ya deberías saber + atraso ——— */
   const pressure=el('section',undefined,'gm-pressure');pressure.setAttribute('aria-label','Lo que ya deberías saber');

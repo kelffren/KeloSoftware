@@ -61,6 +61,45 @@ def check():
 
 
 check()
+
+
+def tab(name):
+    p.locator(".gme-tabbar:visible").get_by_role("button", name=name).tap()
+
+
+def close_sheet():
+    tap(".gme-dismiss")
+    p.locator(".gme-sheet").wait_for(state="detached")
+
+
+tap(".gme-top .gme-menu")
+shot("menu")
+check()
+tap(".gme-sheet [role=switch]")
+assert p.locator(".gme-sheet [role=switch]").get_attribute("aria-checked") == "false"
+tap(".gme-sheet [role=switch]")
+close_sheet()
+tab("Ruta")
+tap(".gme-week-tab:nth-child(2)")
+assert p.locator(".gme-week-tab:nth-child(2)").get_attribute("aria-selected") == "true"
+shot("route")
+check()
+tab("Método")
+tap(".gme-sheet summary")
+shot("guide")
+close_sheet()
+tab("Repaso")
+shot("review")
+p.locator(".gme-sheet").get_by_text("Afina el oído").tap()
+p.locator(".gme-ear-controls").wait_for()
+shot("direct")
+assert p.locator(".gme-ear-controls").bounding_box()["y"] < 560
+tap(".gme-lesson-top .gme-menu")
+tab("Repaso")
+p.locator(".gme-sheet").get_by_text("Une las parejas").tap()
+p.locator(".gme-pair-grid").wait_for()
+check()
+tap(".gme-lesson-top .gme-menu")
 tap(".gme-start")
 shot("step")
 check()
@@ -116,6 +155,7 @@ for n in range(4):
     if n == 0:
         choices.locator("button").filter(has_not_text=correct).first.tap()
         assert choices.locator(".miss").count() == 1
+        shot("miss")
         retry = prompt
     choices.get_by_text(correct, exact=True).tap()
     assert choices.locator(".matched").count() == 1

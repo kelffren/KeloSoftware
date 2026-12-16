@@ -81,11 +81,11 @@ test('contraste WCAG AA de los pares del sistema (calculado, no a ojo)', () => {
     assert.ok(ratio(f, b) >= 4.5, `${name}: ${ratio(f, b).toFixed(2)}:1`);
 });
 
-test('cache-bust retos-2 en index y app (el iPhone no sirve la interfaz vieja)', () => {
+test('cache-bust menu3 en index y app (el iPhone no sirve la interfaz vieja)', () => {
   assert.ok(index.includes('ganar-mas-premium.css?v=dentro-1'));
-  assert.ok(index.includes('app.mjs?v=retos-2'));
-  assert.ok(app.includes('ganar-mas-ui.mjs?v=retos-2'));
-  assert.ok(app.includes('ganar-mas-player.mjs?v=retos-2'));
+  assert.ok(index.includes('app.mjs?v=menu3'));
+  assert.ok(app.includes('ganar-mas-ui.mjs?v=menu3'));
+  assert.ok(app.includes('ganar-mas-player.mjs?v=menu3'));
 });
 
 test('orden fundador 2026-12-16: fuera álbum/liga/duelo/bolsillo, dentro la lección sigue', () => {

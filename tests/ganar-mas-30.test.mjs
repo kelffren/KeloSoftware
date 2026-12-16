@@ -367,7 +367,7 @@ test('Repaso sin vencidos lo dice, no calla (ciclo 37 bucle curso)', async () =>
   const { readFileSync } = await import('node:fs');
   const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
   assert.ok(ui.includes('Sin repasos vencidos hoy'), 'aviso visible al tocar Repaso sin vencidos');
-  assert.ok(ui.includes('Repaso sin vencidos lo dice, no calla'), 'marcador ciclo 37');
+  assert.ok(ui.includes("['Repaso',()=>openMenu('review')]") && ui.includes("onOpenDay(day,'pairs')"), 'Repaso abre retos aunque no haya vencidos');
 });
 
 test('micrófono tras terminar el curso no muere (ciclo 38 bucle curso)', async () => {
@@ -433,7 +433,7 @@ test('salir de Paso 2 grabando apaga el micrófono (ciclo 45 bucle curso)', asyn
 test('Repaso sin vencidos en el mapa también lo dice (ciclo 46 bucle curso)', async () => {
   const { readFileSync } = await import('node:fs');
   const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
-  assert.ok(ui.includes('Repaso sin vencidos en el mapa también lo dice'), 'marcador ciclo 46');
+  assert.ok(ui.includes('gmeTabbar({map:true,onHome:onBack,onRoute,openMenu,due})'), 'el mapa comparte el menú de repaso');
   assert.ok(!ui.includes("scrollToId(due?'gme-repaso':'gme-ruta')"), 'fuera el toque Repaso mudo en el mapa');
 });
 

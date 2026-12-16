@@ -1,4 +1,4 @@
-import { courseVoice, stopCourseVoice } from './ganar-mas-audio.mjs?v=1';
+import { courseVoice, stopCourseVoice } from './ganar-mas-audio.mjs?v=menu3';
 // «Inglés para Ganar Más» — KELFFREN TE EXPLICA EN CADA PANTALLA (orden del fundador 2026-12-10:
 // «en cada página una breve explicación con voz en español, y en nativo inglés cuando pronuncie
 // alguna frase; mi avatar ahí explicando para que el alumno siempre se sienta acompañado, aunque
