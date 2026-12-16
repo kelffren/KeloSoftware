@@ -202,7 +202,7 @@ test('mecánica distinta diaria alternando (ciclo 8 bucle curso): ordenar impar,
 test('pago rápido en el gancho (ciclo 9 bucle curso): frase de hoy audible antes de empezar', async () => {
   const { readFileSync } = await import('node:fs');
   const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
-  assert.ok(player.includes('La frase que te salva hoy está tapada'), 'pago en el gancho, tapado con «?» desde la mejora 1/50');
+  assert.ok(player.includes('Escucha y recuerda'), 'pago en el gancho, tapado con «?» desde la mejora 1/50');
   assert.ok(player.includes('Escuchar mi frase'), 'botón de audio en el gancho');
 });
 
@@ -531,8 +531,8 @@ test('mejora 5/50: primera victoria en el gancho tocando tu frase (enganche)', a
   const { readFileSync } = await import('node:fs');
   const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
   assert.ok(player.includes('mejora 5/50 enganche'), 'marcador mejora 5');
-  assert.ok(player.includes('Tu primera victoria de hoy') && player.includes('¡Primera victoria!'), 'victoria inmediata visible');
-  assert.ok(player.includes('Sin castigo: toca la que destapaste'), 'fallar no castiga');
+  assert.ok(player.includes('Primer reto') && player.includes('¡Eso es!'), 'victoria inmediata visible');
+  assert.ok(player.includes('Esta significa'), 'fallar no castiga');
 });
 
 test('mejora 6/50: elección A/B que adapta el ejemplo (enganche)', async () => {
@@ -909,7 +909,7 @@ test('ciclo 57: entrada KeloLingo, la frase suena sola al entrar al Paso 2 (secu
   const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
   assert.ok(ui.includes('ciclo 57 enganche'), 'ciclo 57 enganche');
-  assert.ok(ui.includes('Escúchala: suena sola al entrar'), 'chip visible de entrada');
+  assert.ok(ui.includes('Escucha y repite en voz alta'), 'chip visible de entrada');
   assert.ok(ui.includes('voiceOn&&page.isConnected'), 'no suena si silencias o sales');
   assert.ok(css.includes('.gm-autoplay-chip{'), '.gm-autoplay-chip{');
 });

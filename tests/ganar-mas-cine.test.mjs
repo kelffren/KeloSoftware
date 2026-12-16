@@ -112,9 +112,12 @@ test('nunca dos voces encima: una explicación nueva cancela la anterior', async
 });
 
 test('Kelffren acompaña en cada pantalla: mapa, portada y todos los pasos del episodio', () => {
-  assert.match(ui, /function companion\(/);
-  assert.match(ui, /companion\(storage,'saludo'/);       // portada
-  assert.match(ui, /companion\(storage,doneDays/);        // mapa del curso
+  const home = ui.slice(ui.indexOf('function gmeHome('), ui.indexOf('function gmeMap('));
+  const map = ui.slice(ui.indexOf('function gmeMap('), ui.indexOf('function gmePaso2Data('));
+  for (const screen of [home, map]) {
+    assert.match(screen, /kelffren-avatar\.webp/);
+    assert.match(screen, /top\.append\(.*brand,avatar\)/);
+  }
   assert.match(player, /narratorControls\(narrator/);     // controles en el episodio
   assert.match(player, /defaultExplain/);                 // explicación por paso
   assert.match(player, /Congelo el momento\. Esta frase significa/); // deconstrucción hablada

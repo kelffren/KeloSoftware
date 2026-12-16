@@ -7,7 +7,7 @@
 // propia clave (ganar-mas-days.mjs). Nada se migra y nadie pierde progreso.
 import {el,button as btn,icon,artImage} from './ui.mjs';
 import {COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
-import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText,routeStreak,readActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
+import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeDay,personalizeText,routeStreak,readActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-1';
 import {sfx, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=1';
 export {leaveCourseAudio};
@@ -85,8 +85,8 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
     const epText=el('div',undefined,'gme-episode-text');
     epText.append(el('p','EPISODIO '+String(day).padStart(2,'0'),'gme-ep-kicker'),el('h2',GME_TITLES[day-1]),el('p',day===1?'Hoy atiendes a tu primer cliente en inglés.':dayCur.hook.split('. ')[0]+'.','gme-ep-hook'));
     /* mejora 8/50 enganche: continuar donde ibas en un toque desde la portada, con tu punto exacto */
-    let resumeStep=0;try{const v=JSON.parse(localStorage.getItem('kelo-ganar-mas-resume-v1')||'null');if(v&&v.day===day&&v.step>0&&v.step<9)resumeStep=v.step}catch{}
-    const start=btn(undefined,()=>onOpenDay?.(day,'day'),'gme-start'+(resumeStep?' gme-resume':''));start.innerHTML=GME_SVG.play;
+    let resumeStep=0;try{const v=JSON.parse(localStorage.getItem('kelo-ganar-mas-resume-v1')||'null');if(v&&v.day===day&&Number.isInteger(v.step)&&v.step>0&&v.step<9)resumeStep=v.step}catch{}
+    const start=btn(undefined,()=>onOpenDay?.(day,resumeStep?'resume':'day'),'gme-start'+(resumeStep?' gme-resume':''));start.innerHTML=GME_SVG.play;
     start.append(el('span',resumeStep?'Seguir donde ibas · paso '+(resumeStep+1)+' de 10':'Empezar lección'));
     if(resumeStep)epText.append(el('p','Saliste a mitad y tu punto exacto te espera. Un toque y sigues.','gme-ep-hook'));
     epText.append(start);ep.append(epImg,el('div',undefined,'gme-episode-shade'),epText);page.append(ep);
@@ -232,6 +232,71 @@ export function gmePaso2Data(day,profile){
   if(say.length<70&&sent[1]&&(say+' '+sent[1]).length<=112)say+=' '+sent[1];
   return{title:d.title,say,phrase:voice,phraseEs,parts};
 }
+// Una ronda no modifica el examen, los XP ni la programación de repaso.
+function pairGame(phrases,play,hear){
+  const panel=el('section',undefined,'gme-pairs');
+  const title=el('h2','Encuentra la traducción');
+  const score=el('p',undefined,'gme-pair-score');score.setAttribute('role','status');
+  const grid=el('div',undefined,'gme-pair-grid');
+  const meter=el('div',undefined,'gme-pair-meter');
+  meter.setAttribute('aria-hidden','true');
+  const next=btn('Otra ronda',round,'gme-start');
+  const shuffle=items=>{
+    const out=[...items];
+    for(let i=out.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [out[i],out[j]]=[out[j],out[i]];
+    }
+    return out;
+  };
+  let reserve;
+  function round(){
+    const pool=shuffle(phrases);
+    // Cada día tiene cinco frases. La que faltó sale en la siguiente ronda.
+    if(reserve&&pool[4]===reserve)[pool[0],pool[4]]=[pool[4],pool[0]];
+    reserve=pool[4];
+    const set=pool.slice(0,4);
+    meter.replaceChildren(...set.map(()=>el('span')));
+    const right=shuffle(set);
+    if(right.every((item,i)=>item===set[i]))right.push(right.shift());
+    let picked=null,hits=0,misses=0;
+    next.hidden=true;
+    grid.replaceChildren();
+    score.textContent='0 / '+set.length+' · Toca una frase y su traducción.';
+    function tile(pair,side){
+      const b=btn(pair[side],()=>{
+        grid.querySelectorAll('.miss').forEach(x=>x.classList.remove('miss'));
+        if(side===0)hear(pair[0]);else play('tokenPlace');
+        picked?.b.setAttribute('aria-pressed','false');
+        if(!picked||picked.side===side){
+          picked=picked?.b===b?null:{b,pair,side};
+          b.setAttribute('aria-pressed',String(!!picked));
+          return;
+        }
+        if(pair===picked.pair){
+          meter.children[hits++].classList.add('filled');
+          for(const node of [picked.b,b]){node.disabled=true;node.classList.add('matched')}
+          const done=hits===set.length;
+          play(done?'kelo.sfx.finish':'kelo.sfx.correct');
+          score.textContent=hits+' / '+set.length+' · '+(done?(misses?'¡Ronda completa!':'¡Ronda perfecta!'):'¡Bien! '+pair[1]);
+          if(done){next.hidden=false;next.scrollIntoView({block:'nearest'})}
+        }else{
+          misses++;play('wrong');
+          b.classList.add('miss');picked.b.classList.add('miss');
+          score.textContent=hits+' / '+set.length+' · No coinciden. Prueba otra pareja.';
+        }
+        picked=null;
+      },'gme-pair');
+      b.lang=side?'es':'en';b.setAttribute('aria-pressed','false');
+      return b;
+    }
+    set.forEach((pair,i)=>grid.append(tile(pair,1),tile(right[i],0)));
+    if(panel.isConnected){grid.firstChild.focus({preventScroll:true});title.scrollIntoView({block:'nearest'})}
+  }
+  panel.append(el('p','PRÁCTICA RÁPIDA','gme-eyebrow'),title,meter,score,grid,next);
+  round();return panel;
+}
+
 export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   const data=gmePaso2Data(day,storage?readPlan(storage).profile:null);
   const flip=day%2===0; /* Kelffren alterna de lado día a día (Día 2 aprobado: izquierda) */
@@ -291,8 +356,20 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   const slower=btn(undefined,()=>{if(voiceOn)gmeSpeak(data.phrase,.65,host)},'gme-outline-btn');slower.innerHTML=GME_SVG.gauge;slower.append(el('span','Más lento'));
   listenRow.append(listen,slower);page.append(listenRow,host);
   /* ciclo 57 enganche: entrada tipo KeloLingo, la frase suena sola al entrar al Paso 2 (tras el toque que abrió la lección) y Kelffren te pide repetirla; si silencias o sales antes, no suena */
-  const autoChip=el('p','Escúchala: suena sola al entrar. Repítela en voz alta.','gm-autoplay-chip');autoChip.setAttribute('role','status');page.append(autoChip);
-  setTimeout(()=>{if(voiceOn&&page.isConnected){phrase.classList.add('gm-autoplay-pulse');gmeSpeak(data.phrase,.95,host);setTimeout(()=>phrase.classList.remove('gm-autoplay-pulse'),2600)}},450);
+  const autoChip=el('p','Escucha y repite en voz alta.','gm-autoplay-chip');autoChip.setAttribute('role','status');page.append(autoChip);
+  const welcome=setTimeout(()=>{if(voiceOn&&page.isConnected){phrase.classList.add('gm-autoplay-pulse');gmeSpeak(data.phrase,.95,host);setTimeout(()=>phrase.classList.remove('gm-autoplay-pulse'),2600)}},450);
+  page.addEventListener('click',()=>clearTimeout(welcome),{capture:true,once:true});
+  const practice=el('details',undefined,'gme-practice');
+  const summary=el('summary','Une las parejas');
+  summary.append(el('span','Ronda rápida'));
+  practice.append(summary,pairGame(personalizeDay(DAYS[day-1],storage?readPlan(storage).profile:null).phrases,
+    effect=>{if(voiceOn)sfx(effect)},
+    en=>{if(voiceOn){stopPlayback();gmeSpeak(en,.95,host)}}));
+  practice.addEventListener('toggle',()=>{
+    stopPlayback();
+    if(practice.open)practice.scrollIntoView({block:'start'});
+  });
+  page.append(practice);
   page.append(el('h2','Por partes','gme-parts-title'));
   const parts=el('ol',undefined,'gme-parts');
   for(const [en,es] of data.parts){
@@ -335,7 +412,7 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   const recLabel=el('span','Grabar mi voz');rec.append(recIcon,recLabel);
   page.append(rec,el('p','Escucha tu grabación y compárala con la mía.','gme-rec-caption'),status);
   const cont=btn(undefined,()=>{gone=true;stopPlayback();clearTimeout(recTimer);recTimer=null;if(recorder&&recorder.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());onContinue?.()},'gme-continue'); /* ciclo 36: seguir la lección apaga el micrófono, nunca queda abierto en otra pantalla */cont.append(el('span','Seguir la lección'));cont.insertAdjacentHTML('beforeend',GME_SVG.chev);
-  page.append(cont);
+  practice.after(cont);
   page.addEventListener('click',event=>{
     if(event.target.closest('.gme-part-row,.gme-outline-btn')) status.querySelector('audio')?.pause();
   },true);

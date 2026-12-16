@@ -1,0 +1,35 @@
+{
+  "task": "20261216-codex-academy-ritmo-a813",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/academy-ritmo-a813",
+  "base": "9910cfc7975999b51ff2a91b2d7c102a39119113",
+  "summary": "Mejorar la experiencia móvil y continuidad de las prácticas de Inglés para la vida real",
+  "paths": [
+    "docs/agent-ledger/entries/20261216-codex-academy-ritmo-a813/0001.json",
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ritmo.css",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-30.test.mjs",
+    "tests/ganar-mas-cine.test.mjs",
+    "tests/ganar-mas-explica.test.mjs",
+    "tests/ganar-mas-ritmo.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261216-codex-academy-ritmo-a813/"
+  ],
+  "changes": [
+    "Integrado #682. Se retiró la propuesta de pestañas y se trasladó la ronda al interior del episodio. Corregidos el desbordamiento en móvil, la reanudación, los XP visibles y el acceso al siguiente día."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Validar audio, reanudación, parejas y recorrido al día 2 en Chromium y WebKit.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-16T06:50:46.904Z",
+  "previous": "51ecc674875ec850b1cdb2b2a54d74ea3b19f48e18522bbdc45a61ff0cc7c207"
+}
