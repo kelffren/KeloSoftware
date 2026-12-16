@@ -1200,3 +1200,9 @@
 .gm-you-avatar{position:absolute;top:6px;right:6px;z-index:4;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffe9b0,#c9a24b);color:#1c1408;font:900 16px system-ui;box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7)}
 .gm-you-edit{position:absolute;top:44px;right:8px;z-index:4;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,217,138,.8);background:rgba(20,14,6,.72);color:#ffd98a;font-size:14px;cursor:pointer}
 .gm-you-input{width:110px;border-radius:8px;border:1px solid #c9a24b;background:#1c1408;color:#ffe9b0;padding:4px 7px;font:800 13px system-ui;text-transform:uppercase}
+/* WOW 15/100 escena viva: el cliente sonríe de verdad cuando aciertas, mejillas y rebote leve */
+.gm-smile .gm-mouth{opacity:1;top:50.5%;width:22%;height:9%;background:transparent;border-bottom:4px solid #7c3f34;border-radius:0 0 999px 999px;animation:none;transform:translateX(-50%)}
+.gm-fig.gm-smile{animation:gm-smile-bob .6s ease 2}
+.gm-smile .gm-fig-art{filter:drop-shadow(0 0 16px rgba(255,214,140,.8)) drop-shadow(0 16px 22px rgba(0,0,0,.55))}
+@keyframes gm-smile-bob{0%,100%{translate:0 0}40%{translate:0 -5px}}
+@media (prefers-reduced-motion:reduce){.gm-fig.gm-smile{animation:none}}
