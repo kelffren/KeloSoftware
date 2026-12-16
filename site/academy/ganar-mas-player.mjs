@@ -327,6 +327,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (kind === 'fallo') resetCombo();
     if (kind === 'fallo') sessionFails++;
     react(kind === 'acierto' ? 'celebra' : 'piensa');
+    if (kind === 'acierto') { charFig.classList.add('gm-smile'); later(() => charFig.classList.remove('gm-smile'), 2600); } /* WOW 15/100 el cliente sonríe si aciertas */
     reactFx(kind);
     if (kind === 'acierto') sparkleBurst();
     if (kind === 'acierto') pulseFx('acierto'); // mejora 49/50: se siente en la mano y se ve
