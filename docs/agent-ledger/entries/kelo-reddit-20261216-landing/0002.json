@@ -1,0 +1,21 @@
+{
+  "task": "kelo-reddit-20261216-landing",
+  "agent": "muse",
+  "branch": "seo/reddit-landing",
+  "seq": 2,
+  "time": "2026-12-16T11:49:49.332423-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Landing /reddit/ libro gratis via /libro/?ref=reddit + sitemap/llms",
+  "changes": [
+    "site/reddit/index.html",
+    "sitemap +1",
+    "llms +1"
+  ],
+  "tests": [
+    "canonical/meta/OG",
+    "CTA flujo existente libro",
+    "UTM no rompe: beacon origen"
+  ],
+  "next": "Verificar en vivo 200 + captura movil/escritorio"
+}
