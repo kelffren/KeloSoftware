@@ -1,0 +1,24 @@
+{
+  "task": "20261216-codex-academy-voz-971d",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/academy-voz-971d",
+  "base": "73b2b86861cb1ad0b5d48edd0f6636f8a4f4c848",
+  "summary": "Voz y efectos en Inglés para la vida real, 30 días",
+  "paths": [
+    "site/academy/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-16T02:58:45.433Z",
+  "previous": null
+}

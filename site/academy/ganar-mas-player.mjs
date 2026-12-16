@@ -16,17 +16,14 @@
 // tarjeta como repasada. Entradas: (box, {day, storage, mode, onExit, onDone}). Salida: función dispose() que
 // limpia temporizadores, reconocimiento de voz y micrófono. La voz NUNCA se sube: la grabación vive en un
 // ObjectURL local y las métricas se calculan con WebAudio en el propio equipo.
-// Audio de las frases: primero el clip generado de la casa (playSpeech); si la frase no tiene clip, voz del
-// dispositivo (speechSynthesis) eligiendo una voz en-US — el patrón robusto de Word Rush, nunca silencio mudo.
-// Prueba: tests/ganar-mas-premium-browser.py (recorrido 390×844) y tests/ganar-mas-30.test.mjs (modelo puro).
+// Los clips del curso comparten reproductor con Paso 2 y con el narrador.
+import { courseVoice, stopCourseVoice, prepareMic, warmEffects, setEffects, sfx } from './ganar-mas-audio.mjs?v=1';
 import { el, button as btn, icon, celebrate, countUp } from './ui.mjs';
-import { playSpeech, unlockAudio } from '../shared/kelo-visual/src/speech.js';
-import { sfx } from './sfx.mjs';
 import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, recordRouteActivity, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=escena-premium-1';
 import { EPISODES, THEMES, STEP_SCENE, KELFFREN, SCRIPT, LOCATIONS, shortWho, tipFor, actOf, characterArt, protagonistArt, setArt } from './ganar-mas-cine.mjs?v=escena-premium-1';
 import { createKelffrenScene } from '../assets/kelffren-escena/scene-player.mjs';
-import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=escena-premium-1';
+import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=voz30-1';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -37,37 +34,12 @@ function shuffledIdx(len) {
 
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** Voz del dispositivo como respaldo (cuando la frase no tiene clip generado): elige voz en-US y nunca falla en silencio. */
-function ttsSpeak(text, rate = 1) {
-  return new Promise(resolve => {
-    try {
-      const ss = globalThis.speechSynthesis;
-      if (!ss) return resolve(false);
-      /* ciclo 56 voces: sin cancel() justo antes de speak() (en iPhone sale mudo); solo cortar si ya habla */
-      const wasSpeaking = !!(ss.speaking || ss.pending);
-      if (wasSpeaking) ss.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US'; u.rate = rate;
-      const pick = () => { const v = ss.getVoices().find(v => /^en[-_]US/i.test(v.lang)) || ss.getVoices().find(v => /^en/i.test(v.lang)); if (v) u.voice = v; };
-      pick();
-      if (!u.voice && ss.getVoices().length === 0) ss.addEventListener('voiceschanged', pick, { once: true });
-      const done = ok => resolve(ok);
-      u.onend = () => done(true); u.onerror = () => done(false);
-      setTimeout(() => done(true), 9000);
-      const go = () => { try { ss.resume?.(); ss.speak(u); } catch { resolve(false); } };
-      if (wasSpeaking) setTimeout(go, 90); else go();
-    } catch { resolve(false); }
-  });
-}
-/** Habla una frase: clip de la casa si existe; si no, TTS del dispositivo. Devuelve true si sonó algo. */
-export async function speakPhrase(text, rate = 1) {
-  unlockAudio(globalThis.window);
-  const clipped = await playSpeech(text, 'en-US', { rate }).catch(() => false);
-  if (clipped) return true;
-  return ttsSpeak(text, rate);
+export function speakPhrase(text, rate = 1, automatic = false) {
+  return courseVoice(text, { rate, automatic });
 }
 
 export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone, onNext, onReview }) {
+  warmEffects();
   const rawD = typeof day === 'number' ? DAYS[day - 1] : day;
   const plan = readPlan(storage);
   const d = personalizeDay(rawD, plan.profile);
@@ -88,7 +60,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch {} recorder = null;
     stream?.getTracks?.().forEach(t => t.stop()); stream = null;
   };
-  const dispose = () => { disposed = true; timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
+  const dispose = () => { disposed = true; stopCourseVoice(); timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
   const every = (fn, ms) => { const t = setInterval(fn, ms); timers.add(t); return t; };
 
   const root = el('div', undefined, 'gm30-player');
@@ -177,7 +149,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const stageSubs = el('div', undefined, 'gm-stage-subs'); stageSubs.hidden = true; stageSubs.setAttribute('aria-live', 'polite');
   const subEn = el('strong'), subEs = el('span'); stageSubs.append(subEn, subEs);
   const muteBtn = btn(undefined, () => toggleSound(), 'gm-mute');
-  muteBtn.setAttribute('aria-label', 'Sonido ambiente de la escena');
+  muteBtn.setAttribute('aria-label', 'Ambiente y efectos de la escena');
   frame.append(stageBg, charFig, youFig, barTop, barBot, slugChip, speakerChip, freezeChip, recChip, stageClock, stageSubs, muteBtn);
   stage.append(frame, mentorBand);
   /* mejora 46/50 enganche: ambiente sonoro real por escena, bajo la voz — cada lugar suena a su lugar */
@@ -189,7 +161,12 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   if (!kfScene) { const f = el('img', undefined, 'gm-kf-fallback'); f.src = KELFFREN.saludo; f.alt = 'Kelffren, tu mentor'; kfWrap.append(f); }
   narrator = createNarrator({ storage, bubble: mentorBubble });
   const nControls = narratorControls(narrator, { btn, el });
-  root.append(nControls.wrap);
+  const audioStatus = el('div', undefined, 'gm-audio-status');
+  audioStatus.setAttribute('role', 'status');
+  root.append(nControls.wrap, audioStatus);
+  root.addEventListener('play', event => {
+    if (event.target.matches('audio[controls]')) { narrator.cancel(); stopCourseVoice(); }
+  }, true);
   root.addEventListener('pointerdown', () => narrator.unlock(), { once: true });
   const body = el('div', undefined, 'gm30-body'); root.append(body);
   /* Cámara, reacción de Kelffren y háptica suave: el lenguaje de la serie. */
@@ -313,9 +290,9 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
    * y con mute visible persistente. Nunca compite con las voces de la escena. */
   let amb = null, soundOn = true;
   try { soundOn = storage.getItem('kelo-ganar-mas-cine-sound') !== 'off'; } catch {}
-  function paintMute() { muteBtn.textContent = '♪'; muteBtn.classList.toggle('is-off', !soundOn); muteBtn.setAttribute('aria-pressed', String(soundOn)); muteBtn.title = soundOn ? 'Silenciar ambiente' : 'Activar ambiente'; }
+  function paintMute() { muteBtn.textContent = '♪'; muteBtn.classList.toggle('is-off', !soundOn); muteBtn.setAttribute('aria-pressed', String(soundOn)); muteBtn.title = soundOn ? 'Silenciar ambiente y efectos' : 'Activar ambiente y efectos'; }
   function toggleSound() {
-    soundOn = !soundOn; paintMute();
+    soundOn = !soundOn; setEffects(soundOn); paintMute();
     try { storage.setItem('kelo-ganar-mas-cine-sound', soundOn ? 'on' : 'off'); } catch {}
     if (soundOn) startAmbience(); else stopAmbience();
   }
@@ -406,6 +383,9 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const ep = EPISODES[d.n], theme = THEMES[ep.theme];
   const SCENE_KEYS = ['escena', 'frases', 'piezas', 'plantilla', 'comprueba', 'habla', 'practica', 'decide', 'examen', 'listo'];
   function shell(stepIdx, kicker, title, explainSegs) {
+    narrator.cancel();
+    stopCourseVoice();
+    audioStatus.textContent = '';
     body.replaceChildren();
     paintSteps(stepIdx);
     setPracticeRhythm(stepIdx === IX.scaffold); // mejora 24/50: pulso suave solo en Practica
@@ -450,7 +430,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* Subtítulos EN/ES sincronizados: aparecen cuando la frase suena, como en una serie. */
   /* Subtítulos sobre la imagen, como en una serie (EN blanco, ES dorado). */
   function subtitleBar() { return (enText, esText) => showSubs(enText, esText); }
-  const cta = (label, fn, cls = 'gm30-cta') => { const b = btn(undefined, fn, cls); b.append(el('span', label), icon('next', 18)); return b; };
+  const cta = (label, fn, cls = 'gm30-cta') => { const b = btn(undefined, () => { sfx('tap'); fn(); }, cls); b.append(el('span', label), icon('next', 18)); return b; };
 
   /* ——— Paso 1 · HOOK ——— */
   function stepHook() {
@@ -531,7 +511,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
             fb.textContent = '¡Primera victoria! Esa es tu frase. Ya empezaste ganando.';
             sfx('kelo.sfx.correct'); react('celebra'); sparkleBurst(); buzz(18);
           } else {
-            b.disabled = true; b.classList.add('is-miss');
+            b.disabled = true; b.classList.add('is-miss'); sfx('wrong');
             fb.textContent = 'Esa es otra de hoy. Sin castigo: toca la que destapaste.';
             react('piensa');
           }
@@ -640,8 +620,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       narrator.explain([['es', 'Escena completa. Ahora congelo el momento y desarmamos cada frase, pieza por pieza.']]);
       react('saluda'); buzz(15);
     }
-    function pauseScene() { if (!playing) return; playing = false; playToken++; paintPlay(); try { speechSynthesis?.cancel(); } catch {} }
-    function stopScene() { pauseScene(); hideSubs(); }
+    function pauseScene() { if (!playing) return; playing = false; playToken++; paintPlay(); stopCourseVoice(); }
+    function stopScene() { pauseScene(); stopCourseVoice(); hideSubs(); }
     paintPlay();
     later(async () => { if (disposed || playing || heard.size) return; if (narrator.enabled && narrator.unlocked) await Promise.race([narrator.explain([['es', 'Empieza la escena: escúchala completa con subtítulos. Cuando el letrero diga TÚ, esa frase pronto será tuya.']]), new Promise(r => later(r, 9000))]); if (!disposed && !playing && !heard.size) playScene(0); }, 450); // explicación breve y la película arranca sola tras tu toque
   }
@@ -668,7 +648,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const [en, es] = d.phrases[i];
     const x = explainPhrase(en, es);
     const card = shell(IX.pieces, 'Pieza por pieza · frase ' + (i + 1) + ' de ' + d.phrases.length, en,
-      [['es', 'Congelo el momento. Esta frase significa: ' + es + ' Escúchala en inglés nativo:'], ['en', en],
+      [['es', 'Congelo el momento. Esta frase significa:'], ['es', es], ['es', 'Escúchala en inglés nativo:'], ['en', en],
        ['es', 'Ahora mira sus piezas abajo y toca cada una para oírla sola: te digo qué significa y cómo suena.']]);
     card.append(el('p', '«' + es + '» — así se dice completa. Ahora mira de qué piezas está hecha:', 'gm30-sub'));
     const { wrap, note } = blocksRow(x);
@@ -834,7 +814,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       chips.replaceChildren();
       for (const i of order) {
         if (picked.includes(i)) continue;
-        const c = btn(target[i], () => { picked.push(i); paint(); check(); }, 'gm30-chip-word');
+        const c = btn(target[i], () => { picked.push(i); if (picked.length < target.length) sfx('tokenPlace'); paint(); check(); }, 'gm30-chip-word');
         chips.append(c);
       }
     };
@@ -844,10 +824,10 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
       fb.textContent = ok ? '¡Frase armada! Así se dice: «' + d.phrases[0][0] + '»' : 'Casi: el orden era «' + target.join(' ') + '». Tócala otra vez, palabra a palabra.'; cheer(ok ? 'acierto' : 'fallo');
       sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong');
-      if (ok) { speakPhrase(d.phrases[0][0], 1); fb.append(cta('Entendido · seguir', () => stepDecide())); } // ciclo 23: la frase armada espera tu toque
-      else fb.append(cta('Entendido · armarla otra vez', () => { picked.length = 0; fb.hidden = true; paint(); })); // ciclo 14: el orden correcto espera tu toque, sin auto-borrado
+      if (ok) { speakPhrase(d.phrases[0][0], 1, true); fb.append(cta('Entendido · seguir', () => stepDecide())); } // ciclo 23: la frase armada espera tu toque
+      else fb.append(cta('Entendido · armarla otra vez', () => { sfx('tokenRemove'); picked.length = 0; fb.hidden = true; paint(); })); // ciclo 14: el orden correcto espera tu toque, sin auto-borrado
     };
-    const reset = btn('Empezar de nuevo', () => { picked.length = 0; fb.hidden = true; paint(); }, 'gm30-slow');
+    const reset = btn('Empezar de nuevo', () => { sfx('tokenRemove'); picked.length = 0; fb.hidden = true; paint(); }, 'gm30-slow');
     card.append(built, chips, reset, fb);
     paint();
   }
@@ -1130,6 +1110,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       if (starting) return; starting = true; // ciclo 47: mientras pide permiso, el segundo toque no abre otro stream huérfano
       transcript = null; chunks = [];
       try {
+        narrator.cancel(); prepareMic();
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch { // ciclo 16: micrófono denegado no es callejón sin salida
         status.classList.add('error');
@@ -1370,7 +1351,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       debt.append(el('p', '🎧 Escucha 2 segundos de mañana…', 'gm-debt-title'));
       const hearBtn = btn(undefined, () => {
         speakPhrase(next.phrases[0][0], 1);
-        later(() => { try { globalThis.speechSynthesis?.cancel(); } catch {} note.hidden = false; sfx('kelo.sfx.correct'); }, 2000);
+        later(() => { note.hidden = false; }, 2000);
       }, 'gm30-listen');
       hearBtn.append(icon('volume-2', 18), el('span', 'Oír el adelanto'));
       const note = el('p', '…y ahí se corta. Mañana la dices tú, completa. ¿Te quedas con la duda?', 'gm-debt-txt');
@@ -1476,6 +1457,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         el('span', 'Con ' + nextEp.who, 'gm30-poster-who'));
       card.append(mini);
     }
+    sfx(d.n % 7 === 0 || d.n === 30 ? 'levelUp' : 'finish');
     react('celebra'); reactFx('completa'); buzz([20, 50, 20]); narrator.explain([['es', isReview ? 'Repaso hecho. Lo que repites en voz alta, se queda.' : 'Episodio ' + d.n + ' ganado, protagonista. ' + (d.n >= 30 ? 'Fin de temporada: ya conversas en los temas de tu vida.' : 'La historia sigue: sigue ahora con el próximo episodio o vuelve mañana. Tú mandas.')]]);
     pulseFx('completa'); // mejora 49/50: pulso doble al completar el episodio
     /* Seguir ahora: el enganche se mide aquí — tocar voluntariamente el día siguiente sin volver a la ruta. */

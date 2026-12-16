@@ -65,6 +65,6 @@ test('Paso 2 pro extendido a días 2–30 (veredicto fundador 2026-12-15): plant
   assert.ok(ui.includes("const flip=day%2===0"), 'Kelffren alterna de lado día a día');
   assert.ok(ui.includes("phrase.style.whiteSpace='normal'"), 'frase larga envuelve, sin nowrap');
   assert.ok(css.includes('.gme-kelffren-card.gme-flip'), 'CSS del lado alterno');
-  assert.ok(app.includes("if(mode==='day'){ui.ganarMasLessonPaso2(box,{day:dayN,storage"), 'todos los días entran por Paso 2 pro');
+  assert.ok(app.includes("if(mode==='day'){disposeCinema=ui.ganarMasLessonPaso2(box,{day:dayN,storage"), 'todos los días entran por Paso 2 pro');
   assert.ok(!app.includes('dayN===1&&mode'), 'ya no es solo el Día 1');
 });

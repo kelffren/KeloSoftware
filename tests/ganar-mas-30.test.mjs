@@ -486,7 +486,7 @@ test('salir o seguir de Paso 2 apaga la voz que suena (ciclo 53 bucle curso)', a
   const { readFileSync } = await import('node:fs');
   const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
   assert.ok(ui.includes('salir o seguir de Paso 2 apaga la voz que suena'), 'marcador ciclo 53');
-  assert.ok((ui.match(/gone=true;try\{speechSynthesis\.cancel\(\)\}/g) || []).length >= 2, 'salir y seguir cancelan la voz');
+  assert.ok((ui.match(/gone=true;stopPlayback\(\)/g) || []).length >= 2, 'salir y seguir cancelan la voz');
 });
 
 test('mejora 1/50: gancho con la frase que salva tapada con «?» (enganche)', async () => {
@@ -982,10 +982,10 @@ test('ciclo 56: voces que suenan, clip de la casa primero y sin cancel mudo (sec
   const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
   const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
-  assert.ok(ui.includes('ciclo 56 voces que suenan'), 'ciclo 56 voces que suenan');
-  assert.ok(ui.includes("playSpeech(text,'en-US'"), 'clip de la casa primero en Paso 2');
-  assert.ok(!ui.includes('speechSynthesis.cancel();speechSynthesis.speak'), 'sin cancel justo antes de speak');
-  assert.ok(ui.includes('Tu teléfono no dio voz'), 'aviso visible si no hay voz');
-  assert.ok(player.includes('ciclo 56 voces'), 'reproductor sin cancel mudo');
+  const audio = readFileSync(new URL('../site/academy/ganar-mas-audio.mjs', import.meta.url), 'utf8');
+  for (const src of [ui,player]) assert.ok(src.includes('courseVoice('), 'Paso 2 y práctica comparten la reproducción');
+  assert.ok(audio.includes('clipFor(text, lang) || getSpeechUrl('), 'clip de la casa antes que TTS');
+  assert.ok(audio.includes('cancelledAt + 90') && audio.includes('setTimeout(go, wait)'), 'sin cancel justo antes de speak');
+  assert.ok(audio.includes('Tu teléfono no dio voz'), 'aviso visible si no hay voz');
   assert.ok(css.includes('.gm-voice-note{'), '.gm-voice-note{');
 });

@@ -330,3 +330,6 @@ La aventura de `site/lingo/city.mjs` gestiona seis bifurcaciones y el final. `re
 
 ### KeloLingo · voz móvil · PR #649
 `site/lingo/audio.mjs` resuelve las rutas de `voice-index.mjs` sin esperas de red durante el gesto. Reutiliza un reproductor HTML y permite reintentar. `main.mjs` controla la sesión multimedia y los controles visibles. `tests/kelolingo-voice.test.mjs` comprueba cobertura y `tests/kelolingo-voice.py` verifica la reproducción.
+
+### 2026-12-16 · PR #653 · Inglés para la vida real
+La ruta /academy/?view=ganar-mas carga bajo demanda ganar-mas-ui y ganar-mas-player. Ambos y ganar-mas-voz usan ganar-mas-audio.mjs para arbitrar turnos de voz, pausar al grabar y utilizar el pack de efectos KELO. El índice ganar-mas-clips.mjs referencia MP3 compartidos o assets/voz-30. La carpeta incluye notas de procedencia. El sitio de KeloLingo conserva su propia reproducción.

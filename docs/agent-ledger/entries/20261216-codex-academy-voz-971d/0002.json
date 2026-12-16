@@ -1,0 +1,36 @@
+{
+  "task": "20261216-codex-academy-voz-971d",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/academy-voz-971d",
+  "base": "73b2b86861cb1ad0b5d48edd0f6636f8a4f4c848",
+  "summary": "Voz y efectos en Inglés para la vida real, 30 días",
+  "paths": [
+    "docs/agent-ledger/entries/20261216-codex-academy-voz-971d/0001.json",
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-audio.mjs",
+    "site/academy/ganar-mas-clips.mjs",
+    "site/academy/ganar-mas-espacio.css",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/ganar-mas-voz.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-30.test.mjs",
+    "tests/ganar-mas-audio.py",
+    "tests/ganar-mas-port-espacio.test.mjs",
+    "docs/agent-ledger/entries/20261216-codex-academy-voz-971d/"
+  ],
+  "changes": [
+    "Índice de clips, controles de reproducción y efectos. MP3 locales en preparación"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Integrar ciclo 56 y terminar verificación de las pistas",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-16T03:06:45.473Z",
+  "previous": "352d7f2b84c4065acf9c701f1f2a659cd66765e344a9e11c2e1c6996793f458d"
+}
