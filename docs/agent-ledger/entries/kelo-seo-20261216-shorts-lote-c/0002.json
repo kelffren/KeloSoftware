@@ -1,0 +1,36 @@
+{
+  "task": "kelo-seo-20261216-shorts-lote-c",
+  "agent": "muse",
+  "branch": "seo/shorts-lote-c-16-articulos",
+  "seq": 2,
+  "time": "2026-12-16T11:44:14.142167-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "16 paginas-leccion unicas (7 frases con audio/pronunciacion, error, FAQ, video del Short, juegos, ecosistema) + hub + sitemap lastmod 2026-12-16 + RSS",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-traen-otra-comida/",
+    "site/aprende/como-decir-de-donde-vienes-en-ingles/",
+    "site/aprende/no-digas-i-am-embarrassed-en-la-clinica/",
+    "site/aprende/diferencia-entre-i-am-boring-y-i-am-bored/",
+    "site/aprende/que-decir-en-ingles-cuando-no-sabes-que-responder/",
+    "site/aprende/significados-de-get-en-ingles-que-si-usas/",
+    "site/aprende/no-digas-i-will-assist-en-tu-entrevista/",
+    "site/aprende/no-digas-i-am-agree-di-i-agree/",
+    "site/aprende/como-pedir-en-el-restaurante-sin-pedir-lo-mas-caro/",
+    "site/aprende/como-pedir-mesa-sin-reserva-en-un-restaurante-en-ingles/",
+    "site/aprende/como-pedir-otra-mesa-en-un-restaurante-en-ingles/",
+    "site/aprende/como-pedir-al-mesero-en-ingles-sin-decir-i-want/",
+    "site/aprende/in-on-under-en-ingles-donde-estan-mis-llaves/",
+    "site/aprende/como-no-pagar-la-propina-dos-veces-en-ingles/",
+    "site/aprende/como-decir-tengo-20-anos-en-ingles/",
+    "site/aprende/preposiciones-en-ingles-antes-de-me-explicadas-facil/",
+    "site/aprende/index.html",
+    "site/sitemap.xml",
+    "site/aprende/feed.xml"
+  ],
+  "tests": [
+    "16 slugs unicos, sin pisar lotes A/B",
+    "hub/sitemap/feed regenerados desde main fresco (rebase)"
+  ],
+  "next": "Verificar 200 en vivo, IndexNow, enlazar en descripciones de los Shorts"
+}
