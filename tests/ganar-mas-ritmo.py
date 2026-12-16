@@ -198,6 +198,8 @@ p.locator(".gme-resume").wait_for()
 
 
 def resume(n, part=0):
+    # Dejar que WebKit termine las descargas de audio antes de recargar el documento.
+    p.wait_for_load_state("networkidle")
     p.evaluate(
         "a=>localStorage.setItem('kelo-ganar-mas-resume-v1',JSON.stringify({day:1,step:a[0],part:a[1]}))",
         [n, part],
@@ -235,7 +237,7 @@ options.get_by_text("Hola", exact=False).first.tap()
 p.locator(".gm30-option.right").wait_for()
 assert options.locator("button:enabled").count() == 0
 tap(".gm30-feedback.ok button")
-assert "2 de" in p.locator(".gm30-kicker").inner_text()
+assert "2 de" in p.locator(".gm30-kicker").inner_text().lower()
 resume(5)
 target = p.locator(".gm30-target")
 original = target.inner_text()
