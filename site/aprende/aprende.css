@@ -437,3 +437,11 @@ h2[id]{scroll-margin-top:84px}
    tarjeta premium con marco dorado y sombra suave, como las guias
    profesionales del nicho (SpanishDict, BBC Learning English). */
 .respuesta{border:1px solid rgba(201,162,39,.55);border-left:5px solid #c9a227;border-radius:14px;box-shadow:0 10px 26px rgba(18,59,44,.14)}
+
+/* Pasada de diseno 24 (2026-12-16): las tarjetas de frase se elevan
+   suave al pasar el dedo o el cursor, como las guias profesionales
+   del nicho (Babbel, FluentU); sin movimiento si el usuario lo pide. */
+.frase{transition:transform .18s ease,box-shadow .18s ease}
+@media(hover:hover){.frase:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(18,59,44,.16)}}
+.frase:active{transform:translateY(-1px)}
+@media(prefers-reduced-motion:reduce){.frase{transition:none}.frase:hover,.frase:active{transform:none}}
