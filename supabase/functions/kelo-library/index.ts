@@ -2,6 +2,7 @@
 // ningún clic visible espera a Render dormido). Sustituye a Render en:
 //   GET  ?action=open&t=TOKEN        píxel de apertura 1×1 (GIF siempre)
 //   GET  ?action=kick                espectadores Kick keloenglish (caché 45 s)
+//   GET  ?action=youtube             espectadores directo principal YouTube @keloenglish (caché 60 s)
 //   POST {action:'track',token}      clic descarga/video firmado -> registra
 //   POST {action:'delivery-download',token}  descarga desde enlace de entrega
 //   POST {action:'unsubscribe',token}        baja firmada -> optout
@@ -113,6 +114,25 @@ async function kickStatus() {
   return kickCache;
 }
 
+let ytCache: any = null, ytAt = 0;
+async function youtubeStatus() {
+  if (ytCache && Date.now() - ytAt < 60000) return ytCache;
+  try {
+    const r = await fetch('https://www.youtube.com/@keloenglish/live',
+      { headers: { 'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'en-US' },
+        signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error('yt_' + r.status);
+    const t = await r.text();
+    const m = t.match(/"text":"([\d,]+) watching now"/);
+    const enVivo = t.includes('"isLiveNow":true') || !!m;
+    ytCache = { ok: true, enVivo,
+      espectadores: m ? +m[1].replace(/,/g, '') : null,
+      canal: 'keloenglish', actualizado: nowIso() };
+    ytAt = Date.now();
+  } catch { /* último dato bueno o null honesto */ }
+  return ytCache;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
   const url = new URL(req.url);
@@ -129,6 +149,10 @@ Deno.serve(async (req: Request) => {
       }
       return new Response(GIF, { headers: { ...cors, 'Content-Type': 'image/gif',
         'Cache-Control': 'no-store, no-cache, must-revalidate, private', Pragma: 'no-cache', Expires: '0' } });
+    }
+    if (req.method === 'GET' && action === 'youtube') {
+      const y = await youtubeStatus();
+      return y ? json(y) : json({ ok: false, error: 'youtube_sin_dato' });
     }
     if (req.method === 'GET' && action === 'kick') {
       const k = await kickStatus();

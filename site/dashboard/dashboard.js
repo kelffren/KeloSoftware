@@ -56,7 +56,7 @@ export function correosResumen(c, seq = null) {
     .filter(([, n]) => +n > 0)
     .map(([slug, n]) => `${nombres[slug] || slug} ${+n}`);
   // Rastreadores: descargas reales y % de clic a videos (sin datos = honesto).
-  if (seq?.descargas) partes.push(`Descargas ${+seq.descargas.unicas || 0}`);
+  if (seq?.descargas) partes.push(`Descargas ${+seq.descargas.unicas || 0} · ${+seq.descargas.total || 0} totales`);
   // Aperturas aproximadas (~): Apple Mail precarga imágenes e infla el %.
   if (seq?.aperturas)
     partes.push(seq.aperturas.porcentaje === null || seq.aperturas.porcentaje === undefined
@@ -68,7 +68,7 @@ export function correosResumen(c, seq = null) {
 }
 
 /** Panel KELO en vivo: cada número con su etiqueta clara; sin dato = —. */
-export function panelKelo(c, seq = null, kick = null) {
+export function panelKelo(c, seq = null, kick = null, youtube = null) {
   const pct = v => v === null || v === undefined || !Number.isFinite(+v) ? '—%' : `${+v}%`;
   const enviados = seq?.enviadosPorPaso
     ? Object.values(seq.enviadosPorPaso).reduce((n, x) => n + (+x || 0), 0) : null;
@@ -77,8 +77,11 @@ export function panelKelo(c, seq = null, kick = null) {
     enviados: enviados === null ? '—' : String(enviados),
     abiertos: seq?.aperturas ? `${seq.aperturas.unicos ?? 0} · ~${pct(seq.aperturas.porcentaje)}` : '—',
     clics: seq?.videoClics ? `${seq.videoClics.unicos ?? 0} · ${pct(seq.videoClics.porcentaje)}` : '—',
-    descargas: seq?.descargas ? String(+seq.descargas.unicas || 0) : '—',
+    descargas: seq?.descargas ? `${+seq.descargas.unicas || 0} · ${+seq.descargas.total || 0} descargas totales` : '—',
     bajas: seq && Number.isFinite(+seq.bajas) ? String(+seq.bajas) : '—',
+    youtube: !youtube ? 'sin dato ahora'
+      : youtube.enVivo ? `${youtube.espectadores ?? '—'} viendo ahora`
+      : 'Sin directo ahora',
     kick: !kick ? 'sin dato ahora'
       : kick.enVivo ? `${kick.espectadores ?? '—'} viendo ahora`
       : `Sin directo ahora${Number.isFinite(+kick.seguidores) ? ` · ${+kick.seguidores} seguidores` : ''}`,
@@ -304,10 +307,10 @@ function render(state) {
   const correos = correosResumen(state.correos, state.secuencia);
   if ($('correosNum')) $('correosNum').textContent = correos.num;
   if ($('correosSub')) $('correosSub').textContent = correos.sub;
-  const panel = panelKelo(state.correos, state.secuencia, state.kick);
+  const panel = panelKelo(state.correos, state.secuencia, state.kick, state.youtube);
   for (const [id, v] of [['panelCorreos', panel.correos], ['panelEnviados', panel.enviados],
       ['panelAbiertos', panel.abiertos], ['panelClics', panel.clics],
-      ['panelDescargas', panel.descargas], ['panelBajas', panel.bajas], ['panelKick', panel.kick]])
+      ['panelDescargas', panel.descargas], ['panelBajas', panel.bajas], ['panelYoutube', panel.youtube], ['panelKick', panel.kick]])
     if ($(id)) $(id).textContent = v;
   // Eventos reales entre polls (sin loop en producción).
   if (prev) {
@@ -341,6 +344,14 @@ async function panelSinRender() {
   }
 }
 /* Kick: Edge Function Supabase (siempre despierta); respaldo Render 6 s. */
+/* YouTube: misma Edge Function, acción youtube (directo principal). */
+async function youtubeSinRender() {
+  const r = await fetch(`${base}/functions/v1/kelo-library?action=youtube`,
+    { cache: 'no-store', signal: AbortSignal.timeout(8000), headers: headers() });
+  const d = await r.json().catch(() => null);
+  if (r.ok && d?.ok) return d;
+  throw Error('youtube_edge');
+}
 async function kickSinRender() {
   try {
     const r = await fetch(`${base}/functions/v1/kelo-library?action=kick`,
@@ -359,7 +370,7 @@ async function kickSinRender() {
 
 async function loadReal() {
   if (!token() || $('homeView')?.hidden) return;
-  const [dash, home, agenda, queue, connect, office, me, panelLib, kick] = await Promise.all([
+  const [dash, home, agenda, queue, connect, office, me, panelLib, kick, youtube] = await Promise.all([
     soft(rpc('kelo_dashboard')),
     soft(rpc('kelo_home')),
     soft(rpc('kelo_crm_agenda')),
@@ -376,6 +387,7 @@ async function loadReal() {
     // respaldo corto mientras se aplica la migración / se despliega la Edge.
     soft(panelSinRender()),
     soft(kickSinRender()),
+    soft(youtubeSinRender()),
   ]);
   const d = dash.ok ? dash.v : null;
   const meta = me.ok ? (me.v?.user_metadata || {}) : {};
@@ -403,6 +415,7 @@ async function loadReal() {
     correos: panelLib.ok && panelLib.v?.correos?.ok ? panelLib.v.correos : null,
     secuencia: panelLib.ok && panelLib.v?.secuencia?.ok ? panelLib.v.secuencia : null,
     kick: kick.ok && kick.v?.ok ? kick.v : null,
+    youtube: youtube.ok && youtube.v?.ok ? youtube.v : null,
   });
 }
 
