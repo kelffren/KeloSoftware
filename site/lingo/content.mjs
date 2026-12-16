@@ -334,6 +334,30 @@ export const CURRICULUM = [
       [['monthly fee', 'cargo de cada mes', 'MÓNT-li FI'], ['sign here', 'firma aquí', 'SÁIN JÍAR'], ['take a copy', 'llevarse una copia', 'téik a KÓ-pi'], ['read carefully', 'leer con cuidado', 'RID KÉAR-fu-li'], ['in writing', 'por escrito', 'in RÁI-ting'], ['deadline', 'fecha límite', 'DED-láin'], ['free trial', 'prueba gratis', 'FRI TRÁI-al'], ['small print', 'letra pequeña', 'SMOL PRINT']],
       [['Can I take a copy home?', '¿Puedo llevarme una copia a casa?', 'kan ai téik a KÓ-pi JÓUM'], ['Is there a monthly fee?', '¿Hay un cargo de cada mes?', 'is déar a MÓNT-li FI'], ['Please put it in writing', 'Por favor ponlo por escrito', 'PLIS put it in RÁI-ting']]),
   ], 'A2'),
+  // Unidad 15 · A2 trabajo con detalle, preparación invisible: LISTEN =
+  // hora de entrada y horas extra sin perder el dato final (A2 Key);
+  // SELECT/ASSIST = leer letreros de cuidado y tu cheque; ORDER = pasos del
+  // turno en orden; SPEAK = pedir cambio de turno con razón; WRITE = mensaje
+  // corto a tu jefe. Jefe-trampa (u15l4): te piden horas extra hoy y dicen
+  // que te las pagan después, sin papel -> horas anotadas y por escrito.
+  U('u15', 'Unidad 15 · Trabajo con detalle', 'Tu turno, tus herramientas, tu pago y tus días libres sin perder ni una hora', [
+    L('u15l1', 'Tu turno y tus horas', 'La puerta del trabajo, seis de la mañana',
+      'Llegas a las seis, marcas tu entrada y miras tu tarea del día. Si te quedas más horas, eso es overtime y se paga más: pregunta antes de quedarte.',
+      [['overtime', 'horas extra', 'ÓU-ver-taim'], ['clock in', 'marcar la entrada', 'KLOK IN'], ['clock out', 'marcar la salida', 'KLOK AUT'], ['task', 'tarea', 'TASK'], ['coworker', 'compañero de trabajo', 'KÓU-uér-ker'], ['supervisor', 'supervisor / jefe de turno', 'SÚ-per-vai-sor'], ['uniform', 'uniforme', 'YÚ-ni-form'], ['safety', 'seguridad / cuidado', 'SÉIF-ti']],
+      [['I clock in at six in the morning', 'Marco mi entrada a las seis de la mañana', 'ai KLOK IN at SIX in da MÓR-ning'], ['Can I work overtime this week?', '¿Puedo trabajar horas extra esta semana?', 'kan ai UÉRK ÓU-ver-taim dis UÍK'], ['Safety first, wear your uniform', 'La seguridad primero, ponte tu uniforme', 'SÉIF-ti FÉRST, uéar yor YÚ-ni-form']]),
+    L('u15l2', 'Herramientas y cuidado', 'En el almacén, con cajas pesadas',
+      'Una caja pesada no se levanta solo: pides ayuda y usas tus guantes y tu casco. Di this box is too heavy y entre dos se mueve sin lastimarte.',
+      [['gloves', 'guantes', 'GLOVS'], ['helmet', 'casco', 'JÉL-met'], ['lift', 'levantar', 'LIFT'], ['machine', 'máquina', 'ma-CHÍN'], ['tool', 'herramienta', 'TUL'], ['warehouse', 'almacén', 'UÉAR-jaus'], ['careful', 'con cuidado', 'KÉAR-ful'], ['danger', 'peligro', 'DÉIN-yer']],
+      [['Please wear your gloves and helmet', 'Por favor ponte tus guantes y tu casco', 'PLIS uéar yor GLOVS and JÉL-met'], ['This box is too heavy to lift alone', 'Esta caja es muy pesada para levantarla solo', 'dis BOX is TU JÉ-vi tu LIFT a-LÓUN'], ['Be careful, the floor is wet', 'Ten cuidado, el piso está mojado', 'bi KÉAR-ful, da FLOR is UET']]),
+    L('u15l3', 'Tu pago y tu futuro', 'Mirando tu cheque el viernes',
+      'Tu cheque dice cuánto te pagan por hora: eso es tu pay rate. Aprende algo nuevo cada mes y pide tu aumento con calma, mostrando tu buen trabajo.',
+      [['pay rate', 'pago por hora', 'PÉI RÉIT'], ['raise', 'aumento de sueldo', 'RÉIS'], ['training', 'entrenamiento / curso', 'TRÉI-ning'], ['certificate', 'certificado', 'ser-TÍ-fi-ket'], ['license', 'licencia', 'LÁI-sens'], ['hours', 'horas', 'ÁU-ers'], ['promotion', 'ascenso / subir de puesto', 'pro-MÓU-shon'], ['skills', 'habilidades / lo que sabes hacer', 'SKILS']],
+      [['What is my pay rate per hour?', '¿Cuánto es mi pago por hora?', 'juat is mai PÉI RÉIT per ÁU-er'], ['I finished my training last week', 'Terminé mi entrenamiento la semana pasada', 'ai FÍ-nisht mai TRÉI-ning LAST UÍK'], ['I would like a raise this year', 'Quisiera un aumento este año', 'ai ud LÁIK a RÉIS dis YÍAR']]),
+    L('u15l4', 'Horas extra con papel', 'El jefe te pide quedarte dos horas más',
+      'Te piden dos horas extra hoy y dicen que te las pagan después, sin papel. Di please put my extra hours in writing y anota tus horas tú también.',
+      [['cover my shift', 'cubrir mi turno', 'KÁ-ver mai SHIFT'], ['swap shifts', 'cambiar turnos', 'SUAP SHIFTS'], ['sick day', 'día por enfermedad', 'SIK DÉI'], ['vacation', 'vacaciones', 'vei-KÉI-shon'], ['report', 'reporte / informe', 'ri-PÓRT'], ['problem', 'problema', 'PRÓ-blem'], ['done', 'terminado / listo', 'DON'], ['check', 'revisar', 'CHEK']],
+      [['Can you cover my shift on Sunday?', '¿Puedes cubrir mi turno el domingo?', 'kan yu KÁ-ver mai SHIFT on SÁN-dei'], ['I need a sick day tomorrow', 'Necesito un día por enfermedad mañana', 'ai NID a SIK DÉI tu-MÓ-rou'], ['Please put my extra hours in writing', 'Por favor pon mis horas extra por escrito', 'PLIS put mai ÉX-tra ÁU-ers in RÁI-ting']]),
+  ], 'A2'),
 ];
 
 
