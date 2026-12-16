@@ -20,6 +20,10 @@ function pesoDeFecha(fecha, ahora = Date.now()) {
   const t = fecha == null ? NaN : (typeof fecha === 'number' ? fecha : Date.parse(fecha));
   if (!Number.isFinite(t)) return 1;
   const edad = ahora - t;
+  // Ronda 32: fecha futura absurda (p. ej. 2036 por dato corrupto) no es
+  // estreno eterno: más de 48 h en el futuro = fecha inválida (×1). Dentro
+  // de 48 h se tolera (reloj/zona horaria, estreno programado) y sigue ×3.
+  if (edad < -48 * HORA) return 1;
   if (edad < 72 * HORA) return 3;
   if (edad < 7 * 24 * HORA) return 2;
   return 1;
