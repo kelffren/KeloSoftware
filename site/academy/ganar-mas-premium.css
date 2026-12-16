@@ -1114,3 +1114,12 @@
 .gm-weekfilm-name{position:absolute;left:8px;right:8px;bottom:8px;z-index:2;color:#fff;font-size:13px;line-height:1.25;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .gm-weekfilm-voice{width:100%}
 @media (prefers-reduced-motion: reduce){.gm-weekfilm-cell{animation:none}}
+
+/* ciclo 54: certificado de protagonista Día 30 */
+.gm-cert{margin:14px 0;padding:20px 16px;border-radius:18px;text-align:center;background:linear-gradient(180deg,#2a2110,#171208);border:2px solid #e8c766;box-shadow:0 0 24px rgba(232,199,102,.25)}
+.gm-cert-kicker{margin:0;color:#e8c766;font-weight:900;letter-spacing:.14em;font-size:12px}
+.gm-cert-name{display:block;margin:8px 0 4px;color:#fff;font-size:26px;font-weight:900}
+.gm-cert-txt{margin:6px 0;color:#f0e6cc;font-weight:700;font-size:14px;line-height:1.5}
+.gm-cert-phrase{margin:10px 0;color:#ffe9a8;font-weight:800;font-size:15px}
+.gm-cert-sign{margin:8px 0 12px;color:#cbbd93;font-size:13px;font-weight:700}
+.gm-cert-share{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;border:0;background:#e8c766;color:#241a05;font-weight:900;font-size:15px;cursor:pointer}
