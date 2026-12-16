@@ -1,0 +1,24 @@
+{
+  "task": "20261216-codex-academy-arte-b927",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/academy-ritmo-a813",
+  "base": "5b1a1abc527cd56b08f110d23cae49c158638495",
+  "summary": "Siguiente iteración de #658, arte de práctica y prueba de juego dentro de la lección",
+  "paths": [
+    "site/academy/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-16T07:40:50.868Z",
+  "previous": null
+}
