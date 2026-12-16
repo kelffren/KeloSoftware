@@ -481,6 +481,31 @@ export const CURRICULUM = [
       [['decide', 'decidir, elegir con calma', 'di-SÁID'], ['choose', 'elegir', 'CHUS'], ['promise', 'promesa', 'PRÓ-mis'], ['keep going', 'seguir adelante, no parar', 'KIP GÓU-ing'], ['give up', 'rendirse, dejar de intentar', 'GUIV AP'], ['try again', 'intentarlo otra vez', 'TRÁI a-GUÉN'], ['proud', 'orgulloso de lo que lograste', 'PRÁUD'], ['ready for', 'listo para lo que sigue', 'RÉ-di for']],
       [['I need time to decide, please', 'Necesito tiempo para decidir, por favor', 'ai NID TÁIM tu di-SÁID, PLIS'], ['Please keep going and never give up', 'Por favor sigue adelante y nunca te rindas', 'PLIS KIP GÓU-ing and NÉ-ver GUIV AP'], ['I am proud of my English now', 'Estoy orgulloso de mi inglés ahora', 'ai am PRÁUD ov mai ÍN-glish NÁU']]),
   ], 'A2'),
+  // Unidad 21 · B1: opinar simple y planes, preparación invisible:
+  // LISTEN = opiniones con razón y planes con fecha (B1 Preliminary);
+  // SELECT/ASSIST = leer opiniones y opciones; ORDER = opinión en orden
+  // (idea, razón, ejemplo); SPEAK = opinar y defender tu plan hablando;
+  // WRITE = mensaje corto con tu opinión y tu plan.
+  // Jefe-trampa (u21l4): todos dicen que es lo mejor y te apuran a pagar
+  // -> pide una razón y un ejemplo, compara y decide tú, sin presión.
+  U('u21', 'Unidad 21 · Opina y haz tus planes', 'Di lo que piensas con una razón y arma tu plan paso a paso', [
+    L('u21l1', 'Tu opinión con razón', 'Con amigos, hablando del barrio',
+      'Te preguntan si el tren es mejor que el carro. Di in my opinion, the train is better y da tu razón: una idea y un porqué suenan fuertes.',
+      [['in my opinion', 'en mi opinión, lo que yo pienso', 'in mai o-PÍ-nion'], ['I think that', 'yo creo que', 'ai ZINK dat'], ['that is why', 'por eso, esa es la razón', 'dat is UÁI'], ['for example', 'por ejemplo', 'for eg-SÁM-pol'], ['I agree', 'estoy de acuerdo', 'ai a-GRÍ'], ['I disagree', 'no estoy de acuerdo', 'ai dis-a-GRÍ'], ['point of view', 'punto de vista, cómo lo ves tú', 'PÓINT ov VIÚ'], ['reason', 'razón, el porqué', 'RÍ-son']],
+      [['In my opinion the train is better', 'En mi opinión el tren es mejor', 'in mai o-PÍ-nion da TRÉIN is BÉ-ter'], ['I agree with you about the price', 'Estoy de acuerdo contigo sobre el precio', 'ai a-GRÍ uiz YU a-BÁUT da PRÁIS'], ['For example I save money every week', 'Por ejemplo ahorro dinero cada semana', 'for eg-SÁM-pol ai SÉIV MÁ-ni ÉV-ri UÍK']]),
+    L('u21l2', 'Planes con fecha', 'En casa, calendario en la pared',
+      'Quieres viajar, pero sin fecha el plan se duerme. Di I plan to travel in two weeks: plan con fecha y primer paso se vuelve real.',
+      [['plan to', 'pensar hacer algo, tener un plan', 'PLAN tu'], ['next step', 'siguiente paso', 'NEXT STEP'], ['by Friday', 'para el viernes, antes del viernes', 'bai FRÁI-dei'], ['in two weeks', 'en dos semanas', 'in TU UÍKS'], ['prepare', 'preparar, dejar listo', 'pri-PÉAR'], ['book in advance', 'reservar con tiempo, antes', 'BUK in ad-VÁNS'], ['save money for', 'ahorrar dinero para algo', 'SÉIV MÁ-ni for'], ['backup plan', 'plan B, si el primero falla', 'BÁK-ap PLAN']],
+      [['I plan to travel in two weeks', 'Pienso viajar en dos semanas', 'ai PLAN tu TRÁ-vel in TU UÍKS'], ['My next step is saving money', 'Mi siguiente paso es ahorrar dinero', 'mai NEXT STEP is SÉI-ving MÁ-ni'], ['We always need a backup plan', 'Siempre necesitamos un plan B', 'ui ÓL-ueis NID a BÁK-ap PLAN']]),
+    L('u21l3', 'Dos opciones, tú eliges', 'Mirando dos trabajos en el teléfono',
+      'Tienes dos trabajos y no sabes cuál tomar. Di on the other hand y mira lo bueno y lo malo de cada uno antes de elegir con calma.',
+      [['option', 'opción, una de las salidas', 'ÓP-shon'], ['advantage', 'ventaja, lo bueno de algo', 'ad-VÁN-tich'], ['disadvantage', 'desventaja, lo malo de algo', 'dis-ad-VÁN-tich'], ['on the other hand', 'por otro lado', 'on di Á-der JAND'], ['however', 'sin embargo, pero ojo', 'jau-É-ver'], ['both options', 'las dos opciones', 'BÓUZ ÓP-shons'], ['either one', 'cualquiera de los dos', 'Í-der UAN'], ['choose between', 'elegir entre dos cosas', 'CHUS bi-TUÍN']],
+      [['This option has one big advantage', 'Esta opción tiene una ventaja grande', 'dis ÓP-shon JAS UAN BIG ad-VÁN-tich'], ['On the other hand rent is cheaper there', 'Por otro lado la renta es más barata allá', 'on di Á-der JAND RENT is CHÍ-per DÉAR'], ['I must choose between two good jobs', 'Debo elegir entre dos trabajos buenos', 'ai MAST CHUS bi-TUÍN TU GUD YOBS']]),
+    L('u21l4', 'Decide tú, sin presión', 'Un anuncio dice que todos lo compran hoy',
+      'Todos dicen que es lo mejor y te apuran a pagar hoy. Di I need a reason and an example: compara precios y decide tú, sin presión.',
+      [['pressure', 'presión, que te apuren a decir sí', 'PRÉ-shur'], ['popular', 'popular, que mucha gente conoce', 'PÓ-piu-lar'], ['review', 'opinión de alguien que ya lo probó', 'ri-VIÚ'], ['rating', 'nota con estrellas de un producto', 'RÉI-ting'], ['advertisement', 'anuncio que quiere venderte algo', 'ad-ver-TÁIS-ment'], ['compare prices', 'comparar precios antes de comprar', 'kom-PÉAR PRÁI-ses'], ['your own decision', 'tu propia decisión, la tuya', 'yor ÓUN di-SÍ-shon'], ['think for yourself', 'pensar por ti mismo', 'ZINK for yor-SÉLF']],
+      [['Please do not pressure me today', 'Por favor no me apures hoy', 'PLIS du NOT PRÉ-shur mi tu-DÉI'], ['I always compare prices before buying', 'Siempre comparo precios antes de comprar', 'ai ÓL-ueis kom-PÉAR PRÁI-ses bi-FOR BÁI-ing'], ['This is my own decision now', 'Esta es mi propia decisión ahora', 'dis is mai ÓUN di-SÍ-shon NÁU']]),
+  ], 'B1'),
 ];
 
 
