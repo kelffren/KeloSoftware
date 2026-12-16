@@ -1123,3 +1123,12 @@
 .gm-cert-phrase{margin:10px 0;color:#ffe9a8;font-weight:800;font-size:15px}
 .gm-cert-sign{margin:8px 0 12px;color:#cbbd93;font-size:13px;font-weight:700}
 .gm-cert-share{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;border:0;background:#e8c766;color:#241a05;font-weight:900;font-size:15px;cursor:pointer}
+
+/* ciclo 55: frase de bolsillo de hoy */
+.gm-pocket{margin:14px 0;padding:16px;border-radius:18px;background:linear-gradient(180deg,#1d1608,#14100a);border:1px dashed #e8c766;text-align:center}
+.gm-pocket-kicker{margin:0;color:#e8c766;font-weight:900;letter-spacing:.14em;font-size:12px}
+.gm-pocket-en{display:block;margin:8px 0 4px;color:#fff;font-size:22px;font-weight:900}
+.gm-pocket-txt{margin:6px 0 12px;color:#f0e6cc;font-weight:700;font-size:14px;line-height:1.5}
+.gm-pocket-hear{display:inline-flex;margin:0 6px 8px;padding:11px 16px;border-radius:999px;border:1px solid #e8c766;background:transparent;color:#ffe9a8;font-weight:900;font-size:14px;cursor:pointer}
+.gm-pocket .gm-pocket-go{display:flex;width:100%;align-items:center;justify-content:center;margin:4px 0 0;padding:14px 18px;border-radius:999px;border:0;background:#e8c766;color:#241a05;font-weight:900;font-size:15px;cursor:pointer}
+.gm-pocket.is-used{border-style:solid;background:linear-gradient(180deg,#2a2110,#171208);box-shadow:0 0 24px rgba(232,199,102,.35)}
