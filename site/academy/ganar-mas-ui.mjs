@@ -302,6 +302,9 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   const listen=btn(undefined,()=>{if(voiceOn)gmeSpeak(data.phrase,.95,host)},'gme-outline-btn'); /* ciclo 52: silenciar en Paso 2 silencia de verdad, Escuchar no suena tras silenciar */listen.innerHTML=GME_SVG.volume;listen.append(el('span','Escuchar'));
   const slower=btn(undefined,()=>{if(voiceOn)gmeSpeak(data.phrase,.65,host)},'gme-outline-btn');slower.innerHTML=GME_SVG.gauge;slower.append(el('span','Más lento'));
   listenRow.append(listen,slower);page.append(listenRow,host);
+  /* ciclo 57 enganche: entrada tipo KeloLingo, la frase suena sola al entrar al Paso 2 (tras el toque que abrió la lección) y Kelffren te pide repetirla; si silencias o sales antes, no suena */
+  const autoChip=el('p','Escúchala: suena sola al entrar. Repítela en voz alta.','gm-autoplay-chip');autoChip.setAttribute('role','status');page.append(autoChip);
+  setTimeout(()=>{if(voiceOn&&page.isConnected){phrase.classList.add('gm-autoplay-pulse');gmeSpeak(data.phrase,.95,host);setTimeout(()=>phrase.classList.remove('gm-autoplay-pulse'),2600)}},450);
   page.append(el('h2','Por partes','gme-parts-title'));
   const parts=el('ol',undefined,'gme-parts');
   for(const [en,es] of data.parts){
