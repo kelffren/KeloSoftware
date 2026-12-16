@@ -1,0 +1,37 @@
+{
+  "task": "20261216-muse-kelolingo-denso-14",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-denso-14-a2-u19",
+  "base": "68faa3dd9c96e9e4672a39b77ef996761801739a",
+  "summary": "Ciclo 14 del bucle A1-C1: Unidad 19 A2 viajes y tiempo libre con detalle (4 lecciones nivel A2 visible, explicación niño-8 ≤240 sin jerga, 10 tipos escuchar/hablar/leer/escribir, examen de unidad 16 preguntas automático, jefe-trampa vuelo barato sin maleta y sin cambios -> mira el total, la maleta y si puedes cambiarlo antes de pagar, preparación invisible A2 Key en comentarios). Densidad 602 palabras/228 frases/76 lecciones/836 ejercicios + 29 tareas puerta A1. Tests 41/41, pasada alumno 76 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; explicaciones nuevas con respaldo voz del teléfono, sin encolar ni recoger audios.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261216-muse-kelolingo-denso-14/"
+  ],
+  "changes": [
+    "site/lingo/content.mjs: Unidad 19 A2 (4 lecciones, jefe-trampa, mapeo preparación invisible)",
+    "site/lingo/index.html: denso14",
+    "tests 41/41 (76 lecciones, densidad 602/228/836, A2=36)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "41/41 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261216-muse-kelolingo-denso-13"
+  ],
+  "next": "Ciclo 15: Unidad 20 A2 (cierre A2) y después puerta A2 simulado; sin voz clon",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-16T10:03:28.000Z",
+  "previous": "11e8c7f23ea94a4d5113a359d2c9800293ed6e0abfcfb1a7083731c1febb6385"
+}
