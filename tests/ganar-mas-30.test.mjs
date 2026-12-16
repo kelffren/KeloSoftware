@@ -999,3 +999,13 @@ test('ciclo 57: entrada KeloLingo, la frase suena sola al entrar al Paso 2 (secu
   assert.ok(ui.includes('voiceOn&&page.isConnected'), 'no suena si silencias o sales');
   assert.ok(css.includes('.gm-autoplay-chip{'), '.gm-autoplay-chip{');
 });
+
+
+test('WOW 1/100 escena viva: personajes parpadean 2-4 s', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('WOW 1/100'), 'WOW 1 presente');
+  assert.ok(player.includes('2000 + Math.random() * 2000'), 'ritmo 2-4 s');
+  assert.ok(css.includes('.gm-fig--blink .gm-lid{'), 'parpado visible');
+});

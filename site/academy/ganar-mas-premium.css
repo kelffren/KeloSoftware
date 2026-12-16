@@ -1140,3 +1140,9 @@
 .gm-autoplay-chip{margin:10px auto 0;width:fit-content;max-width:92%;padding:7px 14px;border-radius:999px;background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.55);color:#f3d97b;font-size:13px;font-weight:700;text-align:center}
 .gm-autoplay-pulse{animation:gm-autoplay-pulse 1.3s ease-in-out 2;text-shadow:0 0 18px rgba(212,175,55,.85)}
 @keyframes gm-autoplay-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+/* WOW 1/100 escena viva: párpados sobre los ojos del retrato (ojos en 41%/59% x, 41% y del SVG) */
+.gm-fig-art{position:relative}
+.gm-lid{position:absolute;top:38.5%;width:13%;height:5.5%;border-radius:50%;background:#8a5a3b;opacity:0;transform:scaleY(.2);transition:opacity .07s,transform .07s;pointer-events:none}
+.gm-lid--l{left:34.5%}.gm-lid--r{left:52.5%}
+.gm-fig--blink .gm-lid{opacity:1;transform:scaleY(1)}
+@media (prefers-reduced-motion:reduce){.gm-lid{display:none}}

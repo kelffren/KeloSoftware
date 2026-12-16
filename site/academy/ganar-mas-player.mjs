@@ -231,6 +231,12 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   kfWrap.append(reactBadge);
   /* mejora 47/50 enganche: Kelffren vivo en cada pantalla — mira hacia tu toque y parpadea */
   const kfLid = el('span', undefined, 'gm-kf-lid'); kfLid.setAttribute('aria-hidden', 'true'); kfWrap.append(kfLid);
+  /* WOW 1/100 escena viva: los personajes de la escena parpadean cada 2-4 s, cada uno a su ritmo */
+  [charArt, youArt].forEach(art => { ['gm-lid gm-lid--l', 'gm-lid gm-lid--r'].forEach(c => { const lid = el('span', undefined, c); lid.setAttribute('aria-hidden', 'true'); art.append(lid); }); });
+  function blinkFig(fig) { if (disposed || reduced()) return; fig.classList.add('gm-fig--blink');
+    later(() => fig.classList.remove('gm-fig--blink'), 170);
+    later(() => blinkFig(fig), 2000 + Math.random() * 2000); }
+  later(() => blinkFig(charFig), 900); later(() => blinkFig(youFig), 1600);
   root.addEventListener('pointerdown', e => { try { const r = kfWrap.getBoundingClientRect();
     const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / Math.max(1, innerWidth / 2)));
     kfWrap.style.setProperty('--kf-look', (dx * 7).toFixed(1) + 'px'); kfWrap.classList.add('gm-kf--looking');
