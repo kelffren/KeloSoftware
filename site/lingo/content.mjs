@@ -358,6 +358,30 @@ export const CURRICULUM = [
       [['cover my shift', 'cubrir mi turno', 'KÁ-ver mai SHIFT'], ['swap shifts', 'cambiar turnos', 'SUAP SHIFTS'], ['sick day', 'día por enfermedad', 'SIK DÉI'], ['vacation', 'vacaciones', 'vei-KÉI-shon'], ['report', 'reporte / informe', 'ri-PÓRT'], ['problem', 'problema', 'PRÓ-blem'], ['done', 'terminado / listo', 'DON'], ['check', 'revisar', 'CHEK']],
       [['Can you cover my shift on Sunday?', '¿Puedes cubrir mi turno el domingo?', 'kan yu KÁ-ver mai SHIFT on SÁN-dei'], ['I need a sick day tomorrow', 'Necesito un día por enfermedad mañana', 'ai NID a SIK DÉI tu-MÓ-rou'], ['Please put my extra hours in writing', 'Por favor pon mis horas extra por escrito', 'PLIS put mai ÉX-tra ÁU-ers in RÁI-ting']]),
   ], 'A2'),
+  // Unidad 16 · A2 salud con detalle, preparación invisible: LISTEN =
+  // síntoma, hora de la pastilla y resultado sin perder el dato final
+  // (A2 Key); SELECT/ASSIST = leer la etiqueta de la medicina; ORDER =
+  // pasos de la visita en orden; SPEAK = contar qué te duele con razón;
+  // WRITE = mensaje corto a la clínica. Jefe-trampa (u16l4): te dicen
+  // toma dos si duele mucho -> la dosis no se dobla, se pregunta antes.
+  U('u16', 'Unidad 16 · Salud con detalle', 'Cuenta qué te duele, toma tu medicina bien y entiende tus resultados', [
+    L('u16l1', 'Qué te duele y desde cuándo', 'En la clínica, contándole a la enfermera',
+      'Te duele la espalda desde ayer: di I have back pain since yesterday. Decir qué duele y desde cuándo ayuda al doctor a cuidarte bien y rápido.',
+      [['headache', 'dolor de cabeza', 'JED-eik'], ['back pain', 'dolor de espalda', 'BAK PÉIN'], ['sore throat', 'dolor de garganta', 'SOR ZRÓUT'], ['dizzy', 'mareado', 'DÍ-si'], ['nausea', 'náusea / ganas de vomitar', 'NÓ-sha'], ['rash', 'salpullido en la piel', 'RASH'], ['swelling', 'hinchazón', 'SUÉ-ling'], ['since yesterday', 'desde ayer', 'SINS YÉS-ter-dei']],
+      [['I have back pain since yesterday', 'Tengo dolor de espalda desde ayer', 'ai JAV BAK PÉIN SINS YÉS-ter-dei'], ['I feel dizzy with nausea today', 'Me siento mareado con náusea hoy', 'ai FIL DÍ-si uiz NÓ-sha tu-DÉI'], ['The swelling started this morning', 'La hinchazón empezó esta mañana', 'da SUÉ-ling STÁR-ted dis MÓR-ning']]),
+    L('u16l2', 'Tu medicina bien tomada', 'En la farmacia, leyendo la etiqueta',
+      'La etiqueta dice una pastilla dos veces al día con comida. Si la tomas a tu manera, no cura igual: sigue la etiqueta como un mapa, paso a paso.',
+      [['pill', 'pastilla', 'PIL'], ['dose', 'dosis / cantidad de una vez', 'DÓUS'], ['twice a day', 'dos veces al día', 'TUÁIS a DÉI'], ['take with food', 'tomar con comida', 'téik uiz FUD'], ['refill', 'relleno de tu medicina', 'ri-FIL'], ['side effect', 'efecto malo de la medicina', 'SÁID i-FEKT'], ['do not drive', 'no manejes', 'du nat DRÁIV'], ['instructions', 'instrucciones', 'in-STRÁK-shons']],
+      [['Take one pill twice a day', 'Toma una pastilla dos veces al día', 'téik uan PIL TUÁIS a DÉI'], ['Please take it with food', 'Por favor tómala con comida', 'PLIS téik it uiz FUD'], ['I need a refill this week', 'Necesito un relleno esta semana', 'ai NID a ri-FIL dis UÍK']]),
+    L('u16l3', 'Pruebas y resultados', 'Esperando tus resultados en la clínica',
+      'Te sacan sangre hoy y el resultado llega el viernes. Pregunta when are my results ready y vuelve a tu cita de control aunque te sientas mejor.',
+      [['blood test', 'prueba de sangre', 'BLAD TEST'], ['blood pressure', 'presión de la sangre', 'BLAD PRÉ-shor'], ['x-ray', 'radiografía / foto de los huesos', 'EX-rei'], ['nurse', 'enfermera o enfermero', 'NERS'], ['results', 'resultados', 'ri-SÁLTS'], ['follow up', 'cita de control', 'FÓ-lou AP'], ['referral', 'pase a otro doctor', 'ri-FÉ-ral'], ['lab', 'laboratorio', 'LAB']],
+      [['When are my results ready?', '¿Cuándo están listos mis resultados?', 'juen ar mai ri-SÁLTS RÉ-di'], ['The nurse checks my blood pressure', 'La enfermera revisa mi presión', 'da NERS CHEKS mai BLAD PRÉ-shor'], ['I need a follow up next month', 'Necesito una cita de control el próximo mes', 'ai NID a FÓ-lou AP NEXT MONT']]),
+    L('u16l4', 'La dosis no se dobla', 'En casa, con dolor y la pastilla en la mano',
+      'Te duele mucho y un amigo dice toma dos pastillas. No: la dosis no se dobla sin preguntar. Di can I take two y llama a la clínica primero.',
+      [['urgent care', 'clínica rápida sin cita', 'ÉR-yent KÉAR'], ['copay', 'lo que pagas tú en la visita', 'KÓU-pei'], ['generic', 'medicina igual y más barata', 'ye-NÉ-rik'], ['brand name', 'nombre de marca', 'BRAND NÉIM'], ['warning', 'aviso de cuidado', 'UÓR-ning'], ['call the doctor', 'llama al doctor', 'KOL da DÓK-tor'], ['chest pain', 'dolor en el pecho', 'CHEST PÉIN'], ['breathing', 'respirar / respiración', 'BRÍ-ding']],
+      [['Can I take two pills today?', '¿Puedo tomar dos pastillas hoy?', 'kan ai téik TU PILS tu-DÉI'], ['Is generic medicine the same?', '¿La medicina genérica es la misma?', 'is ye-NÉ-rik MÉ-di-sin da SÉIM'], ['Chest pain is a warning, call the doctor', 'El dolor en el pecho es un aviso, llama al doctor', 'CHEST PÉIN is a UÓR-ning, KOL da DÓK-tor']]),
+  ], 'A2'),
 ];
 
 
