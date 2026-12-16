@@ -208,18 +208,3 @@ body:has(.gme-lesson) #scroll{padding-top:0}
 .gme-lesson .gme-parts-title{margin-top:16px;padding-top:12px}
 .gme-lesson .gme-part-row{padding:10px 0}
 .gme-lesson .gme-record{margin-top:14px}
-
-/* mejora 8/50 enganche: seguir donde ibas desde portada */
-.gme-start.gme-resume{animation:gme-resume-pulse 1.8s ease-in-out infinite}
-@keyframes gme-resume-pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.55)}50%{box-shadow:0 0 0 9px rgba(212,175,55,0)}}
-@media (prefers-reduced-motion:reduce){.gme-start.gme-resume{animation:none}}
-
-/* Voz del curso. La onda acompaña a la explicación en reproducción. */
-.gme-wave:not(.speaking) span{animation:none;transform:scaleY(.52)}
-.gme-narrate{display:inline-flex;align-items:center;gap:7px;background:var(--card,#fffaf3);border:1px solid var(--amber);border-radius:24px;color:var(--ink,#281b13);font:inherit;font-weight:700;font-size:14px;min-height:44px;padding:7px 12px;margin-top:10px;cursor:pointer}
-.gme-narrate::before{content:"";border-left:10px solid var(--amber);border-top:6px solid transparent;border-bottom:6px solid transparent}
-.gme-audio-host audio:not([hidden]){display:block;margin:8px auto}
-.gme-audio-status:not(:empty),.gm-audio-status:not(:empty){padding:10px;font-size:14px;line-height:1.4;border:1px solid currentColor;border-radius:12px;margin:8px 0}
-.gme-lesson button:disabled{opacity:.55}
-/* Evita que el escenario tape los controles al avanzar con el teclado o con un toque. */
-@media(max-width:700px),(max-height:650px){.gm30-player .gm-stage{position:relative;top:auto}}

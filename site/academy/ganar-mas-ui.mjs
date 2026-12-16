@@ -9,8 +9,8 @@ import {el,button as btn,icon,artImage} from './ui.mjs';
 import {COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
 import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText,routeStreak,readActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-1';
-import {sfx, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=1';
-export {leaveCourseAudio}; /* mejora 38/50 enganche: sonido oficial CC0 al voltear tarjetas */
+import {courseVoice,leaveCourseAudio} from './ganar-mas-audio.mjs?v=1';
+export {leaveCourseAudio};
 
 
 function bar(percent,label){
@@ -52,19 +52,8 @@ const GME_SVG={
  lock:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
  gauge:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0z"/></svg>',
  volumeX:'<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 6 6M22 9l-6 6"/></svg>'};
-function gmeSpeak(text,rate=.95,host){
-  if(text.includes('{'))text=personalizeText(text,readPlan(globalThis.localStorage).profile);
-  return courseVoice(text,{rate,host});
-}
-function audioStatus(page){
-  const note=el('div',undefined,'gme-audio-status');
-  note.setAttribute('role','status');
-  page.append(note);
-  return note;
-}
+function gmeSpeak(text,rate=.95){if(text.includes('{'))text=personalizeText(text,readPlan(globalThis.localStorage).profile);return courseVoice(text,{rate})}
 function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
-  warmEffects();
-  audioStatus(page);
   const day=Math.min(Math.max(cur,1),30), week=Math.ceil(day/7), dayCur=DAYS[day-1];
   const top=el('header',undefined,'gme-top');
   const menu=btn(undefined,()=>onShowMap?onShowMap():scrollToId('gme-ruta'),'gme-menu');menu.setAttribute('aria-label','Ir al mapa de las 30 conversaciones');menu.innerHTML=GME_SVG.menu;
@@ -84,11 +73,7 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
     const epImg=el('img');epImg.src='./assets/ganar-mas-espacio/thumb-dia-'+day+'.webp';epImg.alt='Escena de tu episodio de hoy, día '+day+' del curso'; /* ciclo 27: miniatura propia del día, la misma del mapa (armonía) */
     const epText=el('div',undefined,'gme-episode-text');
     epText.append(el('p','EPISODIO '+String(day).padStart(2,'0'),'gme-ep-kicker'),el('h2',GME_TITLES[day-1]),el('p',day===1?'Hoy atiendes a tu primer cliente en inglés.':dayCur.hook.split('. ')[0]+'.','gme-ep-hook'));
-    /* mejora 8/50 enganche: continuar donde ibas en un toque desde la portada, con tu punto exacto */
-    let resumeStep=0;try{const v=JSON.parse(localStorage.getItem('kelo-ganar-mas-resume-v1')||'null');if(v&&v.day===day&&v.step>0&&v.step<9)resumeStep=v.step}catch{}
-    const start=btn(undefined,()=>onOpenDay?.(day,'day'),'gme-start'+(resumeStep?' gme-resume':''));start.innerHTML=GME_SVG.play;
-    start.append(el('span',resumeStep?'Seguir donde ibas · paso '+(resumeStep+1)+' de 10':'Empezar lección'));
-    if(resumeStep)epText.append(el('p','Saliste a mitad y tu punto exacto te espera. Un toque y sigues.','gme-ep-hook'));
+    const start=btn(undefined,()=>onOpenDay?.(day,'day'),'gme-start');start.innerHTML=GME_SVG.play;start.append(el('span','Empezar lección'));
     epText.append(start);ep.append(epImg,el('div',undefined,'gme-episode-shade'),epText);page.append(ep);
     const phrase=day===1?['How can I help you today?','¿En qué puedo ayudarle hoy?']:dayCur.phrases[0];
     const ph=el('section',undefined,'gme-phrase');ph.setAttribute('aria-label','Frase del día');
@@ -96,18 +81,6 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
     phText.children[1].lang='en';
     const speak=btn(undefined,()=>gmeSpeak(phrase[0]),'gme-speak');speak.setAttribute('aria-label','Escuchar la frase del día en inglés: '+phrase[0]);speak.innerHTML=GME_SVG.volume;
     ph.append(phText,speak);page.append(ph);
-    /* mejora 41/50 enganche: frase del día en portada con Escuchar, cambia cada día del calendario */
-    {const pool=DAYS.slice(0,Math.max(1,day)).flatMap(d=>d.phrases);
-     const now=new Date();const doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
-     const daily=pool[doy%pool.length],tomorrow=pool[(doy+1)%pool.length];
-     const weekday=now.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
-     const box=el('section',undefined,'gm-daily');box.setAttribute('aria-label','Frase del día, '+weekday+': '+daily[0]);
-     const hear=btn(undefined,()=>{sfx('tap');gmeSpeak(daily[0])},'gme-start gm-daily-hear');
-     hear.append(el('span','▶ Escuchar la de hoy'));
-     box.append(el('p','📅 Frase del día · '+weekday,'gm-daily-title'),
-       el('strong',daily[0],'gm-daily-phrase'),el('p',daily[1],'gm-daily-es'),hear,
-       el('p','Mañana cambia sola: empieza con «'+tomorrow[0].split(' ')[0]+' …» y el resto te espera aquí.','gm-daily-next'));
-     page.append(box);}
   }
   const ruta=el('section',undefined,'gme-route');ruta.id='gme-ruta';ruta.setAttribute('aria-label','Tu ruta');
   const rHead=el('div',undefined,'gme-route-head');rHead.append(el('h2','Tu ruta'));
@@ -117,7 +90,7 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
   const startDay=Math.min(Math.max(1,day-2),25);
   for(let d=startDay;d<startDay+6;d++){
     const isDone=d<cur,isNext=d===cur&&cur<=30;
-    const node=btn(undefined,()=>{if(d<=cur)onOpenDay?.(d,'day');else{sfx('locked');lockNote.hidden=false;lockNote.textContent='El Día '+d+' se abre al terminar el Día '+cur+' de hoy. Sin saltos: una conversación por día y la historia se entiende.'}},'gme-node'+(isDone||isNext?' on':''));
+    const node=btn(undefined,()=>{if(d<=cur)onOpenDay?.(d,'day');else{lockNote.hidden=false;lockNote.textContent='El Día '+d+' se abre al terminar el Día '+cur+' de hoy. Sin saltos: una conversación por día y la historia se entiende.'}},'gme-node'+(isDone||isNext?' on':''));
     if(d>cur)node.setAttribute('aria-disabled','true');node.setAttribute('aria-label','Día '+d+': '+GME_TITLES[d-1]+(isDone?' (completado)':isNext?' (hoy)':' (bloqueado)'));
     if(isDone&&!isNext)node.innerHTML=GME_SVG.check;else node.textContent=String(d);
     row.append(node);
@@ -134,7 +107,7 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
   };
   navInner.append(
     mkTab('Curso',GME_SVG.temple,true,()=>onShowMap?onShowMap():scrollToId('gme-ruta')),
-    mkTab('Repaso',GME_SVG.repeat,false,()=>{if(due.length)scrollToId('gme-repaso');else{sfx('locked');lockNote.hidden=false;lockNote.textContent='Sin repasos vencidos hoy: tu memoria va al día. Sigue con la conversación de hoy y vuelve mañana.';scrollToId('gme-ruta')}},due.length), /* ciclo 37: Repaso sin vencidos lo dice, no calla */
+    mkTab('Repaso',GME_SVG.repeat,false,()=>{if(due.length)scrollToId('gme-repaso');else{lockNote.hidden=false;lockNote.textContent='Sin repasos vencidos hoy: tu memoria va al día. Sigue con la conversación de hoy y vuelve mañana.';scrollToId('gme-ruta')}},due.length), /* ciclo 37: Repaso sin vencidos lo dice, no calla */
     mkTab('Método',GME_SVG.book,false,()=>scrollToId('gme-metodo',true)));
   nav.append(navInner);page.append(nav);
   top.id='gme-top';
@@ -166,14 +139,6 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
   const heroText=el('div',undefined,'gme-map-hero-text');
   heroText.append(el('p','30 conversaciones','gme-eyebrow'),el('h1','Tu ruta'),el('p','Día '+Math.min(Math.max(cur,1),30)+' de 30'));
   hero.append(heroImg,el('div',undefined,'gme-hero-shade'),heroText);wrap.append(hero);
-  /* mejora 36/50 enganche: mapa Tu ruta — camino iluminado en oro hasta tu día, resto en penumbra */
-  {const goldDone=Object.values(plan30d.days).filter(x=>x?.done).length;
-   const gold=el('section',undefined,'gm-gold-path');gold.setAttribute('aria-label','Tu camino en oro: '+goldDone+' de 30 días iluminados');
-   const track=el('div',undefined,'gm-gold-track');const fill=el('span',undefined,'gm-gold-fill');
-   fill.style.width=Math.round(goldDone/30*100)+'%';track.append(fill);
-   gold.append(el('p','✨ Tu camino en oro · '+goldDone+' de 30 días iluminados','gm-gold-title'),track,
-     el('p',goldDone>=30?'Toda la ruta brilla: la iluminaste tú.':'Lo dorado ya es tuyo. Lo que sigue espera en penumbra, a un día de encenderse.','gm-gold-txt'));
-   wrap.append(gold);}
   let week=Math.min(4,Math.ceil(Math.min(Math.max(cur,1),30)/7));
   const lockNote=el('p','','gme-week-sub');lockNote.setAttribute('role','status');lockNote.hidden=true; /* ciclo 33 */
   const tabs=el('div',undefined,'gme-week-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Semanas del curso');
@@ -190,8 +155,7 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
       const done=!!plan30d.days[d]?.done,isNext=d===cur&&cur<=30,locked=!done&&!isNext,isClosing=d===to;
       const title=isClosing?(week===1?'Tu primera conversación':week===2?'HITO 2 · Hablar con tu jefe sin miedo':week===3?'HITO 3 · Contar tu historia':'HITO FINAL · Tu conversación de 10 minutos'):(week===1?GME_WEEK1_TITLES[d]:GME_TITLES[d-1]);
       const li=el('li');
-      const row=btn(undefined,()=>{if(!locked)onOpenDay?.(d,'day');else{sfx('locked');lockNote.hidden=false;lockNote.textContent='El Día '+d+' se abre al terminar el Día '+cur+' de hoy. Sin saltos: una conversación por día y la historia se entiende.';lockNote.scrollIntoView({behavior:'smooth',block:'center'})}},'gme-tl-row' /* ciclo 42: aviso de candado visible donde tocas, no arriba fuera de pantalla */+(isClosing?' closing':''));
-      row.classList.add(done?'gm-gold-done':isNext?'gm-gold-now':'gm-dim'); /* mejora 36/50 enganche: oro hasta tu día, penumbra después */
+      const row=btn(undefined,()=>{if(!locked)onOpenDay?.(d,'day');else{lockNote.hidden=false;lockNote.textContent='El Día '+d+' se abre al terminar el Día '+cur+' de hoy. Sin saltos: una conversación por día y la historia se entiende.';lockNote.scrollIntoView({behavior:'smooth',block:'center'})}},'gme-tl-row' /* ciclo 42: aviso de candado visible donde tocas, no arriba fuera de pantalla */+(isClosing?' closing':''));
       if(locked)row.setAttribute('aria-disabled','true');
       row.setAttribute('aria-label','Día '+d+': '+title+(done?' (completado, repasar)':isNext?' (hoy)':' (bloqueado)'));
       const num=el('span',undefined,'gme-tl-num'+(isNext?' on':done?' done':''));if(done&&!isNext)num.innerHTML=GME_SVG.check;else num.textContent=String(d);
@@ -214,7 +178,7 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
   };
   for(let wk=1;wk<=4;wk++){const t=btn(undefined,()=>{week=wk;paint()},'gme-week-tab');t.setAttribute('role','tab');t.append(el('span','Semana '+wk),el('span',undefined,'gme-week-bar'));tabs.append(t)}
   wrap.append(tabs,lockNote,body);
-  wrap.append(gmeTabbar({due,onCurso:()=>document.querySelector('#scroll')?.scrollTo({top:0,behavior:'smooth'}),onRepaso:()=>{if(due){onBack();scrollToId('gme-repaso')}else{sfx('locked');lockNote.hidden=false;lockNote.textContent='Sin repasos vencidos hoy: tu memoria va al día. Sigue con la conversación de hoy y vuelve mañana.';lockNote.scrollIntoView({behavior:'smooth',block:'center'})}} /* ciclo 46: Repaso sin vencidos en el mapa también lo dice, no calla ni te saca del mapa */,onMetodo:()=>{onBack();scrollToId('gme-metodo',true)}}));
+  wrap.append(gmeTabbar({due,onCurso:()=>document.querySelector('#scroll')?.scrollTo({top:0,behavior:'smooth'}),onRepaso:()=>{if(due){onBack();scrollToId('gme-repaso')}else{lockNote.hidden=false;lockNote.textContent='Sin repasos vencidos hoy: tu memoria va al día. Sigue con la conversación de hoy y vuelve mañana.';lockNote.scrollIntoView({behavior:'smooth',block:'center'})}} /* ciclo 46: Repaso sin vencidos en el mapa también lo dice, no calla ni te saca del mapa */,onMetodo:()=>{onBack();scrollToId('gme-metodo',true)}}));
   paint();
   return wrap;
 }
@@ -223,7 +187,7 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
    «Así sí: extiéndelo a los días 2-30»). Plantilla parametrizada desde DAYS (fuente única):
    título, explicación de Kelffren desde el hook real, frase de voz EN/ES, Por partes y
    Grabar mi voz (grabación real local). Día 1 conserva sus textos exactos de la foto. */
-export function gmePaso2Data(day,profile){
+function gmePaso2Data(day,profile){
   const d=DAYS[day-1],t=s=>personalizeText(s,profile);
   if(day===1)return{title:'Saludar y preguntar',say:'Entra un cliente. Salúdalo y ofrécele ayuda.',
     phrase:'How can I help you today?',phraseEs:'¿En qué puedo ayudarle hoy?',
@@ -249,19 +213,10 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   const flip=day%2===0; /* Kelffren alterna de lado día a día (Día 2 aprobado: izquierda) */
   const page=el('div',undefined,'gm-course gm-espacio gme-lesson');box.append(page);
   let voiceOn=true;
-  warmEffects();
-  sfx('select');
-  function stopPlayback(){
-    stopCourseVoice();
-    status.querySelector('audio')?.pause();
-  }
   const top=el('header',undefined,'gme-lesson-top');
-  const back=btn(undefined,()=>{gone=true;stopPlayback();clearTimeout(recTimer); /* ciclo 53: salir o seguir de Paso 2 apaga la voz que suena, no te persigue a otra pantalla */recTimer=null;if(recorder&&recorder.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());onExit?.()},'gme-menu');back.setAttribute('aria-label','Salir de la lección'); /* ciclo 45: salir de Paso 2 grabando apaga el micrófono, igual que seguir */back.innerHTML=GME_SVG.chevLeft;
+  const back=btn(undefined,()=>{gone=true;try{speechSynthesis.cancel()}catch{}clearTimeout(recTimer); /* ciclo 53: salir o seguir de Paso 2 apaga la voz que suena, no te persigue a otra pantalla */recTimer=null;if(recorder&&recorder.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());onExit?.()},'gme-menu');back.setAttribute('aria-label','Salir de la lección'); /* ciclo 45: salir de Paso 2 grabando apaga el micrófono, igual que seguir */back.innerHTML=GME_SVG.chevLeft;
   const brand=el('p',undefined,'gme-brand');brand.innerHTML=GME_SVG.temple;brand.append(el('span','KELO ACADEMY'));
-  const mute=btn(undefined,()=>{voiceOn=!voiceOn;mute.innerHTML=voiceOn?GME_SVG.volume:GME_SVG.volumeX;mute.setAttribute('aria-pressed',String(!voiceOn));if(!voiceOn)stopPlayback();
-    note.textContent=voiceOn?'':'Voz silenciada. Toca el altavoz de arriba para volver a escuchar.';
-    for(const button of page.querySelectorAll('.gme-narrate,.gme-outline-btn,.gme-part-row'))button.disabled=!voiceOn;
-    mute.setAttribute('aria-label',voiceOn?'Silenciar la voz':'Activar la voz');},'gme-mute');
+  const mute=btn(undefined,()=>{voiceOn=!voiceOn;mute.innerHTML=voiceOn?GME_SVG.volume:GME_SVG.volumeX;mute.setAttribute('aria-pressed',String(!voiceOn));if(!voiceOn)try{speechSynthesis.cancel()}catch{}},'gme-mute');
   mute.setAttribute('aria-label','Silenciar la explicación de Kelffren');mute.innerHTML=GME_SVG.volume;
   top.append(back,brand,mute);page.append(top);
   const meta=el('div',undefined,'gme-lesson-meta');
@@ -276,52 +231,36 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   const enc=[82,70,88,76][day%4];cardImg.style.objectPosition=(flip?100-enc:enc)+'% center';
   const cardText=el('div',undefined,'gme-kelffren-text');
   const kHead=el('p',undefined,'gme-kelffren-head');kHead.append(el('span','KELFFREN','gme-eyebrow'));
-  const wave=el('span',undefined,'gme-wave');wave.setAttribute('aria-hidden','true');
+  const wave=el('span',undefined,'gme-wave');wave.setAttribute('aria-label','Kelffren está hablando');
   for(let i=0;i<4;i++){const b=el('span');b.style.animationDelay=(i*140)+'ms';wave.append(b)}
   kHead.append(wave);
   cardText.append(kHead,el('p',data.say,'gme-kelffren-say'));
-  const explainHost=el('div',undefined,'gme-audio-host');
-  const explain=btn('Oír explicación',()=>{
-    if(!voiceOn)return;
-    stopPlayback();
-    courseVoice(data.say,{lang:'es',host:explainHost,onPlaying(active){
-      wave.classList.toggle('speaking',active);
-      explain.textContent=active?'Repetir explicación':'Oír explicación';
-    }});
-  },'gme-narrate');
-  cardText.append(explain);
-  card.append(cardImg,el('div',undefined,'gme-kelffren-shade'),cardText);page.append(card,explainHost);
-  const note=audioStatus(page);
+  card.append(cardImg,el('div',undefined,'gme-kelffren-shade'),cardText);page.append(card);
   const phrase=el('p',data.phrase,'gme-lesson-phrase');phrase.lang='en';
   /* frase larga envuelve en 2 líneas, sin nowrap (nota de la muestra aprobada) */
   phrase.style.whiteSpace='normal';
   phrase.style.fontSize=(data.phrase.length>55?23:data.phrase.length>38?25:27)+'px';
   page.append(phrase,el('p',data.phraseEs,'gme-lesson-phrase-es'));
-  const host=el('div',undefined,'gme-audio-host');
   const listenRow=el('div',undefined,'gme-listen-row');
-  const listen=btn(undefined,()=>{if(voiceOn)gmeSpeak(data.phrase,.95,host)},'gme-outline-btn'); /* ciclo 52: silenciar en Paso 2 silencia de verdad, Escuchar no suena tras silenciar */listen.innerHTML=GME_SVG.volume;listen.append(el('span','Escuchar'));
-  const slower=btn(undefined,()=>{if(voiceOn)gmeSpeak(data.phrase,.65,host)},'gme-outline-btn');slower.innerHTML=GME_SVG.gauge;slower.append(el('span','Más lento'));
-  listenRow.append(listen,slower);page.append(listenRow,host);
-  /* ciclo 57 enganche: entrada tipo KeloLingo, la frase suena sola al entrar al Paso 2 (tras el toque que abrió la lección) y Kelffren te pide repetirla; si silencias o sales antes, no suena */
-  const autoChip=el('p','Escúchala: suena sola al entrar. Repítela en voz alta.','gm-autoplay-chip');autoChip.setAttribute('role','status');page.append(autoChip);
-  setTimeout(()=>{if(voiceOn&&page.isConnected){phrase.classList.add('gm-autoplay-pulse');gmeSpeak(data.phrase,.95,host);setTimeout(()=>phrase.classList.remove('gm-autoplay-pulse'),2600)}},450);
+  const listen=btn(undefined,()=>{if(voiceOn)gmeSpeak(data.phrase,.95)},'gme-outline-btn'); /* ciclo 52: silenciar en Paso 2 silencia de verdad, Escuchar no suena tras silenciar */listen.innerHTML=GME_SVG.volume;listen.append(el('span','Escuchar'));
+  const slower=btn(undefined,()=>{if(voiceOn)gmeSpeak(data.phrase,.55)},'gme-outline-btn');slower.innerHTML=GME_SVG.gauge;slower.append(el('span','Más lento'));
+  listenRow.append(listen,slower);page.append(listenRow);
   page.append(el('h2','Por partes','gme-parts-title'));
   const parts=el('ol',undefined,'gme-parts');
   for(const [en,es] of data.parts){
     const li=el('li');
-    const partHost=el('div',undefined,'gme-audio-host');
-    const row=btn(undefined,()=>{if(voiceOn)gmeSpeak(en,.8,partHost)},'gme-part-row');
+    const row=btn(undefined,()=>{if(voiceOn)gmeSpeak(en,.8)},'gme-part-row');
     row.setAttribute('aria-label',en+': '+es+'. Toca para oírla');
     const enEl=el('strong',en);enEl.lang='en';
     const sp=el('span',undefined,'gme-part-sp');sp.innerHTML=GME_SVG.volume;
-    row.append(enEl,el('span',es,'gme-part-es'),sp);li.append(row,partHost);parts.append(li);
+    row.append(enEl,el('span',es,'gme-part-es'),sp);li.append(row);parts.append(li);
   }
   page.append(parts);
   const status=el('p','','gme-rec-status');status.setAttribute('role','status');
   let recorder=null,chunks=[],stream=null,audioUrl=null,recTimer=null,starting=false,gone=false; /* ciclo 51: salir de Paso 2 mientras pide permiso no abre el micrófono después */ /* ciclo 34: la grabación se para sola; ciclo 48: doble toque en Paso 2 no abre dos micrófonos */
   const rec=btn(undefined,async()=>{
     if(recorder&&recorder.state==='recording'){recorder.stop();return}
-    if(starting)return;starting=true;stopPlayback();prepareMic(); /* ciclo 48: mientras pide permiso, el segundo toque no abre otro stream huérfano */
+    if(starting)return;starting=true; /* ciclo 48: mientras pide permiso, el segundo toque no abre otro stream huérfano */
     try{
       stream=await navigator.mediaDevices.getUserMedia({audio:true});
       if(gone){stream?.getTracks().forEach(t=>t.stop());stream=null;starting=false;return} /* ciclo 51: ya saliste, las pistas se paran y no se graba */
@@ -330,7 +269,6 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
       recorder.onstop=()=>{
         clearTimeout(recTimer);recTimer=null;
         stream?.getTracks().forEach(t=>t.stop());
-        if(gone)return;
         if(audioUrl)URL.revokeObjectURL(audioUrl);
         audioUrl=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType||'audio/webm'}));
         rec.classList.remove('recording');recLabel.textContent='Grabar mi voz';
@@ -346,14 +284,8 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   const recIcon=el('span',undefined,'gme-rec-icon');recIcon.innerHTML=GME_SVG.mic;
   const recLabel=el('span','Grabar mi voz');rec.append(recIcon,recLabel);
   page.append(rec,el('p','Escucha tu grabación y compárala con la mía.','gme-rec-caption'),status);
-  const cont=btn(undefined,()=>{gone=true;stopPlayback();clearTimeout(recTimer);recTimer=null;if(recorder&&recorder.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());onContinue?.()},'gme-continue'); /* ciclo 36: seguir la lección apaga el micrófono, nunca queda abierto en otra pantalla */cont.append(el('span','Seguir la lección'));cont.insertAdjacentHTML('beforeend',GME_SVG.chev);
+  const cont=btn(undefined,()=>{gone=true;try{speechSynthesis.cancel()}catch{}clearTimeout(recTimer);recTimer=null;if(recorder&&recorder.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());onContinue?.()},'gme-continue'); /* ciclo 36: seguir la lección apaga el micrófono, nunca queda abierto en otra pantalla */cont.append(el('span','Seguir la lección'));cont.insertAdjacentHTML('beforeend',GME_SVG.chev);
   page.append(cont);
-  page.addEventListener('click',event=>{
-    if(event.target.closest('.gme-part-row,.gme-outline-btn')) status.querySelector('audio')?.pause();
-  },true);
-  status.addEventListener('play',()=>stopCourseVoice(),true);
-  return ()=>{gone=true;clearTimeout(recTimer);stream?.getTracks().forEach(t=>t.stop());if(audioUrl)URL.revokeObjectURL(audioUrl);};
-
 }
 
 /** Course screen (premium): hero + presión + ruta 30 días jugable + SRS + metodología + ecosistema. Sin módulos: fuera por orden del fundador 2026-12-12. */
@@ -365,8 +297,8 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
   const page=el('div',undefined,'gm-course gm-espacio');box.append(page);
   const scrollToId=(id,openIt)=>{const n=page.querySelector('#'+id);if(!n)return;if(openIt&&n.tagName==='DETAILS')n.open=true;n.scrollIntoView({behavior:'smooth',block:'start'})};
   let mapEl=null;
-  const hideMap=()=>{sfx('clickNav');mapEl?.remove();mapEl=null;[...page.children].forEach(c=>c.style.display='');document.querySelector('#scroll')?.scrollTo(0,0)};
-  const showMap=()=>{if(mapEl)return;stopCourseVoice();sfx('tab');[...page.children].forEach(c=>c.style.display='none');
+  const hideMap=()=>{mapEl?.remove();mapEl=null;[...page.children].forEach(c=>c.style.display='');document.querySelector('#scroll')?.scrollTo(0,0)};
+  const showMap=()=>{if(mapEl)return;[...page.children].forEach(c=>c.style.display='none');
     mapEl=gmeMap({cur,plan30d,due:due.length,onBack:hideMap,onOpenDay,scrollToId});page.append(mapEl);
     document.querySelector('#scroll')?.scrollTo(0,0)};
   gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap:showMap});
@@ -389,26 +321,6 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
   const nextMile=[7,14,21,30].find(m=>m>=cur);
   if(nextMile)pressure.append(el('p','Próximo hito · día '+nextMile+': '+MILESTONES[nextMile],'gm-mile-next'));
   page.append(pressure);
-
-  /* ciclo 55 enganche: frase de bolsillo de hoy — usarla en la calle y celebrarlo */
-  {const pocketDay=DAYS[Math.max(0,Math.min(cur,30)-1)]||DAYS[0];
-   const [pEn,pEs]=pocketDay.phrases[0];
-   const POCKET_KEY='kelo.gm.pocket.'+new Date().toISOString().slice(0,10);
-   let pocketUsed=false;try{pocketUsed=localStorage.getItem(POCKET_KEY)==='1'}catch{}
-   const pocket=el('section',undefined,'gm-pocket'+(pocketUsed?' is-used':''));pocket.setAttribute('aria-label','Frase de bolsillo de hoy');
-   const pocketBtn=btn(undefined,()=>{if(pocketUsed)return;pocketUsed=true;
-     try{localStorage.setItem(POCKET_KEY,'1')}catch{}
-     pocket.classList.add('is-used');sfx('kelo.sfx.finish');
-     pocketBtn.querySelector('span').textContent='✓ ¡La usaste hoy en la calle!';
-     try{navigator.vibrate?.(40)}catch{}},'gme-start gm-pocket-go');
-   pocketBtn.append(el('span',pocketUsed?'✓ ¡La usaste hoy en la calle!':'✋ La usé hoy en la calle'));
-   const pocketHear=btn(undefined,()=>{sfx('tap');gmeSpeak(pEn)},'gm-pocket-hear');
-   pocketHear.append(el('span','▶ Escucharla'));
-   pocket.append(el('p','👖 FRASE DE BOLSILLO DE HOY','gm-pocket-kicker'),
-     el('strong','«'+pEn+'»','gm-pocket-en'),
-     el('p',pEs+' — llévala contigo y úsala una vez hoy, donde sea. Sin examen: en la vida real.','gm-pocket-txt'),
-     pocketHear,pocketBtn);
-   page.append(pocket);}
 
   /* ——— PERSONALIZACIÓN: la ruta habla de ti (nombre y país reales en tus frases) ——— */
   const prof=el('section',undefined,'gm-pressure gm-profile');prof.setAttribute('aria-label','Personaliza tu ruta');
@@ -439,153 +351,7 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
   ruta.append(el('h2','Tu ruta · 30 conversaciones','ac-h2'),el('p','Semana a semana, con miniaturas, candados y tu conversación de cierre. Toca un día para entrar a su episodio.','ac-sub'));
   const verRuta=btn(undefined,showMap,'gme-start gme-route-open');verRuta.append(el('span','Ver Tu ruta'));verRuta.insertAdjacentHTML('beforeend',GME_SVG.chev);
   ruta.append(verRuta);page.append(ruta);
-  /* mejora 37/50 enganche: cofre semanal al completar 5 días, premio frase de la calle */
-  {const STREET=[['You got it.','Entendido, cuenta conmigo.'],['No worries.','No te preocupes, todo bien.'],['Sounds good to me.','Me suena bien.'],['Let me check real quick.','Déjame revisar rapidito.'],['I appreciate you.','Te lo agradezco, de verdad.'],['We are good.','Estamos bien, sin problema.']];
-   const opened=Math.floor(doneDays/5),prog=doneDays%5;
-   const box=el('section',undefined,'gm-weekchest');box.setAttribute('aria-label','Cofre semanal: '+prog+' de 5 días para el próximo cofre');
-   const pips=el('div',undefined,'gm-weekchest-pips');
-   for(let i=0;i<5;i++)pips.append(el('span',i<prog||(opened>0&&prog===0)?'●':'○','gm-weekchest-pip'+(i<prog||(opened>0&&prog===0)?' on':'')));
-   box.append(el('p','🧰 Cofre semanal · frase de la calle','gm-weekchest-title'),pips);
-   if(opened>0){const prize=STREET[Math.min(opened,STREET.length)-1];
-     box.append(el('p','Completaste 5 días y abriste tu cofre. Tu frase de la calle:','gm-weekchest-txt'),
-       el('strong',prize[0],'gm-weekchest-phrase'),el('p',prize[1],'gm-weekchest-es'));
-     const hear=btn(undefined,()=>gmeSpeak(prize[0]),'gme-start gm-weekchest-hear');
-     hear.append(el('span','▶ Escuchar mi frase'));box.append(hear);
-     if(prog>0)box.append(el('p','Y ya llevas '+prog+' de 5 para el siguiente cofre.','gm-weekchest-txt'));
-   }else box.append(el('p','Llevas '+doneDays+' de 5 días. Al completar 5 se abre tu cofre con una frase de la calle que no sale en la lección.','gm-weekchest-txt'),
-     el('strong','🔒 «••• ••• •••»','gm-weekchest-phrase'));
-   page.append(box);}
 
-  /* mejora 38/50 enganche: tarjetas de repaso como juego de memoria, volteo y sonido oficial */
-  {const srcDay=DAYS[Math.max(0,Math.min(cur,30)-1)]||DAYS[0];
-   const box=el('section',undefined,'gm-mem');box.id='gme-memoria';box.setAttribute('aria-label','Juego de memoria: voltea la tarjeta y di la frase');
-   const score=el('p','Voltea, dilo en voz alta y comprueba. Sin castigo si no sale: se queda para tu repaso.','gm-mem-txt');
-   const grid=el('div',undefined,'gm-mem-grid');let flipped=0;
-   srcDay.phrases.slice(0,4).forEach(([en,es])=>{
-     const card=btn(undefined,()=>{const on=card.classList.toggle('is-flipped');
-       if(on){flipped++;sfx('tokenPlace');gmeSpeak(en);
-         score.textContent='Memoria: '+flipped+' de 4 volteadas. '+(flipped>=4?'¡Mesa limpia, protagonista! Mañana vuelven a esconderse.':'Sigue, tu memoria está despertando.');}
-       else {sfx('tokenRemove');flipped=Math.max(0,flipped-1);}},'gm-mem-card');
-     card.setAttribute('aria-label','Tarjeta de memoria: ¿cómo se dice «'+es+'»? Toca para voltear');
-     const inner=el('span',undefined,'gm-mem-inner');
-     const front=el('span',undefined,'gm-mem-face gm-mem-front');
-     front.append(el('span','🃏 ¿Cómo se dice…?','gm-mem-kicker'),el('strong',es,'gm-mem-es'),el('span','Toca y voltea','gm-mem-hint'));
-     const back=el('span',undefined,'gm-mem-face gm-mem-back');
-     back.append(el('span','✓ Así se dice','gm-mem-kicker'),el('strong',en,'gm-mem-en'),el('span','🔊 Escúchala y repítela','gm-mem-hint'));
-     inner.append(front,back);card.append(inner);grid.append(card);});
-   box.append(el('h2','🃏 Memoria de hoy','ac-h2'),score,grid);page.append(box);}
-  /* mejora 39/50 enganche: duelo contra tu yo de ayer — mismo reto, tu tiempo anterior a batir.
-   * Clave separada: nunca toca el progreso del curso. Sin culpa si hoy tardas más. */
-  {const DUEL_KEY='kelo-ganar-mas-duelo-v1';
-   const srcDay=DAYS[Math.max(0,Math.min(cur,30)-1)]||DAYS[0];
-   const [en,es]=srcDay.phrases[0];
-   let prev=null;try{prev=JSON.parse(localStorage.getItem(DUEL_KEY)||'null')}catch{}
-   const box=el('section',undefined,'gm-duel');box.setAttribute('aria-label','Duelo contra tu yo de ayer');
-   const clock=el('p',prev?.sec?'Tu yo de ayer: '+prev.sec.toFixed(1)+' s':'Tu yo de ayer aún no tiene marca: hoy la dejas tú.','gm-duel-clock');
-   const msg=el('p','Di la frase en voz alta, completa y clara. El reloj solo te reta a ti.','gm-duel-txt');
-   let t0=0,timer=null;
-   const go=btn(undefined,()=>{
-     if(!t0){t0=Date.now();go.querySelector('span').textContent='¡Ya la dije!';
-       timer=setInterval(()=>{clock.textContent='⏱ '+((Date.now()-t0)/1000).toFixed(1)+' s'+(prev?.sec?' · a batir: '+prev.sec.toFixed(1)+' s':'');},100);
-       gmeSpeak(en);return;}
-     clearInterval(timer);const sec=(Date.now()-t0)/1000;t0=0;
-     go.querySelector('span').textContent='Otra vez contra mi yo de ayer';
-     if(prev?.sec&&sec<prev.sec){sfx('kelo.sfx.finish');msg.textContent='🏆 '+sec.toFixed(1)+' s. Le ganaste a tu yo de ayer ('+prev.sec.toFixed(1)+' s). Esa es la única liga que importa.';}
-     else msg.textContent=sec.toFixed(1)+' s. '+(prev?.sec?'Tu yo de ayer hizo '+prev.sec.toFixed(1)+' s: mañana le cobras la revancha, sin culpa.':'Marca guardada: mañana tu yo de hoy será el rival a batir.');
-     clock.textContent='Tu marca de hoy: '+sec.toFixed(1)+' s';
-     try{localStorage.setItem(DUEL_KEY,JSON.stringify({date:new Date().toDateString(),sec}))}catch{}
-     prev={sec};
-   },'gme-start gm-duel-go');go.append(el('span','Empezar el duelo'));
-   box.append(el('h2','⚔️ Duelo contra tu yo de ayer','ac-h2'),
-     el('strong',en,'gm-duel-phrase'),el('p',es,'gm-duel-es'),clock,msg,go);
-   page.append(box);}
-  /* mejora 40/50 enganche: liga semanal sana contra tu propio récord, sin humillar a nadie */
-  {let act=[];try{act=readActivity(localStorage)}catch{}
-   const now=new Date();now.setHours(12,0,0,0);
-   const monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));
-   const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-   const thisWeek=act.filter(s=>s>=key(monday)).length;
-   const byWeek={};act.forEach(s=>{const d=new Date(s+'T12:00:00');const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));byWeek[key(m)]=(byWeek[key(m)]||0)+1});
-   const record=Math.max(thisWeek,...Object.values(byWeek),0);
-   const league=thisWeek>=6?'Liga Oro':thisWeek>=4?'Liga Plata':thisWeek>=2?'Liga Bronce':'Liga de arranque';
-   const box=el('section',undefined,'gm-league');box.setAttribute('aria-label','Liga semanal contra tu propio récord');
-   const row=(label,n,gold)=>{const r=el('div',undefined,'gm-league-row');
-     const track=el('div',undefined,'gm-league-track');const fill=el('span',undefined,'gm-league-fill'+(gold?' is-gold':''));
-     fill.style.width=Math.round(n/7*100)+'%';track.append(fill);
-     r.append(el('span',label,'gm-league-label'),track,el('strong',n+' días','gm-league-num'));return r};
-   box.append(el('h2','🏆 Liga semanal · '+league,'ac-h2'),
-     el('p','Aquí no compites contra nadie: compites contra tu mejor semana.','gm-league-txt'),
-     row('Tú, esta semana',thisWeek,true),row('Tu récord semanal',record,false),
-     el('p',thisWeek>=record&&record>0?'Estás en tu récord. Un día más y lo rompes tú solo.':
-       'Te faltan '+(record-thisWeek+1)+' días activos para romper tu récord. A tu ritmo, sin culpa.','gm-league-txt'));
-   page.append(box);}
-  /* mejora 42/50 enganche: álbum de escenas completadas, colección que se llena */
-  {const box=el('section',undefined,'gm-album');box.setAttribute('aria-label','Álbum de escenas: '+doneDays+' de 30 coleccionadas');
-   const grid=el('div',undefined,'gm-album-grid');
-   for(let d=1;d<=30;d++){const done=!!plan30d.days[d]?.done;
-     const cell=btn(undefined,()=>{if(done)onOpenDay?.(d,'day')},'gm-album-cell'+(done?' is-done':''));
-     cell.setAttribute('aria-label','Día '+d+': '+GME_TITLES[d-1]+(done?' (en tu álbum, toca para revivirla)':' (aún sin coleccionar)'));
-     const img=el('img');img.src='./assets/ganar-mas-espacio/thumb-dia-'+d+'.webp';img.alt='';img.loading='lazy';
-     cell.append(img,el('span',done?'✓ '+d:String(d),'gm-album-num'));grid.append(cell);}
-   box.append(el('h2','🖼️ Tu álbum de escenas','ac-h2'),
-     el('p','Coleccionadas '+doneDays+' de 30. Cada escena que vives se queda en tu álbum: toca una dorada y revívela.','gm-album-txt'),grid);
-   page.append(box);}
-  /* mejora 43/50 enganche: insignias por hitos reales de tu vida, no por puntos vacíos */
-  {const BADGES=[[1,'🤝','Primer cliente'],[7,'🗣️','Primera conversación completa'],[9,'💼','Primera entrevista'],
-     [14,'👔','Primer jefe, sin miedo'],[15,'🏠','Primer landlord'],[17,'🏥','Primera clínica'],
-     [18,'📞','Primera llamada'],[24,'💵','Primer aumento pedido'],[30,'👑','Conversación de 10 minutos']];
-   const earned=BADGES.filter(([d])=>plan30d.days[d]?.done).length;
-   const box=el('section',undefined,'gm-badges');box.setAttribute('aria-label','Insignias de hitos reales: '+earned+' de '+BADGES.length);
-   const grid=el('div',undefined,'gm-badges-grid');
-   BADGES.forEach(([d,icon,label])=>{const got=!!plan30d.days[d]?.done;
-     const cell=el('div',undefined,'gm-badge'+(got?' is-got':''));
-     cell.append(el('span',got?icon:'🔒','gm-badge-icon'),el('strong',label,'gm-badge-label'),
-       el('span',got?'Ganada · Día '+d:'Se gana en el Día '+d,'gm-badge-sub'));
-     grid.append(cell);});
-   box.append(el('h2','🏅 Insignias de tu vida real','ac-h2'),
-     el('p','Ganadas '+earned+' de '+BADGES.length+'. No son puntos: son escenas que ya viviste en inglés.','gm-badges-txt'),grid);
-   page.append(box);}
-  /* mejora 44/50 enganche: árbol de palabras — cada frase dominada enciende una rama en oro */
-  {const lit=new Set(),all=new Set();
-   DAYS.forEach(d=>d.words.forEach(w=>{all.add(w.toLowerCase());if(plan30d.days[d.n]?.done)lit.add(w.toLowerCase())}));
-   const box=el('section',undefined,'gm-tree');box.setAttribute('aria-label','Árbol de palabras: '+lit.size+' palabras encendidas en oro de '+all.size+' del curso');
-   box.append(el('h2','🌳 Tu árbol de palabras','ac-h2'),
-     el('p',lit.size+' palabras encendidas en oro de '+all.size+' del curso. Cada día que dominas, una rama más se enciende.','gm-tree-txt'));
-   for(let wk=1;wk<=4;wk++){const from=(wk-1)*7+1,to=wk===4?30:wk*7;
-     const branchWords=new Set(),branchLit=new Set();
-     DAYS.slice(from-1,to).forEach(d=>d.words.forEach(w=>{branchWords.add(w.toLowerCase());if(plan30d.days[d.n]?.done)branchLit.add(w.toLowerCase())}));
-     const branch=el('div',undefined,'gm-tree-branch'+(branchLit.size?' is-lit':''));
-     const leaves=el('div',undefined,'gm-tree-leaves');
-     [...branchLit].slice(0,8).forEach(w=>leaves.append(el('span',w,'gm-tree-leaf is-gold')));
-     [...branchWords].filter(w=>!branchLit.has(w)).slice(0,4).forEach(w=>leaves.append(el('span',w,'gm-tree-leaf')));
-     branch.append(el('strong','Rama semana '+wk+' · '+branchLit.size+'/'+branchWords.size+' en oro','gm-tree-branch-title'),leaves);
-     box.append(branch);}
-   box.append(el('div',undefined,'gm-tree-trunk'));
-   page.append(box);}
-  /* mejora 45/50 enganche: recordatorio a tu hora con la frase tapada.
-   * Misma clave de hora que la mejora 35; sin promesa de notificación que no existe. */
-  {const HOUR_KEY='kelo-ganar-mas-hora-v1';
-   let hour='19:00';try{hour=localStorage.getItem(HOUR_KEY)||hour}catch{}
-   const srcDay=DAYS[Math.max(0,Math.min(cur,30)-1)]||DAYS[0];
-   const [en,es]=srcDay.phrases[0];
-   const box=el('section',undefined,'gm-remind');box.setAttribute('aria-label','Recordatorio a tu hora con la frase tapada');
-   const title=el('p','','gm-remind-title');
-   const paint=()=>{title.textContent='⏰ A las '+hour+' te espero con esta frase tapada:'};
-   const hidden=el('strong','«'+es+'» en inglés se dice… ?','gm-remind-hidden');
-   const reveal=btn(undefined,()=>{hidden.textContent=en;hidden.classList.add('is-open');
-     sfx('tap');gmeSpeak(en);
-     reveal.querySelector('span').textContent='▶ Escucharla otra vez';},'gme-start gm-remind-go');
-   reveal.append(el('span','¿Te acuerdas? Destapar y escuchar'));
-   const picks=el('div',undefined,'gm-goal-picks');
-   ['7:00','12:00','19:00'].forEach(h=>{
-     const p=btn(h,()=>{hour=h;try{localStorage.setItem(HOUR_KEY,h)}catch{}paint();
-       picks.querySelectorAll('button').forEach(x=>x.classList.toggle('is-on',x===p));},
-       'gm-goal-pick'+(hour===h?' is-on':''));
-     picks.append(p);});
-   box.append(title,hidden,
-     el('p','Dilo en voz alta antes de destapar. Tu hora queda apuntada aquí, contigo.','gm-remind-txt'),
-     reveal,el('p','Elige tu hora:','gm-remind-txt'),picks);
-   paint();page.append(box);}
   /* ——— SRS vencido ——— */
   if(due.length){
     const srs=el('section',undefined,'gm-srs');srs.id='gme-repaso';srs.setAttribute('aria-label','Repaso espaciado de hoy');
