@@ -1,5 +1,10 @@
 # Memoria operativa KELO Software
 
+## 2026-12-16 UTC · Codex · Práctica móvil de inglés · PR #658
+- 61fefedd y 075f76be integran #682. Parejas opcionales dentro de la lección, recuperación de frase, objetivos táctiles estables y acceso al día siguiente. No se incluyó el prototipo de pestañas externas.
+- Pasan 159 pruebas de curso, audio y recorrido de parejas, escena, reanudación y examen con entrada al día 2 en Chromium de 390 px y WebKit de 320 px. Se sembraron puntos de control para el desglose y el examen. Sin dispositivo físico ni datos de retención.
+- Pendientes la prueba del fundador y su hermana y el bloqueo histórico del registro en 20261206-muse-academy-cinematic-english-05/0002. Sin publicar en producción.
+
 ## 2026-12-16 UTC · Codex · Inglés para la vida real · PR #653
 - 0f9c85dc, 2c7fb3ab y f5e64c2f. Paso 2 de la captura, acceso en español y práctica de 30 días con archivos de voz, controles del móvil y efectos del pack KELO. Integrado el comportamiento del ciclo 56. Se evita que el escenario tape controles en móvil.
 - Reproducción con WebKit y Chromium sin síntesis, incluyendo silencio y efectos. Decodificadas 807 pistas con señal. Las pruebas de audio y de ruta pasan 111/111. Conjunto Ganar Más 149/154 con cinco fallos previos en comprobaciones de portada, mapa y orden. Registro global bloqueado por 20261206-muse-academy-cinematic-english-05/0002. Siguiente comprobación en Google con iPhone físico.

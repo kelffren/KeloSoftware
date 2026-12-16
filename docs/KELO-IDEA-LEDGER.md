@@ -134,3 +134,7 @@ Alumno gratuito de móvil. Reproducir frases y explicaciones desde archivos ayud
 
 ### 2026-12-16 · PR #653 · Inglés para la vida real
 Estudiante móvil de la ruta gratuita de 30 días. Llevar la experiencia de escucha de KeloLingo al Paso 2 y al reproductor. Hipótesis de valor indirecto para Academy al reducir abandonos por silencio. Medir paso a práctica tras escuchar y retorno al día siguiente. Se añaden unos 20 MB en servidor, con descarga por frase y sin API de pago. Sin cambios de acceso o precios. Riesgos de pronunciación sintética, audio interrumpido y voz del equipo para textos personalizados. Verificación de cobertura y reproducción en tests/ganar-mas-audio*. Falta confirmar salida física en iPhone.
+
+### 2026-12-16 · PR #658 · Propuesta dentro del episodio
+
+El alumno de inglés puede reconocer cuatro traducciones, oírlas y volver a jugar con la frase que faltó. Usa las cinco frases del episodio y los sonidos existentes. Sin coste por ronda, puntos artificiales ni cambios en el acceso gratuito. El valor esperado para Academy es indirecto, por continuidad. Se descarta la portada con pestañas para respetar #682. La alternativa de seguir la lección sin jugar permanece visible. Riesgo de distraer del aprendizaje oral. Evaluar, tras la prueba del fundador y su hermana, cuántos pasan al diálogo, completan el primer día y vuelven al día siguiente. Aún no hay datos de retención.
