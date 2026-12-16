@@ -91,6 +91,52 @@ export const LINES = {
   ],
 };
 
+// Narraciones de Kelffren en español con la Voz 1 oficial del canal (2026-12-16).
+// El inglés de las lecciones sigue nativo americano; esto es solo su voz en español.
+export const VOZ1_FRASES = {
+  "¡Hola! Soy Kelffren. Hoy hablamos inglés de verdad, el de la calle.": '01.mp3',
+  "Qué bueno verte. Diez minutos hoy y tu inglés sube de nivel.": '02.mp3',
+  "Vamos paso a paso. Yo te acompaño en cada lección.": '03.mp3',
+  "Escucha primero, repite después. Así se aprende.": '04.mp3',
+  "Sin pena: equivocarse aquí es parte del plan.": '05.mp3',
+  "Esta lección es de la vida real. Vamos.": '06.mp3',
+  "Piensa en la escena: ¿dónde estás, con quién hablas?": '07.mp3',
+  "Léelo en voz alta. Tu oído también aprende.": '08.mp3',
+  "Despacio, sin prisa. Tú puedes.": '09.mp3',
+  "¡Eso es! Así mismo se dice.": '10.mp3',
+  "¡Bien! Eso fue inglés de verdad.": '11.mp3',
+  "Perfecto. Guárdalo: lo vas a usar esta semana.": '12.mp3',
+  "¡Duro! Vas subiendo.": '13.mp3',
+  "¡Racha de aciertos! Estás encendido.": '14.mp3',
+  "¡Tres seguidas! Así se construye un idioma.": '15.mp3',
+  "Nadie te para hoy. ¡Sigue!": '16.mp3',
+  "Casi. Escucha la respuesta correcta y repítela.": '17.mp3',
+  "No pasa nada: ese error ya entró a tu repaso.": '18.mp3',
+  "Tranquilo, así aprende todo el mundo aquí.": '19.mp3',
+  "Esa palabra vuelve en el repaso. La vas a dominar.": '20.mp3',
+  "Te queda un corazón. Respira y vamos con calma.": '21.mp3',
+  "Si te quedas sin corazones, practica una lección vieja y recuperas uno.": '22.mp3',
+  "Sin corazones por ahora. Practica una lección completada y vuelves con uno.": '23.mp3',
+  "Los corazones vuelven solos, uno cada 30 minutos. Tu racha no se pierde.": '24.mp3',
+  "¡Lección completa! Esto ya es tuyo.": '25.mp3',
+  "Lo lograste. Mañana, otro escalón.": '26.mp3',
+  "Orgulloso de ti. Esto es constancia de verdad.": '27.mp3',
+  "¡Sin un solo fallo! Acertaste todo a la primera.": '28.mp3',
+  "Perfecta. Esa lección quedó grabada.": '29.mp3',
+  "Esto es lo que fallaste antes. Ahora sí sale.": '30.mp3',
+  "El repaso es donde el inglés se queda para siempre.": '31.mp3',
+  "La liga es semanal: cada XP de hoy cuenta.": '32.mp3',
+  "Compite contigo primero. La tabla viene sola.": '33.mp3',
+  "¡Unidad completa! Abre tu cofre, te lo ganaste.": '34.mp3',
+  "Cofre desbloqueado: gemas KELO para ti.": '35.mp3'
+};
+export const voz1URL = line => VOZ1_FRASES[line] ? new URL('./assets/voz1/' + VOZ1_FRASES[line], import.meta.url).href : null;
+let voz1Player = null;
+export function playVoz1(line) {
+  const url = voz1URL(line); if (!url || typeof Audio === 'undefined') return false;
+  try { voz1Player?.pause(); voz1Player = new Audio(url); voz1Player.play().catch(() => {}); return true; } catch { return false; }
+}
+
 function pick(lines, seedText) {
   let h = 0; const t = String(seedText || '');
   for (let i = 0; i < t.length; i++) h = (Math.imul(h, 31) + t.charCodeAt(i)) >>> 0;
@@ -119,7 +165,7 @@ export function companionHTML(reaction, { size = 'md' } = {}) {
   const name = CLIPS[reaction.clip] ? reaction.clip : 'idle';
   return `<div class="klf klf-${size}" role="status" data-clip="${name}">
     <span class="klf-guide">${characterHTML('kelito', { mood: CLIP_MOOD[name] || 'idle', size: size === 'sm' ? 66 : 84 })}</span>
-    <p class="klf-bubble">${reaction.line}</p>
+    <p class="klf-bubble" data-voz1="${reaction.line}" role="button" tabindex="0" title="Toca para escuchar a Kelffren">${reaction.line}</p>
   </div>`;
 }
 
@@ -128,7 +174,16 @@ export function companionHTML(reaction, { size = 'md' } = {}) {
  * tras cada render). Reacción una vez y regreso a idle sin flash; las demás
  * reacciones se calientan tras la primera interacción, no al cargar.
  */
+let voz1Wired = false;
 export function enhanceCompanions(scope, env = {}) {
+  const doc0 = scope?.ownerDocument || (typeof document !== 'undefined' ? document : null);
+  if (doc0 && !voz1Wired) {
+    voz1Wired = true;
+    doc0.addEventListener('click', e => {
+      const el = e.target?.closest?.('[data-voz1]');
+      if (el) playVoz1(el.dataset.voz1);
+    });
+  }
   if (!scope || typeof scope.querySelectorAll !== 'function') return 0;
   let mounted = 0;
   scope.querySelectorAll('[data-klf-stage]').forEach(stage => {
