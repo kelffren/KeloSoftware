@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261216-0329-descanso",
+  "agent": "muse",
+  "branch": "seo/descanso-diseno22",
+  "seq": 1,
+  "time": "2026-12-16T03:32:55.315481-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO E8: pagina no te dan tu descanso + diseno 22 tarjetas",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
