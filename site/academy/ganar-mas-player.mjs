@@ -132,6 +132,16 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const youArt = el('span', undefined, 'gm-fig-art'); youArt.innerHTML = protagonistArt();
   const profLabel = (plan.profile?.name || '').trim();
   youFig.append(youArt, el('figcaption', profLabel ? profLabel.toUpperCase() + ' · TÚ' : 'TÚ · PROTAGONISTA', 'gm-fig-name'));
+  /* WOW 14/100 escena viva: tu avatar con tu inicial y tu nombre editable tocando el lápiz */
+  const youName = youFig.querySelector('.gm-fig-name');
+  const youAvatar = el('span', (profLabel || 'T').slice(0, 1).toUpperCase(), 'gm-you-avatar'); youAvatar.setAttribute('aria-hidden', 'true');
+  const youEdit = btn('✎', () => { const input = el('input', undefined, 'gm-you-input'); input.value = profLabel; input.maxLength = 24;
+      input.setAttribute('aria-label', 'Tu nombre en la escena'); youName.replaceChildren(input);
+      const save = () => { const name = input.value.trim().slice(0, 24); if (!name) return;
+        try { const p = readPlan(storage); writePlan(storage, { ...p, profile: { ...(p.profile || {}), name } }); } catch {}
+        youName.textContent = name.toUpperCase() + ' · TÚ'; youAvatar.textContent = name.slice(0, 1).toUpperCase(); };
+      input.addEventListener('change', save); input.addEventListener('blur', save); input.focus(); }, 'gm-you-edit');
+  youEdit.setAttribute('aria-label', 'Editar tu nombre'); youFig.append(youAvatar, youEdit);
   const mentorBand = el('div', undefined, 'gm-mentor-band');
   const kfWrap = el('div', undefined, 'gm-kf'); kfWrap.setAttribute('aria-label', 'Kelffren, tu mentor');
   const mentorText = el('div', undefined, 'gm-mentor-text');
