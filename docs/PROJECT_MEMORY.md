@@ -1,5 +1,9 @@
 # Memoria operativa KELO Software
 
+## 2026-12-16 UTC · Codex · Voz móvil en KeloLingo · PR #649
+- 18e900c0. Reproducción inmediata con controles nativos para reducir silencios en iPhone. Se conservan los MP3 originales. Se completan 431 frases y ocho explicaciones con voces sintéticas. Las 631 pistas se decodificaron con señal. Se corrigió una interrupción al cambiar de ejercicio en Chromium.
+- Pasan 59 pruebas Node, reproducción sin voz instalada en WebKit y Chromium emulando iPhone, recorrido de retención y efectos. La primera explicación de producción sí avanzaba en WebKit antes del cambio. Falta confirmar salida física en Google para iPhone. El registro global continúa bloqueado por 20261206-muse-academy-cinematic-english-05/0002.
+
 ## 2026-12-16 UTC · Codex · KeloLingo · PR #647
 - 27c43edb. Efectos desde el pack local para evitar sonidos generados durante la carga. Tripleta al acertar, voz separada, pistas, retos y premios. Silencio persistente.
 - Pasan 57 pruebas Node, kelolingo-audio.py (39 archivos decodificados y reproducción instrumentada) y kelolingo-retention.py en Chromium. El registro global sigue bloqueado por 20261206-muse-academy-cinematic-english-05/0002. Siguiente comprobación recomendada en Safari con dispositivo físico.
