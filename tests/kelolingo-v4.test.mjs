@@ -107,18 +107,17 @@ t('createSounds respeta el mute: con muted() no toca WebAudio', () => {
   for (const name of SOUND_NAMES) sounds[name]();
   assert.equal(created, 0, 'con mute se creó un AudioContext');
 });
-t('los efectos suenan a través de WebAudio con notas senoidales suaves', () => {
+t('sin Web Audio se reproducen los efectos del pack con Audio', () => {
   const played = [];
-  class FakeCtx {
-    constructor() { this.currentTime = 0; this.state = 'running'; this.destination = {}; }
-    createOscillator() { const o = { type: '', frequency: { value: 0 }, connect: () => o, start: () => {}, stop: () => {} }; played.push(o); return o; }
-    createGain() { return { gain: { setValueAtTime: () => {}, exponentialRampToValueAtTime: () => {} }, connect: () => ({}) }; }
-    resume() {}
+  class Player {
+    constructor(url) { this.url = url; }
+    canPlayType() { return ''; }
+    async play() { played.push(this.url); }
   }
-  const sounds = createSounds({ AudioContext: FakeCtx });
+  const sounds = createSounds({ Audio: Player });
   sounds.correct(); sounds.finish(); sounds.heartLost(); sounds.levelUp();
-  assert.ok(played.length >= 10, `muy pocas notas sintetizadas: ${played.length}`);
-  assert.ok(played.every(o => o.type === 'sine'), 'algún efecto no es senoidal suave');
+  assert.deepEqual(played.map(url => url.split('/').pop().split('?')[0]),
+    ['correct_0.m4a', 'finish.m4a', 'heartLost.m4a', 'levelUp.m4a']);
 });
 
 // ---------- Animaciones CSS ----------

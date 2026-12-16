@@ -51,7 +51,7 @@ export function chestOpen(win, { gems = 0, sounds, onOpen, onDone } = {}) {
   const chest = ov.querySelector('.kc'), label = ov.querySelector('.kl-chest-gems'), btn = ov.querySelector('button');
   let done = false; const finish = () => { if (done) return; done = true; ov.remove(); try { sounds?.modalClose?.(); } catch {} onDone?.(); };
   btn.addEventListener('click', finish); ov.addEventListener('click', e => { if (e.target === ov) finish(); });
-  const open = () => { setMood(chest, 'open'); (onOpen || sounds?.chest)?.call(sounds); label.textContent = '+' + gems + ' gemas KELO'; label.classList.add('is-on'); confettiBurst(win, { count: 48, x: 50, y: 42, spread: 0.9 }); setTimeout(() => sounds?.gem?.(), 650); };
+  const open = () => { if (done) return; setMood(chest, 'open'); (onOpen || sounds?.chest)?.call(sounds); label.textContent = '+' + gems + ' gemas KELO'; label.classList.add('is-on'); confettiBurst(win, { count: 48, x: 50, y: 42, spread: 0.9 }); setTimeout(() => { if (!done) sounds?.gem?.(); }, 650); };
   if (reduce) { open(); setTimeout(() => btn.focus?.(), 0); } else { chest.classList.add('is-shaking'); if (sounds?.chestShake) sounds.chestShake(); else sounds?.pop?.(); setTimeout(() => { chest.classList.remove('is-shaking'); open(); }, 700); }
   setTimeout(() => btn.focus?.(), 800);
   return { close: finish, el: ov };
@@ -59,7 +59,8 @@ export function chestOpen(win, { gems = 0, sounds, onOpen, onDone } = {}) {
 
 /** Sonido al pulsar y soltar botones/nodos (tacto de botón 3D). Un solo par de listeners en la raíz. */
 export function installPressSounds(root, sounds) {
-  const hit = e => e.target?.closest?.('.kl-btn:not(:disabled), .kl-node:not(:disabled), .kl-chest:not(.is-open)');
+  // Un botón con respuesta propia no necesita dos sonidos adicionales.
+  const hit = e => e.target?.closest?.('.kl-btn:not(:disabled):not([data-action]):not([data-offer]), .kl-node:not(:disabled), .kl-chest:not(.is-open)');
   root.addEventListener('pointerdown', e => { if (hit(e)) sounds.press(); else if (e.target?.closest?.('.kl-node-row')?.querySelector('.kl-node.is-locked')) sounds.locked(); });
   root.addEventListener('pointerup', e => { if (hit(e)) sounds.release(); });
 }

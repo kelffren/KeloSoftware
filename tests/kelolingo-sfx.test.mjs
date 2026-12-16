@@ -69,10 +69,12 @@ const flush = () => new Promise(r => setTimeout(r, 30));
 
 test('sfx: el primer gesto desbloquea el audio, precarga todo y los eventos reproducen archivos', async () => {
   const w = fakeWorld(); const s = createSounds(w.win, { fetchImpl: w.fetchImpl, base: 'http://x/sfx/' });
-  s.correct(0); assert.equal(s.log.at(-1).via, 'synth', 'antes de cargar usa el sintetizador'); assert.ok(w.osc.length > 0);
+  s.correct(0); assert.equal(w.osc.length, 0);
   for (const h of w.listeners.pointerdown) h(); await flush();
   assert.equal(s.stats().loaded, SFX_ALL_FILES.length); assert.equal(s.stats().ext, 'ogg'); assert.ok(w.fetched.every(u => u.includes('.ogg?v=')));
   assert.equal(w.listeners.pointerdown.length, 0, 'se quitan los oyentes tras desbloquear');
+  assert.equal(w.started.shift().file, 'correct_0');
+  assert.equal(w.fetched.length, SFX_ALL_FILES.length);
   const before = w.osc.length;
   for (const n of EVERY_SOUND_NAMES) s[n](1);
   assert.equal(w.osc.length, before, 'con archivos cargados no sintetiza'); assert.equal(w.started.length, EVERY_SOUND_NAMES.length);
@@ -80,15 +82,17 @@ test('sfx: el primer gesto desbloquea el audio, precarga todo y los eventos repr
   s.correct(6); assert.equal(w.started.at(-1).file, 'correct_4'); assert.ok(w.started.at(-1).rate > 1);
 });
 
-test('sfx: si los archivos fallan (404 o decodificación) cae al sintetizador sin lanzar; respeta el mute', async () => {
+test('sfx: si los archivos fallan (404 o decodificación) evita tonos artificiales; respeta el mute', async () => {
   for (const opts of [{ failFetch: true }, { failDecode: true }]) {
     const w = fakeWorld(opts); const s = createSounds(w.win, { fetchImpl: w.fetchImpl, base: 'http://x/' });
     s.unlockAudio(); await flush(); assert.equal(s.stats().loaded, 0); assert.equal(s.stats().failed.length, SFX_ALL_FILES.length);
-    for (const n of EVERY_SOUND_NAMES) { const b = w.osc.length; s[n](2); assert.ok(w.osc.length > b, n + ' sin respaldo'); }
+    for (const n of EVERY_SOUND_NAMES) s[n](2);
+    assert.equal(w.osc.length, 0); assert.equal(s.stats().dropped, EVERY_SOUND_NAMES.length);
   }
   let mute = true; const w = fakeWorld(); const s = createSounds(w.win, { muted: () => mute, fetchImpl: w.fetchImpl });
   s.unlockAudio(); await flush(); const n0 = w.started.length + w.osc.length; for (const n of EVERY_SOUND_NAMES) s[n](); assert.equal(w.started.length + w.osc.length, n0, 'mute no suena');
-  const k = w.started.length; mute = false; s.tap(); assert.equal(w.started.length, k + 1, 'al quitar el mute suena el archivo');
+  assert.equal(w.fetched.length, 0);
+  const k = w.started.length; mute = false; s.tap(); await flush(); assert.equal(w.started.length, k + 1, 'al quitar el mute suena el archivo');
 });
 
 test('sfx: el resultado de la respuesta entra justo después del sonido de comprobar', async () => {
@@ -103,7 +107,7 @@ test('sfx: los eventos nuevos están enganchados en la app', () => {
   const main = read('main.mjs'), fx = read('fx.mjs'), rpg = read('rpg-chest.mjs');
   for (const m of ['sounds.check()', 'sounds.noHearts()', 'sounds.onboardingDone()', 'sounds.offer()', 'sounds.tab()', 'sounds.deselect()', 'sounds.coin()', 'sounds.dailyStreak()', 'sounds.goalReached()', '{ sounds }']) assert.ok(main.includes(m), 'main sin ' + m);
   assert.ok(fx.includes('chestShake') && fx.includes('modalClose')); assert.ok(rpg.includes('modalOpen') && rpg.includes('modalClose'));
-  assert.ok(main.includes("sounds.mjs?v=v11-1"));
+  assert.ok(main.includes("sounds.mjs?v=pack-12"));
 });
 
 test('sfx: NOTICE.md registra cada pack con URL y licencia CC0; sin ElevenLabs ni Duolingo como fuente; demo sin enlazar', () => {
@@ -114,4 +118,14 @@ test('sfx: NOTICE.md registra cada pack con URL y licencia CC0; sin ElevenLabs n
   assert.ok(existsSync(new URL('LICENSES-KENNEY.txt', dir)));
   const demo = read('sfx-demo.html'); assert.ok(demo.includes('noindex'));
   for (const f of ['index.html', 'main.mjs', 'render.mjs']) assert.ok(!read(f).includes('sfx-demo'), f + ' enlaza la demo');
+});
+
+test('sfx: el segundo formato rescata el acierto y silenciar cancela una carga pendiente', async () => {
+  const w = fakeWorld();
+  const s = createSounds(w.win, { fetchImpl: url => url.includes('.ogg?') ? { ok: false } : w.fetchImpl(url) });
+  s.correct(); s.stop(); await flush();
+  assert.equal(w.started.length, 0);
+  s.correct();
+  assert.equal(w.started[0].file, 'correct_0');
+  assert.ok(w.fetched.every(u => u.includes('.m4a?')));
 });

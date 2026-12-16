@@ -125,3 +125,6 @@ Para el alumno que estudia en pausas cortas, facilitar la vuelta con lección re
 
 ### 2026-12-15 · KeloLingo · Una fiesta en el Bronx · PR #469
 La aventura gratuita permite al estudiante aplicar inglés de la calle después de una lección. Para Academy el valor indirecto esperado es más práctica voluntaria. Sin costes de servicios nuevos ni previsión de ingresos. Depende del guardado local y de la voz disponible. Riesgos de repetición y pérdida de datos al cambiar de navegador. Las pruebas con agentes motivaron variantes, pistas y rondas cortas. Medir elección de otra escena, aciertos sin pista y práctica D1/D7 con alumnos reales.
+
+### 2026-12-16 · KeloLingo · PR #647 · efectos del pack KELO
+El alumno gratuito recibe confirmación al acertar, equivocarse o ganar premios. Para Academy la hipótesis de valor indirecto es aumentar la proporción que termina la lección y vuelve al día siguiente. Medir ambas tasas antes de atribuir impacto. El pack existente KELO y CC0 requiere unos 345 kB en Opus o 378 kB en AAC y decodificación local. Riesgos de saturación y latencia mitigados con silencio persistente, separación de la voz y caducidad de efectos. Sin servicios de pago, barreras de acceso ni cambios en licencias o en la oferta gratuita. Evidencia técnica en tests/kelolingo-audio.py.

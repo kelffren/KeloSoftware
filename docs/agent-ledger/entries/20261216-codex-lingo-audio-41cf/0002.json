@@ -1,0 +1,37 @@
+{
+  "task": "20261216-codex-lingo-audio-41cf",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/lingo-audio-41cf",
+  "base": "b0bcc77748c2532af2e75cbe678f9cd228bcf298",
+  "summary": "Revisar, conectar y verificar los efectos de sonido de KeloLingo",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/agent-ledger/entries/20261216-codex-lingo-audio-41cf/0001.json",
+    "site/lingo/README.md",
+    "site/lingo/fx.mjs",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "site/lingo/rpg-chest.mjs",
+    "site/lingo/sounds.mjs",
+    "tests/kelolingo-assets.test.mjs",
+    "tests/kelolingo-audio.py",
+    "tests/kelolingo-sfx.test.mjs",
+    "tests/kelolingo-v4.test.mjs",
+    "docs/agent-ledger/entries/20261216-codex-lingo-audio-41cf/"
+  ],
+  "changes": [
+    "Efectos desde archivos, coordinación con la voz, cofres y prueba instrumental en Chromium"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Validar cambios, memoria y registro",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-16T01:25:08.606Z",
+  "previous": "7a95765a2c94dbec06afec5e577acef4f7c09824ef12b99c7318d4d5d323ba81"
+}

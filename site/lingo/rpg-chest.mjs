@@ -96,12 +96,15 @@ function showChest(challenge, onDone, sounds) {
   card.querySelector('[data-skip]').addEventListener('click', close);
   card.querySelectorAll('[data-opt]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      speakEN(challenge.speak); // todo toque suena en inglés
+      sounds?.select?.();
       btn.disabled = true;
       try {
         const data = await api('/rpg-api/chest/open', {
           challengeId: challenge.id, answer: btn.dataset.opt,
         });
+        if (!btn.isConnected) return;
+        if (data.opened) sounds?.correct?.(0); else sounds?.wrong?.();
+        setTimeout(() => { if (overlay.isConnected) speakEN(challenge.speak); }, 480);
         if (data.opened) {
           paint(`<div style="text-align:center;font-size:64px">🎉</div>
             <h2 style="text-align:center">¡Cofre abierto!</h2>
@@ -124,7 +127,7 @@ function showChest(challenge, onDone, sounds) {
           card.querySelector('[data-close]').addEventListener('click', close);
         }
       } catch {
-        close(); // el cofre jamás bloquea la lección
+        if (overlay.isConnected) close(); // el cofre jamás bloquea la lección
       }
     });
   });
