@@ -211,12 +211,45 @@ def resume(n, part=0):
 
 resume(2, 1)
 shot("pieces")
+tap(".gm-guide summary")
+p.locator(".gm-mentor-bubble").wait_for()
+tap(".gm-guide summary")
+tap(".gm30-block")
+assert p.locator('.gm30-block[aria-pressed="true"]').count() == 1
+tap(".gm-expand summary")
+p.locator(".gm30-literal").wait_for()
 assert "frase 2 de" in p.locator(".gm30-kicker").inner_text().lower()
 tap(".gm30-card > .gm30-cta")
 tap(".gm30-back")
 tap(".gme-resume")
 p.locator(".gm30-kicker").wait_for()
 assert "frase 3 de" in p.locator(".gm30-kicker").inner_text().lower()
+resume(3)
+shot("structure")
+tap(".gm30-card > .gm30-cta")
+shot("meaning")
+options = p.locator(".gm30-options")
+options.locator("button").filter(has_not_text="Hola").first.tap()
+p.locator(".gm30-feedback.retry").wait_for()
+options.get_by_text("Hola", exact=False).first.tap()
+p.locator(".gm30-option.right").wait_for()
+assert options.locator("button:enabled").count() == 0
+tap(".gm30-feedback.ok button")
+assert "2 de" in p.locator(".gm30-kicker").inner_text()
+resume(5)
+target = p.locator(".gm30-target")
+original = target.inner_text()
+height = target.bounding_box()["height"]
+for i in range(len(original.split())):
+    tap(".gm-blind-btn")
+    assert p.locator(".gm-blind-word.is-hidden").count() == i + 1
+    assert abs(target.bounding_box()["height"] - height) < 2
+    if i == 2:
+        shot("voice")
+tap(".gm-blind-btn")
+assert target.inner_text() == original
+tap(".gm30-quiet-rescue")
+assert p.locator(".gm30-card > .gm30-cta").is_enabled()
 resume(8)
 shot("exam")
 answers = p.evaluate(

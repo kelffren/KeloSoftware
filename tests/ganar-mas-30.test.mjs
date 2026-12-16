@@ -318,8 +318,8 @@ test('perfil: guardar nunca en silencio ni con país ajeno (ciclo 30 bucle curso
 test('escena incompleta dice qué falta (ciclo 31 bucle curso)', async () => {
   const { readFileSync } = await import('node:fs');
   const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
-  assert.ok(player.includes('frases por oír: toca Reproducir la escena'), 'al entrar explica el avance bloqueado');
-  assert.ok(player.includes('toca Seguir la escena, o Oír / Lento en la que falta'), 'al pausar dice cuántas faltan y cómo seguir');
+  assert.ok(player.includes('frases por oír: toca Reproducir escena'), 'al entrar explica el avance bloqueado');
+  assert.ok(player.includes('toca Seguir escena, o Escuchar / Más lento en la que falta'), 'al pausar dice cuántas faltan y cómo seguir');
   assert.ok(player.includes('Escena completa oída: ya puedes desarmarla'), 'al completar confirma');
 });
 
@@ -663,7 +663,7 @@ test('mejora 19/50: cliffhanger a mitad de lección (enganche)', async () => {
   const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
   assert.ok(player.includes('mejora 19/50 enganche'), 'marcador mejora 19');
-  assert.ok(player.includes('te va a sorprender'), 'deuda abierta hacia Decide');
+  assert.ok(player.includes('Descubre la respuesta de'), 'deuda abierta hacia Decide');
   assert.ok(player.includes('gm-cliff-mid-masked'), 'respuesta tapada hasta decidir');
   assert.ok(css.includes('.gm-cliff-mid{'), 'tarjeta cliffhanger');
 });
@@ -704,8 +704,8 @@ test('mejora 23/50: modo «sin mirar» tapa la frase poco a poco (enganche)', as
   const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
   assert.ok(player.includes('mejora 23/50 enganche'), 'marcador mejora 23');
-  assert.ok(player.includes('Sin mirar: tápame la frase poco a poco'), 'botón sin mirar visible');
-  assert.ok(player.includes('¡Toda tapada! Dila de memoria'), 'meta de memoria celebrada');
+  assert.ok(player.includes('Ocultar una palabra'), 'botón sin mirar visible');
+  assert.ok(player.includes('Mostrar la frase'), 'meta de memoria celebrada');
   assert.ok(css.includes('.gm-blind-word.is-hidden'), 'palabra tapada en oro');
 });
 
@@ -725,7 +725,7 @@ test('mejora 25/50: celebración de mitad de camino con confeti (enganche)', asy
   const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
   assert.ok(player.includes('mejora 25/50 enganche'), 'marcador mejora 25');
-  assert.ok(player.includes('¡Mitad del episodio!'), 'letrero de mitad visible');
+  assert.ok(player.includes('¡Ya completaste medio episodio!'), 'letrero de mitad visible');
   assert.ok(player.includes('halfCelebrated'), 'una sola vez por sesión');
   assert.ok(player.includes('celebrate(card, { pieces: 30 })'), 'confeti oficial a mitad');
   assert.ok(css.includes('.gm-half{'), 'banda dorada de mitad');
