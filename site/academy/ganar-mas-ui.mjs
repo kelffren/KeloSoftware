@@ -10,6 +10,7 @@ import {COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCours
 import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText,routeStreak,readActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-1';
 import {sfx} from './sfx.mjs'; /* mejora 38/50 enganche: sonido oficial CC0 al voltear tarjetas */
+import {playSpeech,unlockAudio} from '../shared/kelo-visual/src/speech.js'; /* ciclo 56 voces: clip de la casa primero, como KeloLingo */
 
 
 function bar(percent,label){
@@ -51,7 +52,26 @@ const GME_SVG={
  lock:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
  gauge:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0z"/></svg>',
  volumeX:'<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 6 6M22 9l-6 6"/></svg>'};
-function gmeSpeak(text,rate=.92){try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;const v=speechSynthesis.getVoices().find(x=>x.lang?.startsWith('en'));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
+/* ciclo 56 voces que suenan (orden fundador 2026-12-15 21:57 ET, patrón KeloLingo): clip real de la casa
+ * primero (playSpeech), TTS robusto de respaldo SIN cancel() justo antes de speak() — en iPhone eso sale
+ * mudo —, voces precargadas, unlock en cada toque y aviso visible si el teléfono no da voz. Nunca silencio mudo. */
+let gmeVoices=[];
+function gmeLoadVoices(){try{gmeVoices=speechSynthesis.getVoices()||[]}catch{}}
+try{gmeLoadVoices();speechSynthesis.addEventListener?.('voiceschanged',gmeLoadVoices)}catch{}
+function gmeVoiceNotice(){try{const n=el('p','Tu teléfono no dio voz: sube el volumen, quita el silencio y toca otra vez.','gm-voice-note');n.setAttribute('role','status');document.body.append(n);setTimeout(()=>n.remove(),4200)}catch{}}
+function gmeTts(text,rate){try{
+  const ss=speechSynthesis;if(!ss||typeof SpeechSynthesisUtterance==='undefined'){gmeVoiceNotice();return}
+  if(!gmeVoices.length)gmeLoadVoices();
+  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;
+  const v=gmeVoices.find(x=>/^en[-_]US/i.test(x.lang||''))||gmeVoices.find(x=>/^en/i.test(x.lang||''));if(v)u.voice=v;
+  let started=false;u.onstart=()=>{started=true};u.onerror=()=>{if(!started)gmeVoiceNotice()};
+  const go=()=>{try{ss.resume?.();ss.speak(u)}catch{gmeVoiceNotice()}};
+  if(ss.speaking||ss.pending){try{ss.cancel()}catch{}setTimeout(go,90)}else go();
+  setTimeout(()=>{if(!started&&!ss.speaking)gmeVoiceNotice()},3500);
+ }catch{gmeVoiceNotice()}}
+async function gmeSpeak(text,rate=.92){try{unlockAudio(window)}catch{}
+  const clipped=await playSpeech(text,'en-US',{rate}).catch(()=>false);
+  if(!clipped)gmeTts(text,rate)}
 function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
   const day=Math.min(Math.max(cur,1),30), week=Math.ceil(day/7), dayCur=DAYS[day-1];
   const top=el('header',undefined,'gme-top');
