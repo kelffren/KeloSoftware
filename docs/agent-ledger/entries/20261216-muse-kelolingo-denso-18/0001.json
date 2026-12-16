@@ -1,0 +1,27 @@
+{
+  "task": "20261216-muse-kelolingo-denso-18",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-18-b1-u22",
+  "base": "42695c20f74bfa20670ae95647c01e84618b7ee1",
+  "summary": "Ciclo 18 del bucle A1-C1: B1 Unidad 22 problemas y soluciones (4 lecciones nivel B1 visible: se rompió en casa, pedir una solución, llegas tarde avisa y jefe-trampa arreglo gratis con letra pequeña -> total y garantía por escrito antes de aceptar; mapeo preparación invisible B1 Preliminary en content), examen de unidad 16 preguntas también en u22. Densidad 698 palabras/264 frases/88 lecciones/968 ejercicios + 29 tareas puerta A1 + 38 tareas puerta A2. Tests 42/42, pasada alumno 88 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261216-muse-kelolingo-denso-18/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261216-muse-kelolingo-denso-17"
+  ],
+  "next": "Ciclo 19: B1 Unidad 23 (llamadas y correos cortos); sin voz clon",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-16T18:08:29.000Z",
+  "previous": null
+}
