@@ -5,16 +5,18 @@ import assert from 'node:assert/strict';
 import {createSequence, mountSequence, buildSequenceEmail,
         createSequenceAppsScriptSender, signUnsubscribeToken,
         verifyUnsubscribeToken, firstWindowStart, stepDueMs, isSendWindow,
-        SEQUENCE_STEPS, signTrackToken, verifyTrackToken, parseKickChannel, createKickStatus} from '../src/library/sequence.mjs';
+        SEQUENCE_STEPS, signTrackToken, verifyTrackToken, parseKickChannel, createKickStatus,
+        LIVE_REMINDER_VARIANTS, LIVE_REMINDER_LINK, buildLiveReminderEmail,
+        liveReminderCycle, isLiveReminderWindow, createYoutubeLiveCheck} from '../src/library/sequence.mjs';
 
 const SECRET = 'secreto-de-prueba-0123456789';
 const ET10 = Date.UTC(2026, 11, 13, 15, 30); // 2026-12-13 10:30 ET (EST)
 const ET03 = Date.UTC(2026, 11, 13, 8, 0);   // 2026-12-13 03:00 ET
 
 function fakeStore(leads = []) {
-  const enrollments = new Map(), sends = new Map(), optouts = new Map(), clicks = new Map(), opens = new Map();
+  const enrollments = new Map(), sends = new Map(), optouts = new Map(), clicks = new Map(), opens = new Map(), liveReminders = new Map();
   return {
-    enrollments, sends, optouts, clicks, opens, downloaded: [],
+    enrollments, sends, optouts, clicks, opens, liveReminders, downloaded: [],
     listOpens: async () => [...opens.values()],
     recordOpen: async row => {
       const k = `${row.email}|${row.step}`, prev = opens.get(k);
@@ -48,14 +50,25 @@ function fakeStore(leads = []) {
       const k = `${email}|${step}`;
       sends.set(k, {...sends.get(k), ...patch});
     },
+    listLiveReminders: async () => [...liveReminders.values()],
+    claimLiveReminder: async (row, {reclaim} = {}) => {
+      const k = `${row.email}|${row.cycle_date}`, prev = liveReminders.get(k);
+      if (prev && !(reclaim && prev.status === 'failed')) return false;
+      liveReminders.set(k, {...row, status:'sending', sent_at:null, error:null});
+      return true;
+    },
+    finishLiveReminder: async (email, cycleDate, patch) => {
+      const k = `${email}|${cycleDate}`;
+      liveReminders.set(k, {...liveReminders.get(k), ...patch});
+    },
   };
 }
 const lead = (email, over = {}) => ({name:'Ana Pérez', email,
   marketing_consent:true, created_at:'2026-12-10T00:00:00Z', ...over});
-function setup({leads = [], t = ET10, sendEmail} = {}) {
+function setup({leads = [], t = ET10, sendEmail, liveCheck = async () => true} = {}) {
   const store = fakeStore(leads), sent = [];
   let clock = t;
-  const seq = createSequence({store, secret:SECRET, now:() => clock,
+  const seq = createSequence({store, secret:SECRET, now:() => clock, liveCheck,
     sendEmail: sendEmail === undefined
       ? async mail => { sent.push(mail); } : sendEmail});
   return {seq, store, sent, setTime: ms => { clock = ms; }};
@@ -369,4 +382,120 @@ test('tick y prueba admin: el link es del libro del lead (fallback el-codigo)', 
   const prueba = sent.at(-1);
   assert.match(prueba.subject, /^\[Prueba\]/);
   assert.equal(verifyTrackToken(tokOf(prueba), SECRET).book, 'el-secreto-del-ingles-rapido');
+});
+
+/* ---- Recordatorio clase en vivo (orden fundador 2026-12-16) ---- */
+const ET1930_D16 = Date.UTC(2026, 11, 17, 0, 30); // 2026-12-16 19:30 ET
+const ET1930_D17 = Date.UTC(2026, 11, 18, 0, 30); // 2026-12-17 19:30 ET
+const ET1930_D18 = Date.UTC(2026, 11, 19, 0, 30); // 2026-12-18 19:30 ET
+const ET1930_D19 = Date.UTC(2026, 11, 20, 0, 30); // 2026-12-19 19:30 ET
+
+test('clase en vivo: ciclo cada 3 días desde 2026-12-16 y ventana 7:30 PM ET', () => {
+  assert.deepEqual(liveReminderCycle(ET1930_D16),
+    {idx:0, offset:0, cycleDate:'2026-12-16', variant:1, nextCycleDate:'2026-12-19'});
+  assert.equal(liveReminderCycle(ET1930_D17).offset, 1);
+  assert.equal(liveReminderCycle(ET1930_D18).offset, 2);
+  assert.equal(liveReminderCycle(ET1930_D19).variant, 2);
+  assert.equal(liveReminderCycle(Date.UTC(2026, 11, 15, 0, 30)), null);
+  assert.equal(isLiveReminderWindow(ET1930_D16), true);
+  assert.equal(isLiveReminderWindow(Date.UTC(2026, 11, 17, 0, 29)), false); // 19:29 ET
+  assert.equal(isLiveReminderWindow(Date.UTC(2026, 11, 17, 1, 29)), true);  // 20:29 ET
+  assert.equal(isLiveReminderWindow(Date.UTC(2026, 11, 17, 1, 30)), false); // 20:30 ET
+});
+
+test('clase en vivo: envía solo con consentimiento, un solo enlace trackeado', async () => {
+  const {seq, store, sent} = setup({t:ET1930_D16, leads:[
+    lead('ana@gmail.com'), lead('luis@gmail.com', {marketing_consent:false}),
+    lead('maria@gmail.com')]});
+  await store.addOptout('maria@gmail.com', 'enlace_correo');
+  const r = await seq.liveReminderTick();
+  assert.equal(r.enviados, 1); assert.equal(r.ciclo, '2026-12-16'); assert.equal(r.variante, 1);
+  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'ana@gmail.com');
+  assert.ok(sent[0].text.includes(LIVE_REMINDER_LINK));
+  assert.ok(sent[0].text.includes('clase en vivo hoy'));
+  assert.ok(sent[0].text.includes('8:00 PM'));
+  assert.ok(!sent[0].text.includes('kick.com'));
+  // Idempotencia: reintentar el tick nunca duplica.
+  const r2 = await seq.liveReminderTick();
+  assert.equal(r2.enviados, 0); assert.equal(sent.length, 1);
+});
+
+test('clase en vivo: anti-colisión corre al día siguiente, nunca dos el mismo día', async () => {
+  const {seq, store, sent, setTime} = setup({t:ET1930_D16,
+    leads:[lead('ana@gmail.com'), lead('luis@gmail.com')]});
+  // Ana recibió video de la secuencia hoy 10:00 ET; Luis no.
+  store.sends.set('ana@gmail.com|1', {email:'ana@gmail.com', step:1, status:'sent',
+    attempts:1, sent_at:'2026-12-16T15:00:00Z'});
+  let r = await seq.liveReminderTick();
+  assert.equal(r.enviados, 1);
+  assert.deepEqual(sent.map(m => m.to), ['luis@gmail.com']);
+  setTime(ET1930_D17); // día siguiente: solo Ana (corrida), Luis no repite
+  r = await seq.liveReminderTick();
+  assert.equal(r.enviados, 1);
+  assert.deepEqual(sent.map(m => m.to), ['luis@gmail.com', 'ana@gmail.com']);
+  setTime(ET1930_D18); // descanso: nadie
+  r = await seq.liveReminderTick();
+  assert.equal(r.enviados, 0); assert.equal(r.reason, 'dia_de_descanso');
+  setTime(ET1930_D19); // ciclo 2, variante 2: ambos otra vez
+  r = await seq.liveReminderTick();
+  assert.equal(r.enviados, 2); assert.equal(r.variante, 2);
+  assert.ok(sent.at(-1).subject.includes('jefe'));
+});
+
+test('clase en vivo: sin directo en vivo no se envía y queda el motivo', async () => {
+  const {seq, sent} = setup({t:ET1930_D16, leads:[lead('ana@gmail.com')],
+    liveCheck:async () => false});
+  const r = await seq.liveReminderTick();
+  assert.equal(r.enviados, 0); assert.equal(r.reason, 'directo_no_en_vivo');
+  assert.equal(sent.length, 0);
+  const st = await seq.liveReminderStatus();
+  assert.equal(st.ultimoSalto.motivo, 'directo_no_en_vivo');
+  assert.equal(st.elegibles, 1);
+  assert.equal(st.proximoEnvio, '2026-12-20T00:30:00.000Z'); // 19 dic 19:30 ET
+});
+
+test('clase en vivo: puerta YouTube detecta isLive y falla cerrado', async () => {
+  const live = createYoutubeLiveCheck({fetchImpl:async () =>
+    ({ok:true, text:async () => '{"isLive":true}'})});
+  assert.equal(await live(), true);
+  const off = createYoutubeLiveCheck({fetchImpl:async () =>
+    ({ok:true, text:async () => '<html>canal</html>'})});
+  assert.equal(await off(), false);
+  const boom = createYoutubeLiveCheck({fetchImpl:async () => { throw new Error('red'); }});
+  assert.equal(await boom(), false);
+});
+
+test('clase en vivo: sin tabla aplicada degrada honesto, no envía a ciegas', async () => {
+  const {seq, store, sent} = setup({t:ET1930_D16, leads:[lead('ana@gmail.com')]});
+  store.listLiveReminders = async () => { throw new Error('library_live_reminder_sends 404'); };
+  const r = await seq.liveReminderTick();
+  assert.equal(r.enviados, 0); assert.equal(r.reason, 'tabla_no_aplicada');
+  assert.equal(sent.length, 0);
+  const st = await seq.liveReminderStatus();
+  assert.equal(st.tablaAplicada, false);
+});
+
+test('clase en vivo: 6 variantes rotando escena, tono persona-real, baja', () => {
+  assert.equal(LIVE_REMINDER_VARIANTS.length, 6);
+  const subjects = new Set();
+  for (const v of LIVE_REMINDER_VARIANTS) {
+    const mail = buildLiveReminderEmail({name:'Ana Pérez', variant:v.variant,
+      unsubscribeUrl:'https://ejemplo.test/baja?t=x'});
+    subjects.add(mail.subject);
+    assert.equal(mail.subject, mail.subject.toLowerCase());
+    assert.ok(mail.text.includes('Este es tu recordatorio para que entres a tu clase en vivo hoy.'));
+    assert.ok(mail.text.includes(LIVE_REMINDER_LINK));
+    assert.ok(mail.text.includes('P.D.'));
+    assert.ok(mail.text.includes('date de baja') || mail.text.includes('Baja:'));
+    assert.ok(!/🔥|⏰|gratis|último día/i.test(mail.subject + mail.text));
+  }
+  assert.equal(subjects.size, 6);
+});
+
+test('clase en vivo: prueba admin solo al correo indicado, variante 1', async () => {
+  const {seq, sent} = setup({t:ET1930_D16, leads:[lead('ana@gmail.com')]});
+  const r = await seq.testLiveReminderSend('fundador@gmail.com', 1);
+  assert.equal(r.ok, true); assert.equal(r.variant, 1);
+  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'fundador@gmail.com');
+  assert.ok(sent[0].subject.startsWith('[Prueba] '));
 });

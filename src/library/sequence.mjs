@@ -114,7 +114,93 @@ export function nextWindowMs(ms) {
   const next = new Date(Date.UTC(p.year, p.month - 1, p.day + 1));
   return etWallToUtc(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate(), 10);
 }
-const etDateKey = ms => { const p = etParts(ms); return `${p.year}-${p.month}-${p.day}`; };
+const etDateKey = ms => { const p = etParts(ms);
+  return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`; };
+
+/* ---------------- Recordatorio clase en vivo (orden fundador 2026-12-16) ----------------
+   Cada 3 días 7:30 PM ET, cita 8:00 PM ET, UN solo destino concentrado:
+   YouTube en vivo vía código propio go/correo-clase-vivo (reapuntable a Kick
+   en la BD del OVH sin tocar correos ya enviados). Solo marketing_consent,
+   baja respetada, anti-colisión con la secuencia de videos (nunca dos
+   correos el mismo día: se corre al día siguiente), puerta de directo vivo
+   (si YouTube no está en vivo no se envía «entra hoy»), idempotente por
+   lead+ciclo en library_live_reminder_sends. Sin tabla aplicada degrada
+   honesto: no envía nada a ciegas y la secuencia de videos no se afecta. */
+export const LIVE_REMINDER_LINK = 'https://go.keloacademy.com/go/correo-clase-vivo';
+export const LIVE_REMINDER_ANCHOR = {year:2026, month:12, day:16}; // primer ciclo
+export const LIVE_REMINDER_VARIANTS = [
+  {variant:1, slug:'restaurante', subject:'hoy practicamos la escena del restaurante en vivo',
+   scene:'Hoy practicamos en vivo cómo pedir en un restaurante sin quedarte en blanco cuando el mesero te pregunta.',
+   ps:'Si entras, dime en el chat qué es lo que más te cuesta pedir y lo practicamos ahí mismo.'},
+  {variant:2, slug:'jefe', subject:'hoy en vivo: lo que le dices a tu jefe',
+   scene:'Hoy practicamos en vivo qué decirle a tu jefe cuando te habla rápido, sin decir "yes" a todo.',
+   ps:'Respóndeme si tu jefe te habla así de rápido y practicamos tu frase esta noche.'},
+  {variant:3, slug:'banco', subject:'esta noche practicamos la escena del banco',
+   scene:'Hoy practicamos en vivo qué preguntar en el banco para que no te cobren cosas que no entiendes.',
+   ps:'Si alguna vez saliste del banco sin entender un cargo, respóndeme y lo vemos en la clase.'},
+  {variant:4, slug:'doctor', subject:'hoy en vivo: cómo decirle al doctor qué te duele',
+   scene:'Hoy practicamos en vivo cómo decirle al doctor dónde te duele y desde cuándo, en dos frases cortitas.',
+   ps:'Respóndeme si quieres y preparamos tu frase antes de tu próxima cita.'},
+  {variant:5, slug:'apartamento', subject:'esta noche: la escena del apartamento, en vivo',
+   scene:'Hoy practicamos en vivo qué preguntar antes de firmar un apartamento, para que no te salga caro.',
+   ps:'Si estás buscando apartamento, dime en el chat y practicamos las preguntas esta noche.'},
+  {variant:6, slug:'escuela', subject:'hoy practicamos la llamada de la escuela',
+   scene:'Hoy practicamos en vivo qué decir cuando la escuela te llama y no entiendes qué te están diciendo de tu hijo.',
+   ps:'Respóndeme si tienes hijos en la escuela aquí y practicamos cómo pedir una reunión con la maestra.'},
+];
+const dayNum = (y, m, d) => Date.UTC(y, m - 1, d) / 86400000;
+const keyOfDayNum = n => { const d = new Date(n * 86400000);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`; };
+/** Ciclo vigente: ancla 2026-12-16 + cada 3 días. offset 0 = día de envío,
+ *  offset 1 = solo corrimiento anti-colisión, offset 2 = descanso. */
+export function liveReminderCycle(ms) {
+  const p = etParts(ms);
+  const diff = dayNum(p.year, p.month, p.day)
+    - dayNum(LIVE_REMINDER_ANCHOR.year, LIVE_REMINDER_ANCHOR.month, LIVE_REMINDER_ANCHOR.day);
+  if (diff < 0) return null;
+  const idx = Math.floor(diff / 3), cycleNum = dayNum(LIVE_REMINDER_ANCHOR.year,
+    LIVE_REMINDER_ANCHOR.month, LIVE_REMINDER_ANCHOR.day) + idx * 3;
+  return {idx, offset:diff - idx * 3, cycleDate:keyOfDayNum(cycleNum),
+    variant:(idx % LIVE_REMINDER_VARIANTS.length) + 1,
+    nextCycleDate:keyOfDayNum(cycleNum + 3)};
+}
+/** Ventana 7:30–8:29 PM ET (el tick corre cada 15 min; cita 8:00 PM). */
+export const isLiveReminderWindow = ms => { const p = etParts(ms);
+  return (p.hour === 19 && p.minute >= 30) || (p.hour === 20 && p.minute < 30); };
+export function buildLiveReminderEmail({name, variant = 1, unsubscribeUrl, link = LIVE_REMINDER_LINK}) {
+  const v = LIVE_REMINDER_VARIANTS.find(x => x.variant === variant) || LIVE_REMINDER_VARIANTS[0];
+  const first = clean(name, 60).split(' ')[0] || 'Hola';
+  const lines = [
+    `Hola, ${first}. Soy Kelffren.`,
+    'Este es tu recordatorio para que entres a tu clase en vivo hoy.',
+    v.scene,
+    'Nos vemos esta noche a las 8:00 PM (hora de Nueva York). Entra por aquí:',
+  ];
+  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#ffffff;font-family:Georgia,'Times New Roman',serif;color:#25241F">
+<div style="max-width:560px;margin:0 auto;padding:28px 22px;font-size:17px;line-height:1.65">
+  ${lines.map(l => `<p style="margin:0 0 14px">${esc(l)}</p>`).join('\n  ')}
+  <p style="margin:0 0 14px"><a href="${esc(link)}" style="color:#263D30">${esc(link)}</a></p>
+  <p style="margin:0 0 14px">Kelffren</p>
+  <p style="margin:0 0 14px">P.D. ${esc(v.ps)}</p>
+  <p style="color:#8a8378;font-size:12px;line-height:1.6;margin:22px 0 0">Recibes esto porque pediste un libro en KeloBiblioteca y aceptaste recibir correos de KELO Academy. Si no quieres más, <a href="${esc(unsubscribeUrl)}" style="color:#8a8378">date de baja aquí</a> o responde STOP.</p>
+</div></body></html>`;
+  const text = [...lines, link, '', 'Kelffren', '', `P.D. ${v.ps}`, '',
+    `Recibes esto porque pediste un libro en KeloBiblioteca y aceptaste recibir correos de KELO Academy. Baja: ${unsubscribeUrl} (o responde STOP).`].join('\n');
+  return {subject:v.subject, html, text, variant:v.variant, url:link};
+}
+/** Puerta de directo vivo: la página /live de YouTube declara isLive solo
+ *  cuando hay directo; cualquier fallo = no enviar (nunca «entra hoy» a ciegas). */
+export function createYoutubeLiveCheck({fetchImpl = fetch,
+    url = 'https://www.youtube.com/@keloenglish/live'} = {}) {
+  return async () => {
+    try {
+      const r = await fetchImpl(url, {headers:{'User-Agent':'Mozilla/5.0'},
+        signal:AbortSignal.timeout(10000)});
+      if (!r.ok) return false;
+      return (await r.text()).includes('"isLive":true');
+    } catch { return false; }
+  };
+}
 
 /* ---------------- Token de baja firmado (HMAC, sin caducidad) ---------------- */
 export function signUnsubscribeToken(email, secret) {
@@ -230,7 +316,10 @@ export const PAGES_BASE = 'https://kelffren.github.io/KeloSoftware';
 export const EDGE_BASE = 'https://ypsxzgblhgoadofzqdzc.supabase.co/functions/v1/kelo-library';
 export function createSequence({store, sendEmail, secret, legacySecret = null, now = Date.now,
     publicBaseUrl = PAGES_BASE, edgeBaseUrl = EDGE_BASE,
-    dailyLimit = SEQUENCE_DAILY_LIMIT} = {}) {
+    dailyLimit = SEQUENCE_DAILY_LIMIT, liveCheck = null,
+    liveReminderLink = LIVE_REMINDER_LINK} = {}) {
+  const isLiveNow = liveCheck || createYoutubeLiveCheck();
+  let lastLiveSkip = null; // {ciclo, motivo, en} último salto registrado
   if (!secret || secret.length < 16) throw new Error('createSequence: secret de 16+ caracteres requerido');
   let running = false;
   const base = clean(publicBaseUrl, 300).replace(/\/$/, '');
@@ -357,14 +446,120 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
       proveedor:sendEmail?.provider || null, ventanaAbierta:isSendWindow(now())};
   }
 
+  /** Recordatorio clase en vivo: ventana 7:30–8:29 PM ET en día de ciclo
+   *  (offset 0) o corrimiento anti-colisión (offset 1). Nunca rompe el tick
+   *  de videos: cualquier fallo queda en reason y no se envía a ciegas. */
+  async function liveReminderTick() {
+    try {
+      const cycle = liveReminderCycle(now());
+      if (!cycle) return {enviados:0, reason:'antes_del_primer_ciclo'};
+      if (cycle.offset === 2) return {enviados:0, reason:'dia_de_descanso', ciclo:cycle.cycleDate};
+      if (!isLiveReminderWindow(now()))
+        return {enviados:0, reason:'fuera_de_ventana', ciclo:cycle.cycleDate, variante:cycle.variant};
+      if (!sendEmail) return {enviados:0, reason:'sin_proveedor', ciclo:cycle.cycleDate};
+      if (!store.listLiveReminders || !store.claimLiveReminder || !store.finishLiveReminder)
+        return {enviados:0, reason:'tabla_no_aplicada', ciclo:cycle.cycleDate};
+      const [people, sends, reminders] = await Promise.all([
+        eligible(), store.listSends(), store.listLiveReminders()]);
+      const today = etDateKey(now());
+      const videoSentOn = (email, dateKey) => sends.some(x =>
+        clean(x.email).toLowerCase() === email && x.status === 'sent' && x.sent_at
+        && etDateKey(Date.parse(x.sent_at)) === dateKey);
+      const byKey = new Map(reminders.map(r =>
+        [`${clean(r.email).toLowerCase()}|${String(r.cycle_date).slice(0, 10)}`, r]));
+      const due = [];
+      for (const person of people) {
+        const prev = byKey.get(`${person.email}|${cycle.cycleDate}`);
+        if (prev?.status === 'sent' || prev?.status === 'sending') continue;
+        if (prev?.status === 'failed' && (prev.attempts || 0) >= 3) continue;
+        if (cycle.offset === 0) {
+          if (videoSentOn(person.email, today)) continue; // anti-colisión: mañana
+        } else if (!videoSentOn(person.email, cycle.cycleDate)) continue; // solo corridos
+        due.push({email:person.email, name:person.name, reclaim:prev?.status === 'failed',
+          attempts:prev?.attempts || 0});
+      }
+      if (!due.length) return {enviados:0, reason:'nada_vencido', ciclo:cycle.cycleDate, variante:cycle.variant};
+      if (!await isLiveNow()) {
+        lastLiveSkip = {ciclo:cycle.cycleDate, motivo:'directo_no_en_vivo',
+          en:new Date(now()).toISOString()};
+        console.log('[clase-vivo] salto', JSON.stringify(lastLiveSkip));
+        return {enviados:0, reason:'directo_no_en_vivo', ciclo:cycle.cycleDate,
+          variante:cycle.variant, vencidos:due.length};
+      }
+      let sentToday = sends.filter(x => x.status === 'sent' && x.sent_at
+          && etDateKey(Date.parse(x.sent_at)) === today).length
+        + reminders.filter(r => r.status === 'sent' && r.sent_at
+          && etDateKey(Date.parse(r.sent_at)) === today).length;
+      let enviados = 0, fallidos = 0;
+      for (const d of due) {
+        if (sentToday >= dailyLimit) break;
+        const claimed = await store.claimLiveReminder(
+          {email:d.email, cycle_date:cycle.cycleDate, variant:cycle.variant,
+           attempts:d.attempts + 1, attempted_at:new Date(now()).toISOString()},
+          {reclaim:d.reclaim});
+        if (!claimed) continue; // otro proceso lo reclamó: nunca duplicar
+        try {
+          const mail = buildLiveReminderEmail({name:d.name, variant:cycle.variant,
+            unsubscribeUrl:unsubscribeUrl(d.email), link:liveReminderLink});
+          await sendEmail({to:d.email, name:d.name, ...mail});
+          await store.finishLiveReminder(d.email, cycle.cycleDate,
+            {status:'sent', sent_at:new Date(now()).toISOString(), error:null});
+          enviados++; sentToday++;
+        } catch (err) {
+          await store.finishLiveReminder(d.email, cycle.cycleDate,
+            {status:'failed', sent_at:null, error:summarizeEmailError(err)});
+          fallidos++;
+        }
+      }
+      return {enviados, fallidos, vencidos:due.length, ciclo:cycle.cycleDate, variante:cycle.variant};
+    } catch (err) {
+      return {enviados:0, reason:'tabla_no_aplicada', detalle:summarizeEmailError(err)};
+    }
+  }
+
+  async function liveReminderStatus() {
+    const cycle = liveReminderCycle(now());
+    const people = await eligible();
+    let enviadosCiclo = null, tabla = true;
+    try {
+      const reminders = await store.listLiveReminders();
+      enviadosCiclo = cycle ? reminders.filter(r => r.status === 'sent'
+        && String(r.cycle_date).slice(0, 10) === cycle.cycleDate).length : 0;
+    } catch { tabla = false; }
+    const nextDate = !cycle ? keyOfDayNum(dayNum(LIVE_REMINDER_ANCHOR.year,
+        LIVE_REMINDER_ANCHOR.month, LIVE_REMINDER_ANCHOR.day))
+      : (cycle.offset === 0 && !isLiveReminderWindow(now())
+          && etParts(now()).hour < 19 ? cycle.cycleDate : cycle.nextCycleDate);
+    const [y, m, d] = nextDate.split('-').map(Number);
+    return {elegibles:people.length, tablaAplicada:tabla,
+      cicloActual:cycle?.cycleDate || null, variante:cycle?.variant || null,
+      ventanaAbierta:isLiveReminderWindow(now()),
+      proximoEnvio:new Date(etWallToUtc(y, m, d, 19) + 30 * 60000).toISOString(),
+      enviadosCicloActual:enviadosCiclo, ultimoSalto:lastLiveSkip,
+      enlace:liveReminderLink, proveedor:sendEmail?.provider || null};
+  }
+
+  /** Prueba admin del recordatorio: SOLO al correo indicado, sin registrar. */
+  async function testLiveReminderSend(email, variant = 1, name = 'Kelffren') {
+    const to = clean(email).toLowerCase();
+    if (!EMAIL_RE.test(to)) throw new Error('correo_prueba_invalido');
+    if (!sendEmail) throw new Error('sin_proveedor');
+    const mail = buildLiveReminderEmail({name, variant,
+      unsubscribeUrl:unsubscribeUrl(to), link:liveReminderLink});
+    await sendEmail({to, name, ...mail, subject:'[Prueba] ' + mail.subject});
+    return {ok:true, to:maskEmail(to), variant:mail.variant};
+  }
+
   /** Un chequeo: enrola nuevos y, solo en ventana 10–11 ET, envía lo vencido. */
   async function tick() {
     if (running) return {ok:true, skipped:'ya_corriendo'};
     running = true;
     try {
       const sync = await syncEnrollments();
-      if (!isSendWindow(now())) return {ok:true, ...sync, enviados:0, reason:'fuera_de_ventana'};
-      if (!sendEmail) return {ok:true, ...sync, enviados:0, reason:'sin_proveedor'};
+      const claseVivo = await liveReminderTick();
+      if (!isSendWindow(now()))
+        return {ok:true, ...sync, enviados:0, reason:'fuera_de_ventana', claseVivo};
+      if (!sendEmail) return {ok:true, ...sync, enviados:0, reason:'sin_proveedor', claseVivo};
       const [enrolled, sends, optouts, people] = await Promise.all([
         store.listEnrollments(), store.listSends(), store.listOptouts(), eligible()]);
       const bookByEmail = new Map(people.map(p => [p.email, p.book]));
@@ -411,7 +606,7 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
           fallidos++;
         }
       }
-      return {ok:true, ...sync, enviados, fallidos, vencidos:due.length};
+      return {ok:true, ...sync, enviados, fallidos, vencidos:due.length, claseVivo};
     } catch (err) {
       // Migración sin aplicar u otro fallo del store: no se envió nada a ciegas.
       return {ok:false, error:'secuencia_no_disponible', detalle:summarizeEmailError(err)};
@@ -466,7 +661,8 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
   }
 
   return {tick, snapshot, enrollLead, syncEnrollments, testSend, unsubscribe,
-    unsubscribeUrl, downloadTrackUrl, openPixelUrl, recordTrack, recordOpen};
+    unsubscribeUrl, downloadTrackUrl, openPixelUrl, recordTrack, recordOpen,
+    liveReminderTick, liveReminderStatus, testLiveReminderSend};
 }
 
 /** Monta rutas + chequeo interno cada 15 min (la ventana manda: 10–11 ET). */
@@ -535,6 +731,22 @@ export function mountSequence(app, {store, sendEmail, secret, legacySecret = nul
     noStore(s); if (!await guard(q, s)) return;
     const r = await seq.tick();
     return s.status(r.ok ? 200 : 503).json(r);
+  });
+  app.get('/library-api/live-reminder/status', async (q, s) => {
+    noStore(s); if (!await guard(q, s)) return;
+    try { return s.json({ok:true, ...(await seq.liveReminderStatus())}); }
+    catch { return s.status(503).json({ok:false, error:'recordatorio_no_disponible'}); }
+  });
+  app.post('/library-api/live-reminder/test', async (q, s) => {
+    noStore(s); if (!await guard(q, s)) return;
+    try {
+      const variant = Math.min(LIVE_REMINDER_VARIANTS.length,
+        Math.max(1, Math.trunc(+q.body?.variant) || 1));
+      return s.json(await seq.testLiveReminderSend(q.body?.email, variant,
+        clean(q.body?.name, 60) || 'Kelffren'));
+    } catch (err) {
+      return s.status(400).json({ok:false, error:summarizeEmailError(err)});
+    }
   });
   app.get('/library-api/sequence/unsubscribe/:token', async (q, s) => {
     noStore(s);
