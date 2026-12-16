@@ -1156,3 +1156,7 @@
 .gm-fig.gm-look-left .gm-fig-art{transform:perspective(420px) rotateY(13deg) translateX(-3px)}
 .gm-fig.gm-look-right .gm-fig-art{transform:perspective(420px) rotateY(-13deg) translateX(3px)}
 @media (prefers-reduced-motion:reduce){.gm-fig.gm-look-left .gm-fig-art,.gm-fig.gm-look-right .gm-fig-art{transform:none}}
+/* WOW 4/100 escena viva: la campanita se ve sonar sobre la puerta al entrar */
+.gm-door-bell{position:absolute;top:34px;right:16px;font-size:22px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));animation:gm-bell-swing .5s ease-in-out 3;transform-origin:top center;pointer-events:none}
+@keyframes gm-bell-swing{0%,100%{transform:rotate(0)}25%{transform:rotate(16deg)}75%{transform:rotate(-16deg)}}
+@media (prefers-reduced-motion:reduce){.gm-door-bell{animation:none}}
