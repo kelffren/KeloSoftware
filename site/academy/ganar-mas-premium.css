@@ -1196,3 +1196,7 @@
 .gm-dust{position:absolute;width:4px;height:4px;border-radius:50%;background:radial-gradient(circle,#ffe9b0,rgba(255,217,138,0) 70%);pointer-events:none;z-index:2;opacity:0;animation:gm-dust-float 9s linear infinite}
 @keyframes gm-dust-float{0%{opacity:0;translate:0 10px}18%{opacity:.9}55%{opacity:.55}100%{opacity:0;translate:9px -46px}}
 @media (prefers-reduced-motion:reduce){.gm-dust{display:none}}
+/* WOW 14/100 escena viva: avatar dorado con tu inicial y lápiz para editar tu nombre en escena */
+.gm-you-avatar{position:absolute;top:6px;right:6px;z-index:4;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffe9b0,#c9a24b);color:#1c1408;font:900 16px system-ui;box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+.gm-you-edit{position:absolute;top:44px;right:8px;z-index:4;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,217,138,.8);background:rgba(20,14,6,.72);color:#ffd98a;font-size:14px;cursor:pointer}
+.gm-you-input{width:110px;border-radius:8px;border:1px solid #c9a24b;background:#1c1408;color:#ffe9b0;padding:4px 7px;font:800 13px system-ui;text-transform:uppercase}
