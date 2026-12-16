@@ -171,6 +171,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   root.append(stage);
   /* WOW 5/100 escena viva: la puerta se abre y entra luz al empezar la escena */
   const doorLight = el('div', undefined, 'gm-door-light'); doorLight.setAttribute('aria-hidden', 'true'); frame.append(doorLight);
+  /* WOW 12/100 escena viva: la luz de la escena sigue tu hora real, amanecer/día/atardecer/noche */
+  const dayLight = el('div', undefined, 'gm-daylight'); dayLight.setAttribute('aria-hidden', 'true');
+  const hr = new Date().getHours();
+  dayLight.classList.add(hr < 6 || hr >= 21 ? 'gm-daylight--night' : hr < 10 ? 'gm-daylight--dawn' : hr >= 17 ? 'gm-daylight--dusk' : 'gm-daylight--day');
+  frame.append(dayLight);
   later(() => doorLight.classList.add('gm-door-light--open'), 350); later(() => doorLight.remove(), 3400);
   try { kfScene = createKelffrenScene(kfWrap, { base: '../assets/kelffren-escena/', initial: 'saluda' }); } catch { kfScene = null; }
   if (!kfScene) { const f = el('img', undefined, 'gm-kf-fallback'); f.src = KELFFREN.saludo; f.alt = 'Kelffren, tu mentor'; kfWrap.append(f); }
