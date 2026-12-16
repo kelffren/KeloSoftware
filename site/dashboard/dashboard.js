@@ -80,7 +80,7 @@ export function panelKelo(c, seq = null, kick = null, youtube = null) {
     descargas: seq?.descargas ? `${+seq.descargas.unicas || 0} · ${+seq.descargas.total || 0} descargas totales` : '—',
     bajas: seq && Number.isFinite(+seq.bajas) ? String(+seq.bajas) : '—',
     youtube: !youtube ? 'sin dato ahora'
-      : youtube.enVivo ? `${youtube.espectadores ?? '—'} viendo ahora`
+      : youtube.enVivo ? `${youtube.espectadores ?? '—'} viendo ahora${+youtube.directos > 1 ? ` · ${+youtube.directos} directos` : ''}`
       : 'Sin directo ahora',
     kick: !kick ? 'sin dato ahora'
       : kick.enVivo ? `${kick.espectadores ?? '—'} viendo ahora`
