@@ -1,0 +1,53 @@
+{
+  "task": "20261216-muse-formularios-3-atras-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/formularios-3-atras-01",
+  "base": "2a32351b46b4ed511b7ea36f8331dd269070a40f",
+  "summary": "Modos reservar/vender/agenda en hoja CRM, buscador y vacios honestos; barra Atras/Inicio dentro de la hoja fuera del scroll y Sigue por aqui debajo del contenido",
+  "paths": [
+    "site/dashboard/hoja-crm.mjs",
+    "site/commercial.js",
+    "site/kelo-nav-atras.js",
+    "site/dashboard/dashboard.js",
+    "site/app.js",
+    "site/index.html",
+    "tests/hoja-crm-modos.test.mjs",
+    "tests/team-create.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261216-muse-formularios-3-atras-01/"
+  ],
+  "changes": [
+    "site/dashboard/hoja-crm.mjs: modos data-modo, bloques genericos fuera segun hoja",
+    "site/commercial.js: buscador cliente/cita, titulo por modo, agenda por fecha, sincronia de modo",
+    "site/kelo-nav-atras.js: barra dentro de la hoja, barra superior fija en vistas, inbar sticky en dialogos, enlaces dentro del scroll",
+    "site/app.js, site/dashboard/dashboard.js: pasan modo; versiones formularios-3-1/hoja-2/nav-atras-2",
+    "tests/hoja-crm-modos.test.mjs nuevo; team-create actualiza version esperada"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/hoja-crm-modos.test.mjs tests/team-create.test.mjs tests/dashboard-real.test.mjs",
+      "result": "PASS",
+      "evidence": "21/21"
+    },
+    {
+      "command": "capturas Chromium 390px harness CRM real con mocks",
+      "result": "PASS",
+      "evidence": "3 hojas abren en su trabajo, atras visible en cabecera, formulario de reserva al elegir cliente, Atras cierra la hoja"
+    },
+    {
+      "command": "node --test tests/workspace-ui.test.mjs",
+      "result": "FAIL preexistente",
+      "evidence": "ya fallaba en main: falta data-view=crm en index.html, ajeno a este cambio"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar despliegue Pages y version en keloacademy.com; veredicto fundador en iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-16T22:10:24.000Z",
+  "previous": "37d51d2b60a1d1a486eca27eb547b99f621e5bbc99a9161df7bc4614716c6b8e"
+}

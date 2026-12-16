@@ -20,8 +20,15 @@
   // ---------- estilos (propios, prefijo knav-) ----------
   const css = document.createElement('style');
   css.textContent = `
-  .knav-bar{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:1300;
-    display:flex;gap:8px;font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+  .knav-bar{position:fixed;left:0;right:0;top:0;z-index:1300;
+    display:flex;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;
+    background:linear-gradient(180deg,rgba(247,242,233,.97),rgba(247,242,233,.88));
+    -webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+  /* Dentro de una hoja la barra vive en su cabecera, fuera del scroll:
+     siempre visible, nunca flotando sobre el contenido (2026-12-16). */
+  .rd-sheet > .knav-bar{position:static;padding:12px 16px 0;background:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
   .knav-bar[hidden]{display:none!important}
   .knav-btn{appearance:none;border:1px solid rgba(122,90,40,.35);cursor:pointer;
     min-height:44px;padding:10px 16px;border-radius:999px;font:600 15px/1 inherit;color:#3d2c14;
@@ -31,7 +38,9 @@
   .knav-btn:focus-visible{outline:3px solid #7a2b3a;outline-offset:2px}
   #workspace .knav-pad,.rd-sheet.knav-pad{padding-top:64px!important}
   #kmOverlay.knav-pad{padding-top:76px!important}
-  .knav-inbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  .knav-inbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;
+    position:sticky;top:0;z-index:5;padding:6px 0;
+    background:rgba(250,246,238,.95)}
   .knav-inbar .knav-btn{min-height:40px;padding:8px 14px;font-size:14px}
   .kp-head .knav-btn{min-height:34px;padding:6px 10px;font-size:13px;margin-right:6px;flex:none}
   .knav-links{margin:22px 4px 96px;padding:16px;border-radius:18px;
@@ -44,7 +53,7 @@
     border:1px solid rgba(122,90,40,.4);background:#fffdf8;color:#3d2c14;font:600 14px/1 inherit;
     box-shadow:0 3px 10px rgba(60,45,20,.10)}
   .knav-chip:active{transform:scale(.96)}
-  .rd-sheet .knav-links{margin:10px 14px calc(14px + env(safe-area-inset-bottom,0px));padding:12px 14px}
+  .rd-sheet .knav-links{margin:18px 0 calc(10px + env(safe-area-inset-bottom,0px));padding:12px 14px}
   .rd-sheet .knav-links p{display:none}`;
   document.head.append(css);
 
@@ -202,7 +211,7 @@
 
   // Enlaces cruzados dentro de la hoja abierta (Vender/Agenda o Cobros).
   function sheetLinks(sheet) {
-    const inner = sheet.querySelector('.rd-sheet');
+    const inner = sheet.querySelector('.rd-scroll') || sheet.querySelector('.rd-sheet');
     if (!inner) return;
     const label = (sheet.getAttribute('aria-label') || '') +
       (sheet.querySelector('.hoja-titulo')?.textContent || '');
@@ -233,12 +242,19 @@
       !(s.kind === 'view' && s.view === 'home');
     bar.hidden = !showBar;
 
-    // Hueco para que la barra nunca tape el contenido de la pantalla.
+    // En hoja: la barra va dentro, arriba del todo y fuera del scroll,
+    // así «← Atrás» se ve siempre sin tapar ni flotar sobre el contenido.
+    const sheetInner = s.kind === 'sheet' ? s.el.querySelector('.rd-sheet') : null;
+    if (sheetInner) {
+      if (bar.parentElement !== sheetInner) sheetInner.prepend(bar);
+    } else if (bar.parentElement !== document.body) {
+      document.body.append(bar);
+    }
+
+    // Hueco para que la barra fija nunca tape el contenido de la vista.
     document.querySelectorAll('.knav-pad').forEach(el => el.classList.remove('knav-pad'));
-    if (showBar) {
-      const target = s.kind === 'sheet' ? s.el.querySelector('.rd-sheet')
-        : s.kind === 'menu' ? s.el
-        : s.el;
+    if (showBar && s.kind !== 'sheet') {
+      const target = s.kind === 'menu' ? s.el : s.el;
       target?.classList.add('knav-pad');
     }
   }

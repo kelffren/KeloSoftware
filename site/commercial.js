@@ -74,9 +74,42 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor,enableNoti
   document.getElementById('requestRefresh').onclick=()=>refreshRequests().catch(e=>status(e.message));
   // Reservation mode lists only editable clients; the server remains authoritative.
   const hint=document.getElementById('crmHint');
+  // Buscador y título de la lista (2026-12-16): cada hoja abre en su
+  // trabajo — Reservar elige cliente, Vender ve oportunidades, Agenda
+  // ve citas — sin bajar entre bloques genéricos.
+  let search=document.getElementById('crmSearch');
+  if(!search){
+    search=element('input');search.id='crmSearch';search.type='search';
+    search.placeholder='Buscar cliente';search.setAttribute('aria-label','Buscar cliente');
+    list.parentElement.before(search);
+  }
+  let queueTitle=document.getElementById('crmQueueTitle');
+  if(!queueTitle){
+    queueTitle=element('h3');queueTitle.id='crmQueueTitle';
+    search.before(queueTitle);
+  }
+  const TITULOS={reserve:'Elige el cliente',agenda:'Citas y entregas'};
+  const pintaTitulo=()=>{queueTitle.textContent=TITULOS[filter.value]||'Oportunidades';
+    search.placeholder=filter.value==='agenda'?'Buscar cita o cliente':'Buscar cliente';};
+  search.addEventListener('input',()=>renderQueue());
   const chooseFilter = value => {
     if(hint){hint.hidden=value!=='reserve';hint.textContent='1. Elige el cliente de la lista. 2. Completa y guarda la reserva.';}
-    filter.value=value;selection++;selected='';dirty=false;card.textContent='Selecciona un comprador.';
+    filter.value=value;selection++;selected='';dirty=false;card.textContent=value==='agenda'?'Selecciona una cita.':value==='reserve'?'Selecciona un cliente para crear la reserva.':'Selecciona una oportunidad.';
+    search.value='';pintaTitulo();
+    // Si la hoja está abierta, su modo y título siguen al filtro:
+    // «+ Nueva reserva» dentro de Vender convierte la hoja en Reservar.
+    const hoja=document.querySelector('.hoja-crm.open');
+    if(hoja){
+      const modo=value==='reserve'?'reservar':value==='agenda'?'agenda':'vender';
+      const textos={reservar:['Reservar','Elige el cliente y guarda la reserva'],
+        vender:['Vender','Clientes, reservas y agenda comercial'],
+        agenda:['Agenda','Tus citas y entregas']}[modo];
+      hoja.dataset.modo=modo;hoja.setAttribute('aria-label',textos[0]);
+      const t=hoja.querySelector('.hoja-titulo'),sub=hoja.querySelector('.hoja-sub');
+      if(t)t.textContent=textos[0];if(sub)sub.textContent=textos[1];
+      const crmView=document.getElementById('crmView');if(crmView)crmView.dataset.modo=modo;
+      hoja.querySelector('.hoja-cuerpo')?.scrollTo(0,0);
+    }
     renderQueue();refresh().catch(e=>status(e.message));
   };
   document.getElementById('activeChats').onclick=()=>chooseFilter('mine');
@@ -85,15 +118,20 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor,enableNoti
   document.getElementById('crmAgenda')?.addEventListener('click',()=>chooseFilter('agenda'));
   document.getElementById('availableChats').onclick=()=>chooseFilter('available');
   function renderQueue() {
+    pintaTitulo();
+    const q=search.value.trim().toLowerCase();
+    const casa=t=>!q||String(t||'').toLowerCase().includes(q);
     if (filter.value === 'agenda') {
-      showRows(agenda, t => button(null, date(t.due_at)+' · '+kinds[t.kind]+' · '+t.label, () => open(t.opportunity_id)), 'Sin resultados.');
+      const citas=[...agenda].filter(t=>casa(t.label)).sort((a,b)=>Date.parse(a.due_at)-Date.parse(b.due_at));
+      showRows(citas, t => button(null, date(t.due_at)+' · '+kinds[t.kind]+' · '+t.label, () => open(t.opportunity_id)),
+        q?'Sin citas con ese nombre.':'Sin citas ni entregas próximas.');
       return;
     }
-    const visible = rows.filter(o => filter.value==='reserve' ? o.can_edit : !filter.value || o.attention===filter.value || o[filter.value]===true);
+    const visible = rows.filter(o => (filter.value==='reserve' ? o.can_edit : !filter.value || o.attention===filter.value || o[filter.value]===true) && casa(o.label));
     showRows(visible, o => {
       const wait=o.waiting_since?' · '+Math.max(0,Math.floor((Date.now()-Date.parse(o.waiting_since))/60000))+' min':'';
       return button(null,[o.label,stages[o.stage],attention[o.attention]+wait,o.next_due?'Cita '+date(o.next_due):''].filter(Boolean).join(' · '),()=>open(o.id,filter.value==='reserve'));
-    }, filter.value==='reserve'?'No hay clientes asignados que puedas editar.':'Sin resultados.');
+    }, q?'Sin clientes con ese nombre.':filter.value==='reserve'?'No hay clientes asignados que puedas editar.':'Sin oportunidades en este filtro.');
   }
   // PostgREST applies a per-page limit even to table-valued functions.
   async function refresh() {
@@ -112,7 +150,7 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor,enableNoti
     if(previous && next && (previous.can_edit!==next.can_edit || previous.requested!==next.requested))await open(selected);
     if(changed)renderQueue();
     if(selected && !rows.some(o=>o.id===selected)){selection++;selected='';card.replaceChildren()}
-    if(!selected)card.textContent=filter.value==='reserve'?'Selecciona un cliente para crear la reserva.':'Selecciona una oportunidad.';
+    if(!selected)card.textContent=filter.value==='reserve'?'Selecciona un cliente para crear la reserva.':filter.value==='agenda'?'Selecciona una cita.':'Selecciona una oportunidad.';
   }
   async function open(id,showReservation=false) {
     const current=++selection;

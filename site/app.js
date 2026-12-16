@@ -14,8 +14,8 @@ import { createSessionStorage, authorized } from './core/session-storage.js';
 import { adminMetrics as renderMetrics, drawAnalytics as renderCharts } from './modules/analytics/index.js';
 import { request, loginIdentifier } from './core/api-client.js';
 import { bindWhatsappConnect } from './core/whatsapp-connect.js';
-import { commercialWorkspace } from './commercial.js';
-import { openHojaCrm } from './dashboard/hoja-crm.mjs?v=hoja-1';
+import { commercialWorkspace } from './commercial.js?v=formularios-3-1';
+import { openHojaCrm } from './dashboard/hoja-crm.mjs?v=hoja-2';
 import { mountMeetDock } from './core/meet-float.js';
 import {base,pub,candidateSessionKey} from './core/seller-config.js';
 import {mountRequests} from './core/seller-requests.js';
@@ -105,7 +105,7 @@ const navigation=createNavigation({getElement:$,getButtons:()=>document.querySel
 // La pantalla completa de Ventas ya no existe (orden del fundador
 // 2026-12-13): cualquier ruta vieja a 'crm' despliega la hoja de Vender
 // sobre la pantalla actual, igual que Contabilidad.
-function showView(name){if(name==='crm'){if(openHojaCrm('Vender','Clientes, reservas y agenda comercial'))crm.refresh().catch(e=>status(e.message));return true}return navigation.show(name)}
+function showView(name){if(name==='crm'){if(openHojaCrm('Vender','Clientes, reservas y agenda comercial','vender'))crm.refresh().catch(e=>status(e.message));return true}return navigation.show(name)}
 $('openBuyerProfile').onclick=async()=>{
   const g=generation,phone=peer;
   try {
@@ -172,7 +172,7 @@ const crm=commercialWorkspace({
 // Reservar se despliega como hoja sobre Inicio, igual que Contabilidad
 // (orden del fundador 2026-12-12); dentro va el CRM real en modo reserva:
 // solo clientes que el usuario puede editar.
-$('homeReserve').onclick=()=>{if(openHojaCrm('Reservar','Elige el cliente y guarda la reserva'))crm.startReservation()};
+$('homeReserve').onclick=()=>{if(openHojaCrm('Reservar','Elige el cliente y guarda la reserva','reservar'))crm.startReservation()};
 let connect;
 async function openConnect() {
   if (!document.querySelector('#connectStyles')) {

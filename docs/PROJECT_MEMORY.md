@@ -1,5 +1,12 @@
 # Memoria operativa KELO Software
 
+## 2026-12-16 · Muse · Business OS: Reservar/Vender/Agenda abren en su trabajo + atrás siempre
+- Orden del fundador 17:03 ET con capturas: las 3 hojas enseñaban los mismos bloques genéricos (Actualizar, Nueva reserva, Ver agenda, Notificaciones, Chats, Mostrar cortado, «Sigue por aquí» pegada fuera del scroll) y el contenido útil quedaba enterrado; las pastillas ← Atrás/⌂ Inicio flotaban sobre la cabecera.
+- `site/dashboard/hoja-crm.mjs` gana modos reservar/vender/agenda (data-modo): Reservar sin acciones ni filtros genéricos, directo a elegir cliente; Agenda sin «Ver agenda»/avisos/filtros, citas por fecha; Vender con filtro de oportunidades sin botones duplicados. `site/commercial.js`: buscador de cliente/cita, título de lista por modo, agenda ordenada por fecha, vacíos honestos y sincronía de modo al cambiar filtro dentro de la hoja. Sin backend nuevo ni datos falsos; dock intacto.
+- `site/kelo-nav-atras.js`: en hoja la barra ← Atrás/⌂ Inicio vive dentro de la cabecera de la hoja, fuera del scroll (siempre visible, sin flotar ni tapar); en vistas es barra superior fija con hueco; en diálogos queda sticky; «Sigue por aquí» baja dentro del scroll, debajo del contenido.
+- Pruebas sin datos reales: tests/hoja-crm-modos.test.mjs nuevo 6/6; con team-create y dashboard-real 21/21. tests/workspace-ui.test.mjs ya fallaba en main (falta data-view="crm"), ajeno. Capturas 390px de las 3 hojas + formulario de reserva miradas; Atrás cierra la hoja verificado en harness.
+- Pendiente: veredicto del fundador en su iPhone.
+
 ## 2026-12-16 UTC · Codex · Cámara interactiva · PR #658
 - 93445752. Cámara automática por hablante, primer plano, plano general y navegación por frase con gestos y botones. Respuesta de acierto y combo con movimiento reducido opcional.
 - 159 pruebas Node, recorrido móvil y reproducción de voz y efectos en Chromium y WebKit. El fundador solicita publicar en main. Pendiente verificar producción. El registro global falla en la entrada histórica 20261206-muse-academy-cinematic-english-05/0002.
