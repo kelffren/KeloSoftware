@@ -976,3 +976,16 @@ test('ciclo 55: frase de bolsillo de hoy para usar en la calle (secuencia)', asy
   assert.ok(ui.includes('La usé hoy en la calle'), 'La usé hoy en la calle');
   assert.ok(css.includes('.gm-pocket{'), '.gm-pocket{');
 });
+
+test('ciclo 56: voces que suenan, clip de la casa primero y sin cancel mudo (secuencia)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  const audio = readFileSync(new URL('../site/academy/ganar-mas-audio.mjs', import.meta.url), 'utf8');
+  for (const src of [ui,player]) assert.ok(src.includes('courseVoice('), 'Paso 2 y práctica comparten la reproducción');
+  assert.ok(audio.includes('clipFor(text, lang) || getSpeechUrl('), 'clip de la casa antes que TTS');
+  assert.ok(audio.includes('cancelledAt + 90') && audio.includes('setTimeout(go, wait)'), 'sin cancel justo antes de speak');
+  assert.ok(audio.includes('Tu teléfono no dio voz'), 'aviso visible si no hay voz');
+  assert.ok(css.includes('.gm-voice-note{'), '.gm-voice-note{');
+});

@@ -221,3 +221,5 @@ body:has(.gme-lesson) #scroll{padding-top:0}
 .gme-audio-host audio:not([hidden]){display:block;margin:8px auto}
 .gme-audio-status:not(:empty),.gm-audio-status:not(:empty){padding:10px;font-size:14px;line-height:1.4;border:1px solid currentColor;border-radius:12px;margin:8px 0}
 .gme-lesson button:disabled{opacity:.55}
+/* Evita que el escenario tape los controles al avanzar con el teclado o con un toque. */
+@media(max-width:700px),(max-height:650px){.gm30-player .gm-stage{position:relative;top:auto}}

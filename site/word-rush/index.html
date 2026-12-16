@@ -653,10 +653,23 @@ function speakFallback(t,rate,lang){
     u.onstart=()=>{ timerHeld=true; };
     u.onend=()=>{ timerHeld=false; };
     u.onerror=()=>{ timerHeld=false; voiceWarn(); };
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    // cancel+speak en el mismo tick sale mudo en iPhone: si estaba hablando, respiro breve.
+    if(speechSynthesis.speaking||speechSynthesis.pending){ speechSynthesis.cancel(); setTimeout(()=>{ try{speechSynthesis.resume();speechSynthesis.speak(u);}catch(e){voiceWarn();} },60); }
+    else { try{speechSynthesis.resume();}catch(e){} speechSynthesis.speak(u); }
   }catch(e){ voiceWarn(); }
 }
-let voiceAudio=null;
+let voiceAudio=null, voiceUnlocked=false;
+// Patrón KeloLingo (audio.mjs): desbloquear en CADA toque y reutilizar UN solo
+// elemento Audio ya desbloqueado; crear un Audio nuevo fuera del gesto (los
+// setTimeout de intro/escucha) es lo que iOS bloquea en silencio.
+function unlockVoice(){ try{ speechSynthesis.resume(); }catch(e){}
+  try{ if(!voiceAudio){ voiceAudio=new Audio(); voiceAudio.playsInline=true; }
+    if(!voiceUnlocked){ voiceAudio.muted=true;
+      voiceAudio.src='data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA/+M4wAAAAAAAAAAAAEluZm8AAAAPAAAAAwAAAbAAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAQKAAAAAAAAAbD/////////////////////';
+      const p=voiceAudio.play();
+      if(p&&p.then)p.then(()=>{ voiceAudio.pause(); voiceAudio.muted=false; voiceUnlocked=true; }).catch(()=>{ voiceAudio.muted=false; });
+      else { voiceAudio.muted=false; voiceUnlocked=true; } } }catch(e){} }
+addEventListener('pointerdown',unlockVoice,true);
 function playVoice(file){
   // La palabra tiene grabación (generated): suena SU archivo o no suena; el
   // respaldo TTS es SOLO para palabras pending (las que traen la ruta en null).
@@ -664,10 +677,12 @@ function playVoice(file){
   let settled=false;
   const fall=()=>{ if(settled)return; settled=true; timerHeld=false; voiceWarn(); };
   try{
-    if(voiceAudio){ voiceAudio.pause(); voiceAudio.currentTime=0; }
+    if(!voiceAudio){ voiceAudio=new Audio(); voiceAudio.playsInline=true; }
+    voiceAudio.pause();
     try{ speechSynthesis.cancel(); }catch(e){}
     timerHeld=false;
-    voiceAudio=new Audio(file);
+    voiceAudio.muted=false;
+    voiceAudio.src=file;
     voiceAudio.preload='auto';
     voiceAudio.addEventListener('playing',()=>{ timerHeld=true; });
     voiceAudio.addEventListener('ended',()=>{ timerHeld=false; });
@@ -1270,8 +1285,12 @@ function answer(ok,why,x,y,timedOut,precounted){
     if(fb)fb.innerHTML='💪 <b>Casi.</b> '+why+'<br><span class="soft">Sin castigo: vuelve en la siguiente.</span>';
   }
   save();
+  // Patrón KeloLingo: la respuesta correcta se ESCUCHA en el momento de contestar.
+  const aw=queue[qi]&&queue[qi].w; if(aw)setTimeout(()=>speakWord(aw,false),380);
   const c=document.getElementById('combo');
   if(c){ c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); c.textContent='🔥 COMBO ×'+combo; c.classList.toggle('hot',combo>=3); c.style.visibility=combo>1?'visible':'hidden'; }
+  // Patrón KeloLingo: el ejercicio fallado vuelve al final de la cola (una vez).
+  if(!ok&&queue[qi]&&!queue[qi].retry){ queue.push({...queue[qi],retry:true}); }
   qi++;
   if(fb)fb.innerHTML+=' <span class="tapnext">Toca para seguir ▸</span>';
   let advDone=false; const adv=()=>{ if(advDone)return; advDone=true;
