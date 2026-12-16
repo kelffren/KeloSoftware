@@ -447,8 +447,8 @@ t('examen de unidad: 16 preguntas mezcladas por unidad, resolubles, botón en Ca
 t('puerta A1 simulado Cambridge: 29 tareas originales, nota por parte 8/10 y ninguna <6/10, cobertura previa', () => {
   const gate = LEVEL_GATES.find(g => g.level === 'A1'); assert.ok(gate, 'sin puerta A1');
   assert.deepEqual(gate.parts.map(p => [p.id, p.exercises.length]), [['listening', 10], ['reading_writing', 15], ['speaking', 4]]);
-  assert.equal(ALL_GATE_EXERCISES.length, 29);
-  for (const ex of ALL_GATE_EXERCISES) {
+  assert.equal(ALL_GATE_EXERCISES.filter(e => e.level === 'A1').length, 29);
+  for (const ex of gate.parts.flatMap(p => p.exercises)) {
     assert.ok(ex.reviewUnit && ex.why, `${ex.id} sin repaso/explicación`);
     if (ex.options) { assert.equal(ex.options.filter(o => o.correct).length, 1, ex.id); assert.ok(checkAnswer(ex, ex.options.findIndex(o => o.correct)), ex.id); }
     else if (ex.writeCheck) {
@@ -457,7 +457,7 @@ t('puerta A1 simulado Cambridge: 29 tareas originales, nota por parte 8/10 y nin
     } else assert.ok(checkAnswer(ex, true), `${ex.id} SPEAK bloquea`);
     assert.ok(R.exerciseHTML(ex, {}).length > 80, `render vacío ${ex.id}`);
   }
-  const all = Object.fromEntries(ALL_GATE_EXERCISES.map(e => [e.id, true]));
+  const all = Object.fromEntries(gate.parts.flatMap(p => p.exercises).map(e => [e.id, true]));
   assert.ok(gateScore(gate, all).pass, 'perfecto no aprueba');
   const weakSpeak = { ...all }; for (const e of gate.parts[2].exercises.slice(0, 3)) weakSpeak[e.id] = false;
   assert.ok(!gateScore(gate, weakSpeak).pass, 'parte bajo 6/10 aprueba');
@@ -471,6 +471,39 @@ t('puerta A1 simulado Cambridge: 29 tareas originales, nota por parte 8/10 y nin
   assert.ok(res.includes('listo para presentarte') && !res.includes('apruebas seguro'), 'resultado puerta sin frase honesta');
   const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
   assert.ok(main.includes('startGate') && main.includes('ALL_GATE_EXERCISES'), 'main sin puerta jugable');
+});
+
+t('puerta A2 simulado estilo A2 Key: 38 tareas originales, nota por parte 8/10 y ninguna <6/10, cobertura previa', () => {
+  const gate = LEVEL_GATES.find(g => g.level === 'A2'); assert.ok(gate, 'sin puerta A2');
+  assert.deepEqual(gate.parts.map(p => [p.id, p.exercises.length]), [['reading_writing', 20], ['listening', 12], ['speaking', 6]]);
+  assert.equal(ALL_GATE_EXERCISES.length, 67);
+  const writeSamples = {
+    'gate-a2-write-1': 'Dear teacher, I am sorry, but tomorrow my son will arrive late because he has a doctor appointment in the morning. He will come to school after the appointment. Thank you very much for your help.',
+    'gate-a2-write-2': 'Yesterday I worked in the morning and then I cooked lunch for my family at home. Then we walked to the park and my children played with their friends for one hour. Finally, we went home, watched a movie together, and I slept early because I was very tired.',
+  };
+  for (const ex of gate.parts.flatMap(p => p.exercises)) {
+    assert.ok(ex.reviewUnit && ex.why, `${ex.id} sin repaso/explicación`);
+    assert.ok(/^u1[1-9]$|^u20$/.test(ex.reviewUnit), `${ex.id} repaso fuera de A2: ${ex.reviewUnit}`);
+    if (ex.options) { assert.equal(ex.options.filter(o => o.correct).length, 1, ex.id); assert.ok(checkAnswer(ex, ex.options.findIndex(o => o.correct)), ex.id); }
+    else if (ex.writeCheck) {
+      assert.ok(checkAnswer(ex, writeSamples[ex.id]), `${ex.id} writing válido rechazado`);
+      assert.ok(!checkAnswer(ex, 'Hi, sorry.'), `${ex.id} writing corto aceptado`);
+    } else assert.ok(checkAnswer(ex, true), `${ex.id} SPEAK bloquea`);
+    assert.ok(R.exerciseHTML(ex, {}).length > 80, `render vacío ${ex.id}`);
+  }
+  const all = Object.fromEntries(gate.parts.flatMap(p => p.exercises).map(e => [e.id, true]));
+  assert.ok(gateScore(gate, all).pass, 'perfecto no aprueba');
+  const weakListen = { ...all }; for (const e of gate.parts[1].exercises.slice(0, 6)) weakListen[e.id] = false;
+  assert.ok(!gateScore(gate, weakListen).pass, 'parte bajo 6/10 aprueba');
+  const cov = examCoverage('A2');
+  for (const [task, c] of Object.entries(cov)) assert.ok(c.ok, `cobertura A2 ${task}: ${c.count} en ${c.units} unidades`);
+  const s = E.freshState(D('2026-12-16T09:02:00'));
+  assert.ok(R.pathHTML(s, COURSE, D('2026-12-16T09:02:00')).includes('Puerta A2'), 'Camino sin puerta A2');
+  for (const l of ALL_LESSONS) s.lessonsDone[l.id] = { at: 'x' };
+  const path = R.pathHTML(s, COURSE, D('2026-12-16T09:02:00'));
+  assert.ok(path.includes('data-action="start-gate" data-level="A2"'), 'puerta A2 no se abre al cerrar A2');
+  const res = R.resultHTML(s, { lessonId: 'gate-A2', practice: true, xp: 0, gems: 0, accuracy: 100, errors: [], perfect: true, gate: { level: 'A2', ...gateScore(gate, all) } }, D('2026-12-16T09:02:00'));
+  assert.ok(res.includes('listo para presentarte') && !res.includes('apruebas seguro'), 'resultado puerta A2 sin frase honesta');
 });
 
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);
