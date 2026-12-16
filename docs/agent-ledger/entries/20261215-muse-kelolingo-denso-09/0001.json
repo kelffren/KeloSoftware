@@ -1,0 +1,31 @@
+{
+  "task": "20261215-muse-kelolingo-denso-09",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-09-a2-u14",
+  "base": "76be2fcd5181eeb526372d1b6e709a8b1df1e42a",
+  "summary": "Ciclo 9 del bucle A1-C1: Unidad 14 A2 banco y escuela (4 lecciones nivel A2 visible, explicación niño-8 ≤240 sin jerga, 10 tipos escuchar/hablar/leer/escribir, examen de unidad 16 preguntas automático, jefe-trampa gratis con cargo mensual en letra pequeña -> copia a casa y todo por escrito antes de firmar, preparación invisible A2 Key en comentarios). Densidad 442 palabras/168 frases/56 lecciones/616 ejercicios + 29 tareas puerta A1. Tests 41/41, pasada alumno 56 lecciones sin bloqueos. Voz: u12l1-u12l4 recogidas a la app (48 audios); u13+u14 encoladas en kelo-fabrica (clave de host verificada con known_hosts explícito).",
+  "paths": [
+    "site/lingo/assets/voz/u12l1.mp3",
+    "site/lingo/assets/voz/u12l2.mp3",
+    "site/lingo/assets/voz/u12l3.mp3",
+    "site/lingo/assets/voz/u12l4.mp3",
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-denso-09/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-denso-08"
+  ],
+  "next": "Ciclo 10: Unidad 15 A2 (trabajo con detalle) + recoger voz u13/u14",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-16T00:06:33.000Z",
+  "previous": null
+}

@@ -310,6 +310,30 @@ export const CURRICULUM = [
       [['arrive', 'llegar', 'a-RÁIV'], ['fifteen minutes early', 'quince minutos antes', 'fif-TÍN MÍ-nits ÉR-li'], ['bring', 'traer / llevar', 'BRING'], ['ID card', 'tarjeta de identidad', 'ai-DÍ KARD'], ['insurance card', 'tarjeta del seguro', 'in-SHÚ-rans KARD'], ['check in', 'registrarse al llegar', 'CHEK IN'], ['reminder', 'recordatorio', 'ri-MÁIN-der'], ['in the afternoon', 'en la tarde', 'in di af-ter-NÚN']],
       [['Please arrive fifteen minutes early', 'Por favor llega quince minutos antes', 'PLIS a-RÁIV fif-TÍN MÍ-nits ÉR-li'], ['Do not forget your ID card', 'No olvides tu tarjeta de identidad', 'du nat for-GUET yor ai-DÍ KARD'], ['Is that three in the afternoon?', '¿Es a las tres de la tarde?', 'is dat ZRI in di af-ter-NÚN']]),
   ], 'A2'),
+  // Unidad 14 · A2 banco y escuela, preparación invisible: LISTEN = cargo y
+  // fecha exacta sin perder el dato final (A2 Key); SELECT/ASSIST = leer el
+  // papel del banco y la nota de la escuela; ORDER = pasos en orden; SPEAK =
+  // pedir reunión o copia con razón; WRITE = mensaje corto a la escuela.
+  // Jefe-trampa (u14l4): dicen que es gratis pero la letra pequeña trae un
+  // cargo cada mes -> pedir copia para la casa y todo por escrito antes de firmar.
+  U('u14', 'Unidad 14 · Banco y escuela', 'Abre tu cuenta, envía tu dinero y habla con la escuela de tu hijo', [
+    L('u14l1', 'Abrir tu cuenta', 'En el banco del barrio, con tu identificación en la mano',
+      'En el banco dices I would like to open a savings account y te abren tu cuenta para guardar. La de cheques es para pagar cada día con tu tarjeta.',
+      [['open an account', 'abrir una cuenta', 'ÓU-pen an a-KÁUNT'], ['savings account', 'cuenta de ahorros', 'SÉI-vings a-KÁUNT'], ['checking account', 'cuenta de cheques', 'CHÉ-king a-KÁUNT'], ['debit card', 'tarjeta de débito', 'DÉ-bit KARD'], ['deposit', 'depositar / depósito', 'di-PÓ-sit'], ['withdraw', 'retirar dinero', 'uiz-DRÓ'], ['balance', 'saldo / cuánto tienes', 'BÁ-lans'], ['ATM', 'cajero automático', 'ei-ti-EM']],
+      [['I would like to open a savings account', 'Quisiera abrir una cuenta de ahorros', 'ai ud LÁIK tu ÓU-pen a SÉI-vings a-KÁUNT'], ['What is my balance today?', '¿Cuál es mi saldo hoy?', 'juat is mai BÁ-lans tu-DÉI'], ['I need to deposit this check', 'Necesito depositar este cheque', 'ai NID tu di-PÓ-sit dis CHEK']]),
+    L('u14l2', 'Enviar dinero sin perderlo', 'Enviando dinero a tu familia desde la agencia',
+      'Enviar dinero cuesta un cargo pequeño que a veces no se ve. Pregunta how much is the fee y cuánto llega al final, antes de entregar tu dinero.',
+      [['transfer money', 'transferir dinero', 'TRÁNS-fer MÁ-ni'], ['fee', 'cargo / costo del servicio', 'FI'], ['money order', 'giro / orden de dinero', 'MÁ-ni ÓR-der'], ['exchange rate', 'precio del cambio de moneda', 'ex-CHÉINCH RÉIT'], ['receive', 'recibir', 'ri-SÍV'], ['confirmation', 'confirmación', 'kon-fer-MÉI-shon'], ['arrives', 'llega', 'a-RÁIVS'], ['safe', 'seguro / a salvo', 'SÉIF']],
+      [['How much is the fee?', '¿Cuánto es el cargo?', 'jau MACH is da FI'], ['The money arrives on Friday', 'El dinero llega el viernes', 'da MÁ-ni a-RÁIVS on FRÁI-dei'], ['Please give me the confirmation number', 'Por favor dame el número de confirmación', 'PLIS guiv mi da kon-fer-MÉI-shon NÁM-ber']]),
+    L('u14l3', 'Hablar con la escuela', 'En la oficina de la escuela de tu hijo',
+      'La escuela te manda papeles y notas de tu hijo. Pide I need a parent meeting this week sin pena: preguntar por tu hijo es cuidarlo, no molestar.',
+      [['principal', 'director de la escuela', 'PRÍN-si-pal'], ['report card', 'boletín de notas', 'ri-PÓRT KARD'], ['permission slip', 'papel de permiso', 'per-MÍ-shon SLIP'], ['field trip', 'paseo de la escuela', 'FILD TRIP'], ['pick up', 'recoger', 'PIK AP'], ['drop off', 'dejar / llevar', 'DROP OF'], ['counselor', 'consejero de la escuela', 'KÁUN-se-lor'], ['parent meeting', 'reunión de padres', 'PÉA-rent MÍ-ting']],
+      [['I need a parent meeting this week', 'Necesito una reunión de padres esta semana', 'ai NID a PÉA-rent MÍ-ting dis UÍK'], ['Who can pick up my son today?', '¿Quién puede recoger a mi hijo hoy?', 'ju kan PIK AP mai SAN tu-DÉI'], ['Please send me the report card', 'Por favor envíame el boletín de notas', 'PLIS SEND mi da ri-PÓRT KARD']]),
+    L('u14l4', 'No firmes sin entender', 'Un papel para firmar, con la letra pequeña abajo',
+      'Te dan un papel para firmar y dicen que es gratis, pero abajo hay un cargo cada mes. Di can I take a copy home, léelo en casa y firma solo si entiendes.',
+      [['monthly fee', 'cargo de cada mes', 'MÓNT-li FI'], ['sign here', 'firma aquí', 'SÁIN JÍAR'], ['take a copy', 'llevarse una copia', 'téik a KÓ-pi'], ['read carefully', 'leer con cuidado', 'RID KÉAR-fu-li'], ['in writing', 'por escrito', 'in RÁI-ting'], ['deadline', 'fecha límite', 'DED-láin'], ['free trial', 'prueba gratis', 'FRI TRÁI-al'], ['small print', 'letra pequeña', 'SMOL PRINT']],
+      [['Can I take a copy home?', '¿Puedo llevarme una copia a casa?', 'kan ai téik a KÓ-pi JÓUM'], ['Is there a monthly fee?', '¿Hay un cargo de cada mes?', 'is déar a MÓNT-li FI'], ['Please put it in writing', 'Por favor ponlo por escrito', 'PLIS put it in RÁI-ting']]),
+  ], 'A2'),
 ];
 
 
