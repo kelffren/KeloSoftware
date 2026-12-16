@@ -1151,3 +1151,8 @@
 .gm-talking .gm-mouth{opacity:1;animation:gm-lip .34s steps(3,end) infinite alternate}
 @keyframes gm-lip{0%{transform:translateX(-50%) scaleY(.25)}45%{transform:translateX(-50%) scaleY(1.5)}70%{transform:translateX(-50%) scaleY(.6)}100%{transform:translateX(-50%) scaleY(1.15)}}
 @media (prefers-reduced-motion:reduce){.gm-talking .gm-mouth{animation:none;transform:translateX(-50%) scaleY(.8)}}
+/* WOW 3/100 escena viva: la mirada (retrato entero, leve) gira hacia quien habla */
+.gm-fig .gm-fig-art{transition:transform .55s ease}
+.gm-fig.gm-look-left .gm-fig-art{transform:perspective(420px) rotateY(13deg) translateX(-3px)}
+.gm-fig.gm-look-right .gm-fig-art{transform:perspective(420px) rotateY(-13deg) translateX(3px)}
+@media (prefers-reduced-motion:reduce){.gm-fig.gm-look-left .gm-fig-art,.gm-fig.gm-look-right .gm-fig-art{transform:none}}

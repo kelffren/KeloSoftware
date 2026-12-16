@@ -183,6 +183,9 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     stage.dataset.speaker = who;
     stage.classList.toggle('gm-zoom-speaker', who !== 'none'); // mejora 48/50 enganche: la cámara se acerca suave a quien habla
     charFig.classList.toggle('gm-talking', who === 'otro'); youFig.classList.toggle('gm-talking', who === 'tu'); /* WOW 2/100 lip-sync */
+    /* WOW 3/100 escena viva: tú miras a quien habla, ella te mira a ti cuando hablas tú */
+    youFig.classList.toggle('gm-look-left', who === 'otro'); charFig.classList.toggle('gm-look-right', who === 'tu');
+    charFig.classList.toggle('gm-look-right', who === 'kelffren'); youFig.classList.toggle('gm-look-left', who === 'kelffren');
     /* Sin chip duplicado: la etiqueta completa bajo cada retrato + la luz de foco ya dicen
      * quién habla. El chip solo aparece cuando habla Kelffren desde la banda de mentor. */
     speakerChip.hidden = true;
