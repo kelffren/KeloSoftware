@@ -199,15 +199,16 @@ function liveMasterArgs(profile) {
 function feederVideoArgs(file, profile, overlay = null, offsetSec = 0) {
   const p = resolveProfile(profile);
   const seek = offsetSec > 0.5 ? ['-ss', String(Math.floor(offsetSec))] : [];
-  if (overlay?.qrPng && overlay?.filtro) {
-    // Capa de pantalla: segunda entrada = PNG del QR en bucle; el filtro
-    // (overlay.js) quema banner + QR. shortest=1: manda el video.
-    return ['-hide_banner', '-loglevel', 'error', '-re', ...seek, '-i', file,
-      '-loop', '1', '-framerate', String(p.fps), '-i', overlay.qrPng,
+  if (overlay?.ctaAsset && overlay?.filtro) {
+    // Capa de pantalla: segunda entrada = trío CTA animado (bucle 7 s con
+    // alfa, sin QR desde 2026-12-15); el filtro lo quema encima.
+    // shortest=1 en el overlay: manda el video.
+    return ['-hide_banner', '-loglevel', 'error', '-threads', '1', '-re', ...seek, '-i', file,
+      '-stream_loop', '-1', '-i', overlay.ctaAsset,
       '-filter_complex', overlay.filtro, '-map', '[v]', '-an', '-f', 'rawvideo', 'pipe:1'];
   }
   const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps},format=yuv420p`;
-  return ['-hide_banner', '-loglevel', 'error', '-re', ...seek, '-i', file,
+  return ['-hide_banner', '-loglevel', 'error', '-threads', '1', '-re', ...seek, '-i', file,
     '-map', '0:v:0', '-vf', vf, '-an', '-f', 'rawvideo', 'pipe:1'];
 }
 function feederAudioArgs(file, offsetSec = 0, extra = null) {
