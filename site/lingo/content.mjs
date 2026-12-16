@@ -431,6 +431,31 @@ export const CURRICULUM = [
       [['emergency contact', 'persona a la que llaman si pasa algo', 'i-MÉR-yen-si KÓN-takt'], ['relative', 'familiar, de tu familia', 'RÉ-la-tiv'], ['godmother', 'madrina', 'GOD-má-der'], ['godfather', 'padrino', 'GOD-fá-der'], ['birthday party', 'fiesta de cumpleaños', 'BÉRZ-dei PÁR-ti'], ['family dinner', 'cena en familia', 'FÁ-mi-li DÍ-ner'], ['get together', 'reunirse / juntarse', 'GUET tu-GUÉ-der'], ['come over', 'venir a mi casa', 'KAM ÓU-ver']],
       [['Please call my emergency contact', 'Por favor llamen a mi contacto de emergencia', 'PLIS KOL mai i-MÉR-yen-si KÓN-takt'], ['Only Ana can pick up my son', 'Solo Ana puede recoger a mi hijo', 'ÓUN-li Á-na kan PIK AP mai SAN'], ['Come over for family dinner on Sunday', 'Ven a mi casa a cenar en familia el domingo', 'KAM ÓU-ver for FÁ-mi-li DÍ-ner on SÁN-dei']]),
   ], 'A2'),
+  // Unidad 19 · A2 viajes y tiempo libre con detalle, preparación invisible:
+  // LISTEN = hora del vuelo, asiento y aviso de retraso sin perder el dato
+  // final (A2 Key); SELECT/ASSIST = leer el pase, horarios y precios;
+  // ORDER = pasos de un viaje en orden; SPEAK = contar tu plan con razón;
+  // WRITE = mensaje corto sobre tu fin de semana. Jefe-trampa (u19l4):
+  // vuelo barato sin maleta y sin cambios -> mira el total, la maleta y
+  // si puedes cambiarlo antes de pagar.
+  U('u19', 'Unidad 19 · Viajes y tiempo libre con detalle', 'Viaja sin perderte, duerme fuera y disfruta tu fin de semana', [
+    L('u19l1', 'Tu viaje paso a paso', 'En el aeropuerto, maleta en la mano',
+      'Llegas al aeropuerto con tu maleta y buscas tu vuelo. Di I need a window seat y guarda tu boarding pass: es tu papel para subir al avión.',
+      [['flight', 'vuelo', 'FLÁIT'], ['airport', 'aeropuerto', 'ÉAR-port'], ['suitcase', 'maleta grande', 'SÚT-kéis'], ['backpack', 'mochila', 'BÁK-pak'], ['boarding pass', 'papel para subir al avión', 'BÓR-ding PAS'], ['window seat', 'asiento junto a la ventana', 'UÍN-dou SIT'], ['aisle seat', 'asiento junto al pasillo', 'ÁIL SIT'], ['luggage', 'equipaje, tus maletas', 'LÁ-guich']],
+      [['My flight leaves at six in the morning', 'Mi vuelo sale a las seis de la mañana', 'mai FLÁIT LIVS at SIKS in da MÓR-ning'], ['I need a window seat, please', 'Necesito un asiento junto a la ventana, por favor', 'ai NID a UÍN-dou SIT, PLIS'], ['Where is my boarding pass?', '¿Dónde está mi papel para subir al avión?', 'juéar is mai BÓR-ding PAS']]),
+    L('u19l2', 'Dormir fuera de casa', 'Un hotel pequeño, llaves en la mano',
+      'Duermes dos noches fuera y no sabes a qué hora salir. Pregunta what time is check out el primer día: así no pagas una noche extra sin querer.',
+      [['hotel room', 'cuarto de hotel', 'jou-TÉL RUM'], ['check out', 'salir del hotel y entregar la llave', 'CHEK ÁUT'], ['weekend trip', 'viaje de fin de semana', 'UÍK-end TRIP'], ['road trip', 'viaje largo en carro', 'RÓUD TRIP'], ['souvenir', 'recuerdo que compras en un viaje', 'su-ve-NÍAR'], ['tour guide', 'persona que te enseña un lugar', 'TUR GÁID'], ['entrance fee', 'precio para entrar', 'ÉN-trans FI'], ['opening hours', 'horas en que está abierto', 'ÓU-pe-ning ÁU-ers']],
+      [['We have a hotel room for two nights', 'Tenemos un cuarto de hotel por dos noches', 'ui JAV a jou-TÉL RUM for TU NÁITS'], ['What time is check out?', '¿A qué hora hay que salir del hotel?', 'juat TÁIM is CHEK ÁUT'], ['The museum is open from nine to five', 'El museo está abierto de nueve a cinco', 'da miu-SÍ-am is ÓU-pen from NÁIN tu FÁIV']]),
+    L('u19l3', 'Tu tiempo libre', 'Sábado en el parque, sol y comida',
+      'Es sábado y tus hijos quieren salir. Di we have a picnic on Sunday y elige un plan simple: parque, cine o playa, pero con hora y lugar claros.',
+      [['movie theater', 'cine', 'MÚ-vi ZÍ-a-ter'], ['popcorn', 'palomitas de maíz', 'PÓP-korn'], ['concert', 'concierto, música en vivo', 'KÓN-sert'], ['museum', 'museo', 'miu-SÍ-am'], ['picnic', 'comida en el parque', 'PÍK-nik'], ['hiking', 'caminar en la montaña', 'JÁI-king'], ['beach', 'playa', 'BICH'], ['swimming pool', 'piscina / alberca', 'SUÍ-ming PUL']],
+      [['We have a picnic in the park on Sunday', 'Tenemos una comida en el parque el domingo', 'ui JAV a PÍK-nik in da PARK on SÁN-dei'], ['I love swimming at the beach', 'Me encanta nadar en la playa', 'ai LOV SUÍ-ming at da BICH'], ['The concert starts at eight tonight', 'El concierto empieza a las ocho esta noche', 'da KÓN-sert STARTS at ÉIT tu-NÁIT']]),
+    L('u19l4', 'Barato que sale caro', 'Un vuelo barato en la pantalla, letra pequeña abajo',
+      'El vuelo se ve barato, pero la maleta va aparte y no puedes cambiarlo. Pregunta is a checked bag included: mira el total antes de pagar.',
+      [['carry on', 'maleta pequeña que llevas contigo', 'KÁ-ri ON'], ['checked bag', 'maleta grande que entregas', 'CHEKT BAG'], ['delayed', 'con retraso, sale tarde', 'di-LÉID'], ['cancelled', 'cancelado, ya no sale', 'KÁN-seld'], ['refund', 'devolución de tu dinero', 'RÍ-fand'], ['change fee', 'cargo por cambiar tu boleto', 'CHÉINCH FI'], ['nonrefundable', 'sin devolución de dinero', 'non-ri-FÁN-da-bol'], ['sold out', 'todo vendido, no queda nada', 'SÓULD ÁUT']],
+      [['Is a checked bag included in the price?', '¿Una maleta grande está incluida en el precio?', 'is a CHEKT BAG in-KLÚ-ded in da PRÁIS'], ['This ticket is nonrefundable', 'Este boleto no devuelve tu dinero', 'dis TÍ-ket is non-ri-FÁN-da-bol'], ['My flight is delayed by two hours', 'Mi vuelo tiene dos horas de retraso', 'mai FLÁIT is di-LÉID bai TU ÁU-ers']]),
+  ], 'A2'),
 ];
 
 
