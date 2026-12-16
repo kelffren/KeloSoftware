@@ -50,36 +50,41 @@ test('QR PNG: firma PNG, cuadrado y distinto según URL', () => {
   assert.notDeepEqual(a, b);
 });
 
-test('layout 720p: banner y QR no pisan subtítulos (abajo centro) ni avatar (arriba derecha)', () => {
+test('layout 720p: trío CTA arriba en el centro, sin pisar caras ni subtítulos', () => {
   const L = layout(1280, 720);
-  assert.ok(L.banner.y + L.banner.h <= 560, 'banner por encima de la 1ª línea de subtítulos de narración (~580 en 720p, Día 6)');
-  assert.ok(L.banner.y >= 470, 'banner en zona de torsos, bajo caras y chip de decisión');
-  assert.ok(L.banner.x < 100, 'banner a la izquierda');
-  assert.ok(L.qrCard.x > 1000 && L.qrCard.y > 400, 'QR abajo a la derecha, lejos del avatar');
-  assert.ok(L.banner.x + L.banner.w < L.qrCard.x, 'banner y QR no se solapan');
+  assert.equal(L.cta.w, 264);
+  assert.equal(L.cta.x, (1280 - 264) / 2, 'centrado entre título y contador');
+  assert.ok(L.cta.y <= 12 && L.cta.y + L.cta.h < 100, 'franja superior, lejos de subtítulos');
+  const conMeta = layout(1280, 720, { conMeta: true });
+  assert.ok(conMeta.cta.y >= 58, 'con barra de meta baja debajo de ella');
+  const V = layout(720, 1280);
+  assert.equal(V.cta.w, Math.round(720 * 0.56));
+  assert.ok(V.cta.y >= Math.round(1280 * 0.075), 'vertical en zona segura superior');
 });
 
-test('filtro y alimentador: con capa entra el QR; sin capa, como siempre', () => {
-  const spec = { banner: datosBanner(vid('a', { titulo: 'Hola', fecha: hace(1) }), AHORA), qrPng: '/tmp/qr.png' };
+test('filtro y alimentador: con capa entra el trío CTA sin QR; sin capa, como siempre', () => {
+  const spec = { banner: datosBanner(vid('a', { titulo: 'Hola', fecha: hace(1) }), AHORA), ctaAsset: '/tmp/cta-trio.mov' };
   spec.filtro = filtroOverlay({ w: 1280, h: 720, fps: 30 }, spec, '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf');
-  assert.match(spec.filtro, /overlay=x=\d+:y=\d+:shortest=1/);
-  assert.match(spec.filtro, /ESTRENO/);
+  assert.match(spec.filtro, /\[cta\]overlay=x=508:y=12:shortest=1/);
+  assert.doesNotMatch(spec.filtro, /Escanea|video completo/);
   const con = feederVideoArgs('/v/x.mp4', 'horizontal720', spec).join(' ');
-  assert.match(con, /-loop 1 .* -i \/tmp\/qr\.png/);
+  assert.match(con, /-stream_loop -1 -i \/tmp\/cta-trio\.mov/);
   assert.match(con, /-filter_complex/);
   const sin = feederVideoArgs('/v/x.mp4', 'horizontal720').join(' ');
   assert.doesNotMatch(sin, /filter_complex/);
   assert.match(sin, /-re -i \/v\/x\.mp4/);
 });
 
-test('prepararOverlay cachea el PNG y elige destino', () => {
+test('prepararOverlay siembra el trío CTA desde assets y nunca devuelve QR', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kelo-overlay-'));
   const videos = [vid('a', { youtube: 'https://youtu.be/abc', fecha: hace(3), titulo: 'Nuevo' })];
   const s1 = prepararOverlay({ dataDir: dir, videos, actual: videos[0], ahora: AHORA });
   assert.equal(s1.tipo, 'impulso');
-  assert.ok(fs.existsSync(s1.qrPng));
+  assert.equal(s1.qrPng, null);
+  assert.ok(fs.existsSync(s1.ctaAsset), 'asset sembrado en data/overlay');
+  assert.ok(fs.statSync(s1.ctaAsset).size > 100000, 'asset real, no vacío');
   const s2 = prepararOverlay({ dataDir: dir, videos, actual: videos[0], ahora: AHORA });
-  assert.equal(s1.qrPng, s2.qrPng);
+  assert.equal(s1.ctaAsset, s2.ctaAsset);
 });
 
 test('fallo de overlay no tumba la emisora: _specOverlay devuelve null y registra', () => {
