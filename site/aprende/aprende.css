@@ -417,3 +417,11 @@ a:focus-visible,button:focus-visible{outline:3px solid #ffd54d;outline-offset:2p
   .frase,.burbuja{break-inside:avoid;box-shadow:none}
   a{color:#000;text-decoration:none}
 }
+
+/* Pasada de diseno 21 (2026-12-16): indice de la leccion con pastillas
+   que responden al toque y titulos que no quedan bajo el borde al
+   saltar, como BBC Learning English / SpanishDict. */
+.toc a{display:inline-block;padding:.35em .7em;border-radius:999px;transition:background .18s ease,transform .18s ease}
+.toc a:hover,.toc a:focus-visible{background:rgba(201,162,39,.18);transform:translateY(-1px)}
+h2[id]{scroll-margin-top:84px}
+@media (prefers-reduced-motion:reduce){.toc a{transition:none}.toc a:hover{transform:none}}
