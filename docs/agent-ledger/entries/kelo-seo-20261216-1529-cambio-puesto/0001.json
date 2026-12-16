@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261216-1529-cambio-puesto",
+  "agent": "muse",
+  "branch": "seo/cambio-puesto-diseno26",
+  "seq": 1,
+  "time": "2026-12-16T15:32:14.408802-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO E8: pagina cambio de puesto + diseno 26 titulos dorados",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
