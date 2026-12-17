@@ -566,7 +566,9 @@ t('sin scroll jugando 2026-12-17: lección 100dvh, filas compactas, opciones vis
 });
 
 t('liga clasificación + recursos visuales 2026-12-17: escudo, copa, medallas, zonas, práctica declarada', () => {
-  assert.ok(A.shieldSVG(0).includes('BRON') && A.shieldSVG(4).includes('MANH'), 'escudos Bronx→Manhattan');
+  for (const [i, n] of ['BRONX','HARLEM','QUEENS','BROOKLYN','MANHATTAN'].entries())
+    assert.ok(A.shieldSVG(i).includes('>' + n + '<'), 'escudo sin nombre completo ' + n);
+  assert.ok(!A.shieldSVG(4).includes('>MANH<') && A.shieldSVG(4).includes('textLength'), 'escudo Manhattan cortado');
   assert.ok(A.trophySVG().includes('Copa') && A.medalSVG(1).includes('>1<') && A.chestRewardSVG().includes('Cofre'), 'copa/medalla/cofre');
   assert.ok(A.avatarHTML('Ashley Harlem', 1).includes('AH') && A.avatarHTML('Tú', 5, true).includes('is-me'), 'avatares con marco');
   const s = E.freshState(D('2026-12-17T12:00:00')); s.xpByWeek[E.weekKey(D('2026-12-17T12:00:00'))] = 120; s.streak = 6;
@@ -575,6 +577,11 @@ t('liga clasificación + recursos visuales 2026-12-17: escudo, copa, medallas, z
   const table = E.leagueTable(s, D('2026-12-17T12:00:00'));
   assert.ok(table.rows.filter(r => !r.me).every(r => r.practice && r.streak >= 1), 'rivales práctica con racha');
   assert.equal(table.rows.find(r => r.me).streak, 6, 'tu racha real en la tabla');
+  const podium = R.podiumHTML(table.rows);
+  assert.ok(podium.includes('<small>de ') && !podium.includes('…'), 'podio con nombre cortado');
+  const juice2 = readFileSync(new URL('../site/lingo/juice.css', import.meta.url), 'utf8');
+  assert.ok(juice2.includes('.kl-podium-name{display:grid') && juice2.includes('text-overflow:clip'), 'podio CSS sigue con ellipsis');
+  assert.ok(html.includes('--kc-size:62px') && html.includes('kl-league-reward-row'), 'Kelffren héroe sin fila cofre separada');
 });
 
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);
