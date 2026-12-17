@@ -555,4 +555,13 @@ t('contador promedio + cofre: semilla honesta, entero dentro, mitad fuera, tiemp
 });
 
 
+t('sin scroll jugando 2026-12-17: lección 100dvh, filas compactas, opciones visibles', () => {
+  const juice = readFileSync(new URL('../site/lingo/juice.css', import.meta.url), 'utf8');
+  assert.ok(juice.includes('html:has(.kl-lesson)') && juice.includes('100dvh') && juice.includes('overflow:hidden'), 'lección sin pantalla completa');
+  assert.ok(juice.includes('.kl-lesson .kl-avg{display:flex') && juice.includes('.kl-lesson .kl-ring{width:42px'), 'presión/promedio no compactos');
+  assert.ok(juice.includes('.kl-lesson .kl-options{flex:1 1 auto') && juice.includes('grid-auto-rows:1fr'), 'opciones no se reparten el alto');
+  assert.ok(juice.includes('@media (max-height:720px)'), 'sin ajuste alto corto 375x667');
+  assert.ok(!R.averageHTML(180).includes('Termina dentro'), 'nota promedio larga en pantalla de juego');
+});
+
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);

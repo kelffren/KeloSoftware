@@ -1,0 +1,43 @@
+{
+  "task": "20261217-muse-kelolingo-sin-scroll",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-sin-scroll-20261217",
+  "base": "900256f91bb803b7c284ef019ddb9ca3b5456b80",
+  "summary": "KeloLingo sin scroll jugando: 100dvh, filas compactas, todo visible",
+  "paths": [
+    "site/lingo/index.html",
+    "site/lingo/juice.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-sin-scroll/"
+  ],
+  "changes": [
+    "juice.css: lección 100dvh overflow hidden, avg/presión/combo una fila, challenge flex, opciones grid 1fr con tope, tipos encogen, alto corto sin burbuja",
+    "render/main: notas promedio cortas de una línea",
+    "index/main: cache sin-scroll-1",
+    "tests: candado sin scroll"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "46/46 PASS"
+    },
+    {
+      "command": "headless 390x844+375x667 ASSIST/MATCH/ORDER/SPEAK/WRITE",
+      "result": "PASS",
+      "evidence": "scrollHeight=innerHeight en los 10 casos, botón visible"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Liga clasificación + recursos visuales en PR separado",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-17T07:46:43.000Z",
+  "previous": "74593f876382c3fae2c790f75599ad681efe7a6d8dd44669f339e988baacbabd"
+}

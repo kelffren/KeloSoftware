@@ -344,7 +344,7 @@ export function averageHTML(targetSecs) {
   return `<div class="kl-avg" data-role="avg"><div class="kl-avg-row">
     <span>⏱️ Tú <b data-role="avg-you">0:00</b></span><span>Objetivo <b>${P.fmtClock(targetSecs)}</b></span></div>
     <div class="kl-avg-track"><i data-role="avg-fill" style="width:0%"></i></div>
-    <p class="kl-avg-note" data-role="avg-note">Termina dentro de ${P.fmtClock(targetSecs)} y el cofre final es entero 🪙${P.CHEST_GEMS}; si te pasas, cofre a la mitad.</p></div>`;
+    <p class="kl-avg-note" data-role="avg-note">🪙${P.CHEST_GEMS} entero</p></div>`;
 }
 
 /** Cuenta atrás por decisión: anillo + barra dorado→naranja→rojo latiendo.

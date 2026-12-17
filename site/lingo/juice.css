@@ -398,3 +398,104 @@ body:has(.kl-result) > div[role="status"][style*="2147483000"] {
 .kl-home .kl-hero-cta h1{font-size:26px;line-height:1.18;text-wrap:balance}
 .kl-home .kl-hero-bubble{cursor:pointer}
 .klf-bubble[data-voz1]{cursor:pointer}
+
+/* ===== SIN SCROLL JUGANDO (veto fundador 2026-12-17 02:41 ET, captura iPhone) =====
+   La lección cabe entera en pantalla: 100dvh, overflow hidden, presión y
+   promedio en filas compactas, opciones y botón siempre visibles. */
+html:has(.kl-lesson),body:has(.kl-lesson){height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none}
+#app:has(.kl-lesson){height:100vh;height:100dvh;overflow:hidden}
+.kl-lesson{height:100%;max-height:100vh;max-height:100dvh;display:flex;flex-direction:column;gap:6px;overflow:hidden;padding:max(8px,env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));min-height:0}
+.kl-lesson>*{flex:none;min-height:0}
+.kl-lesson-head{padding:3px 6px;gap:7px;border-radius:14px}
+.kl-lesson-head .kl-icon-btn,.kl-lesson-head .kl-mute{width:40px;height:40px;min-width:40px;min-height:40px}
+.kl-lesson-head [data-action="exit-lesson"]{width:auto;padding:0 10px}
+.kl-lesson .kl-bar{height:10px}
+/* Contador promedio: UNA fila */
+.kl-lesson .kl-avg{display:flex;align-items:center;gap:9px;padding:6px 11px;border-radius:14px;box-shadow:none}
+.kl-lesson .kl-avg-row{flex:none;gap:10px;font-size:13px;white-space:nowrap}
+.kl-lesson .kl-avg-row b{font-size:15px}
+.kl-lesson .kl-avg-track{flex:1;margin:0;height:8px;min-width:34px}
+.kl-lesson .kl-avg-note{flex:none;margin:0;font-size:11px;font-weight:800;white-space:nowrap}
+/* Reloj presión: UNA fila, anillo pequeño */
+.kl-lesson .kl-pressure{gap:10px;padding:5px 11px;border-radius:14px}
+.kl-lesson .kl-ring{width:42px;height:42px}
+.kl-lesson .kl-ring::after{inset:5px}
+.kl-lesson .kl-ring b{font-size:16px}
+.kl-lesson .kl-pressure-side{display:grid;gap:3px}
+.kl-lesson .kl-pace{font-size:13px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kl-lesson .kl-tbar{height:9px}
+.kl-lesson .kl-pressure-hint{display:none}
+/* Combo: línea fina */
+.kl-lesson .kl-combo-meter{padding:3px 11px 3px 8px;gap:7px}
+.kl-lesson .kl-combo-flame .kl-icon{width:16px;height:16px}
+.kl-lesson .kl-combo-label{font-size:12px}
+.kl-lesson .kl-combo-bar{height:6px}
+/* Enseñar compacto */
+.kl-lesson .kl-teach{padding:9px 12px;gap:4px;border-radius:14px}
+.kl-lesson .kl-teach-phrase{font-size:19px}
+.kl-lesson .kl-teach p{font-size:13px;line-height:1.3}
+.kl-lesson:has(.kl-teach) .kl-tip{display:none}
+/* Cuerpo: se reparte el alto que queda, nunca empuja fuera */
+.kl-lesson .kl-lesson-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.kl-lesson .klf{padding:3px 9px;gap:8px;border-radius:14px;box-shadow:none;flex:none}
+.kl-lesson .klf .kc-kelito{--kc-size:36px}
+.kl-lesson .klf-bubble{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kl-lesson .kl-tip{padding:6px 11px;font-size:13px;flex:none}
+.kl-lesson .kl-tip[open]{overflow:hidden}
+.kl-lesson .kl-tip[open] p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kl-lesson .kl-explica-btn{min-height:36px;padding:6px 12px}
+.kl-lesson .kl-challenge{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px;padding:11px 12px;overflow:hidden}
+.kl-lesson .kl-ex-type{font-size:11px;flex:none}
+.kl-lesson .kl-ex-q{font-size:19px;line-height:1.22;flex:none}
+.kl-lesson .kl-listen{min-height:38px;padding:6px 13px;flex:none}
+.kl-lesson .kl-fon{font-size:13px;flex:none}
+.kl-lesson .kl-audio-controls{flex:none;justify-content:flex-start}
+.kl-lesson .kl-audio-controls .kl-listen{min-height:38px}
+.kl-lesson .kl-audio-controls small{font-size:11px}
+/* Escuchar + fonética en una fila cuando van seguidos */
+.kl-lesson .kl-challenge>.kl-listen{align-self:flex-start}
+/* Opciones: llenan el alto, todas visibles */
+.kl-lesson .kl-options{flex:1 1 auto;min-height:0;display:grid;gap:7px;grid-auto-rows:1fr}
+.kl-lesson .kl-option{min-height:42px;padding:6px 11px;font-size:15px;border-radius:13px}
+.kl-lesson .kl-opt-letter{width:29px;height:29px;border-radius:9px;font-size:13px}
+.kl-lesson .kl-options.kl-tf{grid-auto-rows:1fr}
+/* Emparejar / ordenar / escribir / hablar: encogen, sin scroll */
+.kl-lesson .kl-match{flex:1 1 auto;min-height:0;gap:8px}
+.kl-lesson .kl-match-col{gap:6px;grid-auto-rows:1fr;display:grid}
+.kl-lesson .kl-match-item{min-height:38px;padding:6px 9px;font-size:14px;border-radius:11px}
+.kl-lesson .kl-challenge>.kl-muted{font-size:12px;flex:none}
+.kl-lesson .kl-order-answer{min-height:44px;padding:7px;gap:6px;flex:none}
+.kl-lesson .kl-order-pool{gap:6px;flex:1 1 auto;min-height:0;align-content:flex-start;overflow:hidden}
+.kl-lesson .kl-token{min-height:38px;padding:6px 11px;font-size:14px}
+.kl-lesson .kl-input{padding:10px 12px;font-size:16px;flex:none}
+.kl-lesson textarea.kl-input{flex:1 1 auto;min-height:64px;resize:none}
+.kl-lesson .kl-speak-phrase{font-size:23px;margin:2px 0;flex:none}
+.kl-lesson .kl-speak-actions{gap:7px;margin-top:4px;flex:none}
+.kl-lesson .kl-speak-mic,.kl-lesson .kl-speak-self{min-height:46px;padding:9px 14px}
+.kl-lesson .kl-speak-heard,.kl-lesson .kl-challenge>.kl-muted{margin:0}
+/* Botón fijo abajo, siempre visible */
+.kl-lesson .kl-lesson-foot{position:static;padding:0;margin:0;background:none}
+.kl-lesson .kl-check{min-height:50px;padding:11px 16px}
+/* Feedback compacto, sin tapar ni empujar */
+.kl-lesson .kl-feedback{margin:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:6px;border-radius:18px;max-height:42dvh;overflow:hidden}
+.kl-lesson .kl-feedback::before{display:none}
+.kl-lesson .kl-feedback .kc-kelito{--kc-size:44px;float:left;margin-right:10px}
+.kl-lesson .kl-feedback .kl-btn{min-height:48px;padding:10px 16px;clear:both}
+.kl-lesson .kl-feedback .kl-muted{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
+/* Alto corto (375x667 y menos): burbuja mínima, todo más fino */
+@media (max-height:720px){
+  .kl-lesson{gap:5px}
+  .kl-lesson .klf{display:none}
+  .kl-lesson .kl-ex-q{font-size:17px}
+  .kl-lesson .kl-option{min-height:40px;font-size:14px}
+  .kl-lesson .kl-match-item{min-height:34px;font-size:13px}
+  .kl-lesson .kl-token{min-height:34px}
+  .kl-lesson .kl-check{min-height:46px}
+  .kl-lesson .kl-teach-phrase{font-size:17px}
+  .kl-lesson .kl-speak-phrase{font-size:20px}
+  .kl-lesson .kl-speak-mic,.kl-lesson .kl-speak-self{min-height:42px}
+}
+.kl-lesson .kl-options{align-content:center}
+.kl-lesson .kl-option{max-height:88px}
+.kl-lesson .kl-match{align-content:center}
+.kl-lesson .kl-match-item{max-height:64px}
