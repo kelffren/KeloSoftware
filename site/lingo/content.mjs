@@ -636,6 +636,32 @@ export const CURRICULUM = [
       [['zero percent', 'cero por ciento, dicen que sin extra', 'SÍ-rou per-SÉNT'], ['read the terms', 'leer las reglas del papel antes de firmar', 'RID da TERMS'], ['total cost', 'costo total, todo lo que pagas al final', 'TÓU-tal KOST'], ['monthly payment', 'pago de cada mes', 'MÁNZ-li PÉI-ment'], ['sign here today', 'firma aquí hoy, te apuran a firmar', 'SÁIN JÍAR tu-DÉI'], ['pressure to sign', 'presión para firmar sin pensar', 'PRÉ-shur tu SÁIN'], ['think it over', 'pensarlo con calma antes de decidir', 'ZINK it ÓU-ver'], ['leave without buying', 'irte sin comprar, decir que no', 'LIV ui-DÁUT BÁI-ing']],
       [['I need to think it over first', 'Necesito pensarlo con calma primero', 'ai NID tu ZINK it ÓU-ver FÉRST'], ['Tell me the total cost please', 'Dime el costo total por favor', 'TEL mi da TÓU-tal KOST PLIS'], ['I will leave without buying today', 'Me voy sin comprar hoy', 'ai UIL LIV ui-DÁUT BÁI-ing tu-DÉI']]),
   ], 'B1'),
+  // Unidad 27 · B1: tecnología sin miedo, preparación invisible:
+  // LISTEN = avisos del teléfono y mensajes de ayuda (B1 Preliminary);
+  // SELECT/ASSIST = leer pantallas, ajustes y mensajes cortos;
+  // ORDER = pasos en orden (abrir, buscar, tocar, guardar);
+  // SPEAK = pedir ayuda con tu teléfono hablando sin pena;
+  // WRITE = mensaje corto pidiendo ayuda con un problema.
+  // Jefe-trampa (u27l4): mensaje falso que te apura a tocar un enlace
+  // -> no toques nada, entra tú por la app oficial y revisa ahí.
+  U('u27', 'Unidad 27 · Tecnología sin miedo', 'Usa tu teléfono con calma, cuida tu cuenta y no toques enlaces falsos', [
+    L('u27l1', 'Tu teléfono sin miedo', 'En casa, tu teléfono casi sin batería',
+      'Tu teléfono se apaga en la calle y no sabes por qué. Di my battery is low: carga tu teléfono en la noche y revisa la batería antes de salir.',
+      [['phone settings', 'ajustes de tu teléfono, donde cambias todo', 'FÓUN SÉ-tings'], ['touch screen', 'pantalla que tocas con el dedo', 'TACH SKRIN'], ['low battery', 'poca batería, casi se apaga', 'LÓU BÁ-te-ri'], ['phone charger', 'cargador de tu teléfono', 'FÓUN CHÁR-yer'], ['connect to wi-fi', 'conectarte al internet de la casa', 'ko-NÉKT tu UÁI-fai'], ['airplane mode', 'modo avión, apaga llamadas e internet', 'ÉAR-plein MÓUD'], ['screen brightness', 'qué tan clara se ve tu pantalla', 'SKRIN BRÁIT-nes'], ['volume button', 'botón para subir o bajar el sonido', 'VÓL-ium BÁ-ton']], 
+      [['The low battery warning is on my screen', 'El aviso de poca batería está en mi pantalla', 'da LÓU BÁ-te-ri UÓR-ning is on mai SKRIN'], ['Please connect me to the wi-fi', 'Por favor conéctame al wi-fi', 'PLIS ko-NÉKT mi tu da UÁI-fai'], ['I left my phone charger at home', 'Dejé mi cargador de teléfono en casa', 'ai LEFT mai FÓUN CHÁR-yer at JÓUM']]),
+    L('u27l2', 'Apps y mensajes', 'Con tu hermana, hablando por video',
+      'Tu hermana te llama por video y no sabes contestar. Di video call: toca el botón verde, mira a la cámara y habla como en persona.',
+      [['download the app', 'bajar la aplicación a tu teléfono', 'DÁUN-loud di AP'], ['software update', 'mejora nueva para tu teléfono', 'SÓFT-uer ap-DÉIT'], ['video call', 'llamada donde se ven las caras', 'VÍ-deo KOL'], ['voice message', 'mensaje grabado con tu voz', 'VÓIS MÉ-sach'], ['group chat', 'chat con varias personas a la vez', 'GRUP CHAT'], ['mute notifications', 'silenciar los avisos del teléfono', 'MIÚT nou-ti-fi-KÉI-shons'], ['delete old photos', 'borrar fotos viejas que no necesitas', 'di-LÍT ÓULD FÓU-tous'], ['storage is full', 'memoria llena, no cabe nada más', 'STÓ-rich is FUL']], 
+      [['I need to download the app today', 'Necesito bajar la aplicación hoy', 'ai NID tu DÁUN-loud di AP tu-DÉI'], ['We have a video call tonight', 'Tenemos una llamada de video esta noche', 'ui JAV a VÍ-deo KOL tu-NÁIT'], ['My storage is full of photos', 'Mi memoria está llena de fotos', 'mai STÓ-rich is FUL ov FÓU-tous']]),
+    L('u27l3', 'Tu cuenta segura', 'En la mesa, cuidando tus fotos y tu dinero',
+      'Usas la misma clave en todo y un día te la roban. Di strong password: una clave larga y distinta en cada cuenta cuida tu dinero.',
+      [['strong password', 'clave fuerte, larga y difícil de adivinar', 'STRONG PÁS-uord'], ['forgot my password', 'olvidé mi clave, no la recuerdo', 'for-GÓT mai PÁS-uord'], ['reset your password', 'hacer una clave nueva para entrar', 'ri-SÉT yor PÁS-uord'], ['two-step code', 'código extra que te llega al teléfono', 'TU-STEP KÓUD'], ['verify your account', 'probar que la cuenta es tuya de verdad', 'VÉ-ri-fai yor a-KÁUNT'], ['share your location', 'compartir dónde estás ahora mismo', 'SHÉAR yor lou-KÉI-shon'], ['back up your photos', 'guardar copia de tus fotos en otro lugar', 'BAK AP yor FÓU-tous'], ['private account', 'cuenta privada, solo tus amigos la ven', 'PRÁI-vet a-KÁUNT']], 
+      [['Use a strong password for every account', 'Usa una clave fuerte en cada cuenta', 'IÚS a STRONG PÁS-uord for ÉV-ri a-KÁUNT'], ['I forgot my password yesterday', 'Olvidé mi clave ayer', 'ai for-GÓT mai PÁS-uord YÉS-ter-dei'], ['Never share your two-step code', 'Nunca compartas tu código extra', 'NÉ-ver SHÉAR yor TU-STEP KÓUD']]),
+    L('u27l4', 'No toques ese enlace', 'Te llega un mensaje raro a tu teléfono',
+      'Un mensaje dice que tu cuenta se cierra hoy si no tocas el enlace. Di do not click: entra tú por la app oficial y revisa ahí con calma.',
+      [['suspicious message', 'mensaje raro que huele a trampa', 'sas-PÍ-shos MÉ-sach'], ['fake link', 'enlace falso para robarte la cuenta', 'FÉIK LINK'], ['do not click', 'no toques eso, ni por curiosidad', 'du NOT KLIK'], ['official app', 'aplicación verdadera de la empresa', 'o-FÍ-shal AP'], ['free phone offer', 'oferta de teléfono gratis, casi siempre trampa', 'FRI FÓUN Ó-fer'], ['check the sender', 'revisar quién te mandó el mensaje', 'CHEK da SÉN-der'], ['report the message', 'avisar que ese mensaje es una trampa', 'ri-PÓRT da MÉ-sach'], ['delete the message', 'borrar el mensaje sin tocar nada', 'di-LÍT da MÉ-sach']], 
+      [['Do not click that fake link', 'No toques ese enlace falso', 'du NOT KLIK dat FÉIK LINK'], ['This suspicious message looks fake today', 'Este mensaje raro se ve falso hoy', 'dis sas-PÍ-shos MÉ-sach LUKS FÉIK tu-DÉI'], ['I will open the official app myself', 'Yo mismo abriré la aplicación oficial', 'ai UIL ÓU-pen di o-FÍ-shal AP mai-SÉLF']]),
+  ], 'B1'),
 ];
 
 
