@@ -1,0 +1,23 @@
+{
+  "task": "20261217-muse-kelolingo-liga-test",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-liga-test-20261217",
+  "base": "9f77ec75efda79663dd89a64492febe57610e06c",
+  "summary": "Fix test liga texto corto",
+  "paths": [
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-liga-test/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 25 B1 Unidad 29",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-17T07:51:49.000Z",
+  "previous": null
+}
