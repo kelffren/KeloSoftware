@@ -1538,6 +1538,56 @@
    "url": "https://muse.ai/files/1271298526072844/2081264885882347/zy01l0coitzk7q5goa9bk3zm/alberson-pieza86-clock-in-tanda86-ligero720.mp4",
    "sha256": "7cbda251403f90dee26fc2c23b73f2b0c083daa05afef1a5754dcca8ca12fda7",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza87-20261216",
+   "tipo": "video",
+   "nombre": "I'm tired, not boring: tu emocion clara",
+   "titulo": "I'm tired, not boring: tu emocion clara",
+   "fecha": "2026-12-17T03:01:18.605818-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1653017443266995/s4e052o12i929fbou0nvlia9/alberson-pieza87-tired-boring-tanda87-ligero720.mp4",
+   "sha256": "4f33262b15b6411f085a5ba8715aeba88365e90cba537e02143c2fa27bb9076f",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza88-20261216",
+   "tipo": "video",
+   "nombre": "This is the best one: tu podio claro",
+   "titulo": "This is the best one: tu podio claro",
+   "fecha": "2026-12-17T03:01:18.764257-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2014802019505196/a0b510jbc3888k9acps3ikjx/alberson-pieza88-good-better-best-tanda88-ligero720.mp4",
+   "sha256": "79025d6acdbad98f426946315633f6e73b8e0868b61775c7225ae57c81e4f5a4",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza89-20261216",
+   "tipo": "video",
+   "nombre": "I have to work tomorrow: tu obligacion clara",
+   "titulo": "I have to work tomorrow: tu obligacion clara",
+   "fecha": "2026-12-17T03:01:18.936841-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1738518041399966/1r2t4z57a8exses0qumfkxmk/alberson-pieza89-have-to-should-tanda89-ligero720.mp4",
+   "sha256": "f89f1afd2b141308a290d22c9953157611b113d71915a00f5113536d345712e8",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza90-20261216",
+   "tipo": "video",
+   "nombre": "I always take the bus: tu rutina clara",
+   "titulo": "I always take the bus: tu rutina clara",
+   "fecha": "2026-12-17T03:01:19.069565-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1708611017585957/92206etnsiic8m5hwi18brg9/alberson-pieza90-always-usually-never-tanda90-ligero720.mp4",
+   "sha256": "2b31c4913d9e6dce82b8b5f829a52b6570a21794213cd0290ac263e4041350ce",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza91-20261216",
+   "tipo": "video",
+   "nombre": "Do you have any questions: tu pregunta clara",
+   "titulo": "Do you have any questions: tu pregunta clara",
+   "fecha": "2026-12-17T03:01:19.164643-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1835478874387076/3ir0ueutraf3mllhzrxrwlio/alberson-pieza91-some-any-tanda91-ligero720.mp4",
+   "sha256": "318175c210d65553c2b2cff217a496820560556e312ab3bc1eab57d0df410c66",
+   "modo": "bolsa"
   }
  ]
 }
