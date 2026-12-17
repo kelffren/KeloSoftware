@@ -1,0 +1,27 @@
+{
+  "task": "20261217-muse-kelolingo-denso-25",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-25-b1-u29",
+  "base": "92357039cdd2afacbec3b1ec3532d630b21a7f93",
+  "summary": "Ciclo 25 del bucle A1-C1: B1 Unidad 29 negociar sin pelear (4 lecciones nivel B1 visible: precio justo sin pelear, descuento y entrega, pide mejor pago y jefe-trampa hoy o lo pierdes con cargo escondido -> precio por escrito, decide mañana y vete calmado; mapeo preparación invisible B1 Preliminary en content), examen de unidad 16 preguntas también en u29. Densidad 922 palabras/348 frases/116 lecciones/1276 ejercicios + 29 tareas puerta A1 + 38 tareas puerta A2. Tests 47/47, pasada alumno 116 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-denso-25/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-denso-24"
+  ],
+  "next": "Ciclo 26: B1 Unidad 30 (salud con detalle); sin voz clon",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-17T08:04:36.000Z",
+  "previous": null
+}
