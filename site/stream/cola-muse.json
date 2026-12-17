@@ -1438,6 +1438,56 @@
    "url": "https://muse.ai/files/1271298526072844/1139692248881156/uovzdq3mqyhd8e1th478wyam/alberson-pieza76-familia-tanda76-ligero720.mp4",
    "sha256": "2c1b54c2588ba988c1710d3cc7ea7c63b41c640cedae73ab9b273606944a453a",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza77-20261216",
+   "tipo": "video",
+   "nombre": "He's eight years old: tu edad sin has",
+   "titulo": "He's eight years old: tu edad sin has",
+   "fecha": "2026-12-17T00:18:38.933522-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1165188556476711/lz3vqy0icwrl5vfghqzbrehe/alberson-pieza77-edad-years-old-tanda77-ligero720.mp4",
+   "sha256": "2d62bd64d8c4b6166d20e96712c752fb22aa9e5de841ace66ae0443bf1ac0084",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza78-20261216",
+   "tipo": "video",
+   "nombre": "This one is cheaper and better: tu precio claro",
+   "titulo": "This one is cheaper and better: tu precio claro",
+   "fecha": "2026-12-17T00:18:39.359499-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1154119784117373/hj67uqx8n2t4n5gau6vc3g2n/alberson-pieza78-comparar-precios-tanda78-ligero720.mp4",
+   "sha256": "0c01b0c0b7d98af85990da94b017d929720593191423c3e0cb3efe1030374604",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza79-20261216",
+   "tipo": "video",
+   "nombre": "I went and bought it yesterday: tu ayer claro",
+   "titulo": "I went and bought it yesterday: tu ayer claro",
+   "fecha": "2026-12-17T00:18:39.671209-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2442858139805962/yx1p4m3u18bb3z66mm0yasjh/alberson-pieza79-pasado-irregular-tanda79-ligero720.mp4",
+   "sha256": "e8dedfd42bcfb03b161eb34f8cb28e5343d41fdb1512fd0180e3bf60b6adb957",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza80-20261216",
+   "tipo": "video",
+   "nombre": "I will call you tomorrow: tu manana claro",
+   "titulo": "I will call you tomorrow: tu manana claro",
+   "fecha": "2026-12-17T00:18:39.947073-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1708664020907063/v5o7lxxkkc7a5tzu8kt5rvyz/alberson-pieza80-futuro-will-tanda80-ligero720.mp4",
+   "sha256": "28fb912518026e43619479457b59d73d2e4c850f85bf7870a79511512e8ae859",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza81-20261216",
+   "tipo": "video",
+   "nombre": "Did you see it: tu pregunta de ayer",
+   "titulo": "Did you see it: tu pregunta de ayer",
+   "fecha": "2026-12-17T00:18:40.159257-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1772836310479571/u00ow4diccxnynae6imjbpgu/alberson-pieza81-preguntar-pasado-did-tanda81-ligero720.mp4",
+   "sha256": "0aff5b07e808bdac6cc3762dbe89431f9a35a8a12f52ae350cda7d89bc329178",
+   "modo": "bolsa"
   }
  ]
 }
