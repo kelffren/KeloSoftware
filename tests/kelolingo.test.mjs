@@ -553,6 +553,8 @@ t('contador promedio + cofre: semilla honesta, entero dentro, mitad fuera, tiemp
   assert.ok(main.includes('doCheck(true)') && main.includes('idleSpeed') && main.includes('chestResult'), 'main sin cableado de presión');
   const css = readFileSync(new URL('../site/lingo/kelolingo.css', import.meta.url), 'utf8');
   assert.ok(css.includes('.kl-ring.is-danger') && css.includes('prefers-reduced-motion'), 'css presión/reduced-motion');
+  // número del reloj derecho: el rotate(-90deg) es solo del anillo SVG de la meta
+  assert.ok(css.includes('svg.kl-ring{width:76px;height:76px;transform:rotate(-90deg)') && css.includes('.kl-pressure .kl-ring{') && css.includes('.kl-pressure .kl-ring b{position:relative;z-index:1;font-size:23px;color:#1f1a14;transform:none}'), 'número del reloj torcido');
 });
 
 
