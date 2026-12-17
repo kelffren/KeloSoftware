@@ -1138,6 +1138,56 @@
    "url": "https://muse.ai/files/1271298526072844/1800693930998560/i2qrnn0w8pj38681h12656oo/alberson-pieza46-no-entiendo-tanda46-ligero720.mp4",
    "sha256": "f32d01b2dc1c9bb69bf57fad535702e922b2aff4c3f8d2f753e6ca2cd864ec41",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza47-20261216",
+   "tipo": "video",
+   "nombre": "My name is Kelffren: presentarte como nativo",
+   "titulo": "My name is Kelffren: presentarte como nativo",
+   "fecha": "2026-12-16T19:01:15.919026-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1516881403659079/csflnxui0v92jokxcwq519ui/alberson-pieza47-presentarte-tanda47-ligero720.mp4",
+   "sha256": "4dfccaa574aa334f56a79b2767608a5774b6dbfedd3e6f6706d26dd417b62229",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza48-20261216",
+   "tipo": "video",
+   "nombre": "What's my schedule: tu horario sin tropezar",
+   "titulo": "What's my schedule: tu horario sin tropezar",
+   "fecha": "2026-12-16T19:01:16.020194-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1200674039202219/5x1ktw0ejat3lpo6zmfukgok/alberson-pieza48-horario-trabajo-tanda48-ligero720.mp4",
+   "sha256": "c5abc0e93a9e12180d91b43b7668a89ec8a98855b48ba9bd171a765ddd072464",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza49-20261216",
+   "tipo": "video",
+   "nombre": "I'm available Monday: tu entrevista que contrata",
+   "titulo": "I'm available Monday: tu entrevista que contrata",
+   "fecha": "2026-12-16T19:01:16.217230-05:00",
+   "url": "https://muse.ai/files/1271298526072844/4614789835417803/lt6b7g3ruphd44j7o22xlox0/alberson-pieza49-entrevista-tanda49-ligero720.mp4",
+   "sha256": "695ebddf3a98160c795412f7ed5b8c2b126a1606467b998b6ea02b3762412314",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza50-20261216",
+   "tipo": "video",
+   "nombre": "Can I take Friday off: tu dia libre bien pedido",
+   "titulo": "Can I take Friday off: tu dia libre bien pedido",
+   "fecha": "2026-12-16T19:01:16.585104-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1751419926547923/k29rp3jlmd046wz2wh1g04up/alberson-pieza50-dia-libre-tanda50-ligero720.mp4",
+   "sha256": "d8e27e53e0a007a797a51b2a7a9bc59c726bfc049bdb54e9faebedb7046a7bf1",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza51-20261216",
+   "tipo": "video",
+   "nombre": "How many hours: tu sueldo y tus horas claras",
+   "titulo": "How many hours: tu sueldo y tus horas claras",
+   "fecha": "2026-12-16T19:01:16.878590-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1526694795987012/ibipd6ndae0y5io715eqztgk/alberson-pieza51-sueldo-horas-tanda51-ligero720.mp4",
+   "sha256": "7c20d840642e5e9f27c914105490c6794ca6bfe0f4cbe00fcfe08198069d6372",
+   "modo": "bolsa"
   }
  ]
 }
