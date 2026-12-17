@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "task": "20261217-muse-instagram-dm-libro-01",
+  "seq": 1,
+  "time": "2026-12-17T17:37:15Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/instagram-dm-libro-20261217",
+  "base": "63a7aee1cb4bc69ed16b531b81243114237b17fc",
+  "summary": "Orden del fundador 2026-12-17: respuesta del libro gratis en Instagram carinosa y literal, diciendo que se lo deje en los mensajes privados de Instagram, en el DM, donde se envian los mensajes directos, y explicando como encontrarlo; publicar de una vez y mandarle un ejemplo.",
+  "paths": [
+    "src/instagram/mensajes.mjs",
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/agent-ledger/entries/20261217-muse-instagram-dm-libro-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-instagram-tono-humano-01/0001"
+  ],
+  "next": "Editar biblioteca, tests, PR, merge y ejemplo al fundador."
+}

@@ -22,9 +22,14 @@
  * Guía rápida (60 segundos):
  * - Este archivo es SOLO texto y reglas de conversación. Para cambiar
  *   el tono, edita las listas; la lógica de envío vive en gate.mjs.
- * - Respuesta pública: se confirma el libro solo si el DM salió, y va
- *   una pregunta fácil. El rotador no repite molde en la misma
- *   publicación ni la misma pregunta a la misma persona.
+ * - Respuesta pública (orden del fundador, 2026-12-17): cariñosa y
+ *   literal, siempre dice que se lo dejé en los mensajes privados de
+ *   Instagram, en el DM, donde se envían los mensajes directos, y
+ *   explica cómo encontrarlo (inicio → icono de mensajes/avioncito
+ *   arriba a la derecha → buscar @keloacademy → Solicitudes si no
+ *   aparece). Se confirma solo si el DM salió, y va una pregunta
+ *   fácil. El rotador no repite molde en la misma publicación ni la
+ *   misma pregunta a la misma persona.
  * - DM de bienvenida (gate): botones «Ver perfil» / «Ya te sigo 👍»
  *   que añade gate.mjs. NUNCA lleva el link: el link solo sale en el
  *   DM de desbloqueo, tras confirmar que la persona sigue la cuenta.
@@ -44,17 +49,12 @@
 /** Frases robóticas prohibidas en todo mensaje saliente. */
 export const FRASES_PROHIBIDAS = [
   'gracias por comentar',
-  'revisa tu dm',
-  'revisa tus mensajes',
   'revisa tu bandeja',
   'todo listo para desbloquearlo',
   'te hemos enviado información',
   'te hemos enviado informacion',
   'gracias por tu interés',
   'gracias por tu interes',
-  'te lo mandé por dm',
-  'te escribí por dm',
-  'mensaje directo',
   'paso siguiente',
 ];
 
@@ -76,8 +76,6 @@ export const FRASES_FOLLETO = [
   'nadie aprende solo',
   'nadie te juzga',
   'lugar correcto',
-  'con mucho cariño',
-  'con todo el cariño',
   'abrazo incluido',
   'regalo ya está envuelto',
   'estás en el lugar',
@@ -300,85 +298,53 @@ export const PREGUNTAS_PONDERADAS = PREGUNTAS
   .flatMap((pregunta, indice) => Array(pregunta.peso).fill(indice));
 
 /**
- * Moldes de respuesta pública (72), hablados y cortos. {nombre} =
- * «Brenda » o nada; {pregunta} la pone el rotador. Emoji casi nunca.
- * La confirmación del libro va solo si el DM salió (lo garantiza
- * gate.mjs: la pública sale después del DM).
+ * Dónde quedó el libro, literal (orden del fundador, 2026-12-17):
+ * toda respuesta pública lo dice así, sin rodeos, para que nadie se
+ * pierda buscando dónde está.
  */
-export const PLANTILLAS_PUBLICAS = [
-  '{nombre}ya te lo mandé {pregunta}',
-  '{nombre}listo revisa tu mensaje {pregunta}',
-  'ya te lo pasé {pregunta}',
-  'oye {nombre}ya te lo mandé {pregunta}',
-  '{nombre}ya va tu libro {pregunta}',
-  'listo {nombre}ya te lo envié {pregunta}',
-  '{nombre}te lo mandé ahorita {pregunta}',
-  'ya te mandé el libro {pregunta}',
-  '{nombre}listo ya te lo pasé {pregunta}',
-  'oye ya te lo mandé {pregunta}',
-  '{nombre}ya te lo dejé en tu mensaje {pregunta}',
-  'listo ya te lo mandé {pregunta}',
-  '{nombre}ahí te lo mandé {pregunta}',
-  'ya salió tu libro {pregunta}',
-  '{nombre}ya te envié el libro {pregunta}',
-  'mira {nombre}ya te lo mandé {pregunta}',
-  '{nombre}listo tu libro {pregunta}',
-  'ya te lo envié {pregunta}',
-  '{nombre}ya te lo pasé revisa {pregunta}',
-  'oye {nombre}listo ya te lo mandé {pregunta}',
-  '{nombre}te mandé el libro {pregunta}',
-  'listo {nombre}revisa tu mensaje {pregunta}',
-  '{nombre}ya quedó tu libro {pregunta}',
-  'ya te lo dejé {pregunta}',
-  '{nombre}ya te lo mandé de verdad {pregunta}',
-  'eso {nombre}ya te lo pasé {pregunta}',
-  '{nombre}listo ya va {pregunta}',
-  'ya te mandé eso {pregunta}',
-  '{nombre}oye ya te lo envié {pregunta}',
-  'listo ya salió {pregunta}',
-  '{nombre}ya tienes tu libro {pregunta}',
-  'mira ya te lo pasé {pregunta}',
-  '{nombre}ya te lo mandé ahorita mismo {pregunta}',
-  'ya va eso {pregunta}',
-  '{nombre}listo te lo mandé {pregunta}',
-  'oye listo {nombre}ya te lo pasé {pregunta}',
-  '{nombre}ya te envié eso {pregunta}',
-  'ya te lo mandé yo {pregunta}',
-  '{nombre}ahí va eso {pregunta}',
-  'listo {nombre}ya salió tu libro {pregunta}',
-  '{nombre}ya te pasé el libro {pregunta}',
-  'ya quedó eso {pregunta}',
-  '{nombre}oye listo revisa {pregunta}',
-  'te lo mandé ya {pregunta}',
-  '{nombre}ya te lo dejé listo {pregunta}',
-  'listo ya te lo pasé {pregunta}',
-  '{nombre}ya va el libro {pregunta}',
-  'oye {nombre}ya quedó {pregunta}',
-  '{nombre}te lo envié ahorita {pregunta}',
-  'ya te lo mandé {nombre}{pregunta}',
-  '{nombre}listo ya te envié el libro {pregunta}',
-  'ahí te lo pasé {pregunta}',
-  '{nombre}ya salió eso {pregunta}',
-  'mira {nombre}listo ya te lo mandé {pregunta}',
-  '{nombre}ya te mandé tu libro {pregunta}',
-  'listo ya va tu libro {pregunta}',
-  '{nombre}oye ya te lo pasé {pregunta}',
-  'ya te envié eso {pregunta}',
-  '{nombre}ya te lo mandé 🎁 {pregunta}',
-  'listo {nombre}ya te lo mandé ❤️ {pregunta}',
-  '{nombre}ya te lo pasé 🎁 {pregunta}',
-  'ya te mandé el libro ❤️ {pregunta}',
-  '{nombre}listo ya va tu libro 🎁 {pregunta}',
-  'oye ya te lo mandé ❤️ {pregunta}',
-  '{nombre}ya te lo envié 🎁 {pregunta}',
-  'listo ya te lo envié {pregunta}',
-  '{nombre}ya te pasé eso {pregunta}',
-  'ya te lo dejé en tu mensaje {pregunta}',
-  '{nombre}listo ya quedó {pregunta}',
-  'oye {nombre}ya te envié el libro {pregunta}',
-  '{nombre}ya te lo mandé y todo {pregunta}',
-  'ya va tu libro {nombre}{pregunta}',
+export const DONDE_ESTA_EL_LIBRO =
+  'te dejé tu libro en los mensajes privados de Instagram, en el DM, donde se envían los mensajes directos';
+
+/**
+ * Cómo encontrar el DM, explicado simple paso a paso. Si la persona
+ * no seguía la cuenta, el mensaje puede caer en Solicitudes.
+ */
+export const COMO_ENCONTRAR_EL_DM = [
+  'para encontrarlo ve a tu inicio, toca arriba a la derecha el avioncito de mensajes y busca @keloacademy, y si no aparece entra a Solicitudes',
+  'para encontrarlo entra a tu inicio, toca el avioncito de mensajes arriba a la derecha y busca @keloacademy, y si no sale mira en Solicitudes',
+  'lo encuentras en tu inicio, toca arriba a la derecha el avioncito de mensajes, busca @keloacademy y si no aparece revisa Solicitudes',
+  'para verlo ve a tu inicio, toca el avioncito de mensajes arriba a la derecha y abre mi chat @keloacademy, y si no lo ves entra a Solicitudes',
+  'búscalo en tu inicio, toca arriba a la derecha el avioncito de los mensajes directos y busca @keloacademy, y si no sale está en Solicitudes',
+  'para encontrarlo toca el avioncito de mensajes arriba a la derecha en tu inicio y busca @keloacademy, y si no aparece entra a Solicitudes',
 ];
+
+/** Aperturas cariñosas, habladas como un amigo que quiere ayudar. */
+export const APERTURAS_CARINOSAS = [
+  '{nombre}con cariño',
+  'oye {nombre}con cariño',
+  'mira {nombre}de corazón',
+  'listo {nombre}con cariño',
+  'claro {nombre}con cariño',
+  'con gusto {nombre}de corazón',
+  'de verdad {nombre}con cariño',
+  'para ti {nombre}con cariño',
+  'vamos {nombre}con cariño',
+  'eso {nombre}de corazón',
+  'ahí va {nombre}con cariño',
+  'quiero ayudarte {nombre}con cariño',
+];
+
+/**
+ * Moldes de respuesta pública (72 = 12 aperturas cariñosas × 6 formas
+ * de explicar cómo encontrar el DM). TODOS dicen literal dónde quedó:
+ * mensajes privados de Instagram, en el DM, donde se envían los
+ * mensajes directos, y cómo encontrarlo. {nombre} = «Brenda » o nada;
+ * {pregunta} la pone el rotador. La confirmación va solo si el DM
+ * salió (lo garantiza gate.mjs: la pública sale después del DM).
+ */
+export const PLANTILLAS_PUBLICAS = APERTURAS_CARINOSAS.flatMap((apertura) =>
+  COMO_ENCONTRAR_EL_DM.map((como) =>
+    `${apertura} ya ${DONDE_ESTA_EL_LIBRO}, ${como}. {pregunta}`));
 
 /** Fragmentos cortos de apertura (compatibilidad / edición rápida). */
 export const APERTURAS_PUBLICAS = [
@@ -392,14 +358,8 @@ export const APERTURAS_PUBLICAS = [
 
 /** Confirmaciones cortas del libro (solo si el DM salió). */
 export const CONFIRMACIONES_REGALO = [
-  'ya te lo mandé',
-  'ya te lo pasé',
-  'ya te lo envié',
-  'listo ya va tu libro',
-  'ya salió tu libro',
-  'te lo mandé ahorita',
-  'ya quedó tu libro',
-  'ahí te lo mandé',
+  'con cariño ya te dejé tu libro en los mensajes privados de Instagram, en el DM, donde se envían los mensajes directos',
+  'de corazón ya te dejé tu libro en los mensajes privados de Instagram, en el DM, donde se envían los mensajes directos',
 ];
 
 /**
@@ -416,7 +376,9 @@ export const RESPUESTAS_PUBLICAS = Array.from({ length: 144 }, (_, i) => {
  * DM de bienvenida (gate), 50 textos hablados y simples. {conexion}
  * es una línea corta desde una señal clara (oficio/país/tema/tono) o
  * genérica; a veces no va, como escribe la gente. Sin link nunca: el
- * link sale solo en el desbloqueo, tras confirmar que sigue.
+ * link sale solo en el desbloqueo, tras confirmar que sigue. Todos
+ * cierran cariñosos y claros (orden 2026-12-17): el libro se deja
+ * aquí mismo, en este DM, donde se envían los mensajes directos.
  */
 export const MENSAJES_BIENVENIDA_DM = [
   'oye {nombre}ya casi sigue la cuenta y toca ya te sigo y te mando el libro',
@@ -469,7 +431,8 @@ export const MENSAJES_BIENVENIDA_DM = [
   '{conexion} {nombre}ya casi te lo paso sigue la cuenta toca ya te sigo',
   'oye {nombre}mira ya casi sigue la cuenta y toca ya te sigo y te mando el libro',
   '{conexion} oye {nombre}sigue la cuenta toca ya te sigo y te paso tu libro',
-];
+].map((texto) =>
+  `${texto}, con cariño aquí mismo en este DM, donde se envían los mensajes directos, te dejo tu libro`);
 
 /** Aperturas DM cortas (compatibilidad / edición rápida). */
 export const APERTURAS_DM = [
@@ -507,16 +470,16 @@ export const CELEBRACIONES_DESBLOQUEO = [
   '{nombre}oye listo',
 ];
 
-/** Entrega del libro, hablada simple. {link} solo aquí, nunca en gate. */
+/** Entrega del libro, cariñosa y clara: aquí mismo en este DM. {link} solo aquí, nunca en gate. */
 export const ENTREGAS_REGALO = [
-  'ahi te va el libro {link} entra deja tu nombre y correo y lo bajas del grupo',
-  'te paso el libro {link} deja tu nombre y correo y entras al grupo y de ahi lo bajas',
-  'mira este es el libro {link} entra deja tus datos y lo bajas del grupo',
-  'ahi esta tu libro {link} deja nombre y correo y en el grupo lo bajas',
-  'te lo dejo aqui {link} entra deja tu nombre y correo y bajas el libro del grupo',
-  'este es tu libro {link} abrelo deja tus datos y entra al grupo',
-  'aqui va el libro {link} deja tu nombre y correo y lo descargas del grupo',
-  'toma tu libro {link} entra deja tus datos y en el grupo esta para bajarlo',
+  'con cariño aquí mismo en este DM, donde se envían los mensajes directos, te dejo tu libro {link} entra deja tu nombre y correo y lo bajas del grupo',
+  'de corazón aquí en este DM te dejo tu libro {link} deja tu nombre y correo y entras al grupo y de ahí lo bajas',
+  'con cariño este es tu libro y te lo dejo aquí mismo en el DM {link} entra deja tus datos y lo bajas del grupo',
+  'mi gente con cariño aquí en tus mensajes privados de Instagram te dejo el libro {link} deja nombre y correo y en el grupo lo bajas',
+  'con todo mi cariño te lo dejo aquí mismo en este DM {link} entra deja tu nombre y correo y bajas el libro del grupo',
+  'de corazón aquí mismo en el DM, donde se envían los mensajes directos, va tu libro {link} ábrelo deja tus datos y entra al grupo',
+  'con cariño aquí te dejo tu libro en este DM {link} deja tu nombre y correo y lo descargas del grupo',
+  'quiero ayudarte de verdad, con cariño aquí en este DM te dejo tu libro {link} entra deja tus datos y en el grupo está para bajarlo',
 ];
 
 /** DM de desbloqueo completos (48): listo + libro con link + pregunta. */
