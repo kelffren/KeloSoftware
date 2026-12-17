@@ -1,0 +1,29 @@
+{
+  "task": "20261217-muse-kelolingo-liga",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-liga-20261217",
+  "base": "7b0349c59cafedfe1fbe2d2f648ca4c04a6d6c7c",
+  "summary": "Liga clasificación completa con recursos visuales propios KELO",
+  "paths": [
+    "site/lingo/engine.mjs",
+    "site/lingo/index.html",
+    "site/lingo/juice.css",
+    "site/lingo/league-art.mjs",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-liga/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 25 B1 Unidad 29 negociar sin pelear",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-17T07:51:21.000Z",
+  "previous": null
+}

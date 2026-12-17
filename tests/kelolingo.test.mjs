@@ -9,6 +9,7 @@ import * as E from '../site/lingo/engine.mjs';
 import { reactionFor, CLIPS, LINES, companionHTML, clipUrls, alphaFormat, isSafariOrIOS, enhanceCompanions } from '../site/lingo/companion.mjs';
 import * as R from '../site/lingo/render.mjs';
 import * as P from '../site/lingo/pressure.mjs';
+import * as A from '../site/lingo/league-art.mjs';
 
 let n = 0; const t = (name, fn) => { fn(); n++; console.log(`ok ${n} - ${name}`); };
 const memStorage = init => { const m = new Map(Object.entries(init || {})); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
@@ -343,7 +344,7 @@ t('liga: cierre de semana asciende, desciende o mantiene y se celebra', () => {
   const s3 = E.freshState(mon); s3.leagueLevel = 2; E.settleLeague(s3, mon);
   const r3 = E.settleLeague(s3, nextMon); // sin jugar: no desciende
   assert.equal(r3.outcome, 'stay'); assert.equal(s3.leagueLevel, 2);
-  assert.ok(R.leaguesHTML(s, nextMon).includes('cierra el domingo'));
+  assert.ok(R.leaguesHTML(s, nextMon).includes('Liga semanal'));
 });
 
 t('pasada completa de alumno: 112 lecciones, corazones a cero, repaso, tienda, cofre, onboarding', () => {
@@ -562,6 +563,18 @@ t('sin scroll jugando 2026-12-17: lección 100dvh, filas compactas, opciones vis
   assert.ok(juice.includes('.kl-lesson .kl-options{flex:1 1 auto') && juice.includes('grid-auto-rows:1fr'), 'opciones no se reparten el alto');
   assert.ok(juice.includes('@media (max-height:720px)'), 'sin ajuste alto corto 375x667');
   assert.ok(!R.averageHTML(180).includes('Termina dentro'), 'nota promedio larga en pantalla de juego');
+});
+
+t('liga clasificación + recursos visuales 2026-12-17: escudo, copa, medallas, zonas, práctica declarada', () => {
+  assert.ok(A.shieldSVG(0).includes('BRON') && A.shieldSVG(4).includes('MANH'), 'escudos Bronx→Manhattan');
+  assert.ok(A.trophySVG().includes('Copa') && A.medalSVG(1).includes('>1<') && A.chestRewardSVG().includes('Cofre'), 'copa/medalla/cofre');
+  assert.ok(A.avatarHTML('Ashley Harlem', 1).includes('AH') && A.avatarHTML('Tú', 5, true).includes('is-me'), 'avatares con marco');
+  const s = E.freshState(D('2026-12-17T12:00:00')); s.xpByWeek[E.weekKey(D('2026-12-17T12:00:00'))] = 120; s.streak = 6;
+  const html = R.leaguesHTML(s, D('2026-12-17T12:00:00'));
+  for (const x of ['Liga Bronx','cierra el domingo','Zona de ascenso','Zona de descenso','kl-podium','kl-ladder','Ascenso','+20 gemas','Rivales de práctica','TÚ','días']) assert.ok(html.includes(x), 'liga sin ' + x);
+  const table = E.leagueTable(s, D('2026-12-17T12:00:00'));
+  assert.ok(table.rows.filter(r => !r.me).every(r => r.practice && r.streak >= 1), 'rivales práctica con racha');
+  assert.equal(table.rows.find(r => r.me).streak, 6, 'tu racha real en la tabla');
 });
 
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);
