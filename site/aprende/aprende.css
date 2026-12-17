@@ -514,3 +514,9 @@ h3{margin-top:1.35em;color:#3d2f0a;letter-spacing:.01em}
 .frase{transition:transform .18s ease,box-shadow .18s ease}
 .frase:hover,.frase:focus-within{transform:translateY(-2px);box-shadow:0 10px 24px rgba(61,47,10,.14)}
 @media(prefers-reduced-motion:reduce){.frase{transition:none}.frase:hover,.frase:focus-within{transform:none}}
+
+/* Pasada de diseno 34 (2026-12-17): burbuja del jefe con
+   filete dorado a la izquierda, como las guias profesionales
+   del nicho (Preply, SpanishDict); solo CSS. */
+.dialogo .burbuja:not(.yo){border-left:3px solid #c9a227;padding-left:14px}
+@media(prefers-reduced-motion:reduce){.dialogo .burbuja:not(.yo){transition:none}}
