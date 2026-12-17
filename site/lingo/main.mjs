@@ -7,9 +7,9 @@
 // alta (archivo de la KELO Audio Library o TTS robusto) en ese mismo momento.
 
 import * as City from './city.mjs?v=city-1';
-import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs?v=denso31';
+import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs?v=denso32';
 import * as E from './engine.mjs?v=city-1';
-import * as R from './render.mjs?v=liga-2';
+import * as R from './render.mjs?v=b2tipos-1';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio, stopVoice } from './audio.mjs?v=voice-1';
 import { icon } from './icons.mjs';
@@ -18,7 +18,7 @@ import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xp
 import { placementQuestions, placementResult } from './onboarding.mjs';
 import { track as trackEvent } from './offer.mjs';
 import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=pack-12'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
-import * as P from './pressure.mjs?v=presion-1'; // Presión + contador promedio (2026-12-17)
+import * as P from './pressure.mjs?v=presion-2'; // Presión + contador promedio (2026-12-17)
 
 const root = document.getElementById('app');
 // Dentro de Academy (iframe ?embed=1) la barra de Lingo pasa arriba para no apilar dos docks inferiores.
@@ -225,8 +225,8 @@ function currentExercise() { return exerciseById.get(session.queue[session.index
 function answerReady() {
   const ex = currentExercise(); if (!ex) return false;
   const ui = session.ui;
-  if (ex.type === 'SELECT' || ex.type === 'ASSIST' || ex.type === 'LISTEN_SELECT' || ex.type === 'FILL' || ex.type === 'TRUE_FALSE') return ui.selected != null;
-  if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE') return !!(ui.typed || '').trim();
+  if (ex.type === 'SELECT' || ex.type === 'ASSIST' || ex.type === 'LISTEN_SELECT' || ex.type === 'FILL' || ex.type === 'TRUE_FALSE' || ex.type === 'READ_LONG') return ui.selected != null;
+  if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE' || ex.type === 'OPEN_CLOZE' || ex.type === 'WORD_FORM' || ex.type === 'TRANSFORM') return !!(ui.typed || '').trim();
   if (ex.type === 'ORDER') return (ui.order || []).length === ex.tokens.length;
   if (ex.type === 'MATCH') return Object.keys(ui.matched || {}).length === ex.pairs.length;
   if (ex.type === 'SPEAK') return ui.spoke === true;
@@ -389,9 +389,9 @@ function doCheck(timeout = false) {
   const ex = currentExercise(); if (!ex) return;
   const ui = session.ui;
   let given, ready = true;
-  if (ex.type === 'SELECT' || ex.type === 'ASSIST' || ex.type === 'LISTEN_SELECT' || ex.type === 'FILL') { given = ui.selected; if (given == null) ready = false; }
+  if (ex.type === 'SELECT' || ex.type === 'ASSIST' || ex.type === 'LISTEN_SELECT' || ex.type === 'FILL' || ex.type === 'READ_LONG') { given = ui.selected; if (given == null) ready = false; }
   else if (ex.type === 'TRUE_FALSE') { given = ui.selected; if (given == null) ready = false; }
-  else if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE') { given = root.querySelector('[data-role="write-input"]')?.value || ''; if (!given.trim()) ready = false; }
+  else if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE' || ex.type === 'OPEN_CLOZE' || ex.type === 'WORD_FORM' || ex.type === 'TRANSFORM') { given = root.querySelector('[data-role="write-input"]')?.value || ''; if (!given.trim()) ready = false; }
   else if (ex.type === 'ORDER') { given = ui.order || []; if (given.length !== ex.tokens.length) ready = false; }
   else if (ex.type === 'MATCH') { given = Object.keys(ui.matched || {}).sort((a, b) => a - b).map(i => ui.matched[i]); if (given.length !== ex.pairs.length) ready = false; }
   else if (ex.type === 'SPEAK') { given = ui.transcript && ui.spokeViaMic ? ui.transcript : true; if (!ui.spoke) ready = false; }

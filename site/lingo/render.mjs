@@ -402,6 +402,7 @@ export function exerciseHTML(ex, ui = {}) {
     SELECT: 'Elige la respuesta', ASSIST: '¿Qué significa?', LISTEN_SELECT: 'Escucha y elige',
     LISTEN_WRITE: 'Escucha y escribe', TRANSLATE_WRITE: 'Traduce al inglés', MATCH: 'Empareja',
     FILL: 'Completa la frase', ORDER: 'Ordena la frase', TRUE_FALSE: '¿Verdadero o falso?', SPEAK: 'Ahora dilo tú',
+    OPEN_CLOZE: 'Completa sin opciones: escribe la palabra', WORD_FORM: 'Familia de palabra: escribe la forma que falta', TRANSFORM: 'Dilo de otra forma: escribe la frase', READ_LONG: 'Lee el texto y decide',
   }[ex.type] || 'Ejercicio')}</p>`;
   let body = '';
   if (ex.type === 'SELECT' || ex.type === 'ASSIST' || ex.type === 'FILL') {
@@ -414,8 +415,11 @@ export function exerciseHTML(ex, ui = {}) {
     body = `<h2 class="kl-ex-q">${esc(ex.question)}</h2>
       <textarea class="kl-input" rows="6" lang="en" aria-label="Tu mensaje" data-role="write-input" ${ui.reveal ? 'readonly' : ''}>${esc(ui.typed || '')}</textarea>
       <small data-role="word-count">${(ui.typed || '').split(/\s+/).filter(Boolean).length} de ${ex.writeCheck.minWords} palabras mínimas</small>`;
-  } else if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE') {
-    body = `<h2 class="kl-ex-q">${esc(question)}</h2>${controls}${ex.hint && !written ? `<p class="kl-muted">Pista: significa «${esc(ex.hint)}»</p>` : ''}
+  } else if (ex.type === 'READ_LONG') {
+    body = `<div class="kl-reading"><p>${esc(ex.passage)}</p></div><h2 class="kl-ex-q">${esc(question)}</h2>
+      <div class="kl-options">${ex.options.map((o, i) => `<button class="kl-option ${ui.selected === i ? 'is-selected' : ''} ${ui.reveal ? (o.correct ? 'is-correct' : (ui.selected === i ? 'is-wrong' : '')) : ''}" data-action="pick" data-index="${i}" aria-pressed="${ui.selected === i}" ${ui.reveal ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">${'ABCD'[i] || ''}</span><span class="kl-opt-text">${esc(o.text)}</span></button>`).join('')}</div>`;
+  } else if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE' || ex.type === 'OPEN_CLOZE' || ex.type === 'WORD_FORM' || ex.type === 'TRANSFORM') {
+    body = `<h2 class="kl-ex-q">${esc(question)}</h2>${controls}${ex.hint && !written ? `<p class="kl-muted">Pista: significa «${esc(ex.hint)}»</p>` : ''}${ex.base ? `<p class="kl-muted">Palabra base: <b>${esc(ex.base)}</b></p>` : ''}
       <input class="kl-input" data-role="write-input" aria-label="Escribe tu respuesta en inglés" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí en inglés" value="${esc(ui.typed || '')}" ${ui.reveal ? 'disabled' : ''}>${ui.reveal ? fonLine(ex) : ''}`;
   } else if (ex.type === 'ORDER') {
     const chosen = ui.order || [];
