@@ -291,9 +291,9 @@ export function leagueTableFor(state, wk, dayIdx = 6) {
   const seed = seedFrom(wk);
   const rivals = LEAGUE_RIVALS.slice(0, 9).map((name, i) => {
     const base = 40 + (((seed >>> (i % 16)) + i * 37) % 160);
-    return { name, xp: Math.max(0, Math.round(base * (0.35 + dayIdx * 0.13))), me: false };
+    return { name, xp: Math.max(0, Math.round(base * (0.35 + dayIdx * 0.13))), me: false, practice: true, streak: 1 + ((seed >>> (i % 12)) + i * 3) % 21 };
   });
-  const mine = { name: 'Tú', xp: Math.max(0, Number(state.xpByWeek[wk]) || 0), me: true };
+  const mine = { name: 'Tú', xp: Math.max(0, Number(state.xpByWeek[wk]) || 0), me: true, streak: state.streak || 0 };
   const rows = [...rivals, mine].sort((a, b) => b.xp - a.xp).map((r, i) => ({ ...r, rank: i + 1 }));
   const myRank = rows.find(r => r.me).rank;
   const level = Number.isInteger(state.leagueLevel) ? Math.max(0, Math.min(LEAGUES.length - 1, state.leagueLevel))

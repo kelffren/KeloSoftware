@@ -8,6 +8,7 @@
 import { city, stamps, suggested, turn, choiceOrder, nextStop } from './city.mjs?v=city-1';
 import { MEMORY_ROUNDS } from './content.mjs?v=city-1';
 import { characterHTML, chestHTML, moodFor, artURL } from './cast.mjs';
+import { shieldSVG, trophySVG, medalSVG, avatarHTML, chestRewardSVG, LEAGUE_ART } from './league-art.mjs?v=liga-1';
 import * as E from './engine.mjs?v=city-1';
 import * as P from './pressure.mjs?v=presion-1';
 import { companionHTML, reactionFor } from './companion.mjs';
@@ -78,12 +79,12 @@ export function starsHTML(accuracy) {
     `<span class="kl-star ${i < n ? 'is-on' : 'is-off'}" style="--delay:${i}">${icon('star')}</span>`).join('')}</div>`;
 }
 
-/** v5 · Podio visual de la liga (orden en pantalla: 2º, 1º, 3º). */
+/** Podio top-3 con avatar, medalla y fondo madera/oro (liga 2026-12-17). */
 export function podiumHTML(rows) {
   const top = (rows || []).slice(0, 3);
   if (top.length < 3) return '';
-  return `<div class="kl-podium" aria-hidden="true">${[top[1], top[0], top[2]].map(r =>
-    `<div class="kl-podium-col is-rank${r.rank}${r.me ? ' is-me' : ''}"><span class="kl-podium-name">${esc(r.name)}</span><span class="kl-podium-xp">${r.xp} XP</span><span class="kl-podium-step">${r.rank}</span></div>`).join('')}</div>`;
+  return `<div class="kl-podium">${[top[1], top[0], top[2]].map(r =>
+    `<div class="kl-podium-col is-rank${r.rank}${r.me ? ' is-me' : ''}">${r.rank === 1 ? trophySVG(46) : medalSVG(r.rank, 30)}${avatarHTML(r.name, r.rank, r.me)}<span class="kl-podium-name">${esc(r.name)}</span><span class="kl-podium-xp">${r.xp} XP</span><span class="kl-podium-step">${r.rank}</span></div>`).join('')}</div>`;
 }
 
 /** Botón de silencio de efectos (usa state.muted, ya persistido). Pulsado = silenciado. */
@@ -583,24 +584,40 @@ export function leagueResultHTML(state) {
     <button class="kl-btn kl-btn-gold" data-action="league-ack">¡Vamos por esta semana!</button></div>`;
 }
 
-/** LIGA semanal local con compañeros KELO generados. */
+/** LIGA clasificación completa (2026-12-17): escudo, copa, podio, zonas
+ *  ascenso/descenso, cuánto falta, cierre semanal y recompensa. Rivales de
+ *  práctica declarados; tu XP/racha son reales de tu progreso local. */
 export function leaguesHTML(state, now = new Date()) {
   const table = E.leagueTable(state, now);
-  const reaction = reactionFor('league', table.week);
-  const rows = table.rows.map(r => `<li class="kl-league-row ${r.me ? 'is-me' : ''} ${r.rank <= 3 ? 'is-promo' : ''} ${r.rank >= 9 ? 'is-danger' : ''}">
-    <span class="kl-rank">${r.rank}</span><span class="kl-league-name">${esc(r.name)}</span><b>${r.xp} XP</b></li>`).join('');
-  const body = `<section class="kl-screen">
+  const me = table.rows.find(r => r.me);
+  const next = table.myRank > 1 ? table.rows[table.myRank - 2] : null;
+  const top3xp = table.rows[2] ? table.rows[2].xp + 1 : 0;
+  const close = new Date(now); close.setDate(close.getDate() + ((7 - close.getDay()) % 7)); close.setHours(23, 59, 59, 999);
+  const ms = Math.max(0, close - now), dd = Math.floor(ms / 864e5), hh = Math.floor(ms / 36e5) % 24;
+  const ladder = E.LEAGUES.map((l, i) => `<span class="kl-ladder-step${i === table.level ? ' is-now' : ''}${i < table.level ? ' is-done' : ''}" title="${esc(l)}">${shieldSVG(i, i === table.level ? 40 : 30)}<small>${LEAGUE_ART[i].name}</small></span>`).join('<span class="kl-ladder-arrow">›</span>');
+  const rowHTML = r => `<li class="kl-league-row ${r.me ? 'is-me' : ''} ${r.rank <= 3 ? 'is-promo' : ''} ${r.rank >= 9 ? 'is-danger' : ''}">
+    <span class="kl-rank">${medalSVG(r.rank, 26)}</span>${avatarHTML(r.name, r.rank, r.me)}
+    <span class="kl-league-name">${esc(r.name)}${r.me ? ' <b class="kl-you-tag">TÚ</b>' : ''}<small>${icon('flame')} ${r.streak || 0} días</small></span>
+    <b class="kl-league-xp">${r.xp}<small> XP</small></b></li>`;
+  const rows = table.rows.map((r, i) =>
+    (i === 0 ? '<li class="kl-zone kl-zone-up">⬆ Zona de ascenso · top 3 sube + cofre 20 gemas</li>' : '') +
+    (i === 3 ? '<li class="kl-zone">Te quedas en tu liga</li>' : '') +
+    (i === 8 ? '<li class="kl-zone kl-zone-down">⬇ Zona de descenso · 2 últimos bajan</li>' : '') + rowHTML(r)).join('');
+  const body = `<section class="kl-screen kl-league-screen">
     ${leagueResultHTML(state)}
-    ${companionHTML(reaction, { size: 'sm' })}
-    <div class="kl-card">
+    <div class="kl-league-hero">
+      <div class="kl-league-hero-art">${shieldSVG(table.level, 50)}${trophySVG(48)}</div>
+      <div class="kl-league-hero-txt"><p class="kl-eyebrow">Liga semanal · domingo</p>
       <h1>${esc(table.league)}</h1>
-      <p class="kl-muted">Semana ${esc(table.week)} · Los 3 primeros suben de liga; los 2 últimos bajan. Tabla local de este teléfono: tus compañeros son alumnos KELO de práctica generados por la app.</p>
-      <p class="kl-note">Tu meta de la semana: <b>${table.rows[2] ? table.rows[2].xp + 1 : 0} XP</b> para entrar al top 3 (llevas ${table.rows.find(r => r.me)?.xp || 0}). La semana cierra el domingo: el lunes asciendes, desciendes o te quedas, y aquí lo celebramos.</p>
-      <p>Récord semanal · <b>${Math.max(0, ...Object.values(state.xpByWeek))} XP</b></p>
-      <p>${table.myRank === 1 ? '¡Vas en primer lugar!' : `Te faltan ${table.rows[table.myRank - 2].xp - table.rows[table.myRank - 1].xp + 1} XP para superar al siguiente rival.`}</p>
-      ${podiumHTML(table.rows)}
-      <ol class="kl-league">${rows}</ol>
+      <p class="kl-league-sub">Vas <b>#${table.myRank}</b> con <b>${me?.xp || 0} XP</b> · quedan <b>${dd}d ${hh}h</b></p>
+      <p class="kl-league-gap">${table.myRank === 1 ? '🏆 ¡Vas primero! Defiende la copa.' : `Te faltan <b>${next.xp - me.xp + 1} XP</b> para pasar a ${esc(next.name)}${table.myRank > 3 ? ` · <b>${Math.max(0, top3xp - me.xp)} XP</b> para el top 3` : ' · estás en zona de ascenso'}`}</p></div>
+      <div class="kl-league-reward">${characterHTML('kelito', { size: 34, mood: 'cheer' })}${chestRewardSVG(40)}<small>Ascenso<br><b>+20 gemas</b></small></div>
     </div>
+    <div class="kl-ladder" aria-label="Escalera de ligas Bronx a Manhattan">${ladder}</div>
+    ${podiumHTML(table.rows)}
+    <div class="kl-league-panel"><ol class="kl-league">${rows}</ol>
+      <div class="kl-league-mine">${rowHTML(me)}</div></div>
+    <p class="kl-note">Rivales de práctica del juego (declarado): tu XP y tu racha son reales. Récord semanal: <b>${Math.max(0, ...Object.values(state.xpByWeek))} XP</b>. El lunes asciendes, desciendes o te quedas, y aquí lo celebramos.</p>
   </section>`;
   return shell('leagues', state, body, now);
 }

@@ -9,7 +9,7 @@
 import * as City from './city.mjs?v=city-1';
 import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs?v=city-1';
 import * as E from './engine.mjs?v=city-1';
-import * as R from './render.mjs?v=sin-scroll-1';
+import * as R from './render.mjs?v=liga-1';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio, stopVoice } from './audio.mjs?v=voice-1';
 import { icon } from './icons.mjs';
