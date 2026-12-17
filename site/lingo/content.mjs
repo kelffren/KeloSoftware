@@ -766,6 +766,32 @@ export const CURRICULUM = [
       [['scary headline', 'titular que asusta para que toques rápido', 'SKÉ-ri JED-láin'], ['click bait', 'trampa para que toques, promete mucho y da poco', 'KLIK BÉIT'], ['old photo', 'foto vieja, no es de hoy', 'ÓULD FÓU-tou'], ['check the date', 'revisar la fecha antes de creer', 'CHEK da DÉIT'], ['read the full story', 'leer toda la historia, no solo el titular', 'RID da FUL STÓ-ri'], ['before you share', 'antes de compartirlo con otros', 'bi-FOR yu SHÉAR'], ['think before you post', 'pensar antes de publicarlo en redes', 'ZINK bi-FOR yu PÓUST'], ['fake news', 'noticia falsa, inventada para engañar', 'FÉIK NIUS']],
       [['Check the date before you share it', 'Revisa la fecha antes de compartirlo', 'CHEK da DÉIT bi-FOR yu SHÉAR IT'], ['That old photo is not from today', 'Esa foto vieja no es de hoy', 'DAT ÓULD FÓU-tou is NOT from tu-DÉI'], ['I will read the full story first', 'Leeré toda la historia primero', 'ai UIL RID da FUL STÓ-ri FÉRST']]),
   ], 'B1'),
+  // Unidad 32 · B1: habla de ti sin miedo, CIERRE B1, preparación invisible:
+  // LISTEN = preguntas sobre tu vida y tus planes (B1 Preliminary);
+  // SELECT/ASSIST = leer perfiles cortos y mensajes sobre metas;
+  // ORDER = tu historia en orden (de dónde, qué haces, qué sueñas);
+  // SPEAK = contar quién eres en un minuto hablando sin pena;
+  // WRITE = mensaje corto con tu historia, tu fuerza y tu meta.
+  // Jefe-trampa (u32l4): alguien se burla de tu acento para callarte
+  // -> habla igual, pide que te escuchen despacio, tu acento es tu historia.
+  U('u32', 'Unidad 32 · Habla de ti sin miedo', 'Cuenta tu historia, di lo que sabes hacer y tu sueño, sin pena por tu acento', [
+    L('u32l1', 'Tu historia en un minuto', 'En una clase, te toca presentarte frente a todos',
+      'Te preguntan quién eres y la mente se te queda en blanco. Di I grew up in: de dónde vienes, dónde vives hoy y una cosa que te da orgullo.',
+      [['grew up in', 'crecí en, ahí fue mi niñez', 'GRU AP IN'], ['hometown', 'tu pueblo o ciudad de origen', 'JÓUM-táun'], ['childhood', 'tu niñez, cuando eras pequeño', 'CHÁILD-jud'], ['moved here', 'me mudé aquí, llegué a vivir aquí', 'MUVD JÍAR'], ['proud of my roots', 'orgulloso de mis raíces y mi gente', 'PRÁUD ov mai RUTS'], ['my journey', 'mi camino, todo lo que he vivido', 'mai YÉR-ni'], ['back home', 'allá en mi tierra, donde nací', 'BAK JÓUM'], ['now I live in', 'ahora vivo en, mi casa de hoy', 'NÁU ai LIV IN']],
+      [['I grew up in a small town', 'Crecí en un pueblo pequeño', 'ai GRU AP in a SMOL TÁUN'], ['I moved here five years ago', 'Me mudé aquí hace cinco años', 'ai MUVD JÍAR FÁIV YÍARS a-GÓU'], ['I am proud of my roots', 'Estoy orgulloso de mis raíces', 'ai am PRÁUD ov mai RUTS']]),
+    L('u32l2', 'Lo que sabes hacer', 'Con un jefe nuevo, contando por qué eres bueno',
+      'Sabes trabajar bien, pero no sabes decirlo en inglés. Di I am good at: una cosa que haces bien, un ejemplo real y listo.',
+      [['good at fixing things', 'bueno arreglando cosas con las manos', 'GUD at FÍX-ing ZINGS'], ['hardworking', 'trabajador, no le huyes al trabajo', 'JARD-uór-king'], ['reliable worker', 'trabajador de confianza, siempre cumples', 'ri-LÁI-a-bol UÓR-ker'], ['ready to learn', 'listo para aprender cosas nuevas', 'RÉ-di tu LERN'], ['work with my hands', 'trabajar con mis manos, hacer y arreglar', 'UORK uiz mai JANDS'], ['solve problems fast', 'resolver problemas rápido y con calma', 'SOLV PRÓ-blems FAST'], ['people trust me', 'la gente confía en mí', 'PÍ-pol TRAST MI'], ['years of experience', 'años de experiencia haciendo ese trabajo', 'YÍARS ov ex-PÍ-riens']],
+      [['I am good at fixing things', 'Soy bueno arreglando cosas', 'ai am GUD at FÍX-ing ZINGS'], ['People trust me at work every day', 'La gente confía en mí en el trabajo cada día', 'PÍ-pol TRAST mi at UORK ÉV-ri DÉI'], ['I am ready to learn new skills', 'Estoy listo para aprender cosas nuevas', 'ai am RÉ-di tu LERN NIU SKILS']]),
+    L('u32l3', 'Tu sueño y tu plan', 'En la mesa, hablando de lo que quieres lograr',
+      'Sueñas con tu negocio, pero suena muy lejos. Di my dream is: tu sueño grande y un paso pequeño que harás esta misma semana.',
+      [['dream job', 'trabajo de tus sueños, el que quieres', 'DRIM YOB'], ['open my own business', 'abrir mi propio negocio, ser mi jefe', 'ÓU-pen mai ÓUN BÍS-nes'], ['in five years', 'en cinco años, mirando hacia adelante', 'in FÁIV YÍARS'], ['small step today', 'paso pequeño hoy, sin esperar mañana', 'SMOL STEP tu-DÉI'], ['study every night', 'estudiar cada noche un rato', 'STÁ-di ÉV-ri NÁIT'], ['help my family', 'ayudar a mi familia a salir adelante', 'JELP mai FÁ-mi-li'], ['never give up', 'nunca rendirte, seguir aunque cueste', 'NÉ-ver GIV AP'], ['future plans', 'planes para tu futuro, lo que viene', 'FIÚ-cher PLANS']],
+      [['My dream job is my own business', 'Mi trabajo soñado es mi propio negocio', 'mai DRIM YOB is mai ÓUN BÍS-nes'], ['I study every night after work', 'Estudio cada noche después del trabajo', 'ai STÁ-di ÉV-ri NÁIT ÁF-ter UORK'], ['In five years I will help my family more', 'En cinco años ayudaré más a mi familia', 'in FÁIV YÍARS ai UIL JELP mai FÁ-mi-li MOR']]),
+    L('u32l4', 'Tu acento es tu historia', 'Alguien se ríe de cómo suenas al hablar',
+      'Alguien se burla de tu acento y quieres callarte. Di I will speak anyway: tu acento cuenta tu historia y tu voz vale igual que todas.',
+      [['my accent', 'mi acento, cómo suena mi voz al hablar', 'mai ÁK-sent'], ['make fun of me', 'burlarse de mí, reírse de cómo hablo', 'MÉIK FAN ov MI'], ['speak anyway', 'hablar igual, aunque te dé pena', 'SPIK É-ni-uei'], ['still learning English', 'todavía aprendiendo inglés, paso a paso', 'STIL LÉR-ning ÍN-glish'], ['my voice matters', 'mi voz importa, lo que digo vale', 'mai VÓIS MÁ-ters'], ['say it slowly please', 'dilo despacio por favor, así entiendo', 'SÉI it SLÓU-li PLIS'], ['not ashamed', 'sin vergüenza, con la frente en alto', 'NOT a-SHÉIMD'], ['brave voice', 'voz valiente, hablas aunque tiemble', 'BRÉIV VÓIS']],
+      [['I will speak anyway today', 'Hablaré igual hoy', 'ai UIL SPIK É-ni-uei tu-DÉI'], ['I am still learning English every day', 'Todavía estoy aprendiendo inglés cada día', 'ai am STIL LÉR-ning ÍN-glish ÉV-ri DÉI'], ['My voice matters in this city', 'Mi voz importa en esta ciudad', 'mai VÓIS MÁ-ters in dis SÍ-ti']]),
+  ], 'B1'),
 ];
 
 
