@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261217-0929-dia-feriado",
+  "agent": "muse",
+  "branch": "seo/dia-feriado-diseno32",
+  "seq": 1,
+  "time": "2026-12-17T09:33:12.009132-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO E8: pagina dia feriado + diseno 32 respiro preguntas frecuentes",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

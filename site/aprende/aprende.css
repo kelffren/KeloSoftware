@@ -500,3 +500,10 @@ h2::after{content:"";display:block;width:56px;height:3px;margin-top:8px;border-r
    (SpanishDict, Busuu); solo CSS. */
 .frase .num{box-shadow:0 0 0 3px rgba(201,162,39,.20),0 3px 8px rgba(120,90,10,.14)}
 @media(prefers-reduced-motion:reduce){.frase .num{transition:none}}
+
+/* Pasada de diseno 32 (2026-12-17): pregunta frecuente con
+   respiro y titulo en tinta calida, como las guias
+   profesionales del nicho (BBC Learning English, Busuu);
+   solo CSS. */
+h3{margin-top:1.35em;color:#3d2f0a;letter-spacing:.01em}
+@media(prefers-reduced-motion:reduce){h3{transition:none}}
