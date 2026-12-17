@@ -474,3 +474,9 @@ main h2::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:4p
 #preguntas-frecuentes+h3,main h3{scroll-margin-top:90px}
 main h3{background:rgba(255,253,248,.75);border:1px solid rgba(201,162,39,.35);border-radius:12px;padding:12px 16px}
 @media(prefers-reduced-motion:reduce){main h3{transition:none}}
+
+/* Respiración sutil: solo enlaces a YouTube y directos en vivo */
+@keyframes kelo-respira{0%,100%{filter:brightness(1)}50%{filter:brightness(1.14) drop-shadow(0 0 5px rgba(201,162,39,.45))}}
+a[href*="youtube.com/@keloenglish"],a[href*="youtu.be/"],a[href*="kick.com/keloenglish"]{animation:kelo-respira 3s ease-in-out infinite}
+a[href*="youtube.com/@keloenglish"]:hover,a[href*="youtu.be/"]:hover,a[href*="kick.com/keloenglish"]:hover,a[href*="youtube.com/@keloenglish"]:focus-visible,a[href*="youtu.be/"]:focus-visible,a[href*="kick.com/keloenglish"]:focus-visible{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){a[href*="youtube.com/@keloenglish"],a[href*="youtu.be/"],a[href*="kick.com/keloenglish"]{animation:none}}
