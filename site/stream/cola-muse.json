@@ -1488,6 +1488,56 @@
    "url": "https://muse.ai/files/1271298526072844/1772836310479571/u00ow4diccxnynae6imjbpgu/alberson-pieza81-preguntar-pasado-did-tanda81-ligero720.mp4",
    "sha256": "0aff5b07e808bdac6cc3762dbe89431f9a35a8a12f52ae350cda7d89bc329178",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza82-20261216",
+   "tipo": "video",
+   "nombre": "There's an apple on the table: tu a an the claro",
+   "titulo": "There's an apple on the table: tu a an the claro",
+   "fecha": "2026-12-17T01:48:39.661175-05:00",
+   "url": "https://muse.ai/files/1271298526072844/29604209139220149/o28k1625uvltk9l7qhlypx8f/alberson-pieza82-a-an-the-tanda82-ligero720.mp4",
+   "sha256": "21dd62c3dfbe51841d11f416ead1c7a71723ffdbe869729a3e80edd869688f98",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza83-20261216",
+   "tipo": "video",
+   "nombre": "At home, on Monday, in June: tu mapa claro",
+   "titulo": "At home, on Monday, in June: tu mapa claro",
+   "fecha": "2026-12-17T01:48:40.230947-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1164689956207161/uaqd9j90cmnpowj7ex2g1rxt/alberson-pieza83-in-on-at-tanda83-ligero720.mp4",
+   "sha256": "6bd69260b6d89ea9a23de5104f7f97bf67e00c54e90527fe3e906a1f6c3d9326",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza84-20261216",
+   "tipo": "video",
+   "nombre": "I go by bus: tu transporte claro",
+   "titulo": "I go by bus: tu transporte claro",
+   "fecha": "2026-12-17T01:48:40.381769-05:00",
+   "url": "https://muse.ai/files/1271298526072844/3970644189744615/lm80w5926dece6lj8xufn44s/alberson-pieza84-by-bus-tanda84-ligero720.mp4",
+   "sha256": "89ac3e35823f1745a7e81c6f509fdabbf3a9550ae98d4e785d278bd7f7e2592e",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza85-20261216",
+   "tipo": "video",
+   "nombre": "I get up at six: tu manana clara",
+   "titulo": "I get up at six: tu manana clara",
+   "fecha": "2026-12-17T01:48:40.548132-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1702596187905791/4zxn58m88ehqx6vsj7s69mxp/alberson-pieza85-get-up-tanda85-ligero720.mp4",
+   "sha256": "88b08d2af1e318f1a0167ae857bef3129bba252c0bfc7000a21db7342544e286",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza86-20261216",
+   "tipo": "video",
+   "nombre": "I clock in at seven: tu turno claro",
+   "titulo": "I clock in at seven: tu turno claro",
+   "fecha": "2026-12-17T01:48:40.969336-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2081264885882347/zy01l0coitzk7q5goa9bk3zm/alberson-pieza86-clock-in-tanda86-ligero720.mp4",
+   "sha256": "7cbda251403f90dee26fc2c23b73f2b0c083daa05afef1a5754dcca8ca12fda7",
+   "modo": "bolsa"
   }
  ]
 }
