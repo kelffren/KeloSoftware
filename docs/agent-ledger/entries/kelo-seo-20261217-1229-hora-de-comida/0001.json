@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261217-1229-hora-de-comida",
+  "agent": "muse",
+  "branch": "seo/hora-de-comida-diseno33",
+  "seq": 1,
+  "time": "2026-12-17T12:32:27.792604-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO E8: pagina hora de comida + diseno 33 tarjeta se levanta",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
