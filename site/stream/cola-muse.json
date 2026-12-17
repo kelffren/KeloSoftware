@@ -1188,6 +1188,56 @@
    "url": "https://muse.ai/files/1271298526072844/1526694795987012/ibipd6ndae0y5io715eqztgk/alberson-pieza51-sueldo-horas-tanda51-ligero720.mp4",
    "sha256": "7c20d840642e5e9f27c914105490c6794ca6bfe0f4cbe00fcfe08198069d6372",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza52-20261216",
+   "tipo": "video",
+   "nombre": "The check, please: pedir y pagar como nativo",
+   "titulo": "The check, please: pedir y pagar como nativo",
+   "fecha": "2026-12-16T19:38:51.098079-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1199607049070914/hu70zy85hug0ukozmaumabfu/alberson-pieza52-restaurante-pedir-tanda52-ligero720.mp4",
+   "sha256": "b1e668a1f3dc4009948fb860a5b0788d172904da35fe8c21b9643b6cef8d45d6",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza53-20261216",
+   "tipo": "video",
+   "nombre": "For breakfast, eggs and coffee: tus comidas del dia",
+   "titulo": "For breakfast, eggs and coffee: tus comidas del dia",
+   "fecha": "2026-12-16T19:38:51.250921-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1492784999666565/0kuyds2zs7xb7gxvcbpw44ru/alberson-pieza53-comidas-dia-tanda53-ligero720.mp4",
+   "sha256": "c686d5a7cd6b3d679bfcb8c6b474bf004fffa2d437d5871ee4b4628a685c7958",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza54-20261216",
+   "tipo": "video",
+   "nombre": "I'm allergic to peanuts: tu alergia sin verguenza",
+   "titulo": "I'm allergic to peanuts: tu alergia sin verguenza",
+   "fecha": "2026-12-16T19:38:51.420282-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1896118311410730/7vq1qgd3yrlvu3hrr72v1976/alberson-pieza54-alergias-tanda54-ligero720.mp4",
+   "sha256": "0d7fcf943e10e9ad86906e3fea947dc19be7d36da0ced8bebd9b19c0c308a269",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza55-20261216",
+   "tipo": "video",
+   "nombre": "Turn left, then go straight: tu taxi sin vueltas",
+   "titulo": "Turn left, then go straight: tu taxi sin vueltas",
+   "fecha": "2026-12-16T19:38:51.540115-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1176136891464779/ajfyia6f8liahykz46yatq20/alberson-pieza55-taxi-direcciones-tanda55-ligero720.mp4",
+   "sha256": "fb132230a45035662232db736b298d4f3f0b2bda22d6c4e118f3ae3bc9768c36",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza56-20261216",
+   "tipo": "video",
+   "nombre": "Is it near the corner: cerca o lejos sin dudar",
+   "titulo": "Is it near the corner: cerca o lejos sin dudar",
+   "fecha": "2026-12-16T19:38:51.664595-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1175268548808703/de7qn8msr76z8s8dekl9aqpu/alberson-pieza56-cerca-lejos-tanda56-ligero720.mp4",
+   "sha256": "58421f8f1a3c079126a8cfef7b7555722fd03a28b92ef675d96fe26229e8ef52",
+   "modo": "bolsa"
   }
  ]
 }
