@@ -972,7 +972,7 @@ export function spokenAnswer(exercise) {
 
 // ---------------------------------------------------------------------------
 // Puerta de nivel: simulado estilo Cambridge (orden 2026-12-15 05:03/05:10).
-// Tareas ORIGINALES KELO (simulado-a1.json + puerta A2 ciclo 16), motor reutilizable por nivel:
+// Tareas ORIGINALES KELO (simulado-a1.json + puerta A2 ciclo 16 + puerta B1 ciclo 29), motor reutilizable por nivel:
 // partes con tiempo amable, nota por parte, aprobado 8/10 y ninguna parte
 // bajo 6/10, error con explicación simple y unidad que lo repara.
 // ---------------------------------------------------------------------------
@@ -2356,6 +2356,719 @@ export const LEVEL_GATES = [{
       "So, we go to the park on Sunday because it is near and free. See you there!"
      ],
      "reviewUnit": "u18",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    }
+   ]
+  }
+ ]
+}, {
+ "level": "B1",
+ "name": "Puerta B1 · Simulado estilo B1 Preliminary",
+ "note": "Tareas originales KELO, no es certificación oficial Cambridge. Leer 16 + escribir 2 textos de unas 100 palabras, escuchar 12 (se puede oír 2 veces) y hablar en 4 partes en pareja simulada con Kelffren. Pasas con 8 de cada 10 y ninguna parte bajo 6 de cada 10. Si pasas: estás listo para presentarte, nunca es promesa de aprobar el real.",
+ "parts": [
+  {
+   "id": "reading_writing",
+   "name": "Leer y escribir",
+   "minutes": 30,
+   "exercises": [
+    {
+     "id": "gate-b1-read-1",
+     "type": "SELECT",
+     "question": "Email from your boss: 'The meeting moved from Monday 9 to Tuesday 10. Please bring your hours list.' When is the meeting?",
+     "options": [
+      {
+       "text": "Monday 9",
+       "correct": false
+      },
+      {
+       "text": "Tuesday 10",
+       "correct": true
+      },
+      {
+       "text": "Tuesday 9",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u28",
+     "why": "Lee hasta el final: el cambio bueno viene después de la primera hora."
+    },
+    {
+     "id": "gate-b1-read-2",
+     "type": "SELECT",
+     "question": "Notice: 'Free repair this week. Visit and parts are not free.' What is free?",
+     "options": [
+      {
+       "text": "The visit",
+       "correct": false
+      },
+      {
+       "text": "The parts",
+       "correct": false
+      },
+      {
+       "text": "Only the repair work",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u22",
+     "why": "Letra pequeña: gratis una cosa no es gratis todo. Mira el total."
+    },
+    {
+     "id": "gate-b1-read-3",
+     "type": "SELECT",
+     "question": "Ana writes: 'I wanted the morning job, but the night job pays more, so I took the night job.' Why did Ana take the night job?",
+     "options": [
+      {
+       "text": "It is easier",
+       "correct": false
+      },
+      {
+       "text": "It pays more",
+       "correct": true
+      },
+      {
+       "text": "It is near home",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u21",
+     "why": "Busca la razón después de because o so: ahí vive la respuesta."
+    },
+    {
+     "id": "gate-b1-read-4",
+     "type": "SELECT",
+     "question": "Text: 'Do not share the code we sent you. We will never ask for it by phone.' A caller asks for your code. What do you do?",
+     "options": [
+      {
+       "text": "Give it fast",
+       "correct": false
+      },
+      {
+       "text": "Hang up and call the official number",
+       "correct": true
+      },
+      {
+       "text": "Send a photo of it",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u23",
+     "why": "Nunca compartas tu código secreto. Cuelga y llama tú al número oficial."
+    },
+    {
+     "id": "gate-b1-read-5",
+     "type": "SELECT",
+     "question": "Job post: 'Pay $200 first for your uniform and start tomorrow.' What is the safe answer?",
+     "options": [
+      {
+       "text": "Pay today",
+       "correct": false
+      },
+      {
+       "text": "Never pay first for a job",
+       "correct": true
+      },
+      {
+       "text": "Pay half now",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u24",
+     "why": "Un trabajo real te paga a ti. Nunca pagues primero para empezar."
+    },
+    {
+     "id": "gate-b1-read-6",
+     "type": "SELECT",
+     "question": "Story: 'Luis lost his keys at the park. A woman found them near the bench and gave them to the guard.' Where were the keys found?",
+     "options": [
+      {
+       "text": "In the car",
+       "correct": false
+      },
+      {
+       "text": "Near the bench",
+       "correct": true
+      },
+      {
+       "text": "At home",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u25",
+     "why": "Sigue la historia en orden: dónde pasó cada cosa."
+    },
+    {
+     "id": "gate-b1-read-7",
+     "type": "SELECT",
+     "question": "Offer: 'Zero interest today only! Final total with fees: $1,450 for a $900 phone.' What should you ask?",
+     "options": [
+      {
+       "text": "Only the monthly price",
+       "correct": false
+      },
+      {
+       "text": "The final total, and time to think",
+       "correct": true
+      },
+      {
+       "text": "Nothing, sign today",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u26",
+     "why": "Pide el total final y piénsalo sin presión. Hoy o nunca es trampa."
+    },
+    {
+     "id": "gate-b1-read-8",
+     "type": "SELECT",
+     "question": "Message: 'Your bank account is locked. Touch this link now!' What is safe?",
+     "options": [
+      {
+       "text": "Touch the link fast",
+       "correct": false
+      },
+      {
+       "text": "Open the official app yourself",
+       "correct": true
+      },
+      {
+       "text": "Reply with your password",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u27",
+     "why": "No toques enlaces que te apuran. Entra tú por la app oficial."
+    },
+    {
+     "id": "gate-b1-read-9",
+     "type": "SELECT",
+     "question": "Team note: 'We agreed: Maria orders food, Jose brings chairs, Ana calls guests on Friday.' Who calls the guests?",
+     "options": [
+      {
+       "text": "Maria",
+       "correct": false
+      },
+      {
+       "text": "Jose",
+       "correct": false
+      },
+      {
+       "text": "Ana",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u28",
+     "why": "Nombre, tarea y fecha por escrito: así nadie se confunde."
+    },
+    {
+     "id": "gate-b1-read-10",
+     "type": "SELECT",
+     "question": "Seller: 'Last one! Pay now or lose it. Extra fee $80 at the end.' What do you do?",
+     "options": [
+      {
+       "text": "Pay now, no questions",
+       "correct": false
+      },
+      {
+       "text": "Ask the price in writing and decide tomorrow",
+       "correct": true
+      },
+      {
+       "text": "Argue and shout",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u29",
+     "why": "Precio por escrito y decide mañana. Irte calmado también negocia."
+    },
+    {
+     "id": "gate-b1-read-11",
+     "type": "SELECT",
+     "question": "Post: 'This tea cures everything in one day! Doctors hate it!' What do you do first?",
+     "options": [
+      {
+       "text": "Buy ten boxes",
+       "correct": false
+      },
+      {
+       "text": "Ask your doctor first",
+       "correct": true
+      },
+      {
+       "text": "Stop your medicine",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u30",
+     "why": "Cura milagrosa en redes: pregunta a tu doctor primero."
+    },
+    {
+     "id": "gate-b1-read-12",
+     "type": "SELECT",
+     "question": "Headline with an old photo: 'City flooded today!' The photo is from 2019. What do you check before sharing?",
+     "options": [
+      {
+       "text": "Only the headline",
+       "correct": false
+      },
+      {
+       "text": "The date and the source",
+       "correct": true
+      },
+      {
+       "text": "The comments",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u31",
+     "why": "Revisa fecha y fuente antes de compartir o enojarte."
+    },
+    {
+     "id": "gate-b1-read-13",
+     "type": "SELECT",
+     "question": "Email: 'Thank you for the interview. Please send two references by Friday.' What must you send?",
+     "options": [
+      {
+       "text": "Money",
+       "correct": false
+      },
+      {
+       "text": "Two references",
+       "correct": true
+      },
+      {
+       "text": "Your password",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u24",
+     "why": "Lee el pedido exacto y la fecha. Eso es lo que te piden."
+    },
+    {
+     "id": "gate-b1-read-14",
+     "type": "SELECT",
+     "question": "Plan: 'I save $20 every week. In ten weeks I can buy the course without a card.' How much will he save?",
+     "options": [
+      {
+       "text": "$20",
+       "correct": false
+      },
+      {
+       "text": "$100",
+       "correct": false
+      },
+      {
+       "text": "$200",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u26",
+     "why": "Cuenta con calma: veinte por diez semanas son doscientos."
+    },
+    {
+     "id": "gate-b1-read-15",
+     "type": "SELECT",
+     "question": "Review: 'The food was good, but the music was so loud we could not talk.' What was the problem?",
+     "options": [
+      {
+       "text": "The food",
+       "correct": false
+      },
+      {
+       "text": "The loud music",
+       "correct": true
+      },
+      {
+       "text": "The price",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u21",
+     "why": "Opina con razón: lo bueno y lo malo, sin pelear."
+    },
+    {
+     "id": "gate-b1-read-16",
+     "type": "SELECT",
+     "question": "Note: 'Your accent is your story. Speak anyway, people understand more than you think.' What is the main idea?",
+     "options": [
+      {
+       "text": "Hide your accent",
+       "correct": false
+      },
+      {
+       "text": "Speak anyway with pride",
+       "correct": true
+      },
+      {
+       "text": "Never speak",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u32",
+     "why": "Habla igual: tu acento es tu historia, no tu vergüenza."
+    },
+    {
+     "id": "gate-b1-write-1",
+     "type": "TRANSLATE_WRITE",
+     "question": "Escribe un correo a tu jefe respondiendo 4 notas: 1) gracias por el turno nuevo, 2) aceptas trabajar el sábado, 3) preguntas la hora de entrada, 4) pides el horario por escrito. 80 palabras o más. Incluye las palabras thank, Saturday y schedule. Puedes empezar con «Dear boss, thank you…».",
+     "answer": "Dear boss, thank you very much for the new schedule and for thinking of me for this Saturday. I accept the Saturday shift and I will be ready to work with the team. Could you please tell me what time I should arrive in the morning? I want to arrive early and prepare everything before we open. Also, could you send me the full schedule in writing, please? That way I can plan my family time and I will not make mistakes. Thank you again for your help.",
+     "accept": [
+      "Dear boss, thank you very much for the new schedule and for thinking of me for this Saturday. I accept the Saturday shift and I will be ready to work with the team. Could you please tell me what time I should arrive in the morning? I want to arrive early and prepare everything before we open. Also, could you send me the full schedule in writing, please? That way I can plan my family time and I will not make mistakes. Thank you again for your help."
+     ],
+     "writeCheck": {
+      "minWords": 80,
+      "must": [
+       "thank",
+       "saturday",
+       "schedule"
+      ]
+     },
+     "reviewUnit": "u23",
+     "why": "Cubre las 4 notas en orden: gracias, aceptas el sábado, preguntas la hora y pides el horario por escrito."
+    },
+    {
+     "id": "gate-b1-write-2",
+     "type": "TRANSLATE_WRITE",
+     "question": "Escribe un artículo corto o historia: un día difícil en el trabajo y cómo lo resolviste. 80 palabras o más. Incluye las palabras because, then y finally. Puedes empezar con «Last month, I had a difficult day…».",
+     "answer": "Last month, I had a very difficult day at work because two people were sick and many customers arrived at the same time. At first, I felt nervous, but then I made a simple plan with my team. Maria helped the customers, Jose prepared the orders, and I answered the phone and cleaned the tables. We worked slowly and helped each other, and nobody shouted. Finally, the day ended well and my boss thanked us. I learned that a calm plan and a good team can solve almost any problem.",
+     "accept": [
+      "Last month, I had a very difficult day at work because two people were sick and many customers arrived at the same time. At first, I felt nervous, but then I made a simple plan with my team. Maria helped the customers, Jose prepared the orders, and I answered the phone and cleaned the tables. We worked slowly and helped each other, and nobody shouted. Finally, the day ended well and my boss thanked us. I learned that a calm plan and a good team can solve almost any problem."
+     ],
+     "writeCheck": {
+      "minWords": 80,
+      "must": [
+       "because",
+       "then",
+       "finally"
+      ]
+     },
+     "reviewUnit": "u25",
+     "why": "Historia en orden: problema, qué hiciste después y cómo terminó. Ochenta palabras o más."
+    }
+   ]
+  },
+  {
+   "id": "listening",
+   "name": "Escuchar",
+   "minutes": 15,
+   "exercises": [
+    {
+     "id": "gate-b1-listen-1",
+     "type": "LISTEN_SELECT",
+     "question": "What time does the class start now?",
+     "say": "The class was at six, but the teacher changed it. Now we start at seven thirty.",
+     "options": [
+      {
+       "text": "6:00",
+       "correct": false
+      },
+      {
+       "text": "7:30",
+       "correct": true
+      },
+      {
+       "text": "8:30",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u28",
+     "why": "Escucha hasta el final: cambian de idea y la última hora manda."
+    },
+    {
+     "id": "gate-b1-listen-2",
+     "type": "LISTEN_SELECT",
+     "question": "How much is the final total?",
+     "say": "The phone is nine hundred dollars, and with fees the final total is one thousand four hundred fifty.",
+     "options": [
+      {
+       "text": "$900",
+       "correct": false
+      },
+      {
+       "text": "$1,450",
+       "correct": true
+      },
+      {
+       "text": "$80",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u26",
+     "why": "El total final con cargos es el precio de verdad."
+    },
+    {
+     "id": "gate-b1-listen-3",
+     "type": "LISTEN_SELECT",
+     "question": "What does the woman decide?",
+     "say": "I wanted the beach, but it is far and expensive today. Let's go to the park with the children.",
+     "options": [
+      {
+       "text": "The beach",
+       "correct": false
+      },
+      {
+       "text": "The park",
+       "correct": true
+      },
+      {
+       "text": "Stay home",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u21",
+     "why": "Cambian de idea al final: escucha la última decisión."
+    },
+    {
+     "id": "gate-b1-listen-4",
+     "type": "LISTEN_SELECT",
+     "question": "Why is the man late?",
+     "say": "Sorry, the train stopped for twenty minutes because of the rain, so I arrived late.",
+     "options": [
+      {
+       "text": "He slept late",
+       "correct": false
+      },
+      {
+       "text": "The train stopped",
+       "correct": true
+      },
+      {
+       "text": "Traffic",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u22",
+     "why": "Busca la razón: because te dice el porqué."
+    },
+    {
+     "id": "gate-b1-listen-5",
+     "type": "LISTEN_SELECT",
+     "question": "What must you never share?",
+     "say": "This is your bank. Never share the secret code we send to your phone, not even with us.",
+     "options": [
+      {
+       "text": "Your name",
+       "correct": false
+      },
+      {
+       "text": "Your secret code",
+       "correct": true
+      },
+      {
+       "text": "Your address",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u23",
+     "why": "Tu código secreto no se comparte con nadie."
+    },
+    {
+     "id": "gate-b1-listen-6",
+     "type": "LISTEN_SELECT",
+     "question": "When is the interview?",
+     "say": "Your interview is not on Monday. Please come on Wednesday at ten in the morning.",
+     "options": [
+      {
+       "text": "Monday 10",
+       "correct": false
+      },
+      {
+       "text": "Wednesday 10",
+       "correct": true
+      },
+      {
+       "text": "Wednesday 9",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u24",
+     "why": "La primera fecha es la trampa; la segunda es la buena."
+    },
+    {
+     "id": "gate-b1-listen-7",
+     "type": "LISTEN_SELECT",
+     "question": "How did the story end?",
+     "say": "He lost his wallet on the bus, but the driver found it and called him that night.",
+     "options": [
+      {
+       "text": "He never found it",
+       "correct": false
+      },
+      {
+       "text": "The driver found it",
+       "correct": true
+      },
+      {
+       "text": "He bought a new one",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u25",
+     "why": "El final de la historia guarda la respuesta."
+    },
+    {
+     "id": "gate-b1-listen-8",
+     "type": "LISTEN_SELECT",
+     "question": "What does the message ask you to do?",
+     "say": "Your account is locked. Touch the link now and write your password.",
+     "options": [
+      {
+       "text": "Touch the link",
+       "correct": false
+      },
+      {
+       "text": "Write your password",
+       "correct": false
+      },
+      {
+       "text": "It is a trap: do not touch it",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u27",
+     "why": "Mensaje que te apura a tocar un enlace: trampa. Entra por la app oficial."
+    },
+    {
+     "id": "gate-b1-listen-9",
+     "type": "LISTEN_SELECT",
+     "question": "Who brings the chairs?",
+     "say": "Maria orders the food, Jose brings the chairs, and Ana calls the guests.",
+     "options": [
+      {
+       "text": "Maria",
+       "correct": false
+      },
+      {
+       "text": "Jose",
+       "correct": true
+      },
+      {
+       "text": "Ana",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u28",
+     "why": "Nombre con tarea: escucha quién hace qué."
+    },
+    {
+     "id": "gate-b1-listen-10",
+     "type": "LISTEN_SELECT",
+     "question": "What does the buyer ask for?",
+     "say": "That price sounds good, but please put the final price in writing. I will decide tomorrow.",
+     "options": [
+      {
+       "text": "A discount today",
+       "correct": false
+      },
+      {
+       "text": "The price in writing",
+       "correct": true
+      },
+      {
+       "text": "Free delivery",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u29",
+     "why": "Precio por escrito y decide mañana, sin pelear."
+    },
+    {
+     "id": "gate-b1-listen-11",
+     "type": "LISTEN_SELECT",
+     "question": "What does the doctor say?",
+     "say": "This tea is not medicine. Please ask me before you stop your real medicine.",
+     "options": [
+      {
+       "text": "Stop your medicine",
+       "correct": false
+      },
+      {
+       "text": "Drink more tea",
+       "correct": false
+      },
+      {
+       "text": "Ask before stopping medicine",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u30",
+     "why": "Nunca pares tu medicina por un video. Pregunta a tu doctor."
+    },
+    {
+     "id": "gate-b1-listen-12",
+     "type": "LISTEN_SELECT",
+     "question": "Is the photo from today?",
+     "say": "The headline says today, but the photo is old, from two thousand nineteen.",
+     "options": [
+      {
+       "text": "Yes, today",
+       "correct": false
+      },
+      {
+       "text": "No, it is from 2019",
+       "correct": true
+      },
+      {
+       "text": "Nobody knows",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u31",
+     "why": "Foto vieja con titular de hoy: revisa fecha y fuente."
+    }
+   ]
+  },
+  {
+   "id": "speaking",
+   "name": "Hablar en pareja simulada",
+   "minutes": 12,
+   "exercises": [
+    {
+     "id": "gate-b1-speak-1",
+     "type": "SPEAK",
+     "question": "Parte 1 · Entrevista: Tell me about yourself and your work. What are you good at? Marco: respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "I am from my country and I live in New York. I work hard and I am good with people because I listen and I help. For example, at my job customers ask for me by name.",
+     "answer": "I am from my country and I live in New York. I work hard and I am good with people because I listen and I help. For example, at my job customers ask for me by name.",
+     "accept": [
+      "I am from my country and I live in New York. I work hard and I am good with people because I listen and I help. For example, at my job customers ask for me by name."
+     ],
+     "reviewUnit": "u32",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-b1-speak-2",
+     "type": "SPEAK",
+     "question": "Parte 2 · Describe la foto de tu trabajo por un minuto: In the photo, a man is working with his team. What do you see? How do you feel at work? Marco: respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "In the photo, I see a man working with his team in a busy kitchen. They look tired but happy because they help each other. At my work I feel the same: busy, but proud.",
+     "answer": "In the photo, I see a man working with his team in a busy kitchen. They look tired but happy because they help each other. At my work I feel the same: busy, but proud.",
+     "accept": [
+      "In the photo, I see a man working with his team in a busy kitchen. They look tired but happy because they help each other. At my work I feel the same: busy, but proud."
+     ],
+     "reviewUnit": "u28",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-b1-speak-3",
+     "type": "SPEAK",
+     "question": "Parte 3 · Decidan en pareja con Kelffren: a class on Saturday or Sunday? Talk about price and time, and decide together. Marco: respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "Saturday is cheaper, but I work on Saturday morning. Sunday is better for my family because we are free. How about Sunday at ten? We can decide together.",
+     "answer": "Saturday is cheaper, but I work on Saturday morning. Sunday is better for my family because we are free. How about Sunday at ten? We can decide together.",
+     "accept": [
+      "Saturday is cheaper, but I work on Saturday morning. Sunday is better for my family because we are free. How about Sunday at ten? We can decide together."
+     ],
+     "reviewUnit": "u29",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-b1-speak-4",
+     "type": "SPEAK",
+     "question": "Parte 4 · Conversación: Do you think learning English as an adult is hard? Why? Give an example from your life. Marco: respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "I think it is hard at first, but it is possible because we practice every day. For example, now I can talk with my boss and help my children at school.",
+     "answer": "I think it is hard at first, but it is possible because we practice every day. For example, now I can talk with my boss and help my children at school.",
+     "accept": [
+      "I think it is hard at first, but it is possible because we practice every day. For example, now I can talk with my boss and help my children at school."
+     ],
+     "reviewUnit": "u32",
      "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
     }
    ]
