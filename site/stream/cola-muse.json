@@ -1338,6 +1338,56 @@
    "url": "https://muse.ai/files/1271298526072844/2079510072758546/q6cxjzc67u5okmye85bu4ynz/alberson-pieza66-banco-cuenta-tanda66-ligero720.mp4",
    "sha256": "6d1ee1e1127ebb7da23b35ec39145c98ad7911c7fe21314060695a7ffb3e5c9a",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza67-20261216",
+   "tipo": "video",
+   "nombre": "Can I get a receipt: tu recibo sin P",
+   "titulo": "Can I get a receipt: tu recibo sin P",
+   "fecha": "2026-12-16T21:46:01.212873-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1497024489208814/bak7uxo8cqqu2xgndkq8uc6v/alberson-pieza67-tarjeta-recibo-tanda67-ligero720.mp4",
+   "sha256": "f279aae244308bc28082ca1cffd360d6090742b51bacb15cba1ae0a499f61ec1",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza68-20261216",
+   "tipo": "video",
+   "nombre": "Do you have a smaller size: tu talla clara",
+   "titulo": "Do you have a smaller size: tu talla clara",
+   "fecha": "2026-12-16T21:46:01.532630-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2443012183110065/s92ubdy14f990szpdmr3qkak/alberson-pieza68-tienda-talla-color-tanda68-ligero720.mp4",
+   "sha256": "09bc45a2c1f8de95683151ab56d16a49b2c997a47db0963f2ebd2ba2d7cd7d89",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza69-20261216",
+   "tipo": "video",
+   "nombre": "I want to return this: tu devolucion clara",
+   "titulo": "I want to return this: tu devolucion clara",
+   "fecha": "2026-12-16T21:46:01.896616-05:00",
+   "url": "https://muse.ai/files/1271298526072844/30151230667898455/ibllcjpws57iirxlj1zsy4j0/alberson-pieza69-devolver-cambiar-tanda69-ligero720.mp4",
+   "sha256": "51f3e5229853cf4d1e2c7bd2af3dc717b2c1acefd8dfe0884aaf04d05e6a3b6c",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza70-20261216",
+   "tipo": "video",
+   "nombre": "Where is the checkout: tu super claro",
+   "titulo": "Where is the checkout: tu super claro",
+   "fecha": "2026-12-16T21:46:02.039852-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1488492596582718/n4akp2npptjknwnymgvkuuz3/alberson-pieza70-supermercado-tanda70-ligero720.mp4",
+   "sha256": "1827a1fe9ea9d251c0e881f6fd1ea42df1fec3bc894ebb069528d0336d8af93d",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza71-20261216",
+   "tipo": "video",
+   "nombre": "Can you call me back: tu llamada clara",
+   "titulo": "Can you call me back: tu llamada clara",
+   "fecha": "2026-12-16T21:46:02.503849-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1483579940588700/40j0ddt37zxji2vx5rt8u4iu/alberson-pieza71-llamada-telefonica-tanda71-ligero720.mp4",
+   "sha256": "fa1dcca000e895bfc99cb193533d0ee5bd43a5c4aab5bbcc1f13573b99eb56ab",
+   "modo": "bolsa"
   }
  ]
 }
