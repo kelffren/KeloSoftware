@@ -1,0 +1,30 @@
+{
+  "task": "20261217-muse-kelolingo-liga-escudos-completos",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-liga-escudos-completos",
+  "base": "dc84b2cda1b5052e753a6ee82de7cc3131e5e087",
+  "summary": "Pulido de la liga (orden fundador 2026-12-17 02:41 ET): escudos con nombre COMPLETO en cinta crema (BRONX/HARLEM/QUEENS/BROOKLYN/MANHATTAN, fuente por largo + textLength suave, nunca BRON/HARL/MANH), podio con nombre en dos líneas limpias (nombre + de dónde, nunca «…»), Kelffren del héroe a tamaño digno (62) de pie junto al cofre de ascenso sin parecer parado sobre él, copa como insignia bajo el escudo sin tapar la cinta, escudos de escalera más grandes. Tests 47/47, capturas 390x844 miradas (liga + hoja de recursos, nada cortado). Sonidos Madera/login/Árbol intactos, lección sin scroll intacta (diff solo site/lingo + tests).",
+  "paths": [
+    "site/lingo/index.html",
+    "site/lingo/juice.css",
+    "site/lingo/league-art.mjs",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-liga-escudos-completos/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-denso-25"
+  ],
+  "next": "Ciclo 26: B1 Unidad 30 (salud con detalle); sin voz clon",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-17T09:05:12.000Z",
+  "previous": null
+}

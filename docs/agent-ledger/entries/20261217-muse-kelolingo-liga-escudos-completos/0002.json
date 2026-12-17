@@ -1,0 +1,42 @@
+{
+  "task": "20261217-muse-kelolingo-liga-escudos-completos",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-liga-escudos-completos",
+  "base": "dc84b2cda1b5052e753a6ee82de7cc3131e5e087",
+  "summary": "Pulido de la liga (orden fundador 2026-12-17 02:41 ET): escudos con nombre COMPLETO en cinta crema (BRONX/HARLEM/QUEENS/BROOKLYN/MANHATTAN, fuente por largo + textLength suave, nunca BRON/HARL/MANH), podio con nombre en dos líneas limpias (nombre + de dónde, nunca «…»), Kelffren del héroe a tamaño digno (62) de pie junto al cofre de ascenso sin parecer parado sobre él, copa como insignia bajo el escudo sin tapar la cinta, escudos de escalera más grandes. Tests 47/47, capturas 390x844 miradas (liga + hoja de recursos, nada cortado). Sonidos Madera/login/Árbol intactos, lección sin scroll intacta (diff solo site/lingo + tests).",
+  "paths": [
+    "site/lingo/index.html",
+    "site/lingo/juice.css",
+    "site/lingo/league-art.mjs",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-liga-escudos-completos/"
+  ],
+  "changes": [
+    "site/lingo/league-art.mjs: escudo con cinta y nombre completo (textLength por largo)",
+    "site/lingo/render.mjs: podio nombre+origen dos líneas, héroe escudo 70/Kelffren 62/cofre separado, escalera 52/46",
+    "site/lingo/juice.css: podio sin ellipsis, copa insignia bajo escudo, fila recompensa",
+    "site/lingo/main.mjs + index.html: cache liga-2",
+    "tests/kelolingo.test.mjs: nombres completos, podio sin «…», Kelffren 62 (47/47)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "47/47 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-denso-25"
+  ],
+  "next": "Ciclo 26: B1 Unidad 30 (salud con detalle); sin voz clon",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-17T09:05:12.000Z",
+  "previous": "2f2c360942dedd1f65435bec50b0caff6f0d234c42fc1bbe7a9e8f011e153eb2"
+}

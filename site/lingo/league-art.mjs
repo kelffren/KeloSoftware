@@ -14,12 +14,19 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 /** Escudo de liga: madera oscura, banda del barrio y estrella KELO. */
 export function shieldSVG(level = 0, size = 54) {
   const a = LEAGUE_ART[Math.max(0, Math.min(4, level))];
-  return `<svg class="kl-shield" width="${size}" height="${Math.round(size * 1.12)}" viewBox="0 0 60 68" role="img" aria-label="Escudo Liga ${a.name}">
-    <path d="M30 3 54 10v22c0 16-10 27-24 33C16 59 6 48 6 32V10Z" fill="${a.dark}"/>
-    <path d="M30 7.5 50 13.5V32c0 13.5-8.4 23-20 28.4C18.4 55 10 45.5 10 32V13.5Z" fill="${a.main}"/>
-    <path d="M10 24h40v7H10z" fill="${a.light}" opacity=".85"/>
-    <path d="m30 15 2.5 5.2 5.7.7-4.2 4 1.1 5.6L30 27.8l-5.1 2.7 1.1-5.6-4.2-4 5.7-.7Z" fill="#fff7e6"/>
-    <text x="30" y="50" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff7e6" font-family="inherit">${a.name.slice(0, 4).toUpperCase()}</text></svg>`;
+  // Nombre COMPLETO en cinta crema sobre el escudo (pulido 2026-12-17):
+  // nunca BRON/HARL/MANH; fuente según largo + textLength suave para que
+  // BRONX/HARLEM/QUEENS/BROOKLYN/MANHATTAN quepan sin deformar feo.
+  const fs = { Bronx: 12, Harlem: 11, Queens: 11, Brooklyn: 9.8, Manhattan: 9.2 }[a.name];
+  const tl = { Bronx: 40, Harlem: 44, Queens: 44, Brooklyn: 52, Manhattan: 56 }[a.name];
+  return `<svg class="kl-shield" width="${size}" height="${Math.round(size * .81)}" viewBox="0 0 84 68" role="img" aria-label="Escudo Liga ${a.name}">
+    <path d="M42 3 66 10v22c0 16-10 27-24 33C28 59 18 48 18 32V10Z" fill="${a.dark}"/>
+    <path d="M42 7.5 62 13.5V32c0 13.5-8.4 23-20 28.4C30.4 55 22 45.5 22 32V13.5Z" fill="${a.main}"/>
+    <path d="M22 24h40v7H22z" fill="${a.light}" opacity=".85"/>
+    <path d="m42 15 2.5 5.2 5.7.7-4.2 4 1.1 5.6L42 27.8l-5.1 2.7 1.1-5.6-4.2-4 5.7-.7Z" fill="#fff7e6"/>
+    <path d="M4 42.5h10v11H4l4-5.5Z" fill="${a.dark}"/><path d="M80 42.5H70v11h10l-4-5.5Z" fill="${a.dark}"/>
+    <rect x="10" y="39.5" width="64" height="15.5" rx="3" fill="#fff7e6" stroke="${a.dark}" stroke-width="1.6"/>
+    <text x="42" y="50.8" text-anchor="middle" font-size="${fs}" font-weight="900" letter-spacing=".4" textLength="${tl}" lengthAdjust="spacingAndGlyphs" fill="#3a2410" font-family="inherit">${a.name.toUpperCase()}</text></svg>`;
 }
 
 /** Copa KELO madera/oro con asas y base. */

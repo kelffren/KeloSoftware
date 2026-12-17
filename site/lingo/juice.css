@@ -554,3 +554,15 @@ html:has(.kl-lesson),body:has(.kl-lesson){height:100vh;height:100dvh;overflow:hi
 .kl-league-screen .kl-podium-col.is-rank3 .kl-podium-step{height:24px}
 .kl-league-panel .kl-league{max-height:252px}
 .kl-league-reward .kc-kelito{margin-bottom:-6px}
+
+/* ===== LIGA pulido escudos completos (2026-12-17) ===== */
+.kl-league-hero{align-items:center;gap:8px}
+.kl-league-hero-art{position:relative;padding-bottom:20px}
+.kl-league-hero-cup{position:absolute;left:-4px;bottom:-4px;line-height:0;filter:drop-shadow(0 2px 3px rgba(90,55,0,.35))}
+.kl-league-reward{gap:4px}
+.kl-league-reward .kc-kelito{margin-bottom:0}
+.kl-league-reward-row{display:flex;align-items:center;gap:4px;text-align:left;line-height:1.15}
+.kl-podium-name{display:grid;gap:0;justify-items:center;white-space:normal;overflow:visible;text-overflow:clip;min-height:44px;align-content:start;line-height:1.15}
+.kl-podium-name b{font-size:14px}
+.kl-podium-name small{font-size:11px;font-weight:700;color:var(--ink-soft);text-wrap:balance}
+.kl-ladder-step small{white-space:nowrap}

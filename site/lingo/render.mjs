@@ -8,7 +8,7 @@
 import { city, stamps, suggested, turn, choiceOrder, nextStop } from './city.mjs?v=city-1';
 import { MEMORY_ROUNDS } from './content.mjs?v=city-1';
 import { characterHTML, chestHTML, moodFor, artURL } from './cast.mjs';
-import { shieldSVG, trophySVG, medalSVG, avatarHTML, chestRewardSVG, LEAGUE_ART } from './league-art.mjs?v=liga-1';
+import { shieldSVG, trophySVG, medalSVG, avatarHTML, chestRewardSVG, LEAGUE_ART } from './league-art.mjs?v=liga-2';
 import * as E from './engine.mjs?v=city-1';
 import * as P from './pressure.mjs?v=presion-1';
 import { companionHTML, reactionFor } from './companion.mjs';
@@ -83,8 +83,11 @@ export function starsHTML(accuracy) {
 export function podiumHTML(rows) {
   const top = (rows || []).slice(0, 3);
   if (top.length < 3) return '';
+  // Nombre en dos líneas limpias (nombre + de dónde), nunca cortado con «…».
+  const nameHTML = name => { const m = String(name).match(/^(\S+)\s+(.+)$/);
+    return m ? `<b>${esc(m[1])}</b><small>${esc(m[2])}</small>` : `<b>${esc(name)}</b>`; };
   return `<div class="kl-podium">${[top[1], top[0], top[2]].map(r =>
-    `<div class="kl-podium-col is-rank${r.rank}${r.me ? ' is-me' : ''}">${r.rank === 1 ? trophySVG(46) : medalSVG(r.rank, 30)}${avatarHTML(r.name, r.rank, r.me)}<span class="kl-podium-name">${esc(r.name)}</span><span class="kl-podium-xp">${r.xp} XP</span><span class="kl-podium-step">${r.rank}</span></div>`).join('')}</div>`;
+    `<div class="kl-podium-col is-rank${r.rank}${r.me ? ' is-me' : ''}">${r.rank === 1 ? trophySVG(46) : medalSVG(r.rank, 30)}${avatarHTML(r.name, r.rank, r.me)}<span class="kl-podium-name" title="${esc(r.name)}">${nameHTML(r.name)}</span><span class="kl-podium-xp">${r.xp} XP</span><span class="kl-podium-step">${r.rank}</span></div>`).join('')}</div>`;
 }
 
 /** Botón de silencio de efectos (usa state.muted, ya persistido). Pulsado = silenciado. */
@@ -594,7 +597,7 @@ export function leaguesHTML(state, now = new Date()) {
   const top3xp = table.rows[2] ? table.rows[2].xp + 1 : 0;
   const close = new Date(now); close.setDate(close.getDate() + ((7 - close.getDay()) % 7)); close.setHours(23, 59, 59, 999);
   const ms = Math.max(0, close - now), dd = Math.floor(ms / 864e5), hh = Math.floor(ms / 36e5) % 24;
-  const ladder = E.LEAGUES.map((l, i) => `<span class="kl-ladder-step${i === table.level ? ' is-now' : ''}${i < table.level ? ' is-done' : ''}" title="${esc(l)}">${shieldSVG(i, i === table.level ? 40 : 30)}<small>${LEAGUE_ART[i].name}</small></span>`).join('<span class="kl-ladder-arrow">›</span>');
+  const ladder = E.LEAGUES.map((l, i) => `<span class="kl-ladder-step${i === table.level ? ' is-now' : ''}${i < table.level ? ' is-done' : ''}" title="${esc(l)}">${shieldSVG(i, i === table.level ? 52 : 46)}<small>${LEAGUE_ART[i].name}</small></span>`).join('<span class="kl-ladder-arrow">›</span>');
   const rowHTML = r => `<li class="kl-league-row ${r.me ? 'is-me' : ''} ${r.rank <= 3 ? 'is-promo' : ''} ${r.rank >= 9 ? 'is-danger' : ''}">
     <span class="kl-rank">${medalSVG(r.rank, 26)}</span>${avatarHTML(r.name, r.rank, r.me)}
     <span class="kl-league-name">${esc(r.name)}${r.me ? ' <b class="kl-you-tag">TÚ</b>' : ''}<small>${icon('flame')} ${r.streak || 0} días</small></span>
@@ -606,12 +609,12 @@ export function leaguesHTML(state, now = new Date()) {
   const body = `<section class="kl-screen kl-league-screen">
     ${leagueResultHTML(state)}
     <div class="kl-league-hero">
-      <div class="kl-league-hero-art">${shieldSVG(table.level, 50)}${trophySVG(48)}</div>
-      <div class="kl-league-hero-txt"><p class="kl-eyebrow">Liga semanal · domingo</p>
+      <div class="kl-league-hero-art">${shieldSVG(table.level, 70)}<span class="kl-league-hero-cup">${trophySVG(34)}</span></div>
+      <div class="kl-league-hero-txt"><p class="kl-eyebrow">Liga semanal</p>
       <h1>${esc(table.league)}</h1>
       <p class="kl-league-sub">Vas <b>#${table.myRank}</b> con <b>${me?.xp || 0} XP</b> · quedan <b>${dd}d ${hh}h</b></p>
       <p class="kl-league-gap">${table.myRank === 1 ? '🏆 ¡Vas primero! Defiende la copa.' : `Te faltan <b>${next.xp - me.xp + 1} XP</b> para pasar a ${esc(next.name)}${table.myRank > 3 ? ` · <b>${Math.max(0, top3xp - me.xp)} XP</b> para el top 3` : ' · estás en zona de ascenso'}`}</p></div>
-      <div class="kl-league-reward">${characterHTML('kelito', { size: 34, mood: 'cheer' })}${chestRewardSVG(40)}<small>Ascenso<br><b>+20 gemas</b></small></div>
+      <div class="kl-league-reward">${characterHTML('kelito', { size: 62, mood: 'cheer' })}<span class="kl-league-reward-row">${chestRewardSVG(34)}<small>Ascenso<br><b>+20 gemas</b></small></span></div>
     </div>
     <div class="kl-ladder" aria-label="Escalera de ligas Bronx a Manhattan">${ladder}</div>
     ${podiumHTML(table.rows)}
