@@ -1588,6 +1588,56 @@
    "url": "https://muse.ai/files/1271298526072844/1522601273089195/q7lm5iygvz4tl6aqanxiq594/alberson-pieza26-sustituida-ligero720.mp4",
    "sha256": "35b293d9527a99f2ef14a6da9c15c010cef0285cb8fd159f58842fd69cc62079",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza76-20261216",
+   "tipo": "video",
+   "nombre": "My children go to school here: tu familia clara",
+   "titulo": "My children go to school here: tu familia clara",
+   "fecha": "2026-12-17T18:35:47.923534-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1210000331472373/fgc3vxz4qman0li9vhnlaei7/alberson-pieza76-sustituida-ligero720.mp4",
+   "sha256": "bd7afc1e539e85f6249a4bc28a8e4c3cf8e6e375207e90b28fa20ef584ff4665",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza77-20261216",
+   "tipo": "video",
+   "nombre": "He's eight years old: tu edad sin has",
+   "titulo": "He's eight years old: tu edad sin has",
+   "fecha": "2026-12-17T18:35:47.923534-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1698000015202773/txalvjeamgbbr48szl7r2dqc/alberson-pieza77-sustituida-ligero720.mp4",
+   "sha256": "7202302e71121a2e03989cc2cedf22001467f4bd1e3668356fa65f86a1a695af",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza78-20261216",
+   "tipo": "video",
+   "nombre": "This one is cheaper and better: tu precio claro",
+   "titulo": "This one is cheaper and better: tu precio claro",
+   "fecha": "2026-12-17T18:35:47.923534-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1481748607463950/5gbkh7bek3f0urzrxopvwel5/alberson-pieza78-sustituida-ligero720.mp4",
+   "sha256": "b494bdc7770ef7f51f2338a26fbdd1b246390a98c66bdcc79aa89617bb74ae91",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza79-20261216",
+   "tipo": "video",
+   "nombre": "I went and bought it yesterday: tu ayer claro",
+   "titulo": "I went and bought it yesterday: tu ayer claro",
+   "fecha": "2026-12-17T18:35:47.923534-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1740248970768207/hfjmmllzlfdedb0sao9pgbpu/alberson-pieza79-sustituida-ligero720.mp4",
+   "sha256": "9174998d13f01ab7fa8da2c2eefaaf592c7fd19c9c92531b0714a15e594e92e0",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza80-20261216",
+   "tipo": "video",
+   "nombre": "I will call you tomorrow: tu manana claro",
+   "titulo": "I will call you tomorrow: tu manana claro",
+   "fecha": "2026-12-17T18:35:47.923534-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2005528397087804/hzzriyg63f3hds5d0qd8e9vp/alberson-pieza80-sustituida-ligero720.mp4",
+   "sha256": "d22781c7859c77266b51c6540a735a0cdeed0783ee824bd95dd85afbd3a8bae7",
+   "modo": "bolsa"
   }
  ]
 }
