@@ -18,6 +18,7 @@ import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xp
 import { placementQuestions, placementResult } from './onboarding.mjs';
 import { track as trackEvent } from './offer.mjs';
 import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=pack-12'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
+import * as P from './pressure.mjs?v=presion-1'; // Presión + contador promedio (2026-12-17)
 
 const root = document.getElementById('app');
 // Dentro de Academy (iframe ?embed=1) la barra de Lingo pasa arriba para no apilar dos docks inferiores.
@@ -91,6 +92,7 @@ function animateCounts(scope = root) {
 }
 
 function go(name) {
+  stopPressure();
   stopVoice(window);
   session = null; view = name;
   E.regenHearts(state); E.settleLeague(state); E.refreshDay(state); E.collectRewards(state); save();
@@ -168,10 +170,11 @@ function startLesson(lessonId) {
   const found = lessonById.get(lessonId); if (!found) return;
   const { lesson, unit } = found;
   const practice = !!state.lessonsDone[lessonId];
-  if (!practice && !E.canStartLesson(state)) { show(R.auroraHTML() + R.noHeartsHTML(state)); return; }
+  // Primera pasada sin corazones (cero absoluto): se puede empezar aunque no queden.
   session = {
     queue: lesson.exercises.map(e => e.id), index: 0, lessonId, unitId: unit.id,
-    practice, review: false, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0,
+    practice, firstPass: !practice, review: false, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0,
+    startedAt: null, bonusSecs: 0, target: P.targetSeconds(lesson, state.lessonTimes?.[lessonId]),
     ui: {}, ...E.resumeLesson(state, lesson),
   };
   if (session.index === session.queue.length) { finishSession(); return; }
@@ -227,6 +230,54 @@ function answerReady() {
   if (ex.type === 'SPEAK') return ui.spoke === true;
   return false;
 }
+// --- Presión 2026-12-17: cuenta atrás adaptativa + contador promedio ---
+let pressureRaf = 0;
+function stopPressure() { cancelAnimationFrame(pressureRaf); pressureRaf = 0; if (session) session.pressure = null; }
+const pressureEligible = () => !!(session?.lessonId && !session.exam && !session.gate);
+function paintAvg() {
+  if (!pressureEligible()) return;
+  const fill = root.querySelector('[data-role="avg-fill"]'); if (!fill) return;
+  const target = session.target.secs;
+  const elapsed = session.startedAt ? (performance.now() - session.startedAt) / 1000 : 0;
+  const frac = elapsed / target;
+  fill.className = frac > 1 ? 'is-over' : frac > 0.85 ? 'is-warn' : '';
+  fill.style.width = Math.min(100, frac * 100) + '%';
+  root.querySelector('[data-role="avg-you"]').textContent = P.fmtClock(elapsed);
+  const note = root.querySelector('[data-role="avg-note"]');
+  if (note) note.innerHTML = frac > 1
+    ? `🔴 Te pasaste del objetivo por <b>${P.fmtClock(elapsed - target)}</b>: el cofre final va a la mitad (🪙${P.CHEST_GEMS / 2} en vez de 🪙${P.CHEST_GEMS}).`
+    : frac > 0.85 ? `🟠 Casi en el objetivo: te quedan <b>${P.fmtClock(target - elapsed)}</b> para el cofre entero 🪙${P.CHEST_GEMS}.`
+    : `🟢 Vas por delante: te quedan <b>${P.fmtClock(target - elapsed)}</b>. Termina dentro de ${P.fmtClock(target)} y el cofre es entero 🪙${P.CHEST_GEMS}.`;
+}
+function startPressure(secs) {
+  stopPressure();
+  const totalMs = secs * 1000;
+  session.pressure = { totalMs, remainMs: totalMs, last: performance.now(), lastTouch: performance.now(), lastTick: -1 };
+  const loop = now => {
+    const pr = session?.pressure; if (!pr || session.ui.reveal) return;
+    const dt = now - pr.last; pr.last = now;
+    if (!document.hidden) pr.remainMs -= dt * P.idleSpeed(now - pr.lastTouch, pr.totalMs);
+    const frac = Math.max(0, pr.remainMs / pr.totalMs), sec = Math.ceil(pr.remainMs / 1000);
+    const cls = P.pressureClass(frac);
+    const ring = root.querySelector('[data-role="ring"]'), fill = root.querySelector('[data-role="tfill"]');
+    if (ring && fill) {
+      ring.className = 'kl-ring ' + cls;
+      ring.style.background = `conic-gradient(currentColor ${frac * 360}deg,#f3e5c3 0)`;
+      fill.className = cls; fill.style.width = (frac * 100) + '%';
+      root.querySelector('[data-role="tnum"]').textContent = sec;
+      root.querySelector('.kl-lesson')?.classList.toggle('is-danger', cls === 'is-danger');
+      const pace = root.querySelector('[data-role="pace"]'), hint = root.querySelector('[data-role="thint"]');
+      if (cls === 'is-danger' && pace) { pace.innerHTML = '🔴 ¡Se acaba! <small>· toca ya</small>'; if (hint) hint.textContent = 'El reloj se puso rojo: decide ahora.'; }
+      else if (P.idleSpeed(now - pr.lastTouch, pr.totalMs) > 1.25 && pace) pace.innerHTML = '⏳ Se aprieta… <small>· no te quedes sin tocar</small>';
+      if (cls === 'is-danger' && sec !== pr.lastTick) { pr.lastTick = sec; sounds.tap(); } // tick Madera
+    }
+    paintAvg();
+    if (pr.remainMs <= 0) { doCheck(true); return; }
+    pressureRaf = requestAnimationFrame(loop);
+  };
+  pressureRaf = requestAnimationFrame(loop);
+}
+
 function paintExercise(feedback = null) {
   const ex = currentExercise();
   if (!feedback && ex) try{window.KeloArbolBus?.registrarVista(ex.say||ex.answer||(ex.pairs?ex.pairs.map(q=>q.en).join(' '):''),'KeloLingo')}catch(e){} // 🌳 verla la descubre
@@ -240,8 +291,19 @@ function paintExercise(feedback = null) {
   const tip = !feedback && session.index === 0 && lesson?.tip ? `<details class="kl-tip"><summary>Pista de la escena</summary>${R.levelBadgeHTML(lesson.level)}<p>${R.esc(lesson.explica || lesson.tip)}</p><button type="button" class="kl-btn kl-btn-ghost kl-explica-btn" data-action="listen-explica" data-lesson="${lesson.id}">Escuchar la explicación</button></details>` : '';
   const ready = answerReady();
   if (textMode && isListening(ex)) session.ui.usedText = true;
+  // Enseñar sin presión primero: el primer ejercicio lleva la oración usable
+  // HOY y no tiene reloj; la presión entra al practicar lo enseñado.
+  const teach = pressureEligible() && session.index === 0 && !feedback;
+  const secs = pressureEligible() && !teach && !feedback
+    ? P.decisionSeconds(ex, session.index, new Set(session.queue).size, { combo: session.combo, bonus: session.bonusSecs || 0 }) : 0;
+  if (pressureEligible() && !teach && !session.startedAt) session.startedAt = performance.now();
+  const pressureBlock = pressureEligible()
+    ? R.averageHTML(session.target.secs) + (teach ? R.teachHTML(lesson) : feedback ? '' : R.pressureHTML(secs, { heartAtStake: P.heartAtStake(session) }))
+    : '';
   const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check${ready ? '' : ' is-wait'}" data-action="check">${ready ? 'Comprobar' : ex.type === 'SPEAK' ? 'Dilo en voz alta' : ex.type.endsWith('_WRITE') ? 'Escribe la respuesta' : ex.type === 'ORDER' ? 'Ordena las palabras' : ex.type === 'MATCH' ? 'Forma las parejas' : 'Elige una respuesta'}</button></div>`;
-  show(`${R.auroraHTML()}<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}${R.comboMeterHTML(session.combo)}<div class="kl-lesson-body">${session.memory || textMode ? '' : companion}${tip}<div class="kl-challenge">${R.exerciseHTML(ex, { ...session.ui, textMode: textMode || session.ui.usedText })}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
+  show(`${R.auroraHTML()}<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}${pressureBlock}${R.comboMeterHTML(session.combo)}<div class="kl-lesson-body">${session.memory || textMode ? '' : companion}${tip}<div class="kl-challenge">${R.exerciseHTML(ex, { ...session.ui, textMode: textMode || session.ui.usedText })}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
+  paintAvg();
+  if (secs) { session.bonusSecs = 0; startPressure(secs); } else stopPressure();
   if (feedback) root.querySelector('[data-action="next"]')?.focus({ preventScroll: true });
   else if (isListening(ex) && !textMode && !session.ui.prompted) { session.ui.prompted = true; speakPrompt(); }
 
@@ -318,8 +380,10 @@ function startSpeaking() {
   } catch { session.ui.listening = false; paintExercise(); }
 }
 
-function doCheck() {
+function doCheck(timeout = false) {
   if (!session || session.ui.reveal) return;
+  const remainFrac = session.pressure ? Math.max(0, session.pressure.remainMs / session.pressure.totalMs) : 1;
+  stopPressure();
   const ex = currentExercise(); if (!ex) return;
   const ui = session.ui;
   let given, ready = true;
@@ -329,15 +393,17 @@ function doCheck() {
   else if (ex.type === 'ORDER') { given = ui.order || []; if (given.length !== ex.tokens.length) ready = false; }
   else if (ex.type === 'MATCH') { given = Object.keys(ui.matched || {}).sort((a, b) => a - b).map(i => ui.matched[i]); if (given.length !== ex.pairs.length) ready = false; }
   else if (ex.type === 'SPEAK') { given = ui.transcript && ui.spokeViaMic ? ui.transcript : true; if (!ui.spoke) ready = false; }
-  if (!ready) { sounds.locked(); root.querySelector('.kl-challenge')?.classList.add('is-need'); return; }
+  if (!ready && !timeout) { sounds.locked(); root.querySelector('.kl-challenge')?.classList.add('is-need'); return; }
+  if (timeout) given = null; // se acabó el tiempo: cuenta como fallo, suena la correcta y sigue
 
   stopVoice(window);
   sounds.check();
-  const ok = checkAnswer(ex, given);
+  const ok = !timeout && checkAnswer(ex, given);
   try{window.KeloArbolBus?.(ok?window.KeloArbolBus.registrarAcierto(ex.say||ex.answer||(ex.pairs?ex.pairs.map(q=>q.en).join(' '):''),'KeloLingo'):window.KeloArbolBus.registrarFallo(ex.say||ex.answer||'','KeloLingo'))}catch(e){} // 🌳
   session.attempts += 1;
   const firstTry = !(session.failedIds ??= new Set()).has(ex.id);
-  const result = E.recordAnswer(state, { ...ex, lessonId: session.lessonId || ex.lessonId }, ok, { practice: session.practice || ((textMode || ui.usedText) && isListening(ex) && !ok), now: new Date() });
+  const heartLoss = pressureEligible() ? P.heartAtStake(session) && !((textMode || ui.usedText) && isListening(ex)) : undefined;
+  const result = E.recordAnswer(state, { ...ex, lessonId: session.lessonId || ex.lessonId }, ok, { practice: session.practice || ((textMode || ui.usedText) && isListening(ex) && !ok), heartLoss, now: new Date() });
   session.xp += result.xpGained;
   if (ok) {
     session.combo += 1;
@@ -349,8 +415,8 @@ function doCheck() {
     if (result.heartLost) sounds.heartLost(); else sounds.wrong();
     try { navigator.vibrate?.([12, 36, 12]); } catch {}
     if (!session.errors.find(e => e.id === ex.id)) session.errors.push(ex);
-    if (!session.practice) {
-      // El ejercicio fallado vuelve al final de la cola de esta sesión (mini-repaso inmediato).
+    if (session.lessonId) {
+      // El ejercicio fallado vuelve al final de la cola (rescate): sigues sin bloquearte.
       session.queue.push(ex.id);
     }
   }
@@ -362,7 +428,9 @@ function doCheck() {
   E.checkpoint(state, session);
   save();
   ui.reveal = true;
-  const fb = { ok, combo: session.combo };
+  const fast = ok && pressureEligible() && session.index > 0 && remainFrac > 0.5;
+  if (fast) session.bonusSecs = 2; // acierto rápido: racha + bonus de tiempo
+  const fb = { ok, combo: session.combo, timeout, heartLost: result.heartLost, fast };
   paintExercise(fb);
   if (ok) {
     const said = spokenAnswer(ex);
@@ -377,11 +445,19 @@ function doCheck() {
   // Corazón perdido (v4): el primer corazón vacío se encoge/roto en CSS.
   if (!ok && result.heartLost) root.querySelector('.kl-hearts .kl-heart.is-empty')?.classList.add('is-lost');
   // Rellena la respuesta correcta visible en el pie cuando falló.
+  if (!ok && timeout) {
+    const said = spokenAnswer(ex);
+    if (said) setTimeout(() => { if (session?.ui === ui && ui.reveal) speak(window, said, { lang: 'en-US' }).catch(() => {}); }, state.muted ? 0 : 350);
+  }
+  if (!ok && result.heartLost) {
+    const m = document.createElement('div'); m.className = 'kl-minus-heart'; m.textContent = '−1 ❤️'; document.body.appendChild(m);
+    setTimeout(() => m.remove(), 1300);
+  }
   if (!ok) {
     const slot = root.querySelector('.kl-correct-answer');
     if (slot) slot.textContent = ex.type === 'MATCH' ? ex.pairs.map(p => `${p.en} = ${p.es}`).join(' · ')
       : ex.type === 'TRUE_FALSE' ? (ex.answer ? 'Verdadero' : 'Falso')
-      : (ex.options?.find(o => o.correct)?.text || ex.answer || '');
+      : ex.type === 'ORDER' ? (ex.answer || ex.tokens.join(' ')) : (ex.options?.find(o => o.correct)?.text || ex.answer || '');
   }
 }
 
@@ -419,12 +495,13 @@ function doNext() {
     if (session !== active) return;
     session.index += 1; session.ui = {};
     if (session.index >= session.queue.length) { finishSession(); return; }
-    if (!session.practice && state.hearts <= 0 && session.index < session.queue.length) { finishSession(true); return; }
+    if (P.heartAtStake(session) && state.hearts <= 0 && session.index < session.queue.length) { finishSession(true); return; }
     paintExercise();
   }, { sounds });
 }
 
 function finishSession(outOfHearts = false) {
+  stopPressure();
   const s = session; session = null;
   if (s.memory) {
     state.memoryOffset = (s.offset + s.queue.length) % MEMORY_ROUNDS.length;
@@ -440,12 +517,16 @@ function finishSession(outOfHearts = false) {
     show(R.auroraHTML() + R.noHeartsHTML(state));
     return;
   }
-  let unitJustCompleted = false, gems = s.gems;
+  let unitJustCompleted = false, gems = s.gems, chest = null;
   if (s.lessonId && !s.review) {
     const { lesson, unit } = lessonById.get(s.lessonId);
     const wasComplete = E.unitComplete(COURSE, unit, state);
     const perfect = s.errors.length === 0;
-    const res = E.completeLesson(state, lesson, { perfect, practice: s.practice, now: new Date() });
+    const elapsed = Math.max(s.startedAt ? (performance.now() - s.startedAt) / 1000 : 0,
+      s.target.secs * Math.min(1, s.index / Math.max(1, new Set(s.queue).size))); // retomada: no regala el cofre
+    chest = P.chestResult(elapsed, s.target.secs);
+    const res = E.completeLesson(state, lesson, { perfect, practice: s.practice, chest, elapsedSecs: elapsed, now: new Date() });
+    chest = { ...chest, claimed: res.chestClaimed };
     if (!s.practice) delete state.resume;
     gems += res.gemsGained;
     earnLessonGold(s.lessonId); // oro RPG por estudiar (tope diario en servidor)
@@ -470,7 +551,7 @@ function finishSession(outOfHearts = false) {
     lessonId: s.lessonId || (s.gate ? 'gate-' + s.gate : s.exam ? 'exam' : s.memory ? 'memory' : 'review'), practice: s.practice, memory: !!s.memory, exam: !!s.exam, xp: s.xp, gems,
     accuracy, errors: s.errors, gate: s.gate ? { level: s.gate, ...gateScore(LEVEL_GATES.find(g => g.level === s.gate), s.gateResults || {}) } : null, perfect: s.errors.length === 0, unitJustCompleted, courseComplete: E.courseComplete(COURSE, state),
     memoryEnd: s.offset + s.queue.length, memorySize: s.queue.length, restored: s.restored,
-    nextLesson: next?.lesson, tomorrow, nextMission: E.dailyMissions(state).find(m => !m.done), missionGems,
+    nextLesson: next?.lesson, tomorrow, chest, nextMission: E.dailyMissions(state).find(m => !m.done), missionGems,
   }, new Date()));
   if (unitJustCompleted || s.errors.length === 0) sounds.levelUp(); else sounds.finish();
   celebrateDay(s);
@@ -516,6 +597,7 @@ function reply(choice) {
   }
 }
 
+root.addEventListener('pointerdown', () => { if (session?.pressure) session.pressure.lastTouch = performance.now(); }, true);
 root.addEventListener('click', ev => {
   if (ev.target.closest('[data-action="speak-mic"]')) {
     stopVoice(window);
@@ -624,6 +706,7 @@ root.addEventListener('change', ev => {
 });
 
 root.addEventListener('input', ev => {
+  if (session?.pressure) session.pressure.lastTouch = performance.now();
   if (!session || !ev.target.matches?.('[data-role="write-input"]')) return;
   session.ui.typed = ev.target.value;
   const counter = root.querySelector('[data-role="word-count"]');
