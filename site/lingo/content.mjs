@@ -610,6 +610,32 @@ export const CURRICULUM = [
       [['rumor', 'rumor, historia que nadie ha probado', 'RÚ-mor'], ['gossip', 'chisme, hablar de otros sin prueba', 'GÓ-sip'], ['spread a rumor', 'pasar un rumor a más gente', 'SPRED a RÚ-mor'], ['check the facts', 'revisar los hechos, buscar la verdad', 'CHEK da FAKTS'], ['the whole truth', 'toda la verdad, sin esconder nada', 'da JÓUL TRUZ'], ['make up a story', 'inventar una historia falsa', 'MÉIK AP a STÓ-ri'], ['hurt someone', 'hacer daño a alguien', 'JERT SÁM-uan'], ['say you are sorry', 'pedir perdón de verdad', 'SÉI yu ar SÓ-ri']],
       [['Do not spread a rumor about anyone', 'No pases un rumor sobre nadie', 'du NOT SPRED a RÚ-mor a-BÁUT É-ni-uan'], ['I need to check the facts first', 'Necesito revisar los hechos primero', 'ai NID tu CHEK da FAKTS FÉRST'], ['I am sorry I made up that story', 'Perdón por inventar esa historia', 'ai am SÓ-ri ai MÉID AP dat STÓ-ri']]),
   ], 'B1'),
+  // Unidad 26 · B1: dinero y presupuesto, preparación invisible:
+  // LISTEN = precios, pagos y ofertas con trampa (B1 Preliminary);
+  // SELECT/ASSIST = leer cuentas, correos del banco y ofertas;
+  // ORDER = plan de dinero en orden (entra, sale, queda, ahorro);
+  // SPEAK = explicar tu plan y decir que no sin pena hablando;
+  // WRITE = mensaje corto con tu meta y tu pago de cada mes.
+  // Jefe-trampa (u26l4): oferta cero interés que te apura a firmar hoy
+  // -> pide el total final, llévalo a casa y piénsalo sin presión.
+  U('u26', 'Unidad 26 · Dinero y presupuesto', 'Mira lo que entra y lo que sale, ahorra un poco y no firmes apurado', [
+    L('u26l1', 'Tu presupuesto del mes', 'En la mesa, con tus cuentas del mes',
+      'Te pagan el viernes y el lunes ya no queda nada. Di my budget helps me: anota lo que entra y lo que sale, y el dinero deja de escaparse.',
+      [['budget', 'presupuesto, tu plan para el dinero del mes', 'BÁ-yet'], ['income', 'lo que te entra de dinero cada mes', 'ÍN-kom'], ['monthly expenses', 'gastos de cada mes, como renta y comida', 'MÁNZ-li ex-PÉN-ses'], ['savings goal', 'meta de ahorro, lo que quieres guardar', 'SÉI-vings GÓUL'], ['spending', 'lo que gastas, salida de dinero', 'SPÉN-ding'], ['fixed costs', 'gastos fijos que pagas siempre igual', 'FIXT KOSTS'], ['leftover money', 'dinero que te sobra al final', 'LEFT-ou-ver MÁ-ni'], ['track your money', 'seguir tu dinero, anotar cada gasto', 'TRAK yor MÁ-ni']],
+      [['My budget helps me every month', 'Mi presupuesto me ayuda cada mes', 'mai BÁ-yet JELPS mi ÉV-ri MANZ'], ['I track my money every week', 'Sigo mi dinero cada semana', 'ai TRAK mai MÁ-ni ÉV-ri UÍK'], ['My savings goal is five hundred dollars', 'Mi meta de ahorro es quinientos dólares', 'mai SÉI-vings GÓUL is FÁIV JÁN-dred DÓ-lars']]),
+    L('u26l2', 'Ahorra sin sufrir', 'En el supermercado, mirando precios',
+      'Quieres guardar dinero, pero todo se va en comida de la calle. Di I save a little every payday: un poco cada pago crece sin que duela.',
+      [['emergency fund', 'dinero guardado para un problema grande', 'i-MÉR-yen-si FAND'], ['automatic savings', 'ahorro solo, sale sin que lo pienses', 'o-to-MÁ-tik SÉI-vings'], ['cut back', 'recortar un gasto, gastar menos en eso', 'KAT BAK'], ['cook at home', 'cocinar en casa en vez de comprar fuera', 'KUK at JÓUM'], ['wait one day', 'esperar un día antes de comprar', 'UÉIT UAN DÉI'], ['impulse buy', 'compra de impulso, sin pensar antes', 'ÍM-pols BÁI'], ['secondhand', 'de segunda mano, usado pero bueno', 'SÉ-kond-jand'], ['small steps', 'pasos pequeños, poco a poco', 'SMOL STEPS']],
+      [['I save a little every payday', 'Ahorro un poco cada día de pago', 'ai SÉIV a LÍ-tol ÉV-ri PÉI-dei'], ['An emergency fund protects my family', 'Un fondo de emergencia protege a mi familia', 'an i-MÉR-yen-si FAND pro-TÉKTS mai FÁ-mi-li'], ['I wait one day before I buy it', 'Espero un día antes de comprarlo', 'ai UÉIT UAN DÉI bi-FOR ai BÁI IT']]),
+    L('u26l3', 'Deudas y tarjetas', 'Mirando el correo de tu tarjeta',
+      'Pagas solo lo mínimo y la deuda nunca baja. Di I pay my card on time: paga más que el mínimo y la deuda se acaba mucho antes.',
+      [['minimum payment', 'pago mínimo, lo menos que aceptan', 'MÍ-ni-mom PÉI-ment'], ['interest rate', 'lo extra que pagas por deber dinero', 'ÍN-te-rest RÉIT'], ['payment deadline', 'fecha límite para pagar sin castigo', 'PÉI-ment DÉD-lain'], ['pay on time', 'pagar a tiempo, antes de la fecha', 'PÉI on TÁIM'], ['late payment charge', 'cargo por pagar tarde, castigo en dinero', 'LÉIT PÉI-ment CHARCH'], ['card balance', 'lo que debes en tu tarjeta hoy', 'KARD BÁ-lans'], ['owe money', 'deber dinero a alguien', 'ÓU MÁ-ni'], ['debt free', 'sin deudas, no debes nada', 'DET FRI']],
+      [['I pay my card on time every month', 'Pago mi tarjeta a tiempo cada mes', 'ai PÉI mai KARD on TÁIM ÉV-ri MANZ'], ['The minimum payment is not enough', 'El pago mínimo no es suficiente', 'da MÍ-ni-mom PÉI-ment is NOT i-NÁF'], ['I want to be debt free soon', 'Quiero estar sin deudas pronto', 'ai UANT tu BI DET FRI SUN']]),
+    L('u26l4', 'Cero interés con trampa', 'En una tienda, te apuran a firmar hoy',
+      'Te dicen cero interés, pero solo si firmas hoy mismo. Di I need to think it over: pide el total final y llévalo a casa sin presión.',
+      [['zero percent', 'cero por ciento, dicen que sin extra', 'SÍ-rou per-SÉNT'], ['read the terms', 'leer las reglas del papel antes de firmar', 'RID da TERMS'], ['total cost', 'costo total, todo lo que pagas al final', 'TÓU-tal KOST'], ['monthly payment', 'pago de cada mes', 'MÁNZ-li PÉI-ment'], ['sign here today', 'firma aquí hoy, te apuran a firmar', 'SÁIN JÍAR tu-DÉI'], ['pressure to sign', 'presión para firmar sin pensar', 'PRÉ-shur tu SÁIN'], ['think it over', 'pensarlo con calma antes de decidir', 'ZINK it ÓU-ver'], ['leave without buying', 'irte sin comprar, decir que no', 'LIV ui-DÁUT BÁI-ing']],
+      [['I need to think it over first', 'Necesito pensarlo con calma primero', 'ai NID tu ZINK it ÓU-ver FÉRST'], ['Tell me the total cost please', 'Dime el costo total por favor', 'TEL mi da TÓU-tal KOST PLIS'], ['I will leave without buying today', 'Me voy sin comprar hoy', 'ai UIL LIV ui-DÁUT BÁI-ing tu-DÉI']]),
+  ], 'B1'),
 ];
 
 

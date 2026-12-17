@@ -1,0 +1,27 @@
+{
+  "task": "20261216-muse-kelolingo-denso-22",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-22-b1-u26",
+  "base": "bf166f8f038decf6c916728648dfcee1c10905a2",
+  "summary": "Ciclo 22 del bucle A1-C1: B1 Unidad 26 dinero y presupuesto (4 lecciones nivel B1 visible: tu presupuesto del mes, ahorra sin sufrir, deudas y tarjetas y jefe-trampa cero interés con trampa -> pide el total final y piénsalo sin presión; mapeo preparación invisible B1 Preliminary en content), examen de unidad 16 preguntas también en u26. Densidad 826 palabras/312 frases/104 lecciones/1144 ejercicios + 29 tareas puerta A1 + 38 tareas puerta A2. Tests 42/42, pasada alumno 104 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261216-muse-kelolingo-denso-22/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261216-muse-kelolingo-denso-21"
+  ],
+  "next": "Ciclo 23: B1 Unidad 27 (tecnología sin miedo); sin voz clon",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-17T02:04:21.000Z",
+  "previous": null
+}
