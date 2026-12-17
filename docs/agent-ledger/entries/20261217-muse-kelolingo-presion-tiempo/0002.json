@@ -1,0 +1,35 @@
+{
+  "task": "20261217-muse-kelolingo-presion-tiempo",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-presion-tiempo",
+  "base": "427fd8be7d2bf25d6f3170d699f37ceda91237d9",
+  "summary": "Fix tras flujo completo mirado: el tiempo final se inflaba al objetivo por la estimación de retomada; ahora elapsedBase solo cuenta lo avanzado al retomar y el resto es tiempo real. Tests 45/45.",
+  "paths": [
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-presion-tiempo/"
+  ],
+  "changes": [
+    "site/lingo/main.mjs: elapsedBase de retomada + tiempo real",
+    "site/lingo/index.html: presion-2"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "45/45 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-presion-promedio"
+  ],
+  "next": "Ciclo 25 bucle denso B1 Unidad 29; sin voz clon",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-17T07:37:21.000Z",
+  "previous": "839b20c4619c844f8826ec379172f08c919e8dd809689146a9f583212166edf8"
+}

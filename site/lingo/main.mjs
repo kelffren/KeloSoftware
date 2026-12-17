@@ -174,9 +174,11 @@ function startLesson(lessonId) {
   session = {
     queue: lesson.exercises.map(e => e.id), index: 0, lessonId, unitId: unit.id,
     practice, firstPass: !practice, review: false, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0,
-    startedAt: null, bonusSecs: 0, target: P.targetSeconds(lesson, state.lessonTimes?.[lessonId]),
+    startedAt: null, elapsedBase: 0, bonusSecs: 0, target: P.targetSeconds(lesson, state.lessonTimes?.[lessonId]),
     ui: {}, ...E.resumeLesson(state, lesson),
   };
+  // Retomada: el contador arranca con lo ya avanzado estimado, no desde cero.
+  session.elapsedBase = session.target.secs * Math.min(1, session.index / Math.max(1, session.queue.length));
   if (session.index === session.queue.length) { finishSession(); return; }
   paintExercise();
 
@@ -238,7 +240,7 @@ function paintAvg() {
   if (!pressureEligible()) return;
   const fill = root.querySelector('[data-role="avg-fill"]'); if (!fill) return;
   const target = session.target.secs;
-  const elapsed = session.startedAt ? (performance.now() - session.startedAt) / 1000 : 0;
+  const elapsed = (session.elapsedBase || 0) + (session.startedAt ? (performance.now() - session.startedAt) / 1000 : 0);
   const frac = elapsed / target;
   fill.className = frac > 1 ? 'is-over' : frac > 0.85 ? 'is-warn' : '';
   fill.style.width = Math.min(100, frac * 100) + '%';
@@ -522,8 +524,7 @@ function finishSession(outOfHearts = false) {
     const { lesson, unit } = lessonById.get(s.lessonId);
     const wasComplete = E.unitComplete(COURSE, unit, state);
     const perfect = s.errors.length === 0;
-    const elapsed = Math.max(s.startedAt ? (performance.now() - s.startedAt) / 1000 : 0,
-      s.target.secs * Math.min(1, s.index / Math.max(1, new Set(s.queue).size))); // retomada: no regala el cofre
+    const elapsed = (s.elapsedBase || 0) + (s.startedAt ? (performance.now() - s.startedAt) / 1000 : 0);
     chest = P.chestResult(elapsed, s.target.secs);
     const res = E.completeLesson(state, lesson, { perfect, practice: s.practice, chest, elapsedSecs: elapsed, now: new Date() });
     chest = { ...chest, claimed: res.chestClaimed };
