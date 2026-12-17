@@ -1388,6 +1388,56 @@
    "url": "https://muse.ai/files/1271298526072844/1483579940588700/40j0ddt37zxji2vx5rt8u4iu/alberson-pieza71-llamada-telefonica-tanda71-ligero720.mp4",
    "sha256": "fa1dcca000e895bfc99cb193533d0ee5bd43a5c4aab5bbcc1f13573b99eb56ab",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza72-20261216",
+   "tipo": "video",
+   "nombre": "I need to reschedule my appointment: tu cita se mueve",
+   "titulo": "I need to reschedule my appointment: tu cita se mueve",
+   "fecha": "2026-12-16T22:26:41.503536-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1500668271988464/6inxt1fv2jdwxzqrwosccz0m/alberson-pieza72-citas-cambiar-fecha-tanda72-ligero720.mp4",
+   "sha256": "7d5533608a2448572e5246780f6af7d213bca7b06c925cb0963a8bd94c9159f8",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza73-20261216",
+   "tipo": "video",
+   "nombre": "I need to renew my license: tu licencia clara",
+   "titulo": "I need to renew my license: tu licencia clara",
+   "fecha": "2026-12-16T22:26:42.006689-05:00",
+   "url": "https://muse.ai/files/1271298526072844/4757689287885051/edbt8km8ykc4zt65esjhpvpg/alberson-pieza73-dmv-licencia-tanda73-ligero720.mp4",
+   "sha256": "8d0ef292a06dc5847bf4897fed573495421b0abb7306bacfebaa07c9c31d0333",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza74-20261216",
+   "tipo": "video",
+   "nombre": "I was going the speed limit: tu frase calmada",
+   "titulo": "I was going the speed limit: tu frase calmada",
+   "fecha": "2026-12-16T22:26:42.297509-05:00",
+   "url": "https://muse.ai/files/1271298526072844/29543463985263454/6osbmtdwt6nwxckcp89bsc3g/alberson-pieza74-trafico-multa-tanda74-ligero720.mp4",
+   "sha256": "4c6b22337e9f66edc983e9a91f7ae5b6eb6f2a3c6a71b406d0087de662cf8012",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza75-20261216",
+   "tipo": "video",
+   "nombre": "It's twenty degrees: tu frio claro",
+   "titulo": "It's twenty degrees: tu frio claro",
+   "fecha": "2026-12-16T22:26:42.536752-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1061234236996586/2ulx13u3zn65ea0g85tgnrbz/alberson-pieza75-clima-grados-tanda75-ligero720.mp4",
+   "sha256": "0303e9a84d8f950992221aebcd7a7d5a92510e250534de7dd67f226a487ff892",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza76-20261216",
+   "tipo": "video",
+   "nombre": "My children go to school here: tu familia clara",
+   "titulo": "My children go to school here: tu familia clara",
+   "fecha": "2026-12-16T22:26:42.761660-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1139692248881156/uovzdq3mqyhd8e1th478wyam/alberson-pieza76-familia-tanda76-ligero720.mp4",
+   "sha256": "2c1b54c2588ba988c1710d3cc7ea7c63b41c640cedae73ab9b273606944a453a",
+   "modo": "bolsa"
   }
  ]
 }
