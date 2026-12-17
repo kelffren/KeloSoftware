@@ -1,0 +1,21 @@
+{
+  "task": "kelo-seo-20261216-1529-cambio-puesto",
+  "agent": "muse",
+  "branch": "seo/cambio-puesto-diseno26",
+  "seq": 2,
+  "time": "2026-12-16T15:32:14.408802-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion cambio de puesto enlazada hub/blog/sitemap/llms/feed + titulos dorados",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-cambian-de-puesto-sin-avisarte/index.html",
+    "hub/blog/sitemap 110/llms/feed",
+    "aprende.css diseno 26"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}

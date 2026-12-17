@@ -1,0 +1,31 @@
+{
+  "task": "20261216-muse-formularios-3-atras-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/formularios-3-atras-01",
+  "base": "2a32351b46b4ed511b7ea36f8331dd269070a40f",
+  "summary": "Business OS: Reservar/Vender/Agenda abren en su trabajo y flecha atras siempre (orden fundador 2026-12-16 17:03 ET)",
+  "paths": [
+    "site/dashboard/hoja-crm.mjs",
+    "site/commercial.js",
+    "site/kelo-nav-atras.js",
+    "site/dashboard/dashboard.js",
+    "site/app.js",
+    "site/index.html",
+    "tests/hoja-crm-modos.test.mjs",
+    "tests/team-create.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261216-muse-formularios-3-atras-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar modos de hoja, barra atras dentro de la hoja, pruebas, capturas, PR/merge y verificar en vivo",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-16T22:10:24.000Z",
+  "previous": null
+}

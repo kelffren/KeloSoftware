@@ -89,6 +89,12 @@ const sequenceStore={
  listOpens:()=>sbLib('library_sequence_opens','select=email,step,opens&limit=10000'),
  recordOpen:async row=>{const r=await sbLib('library_sequence_opens','on_conflict=email,step',{method:'POST',body:{...row,opens:1},prefer:'resolution=ignore-duplicates,return=representation'});if(Array.isArray(r)&&r.length)return;const q='email='+eq(row.email)+'&step='+eq(row.step);const cur=await sbLib('library_sequence_opens',q+'&select=opens&limit=1');await sbLib('library_sequence_opens',q,{method:'PATCH',body:{opens:(cur?.[0]?.opens||1)+1,last_opened_at:row.last_opened_at},prefer:'return=minimal'})},
  markDownloaded:(email,book,at)=>sbLib('library_leads','email='+eq(email)+'&book='+eq(book)+'&downloaded_at=is.null',{method:'PATCH',body:{downloaded_at:at},prefer:'return=minimal'}),
+ // Recordatorio clase en vivo cada 3 días (orden fundador 2026-12-16):
+ // idempotencia por lead+ciclo; sin migración 20261216103000 aplicada el
+ // motor degrada honesto (tabla_no_aplicada) y no envía a ciegas.
+ listLiveReminders:()=>sbLib('library_live_reminder_sends','select=email,cycle_date,variant,status,attempts,sent_at,attempted_at&limit=10000'),
+ claimLiveReminder:async(row,{reclaim}={})=>{if(reclaim){const r=await sbLib('library_live_reminder_sends','email='+eq(row.email)+'&cycle_date='+eq(row.cycle_date)+'&status=eq.failed',{method:'PATCH',body:{status:'sending',variant:row.variant,attempts:row.attempts,attempted_at:row.attempted_at,error:null},prefer:'return=representation'});return Array.isArray(r)&&r.length>0}const r=await sbLib('library_live_reminder_sends','on_conflict=email,cycle_date',{method:'POST',body:{...row,status:'sending'},prefer:'resolution=ignore-duplicates,return=representation'});return Array.isArray(r)&&r.length>0},
+ finishLiveReminder:(email,cycleDate,patch)=>sbLib('library_live_reminder_sends','email='+eq(email)+'&cycle_date='+eq(cycleDate),{method:'PATCH',body:patch,prefer:'return=minimal'}),
 };
 let sequenceApi=null;
 let librarySecret=process.env.LIBRARY_SECRET||ADMIN_KEY,libraryLegacySecret=null;

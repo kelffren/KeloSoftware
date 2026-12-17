@@ -1,4 +1,5 @@
-// KeloLingo · Solo archivos del pack KELO. Fuentes y licencias en NOTICE.md.
+// KeloLingo · Familia KELO «Madera» v3 (2026-12-16): marimba + arpa reales CC0,
+// nada metálico (fuera el pack Kenney/steel). Acierto C elegido por el fundador.
 let ctx = null, bus = null;
 function audioCtx(win, resume = true) {
   try { ctx ??= new (win.AudioContext || win.webkitAudioContext)(); if (resume && ctx.state === 'suspended') ctx.resume()?.catch?.(() => {}); return ctx; }
@@ -33,7 +34,7 @@ export const SFX_FILES = {
   tab: ['tab'], modalOpen: ['modalOpen'], modalClose: ['modalClose'], dailyStreak: ['dailyStreak'], goalReached: ['goalReached'], onboardingDone: ['onboardingDone'], offer: ['offer'],
 };
 export const SFX_ALL_FILES = [...new Set(Object.values(SFX_FILES).flat())];
-export const SFX_VERSION = '2';
+export const SFX_VERSION = '3';
 export const SFX_FILE_GAIN = 0.36;                  // v10: -40 % respecto a la v9 (0.6); los archivos van masterizados fuertes y aquí se bajan a nivel de app
 export const SFX_JINGLE_TRIM = 0.8;                 // los jingles largos (-14 LUFS) sobresalen más que la UI: otro -20 %
 const JINGLE_FILES = new Set(['finish', 'levelUp', 'chestOpen', 'dailyStreak', 'goalReached', 'onboardingDone']);

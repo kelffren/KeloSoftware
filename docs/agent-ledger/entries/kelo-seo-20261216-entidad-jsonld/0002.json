@@ -1,0 +1,19 @@
+{
+  "task": "kelo-seo-20261216-entidad-jsonld",
+  "agent": "muse",
+  "branch": "seo/entidad-jsonld-home-hub",
+  "seq": 2,
+  "time": "2026-12-16T12:40:35.713068-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "JSON-LD EducationalOrganization+sameAs verificados en home (antes sin schema) y publisher del hub /aprende/ subido a EducationalOrganization con alternateName/address/url raiz",
+  "changes": [
+    "site/index.html head JSON-LD invisible",
+    "site/aprende/index.html publisher schema"
+  ],
+  "tests": [
+    "JSON-LD parsea home+hub",
+    "diff solo home head + hub schema + ledger; cero cambio visible/curso/login"
+  ],
+  "next": "Verificar en vivo 200+JSON-LD; canibalizacion queda propuesta, no 301 sin datos"
+}

@@ -1,0 +1,21 @@
+{
+  "task": "kelo-seo-20261216-1829-cliente-entrega",
+  "agent": "muse",
+  "branch": "seo/cliente-entrega-diseno27",
+  "seq": 2,
+  "time": "2026-12-16T18:33:49.690442-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion cliente entrega enlazada hub/blog/sitemap/llms/feed + relacionadas tarjetas",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-el-cliente-no-sale-a-recoger-su-entrega/index.html",
+    "hub/blog/sitemap 111/llms/feed",
+    "aprende.css diseno 27"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}

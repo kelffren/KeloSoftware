@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261216-lote-a-largos",
+  "agent": "muse",
+  "branch": "seo/lote-a-largos-articulos-videos",
+  "seq": 1,
+  "time": "2026-12-16T11:43:29.229457-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Lote A largos: articulo unico por video largo marcado CREAR (11)",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente SEO"
+}

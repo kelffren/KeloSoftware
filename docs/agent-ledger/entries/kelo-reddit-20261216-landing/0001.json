@@ -1,0 +1,13 @@
+{
+  "task": "kelo-reddit-20261216-landing",
+  "agent": "muse",
+  "branch": "seo/reddit-landing",
+  "seq": 1,
+  "time": "2026-12-16T11:49:49.332423-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Landing /reddit/ semana 1 Reddit KELO (orden fundador 2026-12-16)",
+  "changes": [],
+  "tests": [],
+  "next": "PR en alcance SEO y merge con autorizacion permanente"
+}

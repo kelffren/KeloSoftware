@@ -838,6 +838,606 @@
    "url": "https://muse.ai/files/1271298526072844/2639298063249542/k0phf4smff7mz6da2hcr4ogz/ingles-que-paga-modulo-01-mecanico-muestra-fluida-v5.mp4",
    "sha256": "0c02d57dc2a594ca6a1ee075de526636d07e24f605889838450c2493651c76ad",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza01-limpio-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 1: TH think three thanks",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 1: TH think three thanks",
+   "fecha": "2026-12-16T10:14:41.964886-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2357930371724588/wll3ctm6et3f1di31zntybln/alberson-pieza01-th-tanda1-ligero720-limpio.mp4",
+   "sha256": "8797adeef1e16909d31838b12aab46041794c45116b9a8c9b892209e0afa729b",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza02-limpio-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 2: live no leave",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 2: live no leave",
+   "fecha": "2026-12-16T10:14:42.207451-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2039217370368679/zstbwt4pcrytxzjpz5is50l8/alberson-pieza02-live-tanda2-ligero720-limpio.mp4",
+   "sha256": "ad722c05ef1ab18928678a19c756ae2be68b7b678bc3361525a13955112bd760",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza03-limpio-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 3: water suena wader",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 3: water suena wader",
+   "fecha": "2026-12-16T10:14:42.444008-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1187453397575147/g3oilfkrdprnr12oohhvg04x/alberson-pieza03-water-tanda3-ligero720-limpio.mp4",
+   "sha256": "f434abddd6a4e22ef3d9d858826ee164a57ca2f3ec80f11cd5c494282384fc6a",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza04-limpio-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 4: R americana car park work",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 4: R americana car park work",
+   "fecha": "2026-12-16T10:14:42.651218-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1160467176855979/5kmr4nderc8mh5mcgnr4eueo/alberson-pieza04-car-tanda4-ligero720-limpio.mp4",
+   "sha256": "7bf9898eef9ea501ace6dfe99ebcf96ea0d7540f0f39d57d3a10d2ba3c1b92a0",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza05-limpio-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 5: pasado worked called wanted",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 5: pasado worked called wanted",
+   "fecha": "2026-12-16T10:14:42.765988-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1220788820476523/4gmu73r1y3f92qna6ab4j4wj/alberson-pieza05-worked-tanda5-ligero720-limpio.mp4",
+   "sha256": "a4e26a2b50abd1994536db00b35f34ba2101b2c6c2fbee81edb33dd3a654a4bb",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza06-limpio-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 6: gonna wanna gotta",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 6: gonna wanna gotta",
+   "fecha": "2026-12-16T10:14:42.924028-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1506056851705336/65l9s64ja99jwgxvpqxk8kyh/alberson-pieza06-gonna-tanda6-ligero720-limpio.mp4",
+   "sha256": "83d2bbefe89d7d07bd840b713c9b9fa2c03dcc64006c0e6aab48fd37ccff7087",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza17-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 17: book look good (OO corta)",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 17: book look good (OO corta)",
+   "fecha": "2026-12-16T13:02:08.100647-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1783631730143821/51ulh81txwfnnn4ihkvsfi7c/alberson-pieza17-book-tanda17-ligero720.mp4",
+   "sha256": "6d412ad53d3765c08ddf6e61c927ce9b6e1cb89c7861ec140f278f8936dabe06",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza18-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 18: food room soon (OO larga)",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 18: food room soon (OO larga)",
+   "fecha": "2026-12-16T13:02:08.392414-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1631174132095598/clhvkxngqi01waym3wihyrs2/alberson-pieza18-food-tanda18-ligero720.mp4",
+   "sha256": "699bbae435ea57251f8f3bc88ec07d584a35dd8b64d3885fed596c449d2d510d",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza19-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 19: talk walk small",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 19: talk walk small",
+   "fecha": "2026-12-16T13:02:08.913769-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1813531897004940/aol63ip64ztea853rm2iimr6/alberson-pieza19-talk-tanda19-ligero720.mp4",
+   "sha256": "314ae98df5782691107e8bf4715d1aa86c4654e1844ac7f253f3a67f70b56b1b",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza21-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 21: going working sin G final",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 21: going working sin G final",
+   "fecha": "2026-12-16T13:02:09.605093-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1926277452017010/ov6uw3ggm0ddz2hoaz16mvfi/alberson-pieza21-ing-tanda21-ligero720.mp4",
+   "sha256": "15db61ce86a12ae8dd5fdc0c1fc1269405e9ecb880b014d6c4f639d6363ad531",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza27-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 27: schwa about problem banana",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 27: schwa about problem banana",
+   "fecha": "2026-12-16T15:18:23.893697-05:00",
+   "url": "https://muse.ai/files/1271298526072844/29551969734459410/8kqji1y7ebntp8c1uj9dyc8x/alberson-pieza27-schwa-tanda27-ligero720.mp4",
+   "sha256": "4f3cff85bb06d82278c16a3d92d807ec40001e1b30d4af7947a8ef746d992f8a",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza28-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 28: acento hotel police comfortable",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 28: acento hotel police comfortable",
+   "fecha": "2026-12-16T15:18:24.029722-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1186545760416283/iplwlx84g4qlbo1t8fvkkxwv/alberson-pieza28-acento-tanda28-ligero720.mp4",
+   "sha256": "d9048ce3f19a34dc8a512a497e2c2d42d2dd8db964c95d259bcd313862453370",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza29-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 29: palabras flojas cup of coffee",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 29: palabras flojas cup of coffee",
+   "fecha": "2026-12-16T15:18:24.304334-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1198684255954395/b3442uywmr9ilbb7p51zdhdv/alberson-pieza29-flojas-tanda29-ligero720.mp4",
+   "sha256": "a9297b27de205395f3b50ef786c6df1bb37b8ad839eca48f3007b6e48a84bdc8",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza30-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 30: entonacion si no are you ready",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 30: entonacion si no are you ready",
+   "fecha": "2026-12-16T15:18:24.506595-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1222559593428987/rvv289zezyeaun01tiz9qkug/alberson-pieza30-entonacion-si-no-tanda30-ligero720.mp4",
+   "sha256": "6b1ef6c86022269373c9aa4bcf68d5e422a80bbcb0216b3a26843e8b26a2f149",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza31-20261216",
+   "tipo": "video",
+   "nombre": "PRONUNCIACIÓN CON ALBERSON 31: entonacion wh where do you live",
+   "titulo": "PRONUNCIACIÓN CON ALBERSON 31: entonacion wh where do you live",
+   "fecha": "2026-12-16T15:18:24.712680-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1932613701418458/lqzzhmxz2hs80xaaa8e4wt3n/alberson-pieza31-entonacion-wh-tanda31-ligero720.mp4",
+   "sha256": "aeeae52703171a741a1ad31ebe462dd85eeb7140bbbb0a0d0c88edbeb67d37d8",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza32-20261216",
+   "tipo": "video",
+   "nombre": "ALBERSON 32: THIRTY NOT THIRTEEN",
+   "titulo": "ALBERSON 32: THIRTY NOT THIRTEEN",
+   "fecha": "2026-12-16T21:30:02.225987-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2445188789760962/svssv9v62yc3mbojx8ni1zix/alberson-pieza32-trece-treinta-tanda32-ligero720-nygriego-v1.mp4",
+   "sha256": "3eb80fbae3c4735bbcb6b8f501894dc641cec34c4315b5433753a90454328000",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza33-20261216",
+   "tipo": "video",
+   "nombre": "ALBERSON 33: HUNDRED THOUSAND MILLION",
+   "titulo": "ALBERSON 33: HUNDRED THOUSAND MILLION",
+   "fecha": "2026-12-16T21:30:02.225987-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1698245838319465/i0vip9x89mlpdz0v722ox135/alberson-pieza33-numeros-grandes-tanda33-ligero720-nygriego-v1.mp4",
+   "sha256": "ddde912525a786eb6e0ef7876b8ffb87b21323ca0e98c733045b772b92c30c0f",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza34-20261216",
+   "tipo": "video",
+   "nombre": "ALBERSON 34: DOLLARS AND CENTS",
+   "titulo": "ALBERSON 34: DOLLARS AND CENTS",
+   "fecha": "2026-12-16T21:30:02.225987-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1133607806109032/drrj4l7zqlfukibnfhd5tq2a/alberson-pieza34-dinero-centavos-tanda34-ligero720-nygriego-v1.mp4",
+   "sha256": "e4864e60274af96da53180464be6b459e43078457760c9187c2408141737d121",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza35-20261216",
+   "tipo": "video",
+   "nombre": "ALBERSON 35: HALF PAST SEVEN",
+   "titulo": "ALBERSON 35: HALF PAST SEVEN",
+   "fecha": "2026-12-16T21:30:02.225987-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2618324678634899/1imuqzelbqo6ndb0n19gx8qu/alberson-pieza35-la-hora-tanda35-ligero720-nygriego-v1.mp4",
+   "sha256": "9b542bd5796119d5b8dc4eeeedf03fed0cd6bd6bbc3f5d94c6d7967474d2666e",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza36-20261216",
+   "tipo": "video",
+   "nombre": "ALBERSON 36: WEDNESDAY THURSDAY",
+   "titulo": "ALBERSON 36: WEDNESDAY THURSDAY",
+   "fecha": "2026-12-16T21:30:02.225987-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1860644668314171/fdju3kylqj1fqffrthdch9kz/alberson-pieza36-dias-semana-tanda36-ligero720-nygriego-v1.mp4",
+   "sha256": "500667d90986ea9acb745b3a1ba8240b09b32a045af984813bff3f201ba53d86",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza37-20261216",
+   "tipo": "video",
+   "nombre": "In February, not January: los meses sin tropezar",
+   "titulo": "In February, not January: los meses sin tropezar",
+   "fecha": "2026-12-16T21:30:02.225987-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1467803692180476/7x4kb19ak5ywxfpv9fgbly6c/alberson-pieza37-meses-tanda37-ligero720-nygriego-v1.mp4",
+   "sha256": "da187e636d28e1ee91e0e786048aa3a15535616cc6739e4daf761485dd51a435",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza38-20261216",
+   "tipo": "video",
+   "nombre": "On March third: tu fecha sin decir March three",
+   "titulo": "On March third: tu fecha sin decir March three",
+   "fecha": "2026-12-16T21:30:02.225987-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1604927184778179/5o9kv1xlof2wv0mhhkgjxypr/alberson-pieza38-fechas-ordinal-tanda38-ligero720-nygriego-v1.mp4",
+   "sha256": "8699e719dc4e137c256958384a2bd5ad3f2babf1836896e76127e0dca2843d1c",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza39-20261216",
+   "tipo": "video",
+   "nombre": "My number is five-five-five: tu teléfono sin la letra O",
+   "titulo": "My number is five-five-five: tu teléfono sin la letra O",
+   "fecha": "2026-12-16T21:30:02.225987-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1140390342427087/n9wbg0b58zctbusw1w8iy277/alberson-pieza39-telefono-tanda39-ligero720-nygriego-v1.mp4",
+   "sha256": "74fc2cf583f418d5959756f1b41b7ec16ca52f43dff253967024043957c5fafa",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza40-20261216",
+   "tipo": "video",
+   "nombre": "Can you spell your name: deletrea sin vocales cambiadas",
+   "titulo": "Can you spell your name: deletrea sin vocales cambiadas",
+   "fecha": "2026-12-16T21:30:02.225987-05:00",
+   "url": "https://muse.ai/files/1271298526072844/3818537651632211/gdadspu3kcr8xlehvg6fetgg/alberson-pieza40-deletrear-nombre-tanda40-ligero720-nygriego-v1.mp4",
+   "sha256": "70148841b1acb4af5b795e0880248fbd96ce20b641069a0fba5770531c1ab353",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza41-20261216",
+   "tipo": "video",
+   "nombre": "B as in boy: las letras B, V y G sin trampa",
+   "titulo": "B as in boy: las letras B, V y G sin trampa",
+   "fecha": "2026-12-16T21:30:02.225987-05:00",
+   "url": "https://muse.ai/files/1271298526072844/948340488270188/pppko1upps71m2f9a900zq8m/alberson-pieza41-letras-trampa-tanda41-ligero720-nygriego-v1.mp4",
+   "sha256": "6526659e930846115db72c9c22e23cfd9058708b3a2fce0146ea7c246f9d9cd0",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza42-20261216",
+   "tipo": "video",
+   "nombre": "Good evening, sir: el saludo segun tu hora",
+   "titulo": "Good evening, sir: el saludo segun tu hora",
+   "fecha": "2026-12-16T18:15:04.902632-05:00",
+   "url": "https://muse.ai/files/1271298526072844/3829827877167275/ol3prcbd9c0cqbdipcx3fypb/alberson-pieza42-saludos-hora-tanda42-ligero720.mp4",
+   "sha256": "72c70a65e97844546afe142415192599922510229f50b2779131bf9d86a30a8c",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza43-20261216",
+   "tipo": "video",
+   "nombre": "Excuse me, please: la cortesia que abre puertas",
+   "titulo": "Excuse me, please: la cortesia que abre puertas",
+   "fecha": "2026-12-16T18:15:05.083123-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1382526077217734/0811592myjwja9w91v6zrtbv/alberson-pieza43-cortesia-tanda43-ligero720.mp4",
+   "sha256": "04a03221b3619a030b4a3781becebdd4d2c71d582c554965cf02003ecd4d3123",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza44-20261216",
+   "tipo": "video",
+   "nombre": "Sorry, I didn't hear you: disculparte bien",
+   "titulo": "Sorry, I didn't hear you: disculparte bien",
+   "fecha": "2026-12-16T18:15:05.369213-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1702143828114438/0q5t6jadiif299izj0j81pr9/alberson-pieza44-disculparse-tanda44-ligero720.mp4",
+   "sha256": "eacb2517e6f59e84e705bc6e2f355749987441cf8cf3b3577a3843150790e07f",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza45-20261216",
+   "tipo": "video",
+   "nombre": "Can you repeat that slowly: que te repitan despacio",
+   "titulo": "Can you repeat that slowly: que te repitan despacio",
+   "fecha": "2026-12-16T18:15:05.571172-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1858705152066727/945kw79ltnfsu4qs09k4jlnl/alberson-pieza45-pedir-repitan-tanda45-ligero720.mp4",
+   "sha256": "13fd5a4a1b02c10c9145f3ae2b9f1727d29a85237ac483c63d7b7b189532e3ec",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza46-20261216",
+   "tipo": "video",
+   "nombre": "What do you mean: no entiendo sin sonar grosero",
+   "titulo": "What do you mean: no entiendo sin sonar grosero",
+   "fecha": "2026-12-16T18:15:05.806437-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1800693930998560/i2qrnn0w8pj38681h12656oo/alberson-pieza46-no-entiendo-tanda46-ligero720.mp4",
+   "sha256": "f32d01b2dc1c9bb69bf57fad535702e922b2aff4c3f8d2f753e6ca2cd864ec41",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza47-20261216",
+   "tipo": "video",
+   "nombre": "My name is Kelffren: presentarte como nativo",
+   "titulo": "My name is Kelffren: presentarte como nativo",
+   "fecha": "2026-12-16T19:01:15.919026-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1516881403659079/csflnxui0v92jokxcwq519ui/alberson-pieza47-presentarte-tanda47-ligero720.mp4",
+   "sha256": "4dfccaa574aa334f56a79b2767608a5774b6dbfedd3e6f6706d26dd417b62229",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza48-20261216",
+   "tipo": "video",
+   "nombre": "What's my schedule: tu horario sin tropezar",
+   "titulo": "What's my schedule: tu horario sin tropezar",
+   "fecha": "2026-12-16T19:01:16.020194-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1200674039202219/5x1ktw0ejat3lpo6zmfukgok/alberson-pieza48-horario-trabajo-tanda48-ligero720.mp4",
+   "sha256": "c5abc0e93a9e12180d91b43b7668a89ec8a98855b48ba9bd171a765ddd072464",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza49-20261216",
+   "tipo": "video",
+   "nombre": "I'm available Monday: tu entrevista que contrata",
+   "titulo": "I'm available Monday: tu entrevista que contrata",
+   "fecha": "2026-12-16T19:01:16.217230-05:00",
+   "url": "https://muse.ai/files/1271298526072844/4614789835417803/lt6b7g3ruphd44j7o22xlox0/alberson-pieza49-entrevista-tanda49-ligero720.mp4",
+   "sha256": "695ebddf3a98160c795412f7ed5b8c2b126a1606467b998b6ea02b3762412314",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza50-20261216",
+   "tipo": "video",
+   "nombre": "Can I take Friday off: tu dia libre bien pedido",
+   "titulo": "Can I take Friday off: tu dia libre bien pedido",
+   "fecha": "2026-12-16T19:01:16.585104-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1751419926547923/k29rp3jlmd046wz2wh1g04up/alberson-pieza50-dia-libre-tanda50-ligero720.mp4",
+   "sha256": "d8e27e53e0a007a797a51b2a7a9bc59c726bfc049bdb54e9faebedb7046a7bf1",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza51-20261216",
+   "tipo": "video",
+   "nombre": "How many hours: tu sueldo y tus horas claras",
+   "titulo": "How many hours: tu sueldo y tus horas claras",
+   "fecha": "2026-12-16T19:01:16.878590-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1526694795987012/ibipd6ndae0y5io715eqztgk/alberson-pieza51-sueldo-horas-tanda51-ligero720.mp4",
+   "sha256": "7c20d840642e5e9f27c914105490c6794ca6bfe0f4cbe00fcfe08198069d6372",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza52-20261216",
+   "tipo": "video",
+   "nombre": "The check, please: pedir y pagar como nativo",
+   "titulo": "The check, please: pedir y pagar como nativo",
+   "fecha": "2026-12-16T19:38:51.098079-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1199607049070914/hu70zy85hug0ukozmaumabfu/alberson-pieza52-restaurante-pedir-tanda52-ligero720.mp4",
+   "sha256": "b1e668a1f3dc4009948fb860a5b0788d172904da35fe8c21b9643b6cef8d45d6",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza53-20261216",
+   "tipo": "video",
+   "nombre": "For breakfast, eggs and coffee: tus comidas del dia",
+   "titulo": "For breakfast, eggs and coffee: tus comidas del dia",
+   "fecha": "2026-12-16T19:38:51.250921-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1492784999666565/0kuyds2zs7xb7gxvcbpw44ru/alberson-pieza53-comidas-dia-tanda53-ligero720.mp4",
+   "sha256": "c686d5a7cd6b3d679bfcb8c6b474bf004fffa2d437d5871ee4b4628a685c7958",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza54-20261216",
+   "tipo": "video",
+   "nombre": "I'm allergic to peanuts: tu alergia sin verguenza",
+   "titulo": "I'm allergic to peanuts: tu alergia sin verguenza",
+   "fecha": "2026-12-16T19:38:51.420282-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1896118311410730/7vq1qgd3yrlvu3hrr72v1976/alberson-pieza54-alergias-tanda54-ligero720.mp4",
+   "sha256": "0d7fcf943e10e9ad86906e3fea947dc19be7d36da0ced8bebd9b19c0c308a269",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza55-20261216",
+   "tipo": "video",
+   "nombre": "Turn left, then go straight: tu taxi sin vueltas",
+   "titulo": "Turn left, then go straight: tu taxi sin vueltas",
+   "fecha": "2026-12-16T19:38:51.540115-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1176136891464779/ajfyia6f8liahykz46yatq20/alberson-pieza55-taxi-direcciones-tanda55-ligero720.mp4",
+   "sha256": "fb132230a45035662232db736b298d4f3f0b2bda22d6c4e118f3ae3bc9768c36",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza56-20261216",
+   "tipo": "video",
+   "nombre": "Is it near the corner: cerca o lejos sin dudar",
+   "titulo": "Is it near the corner: cerca o lejos sin dudar",
+   "fecha": "2026-12-16T19:38:51.664595-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1175268548808703/de7qn8msr76z8s8dekl9aqpu/alberson-pieza56-cerca-lejos-tanda56-ligero720.mp4",
+   "sha256": "58421f8f1a3c079126a8cfef7b7555722fd03a28b92ef675d96fe26229e8ef52",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza57-20261216",
+   "tipo": "video",
+   "nombre": "Which train goes downtown: tu metro sin perderte",
+   "titulo": "Which train goes downtown: tu metro sin perderte",
+   "fecha": "2026-12-16T20:14:33.619886-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2868688553547749/hopyfh036kzg12luehk0fjjq/alberson-pieza57-metro-downtown-tanda57-ligero720.mp4",
+   "sha256": "c7dd4dc26500b8a6af05af19ffe4180291f4f3a8c8f6feebc54eb7ecb843cc07",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza58-20261216",
+   "tipo": "video",
+   "nombre": "I have a fever and a cough: tus sintomas sin miedo",
+   "titulo": "I have a fever and a cough: tus sintomas sin miedo",
+   "fecha": "2026-12-16T20:14:33.751803-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1472946034544145/aayjp72hcunwhqcafr9j9w5o/alberson-pieza58-medico-sintomas-tanda58-ligero720.mp4",
+   "sha256": "5d6d9897468f18c044c6a9491ccd9bbd60a7d8df44ff8f0c7e3e55da2a6d8cfb",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza59-20261216",
+   "tipo": "video",
+   "nombre": "I have a headache: tu dolor en una palabra",
+   "titulo": "I have a headache: tu dolor en una palabra",
+   "fecha": "2026-12-16T20:14:33.965988-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1204450172544438/lqjakbcoy9iysc3996ojjrx2/alberson-pieza59-dolores-cuerpo-tanda59-ligero720.mp4",
+   "sha256": "e5a8d5b22f659e9f8889c3d333272b5003afd7543097ca14eff0cfa6a6435ee5",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza60-20261216",
+   "tipo": "video",
+   "nombre": "I need this prescription: tu medicina sin recipe",
+   "titulo": "I need this prescription: tu medicina sin recipe",
+   "fecha": "2026-12-16T20:14:34.071422-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2357978894937233/bfcdz8hij7uz66qo1hhs6g1j/alberson-pieza60-farmacia-receta-tanda60-ligero720.mp4",
+   "sha256": "9a841060858bb06723bf232844761a92b5c302f4594c8f7495d4d48aa40a73fd",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza61-20261216",
+   "tipo": "video",
+   "nombre": "Call an ambulance, please: tu frase que salva",
+   "titulo": "Call an ambulance, please: tu frase que salva",
+   "fecha": "2026-12-16T20:14:34.191169-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1112181508545128/jxarhgkfmax4qgavqi8ge7bt/alberson-pieza61-emergencia-ayuda-tanda61-ligero720.mp4",
+   "sha256": "138e20f783be6a8bb92c3c675348d2989946fce3fe278ef3ce984a57cc969210",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza62-20261216",
+   "tipo": "video",
+   "nombre": "How is my son doing in class: tu hijo, tu voz",
+   "titulo": "How is my son doing in class: tu hijo, tu voz",
+   "fecha": "2026-12-16T20:52:57.895651-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1544935551033260/280u88sz3ec9vmncm1afc9rz/alberson-pieza62-escuela-hijos-tanda62-ligero720.mp4",
+   "sha256": "12a7be7ac8a1b0153067e286e15ad79f34abf05dfe1b150660b716bb4c1a318a",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza63-20261216",
+   "tipo": "video",
+   "nombre": "He was absent yesterday: la falta sin tropiezo",
+   "titulo": "He was absent yesterday: la falta sin tropiezo",
+   "fecha": "2026-12-16T20:52:58.113988-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1999180924388345/xzb5elwwviv8xppm7v29owl9/alberson-pieza63-faltas-reunion-tanda63-ligero720.mp4",
+   "sha256": "c10c7c3969110421755367892fe0a35df07dbf378039e5220427d8c4bd7a4a0c",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza64-20261216",
+   "tipo": "video",
+   "nombre": "The rent is due on the first: tu renta clara",
+   "titulo": "The rent is due on the first: tu renta clara",
+   "fecha": "2026-12-16T20:52:58.340141-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1716382683444051/x74fodx1feo1oekvcjn8erhy/alberson-pieza64-renta-apartamento-tanda64-ligero720.mp4",
+   "sha256": "493005155b31333d7a2ea1c198806d809e1bde910958e21c26ac78b24c2aad03",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza65-20261216",
+   "tipo": "video",
+   "nombre": "The heat is broken: tu reparacion sin frio",
+   "titulo": "The heat is broken: tu reparacion sin frio",
+   "fecha": "2026-12-16T20:52:58.695634-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1933460884476523/1mlbikcgj2570x4m8w42jbro/alberson-pieza65-reparaciones-casa-tanda65-ligero720.mp4",
+   "sha256": "be38d818ab337973affd5b470ab42acef8bddf82a9bfb73b1f5da60a6e8ebe74",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza66-20261216",
+   "tipo": "video",
+   "nombre": "I want to deposit this check: tu banco claro",
+   "titulo": "I want to deposit this check: tu banco claro",
+   "fecha": "2026-12-16T20:52:58.896623-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2079510072758546/q6cxjzc67u5okmye85bu4ynz/alberson-pieza66-banco-cuenta-tanda66-ligero720.mp4",
+   "sha256": "6d1ee1e1127ebb7da23b35ec39145c98ad7911c7fe21314060695a7ffb3e5c9a",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza67-20261216",
+   "tipo": "video",
+   "nombre": "Can I get a receipt: tu recibo sin P",
+   "titulo": "Can I get a receipt: tu recibo sin P",
+   "fecha": "2026-12-16T21:46:01.212873-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1497024489208814/bak7uxo8cqqu2xgndkq8uc6v/alberson-pieza67-tarjeta-recibo-tanda67-ligero720.mp4",
+   "sha256": "f279aae244308bc28082ca1cffd360d6090742b51bacb15cba1ae0a499f61ec1",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza68-20261216",
+   "tipo": "video",
+   "nombre": "Do you have a smaller size: tu talla clara",
+   "titulo": "Do you have a smaller size: tu talla clara",
+   "fecha": "2026-12-16T21:46:01.532630-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2443012183110065/s92ubdy14f990szpdmr3qkak/alberson-pieza68-tienda-talla-color-tanda68-ligero720.mp4",
+   "sha256": "09bc45a2c1f8de95683151ab56d16a49b2c997a47db0963f2ebd2ba2d7cd7d89",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza69-20261216",
+   "tipo": "video",
+   "nombre": "I want to return this: tu devolucion clara",
+   "titulo": "I want to return this: tu devolucion clara",
+   "fecha": "2026-12-16T21:46:01.896616-05:00",
+   "url": "https://muse.ai/files/1271298526072844/30151230667898455/ibllcjpws57iirxlj1zsy4j0/alberson-pieza69-devolver-cambiar-tanda69-ligero720.mp4",
+   "sha256": "51f3e5229853cf4d1e2c7bd2af3dc717b2c1acefd8dfe0884aaf04d05e6a3b6c",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza70-20261216",
+   "tipo": "video",
+   "nombre": "Where is the checkout: tu super claro",
+   "titulo": "Where is the checkout: tu super claro",
+   "fecha": "2026-12-16T21:46:02.039852-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1488492596582718/n4akp2npptjknwnymgvkuuz3/alberson-pieza70-supermercado-tanda70-ligero720.mp4",
+   "sha256": "1827a1fe9ea9d251c0e881f6fd1ea42df1fec3bc894ebb069528d0336d8af93d",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza71-20261216",
+   "tipo": "video",
+   "nombre": "Can you call me back: tu llamada clara",
+   "titulo": "Can you call me back: tu llamada clara",
+   "fecha": "2026-12-16T21:46:02.503849-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1483579940588700/40j0ddt37zxji2vx5rt8u4iu/alberson-pieza71-llamada-telefonica-tanda71-ligero720.mp4",
+   "sha256": "fa1dcca000e895bfc99cb193533d0ee5bd43a5c4aab5bbcc1f13573b99eb56ab",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza72-20261216",
+   "tipo": "video",
+   "nombre": "I need to reschedule my appointment: tu cita se mueve",
+   "titulo": "I need to reschedule my appointment: tu cita se mueve",
+   "fecha": "2026-12-16T22:26:41.503536-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1500668271988464/6inxt1fv2jdwxzqrwosccz0m/alberson-pieza72-citas-cambiar-fecha-tanda72-ligero720.mp4",
+   "sha256": "7d5533608a2448572e5246780f6af7d213bca7b06c925cb0963a8bd94c9159f8",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza73-20261216",
+   "tipo": "video",
+   "nombre": "I need to renew my license: tu licencia clara",
+   "titulo": "I need to renew my license: tu licencia clara",
+   "fecha": "2026-12-16T22:26:42.006689-05:00",
+   "url": "https://muse.ai/files/1271298526072844/4757689287885051/edbt8km8ykc4zt65esjhpvpg/alberson-pieza73-dmv-licencia-tanda73-ligero720.mp4",
+   "sha256": "8d0ef292a06dc5847bf4897fed573495421b0abb7306bacfebaa07c9c31d0333",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza74-20261216",
+   "tipo": "video",
+   "nombre": "I was going the speed limit: tu frase calmada",
+   "titulo": "I was going the speed limit: tu frase calmada",
+   "fecha": "2026-12-16T22:26:42.297509-05:00",
+   "url": "https://muse.ai/files/1271298526072844/29543463985263454/6osbmtdwt6nwxckcp89bsc3g/alberson-pieza74-trafico-multa-tanda74-ligero720.mp4",
+   "sha256": "4c6b22337e9f66edc983e9a91f7ae5b6eb6f2a3c6a71b406d0087de662cf8012",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza75-20261216",
+   "tipo": "video",
+   "nombre": "It's twenty degrees: tu frio claro",
+   "titulo": "It's twenty degrees: tu frio claro",
+   "fecha": "2026-12-16T22:26:42.536752-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1061234236996586/2ulx13u3zn65ea0g85tgnrbz/alberson-pieza75-clima-grados-tanda75-ligero720.mp4",
+   "sha256": "0303e9a84d8f950992221aebcd7a7d5a92510e250534de7dd67f226a487ff892",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza76-20261216",
+   "tipo": "video",
+   "nombre": "My children go to school here: tu familia clara",
+   "titulo": "My children go to school here: tu familia clara",
+   "fecha": "2026-12-16T22:26:42.761660-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1139692248881156/uovzdq3mqyhd8e1th478wyam/alberson-pieza76-familia-tanda76-ligero720.mp4",
+   "sha256": "2c1b54c2588ba988c1710d3cc7ea7c63b41c640cedae73ab9b273606944a453a",
+   "modo": "bolsa"
   }
  ]
 }

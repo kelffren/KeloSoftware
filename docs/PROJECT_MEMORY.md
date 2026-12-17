@@ -1,5 +1,12 @@
 # Memoria operativa KELO Software
 
+## 2026-12-16 · Muse · Business OS: Reservar/Vender/Agenda abren en su trabajo + atrás siempre
+- Orden del fundador 17:03 ET con capturas: las 3 hojas enseñaban los mismos bloques genéricos (Actualizar, Nueva reserva, Ver agenda, Notificaciones, Chats, Mostrar cortado, «Sigue por aquí» pegada fuera del scroll) y el contenido útil quedaba enterrado; las pastillas ← Atrás/⌂ Inicio flotaban sobre la cabecera.
+- `site/dashboard/hoja-crm.mjs` gana modos reservar/vender/agenda (data-modo): Reservar sin acciones ni filtros genéricos, directo a elegir cliente; Agenda sin «Ver agenda»/avisos/filtros, citas por fecha; Vender con filtro de oportunidades sin botones duplicados. `site/commercial.js`: buscador de cliente/cita, título de lista por modo, agenda ordenada por fecha, vacíos honestos y sincronía de modo al cambiar filtro dentro de la hoja. Sin backend nuevo ni datos falsos; dock intacto.
+- `site/kelo-nav-atras.js`: en hoja la barra ← Atrás/⌂ Inicio vive dentro de la cabecera de la hoja, fuera del scroll (siempre visible, sin flotar ni tapar); en vistas es barra superior fija con hueco; en diálogos queda sticky; «Sigue por aquí» baja dentro del scroll, debajo del contenido.
+- Pruebas sin datos reales: tests/hoja-crm-modos.test.mjs nuevo 6/6; con team-create y dashboard-real 21/21. tests/workspace-ui.test.mjs ya fallaba en main (falta data-view="crm"), ajeno. Capturas 390px de las 3 hojas + formulario de reserva miradas; Atrás cierra la hoja verificado en harness.
+- Pendiente: veredicto del fundador en su iPhone.
+
 ## 2026-12-16 UTC · Codex · Cámara interactiva · PR #658
 - 93445752. Cámara automática por hablante, primer plano, plano general y navegación por frase con gestos y botones. Respuesta de acierto y combo con movimiento reducido opcional.
 - 159 pruebas Node, recorrido móvil y reproducción de voz y efectos en Chromium y WebKit. El fundador solicita publicar en main. Pendiente verificar producción. El registro global falla en la entrada histórica 20261206-muse-academy-cinematic-english-05/0002.
@@ -375,3 +382,10 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 
 ## 2026-12-15 UTC · Codex · Publicación solicitada de KeloLingo #469
 Integración de la unidad 12 de main c42212c5 en 4adaf320 y prueba de recorrido actualizada en 3daab366. Antes de la fusión, 56/56 pruebas de KeloLingo y Chromium móvil con 528 ejercicios, 12 exámenes, 29 tareas A1, 89 palabras, ceremonia, ambas rutas de cada capítulo y final. El simulador usa confirmación oral manual. El verificador global del registro sigue fallando por la entrada histórica 20261206-muse-academy-cinematic-english-05/0002. Comprobar versión de Pages y primer sello en producción después de la fusión.
+
+## 2026-12-16 — Business OS: nuevo vendedor puede nacer administrador
+- Agente: Muse (subagente), orden del fundador 16:31 ET «Arréglalo: que nazca admin al crearlo» (no le dejaba agregar vendedores con permiso de admin: el formulario «Nuevo vendedor» no traía selector de permiso).
+- Qué: selector «Permiso» (Vendedor por defecto / Administrador) en «Nuevo vendedor» (`site/app.js`, mountTeam). Como `kelo-team-create` no acepta rol, el flujo admin vive en `site/core/team-create.js` (nuevo): captura IDs del directorio, crea sin enviar rol, identifica al recién creado por diferencia de IDs, lo promueve con `kelo-team-edit` manage/promote y verifica `action:'get'` role==='admin' antes de decir «Vendedor creado como administrador». Si promoción/verificación fallan, el mensaje dice que quedó como vendedor con el error y aparece «Reintentar dar permiso de administrador» (reintenta sin recrear la cuenta). Crear como vendedor: flujo idéntico al anterior. Caché: `app.js?v=vendedor-admin-1`. Sin tocar dock ni otra superficie.
+- Prueba: `node --test tests/team-create.test.mjs` 6/6 (vendedor no promueve; admin promueve al ID nuevo y verifica; fallo de promoción y de verificación reportan creado-sin-admin; reintento sin recrear; selector presente) con endpoints mockeados, sin crear cuentas reales. `node --check` OK en app.js y team-create.js. Captura móvil 390px del panel real revisada visualmente: selector claro, sin solapes. Nota: `tests/workspace-ui.test.mjs` ya fallaba en main antes de este cambio (falta data-view="crm" en index.html; 2/3), ajeno a esta tarea.
+- Comprador/valor/KPI: fundador; alta de administradores en un paso sin editar después. KPI: altas admin completadas sin segundo paso. Sin coste ni servicio nuevo.
+- Próximo paso: PR/merge, verificar Pages y app.js servido en keloacademy.com con el selector; el fundador crea el primer admin real y confirma.

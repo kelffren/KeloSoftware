@@ -1,0 +1,27 @@
+{
+  "task": "20261216-muse-kelolingo-denso-15",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-15-a2-u20",
+  "base": "7b9191efebd2368f28b7070bb2a6769d71cae7c5",
+  "summary": "Ciclo 15 del bucle A1-C1: Unidad 20 A2 tu historia y tus planes, cierre de A2 (4 lecciones nivel A2 visible, explicación niño-8 ≤240 sin jerga, 10 tipos escuchar/hablar/leer/escribir, examen de unidad 16 preguntas automático, jefe-trampa inglés perfecto en siete días si pagas hoy -> sin prueba y sin total claro no pagues, pide tiempo para decidir, preparación invisible A2 Key en comentarios). Densidad 634 palabras/240 frases/80 lecciones/880 ejercicios + 29 tareas puerta A1. Tests 41/41, pasada alumno 80 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; explicaciones nuevas con respaldo voz del teléfono, sin encolar ni recoger audios.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261216-muse-kelolingo-denso-15/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261216-muse-kelolingo-denso-14"
+  ],
+  "next": "Ciclo 16: puerta A2 simulado estilo A2 Key + auditoría de cobertura; después B1 u21; sin voz clon",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-16T12:04:26.000Z",
+  "previous": null
+}

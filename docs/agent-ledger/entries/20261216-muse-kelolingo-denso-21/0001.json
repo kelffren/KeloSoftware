@@ -1,0 +1,27 @@
+{
+  "task": "20261216-muse-kelolingo-denso-21",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-21-b1-u25",
+  "base": "5e9a5a5125e87dcab95f593b5d13002845e2256a",
+  "summary": "Ciclo 21 del bucle A1-C1: B1 Unidad 25 cuenta tu historia (4 lecciones nivel B1 visible: empieza tu historia, sigue sin perderte, di cómo te sentiste y jefe-trampa no pases el rumor -> revisa los hechos primero; mapeo preparación invisible B1 Preliminary en content), examen de unidad 16 preguntas también en u25. Densidad 794 palabras/300 frases/100 lecciones/1100 ejercicios + 29 tareas puerta A1 + 38 tareas puerta A2. Tests 42/42, pasada alumno 100 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261216-muse-kelolingo-denso-21/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261216-muse-kelolingo-denso-20"
+  ],
+  "next": "Ciclo 22: B1 Unidad 26 (dinero y presupuesto); sin voz clon",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-17T00:07:19.000Z",
+  "previous": null
+}

@@ -1,0 +1,37 @@
+{
+  "task": "20261216-muse-kelolingo-denso-17",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-denso-17-b1-u21",
+  "base": "b21031538ed2440c288f9cadb4c9d73fcaf46459",
+  "summary": "Ciclo 17 del bucle A1-C1: primera unidad B1 (Unidad 21, 4 lecciones nivel B1 visible: opinión con razón, planes con fecha, dos opciones y jefe-trampa presión de anuncio -> pide razón y ejemplo, compara y decide tú; mapeo preparación invisible B1 Preliminary en content), examen de unidad 16 preguntas también en u21. Densidad 666 palabras/252 frases/84 lecciones/924 ejercicios + 29 tareas puerta A1 + 38 tareas puerta A2. Tests 42/42, pasada alumno 84 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261216-muse-kelolingo-denso-17/"
+  ],
+  "changes": [
+    "site/lingo/content.mjs: B1 Unidad 21 (opinión con razón, planes con fecha, opciones, jefe-trampa presión)",
+    "site/lingo/index.html: denso17",
+    "tests 42/42 (B1 u21, densidad 666/252/924, pasada 84 lecciones)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "42/42 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261216-muse-kelolingo-denso-16"
+  ],
+  "next": "Ciclo 18: B1 Unidad 22; sin voz clon",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-16T16:05:05.000Z",
+  "previous": "3b115f3aabcda4a6759839acaab8d6ad53f6046b3c5df14a63e045a6fc6c9342"
+}

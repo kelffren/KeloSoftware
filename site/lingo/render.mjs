@@ -145,7 +145,7 @@ export function homeHTML(state, course, now = new Date(), opts = {}) {
         <picture><source media="(min-width:700px)" srcset="${artURL('escena-ny-escritorio')}"><img class="kl-hero-bg" src="${artURL('escena-ny-movil')}" alt="" width="560" height="700" decoding="async" fetchpriority="high" draggable="false"></picture>
         <i class="kl-cloud kl-cloud-a" aria-hidden="true"></i><i class="kl-cloud kl-cloud-b" aria-hidden="true"></i>
         <i class="kl-glint kl-glint-a" aria-hidden="true"></i><i class="kl-glint kl-glint-b" aria-hidden="true"></i><i class="kl-glint kl-glint-c" aria-hidden="true"></i>
-        <p class="kl-hero-bubble" role="status">${reaction.line}</p>
+        <p class="kl-hero-bubble" role="status" data-voz1="${reaction.line}" title="Toca para escuchar a Kelffren">${reaction.line}</p>
         <span class="kl-hero-guide">${characterHTML('kelito', { size: 180, mood: 'idle', enter: true, label: 'Tu guía te saluda' })}</span>
       </div>
       <div class="kl-hero-body">

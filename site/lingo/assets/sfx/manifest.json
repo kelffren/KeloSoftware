@@ -1,620 +1,241 @@
 {
- "version": 2,
- "tonic": "C major",
+ "version": 3,
+ "familia": "KELO Madera — marimba + arpa reales CC0 (VCSL), nada metálico",
+ "aprobada": "2026-12-16 por el fundador (acierto C corta)",
  "events": {
-  "press": {
-   "cat": "ui",
-   "dur": 0.22,
-   "ch": 2,
-   "lufs": -19.0,
-   "tp": -3.0,
-   "ogg": "press.ogg",
-   "m4a": "press.m4a",
-   "bytes_ogg": 3312,
-   "bytes_m4a": 3803,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "release": {
-   "cat": "ui",
-   "dur": 0.097,
-   "ch": 1,
-   "lufs": -30.4,
-   "tp": -6.4,
-   "ogg": "release.ogg",
-   "m4a": "release.m4a",
-   "bytes_ogg": 769,
-   "bytes_m4a": 1927,
-   "sources": [
-    "music-jingles/Steel jingles (notas recortadas)",
-    "ui-audio/mouserelease1.ogg"
-   ]
-  },
-  "tap": {
-   "cat": "ui",
-   "dur": 0.22,
-   "ch": 2,
-   "lufs": -19.0,
-   "tp": -3.0,
-   "ogg": "tap.ogg",
-   "m4a": "tap.m4a",
-   "bytes_ogg": 3312,
-   "bytes_m4a": 3803,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "select": {
-   "cat": "ui",
-   "dur": 0.22,
-   "ch": 2,
-   "lufs": -19.0,
-   "tp": -3.0,
-   "ogg": "select.ogg",
-   "m4a": "select.m4a",
-   "bytes_ogg": 3312,
-   "bytes_m4a": 3803,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "deselect": {
-   "cat": "ui",
-   "dur": 0.198,
-   "ch": 1,
-   "lufs": -24.6,
-   "tp": -7.0,
-   "ogg": "deselect.ogg",
-   "m4a": "deselect.m4a",
-   "bytes_ogg": 1262,
-   "bytes_m4a": 2676,
-   "sources": [
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "ui-audio/click1.ogg"
-   ]
-  },
-  "tokenPlace": {
-   "cat": "ui",
-   "dur": 0.215,
-   "ch": 1,
-   "lufs": -24.9,
-   "tp": -7.0,
-   "ogg": "tokenPlace.ogg",
-   "m4a": "tokenPlace.m4a",
-   "bytes_ogg": 1394,
-   "bytes_m4a": 2889,
-   "sources": [
-    "interface-sounds/drop_002.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "music-jingles/Steel jingles (notas recortadas)"
-   ]
-  },
-  "tokenRemove": {
-   "cat": "ui",
-   "dur": 0.306,
-   "ch": 1,
-   "lufs": -28.7,
-   "tp": -7.0,
-   "ogg": "tokenRemove.ogg",
-   "m4a": "tokenRemove.m4a",
-   "bytes_ogg": 1494,
-   "bytes_m4a": 3492,
-   "sources": [
-    "interface-sounds/drop_004.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)"
-   ]
-  },
-  "clickNav": {
-   "cat": "ui",
-   "dur": 0.147,
-   "ch": 1,
-   "lufs": -25.4,
-   "tp": -7.0,
-   "ogg": "clickNav.ogg",
-   "m4a": "clickNav.m4a",
-   "bytes_ogg": 1018,
-   "bytes_m4a": 2347,
-   "sources": [
-    "music-jingles/Pizzicato jingles (notas recortadas)",
-    "ui-audio/click5.ogg"
-   ]
-  },
-  "tab": {
-   "cat": "ui",
-   "dur": 0.268,
-   "ch": 1,
-   "lufs": -27.0,
-   "tp": -7.0,
-   "ogg": "tab.ogg",
-   "m4a": "tab.m4a",
-   "bytes_ogg": 1560,
-   "bytes_m4a": 3316,
-   "sources": [
-    "casino-audio/card-slide-2.ogg",
-    "music-jingles/Steel jingles (notas recortadas)"
-   ]
-  },
-  "modalOpen": {
-   "cat": "ui",
-   "dur": 0.5,
-   "ch": 1,
-   "lufs": -24.4,
-   "tp": -7.0,
-   "ogg": "modalOpen.ogg",
-   "m4a": "modalOpen.m4a",
-   "bytes_ogg": 2724,
-   "bytes_m4a": 5109,
-   "sources": [
-    "casino-audio/card-fan-2.ogg",
-    "music-jingles/Steel jingles (notas recortadas)"
-   ]
-  },
-  "modalClose": {
-   "cat": "ui",
-   "dur": 0.396,
-   "ch": 1,
-   "lufs": -26.1,
-   "tp": -7.0,
-   "ogg": "modalClose.ogg",
-   "m4a": "modalClose.m4a",
-   "bytes_ogg": 2290,
-   "bytes_m4a": 4228,
-   "sources": [
-    "casino-audio/card-fan-2.ogg",
-    "music-jingles/Steel jingles (notas recortadas)"
-   ]
-  },
-  "pop": {
-   "cat": "ui",
-   "dur": 0.128,
-   "ch": 1,
-   "lufs": -27.1,
-   "tp": -7.0,
-   "ogg": "pop.ogg",
-   "m4a": "pop.m4a",
-   "bytes_ogg": 1124,
-   "bytes_m4a": 2014,
-   "sources": [
-    "interface-sounds/bong_001.ogg",
-    "ui-audio/click2.ogg"
-   ]
-  },
-  "locked": {
-   "cat": "ui",
-   "dur": 0.346,
-   "ch": 1,
-   "lufs": -25.0,
-   "tp": -7.0,
-   "ogg": "locked.ogg",
-   "m4a": "locked.m4a",
-   "bytes_ogg": 2075,
-   "bytes_m4a": 3768,
-   "sources": [
-    "impact-sounds/impactWood_light_001.ogg",
-    "interface-sounds/close_003.ogg",
-    "music-jingles/Pizzicato jingles (notas recortadas)"
-   ]
-  },
-  "xp": {
-   "cat": "ui",
-   "dur": 0.14,
-   "ch": 2,
-   "lufs": -19.0,
-   "tp": -3.0,
-   "ogg": "xp.ogg",
-   "m4a": "xp.m4a",
-   "bytes_ogg": 2601,
-   "bytes_m4a": 2769,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
   "check": {
-   "cat": "fb",
-   "dur": 0.22,
-   "ch": 2,
-   "lufs": -19.0,
-   "tp": -3.0,
-   "ogg": "check.ogg",
-   "m4a": "check.m4a",
-   "bytes_ogg": 3312,
-   "bytes_m4a": 3803,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "matchOk": {
-   "cat": "fb",
-   "dur": 0.9,
-   "ch": 2,
-   "lufs": -18.0,
-   "tp": -9.1,
-   "ogg": "matchOk.ogg",
-   "m4a": "matchOk.m4a",
-   "bytes_ogg": 14240,
-   "bytes_m4a": 12063,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "correct_0": {
-   "cat": "fb",
-   "dur": 0.85,
-   "ch": 2,
-   "lufs": -18.0,
-   "tp": -7.2,
-   "ogg": "correct_0.ogg",
-   "m4a": "correct_0.m4a",
-   "bytes_ogg": 11707,
-   "bytes_m4a": 11313,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "correct_1": {
-   "cat": "fb",
-   "dur": 0.85,
-   "ch": 2,
-   "lufs": -18.0,
-   "tp": -7.5,
-   "ogg": "correct_1.ogg",
-   "m4a": "correct_1.m4a",
-   "bytes_ogg": 12436,
-   "bytes_m4a": 11158,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "correct_2": {
-   "cat": "fb",
-   "dur": 0.85,
-   "ch": 2,
-   "lufs": -18.0,
-   "tp": -8.0,
-   "ogg": "correct_2.ogg",
-   "m4a": "correct_2.m4a",
-   "bytes_ogg": 12100,
-   "bytes_m4a": 11201,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "correct_3": {
-   "cat": "fb",
-   "dur": 0.85,
-   "ch": 2,
-   "lufs": -18.0,
-   "tp": -8.6,
-   "ogg": "correct_3.ogg",
-   "m4a": "correct_3.m4a",
-   "bytes_ogg": 12630,
-   "bytes_m4a": 11138,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "correct_4": {
-   "cat": "fb",
-   "dur": 0.85,
-   "ch": 2,
-   "lufs": -18.0,
-   "tp": -9.0,
-   "ogg": "correct_4.ogg",
-   "m4a": "correct_4.m4a",
-   "bytes_ogg": 12084,
-   "bytes_m4a": 11320,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "wrong": {
-   "cat": "fb",
-   "dur": 0.65,
-   "ch": 2,
-   "lufs": -18.0,
-   "tp": -8.9,
-   "ogg": "wrong.ogg",
-   "m4a": "wrong.m4a",
-   "bytes_ogg": 7880,
-   "bytes_m4a": 8808,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "heartLost": {
-   "cat": "fb",
-   "dur": 0.95,
-   "ch": 2,
-   "lufs": -18.0,
-   "tp": -10.4,
-   "ogg": "heartLost.ogg",
-   "m4a": "heartLost.m4a",
-   "bytes_ogg": 11369,
-   "bytes_m4a": 12509,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "noHearts": {
-   "cat": "fb",
-   "dur": 0.95,
-   "ch": 2,
-   "lufs": -18.0,
-   "tp": -10.4,
-   "ogg": "noHearts.ogg",
-   "m4a": "noHearts.m4a",
-   "bytes_ogg": 11369,
-   "bytes_m4a": 12509,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "streak": {
-   "cat": "fb",
-   "dur": 1.0,
-   "ch": 2,
-   "lufs": -18.0,
-   "tp": -9.0,
-   "ogg": "streak.ogg",
-   "m4a": "streak.m4a",
-   "bytes_ogg": 15145,
-   "bytes_m4a": 13013,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "star_1": {
-   "cat": "fb",
-   "dur": 0.476,
-   "ch": 1,
-   "lufs": -26.2,
-   "tp": -3.0,
-   "ogg": "star_1.ogg",
-   "m4a": "star_1.m4a",
-   "bytes_ogg": 5347,
-   "bytes_m4a": 6383,
-   "sources": [
-    "impact-sounds/impactBell_heavy_002.ogg",
-    "impact-sounds/impactSoft_medium_000.ogg",
-    "interface-sounds/glass_004.ogg",
-    "music-jingles/Steel jingles (notas recortadas)"
-   ]
-  },
-  "star_2": {
-   "cat": "fb",
-   "dur": 0.379,
-   "ch": 1,
-   "lufs": -27.7,
-   "tp": -2.9,
-   "ogg": "star_2.ogg",
-   "m4a": "star_2.m4a",
-   "bytes_ogg": 4263,
-   "bytes_m4a": 5397,
-   "sources": [
-    "impact-sounds/impactBell_heavy_002.ogg",
-    "impact-sounds/impactSoft_medium_000.ogg",
-    "interface-sounds/glass_004.ogg",
-    "music-jingles/Steel jingles (notas recortadas)"
-   ]
-  },
-  "star_3": {
-   "cat": "fb",
-   "dur": 0.437,
-   "ch": 1,
-   "lufs": -27.9,
-   "tp": -3.0,
-   "ogg": "star_3.ogg",
-   "m4a": "star_3.m4a",
-   "bytes_ogg": 3561,
-   "bytes_m4a": 5980,
-   "sources": [
-    "impact-sounds/impactBell_heavy_002.ogg",
-    "impact-sounds/impactSoft_medium_000.ogg",
-    "interface-sounds/glass_005.ogg",
-    "music-jingles/Steel jingles (notas recortadas)"
-   ]
-  },
-  "gem": {
-   "cat": "fb",
-   "dur": 0.274,
-   "ch": 1,
-   "lufs": -23.7,
-   "tp": -2.9,
-   "ogg": "gem.ogg",
-   "m4a": "gem.m4a",
-   "bytes_ogg": 2480,
-   "bytes_m4a": 4126,
-   "sources": [
-    "casino-audio/chip-lay-2.ogg",
-    "impact-sounds/impactGlass_light_000.ogg",
-    "music-jingles/Steel jingles (notas recortadas)"
-   ]
-  },
-  "coin": {
-   "cat": "fb",
-   "dur": 0.338,
-   "ch": 1,
-   "lufs": -21.5,
-   "tp": -1.4,
-   "ogg": "coin.ogg",
-   "m4a": "coin.m4a",
-   "bytes_ogg": 3069,
-   "bytes_m4a": 5007,
-   "sources": [
-    "casino-audio/chips-collide-1.ogg",
-    "music-jingles/Steel jingles (notas recortadas)"
-   ]
-  },
-  "chestShake": {
-   "cat": "fb",
-   "dur": 0.673,
-   "ch": 1,
-   "lufs": -25.6,
-   "tp": -3.0,
-   "ogg": "chestShake.ogg",
-   "m4a": "chestShake.m4a",
-   "bytes_ogg": 5487,
-   "bytes_m4a": 8411,
-   "sources": [
-    "casino-audio/chips-handle-1.ogg",
-    "casino-audio/chips-handle-2.ogg",
-    "casino-audio/chips-handle-3.ogg",
-    "casino-audio/chips-handle-4.ogg",
-    "impact-sounds/impactWood_light_002.ogg",
-    "impact-sounds/impactWood_light_003.ogg",
-    "impact-sounds/impactWood_light_004.ogg",
-    "impact-sounds/impactWood_medium_000.ogg"
-   ]
-  },
-  "unlock": {
-   "cat": "fb",
-   "dur": 0.9,
-   "ch": 2,
-   "lufs": -18.0,
-   "tp": -9.1,
-   "ogg": "unlock.ogg",
-   "m4a": "unlock.m4a",
-   "bytes_ogg": 14240,
-   "bytes_m4a": 12063,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "offer": {
-   "cat": "fb",
-   "dur": 0.406,
-   "ch": 1,
-   "lufs": -23.4,
-   "tp": -3.0,
-   "ogg": "offer.ogg",
-   "m4a": "offer.m4a",
-   "bytes_ogg": 3729,
-   "bytes_m4a": 5657,
-   "sources": [
-    "interface-sounds/glass_001.ogg",
-    "music-jingles/Steel jingles (notas recortadas)"
-   ]
-  },
-  "finish": {
-   "cat": "jg",
-   "dur": 2.2,
-   "ch": 2,
-   "lufs": -15.0,
-   "tp": -5.3,
-   "ogg": "finish.ogg",
-   "m4a": "finish.m4a",
-   "bytes_ogg": 28463,
-   "bytes_m4a": 27805,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
-  },
-  "levelUp": {
-   "cat": "jg",
-   "dur": 2.2,
-   "ch": 2,
-   "lufs": -15.0,
-   "tp": -5.3,
-   "ogg": "levelUp.ogg",
-   "m4a": "levelUp.m4a",
-   "bytes_ogg": 28463,
-   "bytes_m4a": 27805,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
+   "dur": 0.203,
+   "source": "04-interfaz/tap.wav",
+   "bytes_ogg": 2590,
+   "bytes_m4a": 3096
   },
   "chestOpen": {
-   "cat": "jg",
-   "dur": 1.961,
-   "ch": 2,
-   "lufs": -18.5,
-   "tp": -1.5,
-   "ogg": "chestOpen.ogg",
-   "m4a": "chestOpen.m4a",
-   "bytes_ogg": 35085,
-   "bytes_m4a": 51564,
-   "sources": [
-    "casino-audio/card-fan-2.ogg",
-    "casino-audio/chips-collide-1.ogg",
-    "casino-audio/chips-collide-2.ogg",
-    "casino-audio/chips-collide-3.ogg",
-    "casino-audio/chips-collide-4.ogg",
-    "impact-sounds/impactBell_heavy_000.ogg",
-    "impact-sounds/impactSoft_heavy_004.ogg",
-    "impact-sounds/impactWood_heavy_000.ogg",
-    "impact-sounds/impactWood_medium_002.ogg",
-    "interface-sounds/glass_001.ogg",
-    "interface-sounds/glass_002.ogg",
-    "interface-sounds/glass_003.ogg",
-    "interface-sounds/glass_004.ogg",
-    "interface-sounds/glass_005.ogg",
-    "interface-sounds/glass_006.ogg",
-    "music-jingles/Steel jingles (notas recortadas)"
-   ]
+   "dur": 1.056,
+   "source": "03-logro/desbloqueo.wav",
+   "bytes_ogg": 10578,
+   "bytes_m4a": 13859
+  },
+  "chestShake": {
+   "dur": 0.457,
+   "source": "03-logro/racha.wav",
+   "bytes_ogg": 5812,
+   "bytes_m4a": 6453
+  },
+  "clickNav": {
+   "dur": 0.137,
+   "source": "04-interfaz/tick.wav",
+   "bytes_ogg": 1792,
+   "bytes_m4a": 2374
+  },
+  "coin": {
+   "dur": 0.857,
+   "source": "03-logro/xp-monedas.wav",
+   "bytes_ogg": 9467,
+   "bytes_m4a": 10711
+  },
+  "correct_0": {
+   "dur": 0.756,
+   "source": "01-acierto/acierto-01-principal.wav",
+   "bytes_ogg": 8299,
+   "bytes_m4a": 9596
+  },
+  "correct_1": {
+   "dur": 0.675,
+   "source": "01-acierto/acierto-01-principal.wav",
+   "bytes_ogg": 7104,
+   "bytes_m4a": 8562
+  },
+  "correct_2": {
+   "dur": 0.602,
+   "source": "01-acierto/acierto-01-principal.wav",
+   "bytes_ogg": 7190,
+   "bytes_m4a": 7669
+  },
+  "correct_3": {
+   "dur": 0.568,
+   "source": "01-acierto/acierto-01-principal.wav",
+   "bytes_ogg": 6363,
+   "bytes_m4a": 7526
+  },
+  "correct_4": {
+   "dur": 0.507,
+   "source": "01-acierto/acierto-01-principal.wav",
+   "bytes_ogg": 6229,
+   "bytes_m4a": 6538
   },
   "dailyStreak": {
-   "cat": "jg",
-   "dur": 1.0,
-   "ch": 2,
-   "lufs": -15.0,
-   "tp": -6.0,
-   "ogg": "dailyStreak.ogg",
-   "m4a": "dailyStreak.m4a",
-   "bytes_ogg": 15314,
-   "bytes_m4a": 13025,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
+   "dur": 0.957,
+   "source": "03-logro/racha.wav",
+   "bytes_ogg": 10888,
+   "bytes_m4a": 12123
+  },
+  "deselect": {
+   "dur": 0.336,
+   "source": "04-interfaz/pop-03-caida.wav",
+   "bytes_ogg": 3468,
+   "bytes_m4a": 4922
+  },
+  "finish": {
+   "dur": 1.607,
+   "source": "03-logro/nivel-completado.wav",
+   "bytes_ogg": 17747,
+   "bytes_m4a": 20106
+  },
+  "gem": {
+   "dur": 0.857,
+   "source": "03-logro/xp-monedas.wav",
+   "bytes_ogg": 9467,
+   "bytes_m4a": 10711
   },
   "goalReached": {
-   "cat": "jg",
-   "dur": 2.2,
-   "ch": 2,
-   "lufs": -15.0,
-   "tp": -5.3,
-   "ogg": "goalReached.ogg",
-   "m4a": "goalReached.m4a",
-   "bytes_ogg": 28463,
-   "bytes_m4a": 27805,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
+   "dur": 1.607,
+   "source": "03-logro/nivel-completado.wav",
+   "bytes_ogg": 17747,
+   "bytes_m4a": 20106
+  },
+  "heartLost": {
+   "dur": 0.905,
+   "source": "02-error/error-03-grave.wav",
+   "bytes_ogg": 9289,
+   "bytes_m4a": 11996
+  },
+  "levelUp": {
+   "dur": 1.607,
+   "source": "03-logro/nivel-completado.wav",
+   "bytes_ogg": 17747,
+   "bytes_m4a": 20106
+  },
+  "locked": {
+   "dur": 0.457,
+   "source": "02-error/error-02-corto.wav",
+   "bytes_ogg": 4935,
+   "bytes_m4a": 6110
+  },
+  "matchOk": {
+   "dur": 1.306,
+   "source": "01-acierto/acierto-02-marimba.wav",
+   "bytes_ogg": 13953,
+   "bytes_m4a": 16451
+  },
+  "modalClose": {
+   "dur": 0.406,
+   "source": "04-interfaz/cerrar.wav",
+   "bytes_ogg": 4609,
+   "bytes_m4a": 5446
+  },
+  "modalOpen": {
+   "dur": 0.556,
+   "source": "04-interfaz/abrir.wav",
+   "bytes_ogg": 6256,
+   "bytes_m4a": 7718
+  },
+  "noHearts": {
+   "dur": 0.905,
+   "source": "02-error/error-03-grave.wav",
+   "bytes_ogg": 9289,
+   "bytes_m4a": 11996
+  },
+  "offer": {
+   "dur": 0.806,
+   "source": "04-interfaz/pregunta.wav",
+   "bytes_ogg": 8386,
+   "bytes_m4a": 10282
   },
   "onboardingDone": {
-   "cat": "jg",
-   "dur": 0.9,
-   "ch": 2,
-   "lufs": -15.0,
-   "tp": -6.1,
-   "ogg": "onboardingDone.ogg",
-   "m4a": "onboardingDone.m4a",
-   "bytes_ogg": 14407,
-   "bytes_m4a": 12105,
-   "sources": [
-    "kelo-original/familia.py",
-    "kelo-original/generar.py"
-   ]
+   "dur": 1.607,
+   "source": "03-logro/nivel-completado.wav",
+   "bytes_ogg": 17747,
+   "bytes_m4a": 20106
+  },
+  "pop": {
+   "dur": 0.286,
+   "source": "04-interfaz/pop-01.wav",
+   "bytes_ogg": 3267,
+   "bytes_m4a": 4317
+  },
+  "press": {
+   "dur": 0.227,
+   "source": "04-interfaz/tap.wav",
+   "bytes_ogg": 2923,
+   "bytes_m4a": 3399
+  },
+  "release": {
+   "dur": 0.137,
+   "source": "04-interfaz/tick.wav",
+   "bytes_ogg": 1792,
+   "bytes_m4a": 2374
+  },
+  "select": {
+   "dur": 0.286,
+   "source": "04-interfaz/pop-01.wav",
+   "bytes_ogg": 3267,
+   "bytes_m4a": 4317
+  },
+  "star_1": {
+   "dur": 0.857,
+   "source": "03-logro/xp-monedas.wav",
+   "bytes_ogg": 9467,
+   "bytes_m4a": 10711
+  },
+  "star_2": {
+   "dur": 0.681,
+   "source": "03-logro/xp-monedas.wav",
+   "bytes_ogg": 7769,
+   "bytes_m4a": 8592
+  },
+  "star_3": {
+   "dur": 0.574,
+   "source": "03-logro/xp-monedas.wav",
+   "bytes_ogg": 6714,
+   "bytes_m4a": 7560
+  },
+  "streak": {
+   "dur": 0.957,
+   "source": "03-logro/racha.wav",
+   "bytes_ogg": 10888,
+   "bytes_m4a": 12123
+  },
+  "tab": {
+   "dur": 0.137,
+   "source": "04-interfaz/tick.wav",
+   "bytes_ogg": 1792,
+   "bytes_m4a": 2374
+  },
+  "tap": {
+   "dur": 0.227,
+   "source": "04-interfaz/tap.wav",
+   "bytes_ogg": 2923,
+   "bytes_m4a": 3399
+  },
+  "tokenPlace": {
+   "dur": 0.257,
+   "source": "04-interfaz/toggle.wav",
+   "bytes_ogg": 2870,
+   "bytes_m4a": 3963
+  },
+  "tokenRemove": {
+   "dur": 0.336,
+   "source": "04-interfaz/pop-03-caida.wav",
+   "bytes_ogg": 3468,
+   "bytes_m4a": 4922
+  },
+  "unlock": {
+   "dur": 1.056,
+   "source": "03-logro/desbloqueo.wav",
+   "bytes_ogg": 10578,
+   "bytes_m4a": 13859
+  },
+  "wrong": {
+   "dur": 0.806,
+   "source": "02-error/error-01-suave.wav",
+   "bytes_ogg": 8491,
+   "bytes_m4a": 10466
+  },
+  "xp": {
+   "dur": 0.857,
+   "source": "03-logro/xp-monedas.wav",
+   "bytes_ogg": 9467,
+   "bytes_m4a": 10711
   }
  }
 }

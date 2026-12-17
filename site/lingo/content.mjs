@@ -456,6 +456,186 @@ export const CURRICULUM = [
       [['carry on', 'maleta pequeña que llevas contigo', 'KÁ-ri ON'], ['checked bag', 'maleta grande que entregas', 'CHEKT BAG'], ['delayed', 'con retraso, sale tarde', 'di-LÉID'], ['cancelled', 'cancelado, ya no sale', 'KÁN-seld'], ['refund', 'devolución de tu dinero', 'RÍ-fand'], ['change fee', 'cargo por cambiar tu boleto', 'CHÉINCH FI'], ['nonrefundable', 'sin devolución de dinero', 'non-ri-FÁN-da-bol'], ['sold out', 'todo vendido, no queda nada', 'SÓULD ÁUT']],
       [['Is a checked bag included in the price?', '¿Una maleta grande está incluida en el precio?', 'is a CHEKT BAG in-KLÚ-ded in da PRÁIS'], ['This ticket is nonrefundable', 'Este boleto no devuelve tu dinero', 'dis TÍ-ket is non-ri-FÁN-da-bol'], ['My flight is delayed by two hours', 'Mi vuelo tiene dos horas de retraso', 'mai FLÁIT is di-LÉID bai TU ÁU-ers']]),
   ], 'A2'),
+  // Unidad 20 · A2 cierre: tu historia y tus planes, preparación invisible:
+  // LISTEN = ayer, planes y fechas sin perder el dato final (A2 Key);
+  // SELECT/ASSIST = leer mensajes cortos de planes y metas; ORDER = tu
+  // historia en orden (primero, después, al final); SPEAK = contar tu
+  // semana y tu plan con razón; WRITE = mensaje corto con tu meta.
+  // Jefe-trampa (u20l4): te prometen inglés perfecto en siete días si
+  // pagas hoy -> sin prueba y sin total claro no pagues, pide tiempo.
+  U('u20', 'Unidad 20 · Tu historia y tus planes', 'Cuenta tu ayer, di tu mañana y cierra A2 hablando de tu vida', [
+    L('u20l1', 'Contar tu ayer', 'Domingo en casa, contando tu semana',
+      'Tu amigo pregunta qué hiciste el fin de semana. Di last weekend I worked y sigue con at first y after that: tu historia camina sola, sin prisa.',
+      [['last weekend', 'el fin de semana pasado', 'LAST UÍK-end'], ['yesterday morning', 'ayer en la mañana', 'YÉS-ter-dei MÓR-ning'], ['the other day', 'el otro día, hace poco', 'di Á-der DÉI'], ['last month', 'el mes pasado', 'LAST MANZ'], ['last year', 'el año pasado', 'LAST YÍAR'], ['at first', 'al principio', 'at FÉRST'], ['after that', 'después de eso', 'ÁF-ter DAT'], ['second', 'segundo, el que va después del primero', 'SÉ-kond']],
+      [['Last weekend I worked two days', 'El fin de semana pasado trabajé dos días', 'LAST UÍK-end ai UÉRKt TU DÉIS'], ['After that my brother felt better', 'Después de eso mi hermano se sintió mejor', 'ÁF-ter DAT mai BRÁ-der FELT BÉ-ter'], ['Two days ago I visited my mother', 'Hace dos días visité a mi mamá', 'TU DÉIS a-GÓU ai VÍ-si-ted mai MÁ-der']]),
+    L('u20l2', 'Tus planes de mañana', 'En la cocina, hablando de tu futuro',
+      'Quieres contar tu plan sin enredarte. Di next month I start a new job y añade tu meta: un paso, una fecha y una razón simple bastan.',
+      [['next month', 'el mes que viene', 'NEXT MANZ'], ['next year', 'el año que viene', 'NEXT YÍAR'], ['in the future', 'en el futuro, más adelante', 'in da FIÚ-chur'], ['someday', 'algún día', 'SÁM-dei'], ['one day', 'un día, cuando llegue el momento', 'UAN DÉI'], ['goal', 'meta, lo que quieres lograr', 'GÓUL'], ['dream', 'sueño, lo que quieres para tu vida', 'DRIM'], ['hope', 'esperanza / espero que sí', 'JÓUP']],
+      [['Next month I start a new job', 'El mes que viene empiezo un trabajo nuevo', 'NEXT MANZ ai START a NIU YOB'], ['My goal is to speak English every day', 'Mi meta es hablar inglés todos los días', 'mai GÓUL is tu SPIK ÍN-glish ÉV-ri DÉI'], ['One day I want my own business', 'Un día quiero mi propio negocio', 'UAN DÉI ai UANT mai ÓUN BÍS-nes']]),
+    L('u20l3', 'Mejorar paso a paso', 'Practicando en el tren, sin pena',
+      'Te equivocas hablando y quieres parar. Di I learn from my mistakes y sigue step by step: equivocarte también es avanzar, no es fallar.',
+      [['step by step', 'paso a paso', 'STEP bai STEP'], ['little by little', 'poco a poco', 'LÍ-tol bai LÍ-tol'], ['every day', 'todos los días', 'ÉV-ri DÉI'], ['once a week', 'una vez por semana', 'UANS a UÍK'], ['twice a week', 'dos veces por semana', 'TUÁIS a UÍK'], ['practice', 'practicar', 'PRÁK-tis'], ['improve', 'mejorar', 'im-PRÚV'], ['mistake', 'error / equivocación', 'mis-TÉIK']],
+      [['I practice English every day', 'Practico inglés todos los días', 'ai PRÁK-tis ÍN-glish ÉV-ri DÉI'], ['I learn from my mistakes', 'Aprendo de mis errores', 'ai LERN from mai mis-TÉIKS'], ['Little by little I improve my English', 'Poco a poco mejoro mi inglés', 'LÍ-tol bai LÍ-tol ai im-PRÚV mai ÍN-glish']]),
+    L('u20l4', 'Sin magia, paso a paso', 'Un anuncio promete inglés perfecto en siete días',
+      'Te prometen inglés perfecto en siete días si pagas hoy. Di I need time to decide: sin prueba y sin total claro, no pagues por una promesa.',
+      [['decide', 'decidir, elegir con calma', 'di-SÁID'], ['choose', 'elegir', 'CHUS'], ['promise', 'promesa', 'PRÓ-mis'], ['keep going', 'seguir adelante, no parar', 'KIP GÓU-ing'], ['give up', 'rendirse, dejar de intentar', 'GUIV AP'], ['try again', 'intentarlo otra vez', 'TRÁI a-GUÉN'], ['proud', 'orgulloso de lo que lograste', 'PRÁUD'], ['ready for', 'listo para lo que sigue', 'RÉ-di for']],
+      [['I need time to decide, please', 'Necesito tiempo para decidir, por favor', 'ai NID TÁIM tu di-SÁID, PLIS'], ['Please keep going and never give up', 'Por favor sigue adelante y nunca te rindas', 'PLIS KIP GÓU-ing and NÉ-ver GUIV AP'], ['I am proud of my English now', 'Estoy orgulloso de mi inglés ahora', 'ai am PRÁUD ov mai ÍN-glish NÁU']]),
+  ], 'A2'),
+  // Unidad 21 · B1: opinar simple y planes, preparación invisible:
+  // LISTEN = opiniones con razón y planes con fecha (B1 Preliminary);
+  // SELECT/ASSIST = leer opiniones y opciones; ORDER = opinión en orden
+  // (idea, razón, ejemplo); SPEAK = opinar y defender tu plan hablando;
+  // WRITE = mensaje corto con tu opinión y tu plan.
+  // Jefe-trampa (u21l4): todos dicen que es lo mejor y te apuran a pagar
+  // -> pide una razón y un ejemplo, compara y decide tú, sin presión.
+  U('u21', 'Unidad 21 · Opina y haz tus planes', 'Di lo que piensas con una razón y arma tu plan paso a paso', [
+    L('u21l1', 'Tu opinión con razón', 'Con amigos, hablando del barrio',
+      'Te preguntan si el tren es mejor que el carro. Di in my opinion, the train is better y da tu razón: una idea y un porqué suenan fuertes.',
+      [['in my opinion', 'en mi opinión, lo que yo pienso', 'in mai o-PÍ-nion'], ['I think that', 'yo creo que', 'ai ZINK dat'], ['that is why', 'por eso, esa es la razón', 'dat is UÁI'], ['for example', 'por ejemplo', 'for eg-SÁM-pol'], ['I agree', 'estoy de acuerdo', 'ai a-GRÍ'], ['I disagree', 'no estoy de acuerdo', 'ai dis-a-GRÍ'], ['point of view', 'punto de vista, cómo lo ves tú', 'PÓINT ov VIÚ'], ['reason', 'razón, el porqué', 'RÍ-son']],
+      [['In my opinion the train is better', 'En mi opinión el tren es mejor', 'in mai o-PÍ-nion da TRÉIN is BÉ-ter'], ['I agree with you about the price', 'Estoy de acuerdo contigo sobre el precio', 'ai a-GRÍ uiz YU a-BÁUT da PRÁIS'], ['For example I save money every week', 'Por ejemplo ahorro dinero cada semana', 'for eg-SÁM-pol ai SÉIV MÁ-ni ÉV-ri UÍK']]),
+    L('u21l2', 'Planes con fecha', 'En casa, calendario en la pared',
+      'Quieres viajar, pero sin fecha el plan se duerme. Di I plan to travel in two weeks: plan con fecha y primer paso se vuelve real.',
+      [['plan to', 'pensar hacer algo, tener un plan', 'PLAN tu'], ['next step', 'siguiente paso', 'NEXT STEP'], ['by Friday', 'para el viernes, antes del viernes', 'bai FRÁI-dei'], ['in two weeks', 'en dos semanas', 'in TU UÍKS'], ['prepare', 'preparar, dejar listo', 'pri-PÉAR'], ['book in advance', 'reservar con tiempo, antes', 'BUK in ad-VÁNS'], ['save money for', 'ahorrar dinero para algo', 'SÉIV MÁ-ni for'], ['backup plan', 'plan B, si el primero falla', 'BÁK-ap PLAN']],
+      [['I plan to travel in two weeks', 'Pienso viajar en dos semanas', 'ai PLAN tu TRÁ-vel in TU UÍKS'], ['My next step is saving money', 'Mi siguiente paso es ahorrar dinero', 'mai NEXT STEP is SÉI-ving MÁ-ni'], ['We always need a backup plan', 'Siempre necesitamos un plan B', 'ui ÓL-ueis NID a BÁK-ap PLAN']]),
+    L('u21l3', 'Dos opciones, tú eliges', 'Mirando dos trabajos en el teléfono',
+      'Tienes dos trabajos y no sabes cuál tomar. Di on the other hand y mira lo bueno y lo malo de cada uno antes de elegir con calma.',
+      [['option', 'opción, una de las salidas', 'ÓP-shon'], ['advantage', 'ventaja, lo bueno de algo', 'ad-VÁN-tich'], ['disadvantage', 'desventaja, lo malo de algo', 'dis-ad-VÁN-tich'], ['on the other hand', 'por otro lado', 'on di Á-der JAND'], ['however', 'sin embargo, pero ojo', 'jau-É-ver'], ['both options', 'las dos opciones', 'BÓUZ ÓP-shons'], ['either one', 'cualquiera de los dos', 'Í-der UAN'], ['choose between', 'elegir entre dos cosas', 'CHUS bi-TUÍN']],
+      [['This option has one big advantage', 'Esta opción tiene una ventaja grande', 'dis ÓP-shon JAS UAN BIG ad-VÁN-tich'], ['On the other hand rent is cheaper there', 'Por otro lado la renta es más barata allá', 'on di Á-der JAND RENT is CHÍ-per DÉAR'], ['I must choose between two good jobs', 'Debo elegir entre dos trabajos buenos', 'ai MAST CHUS bi-TUÍN TU GUD YOBS']]),
+    L('u21l4', 'Decide tú, sin presión', 'Un anuncio dice que todos lo compran hoy',
+      'Todos dicen que es lo mejor y te apuran a pagar hoy. Di I need a reason and an example: compara precios y decide tú, sin presión.',
+      [['pressure', 'presión, que te apuren a decir sí', 'PRÉ-shur'], ['popular', 'popular, que mucha gente conoce', 'PÓ-piu-lar'], ['review', 'opinión de alguien que ya lo probó', 'ri-VIÚ'], ['rating', 'nota con estrellas de un producto', 'RÉI-ting'], ['advertisement', 'anuncio que quiere venderte algo', 'ad-ver-TÁIS-ment'], ['compare prices', 'comparar precios antes de comprar', 'kom-PÉAR PRÁI-ses'], ['your own decision', 'tu propia decisión, la tuya', 'yor ÓUN di-SÍ-shon'], ['think for yourself', 'pensar por ti mismo', 'ZINK for yor-SÉLF']],
+      [['Please do not pressure me today', 'Por favor no me apures hoy', 'PLIS du NOT PRÉ-shur mi tu-DÉI'], ['I always compare prices before buying', 'Siempre comparo precios antes de comprar', 'ai ÓL-ueis kom-PÉAR PRÁI-ses bi-FOR BÁI-ing'], ['This is my own decision now', 'Esta es mi propia decisión ahora', 'dis is mai ÓUN di-SÍ-shon NÁU']]),
+  ], 'B1'),
+  // Unidad 22 · B1: problemas y soluciones, preparación invisible:
+  // LISTEN = problema, lugar y qué necesitas sin perder el dato (B1
+  // Preliminary); SELECT/ASSIST = leer mensajes de ayuda y reclamos;
+  // ORDER = problema en orden (qué pasa, qué pides, para cuándo);
+  // SPEAK = explicar tu problema y pedir la solución hablando;
+  // WRITE = mensaje corto con tu problema y lo que quieres.
+  // Jefe-trampa (u22l4): arreglo gratis pero la letra pequeña cobra
+  // visita y piezas -> total y garantía por escrito antes de aceptar.
+  U('u22', 'Unidad 22 · Problemas y soluciones', 'Di qué pasa, pide la solución y no pagues cargos escondidos', [
+    L('u22l1', 'Se rompió en casa', 'La cocina, con agua en el piso',
+      'Se rompió un tubo y el agua no para. Di we need a plumber as soon as possible: di qué pasa, dónde pasa y qué necesitas, en ese orden.',
+      [['plumber', 'plomero, el que arregla tubos y agua', 'PLÁ-mer'], ['electrician', 'electricista, el que arregla la luz', 'i-lek-TRÍ-shan'], ['stuck', 'atascado, que no se mueve', 'STAK'], ['broken pipe', 'tubo roto', 'BRÓU-ken PÁIP'], ['turn off the water', 'cerrar el agua', 'tern OF da UÓ-ter'], ['as soon as possible', 'lo antes posible, ya', 'as SUN as PÓ-si-bol'], ['in charge', 'a cargo, el responsable del lugar', 'in CHARCH'], ['make sure', 'asegurarse de que algo está bien', 'méik SHUR']],
+      [['We need a plumber as soon as possible', 'Necesitamos un plomero lo antes posible', 'ui NID a PLÁ-mer as SUN as PÓ-si-bol'], ['Please turn off the water now', 'Por favor cierra el agua ahora', 'PLIS tern OF da UÓ-ter NÁU'], ['Can you make sure it is safe?', '¿Puedes asegurarte de que es seguro?', 'kan yu méik SHUR it is SÉIF']]),
+    L('u22l2', 'Pedir una solución', 'En la tienda, con una caja rota',
+      'Tu caja llegó rota y nadie te escucha. Di can customer service solve this problem: pide la solución con calma y di qué quieres en su lugar.',
+      [['complain', 'quejarse, decir que algo está mal', 'kom-PLÉIN'], ['complaint', 'queja, lo que dices cuando algo sale mal', 'kom-PLÉINT'], ['solution', 'solución, la salida del problema', 'so-LÚ-shon'], ['solve', 'resolver, arreglar el problema', 'SOLV'], ['instead', 'en su lugar, en vez de eso', 'in-STÉD'], ['customer service', 'servicio al cliente, los que ayudan', 'KÁS-to-mer SÉR-vis'], ['damaged', 'dañado, roto o golpeado', 'DÁ-michd'], ['missing', 'que falta, que no llegó', 'MÍ-sing']],
+      [['This box arrived damaged yesterday', 'Esta caja llegó dañada ayer', 'dis BOKS a-RÁIVD DÁ-michd YÉS-ter-dei'], ['I would like a solution instead', 'Quisiera una solución en su lugar', 'ai uud LÁIK a so-LÚ-shon in-STÉD'], ['Can customer service solve this problem?', '¿Puede servicio al cliente resolver este problema?', 'kan KÁS-to-mer SÉR-vis SOLV dis PRÓ-blem']]),
+    L('u22l3', 'Llegas tarde, avisa', 'En el carro, camino al trabajo',
+      'Tu carro no arranca y llegas tarde al trabajo. Di el problema real y tu hora de llegada: avisar temprano ayuda más que llegar callado.',
+      [['traffic jam', 'tapón, mucho tráfico parado', 'TRÁ-fik YAM'], ['flat tire', 'goma pinchada, llanta sin aire', 'FLAT TÁI-er'], ['dead battery', 'batería muerta, carro que no arranca', 'DED BÁ-te-ri'], ['locked out', 'quedarse fuera sin llave', 'LOKT ÁUT'], ['tow truck', 'grúa, el camión que lleva carros', 'TÓU TRAK'], ['locksmith', 'cerrajero, el que abre puertas', 'LOK-smiz'], ['spare key', 'llave extra, la de repuesto', 'SPÉAR KI'], ['on my way', 'en camino, ya voy para allá', 'on mai UÉI']],
+      [['I am stuck in a traffic jam', 'Estoy atascado en un tapón', 'ai am STAK in a TRÁ-fik YAM'], ['My car has a flat tire', 'Mi carro tiene una goma pinchada', 'mai KAR JAS a FLAT TÁI-er'], ['I am locked out of my apartment', 'Me quedé fuera de mi apartamento sin llave', 'ai am LOKT ÁUT ov mai a-PÁRT-ment']]),
+    L('u22l4', 'Gratis con letra pequeña', 'Un técnico ofrece arreglo gratis hoy',
+      'Te ofrecen arreglo gratis, pero la letra pequeña cobra la visita. Di please show me the total first: total y garantía por escrito antes de aceptar.',
+      [['guarantee', 'garantía, promesa de arreglarlo si falla', 'ga-ran-TÍ'], ['hidden fee', 'cargo escondido, cobro que no te dijeron', 'JÍ-den FI'], ['pay extra', 'pagar extra, pagar más de lo dicho', 'péi ÉX-tra'], ['fine print', 'letra pequeña, lo que esconden abajo', 'FÁIN PRINT'], ['no refund', 'sin devolución de dinero', 'NÓU ri-FÁND'], ['store credit', 'crédito de tienda, dinero solo para esa tienda', 'STOR KRÉ-dit'], ['replace it', 'cambiarlo por otro nuevo', 'ri-PLÉIS it'], ['free repair', 'arreglo gratis, sin pagar', 'FRI ri-PÉAR']],
+      [['Is there a hidden fee here?', '¿Hay un cargo escondido aquí?', 'is DÉAR a JÍ-den FI JÍAR'], ['Please show me the total first', 'Por favor enséñame el total primero', 'PLIS SHÓU mi da TÓU-tal FÉRST'], ['I will not pay extra without a guarantee', 'No pagaré extra sin una garantía', 'ai uil NOT péi ÉX-tra ui-DÁUT a ga-ran-TÍ']]),
+  ], 'B1'),
+  // Unidad 23 · B1: llamadas y correos cortos, preparación invisible:
+  // LISTEN = datos y pedidos en llamada sin perder el número (B1
+  // Preliminary); SELECT/ASSIST = leer correos y mensajes cortos;
+  // ORDER = llamada y correo en orden (saludo, pedido, dato, cierre);
+  // SPEAK = llamar, deletrear y confirmar hablando;
+  // WRITE = correo corto con asunto claro y un solo pedido.
+  // Jefe-trampa (u23l4): te llaman como si fuera tu banco y piden tu
+  // código -> nunca lo des, cuelga y llama tú al número de tu tarjeta.
+  U('u23', 'Unidad 23 · Llamadas y correos cortos', 'Llama sin miedo, deja tu dato claro y escribe correos que sí responden', [
+    L('u23l1', 'Llamada sin miedo', 'En casa, teléfono en la oreja',
+      'Te llaman y hablan muy rápido. Di please speak more slowly: pide calma, repite lo importante y no cuelgues con dudas en la cabeza.',
+      [['hold on', 'espera un momento, no cuelgues', 'JOLD ON'], ['call you back', 'llamarte de vuelta en un rato', 'KOL yu BAK'], ['leave a message', 'dejar un mensaje grabado', 'LIV a MÉ-sich'], ['voicemail', 'buzón de voz, donde quedan mensajes', 'VÓIS-meil'], ['wrong number', 'número equivocado, no es aquí', 'RONG NÁM-ber'], ['speak more slowly', 'habla más despacio, por favor', 'SPIK mor SLÓU-li'], ['say that again', 'di eso otra vez', 'SÉI dat a-GUÉN'], ['hang up', 'colgar, terminar la llamada', 'JANG AP']],
+      [['Please hold on for one minute', 'Por favor espera un minuto', 'PLIS JOLD ON for UAN MÍ-nit'], ['Can you call me back later today?', '¿Puedes llamarme de vuelta más tarde hoy?', 'kan yu KOL mi BAK LÉI-ter tu-DÉI'], ['Sorry this is the wrong number', 'Perdón, este es el número equivocado', 'SÓ-ri dis is da RONG NÁM-ber']]),
+    L('u23l2', 'Deja tu dato claro', 'Con papel y lápiz junto al teléfono',
+      'Te dan un número largo y se te olvida al colgar. Di can you spell your name: anota el dato, repítelo en voz alta y confírmalo antes de cerrar.',
+      [['spell your name', 'deletrea tu nombre, letra por letra', 'SPEL yor NÉIM'], ['confirmation number', 'número que prueba tu reserva o pedido', 'kon-fer-MÉI-shon NÁM-ber'], ['reference number', 'número de tu caso para buscarlo rápido', 'RÉ-fe-rens NÁM-ber'], ['take notes', 'anotar lo importante en papel', 'TÉIK NÓUTS'], ['send a text', 'mandar un mensaje de texto', 'SEND a TEXT'], ['best time to call', 'mejor hora para llamarte', 'BEST TÁIM tu KOL'], ['reach me at', 'me encuentras en este número', 'RICH mi at'], ['extension', 'número extra para llegar a una persona', 'ex-TÉN-shon']],
+      [['Can you spell your name please?', '¿Puedes deletrear tu nombre por favor?', 'kan yu SPEL yor NÉIM PLIS'], ['My confirmation number is on the paper', 'Mi número de confirmación está en el papel', 'mai kon-fer-MÉI-shon NÁM-ber is on da PÉI-per'], ['Please send a text with the address', 'Por favor manda un texto con la dirección', 'PLIS SEND a TEXT uiz di a-DRÉS']]),
+    L('u23l3', 'Correo corto y claro', 'En la computadora, correo abierto',
+      'Tu correo es largo y nadie responde. Di please check the attachment: asunto claro, un solo pedido y cierre amable se lee en diez segundos.',
+      [['subject line', 'asunto del correo, el título corto', 'SÁB-yekt LÁIN'], ['attach a file', 'pegar un archivo al correo', 'a-TACH a FÁIL'], ['attachment', 'archivo pegado que va con el correo', 'a-TÁCH-ment'], ['forward this email', 'pasar este correo a otra persona', 'FÓR-uard dis Í-meil'], ['reply', 'responder un mensaje o correo', 'ri-PLÁI'], ['signature', 'tu nombre al final del correo', 'SÍG-na-chur'], ['send it again', 'mandarlo otra vez', 'SEND it a-GUÉN'], ['best regards', 'saludos cordiales, cierre amable', 'BEST ri-GÁRDS']],
+      [['Please check the attachment today', 'Por favor revisa el archivo adjunto hoy', 'PLIS CHEK di a-TÁCH-ment tu-DÉI'], ['I will reply to this email tonight', 'Responderé este correo esta noche', 'ai uil ri-PLÁI tu dis Í-meil tu-NÁIT'], ['Best regards and thank you very much', 'Saludos cordiales y muchas gracias', 'BEST ri-GÁRDS and ZANK yu VÉ-ri MACH']]),
+    L('u23l4', 'El banco no pide códigos', 'Te llaman y dicen que es urgente',
+      'Te llaman como si fuera tu banco y piden tu código secreto. Di never share your secret code: cuelga y llama tú al número de tu tarjeta.',
+      [['secret code', 'código secreto que solo tú debes saber', 'SÍ-kret KÓUD'], ['never share it', 'nunca lo compartas con nadie', 'NÉ-ver SHÉAR it'], ['official number', 'número verdadero de la empresa', 'o-FÍ-shal NÁM-ber'], ['back of your card', 'parte de atrás de tu tarjeta', 'BAK ov yor KARD'], ['pretend to be', 'hacerse pasar por otra persona', 'pri-TÉND tu BI'], ['urgent call', 'llamada que te apura a actuar ya', 'ÉR-yent KOL'], ['protect your money', 'cuidar tu dinero de ladrones', 'pro-TÉKT yor MÁ-ni'], ['report the call', 'avisar a la empresa de la llamada falsa', 'ri-PÓRT da KOL']],
+      [['Never share your secret code with anyone', 'Nunca compartas tu código secreto con nadie', 'NÉ-ver SHÉAR yor SÍ-kret KÓUD uiz É-ni-uan'], ['I will call the official number myself', 'Yo mismo llamaré al número oficial', 'ai uil KOL di o-FÍ-shal NÁM-ber mai-SÉLF'], ['I will report the call today', 'Reportaré la llamada hoy', 'ai uil ri-PÓRT da KOL tu-DÉI']]),
+  ], 'B1'),
+  // Unidad 24 · B1: entrevistas de trabajo, preparación invisible:
+  // LISTEN = preguntas de entrevista y datos del puesto (B1 Preliminary);
+  // SELECT/ASSIST = leer ofertas y correos de trabajo;
+  // ORDER = respuesta en orden (qué hago, ejemplo, por qué encajo);
+  // SPEAK = presentarte y preguntar tú también hablando;
+  // WRITE = mensaje corto con tu experiencia y tu fecha de inicio.
+  // Jefe-trampa (u24l4): trabajo fácil que pide dinero para empezar
+  // -> nunca pagues primero, un trabajo real te paga a ti.
+  U('u24', 'Unidad 24 · Entrevistas de trabajo', 'Preséntate con un ejemplo, pregunta el sueldo y no pagues por trabajar', [
+    L('u24l1', 'Cuéntame de ti', 'En una oficina, frente a la encargada',
+      'Entras y te dicen tell me about yourself. Di tu trabajo, una cosa buena tuya y un ejemplo corto: así suenas seguro sin hablar de más.',
+      [['job interview', 'entrevista de trabajo, hablar para conseguir el empleo', 'YOB ÍN-ter-viú'], ['tell me about yourself', 'cuéntame de ti, preséntate', 'TEL mi a-BÁUT yor-SÉLF'], ['strength', 'tu punto fuerte, lo que haces muy bien', 'STRENZ'], ['weakness', 'tu punto débil, lo que te cuesta', 'UÍK-nes'], ['hard worker', 'persona que trabaja duro y bien', 'JARD UÓR-ker'], ['team player', 'persona que trabaja bien con otros', 'TIM PLÉI-er'], ['learn fast', 'aprender rápido, sin tardar mucho', 'LERN FAST'], ['good fit', 'buena opción para ese trabajo', 'GUD FIT']],
+      [['I am a hard worker and I learn fast', 'Trabajo duro y aprendo rápido', 'ai am a JARD UÓR-ker and ai LERN FAST'], ['I work well with a team every day', 'Trabajo bien con un equipo cada día', 'ai UORK UEL uiz a TIM ÉV-ri DÉI'], ['I think I am a good fit for this job', 'Creo que encajo bien en este trabajo', 'ai ZINK ai am a GUD FIT for dis YOB']]),
+    L('u24l2', 'Tu papel y tu horario', 'Con tu hoja en la mano, listo para entrar',
+      'Llevas tu hoja con tu experiencia y te preguntan cuándo empiezas. Di I can start next Monday: fecha clara y papel listo dan confianza.',
+      [['resume', 'hoja con tu experiencia de trabajo', 'RÉ-su-mei'], ['cover letter', 'carta corta que va con tu hoja', 'KÁ-ver LÉ-ter'], ['available to start', 'listo para empezar en esa fecha', 'a-VÉI-la-bol tu START'], ['reference', 'persona que habla bien de tu trabajo', 'RÉ-fe-rens'], ['start date', 'fecha en que empiezas el trabajo', 'START DÉIT'], ['weekend hours', 'horas de sábado y domingo', 'UÍK-end ÁU-ers'], ['night shift', 'turno de noche', 'NÁIT SHIFT'], ['two weeks notice', 'avisar dos semanas antes de irte', 'TU UÍKS NÓU-tis']],
+      [['I can start next Monday morning', 'Puedo empezar el próximo lunes en la mañana', 'ai KAN START NEXT MÁN-dei MÓR-ning'], ['My resume is ready for you today', 'Mi hoja de experiencia está lista para ti hoy', 'mai RÉ-su-mei is RÉ-di for YU tu-DÉI'], ['I can work weekend hours too', 'También puedo trabajar horas el fin de semana', 'ai KAN UORK UÍK-end ÁU-ers TU']]),
+    L('u24l3', 'Pregunta tú también', 'Al final de la entrevista, tu turno de preguntar',
+      'La entrevista casi termina y te toca preguntar. Di what is the salary: sueldo, entrenamiento y próximos pasos se preguntan sin pena.',
+      [['salary', 'sueldo, lo que te pagan por tu trabajo', 'SÁ-la-ri'], ['benefits', 'ayudas extra como salud y días libres', 'BÉ-ne-fits'], ['paid training', 'entrenamiento que te pagan mientras aprendes', 'PÉID TRÉI-ning'], ['days off each week', 'días libres cada semana', 'DÉIS OF ICH UÍK'], ['grow in this job', 'crecer y subir en este trabajo', 'GRÓU in dis YOB'], ['questions for me', 'preguntas para mí, tu turno de preguntar', 'KUÉS-chons for MI'], ['next steps', 'próximos pasos, qué sigue ahora', 'NEXT STEPS'], ['hear back soon', 'recibir respuesta pronto', 'JÍAR BAK SUN']],
+      [['What is the salary for this job?', '¿Cuál es el sueldo de este trabajo?', 'juat is da SÁ-la-ri for dis YOB'], ['Do you offer paid training here?', '¿Ofrecen entrenamiento pagado aquí?', 'du yu Ó-fer PÉID TRÉI-ning JÍAR'], ['When will I hear back from you?', '¿Cuándo recibiré respuesta de ustedes?', 'uen uil ai JÍAR BAK from YU']]),
+    L('u24l4', 'No pagues por trabajar', 'Un mensaje ofrece trabajo fácil y rápido',
+      'Te ofrecen un trabajo fácil, pero piden dinero para empezar. Di I will not pay to start: un trabajo real te paga a ti, tú no pagas primero.',
+      [['training fee', 'cobro por entrenarte antes de empezar', 'TRÉI-ning FI'], ['gift card', 'tarjeta de regalo que usan los ladrones', 'GIFT KARD'], ['send money first', 'mandar dinero primero, antes de todo', 'SEND MÁ-ni FÉRST'], ['real company', 'empresa verdadera, que sí existe', 'RÍ-al KÁM-pa-ni'], ['check the company', 'revisar si la empresa es de verdad', 'CHEK da KÁM-pa-ni'], ['job scam', 'trabajo falso para robarte dinero', 'YOB SKAM'], ['pay to start', 'pagar para poder empezar a trabajar', 'PÉI tu START'], ['official email', 'correo verdadero de la empresa', 'o-FÍ-shal Í-meil']],
+      [['I will not pay to start a job', 'No pagaré para empezar un trabajo', 'ai uil NOT PÉI tu START a YOB'], ['Please send the offer from an official email', 'Por favor manda la oferta desde un correo oficial', 'PLIS SEND di Ó-fer from an o-FÍ-shal Í-meil'], ['I need to check the company first', 'Necesito revisar la empresa primero', 'ai NID tu CHEK da KÁM-pa-ni FÉRST']]),
+  ], 'B1'),
+  // Unidad 25 · B1: contar historias completas, preparación invisible:
+  // LISTEN = seguir una historia y cazar el orden de los hechos (B1
+  // Preliminary); SELECT/ASSIST = leer historias cortas y su final;
+  // ORDER = historia en orden (empieza, pasa algo, termina);
+  // SPEAK = contar tu historia sin parar con principio y final;
+  // WRITE = historia corta con qué pasó y cómo te sentiste.
+  // Jefe-trampa (u25l4): un rumor jugoso que todos repiten sin saber
+  // -> no lo pases, revisa los hechos y cuenta solo la verdad.
+  U('u25', 'Unidad 25 · Cuenta tu historia', 'Empieza, sigue sin perderte y termina contando cómo te sentiste', [
+    L('u25l1', 'Empieza tu historia', 'En la cocina, contando lo de anoche',
+      'Anoche ibas a casa y oíste un ruido. Di one day o last night y suddenly: así tu historia empieza clara y todos quieren oír más.',
+      [['early that morning', 'temprano esa mañana', 'ÉR-li dat MÓR-ning'], ['years ago', 'hace años, mucho tiempo atrás', 'YÍARS a-GÓU'], ['suddenly', 'de repente, sin aviso', 'SÁ-den-li'], ['out of nowhere', 'de la nada, apareció sin aviso', 'ÁUT ov NÓU-juer'], ['I was walking', 'yo iba caminando', 'ai UAS UÓ-king'], ['I heard a noise', 'oí un ruido', 'ai JERD a NÓIS'], ['I turned around', 'me di la vuelta para mirar', 'ai TERND a-RÁUND'], ['it turned out', 'resultó que, al final era otra cosa', 'it TERND ÁUT']],
+      [['One day I was walking home alone', 'Un día iba caminando a casa solo', 'UAN DÉI ai UAS UÓ-king JÓUM a-LÓUN'], ['Suddenly I heard a loud noise behind me', 'De repente oí un ruido fuerte detrás de mí', 'SÁ-den-li ai JERD a LÁUD NÓIS bi-JÁIND MI'], ['It turned out to be my neighbor', 'Resultó que era mi vecino', 'it TERND ÁUT tu BI mai NÉI-bor']]),
+    L('u25l2', 'Sigue sin perderte', 'Contando el viaje a tu hermana',
+      'Tu historia se enreda y tu hermana se pierde. Di a few minutes later y at that moment: marcas el tiempo y nadie se pierde en el medio.',
+      [['meanwhile', 'mientras tanto, al mismo tiempo', 'MÍN-uail'], ['at that moment', 'en ese momento exacto', 'at DAT MÓU-ment'], ['just then', 'justo en ese instante', 'YAST DEN'], ['a few minutes later', 'unos minutos después', 'a FIÚ MÍ-nits LÉI-ter'], ['in the end', 'al final de todo', 'in di END'], ['before I knew it', 'antes de darme cuenta', 'bi-FOR ai NIÚ IT'], ['later that day', 'más tarde ese mismo día', 'LÉI-ter dat DÉI'], ['without stopping', 'sin parar, seguido', 'ui-DÁUT STÓ-ping']],
+      [['A few minutes later the rain stopped', 'Unos minutos después paró la lluvia', 'a FIÚ MÍ-nits LÉI-ter da RÉIN STOPT'], ['At that moment I saw my brother', 'En ese momento vi a mi hermano', 'at DAT MÓU-ment ai SO mai BRÁ-der'], ['Little by little we walked home together', 'Poco a poco caminamos a casa juntos', 'LÍ-tol bai LÍ-tol ui UOKT JÓUM tu-GUÉ-der']]),
+    L('u25l3', 'Di cómo te sentiste', 'En el parque, recordando el susto',
+      'Cuentas el susto pero no dices cómo te sentiste. Di I could not believe it: el sentimiento hace que tu historia se sienta de verdad.',
+      [['I felt scared', 'me sentí asustado', 'ai FELT SKÉARD'], ['relieved', 'aliviado, ya pasó el peligro', 'ri-LÍVD'], ['surprised', 'sorprendido, no lo esperaba', 'ser-PRÁISD'], ['I could not believe it', 'no lo podía creer', 'ai KUD NOT bi-LÍV IT'], ['my heart was beating fast', 'mi corazón latía muy rápido', 'mai JART UAS BÍ-ting FAST'], ['I started to laugh', 'empecé a reírme', 'ai STÁR-ted tu LAF'], ['I will never forget it', 'nunca lo voy a olvidar', 'ai UIL NÉ-ver for-GUÉT IT'], ['what a day', 'qué día, fue un día increíble', 'JUAT a DÉI']],
+      [['I could not believe my eyes that day', 'No podía creer lo que veía ese día', 'ai KUD NOT bi-LÍV mai ÁIS dat DÉI'], ['I felt relieved after arriving home', 'Me sentí aliviado después de llegar a casa', 'ai FELT ri-LÍVD ÁF-ter a-RÁI-ving JÓUM'], ['We started to laugh about it later', 'Empezamos a reírnos de eso después', 'ui STÁR-ted tu LAF a-BÁUT IT LÉI-ter']]),
+    L('u25l4', 'No pases el rumor', 'En el trabajo, todos hablan de alguien',
+      'Todos repiten una historia jugosa de un compañero y nadie sabe si es verdad. Di do not spread a rumor: revisa los hechos primero.',
+      [['rumor', 'rumor, historia que nadie ha probado', 'RÚ-mor'], ['gossip', 'chisme, hablar de otros sin prueba', 'GÓ-sip'], ['spread a rumor', 'pasar un rumor a más gente', 'SPRED a RÚ-mor'], ['check the facts', 'revisar los hechos, buscar la verdad', 'CHEK da FAKTS'], ['the whole truth', 'toda la verdad, sin esconder nada', 'da JÓUL TRUZ'], ['make up a story', 'inventar una historia falsa', 'MÉIK AP a STÓ-ri'], ['hurt someone', 'hacer daño a alguien', 'JERT SÁM-uan'], ['say you are sorry', 'pedir perdón de verdad', 'SÉI yu ar SÓ-ri']],
+      [['Do not spread a rumor about anyone', 'No pases un rumor sobre nadie', 'du NOT SPRED a RÚ-mor a-BÁUT É-ni-uan'], ['I need to check the facts first', 'Necesito revisar los hechos primero', 'ai NID tu CHEK da FAKTS FÉRST'], ['I am sorry I made up that story', 'Perdón por inventar esa historia', 'ai am SÓ-ri ai MÉID AP dat STÓ-ri']]),
+  ], 'B1'),
+  // Unidad 26 · B1: dinero y presupuesto, preparación invisible:
+  // LISTEN = precios, pagos y ofertas con trampa (B1 Preliminary);
+  // SELECT/ASSIST = leer cuentas, correos del banco y ofertas;
+  // ORDER = plan de dinero en orden (entra, sale, queda, ahorro);
+  // SPEAK = explicar tu plan y decir que no sin pena hablando;
+  // WRITE = mensaje corto con tu meta y tu pago de cada mes.
+  // Jefe-trampa (u26l4): oferta cero interés que te apura a firmar hoy
+  // -> pide el total final, llévalo a casa y piénsalo sin presión.
+  U('u26', 'Unidad 26 · Dinero y presupuesto', 'Mira lo que entra y lo que sale, ahorra un poco y no firmes apurado', [
+    L('u26l1', 'Tu presupuesto del mes', 'En la mesa, con tus cuentas del mes',
+      'Te pagan el viernes y el lunes ya no queda nada. Di my budget helps me: anota lo que entra y lo que sale, y el dinero deja de escaparse.',
+      [['budget', 'presupuesto, tu plan para el dinero del mes', 'BÁ-yet'], ['income', 'lo que te entra de dinero cada mes', 'ÍN-kom'], ['monthly expenses', 'gastos de cada mes, como renta y comida', 'MÁNZ-li ex-PÉN-ses'], ['savings goal', 'meta de ahorro, lo que quieres guardar', 'SÉI-vings GÓUL'], ['spending', 'lo que gastas, salida de dinero', 'SPÉN-ding'], ['fixed costs', 'gastos fijos que pagas siempre igual', 'FIXT KOSTS'], ['leftover money', 'dinero que te sobra al final', 'LEFT-ou-ver MÁ-ni'], ['track your money', 'seguir tu dinero, anotar cada gasto', 'TRAK yor MÁ-ni']],
+      [['My budget helps me every month', 'Mi presupuesto me ayuda cada mes', 'mai BÁ-yet JELPS mi ÉV-ri MANZ'], ['I track my money every week', 'Sigo mi dinero cada semana', 'ai TRAK mai MÁ-ni ÉV-ri UÍK'], ['My savings goal is five hundred dollars', 'Mi meta de ahorro es quinientos dólares', 'mai SÉI-vings GÓUL is FÁIV JÁN-dred DÓ-lars']]),
+    L('u26l2', 'Ahorra sin sufrir', 'En el supermercado, mirando precios',
+      'Quieres guardar dinero, pero todo se va en comida de la calle. Di I save a little every payday: un poco cada pago crece sin que duela.',
+      [['emergency fund', 'dinero guardado para un problema grande', 'i-MÉR-yen-si FAND'], ['automatic savings', 'ahorro solo, sale sin que lo pienses', 'o-to-MÁ-tik SÉI-vings'], ['cut back', 'recortar un gasto, gastar menos en eso', 'KAT BAK'], ['cook at home', 'cocinar en casa en vez de comprar fuera', 'KUK at JÓUM'], ['wait one day', 'esperar un día antes de comprar', 'UÉIT UAN DÉI'], ['impulse buy', 'compra de impulso, sin pensar antes', 'ÍM-pols BÁI'], ['secondhand', 'de segunda mano, usado pero bueno', 'SÉ-kond-jand'], ['small steps', 'pasos pequeños, poco a poco', 'SMOL STEPS']],
+      [['I save a little every payday', 'Ahorro un poco cada día de pago', 'ai SÉIV a LÍ-tol ÉV-ri PÉI-dei'], ['An emergency fund protects my family', 'Un fondo de emergencia protege a mi familia', 'an i-MÉR-yen-si FAND pro-TÉKTS mai FÁ-mi-li'], ['I wait one day before I buy it', 'Espero un día antes de comprarlo', 'ai UÉIT UAN DÉI bi-FOR ai BÁI IT']]),
+    L('u26l3', 'Deudas y tarjetas', 'Mirando el correo de tu tarjeta',
+      'Pagas solo lo mínimo y la deuda nunca baja. Di I pay my card on time: paga más que el mínimo y la deuda se acaba mucho antes.',
+      [['minimum payment', 'pago mínimo, lo menos que aceptan', 'MÍ-ni-mom PÉI-ment'], ['interest rate', 'lo extra que pagas por deber dinero', 'ÍN-te-rest RÉIT'], ['payment deadline', 'fecha límite para pagar sin castigo', 'PÉI-ment DÉD-lain'], ['pay on time', 'pagar a tiempo, antes de la fecha', 'PÉI on TÁIM'], ['late payment charge', 'cargo por pagar tarde, castigo en dinero', 'LÉIT PÉI-ment CHARCH'], ['card balance', 'lo que debes en tu tarjeta hoy', 'KARD BÁ-lans'], ['owe money', 'deber dinero a alguien', 'ÓU MÁ-ni'], ['debt free', 'sin deudas, no debes nada', 'DET FRI']],
+      [['I pay my card on time every month', 'Pago mi tarjeta a tiempo cada mes', 'ai PÉI mai KARD on TÁIM ÉV-ri MANZ'], ['The minimum payment is not enough', 'El pago mínimo no es suficiente', 'da MÍ-ni-mom PÉI-ment is NOT i-NÁF'], ['I want to be debt free soon', 'Quiero estar sin deudas pronto', 'ai UANT tu BI DET FRI SUN']]),
+    L('u26l4', 'Cero interés con trampa', 'En una tienda, te apuran a firmar hoy',
+      'Te dicen cero interés, pero solo si firmas hoy mismo. Di I need to think it over: pide el total final y llévalo a casa sin presión.',
+      [['zero percent', 'cero por ciento, dicen que sin extra', 'SÍ-rou per-SÉNT'], ['read the terms', 'leer las reglas del papel antes de firmar', 'RID da TERMS'], ['total cost', 'costo total, todo lo que pagas al final', 'TÓU-tal KOST'], ['monthly payment', 'pago de cada mes', 'MÁNZ-li PÉI-ment'], ['sign here today', 'firma aquí hoy, te apuran a firmar', 'SÁIN JÍAR tu-DÉI'], ['pressure to sign', 'presión para firmar sin pensar', 'PRÉ-shur tu SÁIN'], ['think it over', 'pensarlo con calma antes de decidir', 'ZINK it ÓU-ver'], ['leave without buying', 'irte sin comprar, decir que no', 'LIV ui-DÁUT BÁI-ing']],
+      [['I need to think it over first', 'Necesito pensarlo con calma primero', 'ai NID tu ZINK it ÓU-ver FÉRST'], ['Tell me the total cost please', 'Dime el costo total por favor', 'TEL mi da TÓU-tal KOST PLIS'], ['I will leave without buying today', 'Me voy sin comprar hoy', 'ai UIL LIV ui-DÁUT BÁI-ing tu-DÉI']]),
+  ], 'B1'),
 ];
 
 
@@ -636,7 +816,7 @@ export function spokenAnswer(exercise) {
 
 // ---------------------------------------------------------------------------
 // Puerta de nivel: simulado estilo Cambridge (orden 2026-12-15 05:03/05:10).
-// Tareas ORIGINALES KELO (simulado-a1.json), motor reutilizable por nivel:
+// Tareas ORIGINALES KELO (simulado-a1.json + puerta A2 ciclo 16), motor reutilizable por nivel:
 // partes con tiempo amable, nota por parte, aprobado 8/10 y ninguna parte
 // bajo 6/10, error con explicación simple y unidad que lo repara.
 // ---------------------------------------------------------------------------
@@ -1242,6 +1422,784 @@ export const LEVEL_GATES = [{
       "On Sunday I cook with my family. I like it because we talk a lot."
      ],
      "reviewUnit": "u6",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    }
+   ]
+  }
+ ]
+}, {
+ "level": "A2",
+ "name": "Puerta A2 · Simulado estilo A2 Key",
+ "note": "Tareas originales KELO, no es certificación oficial Cambridge. Escuchar se puede oír 2 veces. Pasas con 8 de cada 10 y ninguna parte bajo 6 de cada 10. Si pasas: estás listo para presentarte, nunca es promesa de aprobar el real.",
+ "parts": [
+  {
+   "id": "reading_writing",
+   "name": "Leer y escribir",
+   "minutes": 20,
+   "exercises": [
+    {
+     "id": "gate-a2-read-1",
+     "type": "SELECT",
+     "question": "Notice at work: 'Friday shift starts at 7, not 6. Come at 6:45 with your card.' What time do you come?",
+     "options": [
+      {
+       "text": "6:00",
+       "correct": false
+      },
+      {
+       "text": "6:45",
+       "correct": true
+      },
+      {
+       "text": "7:45",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u15",
+     "why": "Lee hasta el final: el dato bueno suele venir al final, no en la primera línea."
+    },
+    {
+     "id": "gate-a2-read-2",
+     "type": "SELECT",
+     "question": "Message: 'Hi Ana, the meeting is on Tuesday now, not Monday. See you at 3.' The meeting is on…",
+     "options": [
+      {
+       "text": "Monday",
+       "correct": false
+      },
+      {
+       "text": "Tuesday",
+       "correct": true
+      },
+      {
+       "text": "Friday",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u13",
+     "why": "Lee hasta el final: el dato bueno suele venir al final, no en la primera línea."
+    },
+    {
+     "id": "gate-a2-read-3",
+     "type": "SELECT",
+     "question": "Sign at the clinic: 'Bring your card and come 15 minutes early.' You must bring…",
+     "options": [
+      {
+       "text": "money only",
+       "correct": false
+      },
+      {
+       "text": "your card",
+       "correct": true
+      },
+      {
+       "text": "a friend",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u13",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra del texto."
+    },
+    {
+     "id": "gate-a2-read-4",
+     "type": "SELECT",
+     "question": "Email: 'Dear Mr. Lee, I cannot work on Sunday because my daughter is sick. I can work on Saturday.' He can work on…",
+     "options": [
+      {
+       "text": "Sunday",
+       "correct": false
+      },
+      {
+       "text": "Saturday",
+       "correct": true
+      },
+      {
+       "text": "Monday",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u15",
+     "why": "Lee hasta el final: el dato bueno suele venir al final, no en la primera línea."
+    },
+    {
+     "id": "gate-a2-read-5",
+     "type": "SELECT",
+     "question": "Yesterday we ___ to the park with my family.",
+     "options": [
+      {
+       "text": "go",
+       "correct": false
+      },
+      {
+       "text": "went",
+       "correct": true
+      },
+      {
+       "text": "goes",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u11",
+     "why": "Ayer ya pasó: usa la forma de ayer, como went, worked o was."
+    },
+    {
+     "id": "gate-a2-read-6",
+     "type": "SELECT",
+     "question": "Tomorrow I ___ my mother at the station.",
+     "options": [
+      {
+       "text": "meet",
+       "correct": true
+      },
+      {
+       "text": "met",
+       "correct": false
+      },
+      {
+       "text": "meets yesterday",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u11",
+     "why": "Mañana todavía no pasa: habla de mañana con will o con el plan simple."
+    },
+    {
+     "id": "gate-a2-read-7",
+     "type": "SELECT",
+     "question": "This jacket is $40. That jacket is $55. This jacket is…",
+     "options": [
+      {
+       "text": "more expensive",
+       "correct": false
+      },
+      {
+       "text": "cheaper",
+       "correct": true
+      },
+      {
+       "text": "the biggest",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u12",
+     "why": "Compara las dos cosas y elige con una razón clara."
+    },
+    {
+     "id": "gate-a2-read-8",
+     "type": "SELECT",
+     "question": "Of the three stores, this one has the ___ price.",
+     "options": [
+      {
+       "text": "best",
+       "correct": true
+      },
+      {
+       "text": "better",
+       "correct": false
+      },
+      {
+       "text": "good yesterday",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u12",
+     "why": "Compara las dos cosas y elige con una razón clara."
+    },
+    {
+     "id": "gate-a2-read-9",
+     "type": "SELECT",
+     "question": "Bank notice: 'Free account. Monthly fee: $12.' The account costs…",
+     "options": [
+      {
+       "text": "nothing every month",
+       "correct": false
+      },
+      {
+       "text": "$12 every month",
+       "correct": true
+      },
+      {
+       "text": "$12 one time only",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u14",
+     "why": "Mira el total completo: precio, cargos y letra pequeña antes de decidir."
+    },
+    {
+     "id": "gate-a2-read-10",
+     "type": "SELECT",
+     "question": "Medicine label: 'Take one pill in the morning and one at night. Do not take more.' In one day you take…",
+     "options": [
+      {
+       "text": "one pill",
+       "correct": false
+      },
+      {
+       "text": "two pills",
+       "correct": true
+      },
+      {
+       "text": "four pills",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u16",
+     "why": "La dosis es la dosis: no se dobla. Lee la etiqueta y pregunta si no entiendes."
+    },
+    {
+     "id": "gate-a2-read-11",
+     "type": "SELECT",
+     "question": "Apartment ad: '$900 a month. Heat included. No pets.' The heat is…",
+     "options": [
+      {
+       "text": "extra money",
+       "correct": false
+      },
+      {
+       "text": "in the price",
+       "correct": true
+      },
+      {
+       "text": "not in the house",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u17",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra del texto."
+    },
+    {
+     "id": "gate-a2-read-12",
+     "type": "SELECT",
+     "question": "School note: 'Only people on your list can pick up your child.' A new person says 'I am family.' The school must…",
+     "options": [
+      {
+       "text": "give the child fast",
+       "correct": false
+      },
+      {
+       "text": "call your emergency contact",
+       "correct": true
+      },
+      {
+       "text": "open the door",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u18",
+     "why": "Solo personas de tu lista. Si alguien nuevo viene, la escuela te llama primero."
+    },
+    {
+     "id": "gate-a2-read-13",
+     "type": "SELECT",
+     "question": "Flight: '$120. Bag: $60. No changes.' With a bag, the total is…",
+     "options": [
+      {
+       "text": "$120",
+       "correct": false
+      },
+      {
+       "text": "$180",
+       "correct": true
+      },
+      {
+       "text": "$60",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u19",
+     "why": "Mira el total completo: precio, cargos y letra pequeña antes de decidir."
+    },
+    {
+     "id": "gate-a2-read-14",
+     "type": "SELECT",
+     "question": "Choose the correct sentence:",
+     "options": [
+      {
+       "text": "I worked yesterday and I was tired.",
+       "correct": true
+      },
+      {
+       "text": "I work yesterday and I am tired last night.",
+       "correct": false
+      },
+      {
+       "text": "Yesterday I working and tired.",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u20",
+     "why": "Ayer ya pasó: usa la forma de ayer, como went, worked o was."
+    },
+    {
+     "id": "gate-a2-read-15",
+     "type": "SELECT",
+     "question": "Text: 'The library class is free, but you must sign up first.' To join the class you must…",
+     "options": [
+      {
+       "text": "pay first",
+       "correct": false
+      },
+      {
+       "text": "sign up first",
+       "correct": true
+      },
+      {
+       "text": "bring a bag",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u18",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra del texto."
+    },
+    {
+     "id": "gate-a2-read-16",
+     "type": "SELECT",
+     "question": "My brother is taller ___ me.",
+     "options": [
+      {
+       "text": "then",
+       "correct": false
+      },
+      {
+       "text": "than",
+       "correct": true
+      },
+      {
+       "text": "that yesterday",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u12",
+     "why": "Compara las dos cosas y elige con una razón clara."
+    },
+    {
+     "id": "gate-a2-read-17",
+     "type": "SELECT",
+     "question": "Notice: 'The train to Queens is slow today. Take the bus at the corner.' Today it is better to take…",
+     "options": [
+      {
+       "text": "the train",
+       "correct": false
+      },
+      {
+       "text": "the bus",
+       "correct": true
+      },
+      {
+       "text": "a plane",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u13",
+     "why": "Lee hasta el final: el dato bueno suele venir al final, no en la primera línea."
+    },
+    {
+     "id": "gate-a2-read-18",
+     "type": "SELECT",
+     "question": "Boss message: 'Can you stay two more hours today? I will write the hours for you.' Your extra hours will be…",
+     "options": [
+      {
+       "text": "only in your head",
+       "correct": false
+      },
+      {
+       "text": "written down",
+       "correct": true
+      },
+      {
+       "text": "free",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u15",
+     "why": "Horas extra con papel: horas anotadas y por escrito, siempre."
+    },
+    {
+     "id": "gate-a2-write-1",
+     "type": "TRANSLATE_WRITE",
+     "question": "Escribe un correo corto a la maestra de tu hijo: saluda, di que mañana tu hijo llega tarde porque tiene cita, y da las gracias. 25 palabras o más. Incluye las palabras sorry y tomorrow. Puedes empezar con «Dear teacher, I am sorry…».",
+     "answer": "Dear teacher, I am sorry, but tomorrow my son will arrive late because he has a doctor appointment in the morning. He will come to school after the appointment. Thank you very much for your help.",
+     "accept": [
+      "Dear teacher, I am sorry, but tomorrow my son will arrive late because he has a doctor appointment in the morning. He will come to school after the appointment. Thank you very much for your help."
+     ],
+     "writeCheck": {
+      "minWords": 25,
+      "must": [
+       "sorry",
+       "tomorrow"
+      ]
+     },
+     "reviewUnit": "u14",
+     "why": "Cubre los tres puntos: saluda, di el problema de mañana y da las gracias. 25 palabras o más."
+    },
+    {
+     "id": "gate-a2-write-2",
+     "type": "TRANSLATE_WRITE",
+     "question": "Escribe una historia corta de tu ayer en 3 escenas: qué hiciste, qué pasó después y cómo terminó. 35 palabras o más. Incluye las palabras yesterday, then y finally. Puedes empezar con «Yesterday I…».",
+     "answer": "Yesterday I worked in the morning and then I cooked lunch for my family at home. Then we walked to the park and my children played with their friends for one hour. Finally, we went home, watched a movie together, and I slept early because I was very tired.",
+     "accept": [
+      "Yesterday I worked in the morning and then I cooked lunch for my family at home. Then we walked to the park and my children played with their friends for one hour. Finally, we went home, watched a movie together, and I slept early because I was very tired."
+     ],
+     "writeCheck": {
+      "minWords": 35,
+      "must": [
+       "yesterday",
+       "then",
+       "finally"
+      ]
+     },
+     "reviewUnit": "u20",
+     "why": "Tres escenas en orden: primero, después y al final. 35 palabras o más."
+    }
+   ]
+  },
+  {
+   "id": "listening",
+   "name": "Escuchar",
+   "minutes": 12,
+   "exercises": [
+    {
+     "id": "gate-a2-listen-1",
+     "type": "LISTEN_SELECT",
+     "question": "What time is the appointment now?",
+     "say": "Your appointment was at ten, but the doctor changed it. Please come at eleven thirty.",
+     "options": [
+      {
+       "text": "10:00",
+       "correct": false
+      },
+      {
+       "text": "11:30",
+       "correct": true
+      },
+      {
+       "text": "12:30",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u13",
+     "why": "Escucha hasta la última palabra: a veces cambian de idea al final."
+    },
+    {
+     "id": "gate-a2-listen-2",
+     "type": "LISTEN_SELECT",
+     "question": "How much does he pay in total?",
+     "say": "The phone is eighty dollars, plus ten dollars tax. The total is ninety dollars.",
+     "options": [
+      {
+       "text": "$80",
+       "correct": false
+      },
+      {
+       "text": "$90",
+       "correct": true
+      },
+      {
+       "text": "$10",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u12",
+     "why": "Mira el total completo: precio, cargos y letra pequeña antes de decidir."
+    },
+    {
+     "id": "gate-a2-listen-3",
+     "type": "LISTEN_SELECT",
+     "question": "Where do they meet?",
+     "say": "Let's meet at the park... no, wait, it is raining. Let's meet at the library at four.",
+     "options": [
+      {
+       "text": "the park",
+       "correct": false
+      },
+      {
+       "text": "the library",
+       "correct": true
+      },
+      {
+       "text": "the station",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u11",
+     "why": "Escucha hasta la última palabra: a veces cambian de idea al final."
+    },
+    {
+     "id": "gate-a2-listen-4",
+     "type": "LISTEN_SELECT",
+     "question": "What must she bring?",
+     "say": "For your new account, bring your ID and a letter with your address.",
+     "options": [
+      {
+       "text": "only money",
+       "correct": false
+      },
+      {
+       "text": "ID and address letter",
+       "correct": true
+      },
+      {
+       "text": "a photo of your house",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u14",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra del texto."
+    },
+    {
+     "id": "gate-a2-listen-5",
+     "type": "LISTEN_SELECT",
+     "question": "When does his shift end?",
+     "say": "Today you start at six and finish at two. Tomorrow you finish at three.",
+     "options": [
+      {
+       "text": "at 2 today",
+       "correct": true
+      },
+      {
+       "text": "at 3 today",
+       "correct": false
+      },
+      {
+       "text": "at 6 today",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u15",
+     "why": "Escucha hasta la última palabra: a veces cambian de idea al final."
+    },
+    {
+     "id": "gate-a2-listen-6",
+     "type": "LISTEN_SELECT",
+     "question": "How does he feel?",
+     "say": "I had a headache yesterday, but today I feel much better, thank you.",
+     "options": [
+      {
+       "text": "sick today",
+       "correct": false
+      },
+      {
+       "text": "better today",
+       "correct": true
+      },
+      {
+       "text": "tired yesterday only",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u16",
+     "why": "Escucha hasta la última palabra: a veces cambian de idea al final."
+    },
+    {
+     "id": "gate-a2-listen-7",
+     "type": "LISTEN_SELECT",
+     "question": "What is wrong in the kitchen?",
+     "say": "The kitchen is clean, but water is coming from under the sink. We need help today.",
+     "options": [
+      {
+       "text": "the door is open",
+       "correct": false
+      },
+      {
+       "text": "water under the sink",
+       "correct": true
+      },
+      {
+       "text": "no food in the kitchen",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u17",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra del texto."
+    },
+    {
+     "id": "gate-a2-listen-8",
+     "type": "LISTEN_SELECT",
+     "question": "Who can pick up the child?",
+     "say": "Only Maria and your brother can pick up your daughter. Nobody else.",
+     "options": [
+      {
+       "text": "any family member",
+       "correct": false
+      },
+      {
+       "text": "Maria and your brother",
+       "correct": true
+      },
+      {
+       "text": "the teacher",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u18",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra del texto."
+    },
+    {
+     "id": "gate-a2-listen-9",
+     "type": "LISTEN_SELECT",
+     "question": "What does the ticket include?",
+     "say": "This ticket is cheap, but the bag is not included. A bag costs fifty dollars more.",
+     "options": [
+      {
+       "text": "bag included",
+       "correct": false
+      },
+      {
+       "text": "bag costs more",
+       "correct": true
+      },
+      {
+       "text": "free hotel",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u19",
+     "why": "Mira el total completo: precio, cargos y letra pequeña antes de decidir."
+    },
+    {
+     "id": "gate-a2-listen-10",
+     "type": "LISTEN_SELECT",
+     "question": "What are her plans?",
+     "say": "Last year I studied at night. Next year I want a better job in a hospital.",
+     "options": [
+      {
+       "text": "study last year only",
+       "correct": false
+      },
+      {
+       "text": "a better job next year",
+       "correct": true
+      },
+      {
+       "text": "sleep at night",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u20",
+     "why": "Escucha hasta la última palabra: a veces cambian de idea al final."
+    },
+    {
+     "id": "gate-a2-listen-11",
+     "type": "LISTEN_SELECT",
+     "question": "Which train does he take?",
+     "say": "The downtown train is very slow today, so I take the bus to work.",
+     "options": [
+      {
+       "text": "the downtown train",
+       "correct": false
+      },
+      {
+       "text": "the bus",
+       "correct": true
+      },
+      {
+       "text": "the uptown train",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u13",
+     "why": "Escucha hasta la última palabra: a veces cambian de idea al final."
+    },
+    {
+     "id": "gate-a2-listen-12",
+     "type": "LISTEN_SELECT",
+     "question": "What does the boss promise?",
+     "say": "Stay two more hours today and I will write your extra hours on paper for you.",
+     "options": [
+      {
+       "text": "free hours",
+       "correct": false
+      },
+      {
+       "text": "extra hours on paper",
+       "correct": true
+      },
+      {
+       "text": "a day off today",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u15",
+     "why": "Horas extra con papel: horas anotadas y por escrito, siempre."
+    }
+   ]
+  },
+  {
+   "id": "speaking",
+   "name": "Hablar en pareja simulada",
+   "minutes": 8,
+   "exercises": [
+    {
+     "id": "gate-a2-speak-1",
+     "type": "SPEAK",
+     "question": "Parte 1 · Tell me about your day yesterday. Marco: Yesterday I… Then I… Finally I… Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "Yesterday I worked in the morning. Then I cooked with my family. Finally I walked in the park.",
+     "answer": "Yesterday I worked in the morning. Then I cooked with my family. Finally I walked in the park.",
+     "accept": [
+      "Yesterday I worked in the morning. Then I cooked with my family. Finally I walked in the park."
+     ],
+     "reviewUnit": "u20",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a2-speak-2",
+     "type": "SPEAK",
+     "question": "Parte 1 · What are your plans for next year? Marco: Next year I want to… because… For example… Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "Next year I want to get a better job because I want to help my family. For example, I study English every night.",
+     "answer": "Next year I want to get a better job because I want to help my family. For example, I study English every night.",
+     "accept": [
+      "Next year I want to get a better job because I want to help my family. For example, I study English every night."
+     ],
+     "reviewUnit": "u20",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a2-speak-3",
+     "type": "SPEAK",
+     "question": "Parte 1 · What do you like doing with your family? Why? Marco: I like… because… We usually… Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "I like cooking with my family because we talk and laugh. We usually cook rice and chicken on Sunday.",
+     "answer": "I like cooking with my family because we talk and laugh. We usually cook rice and chicken on Sunday.",
+     "accept": [
+      "I like cooking with my family because we talk and laugh. We usually cook rice and chicken on Sunday."
+     ],
+     "reviewUnit": "u18",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a2-speak-4",
+     "type": "SPEAK",
+     "question": "Parte 2 · Foto-gustos con Kelffren: park or beach? Which do you like more? Marco: I like the… more because… What about you? Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "I like the park more because it is near my house and my children can play. What about you?",
+     "answer": "I like the park more because it is near my house and my children can play. What about you?",
+     "accept": [
+      "I like the park more because it is near my house and my children can play. What about you?"
+     ],
+     "reviewUnit": "u19",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a2-speak-5",
+     "type": "SPEAK",
+     "question": "Parte 2 · Kelffren dice: 'I like the beach.' Reacciona e invita a decidir: Marco: That sounds good, but… How about…? Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "That sounds good, but the beach is far today. How about the park this Sunday and the beach next month?",
+     "answer": "That sounds good, but the beach is far today. How about the park this Sunday and the beach next month?",
+     "accept": [
+      "That sounds good, but the beach is far today. How about the park this Sunday and the beach next month?"
+     ],
+     "reviewUnit": "u19",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a2-speak-6",
+     "type": "SPEAK",
+     "question": "Parte 2 · Decidan juntos y cierra: Marco: So, we go to… on… because… See you there! Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "So, we go to the park on Sunday because it is near and free. See you there!",
+     "answer": "So, we go to the park on Sunday because it is near and free. See you there!",
+     "accept": [
+      "So, we go to the park on Sunday because it is near and free. See you there!"
+     ],
+     "reviewUnit": "u18",
      "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
     }
    ]

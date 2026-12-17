@@ -1,0 +1,49 @@
+{
+  "task": "20261216-muse-vendedor-admin-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/vendedor-admin-01",
+  "base": "595f6ba1a164de0ba9ac56b4bb92a3a5b67c215e",
+  "summary": "Selector Permiso Vendedor/Administrador en Nuevo vendedor; alta admin con promoción y verificación de rol, fallo honesto con reintento",
+  "paths": [
+    "site/app.js",
+    "site/index.html",
+    "site/core/team-create.js",
+    "tests/team-create.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261216-muse-vendedor-admin-01/"
+  ],
+  "changes": [
+    "site/core/team-create.js nuevo: crear, identificar por diferencia de IDs, promover manage/promote, verificar role admin",
+    "site/app.js mountTeam: selector teamPermission, mensajes honestos, botón teamRetryAdmin",
+    "site/index.html: app.js?v=vendedor-admin-1",
+    "tests/team-create.test.mjs nuevo (6 tests, endpoints mockeados, sin cuentas reales)",
+    "docs/PROJECT_MEMORY.md: entrada 2026-12-16"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/team-create.test.mjs",
+      "result": "PASS",
+      "evidence": "6/6: vendedor no promueve; admin promueve al ID nuevo y verifica; fallo promoción/verificación reporta creado-sin-admin; reintento sin recrear"
+    },
+    {
+      "command": "node --check site/app.js && node --check site/core/team-create.js",
+      "result": "PASS",
+      "evidence": "sin errores de sintaxis"
+    },
+    {
+      "command": "captura Chromium 390px del panel real (harness)",
+      "result": "PASS",
+      "evidence": "selector Permiso/Administrador claro, sin solapes; captura-nuevo-vendedor-admin.png"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar despliegue Pages y app.js en keloacademy.com; fundador crea primer admin real",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-16T21:39:17.000Z",
+  "previous": "f6babf4a26becc99091ad2a38d1f5ac02131c8fd285191f5aab148e6b8804ad9"
+}
