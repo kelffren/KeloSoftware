@@ -740,6 +740,32 @@ export const CURRICULUM = [
       [['miracle cure', 'cura milagrosa, promesa demasiado buena', 'MÍ-ra-kol KIUR'], ['no prescription needed', 'sin receta, dicen que no hace falta doctor', 'NÓU pres-KRÍP-shon NÍ-ded'], ['natural remedy', 'remedio natural, de plantas o casa', 'NÁ-chu-ral RÉ-me-di'], ['ask your doctor first', 'pregunta a tu doctor primero', 'ASK yor DÓK-tor FÉRST'], ['second opinion', 'segunda opinión, otro doctor que revisa', 'SÉ-kond o-PÍ-nion'], ['treatment plan', 'plan de cuidado paso a paso', 'TRÍT-ment PLAN'], ['recover slowly', 'recuperarte despacio, sin apuro', 'ri-KÁ-ver SLÓU-li'], ['warning signs', 'señales de aviso de que algo va mal', 'UÓR-ning SÁINS']],
       [['I will ask my doctor first', 'Preguntaré a mi doctor primero', 'ai UIL ASK mai DÓK-tor FÉRST'], ['A miracle cure sounds too easy', 'Una cura milagrosa suena demasiado fácil', 'a MÍ-ra-kol KIUR SÁUNDS TU Í-si'], ['Please explain my treatment plan clearly', 'Por favor explica mi plan de cuidado con claridad', 'PLIS ex-PLÉIN mai TRÍT-ment PLAN KLÍAR-li']]),
   ], 'B1'),
+  // Unidad 31 · B1: noticias y opinar con calma, preparación invisible:
+  // LISTEN = titulares, clima y tráfico dichos rápido (B1 Preliminary);
+  // SELECT/ASSIST = leer titulares y separar hecho de opinión;
+  // ORDER = noticia en orden (qué pasó, dónde, fuente, qué sigue);
+  // SPEAK = opinar con razón y ejemplo sin pelear;
+  // WRITE = mensaje corto con tu opinión y tu razón.
+  // Jefe-trampa (u31l4): titular que grita con foto vieja como si fuera hoy
+  // -> revisa fecha y fuente antes de compartirlo o enojarte.
+  U('u31', 'Unidad 31 · Noticias con calma', 'Entiende qué pasó, separa hecho de opinión y opina sin pelear', [
+    L('u31l1', 'Qué pasó hoy', 'En el subway, todos miran la alerta del teléfono',
+      'Suena una alerta en tu teléfono y todos miran. Di what happened today: primero el titular, luego dónde fue y si te toca a ti hoy.',
+      [['breaking news', 'noticia de ahora mismo, acaba de pasar', 'BRÉI-king NIUS'], ['headline', 'titular, la línea grande de la noticia', 'JED-láin'], ['local news', 'noticias de tu barrio y tu ciudad', 'LÓU-kal NIUS'], ['weather report', 'aviso del clima de hoy y mañana', 'UÉ-der ri-PÓRT'], ['traffic update', 'aviso nuevo del tráfico en la calle', 'TRÁ-fik AP-déit'], ['news source', 'de dónde sale la noticia, quién la cuenta', 'NIUS SORS'], ['main point', 'la idea grande, lo más importante', 'MÉIN PÓINT'], ['update later', 'más datos después, todavía falta saber', 'AP-déit LÉI-ter']],
+      [['The breaking news is about our street', 'La noticia de ahora es de nuestra calle', 'da BRÉI-king NIUS is a-BÁUT ÁU-er STRIT'], ['The headline says the train is late', 'El titular dice que el tren va tarde', 'da JED-láin SES da TRÉIN is LÉIT'], ['Please check the traffic update before work', 'Por favor revisa el aviso del tráfico antes del trabajo', 'PLIS CHEK da TRÁ-fik AP-déit bi-FOR UORK']]),
+    L('u31l2', 'Hecho u opinión', 'En la barbería, un vecino cuenta lo que oyó',
+      'Un vecino dice que cerrarán tu calle, pero nadie sabe. Di is that a fact: un hecho se puede probar, una opinión es solo lo que alguien piensa.',
+      [['fact', 'hecho, algo que se puede probar', 'FAKT'], ['opinion', 'opinión, lo que una persona piensa', 'o-PÍ-nion'], ['evidence', 'prueba clara de que algo pasó', 'É-vi-dens'], ['witness', 'testigo, persona que lo vio con sus ojos', 'UÍT-nes'], ['according to', 'según, como dice esa persona o papel', 'a-KÓR-ding TU'], ['report says', 'el reporte dice, eso cuenta el papel', 'ri-PÓRT SES'], ['still unknown', 'todavía no se sabe, falta el dato', 'STIL an-NÓUN'], ['reliable source', 'fuente de confianza, casi siempre dice la verdad', 'ri-LÁI-a-bol SORS']],
+      [['Is that a fact or an opinion?', '¿Eso es un hecho o una opinión?', 'is DAT a FAKT or an o-PÍ-nion'], ['The witness saw everything last night', 'El testigo vio todo anoche', 'da UÍT-nes SO ÉV-ri-zing LAST NÁIT'], ['We need evidence before we decide', 'Necesitamos pruebas antes de decidir', 'ui NID É-vi-dens bi-FOR ui di-SÁID']]),
+    L('u31l3', 'Opina con calma', 'En la mesa, tu familia habla de la noticia',
+      'En la mesa, tu familia piensa distinto de la noticia. Di in my view: di tu idea con voz suave, tu razón y escucha al otro sin pelear.',
+      [['in my view', 'en mi opinión, como yo lo veo', 'in mai VIU'], ['I agree with you', 'estoy de acuerdo contigo', 'ai a-GRÍ uiz YU'], ['respect your view', 'respeto tu idea aunque piense distinto', 'ri-SPÉKT yor VIU'], ['both sides', 'los dos lados, las dos ideas', 'BÓUZ SÁIDS'], ['calm debate', 'hablar de ideas sin gritar ni pelear', 'KAM di-BÉIT'], ['change my mind', 'cambiar de idea al oír algo nuevo', 'CHÉINCH mai MÁIND'], ['soft voice', 'voz suave y calmada, sin gritos', 'SOFT VÓIS'], ['agree to disagree', 'quedar bien aunque piensen distinto', 'a-GRÍ tu dis-a-GRÍ']],
+      [['In my view, rent is too high here', 'En mi opinión, la renta está muy alta aquí', 'in mai VIU, RENT is TU JÁI JÍAR'], ['I respect your view very much', 'Respeto mucho tu idea', 'ai ri-SPÉKT yor VIU VÉ-ri MACH'], ['Let us listen to both sides calmly', 'Escuchemos los dos lados con calma', 'let AS LÍ-sen tu BÓUZ SÁIDS KÁM-li']]),
+    L('u31l4', 'Titular que grita', 'En tu teléfono, una foto vieja parece de hoy',
+      'Un titular grita con una foto vieja como si fuera de hoy. Di check the date: revisa fecha y fuente antes de compartirlo o enojarte.',
+      [['scary headline', 'titular que asusta para que toques rápido', 'SKÉ-ri JED-láin'], ['click bait', 'trampa para que toques, promete mucho y da poco', 'KLIK BÉIT'], ['old photo', 'foto vieja, no es de hoy', 'ÓULD FÓU-tou'], ['check the date', 'revisar la fecha antes de creer', 'CHEK da DÉIT'], ['read the full story', 'leer toda la historia, no solo el titular', 'RID da FUL STÓ-ri'], ['before you share', 'antes de compartirlo con otros', 'bi-FOR yu SHÉAR'], ['think before you post', 'pensar antes de publicarlo en redes', 'ZINK bi-FOR yu PÓUST'], ['fake news', 'noticia falsa, inventada para engañar', 'FÉIK NIUS']],
+      [['Check the date before you share it', 'Revisa la fecha antes de compartirlo', 'CHEK da DÉIT bi-FOR yu SHÉAR IT'], ['That old photo is not from today', 'Esa foto vieja no es de hoy', 'DAT ÓULD FÓU-tou is NOT from tu-DÉI'], ['I will read the full story first', 'Leeré toda la historia primero', 'ai UIL RID da FUL STÓ-ri FÉRST']]),
+  ], 'B1'),
 ];
 
 
