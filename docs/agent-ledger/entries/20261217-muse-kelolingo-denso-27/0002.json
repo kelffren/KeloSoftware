@@ -1,0 +1,38 @@
+{
+  "task": "20261217-muse-kelolingo-denso-27",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-denso-27-b1-u31",
+  "base": "5b8ee6ead523b7b3e276b34b69f850d0b8b2a544",
+  "summary": "Ciclo 27 del bucle A1-C1: B1 Unidad 31 noticias y opinar con calma (4 lecciones nivel B1 visible: qué pasó hoy, hecho u opinión, opina con calma y jefe-trampa titular que grita con foto vieja -> revisa fecha y fuente antes de compartir; mapeo preparación invisible B1 Preliminary en content), examen de unidad 16 preguntas también en u31. Densidad 986 palabras/372 frases/124 lecciones/1364 ejercicios + 29 tareas puerta A1 + 38 tareas puerta A2. Tests 47/47, pasada alumno 124 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-denso-27/"
+  ],
+  "changes": [
+    "site/lingo/content.mjs: B1 Unidad 31 (qué pasó hoy, hecho u opinión, opina con calma, jefe-trampa titular que grita con foto vieja)",
+    "site/lingo/index.html + main.mjs: denso27",
+    "tests 47/47 (B1 u31, densidad 986/372/1364, pasada 124 lecciones)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "47/47 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-denso-26"
+  ],
+  "next": "Ciclo 28: B1 Unidad 32 (cierre B1, habla de ti sin miedo); después puerta B1 simulado + auditoría de cobertura; sin voz clon",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-17T12:05:29.000Z",
+  "previous": "a1f476ba74d5c601b1f0902f0a35ca11d2b00cb017ff3724cb1ae92dd8d86ea1"
+}
