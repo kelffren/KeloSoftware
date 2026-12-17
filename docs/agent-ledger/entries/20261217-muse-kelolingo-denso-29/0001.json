@@ -1,0 +1,28 @@
+{
+  "task": "20261217-muse-kelolingo-denso-29",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-29-puerta-b1",
+  "base": "867afca31b8a1276f0879523ffbfa9fe29f04226",
+  "summary": "Ciclo 29 del bucle A1-C1: puerta B1 simulado estilo B1 Preliminary jugable (Leer 16 + Escribir 2 textos de unas 100 palabras con 4 notas e historia, Escuchar 12 con cambio de idea al final, Hablar 4 partes en pareja simulada con Kelffren; nota por parte, aprobado 8/10 y ninguna parte bajo 6/10, error con explicación simple y botón a la unidad B1 que lo repara, listo para presentarte sin promesa), auditoría de cobertura B1 por script PASS (escuchar 96, leer 288, escribir 96, hablar 48, ordenar 48; todo en 12 unidades). Densidad 1018 palabras/384 frases/128 lecciones/1408 ejercicios + 29 tareas puerta A1 + 38 puerta A2 + 34 puerta B1. Tests 48/48, pasada alumno 128 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-denso-29/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-denso-28"
+  ],
+  "next": "Ciclo 30: B2 Unidad 33 (reuniones de trabajo, nivel B2 visible, jefe-trampa); sin voz clon",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-17T16:04:31.000Z",
+  "previous": null
+}
