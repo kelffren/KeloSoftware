@@ -1,0 +1,38 @@
+{
+  "task": "20261217-muse-kelolingo-denso-28",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-denso-28-b1-u32",
+  "base": "e6fb9e00376339b843ca9ef96738e3de8f310244",
+  "summary": "Ciclo 28 del bucle A1-C1: B1 Unidad 32 habla de ti sin miedo, CIERRE B1 (4 lecciones nivel B1 visible: tu historia en un minuto, lo que sabes hacer, tu sueño y tu plan y jefe-trampa burla de tu acento -> habla igual, tu acento es tu historia; mapeo preparación invisible B1 Preliminary en content), examen de unidad 16 preguntas también en u32. Densidad 1018 palabras/384 frases/128 lecciones/1408 ejercicios + 29 tareas puerta A1 + 38 tareas puerta A2. Tests 47/47, pasada alumno 128 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-denso-28/"
+  ],
+  "changes": [
+    "site/lingo/content.mjs: B1 Unidad 32 cierre B1 (tu historia en un minuto, lo que sabes hacer, tu sueño y tu plan, jefe-trampa burla de tu acento)",
+    "site/lingo/index.html + main.mjs: denso28",
+    "tests 47/47 (B1 u32, densidad 1018/384/1408, pasada 128 lecciones)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "47/47 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-denso-27"
+  ],
+  "next": "Ciclo 29: puerta B1 simulado estilo B1 Preliminary + auditoría de cobertura por script; después B2 Unidad 33; sin voz clon",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-17T14:04:18.000Z",
+  "previous": "024968a7685ea0792add84b683164f106307a6d961b5e4efc3c1552c8009d481"
+}
