@@ -488,3 +488,9 @@ a[href*="youtube.com/@keloenglish"]:hover,a[href*="youtu.be/"]:hover,a[href*="ki
 .burbuja.yo{border-color:rgba(201,162,39,.55);box-shadow:0 4px 14px rgba(120,90,10,.10)}
 .burbuja.yo .quien{color:#8a6d14}
 @media(prefers-reduced-motion:reduce){.burbuja.yo{transition:none}}
+
+/* Pasada de diseno 30 (2026-12-17): titulo de seccion con linea
+   dorada corta bajo el h2, como las guias profesionales del
+   nicho (BBC Learning English, Babbel); solo CSS. */
+h2::after{content:"";display:block;width:56px;height:3px;margin-top:8px;border-radius:2px;background:#c9a227}
+@media(prefers-reduced-motion:reduce){h2::after{transition:none}}
