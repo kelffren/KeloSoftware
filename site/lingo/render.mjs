@@ -9,6 +9,7 @@ import { city, stamps, suggested, turn, choiceOrder, nextStop } from './city.mjs
 import { MEMORY_ROUNDS } from './content.mjs?v=city-1';
 import { characterHTML, chestHTML, moodFor, artURL } from './cast.mjs';
 import * as E from './engine.mjs?v=city-1';
+import * as P from './pressure.mjs?v=presion-1';
 import { companionHTML, reactionFor } from './companion.mjs';
 import { icon } from './icons.mjs';
 import { offerCardHTML } from './offer.mjs';
@@ -327,6 +328,47 @@ export function pathHTML(state, course, now = new Date()) {
   return shell('path', state, `<section class="kl-screen">${companionHTML(reaction, { size: 'sm' })}${unitsHTML}${gateHTML}</section>`, now);
 }
 
+/** Presión 2026-12-17: enseñar primero sin reloj — una oración usable HOY. */
+export function teachHTML(lesson) {
+  const ph = lesson?.phrases?.[0]; if (!ph) return '';
+  return `<div class="kl-teach"><p class="kl-eyebrow">Primero aprende · sin reloj, sin corazones</p>
+    <p class="kl-teach-scene">${esc(lesson.scene || '')}. Hoy mismo puedes decir:</p>
+    <p class="kl-teach-phrase" lang="en">${esc(ph.en)}</p>
+    <p class="kl-muted">${esc(ph.es)}${ph.fon ? ` · <span class="kl-fon-inline">Se dice: ${esc(ph.fon)}</span>` : ''}</p>
+    <p class="kl-muted">${esc(lesson.explica || lesson.tip || '')} Después practicas con reloj: empieza despacito, con margen, y se aprieta solo.</p></div>`;
+}
+
+/** Contador promedio: tu tiempo contra el tiempo objetivo de la lección.
+ *  Objetivo semilla honesto hasta tener tiempos reales de alumnos. */
+export function averageHTML(targetSecs) {
+  return `<div class="kl-avg" data-role="avg"><div class="kl-avg-row">
+    <span>⏱️ Tú <b data-role="avg-you">0:00</b></span><span>Objetivo <b>${P.fmtClock(targetSecs)}</b></span></div>
+    <div class="kl-avg-track"><i data-role="avg-fill" style="width:0%"></i></div>
+    <p class="kl-avg-note" data-role="avg-note">Termina dentro de ${P.fmtClock(targetSecs)} y el cofre final es entero 🪙${P.CHEST_GEMS}; si te pasas, cofre a la mitad.</p></div>`;
+}
+
+/** Cuenta atrás por decisión: anillo + barra dorado→naranja→rojo latiendo.
+ *  main.mjs la actualiza por rAF sin repintar la pantalla. */
+export function pressureHTML(secs, { heartAtStake = true } = {}) {
+  return `<div class="kl-pressure" data-role="pressure">
+    <div class="kl-ring" data-role="ring"><b data-role="tnum">${secs}</b></div>
+    <div class="kl-pressure-side"><p class="kl-pace" data-role="pace">${P.paceLabel(secs)} <small>· toca y decide</small></p>
+    <div class="kl-tbar"><i data-role="tfill" style="width:100%"></i></div>
+    <p class="kl-pressure-hint" data-role="thint">${secs >= 10 ? 'Tienes margen. Piensa y toca.' : 'Si no tocas, la presión sube sola.'}${heartAtStake ? '' : ' Sin perder corazones en esta pasada.'}</p></div></div>`;
+}
+
+/** Cofre final en el resultado: entero o mitad enseñando lo que hubiera tocado. */
+export function chestResultHTML(chest) {
+  if (!chest) return '';
+  const half = !chest.within;
+  return `<div class="kl-card kl-lesson-chest${half ? ' is-half' : ''}">
+    <div class="kl-chest-emoji" aria-hidden="true">${half ? '🧰' : '🎁'}</div>
+    <h3>${half ? 'Cofre a la mitad' : '¡Cofre entero!'}</h3>
+    <p class="kl-chest-coins">${half ? `<s>🪙 ${chest.base}</s> → 🪙 ${chest.earned} gemas` : `🪙 ${chest.earned} gemas`}</p>
+    <p class="kl-muted">Tu tiempo: <b>${P.fmtClock(chest.elapsed)}</b> · Objetivo: <b>${P.fmtClock(chest.target)}</b><br>
+    ${half ? 'Te pasaste del objetivo: cofre a la mitad. Ves lo que te hubiera tocado entero; la próxima, más rápido y es tuyo completo.' : 'Terminaste dentro del objetivo: todo el cofre es tuyo. 🎉'}${chest.claimed === false ? '<br>El cofre de esta lección ya lo abriste hoy; mañana vuelve.' : ''}</p></div>`;
+}
+
 /** Cabecera de lección: salir, progreso y corazones. */
 export function lessonHeadHTML(state, percent, label = '') {
   const hearts = Array.from({ length: E.MAX_HEARTS }, (_, i) => `<span class="kl-heart ${i < state.hearts ? 'is-full' : 'is-empty'}">${icon(i < state.hearts ? 'heart' : 'heartEmpty')}</span>`).join('');
@@ -406,10 +448,10 @@ export function feedbackHTML(result, ex) {
   const reaction = reactionFor(result.combo >= 3 ? 'combo' : result.ok ? 'correct' : 'wrong', ex.id + result.ok);
   return `<div class="kl-feedback ${result.ok ? 'is-ok' : 'is-bad'}">
     ${characterHTML('kelito', { size: 84, mood: moodFor(result.combo >= 3 ? 'combo' : result.ok ? 'correct' : 'wrong'), enter: true })}
-    ${result.ok ? '<b>¡Correcto!</b>' : `<b>Casi.</b> <span>${ex.writeCheck ? 'Un ejemplo válido' : 'La respuesta correcta es'}: <strong class="kl-correct-answer"></strong></span>`}
+    ${result.ok ? '<b>¡Correcto!</b>' : result.timeout ? `<b>⏰ ¡Se acabó el tiempo!</b>${result.heartLost ? ' −1 corazón.' : ''} <span>Suena la respuesta buena, mírala en verde y sigue: no te bloqueas. La respuesta correcta es: <strong class="kl-correct-answer"></strong></span>` : `<b>Casi.</b> <span>${ex.writeCheck ? 'Un ejemplo válido' : 'La respuesta correcta es'}: <strong class="kl-correct-answer"></strong></span>`}
     ${!result.ok && ['good evening','good night'].includes(ex.say) ? '<small>Good evening al llegar. Good night al despedirte.</small>' : ''}
     ${!result.ok && ex.say === 'job' ? '<small>A job es un empleo. Con work dirías «I am looking for work».</small>' : ''}
-    ${ex.why ? `<p class="kl-muted">${esc(ex.why)}</p>` : ''}${result.combo >= 2 ? `<span class="kl-combo">${result.combo} seguidas</span>` : ''}
+    ${result.fast ? '<span class="kl-combo">⚡ Rápido: +2s en la siguiente</span>' : ''}${ex.why ? `<p class="kl-muted">${esc(ex.why)}</p>` : ''}${result.combo >= 2 ? `<span class="kl-combo">${result.combo} seguidas</span>` : ''}
     <button class="kl-btn ${result.ok ? 'kl-btn-primary' : 'kl-btn-danger'}" data-action="next">Continuar</button>
   </div>`;
 }
@@ -481,7 +523,7 @@ export function resultHTML(state, summary, now = new Date()) {
       <div class="kl-result-card is-acc"><span>Precisión</span><b class="kl-count" data-count-up="${summary.accuracy}" data-suffix="%">${summary.accuracy}%</b></div>
       <div class="kl-result-card is-gems"><span>Gemas KELO</span><b class="kl-count" data-count-up="${summary.gems}" data-prefix="+">+${summary.gems}</b></div>
     </div>
-    ${summary.courseComplete ? `<div class="kl-card kl-chest-card"><b>¡Terminaste todo el curso!</b><p class="kl-muted">Tu ceremonia y tu certificado te esperan.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="graduation">Ver mi ceremonia</button></div>` : ''}
+    ${chestResultHTML(summary.chest)}${summary.courseComplete ? `<div class="kl-card kl-chest-card"><b>¡Terminaste todo el curso!</b><p class="kl-muted">Tu ceremonia y tu certificado te esperan.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="graduation">Ver mi ceremonia</button></div>` : ''}
     ${summary.memory ? `<p>Progreso · ${Number(summary.memoryEnd)} de ${MEMORY_ROUNDS.length} palabras${summary.restored ? ' · +1 corazón' : ''}</p>` : ''}
     ${E.goalProgress(state).value >= E.goalProgress(state).target ? '<b class="kl-note">¡Meta diaria cumplida!</b>' : ''}
     <div class="kl-actions kl-continue">

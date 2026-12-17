@@ -8,6 +8,7 @@ import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, validateCourse, che
 import * as E from '../site/lingo/engine.mjs';
 import { reactionFor, CLIPS, LINES, companionHTML, clipUrls, alphaFormat, isSafariOrIOS, enhanceCompanions } from '../site/lingo/companion.mjs';
 import * as R from '../site/lingo/render.mjs';
+import * as P from '../site/lingo/pressure.mjs';
 
 let n = 0; const t = (name, fn) => { fn(); n++; console.log(`ok ${n} - ${name}`); };
 const memStorage = init => { const m = new Map(Object.entries(init || {})); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
@@ -506,5 +507,52 @@ t('puerta A2 simulado estilo A2 Key: 38 tareas originales, nota por parte 8/10 y
   const res = R.resultHTML(s, { lessonId: 'gate-A2', practice: true, xp: 0, gems: 0, accuracy: 100, errors: [], perfect: true, gate: { level: 'A2', ...gateScore(gate, all) } }, D('2026-12-16T09:02:00'));
   assert.ok(res.includes('listo para presentarte') && !res.includes('apruebas seguro'), 'resultado puerta A2 sin frase honesta');
 });
+
+t('presión 2026-12-17: reloj adaptativo despacito→apretón, idle acelera, colores', () => {
+  const sel = { type: 'SELECT' };
+  assert.equal(P.decisionSeconds(sel, 0, 11), 12, 'empieza con margen 12s');
+  assert.equal(P.decisionSeconds(sel, 10, 11), 5, 'se aprieta a 5s');
+  assert.ok(P.decisionSeconds(sel, 10, 11, { bonus: 2 }) === 7, 'bonus rápido +2s');
+  assert.ok(P.decisionSeconds({ type: 'MATCH' }, 0, 11) > P.decisionSeconds(sel, 0, 11), 'emparejar pide más');
+  assert.equal(P.idleSpeed(1000, 10000), 1, 'con margen no acelera');
+  assert.ok(P.idleSpeed(9000, 10000) > 1.8, 'sin tocar acelera sola');
+  assert.equal(P.pressureClass(0.9), ''); assert.equal(P.pressureClass(0.3), 'is-warn'); assert.equal(P.pressureClass(0.1), 'is-danger');
+  assert.equal(P.paceLabel(12), '🐢 Con calma'); assert.equal(P.paceLabel(4), '🔥 ¡Rápido!');
+});
+
+t('presión: corazones fuera de Unidad 1 y primera pasada; dentro al practicar', () => {
+  assert.equal(P.heartAtStake({ unitId: 'u1', firstPass: false }), false);
+  assert.equal(P.heartAtStake({ unitId: 'u5', firstPass: true }), false);
+  assert.equal(P.heartAtStake({ unitId: 'u5', firstPass: false }), true);
+  const s = E.freshState(D('2026-12-17T02:30:00')); const ex = ALL_LESSONS[20].exercises[0];
+  const r1 = E.recordAnswer(s, ex, false, { practice: false, heartLoss: false });
+  assert.equal(r1.heartLost, false); assert.equal(s.hearts, E.MAX_HEARTS, 'primera pasada no quita corazón');
+  const r2 = E.recordAnswer(s, ex, false, { practice: true, heartLoss: true });
+  assert.equal(r2.heartLost, true); assert.equal(s.hearts, E.MAX_HEARTS - 1, 'practicar sí quita corazón');
+});
+
+t('contador promedio + cofre: semilla honesta, entero dentro, mitad fuera, tiempos guardados', () => {
+  assert.equal(P.seedTargetSeconds(11), 180, '11 ejercicios ≈ 3:00 como el ejemplo');
+  assert.equal(P.targetSeconds({ exercises: Array(11) }, []).source, 'semilla');
+  assert.equal(P.targetSeconds({ exercises: Array(11) }, [100, 120, 140, 160, 200]).source, 'real');
+  assert.deepEqual(P.chestResult(142, 180), { within: true, base: 10, earned: 10, elapsed: 142, target: 180 });
+  assert.deepEqual(P.chestResult(214, 180), { within: false, base: 10, earned: 5, elapsed: 214, target: 180 });
+  const s = E.freshState(D('2026-12-17T02:30:00')); const lesson = ALL_LESSONS[20];
+  const gems0 = s.gems;
+  const res = E.completeLesson(s, lesson, { chest: P.chestResult(214, 180), elapsedSecs: 214, now: D('2026-12-17T02:30:00') });
+  assert.equal(res.gemsGained, 5); assert.equal(s.gems, gems0 + 5); assert.equal(res.chestClaimed, true);
+  assert.deepEqual(s.lessonTimes[lesson.id], [214], 'tiempo guardado para el promedio futuro');
+  const res2 = E.completeLesson(s, lesson, { practice: true, chest: P.chestResult(100, 180), elapsedSecs: 100, now: D('2026-12-17T03:30:00') });
+  assert.equal(res2.gemsGained, 0, 'cofre una vez al día por lección'); assert.equal(res2.chestClaimed, false);
+  const html = R.chestResultHTML({ ...P.chestResult(214, 180), claimed: true });
+  assert.ok(html.includes('<s>🪙 10</s>') && html.includes('🪙 5 gemas') && html.includes('Cofre a la mitad'), 'cofre mitad enseña lo que hubiera tocado');
+  assert.ok(R.averageHTML(180).includes('Objetivo') && !R.averageHTML(180).includes('90%'), 'sin inventar 90% de alumnos');
+  assert.ok(R.pressureHTML(12).includes('Con calma') && R.teachHTML(lesson).includes('sin reloj, sin corazones'));
+  const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
+  assert.ok(main.includes('doCheck(true)') && main.includes('idleSpeed') && main.includes('chestResult'), 'main sin cableado de presión');
+  const css = readFileSync(new URL('../site/lingo/kelolingo.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.kl-ring.is-danger') && css.includes('prefers-reduced-motion'), 'css presión/reduced-motion');
+});
+
 
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);
