@@ -480,3 +480,11 @@ main h3{background:rgba(255,253,248,.75);border:1px solid rgba(201,162,39,.35);b
 a[href*="youtube.com/@keloenglish"],a[href*="youtu.be/"],a[href*="kick.com/keloenglish"]{animation:kelo-respira 3s ease-in-out infinite}
 a[href*="youtube.com/@keloenglish"]:hover,a[href*="youtu.be/"]:hover,a[href*="kick.com/keloenglish"]:hover,a[href*="youtube.com/@keloenglish"]:focus-visible,a[href*="youtu.be/"]:focus-visible,a[href*="kick.com/keloenglish"]:focus-visible{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){a[href*="youtube.com/@keloenglish"],a[href*="youtu.be/"],a[href*="kick.com/keloenglish"]{animation:none}}
+
+/* Pasada de diseno 29 (2026-12-17): tu burbuja del dialogo con
+   borde dorado y sombra suave para seguir la conversacion de un
+   vistazo, como las guias profesionales del nicho (FluentU,
+   Babbel); solo CSS. */
+.burbuja.yo{border-color:rgba(201,162,39,.55);box-shadow:0 4px 14px rgba(120,90,10,.10)}
+.burbuja.yo .quien{color:#8a6d14}
+@media(prefers-reduced-motion:reduce){.burbuja.yo{transition:none}}
