@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261217-0029-quedarte-turno",
+  "agent": "muse",
+  "branch": "seo/quedarte-despues-turno-diseno29",
+  "seq": 1,
+  "time": "2026-12-17T00:32:39.362899-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO E8: pagina quedarte despues de tu turno + diseno 29 burbuja dorada",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
