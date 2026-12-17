@@ -1,0 +1,45 @@
+{
+  "task": "20261217-muse-kelolingo-denso-32",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-denso-32-reparacion1-b2",
+  "base": "fb5d260eba15c256808a2c0261af7d8d17395ce9",
+  "summary": "Ciclo 32 del bucle A1-C2 = Reparación 1 de la auditoría académica 2026-12-17 (nota 5,0/10), antes de avanzar unidades B2 nuevas: tipos de ejercicio B2 REALES y jugables en el motor, no texto de mapeo. Nuevos tipos OPEN_CLOZE (hueco abierto sin opciones, con teclado, validación reutilizada de TRANSLATE_WRITE), WORD_FORM (familia de palabra) y TRANSFORM (decir lo mismo de otra forma), 1 de cada uno en las 8 lecciones de U33 y U34 (24 ejercicios), más READ_LONG: 1 lectura larga jugable por unidad (U33: 204 palabras, U34: 206 palabras, dentro de 180-250) con 5 decisiones cada una en la lección de cierre (10 ejercicios). Total +34 ejercicios: densidad 1274 palabras/408 frases/136 lecciones/1530 ejercicios + 29 tareas puerta A1 + 38 puerta A2 + 34 puerta B1, tests 49/49 (pasada alumno 136 lecciones sin bloqueos; test nuevo bloquea: hueco abierto SIN opciones, lectura 180-250 palabras resoluble, tipos en cada lección B2). Render, main (answerReady/doCheck) y presión (margen amplio para READ_LONG) conectados; sin scroll intacto. Explicaciones para estúpidos en los why de cada ejercicio nuevo. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono. Reparaciones 2 (Writing largo + SPEAK 1 min en unidades B2) y 3 (vocabulario honesto/densidad/horas) siguen abiertas: no anunciar B2 como competencia real hasta cerrar 1 y 2; la 1 queda cerrada con esta evidencia.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "site/lingo/pressure.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-denso-32/"
+  ],
+  "changes": [
+    "site/lingo/content.mjs: B2_EXTRA jugable en U33/U34 (24 Use of English reales + 10 READ_LONG), checkAnswer/validateCourse para los tipos nuevos, B2_TYPES exportado",
+    "site/lingo/render.mjs: render READ_LONG (texto + decisiones) y huecos abiertos con input; etiquetas de tipo nuevas",
+    "site/lingo/main.mjs: answerReady/doCheck para tipos nuevos; denso32, render b2tipos-1, pressure presion-2",
+    "site/lingo/pressure.mjs: margen amplio READ_LONG y tipos abiertos como escritura",
+    "site/lingo/kelolingo.css: bloque .kl-reading con scroll interno",
+    "site/lingo/index.html: main denso32",
+    "tests 49/49 (1530 ejercicios, reparación B2 bloqueada por test)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "49/49 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-denso-31"
+  ],
+  "next": "Ciclo 33: Reparación 2 auditoría académica (Writing largo 140-190 puntuado en unidades B2 + SPEAK ~1 min comparando fotos); sin voz clon",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-17T22:09:22.000Z",
+  "previous": "e741cbad9fb980a840d44b34af6c079dbe8e32f19d8417bf3c535b29de012d4b"
+}

@@ -795,7 +795,7 @@ export const CURRICULUM = [
   // Unidad 33 · B2: reuniones de trabajo, preparación invisible:
   // LISTEN = agenda, avances y cambios de idea al final de la reunión (B2 First);
   // SELECT/ASSIST/FILL = leer agenda, reporte largo y huecos de Use of English
-  // (hueco abierto, familia de palabra raíz+familia, decir lo mismo de otra forma);
+  // (hueco abierto, familia de palabra, decir lo mismo de otra forma: JUGABLES desde ciclo 32, tipos OPEN_CLOZE/WORD_FORM/TRANSFORM + READ_LONG);
   // ORDER = decisión en orden (tema, opciones, voto, dueño, fecha);
   // SPEAK = comparar 2 fotos 1 min (solo vs equipo) con razón y ejemplo;
   // WRITE = resumen de reunión 140-190 palabras en el portafolio (examen de unidad).
@@ -823,7 +823,7 @@ export const CURRICULUM = [
   // Unidad 34 · B2: negociar en el trabajo, preparación invisible:
   // LISTEN = oferta, contraoferta y cambio de idea al final (B2 First);
   // SELECT/ASSIST/FILL = leer la oferta completa y huecos de Use of English
-  // (hueco abierto, familia de palabra raíz+familia, decir lo mismo de otra forma);
+  // (hueco abierto, familia de palabra, decir lo mismo de otra forma: JUGABLES desde ciclo 32, tipos OPEN_CLOZE/WORD_FORM/TRANSFORM + READ_LONG);
   // ORDER = trato en orden (preparar, pedir, escuchar, cerrar por escrito);
   // SPEAK = comparar 2 fotos 1 min (sueldo alto sin horas vs sueldo justo seguro);
   // WRITE = correo de trato 140-190 palabras en el portafolio (examen de unidad).
@@ -1005,6 +1005,8 @@ export const JARGON = ['sustantivo', 'adjetivo', 'adverbio', 'preposición', 'co
 // ---------------------------------------------------------------------------
 
 const TYPES = ['SELECT', 'ASSIST', 'LISTEN_SELECT', 'LISTEN_WRITE', 'TRANSLATE_WRITE', 'MATCH', 'FILL', 'ORDER', 'TRUE_FALSE', 'SPEAK'];
+export const B2_TYPES = ['OPEN_CLOZE', 'WORD_FORM', 'TRANSFORM', 'READ_LONG'];
+const ALL_TYPES = [...TYPES, ...B2_TYPES];
 
 /** Opciones de opción múltiple: la correcta + 3 distractores deterministas. */
 function optionsFor(lesson, wordIdx, field, seedKey) {
@@ -1047,12 +1049,539 @@ export function buildExercises(lesson) {
   return ex;
 }
 
+// Reparación 1 auditoría académica 2026-12-17: tipos B2 reales (hueco abierto sin opciones,
+// familia de palabra, transformación) en cada lección B2 de U33/U34 + 1 lectura larga jugable
+// (180-250 palabras, 5 decisiones) por unidad, en la lección de cierre. No es texto de mapeo:
+// son ejercicios jugables con checkAnswer y render propios.
+const B2_EXTRA = {
+ "u33l1": [
+  {
+   "id": "u33l1-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «Please check the _____ before we start»",
+   "answer": "agenda",
+   "accept": [
+    "agenda"
+   ],
+   "why": "Agenda es la lista de temas de la reunión. Sin mirar la lista, llegas sin saber de qué hablar."
+  },
+  {
+   "id": "u33l1-x13",
+   "type": "WORD_FORM",
+   "base": "invite",
+   "question": "Usa la familia de «invite» (invitar): «She sent an _____ to everyone on Friday»",
+   "answer": "invitation",
+   "accept": [
+    "invitation"
+   ],
+   "why": "De invite sale invitation: el papel o correo que invita a la reunión."
+  },
+  {
+   "id": "u33l1-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «It is time»: «Let's start the meeting now»",
+   "answer": "It is time to start the meeting",
+   "accept": [
+    "It is time to start the meeting",
+    "It is time to start the meeting now"
+   ],
+   "why": "Cambias las palabras, pero la idea es la misma: ya toca empezar."
+  }
+ ],
+ "u33l2": [
+  {
+   "id": "u33l2-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «We are behind _____ this week»",
+   "answer": "schedule",
+   "accept": [
+    "schedule"
+   ],
+   "why": "Behind schedule es ir atrasado contra el plan de fechas."
+  },
+  {
+   "id": "u33l2-x13",
+   "type": "WORD_FORM",
+   "base": "deliver",
+   "question": "Usa la familia de «deliver» (entregar): «The _____ date is Friday»",
+   "answer": "delivery",
+   "accept": [
+    "delivery"
+   ],
+   "why": "De deliver sale delivery: el día en que se entrega el trabajo."
+  },
+  {
+   "id": "u33l2-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «We need two more days so that»: «We need two more days to finish»",
+   "answer": "We need two more days so that we can finish",
+   "accept": [
+    "We need two more days so that we can finish",
+    "We need two more days so that we finish"
+   ],
+   "why": "Dices lo mismo con otras palabras: dos días más para poder terminar."
+  }
+ ],
+ "u33l3": [
+  {
+   "id": "u33l3-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «Let us compare _____ before we vote»",
+   "answer": "options",
+   "accept": [
+    "options"
+   ],
+   "why": "Options son las choices que comparas antes de votar."
+  },
+  {
+   "id": "u33l3-x13",
+   "type": "WORD_FORM",
+   "base": "decide",
+   "question": "Usa la familia de «decide» (decidir): «The final _____ was fair for everyone»",
+   "answer": "decision",
+   "accept": [
+    "decision"
+   ],
+   "why": "De decide sale decision: lo que el equipo ya eligió."
+  },
+  {
+   "id": "u33l3-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «In the team photo»: «People help each other in the team photo»",
+   "answer": "In the team photo, people help each other",
+   "accept": [
+    "In the team photo, people help each other",
+    "In the team photo people help each other"
+   ],
+   "why": "Mueves el lugar al frente y la idea queda igual."
+  }
+ ],
+ "u33l4": [
+  {
+   "id": "u33l4-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «Please confirm by _____ today»",
+   "answer": "email",
+   "accept": [
+    "email"
+   ],
+   "why": "Confirmar by email deja todo por escrito, no solo en la memoria."
+  },
+  {
+   "id": "u33l4-x13",
+   "type": "WORD_FORM",
+   "base": "agree",
+   "question": "Usa la familia de «agree» (estar de acuerdo): «A quiet _____ is not a real one»",
+   "answer": "agreement",
+   "accept": [
+    "agreement"
+   ],
+   "why": "De agree sale agreement: el trato al que llegaron todos."
+  },
+  {
+   "id": "u33l4-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «Names, tasks and dates are needed»: «Close the meeting with names, tasks and dates»",
+   "answer": "Names, tasks and dates are needed to close the meeting",
+   "accept": [
+    "Names, tasks and dates are needed to close the meeting"
+   ],
+   "why": "La misma idea con otra forma: sin nombres, tareas y fechas no hay cierre de verdad."
+  },
+  {
+   "id": "u33l4-r1",
+   "type": "READ_LONG",
+   "passage": "On Monday morning, the team at a small Bronx warehouse company sat down for its weekly meeting. Maria, the manager, opened the agenda on the big screen and welcomed everyone. The first topic was the new delivery plan. Carlos said the team was behind schedule because two trucks had broken down the week before. He showed a short report with clear numbers: half the work was done, and the team needed two more days and one extra driver to finish on time. Nobody spoke at first. Then Ana raised her hand and asked a simple question: who is in charge of calling the repair shop today? That question changed the meeting. The group compared two options. They could pay for a fast repair, or rent one truck for three days and fix their own trucks slowly. Renting was cheaper, but the fast repair gave them their trucks back for the busy weekend. They voted, and the fast repair won by one vote. Before closing, Maria read every decision out loud: names, tasks and dates. She asked each person to repeat their task, and she sent a short summary by email the same morning. Nobody left with doubts, because nothing stayed only in the air.",
+   "question": "¿Cuál es la idea grande del texto?",
+   "options": [
+    {
+     "text": "Carlos deja su trabajo en la empresa",
+     "correct": false
+    },
+    {
+     "text": "Un equipo decide con calma y deja todo por escrito",
+     "correct": true
+    },
+    {
+     "text": "El equipo compra dos camiones nuevos el lunes",
+     "correct": false
+    },
+    {
+     "text": "Maria cancela la reunión de la semana",
+     "correct": false
+    }
+   ],
+   "why": "El texto cuenta una reunión donde se decide y todo queda por escrito."
+  },
+  {
+   "id": "u33l4-r2",
+   "type": "READ_LONG",
+   "passage": "On Monday morning, the team at a small Bronx warehouse company sat down for its weekly meeting. Maria, the manager, opened the agenda on the big screen and welcomed everyone. The first topic was the new delivery plan. Carlos said the team was behind schedule because two trucks had broken down the week before. He showed a short report with clear numbers: half the work was done, and the team needed two more days and one extra driver to finish on time. Nobody spoke at first. Then Ana raised her hand and asked a simple question: who is in charge of calling the repair shop today? That question changed the meeting. The group compared two options. They could pay for a fast repair, or rent one truck for three days and fix their own trucks slowly. Renting was cheaper, but the fast repair gave them their trucks back for the busy weekend. They voted, and the fast repair won by one vote. Before closing, Maria read every decision out loud: names, tasks and dates. She asked each person to repeat their task, and she sent a short summary by email the same morning. Nobody left with doubts, because nothing stayed only in the air.",
+   "question": "¿Por qué va atrasado el equipo?",
+   "options": [
+    {
+     "text": "Porque el jefe no mandó la agenda",
+     "correct": false
+    },
+    {
+     "text": "Porque Ana llegó tarde el lunes",
+     "correct": false
+    },
+    {
+     "text": "Porque dos camiones se dañaron la semana pasada",
+     "correct": true
+    },
+    {
+     "text": "Porque nadie llegó a la reunión",
+     "correct": false
+    }
+   ],
+   "why": "El texto lo dice claro: dos camiones dañados."
+  },
+  {
+   "id": "u33l4-r3",
+   "type": "READ_LONG",
+   "passage": "On Monday morning, the team at a small Bronx warehouse company sat down for its weekly meeting. Maria, the manager, opened the agenda on the big screen and welcomed everyone. The first topic was the new delivery plan. Carlos said the team was behind schedule because two trucks had broken down the week before. He showed a short report with clear numbers: half the work was done, and the team needed two more days and one extra driver to finish on time. Nobody spoke at first. Then Ana raised her hand and asked a simple question: who is in charge of calling the repair shop today? That question changed the meeting. The group compared two options. They could pay for a fast repair, or rent one truck for three days and fix their own trucks slowly. Renting was cheaper, but the fast repair gave them their trucks back for the busy weekend. They voted, and the fast repair won by one vote. Before closing, Maria read every decision out loud: names, tasks and dates. She asked each person to repeat their task, and she sent a short summary by email the same morning. Nobody left with doubts, because nothing stayed only in the air.",
+   "question": "¿Qué opción ganó la votación?",
+   "options": [
+    {
+     "text": "Rent un camión por tres días",
+     "correct": false
+    },
+    {
+     "text": "No trabajar el fin de semana",
+     "correct": false
+    },
+    {
+     "text": "Esperar un mes sin hacer nada",
+     "correct": false
+    },
+    {
+     "text": "Arreglar rápido los camiones propios",
+     "correct": true
+    }
+   ],
+   "why": "La reparación rápida ganó por un voto."
+  },
+  {
+   "id": "u33l4-r4",
+   "type": "READ_LONG",
+   "passage": "On Monday morning, the team at a small Bronx warehouse company sat down for its weekly meeting. Maria, the manager, opened the agenda on the big screen and welcomed everyone. The first topic was the new delivery plan. Carlos said the team was behind schedule because two trucks had broken down the week before. He showed a short report with clear numbers: half the work was done, and the team needed two more days and one extra driver to finish on time. Nobody spoke at first. Then Ana raised her hand and asked a simple question: who is in charge of calling the repair shop today? That question changed the meeting. The group compared two options. They could pay for a fast repair, or rent one truck for three days and fix their own trucks slowly. Renting was cheaper, but the fast repair gave them their trucks back for the busy weekend. They voted, and the fast repair won by one vote. Before closing, Maria read every decision out loud: names, tasks and dates. She asked each person to repeat their task, and she sent a short summary by email the same morning. Nobody left with doubts, because nothing stayed only in the air.",
+   "question": "En el texto, «read every decision out loud» quiere decir…",
+   "options": [
+    {
+     "text": "leyó cada decisión en voz alta",
+     "correct": true
+    },
+    {
+     "text": "escribió cada decisión en secreto",
+     "correct": false
+    },
+    {
+     "text": "borró cada decisión de la pantalla",
+     "correct": false
+    },
+    {
+     "text": "mandó cada decisión a otro equipo",
+     "correct": false
+    }
+   ],
+   "why": "Out loud es en voz alta, para que todos oigan lo mismo."
+  },
+  {
+   "id": "u33l4-r5",
+   "type": "READ_LONG",
+   "passage": "On Monday morning, the team at a small Bronx warehouse company sat down for its weekly meeting. Maria, the manager, opened the agenda on the big screen and welcomed everyone. The first topic was the new delivery plan. Carlos said the team was behind schedule because two trucks had broken down the week before. He showed a short report with clear numbers: half the work was done, and the team needed two more days and one extra driver to finish on time. Nobody spoke at first. Then Ana raised her hand and asked a simple question: who is in charge of calling the repair shop today? That question changed the meeting. The group compared two options. They could pay for a fast repair, or rent one truck for three days and fix their own trucks slowly. Renting was cheaper, but the fast repair gave them their trucks back for the busy weekend. They voted, and the fast repair won by one vote. Before closing, Maria read every decision out loud: names, tasks and dates. She asked each person to repeat their task, and she sent a short summary by email the same morning. Nobody left with doubts, because nothing stayed only in the air.",
+   "question": "¿Qué hizo Maria antes de cerrar para que nadie saliera con dudas?",
+   "options": [
+    {
+     "text": "Pidió a todos que adivinaran su tarea",
+     "correct": false
+    },
+    {
+     "text": "Repitió nombres, tareas y fechas y mandó el resumen por correo",
+     "correct": true
+    },
+    {
+     "text": "Apagó la pantalla y se fue rápido",
+     "correct": false
+    },
+    {
+     "text": "Cambió la fecha de la próxima reunión",
+     "correct": false
+    }
+   ],
+   "why": "Esa es la lección de la unidad: sin papel, cada quien recuerda otra cosa."
+  }
+ ],
+ "u34l1": [
+  {
+   "id": "u34l1-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «Please know your bottom _____ before we start»",
+   "answer": "line",
+   "accept": [
+    "line"
+   ],
+   "why": "Bottom line es tu mínimo: de ahí no bajas en el trato."
+  },
+  {
+   "id": "u34l1-x13",
+   "type": "WORD_FORM",
+   "base": "prepare",
+   "question": "Usa la familia de «prepare» (preparar): «Good _____ helps you ask with calm»",
+   "answer": "preparation",
+   "accept": [
+    "preparation"
+   ],
+   "why": "De prepare sale preparation: llegar listo, con tus números en papel."
+  },
+  {
+   "id": "u34l1-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «You should»: «Bring proof of your wins to the meeting»",
+   "answer": "You should bring proof of your wins to the meeting",
+   "accept": [
+    "You should bring proof of your wins to the meeting",
+    "You should bring proof of your wins"
+   ],
+   "why": "You should es la forma suave de decir lo que toca hacer."
+  }
+ ],
+ "u34l2": [
+  {
+   "id": "u34l2-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «Based on my _____, I deserve a raise this year»",
+   "answer": "results",
+   "accept": [
+    "results"
+   ],
+   "why": "Results son tus números y logros: con eso pides, no con pena."
+  },
+  {
+   "id": "u34l2-x13",
+   "type": "WORD_FORM",
+   "base": "compare",
+   "question": "Usa la familia de «compare» (comparar): «A fair _____ of salaries helps your case»",
+   "answer": "comparison",
+   "accept": [
+    "comparison"
+   ],
+   "why": "De compare sale comparison: mirar dos sueldos lado a lado."
+  },
+  {
+   "id": "u34l2-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «This year»: «Rent went up this year»",
+   "answer": "This year, rent went up",
+   "accept": [
+    "This year, rent went up",
+    "This year rent went up"
+   ],
+   "why": "El tiempo va al frente y la idea no cambia."
+  }
+ ],
+ "u34l3": [
+  {
+   "id": "u34l3-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «What would it _____ to get a yes in June?»",
+   "answer": "take",
+   "accept": [
+    "take"
+   ],
+   "why": "What would it take pregunta qué falta para llegar al sí."
+  },
+  {
+   "id": "u34l3-x13",
+   "type": "WORD_FORM",
+   "base": "write",
+   "question": "Usa la familia de «write» (escribir): «Please put that promise in _____ today»",
+   "answer": "writing",
+   "accept": [
+    "writing"
+   ],
+   "why": "In writing es por escrito: la promesa queda en papel."
+  },
+  {
+   "id": "u34l3-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «You should»: «Thank them anyway and keep the door open»",
+   "answer": "You should thank them anyway and keep the door open",
+   "accept": [
+    "You should thank them anyway and keep the door open"
+   ],
+   "why": "Aunque digan no, das las gracias y dejas la puerta abierta."
+  }
+ ],
+ "u34l4": [
+  {
+   "id": "u34l4-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «Please show me the full _____ in writing»",
+   "answer": "package",
+   "accept": [
+    "package"
+   ],
+   "why": "Full package es todo el trato junto: sueldo, horas, extras y letra chica."
+  },
+  {
+   "id": "u34l4-x13",
+   "type": "WORD_FORM",
+   "base": "guarantee",
+   "question": "Usa la familia de «guarantee» (asegurar): «His hours are not _____ in this offer»",
+   "answer": "guaranteed",
+   "accept": [
+    "guaranteed"
+   ],
+   "why": "De guarantee sale guaranteed: horas seguras de verdad, no de palabra."
+  },
+  {
+   "id": "u34l4-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «You should»: «Do the math first and compare both totals»",
+   "answer": "You should do the math first and compare both totals",
+   "accept": [
+    "You should do the math first and compare both totals",
+    "You should do the math first and compare both totals carefully"
+   ],
+   "why": "Antes de firmar: cuentas primero, comparas totales y decides con calma."
+  },
+  {
+   "id": "u34l4-r1",
+   "type": "READ_LONG",
+   "passage": "Luis works nights cleaning offices in Manhattan, and last week his boss offered him a new contract. The offer sounded great at first: two dollars more per hour and a new title on his badge. Luis smiled, but he did not sign. At home, he read the full package slowly with his wife. The new contract paid more per hour, but it did not guarantee his forty hours each week. Some weeks he might work only twenty hours, and weekend work paid the same as normal days. There was no holiday pay, and his paid vacation days dropped from ten to five. When Luis did the math for the whole year, the big offer was actually worth less money than his old contract. On Friday, he went back to his boss with his numbers on paper. He stayed calm and kind. He said he wanted the raise, but he also needed guaranteed hours and weekend pay in writing. His boss listened, checked the numbers, and asked for one week to think. A week later, the company offered the raise with thirty-five guaranteed hours and a new review in three months. Luis read it twice, took it home, and signed the next day with a clear head.",
+   "question": "¿Cuál es la idea grande del texto?",
+   "options": [
+    {
+     "text": "Luis ganó más dinero sin leer el contrato",
+     "correct": false
+    },
+    {
+     "text": "Una oferta que suena grande puede valer menos al sumar todo el año",
+     "correct": true
+    },
+    {
+     "text": "Luis firmó rápido porque el título era bonito",
+     "correct": false
+    },
+    {
+     "text": "El jefe de Luis le quitó el trabajo",
+     "correct": false
+    }
+   ],
+   "why": "Al sumar el año completo, la oferta grande valía menos."
+  },
+  {
+   "id": "u34l4-r2",
+   "type": "READ_LONG",
+   "passage": "Luis works nights cleaning offices in Manhattan, and last week his boss offered him a new contract. The offer sounded great at first: two dollars more per hour and a new title on his badge. Luis smiled, but he did not sign. At home, he read the full package slowly with his wife. The new contract paid more per hour, but it did not guarantee his forty hours each week. Some weeks he might work only twenty hours, and weekend work paid the same as normal days. There was no holiday pay, and his paid vacation days dropped from ten to five. When Luis did the math for the whole year, the big offer was actually worth less money than his old contract. On Friday, he went back to his boss with his numbers on paper. He stayed calm and kind. He said he wanted the raise, but he also needed guaranteed hours and weekend pay in writing. His boss listened, checked the numbers, and asked for one week to think. A week later, the company offered the raise with thirty-five guaranteed hours and a new review in three months. Luis read it twice, took it home, and signed the next day with a clear head.",
+   "question": "¿Por qué no firmó Luis el primer día?",
+   "options": [
+    {
+     "text": "Porque su esposa no estaba en casa",
+     "correct": false
+    },
+    {
+     "text": "Porque el jefe le pidió esperar un mes",
+     "correct": false
+    },
+    {
+     "text": "Porque quería leer todo el paquete con calma en casa",
+     "correct": true
+    },
+    {
+     "text": "Porque no sabía leer el contrato",
+     "correct": false
+    }
+   ],
+   "why": "Luis se llevó la oferta a casa y la leyó despacio: eso lo salvó."
+  },
+  {
+   "id": "u34l4-r3",
+   "type": "READ_LONG",
+   "passage": "Luis works nights cleaning offices in Manhattan, and last week his boss offered him a new contract. The offer sounded great at first: two dollars more per hour and a new title on his badge. Luis smiled, but he did not sign. At home, he read the full package slowly with his wife. The new contract paid more per hour, but it did not guarantee his forty hours each week. Some weeks he might work only twenty hours, and weekend work paid the same as normal days. There was no holiday pay, and his paid vacation days dropped from ten to five. When Luis did the math for the whole year, the big offer was actually worth less money than his old contract. On Friday, he went back to his boss with his numbers on paper. He stayed calm and kind. He said he wanted the raise, but he also needed guaranteed hours and weekend pay in writing. His boss listened, checked the numbers, and asked for one week to think. A week later, the company offered the raise with thirty-five guaranteed hours and a new review in three months. Luis read it twice, took it home, and signed the next day with a clear head.",
+   "question": "¿Qué problema escondía el contrato nuevo?",
+   "options": [
+    {
+     "text": "El sueldo por hora era más bajo",
+     "correct": false
+    },
+    {
+     "text": "El trabajo quedaba mucho más lejos",
+     "correct": false
+    },
+    {
+     "text": "Tenía que pagar su uniforme cada mes",
+     "correct": false
+    },
+    {
+     "text": "Más pago por hora, pero sin horas seguras y con menos vacaciones",
+     "correct": true
+    }
+   ],
+   "why": "Sin horas seguras, el total del año bajaba aunque la hora subiera."
+  },
+  {
+   "id": "u34l4-r4",
+   "type": "READ_LONG",
+   "passage": "Luis works nights cleaning offices in Manhattan, and last week his boss offered him a new contract. The offer sounded great at first: two dollars more per hour and a new title on his badge. Luis smiled, but he did not sign. At home, he read the full package slowly with his wife. The new contract paid more per hour, but it did not guarantee his forty hours each week. Some weeks he might work only twenty hours, and weekend work paid the same as normal days. There was no holiday pay, and his paid vacation days dropped from ten to five. When Luis did the math for the whole year, the big offer was actually worth less money than his old contract. On Friday, he went back to his boss with his numbers on paper. He stayed calm and kind. He said he wanted the raise, but he also needed guaranteed hours and weekend pay in writing. His boss listened, checked the numbers, and asked for one week to think. A week later, the company offered the raise with thirty-five guaranteed hours and a new review in three months. Luis read it twice, took it home, and signed the next day with a clear head.",
+   "question": "En el texto, «did the math» quiere decir…",
+   "options": [
+    {
+     "text": "hizo las cuentas con números",
+     "correct": true
+    },
+    {
+     "text": "firmó sin mirar los números",
+     "correct": false
+    },
+    {
+     "text": "pidió un préstamo en el banco",
+     "correct": false
+    },
+    {
+     "text": "contó los días de vacaciones",
+     "correct": false
+    }
+   ],
+   "why": "Did the math es sumar todo con calma antes de decidir."
+  },
+  {
+   "id": "u34l4-r5",
+   "type": "READ_LONG",
+   "passage": "Luis works nights cleaning offices in Manhattan, and last week his boss offered him a new contract. The offer sounded great at first: two dollars more per hour and a new title on his badge. Luis smiled, but he did not sign. At home, he read the full package slowly with his wife. The new contract paid more per hour, but it did not guarantee his forty hours each week. Some weeks he might work only twenty hours, and weekend work paid the same as normal days. There was no holiday pay, and his paid vacation days dropped from ten to five. When Luis did the math for the whole year, the big offer was actually worth less money than his old contract. On Friday, he went back to his boss with his numbers on paper. He stayed calm and kind. He said he wanted the raise, but he also needed guaranteed hours and weekend pay in writing. His boss listened, checked the numbers, and asked for one week to think. A week later, the company offered the raise with thirty-five guaranteed hours and a new review in three months. Luis read it twice, took it home, and signed the next day with a clear head.",
+   "question": "¿Cómo terminó la historia?",
+   "options": [
+    {
+     "text": "El jefe nunca volvió a hablar con Luis",
+     "correct": false
+    },
+    {
+     "text": "La empresa mejoró la oferta y Luis firmó al día siguiente de leerla",
+     "correct": true
+    },
+    {
+     "text": "Luis aceptó la primera oferta sin cambios",
+     "correct": false
+    },
+    {
+     "text": "Luis dejó el trabajo esa misma noche",
+     "correct": false
+    }
+   ],
+   "why": "Negociar con calma y con números le dio un trato mejor y seguro."
+  }
+ ]
+};
+
 /** Curso completo ya construido: unidades → lecciones → ejercicios. */
 export const COURSE = {
   id: 'kelolingo-nyc', title: 'Inglés para vivir en Nueva York', lang: 'en-US',
   units: CURRICULUM.map(u => ({
     ...u,
-    lessons: u.lessons.map(l => ({ ...l, level: u.level, explica: l.tip, exercises: buildExercises(l) })),
+    lessons: u.lessons.map(l => ({ ...l, level: u.level, explica: l.tip, exercises: [...buildExercises(l), ...(B2_EXTRA[l.id] || [])] })),
   })),
 };
 
@@ -1101,13 +1630,14 @@ export function validateCourse(course = COURSE) {
     for (const w of [...(l.words || []), ...(l.phrases || [])]) if (!w.en || !w.es || !w.fon) problems.push(`Lección ${l.id}: entrada sin en/es/fon`);
     for (const e of l.exercises) {
       if (ids.has(e.id)) problems.push(`Id repetido: ${e.id}`); ids.add(e.id);
-      if (!TYPES.includes(e.type)) problems.push(`${e.id}: tipo desconocido ${e.type}`);
+      if (!ALL_TYPES.includes(e.type)) problems.push(`${e.id}: tipo desconocido ${e.type}`);
       if (e.options) {
         const ok = e.options.filter(o => o.correct);
         if (ok.length !== 1) problems.push(`${e.id}: ${ok.length} respuestas correctas`);
         if (e.options.length < 3) problems.push(`${e.id}: menos de 3 opciones`);
       }
-      if (e.type === 'LISTEN_WRITE' || e.type === 'TRANSLATE_WRITE' || e.type === 'SPEAK') { if (!e.answer || !e.accept?.length) problems.push(`${e.id}: sin respuesta válida`); }
+      if (e.type === 'LISTEN_WRITE' || e.type === 'TRANSLATE_WRITE' || e.type === 'SPEAK' || e.type === 'OPEN_CLOZE' || e.type === 'WORD_FORM' || e.type === 'TRANSFORM') { if (!e.answer || !e.accept?.length) problems.push(`${e.id}: sin respuesta válida`); }
+      if (e.type === 'READ_LONG') { const wc = (e.passage || '').split(/\s+/).filter(Boolean).length; if (wc < 180 || wc > 250) problems.push(`${e.id}: lectura de ${wc} palabras, fuera de 180-250`); if (!e.passage || !e.question) problems.push(`${e.id}: READ_LONG sin texto o pregunta`); }
       if (e.type === 'ORDER') { if ([...e.tokens].sort().join(' ') !== e.answer.replace(/[?.!,]/g, '').split(' ').sort().join(' ')) problems.push(`${e.id}: tokens no coinciden con la respuesta`); }
       if (e.type === 'MATCH') { if (!e.pairs || e.pairs.length !== 4) problems.push(`${e.id}: MATCH sin 4 pares`); }
       if (e.type === 'TRUE_FALSE' && typeof e.answer !== 'boolean') problems.push(`${e.id}: TRUE_FALSE sin respuesta booleana`);
@@ -1129,12 +1659,12 @@ export function scoreSpeech(exercise, transcript) {
 /** Comprueba una respuesta según el tipo de ejercicio. Pura y reutilizable. */
 export function checkAnswer(exercise, given) {
   switch (exercise.type) {
-    case 'SELECT': case 'ASSIST': case 'LISTEN_SELECT': case 'FILL': {
+    case 'SELECT': case 'ASSIST': case 'LISTEN_SELECT': case 'FILL': case 'READ_LONG': {
       const opt = exercise.options?.[given];
       return !!opt?.correct;
     }
     case 'TRUE_FALSE': return given === exercise.answer;
-    case 'LISTEN_WRITE': case 'TRANSLATE_WRITE': {
+    case 'LISTEN_WRITE': case 'TRANSLATE_WRITE': case 'OPEN_CLOZE': case 'WORD_FORM': case 'TRANSFORM': {
       if (exercise.writeCheck) {
         const text = normalizeAnswer(given), words = text.split(' ').filter(Boolean);
         const wc = exercise.writeCheck;

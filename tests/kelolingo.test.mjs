@@ -4,7 +4,7 @@
 // el compañero Kelffren y los marcadores de marca en el render y el CSS.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, validateCourse, checkAnswer, normalizeAnswer, scoreSpeech, LEVELS, LEVEL_IDS, JARGON, densityStats, explanationText, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, examCoverage } from '../site/lingo/content.mjs';
+import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, B2_TYPES, validateCourse, checkAnswer, normalizeAnswer, scoreSpeech, LEVELS, LEVEL_IDS, JARGON, densityStats, explanationText, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, examCoverage } from '../site/lingo/content.mjs';
 import * as E from '../site/lingo/engine.mjs';
 import { reactionFor, CLIPS, LINES, companionHTML, clipUrls, alphaFormat, isSafariOrIOS, enhanceCompanions } from '../site/lingo/companion.mjs';
 import * as R from '../site/lingo/render.mjs';
@@ -19,10 +19,10 @@ const D = s => new Date(s);
 t('currículo válido: validateCourse sin problemas', () => {
   assert.deepEqual(validateCourse(), []);
 });
-t('34 unidades, 136 lecciones, 1496 ejercicios', () => {
+t('34 unidades, 136 lecciones, 1530 ejercicios', () => {
   assert.equal(COURSE.units.length, 34);
   assert.equal(ALL_LESSONS.length, 136);
-  assert.equal(ALL_EXERCISES.length, 1496);
+  assert.equal(ALL_EXERCISES.length, 1530);
 });
 t('ruta densa A1-C1: nivel en cada lección, explicación simple, densidad visible', () => {
   assert.deepEqual(LEVEL_IDS, ['A1','A2','B1','B2','C1']);
@@ -33,7 +33,7 @@ t('ruta densa A1-C1: nivel en cada lección, explicación simple, densidad visib
     assert.ok(explanationText(l).startsWith(`Nivel ${l.level}.`), `${l.id} texto de voz sin nivel`);
   }
   const d = densityStats();
-  assert.equal(d.lessons, 136); assert.ok(d.words >= 1274 && d.phrases >= 408 && d.exercises === 1496);
+  assert.equal(d.lessons, 136); assert.ok(d.words >= 1274 && d.phrases >= 408 && d.exercises === 1530);
   assert.equal(d.byLevel.A2, 40, 'A2 sin sus diez unidades'); assert.equal(COURSE.units[19].level, 'A2');
   assert.equal(d.byLevel.B1, 48, 'B1 sin sus doce unidades'); assert.equal(COURSE.units[31].level, 'B1'); assert.equal(COURSE.units[31].id, 'u32');
   assert.equal(d.byLevel.B2, 8, 'B2 sin sus dos primeras unidades'); assert.equal(COURSE.units[32].level, 'B2'); assert.equal(COURSE.units[32].id, 'u33'); assert.equal(COURSE.units[33].level, 'B2'); assert.equal(COURSE.units[33].id, 'u34');
@@ -48,7 +48,7 @@ t('los 10 tipos de ejercicio existen y aparecen en cada lección', () => {
   for (const l of ALL_LESSONS) {
     const types = new Set(l.exercises.map(e => e.type));
     for (const type of EXERCISE_TYPES) assert.ok(types.has(type), `${l.id} sin tipo ${type}`);
-    assert.equal(l.exercises.length, 11);
+    assert.equal(l.exercises.length, l.level === 'B2' ? (l.id.endsWith('l4') ? 19 : 14) : 11);
   }
 });
 t('cada ejercicio es resoluble con su propia respuesta correcta', () => {
@@ -62,6 +62,27 @@ t('cada ejercicio es resoluble con su propia respuesta correcta', () => {
     else if (ex.type === 'ORDER') { /* verificado en su propia prueba */ }
     else if (ex.type === 'MATCH') assert.ok(checkAnswer(ex, ex.pairs.map(p => p.es)));
     else assert.ok(checkAnswer(ex, ex.answer), `${ex.id} no acepta su respuesta escrita`);
+  }
+});
+t('reparación B2 (auditoría 2026-12-17): tipos reales en U33/U34, no solo texto', () => {
+  assert.deepEqual(B2_TYPES, ['OPEN_CLOZE', 'WORD_FORM', 'TRANSFORM', 'READ_LONG']);
+  const b2 = ALL_LESSONS.filter(l => l.level === 'B2');
+  assert.equal(b2.length, 8);
+  for (const l of b2) {
+    const types = l.exercises.map(e => e.type);
+    for (const type of ['OPEN_CLOZE', 'WORD_FORM', 'TRANSFORM']) assert.equal(types.filter(x => x === type).length, 1, `${l.id} sin ${type} jugable`);
+    for (const e of l.exercises.filter(e => ['OPEN_CLOZE', 'WORD_FORM', 'TRANSFORM'].includes(e.type))) {
+      assert.ok(!e.options, `${e.id} hueco abierto CON opciones: no es B2 real`);
+      assert.ok(checkAnswer(e, e.answer), `${e.id} no acepta su respuesta escrita`);
+      assert.ok(!checkAnswer(e, 'palabra que no va'), `${e.id} acepta cualquier cosa`);
+    }
+  }
+  for (const uid of ['u33', 'u34']) {
+    const reads = ALL_EXERCISES.filter(e => e.type === 'READ_LONG' && e.lessonId.startsWith(uid));
+    assert.equal(reads.length, 5, `${uid} sin sus 5 decisiones de lectura larga`);
+    const wc = reads[0].passage.split(/\s+/).filter(Boolean).length;
+    assert.ok(wc >= 180 && wc <= 250, `${uid} lectura de ${wc} palabras fuera de 180-250`);
+    for (const e of reads) assert.ok(checkAnswer(e, e.options.findIndex(o => o.correct)), `${e.id} lectura no resoluble`);
   }
 });
 t('ORDER se resuelve reconstruyendo la frase desde los tokens', () => {

@@ -24,7 +24,8 @@ export function decisionSeconds(exercise, index = 0, total = 11, { combo = 0, bo
     : exercise?.type === 'MATCH' ? [28, 14]
     : exercise?.type === 'ORDER' ? [20, 10]
     : exercise?.type === 'SPEAK' ? [22, 12]
-    : (exercise?.type === 'LISTEN_WRITE' || exercise?.type === 'TRANSLATE_WRITE') ? [22, 11]
+    : exercise?.type === 'READ_LONG' ? [45, 28]
+    : (exercise?.type === 'LISTEN_WRITE' || exercise?.type === 'TRANSLATE_WRITE' || exercise?.type === 'OPEN_CLOZE' || exercise?.type === 'WORD_FORM' || exercise?.type === 'TRANSFORM') ? [22, 11]
     : [12, 5]; // SELECT/ASSIST/FILL/LISTEN_SELECT/TRUE_FALSE: 12s «con calma» → 5s «¡rápido!»
   const squeeze = Math.min(2, Math.floor(combo / 3)); // racha aprieta hasta 2 s
   return Math.max(fast, Math.round(slow + (fast - slow) * frac) - squeeze) + Math.max(0, bonus);

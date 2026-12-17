@@ -561,3 +561,5 @@ body > div[role="status"][style*="2147483000"]{background:linear-gradient(180deg
 .kl-chest-coins{font-size:30px;font-weight:900;color:#8a5a00;margin:0}
 .kl-chest-coins s{color:#5a4e3f;font-size:22px}
 @media (prefers-reduced-motion: reduce){.kl-ring.is-danger,.kl-tbar i.is-danger,.kl-lesson.is-danger .kl-challenge,.kl-chest-emoji,.kl-minus-heart{animation:none!important}.kl-avg-track i{transition:none}}
+
+.kl-reading{max-height:38dvh;overflow:auto;background:var(--paper,#fff8ea);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:16px;line-height:1.55;text-align:left}
