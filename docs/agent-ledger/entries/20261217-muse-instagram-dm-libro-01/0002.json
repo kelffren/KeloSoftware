@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "task": "20261217-muse-instagram-dm-libro-01",
+  "seq": 2,
+  "time": "2026-12-17T17:37:15Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "1e8a978cb0bc8f9cb036d277b0a3058a5487cd2a1a6a55f983eb082f0ecd59bf",
+  "branch": "agent/muse/instagram-dm-libro-20261217",
+  "base": "63a7aee1cb4bc69ed16b531b81243114237b17fc",
+  "summary": "Secuencia libro gratis Instagram publicada: publica carinosa literal con DM y como encontrarlo (inicio, avioncito arriba a la derecha, @keloacademy, Solicitudes), bienvenida y desbloqueo carinosos aqui mismo en este DM; follow gate y link intactos.",
+  "paths": [
+    "src/instagram/mensajes.mjs",
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/agent-ledger/entries/20261217-muse-instagram-dm-libro-01/"
+  ],
+  "changes": [
+    "mensajes.mjs: DONDE_ESTA_EL_LIBRO + COMO_ENCONTRAR_EL_DM + APERTURAS_CARINOSAS componen los 72 moldes publicos, todos literales; bienvenida cierra aqui mismo en este DM; entregas carinosas en este DM; decir DM/mensajes directos deja de estar prohibido.",
+    "gate.mjs: PUBLIC_REPLY_TEXT de compatibilidad actualizado al nuevo ejemplo literal.",
+    "tests: +1 test orden 2026-12-17 (todas las publicas literales con avioncito/@keloacademy/Solicitudes, bienvenida sin link, desbloqueo carinoso en el DM); longitud media publica ajustada a la explicacion.",
+    "docs/INSTAGRAM-100-GATE.md: secuencia nueva documentada con ejemplo."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/instagram-100-gate.test.mjs",
+      "result": "PASS con 5 fallos preexistentes",
+      "evidence": "62/67 con el cambio vs 61/66 en main sin el cambio; los 5 fallos son los mismos de backfill por ventana de 7 dias con fixtures del 2026-12-11, ajenos a este cambio. El test nuevo de la orden 2026-12-17 pasa."
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-instagram-tono-humano-01/0001"
+  ],
+  "next": "Fundador revisa el ejemplo al despertar y corrige si quiere; Render despliega desde main."
+}

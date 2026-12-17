@@ -1247,6 +1247,9 @@ test('humanizar: ninguna frase robótica prohibida en texto saliente', () => {
     assert.ok((texto.match(/\p{Extended_Pictographic}/gu) || []).length <= 2, texto);
   }
   assert.ok(contieneFraseProhibida('¡Gracias por comentar! Revisa tu DM'));
+  // Orden 2026-12-17: decir DM / mensajes directos ya no es prohibido,
+  // es obligatorio y literal en la respuesta pública.
+  assert.ok(!contieneFraseProhibida('te dejé tu libro en los mensajes privados de Instagram, en el DM, donde se envían los mensajes directos'));
 });
 
 test('humanizar: pública con nombre, libro y una sola pregunta; gate sin link, desbloqueo con link', () => {
@@ -1268,6 +1271,30 @@ test('humanizar: pública con nombre, libro y una sola pregunta; gate sin link, 
     const texto = rellenar(plantilla, { nombre: 'Ana', link: DEFAULT_BOOK_LINK });
     assert.ok(texto.includes(DEFAULT_BOOK_LINK), texto);
     assert.equal((texto.replace(DEFAULT_BOOK_LINK, '').match(/\?/g) || []).length, 1, texto);
+  }
+});
+
+test('libro gratis: pública cariñosa, dice literal el DM y cómo encontrarlo (orden 2026-12-17)', () => {
+  for (const plantilla of PLANTILLAS_PUBLICAS) {
+    const texto = rellenar(plantilla, { nombre: 'Brenda', pregunta: 'oye de donde eres tú?' });
+    assert.ok(texto.includes('mensajes privados de Instagram'), texto);
+    assert.ok(texto.includes('en el DM, donde se envían los mensajes directos'), texto);
+    assert.match(texto, /cariño|corazón/, texto);
+    assert.match(texto, /avioncito/, texto);
+    assert.match(texto, /arriba a la derecha/, texto);
+    assert.match(texto, /@keloacademy/, texto);
+    assert.match(texto, /Solicitudes/, texto);
+    assert.equal((texto.match(/\?/g) || []).length, 1, texto);
+  }
+  for (const plantilla of MENSAJES_BIENVENIDA_DM) {
+    const texto = rellenar(plantilla, { nombre: 'Brenda' });
+    assert.ok(texto.includes('aquí mismo en este DM, donde se envían los mensajes directos, te dejo tu libro'), texto);
+    assert.ok(!texto.includes('http'), texto);
+  }
+  for (const plantilla of MENSAJES_DESBLOQUEO_DM) {
+    const texto = rellenar(plantilla, { nombre: 'Brenda', link: DEFAULT_BOOK_LINK });
+    assert.match(texto, /cariño|corazón/, texto);
+    assert.match(texto, /en este DM|en el DM|mensajes privados de Instagram/, texto);
   }
 });
 
@@ -1402,14 +1429,14 @@ test('tono hablado: sin lenguaje profesional en todo el texto saliente', () => {
   assert.ok(contieneFraseProfesional('qué bueno verte por aquí, nos enfocamos en tu meta'));
 });
 
-test('tono hablado: emoji casi nunca, cortas y sin signos de apertura', () => {
+test('tono hablado: emoji casi nunca, claras y sin signos de apertura', () => {
   const emoji = /\p{Extended_Pictographic}/u;
   const publicas = RESPUESTAS_PUBLICAS.map((t) => rellenar(t, { nombre: 'Brenda' }));
   const conEmoji = publicas.filter((t) => emoji.test(t)).length / publicas.length;
   assert.ok(conEmoji <= 0.15,
     'públicas con emoji máx ~15%: ' + Math.round(conEmoji * 100) + '%');
   const promedio = publicas.reduce((a, t) => a + t.length, 0) / publicas.length;
-  assert.ok(promedio <= 70, 'pública media ≤70 caracteres: ' + Math.round(promedio));
+  assert.ok(promedio <= 340, 'pública media ≤340 caracteres (explica cómo encontrar el DM): ' + Math.round(promedio));
   const conApertura = publicas.filter((t) => /[¡¿]/.test(t)).length / publicas.length;
   assert.ok(conApertura <= 0.1,
     'mayoría sin signos de apertura: ' + Math.round(conApertura * 100) + '%');

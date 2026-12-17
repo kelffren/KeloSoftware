@@ -104,15 +104,19 @@ export const DEFAULT_REDIRECT_URI =
   'https://kelo-software-inbox.onrender.com/instagram/callback';
 
 /** Texto público base (compatibilidad); en vivo rota PUBLIC_REPLY_TEMPLATES. */
-export const PUBLIC_REPLY_TEXT = 'Brenda ya te lo mandé oye de donde eres tú?';
+export const PUBLIC_REPLY_TEXT = 'Brenda con cariño ya te dejé tu libro en los mensajes privados de Instagram, en el DM, donde se envían los mensajes directos, para encontrarlo ve a tu inicio, toca arriba a la derecha el avioncito de mensajes y busca @keloacademy, y si no aparece entra a Solicitudes. oye de donde eres tú?';
 
 /**
  * Biblioteca humanizada (src/instagram/mensajes.mjs, editable por el
  * fundador). Estos alias conservan los nombres históricos del motor:
  * gate = DM de bienvenida sin link, book = desbloqueo con link y
- * pregunta, public = respuesta pública corta + regalo + pregunta.
+ * pregunta, public = respuesta pública cariñosa que dice literal
+ * que el libro quedó en los mensajes privados de Instagram, en el
+ * DM, donde se envían los mensajes directos, y cómo encontrarlo
+ * (inicio → avioncito arriba a la derecha → @keloacademy →
+ * Solicitudes) + una pregunta fácil.
  * Tono: español hablado simple, como WhatsApp entre amigos
- * (orden del fundador 2026-12-11; ver mensajes.mjs).
+ * (órdenes del fundador 2026-12-11 y 2026-12-17; ver mensajes.mjs).
  * Placeholders: {saludo}, {nombre}, {nombreComa}, {holaNombre},
  * {conexion}, {pregunta}, {link} (solo desbloqueo).
  */
