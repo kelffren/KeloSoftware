@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261217-1647-descuento-mecanico",
+  "agent": "muse",
+  "branch": "seo/descuento-mecanico",
+  "seq": 1,
+  "time": "2026-12-17T16:51:52.901969-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: primera pagina del frente resolver a tu favor - descuento en el mecanico",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
