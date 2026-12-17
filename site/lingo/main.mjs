@@ -9,7 +9,7 @@
 import * as City from './city.mjs?v=city-1';
 import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs?v=city-1';
 import * as E from './engine.mjs?v=city-1';
-import * as R from './render.mjs?v=city-1';
+import * as R from './render.mjs?v=sin-scroll-1';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio, stopVoice } from './audio.mjs?v=voice-1';
 import { icon } from './icons.mjs';
@@ -247,9 +247,9 @@ function paintAvg() {
   root.querySelector('[data-role="avg-you"]').textContent = P.fmtClock(elapsed);
   const note = root.querySelector('[data-role="avg-note"]');
   if (note) note.innerHTML = frac > 1
-    ? `🔴 Te pasaste del objetivo por <b>${P.fmtClock(elapsed - target)}</b>: el cofre final va a la mitad (🪙${P.CHEST_GEMS / 2} en vez de 🪙${P.CHEST_GEMS}).`
-    : frac > 0.85 ? `🟠 Casi en el objetivo: te quedan <b>${P.fmtClock(target - elapsed)}</b> para el cofre entero 🪙${P.CHEST_GEMS}.`
-    : `🟢 Vas por delante: te quedan <b>${P.fmtClock(target - elapsed)}</b>. Termina dentro de ${P.fmtClock(target)} y el cofre es entero 🪙${P.CHEST_GEMS}.`;
+    ? `🔴 +${P.fmtClock(elapsed - target)} · cofre 🪙${P.CHEST_GEMS / 2}`
+    : frac > 0.85 ? `🟠 quedan ${P.fmtClock(target - elapsed)} · 🪙${P.CHEST_GEMS}`
+    : `🟢 quedan ${P.fmtClock(target - elapsed)} · 🪙${P.CHEST_GEMS}`;
 }
 function startPressure(secs) {
   stopPressure();
@@ -269,7 +269,7 @@ function startPressure(secs) {
       root.querySelector('[data-role="tnum"]').textContent = sec;
       root.querySelector('.kl-lesson')?.classList.toggle('is-danger', cls === 'is-danger');
       const pace = root.querySelector('[data-role="pace"]'), hint = root.querySelector('[data-role="thint"]');
-      if (cls === 'is-danger' && pace) { pace.innerHTML = '🔴 ¡Se acaba! <small>· toca ya</small>'; if (hint) hint.textContent = 'El reloj se puso rojo: decide ahora.'; }
+      if (cls === 'is-danger' && pace) { pace.innerHTML = '🔴 ¡Se acaba! <small>· toca ya</small>'; if (hint) hint.textContent = ''; }
       else if (P.idleSpeed(now - pr.lastTouch, pr.totalMs) > 1.25 && pace) pace.innerHTML = '⏳ Se aprieta… <small>· no te quedes sin tocar</small>';
       if (cls === 'is-danger' && sec !== pr.lastTick) { pr.lastTick = sec; sounds.tap(); } // tick Madera
     }

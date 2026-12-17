@@ -1,0 +1,27 @@
+{
+  "task": "20261217-muse-kelolingo-sin-scroll",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-sin-scroll-20261217",
+  "base": "900256f91bb803b7c284ef019ddb9ca3b5456b80",
+  "summary": "KeloLingo sin scroll jugando: 100dvh, filas compactas, todo visible",
+  "paths": [
+    "site/lingo/index.html",
+    "site/lingo/juice.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-sin-scroll/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Liga clasificación + recursos visuales en PR separado",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-17T07:46:43.000Z",
+  "previous": null
+}
