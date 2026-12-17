@@ -1238,6 +1238,56 @@
    "url": "https://muse.ai/files/1271298526072844/1175268548808703/de7qn8msr76z8s8dekl9aqpu/alberson-pieza56-cerca-lejos-tanda56-ligero720.mp4",
    "sha256": "58421f8f1a3c079126a8cfef7b7555722fd03a28b92ef675d96fe26229e8ef52",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza57-20261216",
+   "tipo": "video",
+   "nombre": "Which train goes downtown: tu metro sin perderte",
+   "titulo": "Which train goes downtown: tu metro sin perderte",
+   "fecha": "2026-12-16T20:14:33.619886-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2868688553547749/hopyfh036kzg12luehk0fjjq/alberson-pieza57-metro-downtown-tanda57-ligero720.mp4",
+   "sha256": "c7dd4dc26500b8a6af05af19ffe4180291f4f3a8c8f6feebc54eb7ecb843cc07",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza58-20261216",
+   "tipo": "video",
+   "nombre": "I have a fever and a cough: tus sintomas sin miedo",
+   "titulo": "I have a fever and a cough: tus sintomas sin miedo",
+   "fecha": "2026-12-16T20:14:33.751803-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1472946034544145/aayjp72hcunwhqcafr9j9w5o/alberson-pieza58-medico-sintomas-tanda58-ligero720.mp4",
+   "sha256": "5d6d9897468f18c044c6a9491ccd9bbd60a7d8df44ff8f0c7e3e55da2a6d8cfb",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza59-20261216",
+   "tipo": "video",
+   "nombre": "I have a headache: tu dolor en una palabra",
+   "titulo": "I have a headache: tu dolor en una palabra",
+   "fecha": "2026-12-16T20:14:33.965988-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1204450172544438/lqjakbcoy9iysc3996ojjrx2/alberson-pieza59-dolores-cuerpo-tanda59-ligero720.mp4",
+   "sha256": "e5a8d5b22f659e9f8889c3d333272b5003afd7543097ca14eff0cfa6a6435ee5",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza60-20261216",
+   "tipo": "video",
+   "nombre": "I need this prescription: tu medicina sin recipe",
+   "titulo": "I need this prescription: tu medicina sin recipe",
+   "fecha": "2026-12-16T20:14:34.071422-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2357978894937233/bfcdz8hij7uz66qo1hhs6g1j/alberson-pieza60-farmacia-receta-tanda60-ligero720.mp4",
+   "sha256": "9a841060858bb06723bf232844761a92b5c302f4594c8f7495d4d48aa40a73fd",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza61-20261216",
+   "tipo": "video",
+   "nombre": "Call an ambulance, please: tu frase que salva",
+   "titulo": "Call an ambulance, please: tu frase que salva",
+   "fecha": "2026-12-16T20:14:34.191169-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1112181508545128/jxarhgkfmax4qgavqi8ge7bt/alberson-pieza61-emergencia-ayuda-tanda61-ligero720.mp4",
+   "sha256": "138e20f783be6a8bb92c3c675348d2989946fce3fe278ef3ce984a57cc969210",
+   "modo": "bolsa"
   }
  ]
 }
