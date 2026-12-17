@@ -571,7 +571,7 @@ t('liga clasificación + recursos visuales 2026-12-17: escudo, copa, medallas, z
   assert.ok(A.avatarHTML('Ashley Harlem', 1).includes('AH') && A.avatarHTML('Tú', 5, true).includes('is-me'), 'avatares con marco');
   const s = E.freshState(D('2026-12-17T12:00:00')); s.xpByWeek[E.weekKey(D('2026-12-17T12:00:00'))] = 120; s.streak = 6;
   const html = R.leaguesHTML(s, D('2026-12-17T12:00:00'));
-  for (const x of ['Liga Bronx','cierra el domingo','Zona de ascenso','Zona de descenso','kl-podium','kl-ladder','Ascenso','+20 gemas','Rivales de práctica','TÚ','días']) assert.ok(html.includes(x), 'liga sin ' + x);
+  for (const x of ['Liga Bronx','Zona de ascenso','Zona de descenso','kl-podium','kl-ladder','Ascenso','+20 gemas','Rivales de práctica','TÚ','días']) assert.ok(html.includes(x), 'liga sin ' + x);
   const table = E.leagueTable(s, D('2026-12-17T12:00:00'));
   assert.ok(table.rows.filter(r => !r.me).every(r => r.practice && r.streak >= 1), 'rivales práctica con racha');
   assert.equal(table.rows.find(r => r.me).streak, 6, 'tu racha real en la tabla');

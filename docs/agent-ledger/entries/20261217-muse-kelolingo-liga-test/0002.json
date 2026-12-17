@@ -1,0 +1,31 @@
+{
+  "task": "20261217-muse-kelolingo-liga-test",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-liga-test-20261217",
+  "base": "9f77ec75efda79663dd89a64492febe57610e06c",
+  "summary": "Fix test liga texto corto",
+  "paths": [
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-liga-test/"
+  ],
+  "changes": [
+    "tests: candado liga sin texto largo domingo"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "47/47 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 25 B1 Unidad 29",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-17T07:51:49.000Z",
+  "previous": "c4ea41b777abdec0e05205b48643333690c24506c0c7f0bbfbbe625a4407cb40"
+}
