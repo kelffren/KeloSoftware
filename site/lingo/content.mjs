@@ -662,6 +662,32 @@ export const CURRICULUM = [
       [['suspicious message', 'mensaje raro que huele a trampa', 'sas-PÍ-shos MÉ-sach'], ['fake link', 'enlace falso para robarte la cuenta', 'FÉIK LINK'], ['do not click', 'no toques eso, ni por curiosidad', 'du NOT KLIK'], ['official app', 'aplicación verdadera de la empresa', 'o-FÍ-shal AP'], ['free phone offer', 'oferta de teléfono gratis, casi siempre trampa', 'FRI FÓUN Ó-fer'], ['check the sender', 'revisar quién te mandó el mensaje', 'CHEK da SÉN-der'], ['report the message', 'avisar que ese mensaje es una trampa', 'ri-PÓRT da MÉ-sach'], ['delete the message', 'borrar el mensaje sin tocar nada', 'di-LÍT da MÉ-sach']], 
       [['Do not click that fake link', 'No toques ese enlace falso', 'du NOT KLIK dat FÉIK LINK'], ['This suspicious message looks fake today', 'Este mensaje raro se ve falso hoy', 'dis sas-PÍ-shos MÉ-sach LUKS FÉIK tu-DÉI'], ['I will open the official app myself', 'Yo mismo abriré la aplicación oficial', 'ai UIL ÓU-pen di o-FÍ-shal AP mai-SÉLF']]),
   ], 'B1'),
+  // Unidad 28 · B1: trabajo en equipo y reuniones simples, preparación invisible:
+  // LISTEN = ideas y tareas dichas en una reunión corta (B1 Preliminary);
+  // SELECT/ASSIST = leer notas, listas de tareas y mensajes del equipo;
+  // ORDER = reunión en orden (saludo, idea, tarea, fecha, cierre);
+  // SPEAK = dar tu idea y pedir tu parte clara hablando sin pena;
+  // WRITE = mensaje corto con tu tarea y tu fecha de entrega.
+  // Jefe-trampa (u28l4): todos dicen sí pero nadie anota quién hace qué
+  // -> pide escribir cada parte con nombre y fecha antes de cerrar.
+  U('u28', 'Unidad 28 · Trabajo en equipo', 'Trabaja con otros, di tu idea en la reunión y deja cada tarea clara', [
+    L('u28l1', 'Tu equipo de trabajo', 'En el trabajo, empieza el turno con tu equipo',
+      'Trabajas solo y terminas cansado y tarde. Di we work as a team: cada quien hace una parte y el trabajo sale más rápido para todos.',
+      [['work as a team', 'trabajar en equipo, cada quien ayuda', 'UORK as a TIM'], ['teammate', 'compañero de equipo, trabaja contigo', 'TIM-meit'], ['share the work', 'repartir el trabajo entre todos', 'SHÉAR da UORK'], ['take turns', 'turnarse, hoy tú y mañana yo', 'TÉIK TERNS'], ['help each other', 'ayudarse unos a otros', 'JELP ich Á-der'], ['clear role', 'parte clara, sabes qué te toca hacer', 'KLÍAR RÓUL'], ['fair share', 'parte justa, ni más ni menos que otros', 'FÉAR SHÉAR'], ['finish together', 'terminar juntos, nadie se queda solo', 'FÍ-nish tu-GUÉ-der']],
+      [['We work as a team every day', 'Trabajamos en equipo cada día', 'ui UORK as a TIM ÉV-ri DÉI'], ['Let us share the work fairly today', 'Repartamos el trabajo justo hoy', 'let AS SHÉAR da UORK FÉAR-li tu-DÉI'], ['My teammate helps me when I am busy', 'Mi compañero me ayuda cuando estoy ocupado', 'mai TIM-meit JELPS mi uen ai am BÍ-si']]),
+    L('u28l2', 'Reunión corta sin miedo', 'Una reunión corta antes de abrir la tienda',
+      'En la reunión hablan rápido y te quedas callado. Di can I ask a question: preguntar claro es mejor que salir sin entender tu tarea.',
+      [['weekly meeting', 'reunión de cada semana con tu equipo', 'UÍK-li MÍ-ting'], ['meeting notes', 'notas de la reunión, lo que se dijo', 'MÍ-ting NÓUTS'], ['any questions', '¿alguna pregunta?, momento de preguntar', 'É-ni KUÉS-chons'], ['speak up', 'hablar, decir tu idea sin pena', 'SPIK AP'], ['listen first', 'escuchar primero, antes de responder', 'LÍ-sen FÉRST'], ['good point', 'buen punto, buena idea de otro', 'GUD PÓINT'], ['let us start', 'empecemos, vamos a comenzar ya', 'let AS START'], ['on the same page', 'todos entienden lo mismo, sin duda', 'on da SÉIM PÉICH']],
+      [['Can I ask a question please', '¿Puedo hacer una pregunta por favor?', 'kan ai ASK a KUÉS-chon PLIS'], ['That is a good point thank you', 'Ese es un buen punto, gracias', 'dat is a GUD PÓINT ZANK YU'], ['Let us start the weekly meeting now', 'Empecemos la reunión semanal ahora', 'let AS START da UÍK-li MÍ-ting NÁU']]),
+    L('u28l3', 'Tu idea y tu tarea', 'Con tu equipo, repartiendo el trabajo del día',
+      'Tienes una idea buena pero no sabes decirla. Di I have an idea: di tu idea corta, tu razón y qué parte puedes hacer tú.',
+      [['I have an idea', 'tengo una idea, quiero decirla', 'ai JAV an ai-DÍ-a'], ['my part is', 'mi parte es, esto me toca a mí', 'mai PART is'], ['your part is', 'tu parte es, esto te toca a ti', 'yor PART is'], ['action plan', 'plan de acción, pasos para hacerlo', 'ÁK-shon PLAN'], ['who does what', 'quién hace qué, cada tarea con nombre', 'JU DAS JUAT'], ['finish date', 'fecha para terminar, día de entrega', 'FÍ-nish DÉIT'], ['check in later', 'revisar después cómo va el trabajo', 'CHEK in LÉI-ter'], ['deliver on time', 'entregar a tiempo, sin llegar tarde', 'di-LÍ-ver on TÁIM']],
+      [['I have an idea for our team', 'Tengo una idea para nuestro equipo', 'ai JAV an ai-DÍ-a for ÁU-er TIM'], ['My part is ready for Friday', 'Mi parte está lista para el viernes', 'mai PART is RÉ-di for FRÁI-dei'], ['We will deliver on time together', 'Entregaremos a tiempo juntos', 'ui UIL di-LÍ-ver on TÁIM tu-GUÉ-der']]),
+    L('u28l4', 'Que quede por escrito', 'Al final de la reunión, todos dicen que sí',
+      'Todos dicen sí, pero nadie anota quién hace qué y luego te culpan a ti. Di let us write it down: nombre, tarea y fecha antes de cerrar.',
+      [['write it down', 'escribirlo, dejarlo anotado claro', 'RÁIT it DÁUN'], ['extra work', 'trabajo extra, más de tu parte justa', 'ÉX-tra UORK'], ['take credit', 'llevarse el crédito de tu idea', 'TÉIK KRÉ-dit'], ['not my fault', 'no es mi culpa, yo no lo hice', 'NOT mai FOLT'], ['clear agreement', 'acuerdo claro, todos saben su parte', 'KLÍAR a-GRÍ-ment'], ['say it clearly', 'decirlo claro, sin vueltas ni duda', 'SÉI it KLÍAR-li'], ['respect my time', 'respeta mi tiempo, no me cargues de más', 'ri-SPÉKT mai TÁIM'], ['in writing please', 'por escrito por favor, en papel o mensaje', 'in RÁI-ting PLIS']],
+      [['Let us write it down before we leave', 'Escribámoslo antes de irnos', 'let AS RÁIT it DÁUN bi-FOR ui LIV'], ['Please respect my time this week', 'Por favor respeta mi tiempo esta semana', 'PLIS ri-SPÉKT mai TÁIM dis UÍK'], ['I need a clear agreement in writing please', 'Necesito un acuerdo claro por escrito por favor', 'ai NID a KLÍAR a-GRÍ-ment in RÁI-ting PLIS']]),
+  ], 'B1'),
 ];
 
 
