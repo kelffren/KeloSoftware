@@ -7,7 +7,7 @@
 // alta (archivo de la KELO Audio Library o TTS robusto) en ese mismo momento.
 
 import * as City from './city.mjs?v=city-1';
-import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs?v=city-1';
+import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs?v=denso26';
 import * as E from './engine.mjs?v=city-1';
 import * as R from './render.mjs?v=liga-2';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
