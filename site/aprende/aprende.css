@@ -520,3 +520,10 @@ h3{margin-top:1.35em;color:#3d2f0a;letter-spacing:.01em}
    del nicho (Preply, SpanishDict); solo CSS. */
 .dialogo .burbuja:not(.yo){border-left:3px solid #c9a227;padding-left:14px}
 @media(prefers-reduced-motion:reduce){.dialogo .burbuja:not(.yo){transition:none}}
+
+/* Pasada de diseno 35 (2026-12-17): la primera tarjeta de frase
+   —la que abre la puerta de la lección— con marco dorado y
+   número relleno, jerarquía tipo SpanishDict/Babbel; solo CSS. */
+.tarjetas .frase:first-child{border:2px solid #c9a227;box-shadow:0 6px 18px rgba(201,162,39,.18)}
+.tarjetas .frase:first-child .num{background:#c9a227;color:#fff;border-color:#c9a227}
+@media(prefers-reduced-motion:reduce){.tarjetas .frase:first-child{transition:none}}
