@@ -466,7 +466,7 @@ export const CURRICULUM = [
   U('u20', 'Unidad 20 · Tu historia y tus planes', 'Cuenta tu ayer, di tu mañana y cierra A2 hablando de tu vida', [
     L('u20l1', 'Contar tu ayer', 'Domingo en casa, contando tu semana',
       'Tu amigo pregunta qué hiciste el fin de semana. Di last weekend I worked y sigue con at first y after that: tu historia camina sola, sin prisa.',
-      [['last weekend', 'el fin de semana pasado', 'LAST UÍK-end'], ['yesterday morning', 'ayer en la mañana', 'YÉS-ter-dei MÓR-ning'], ['two days ago', 'hace dos días', 'TU DÉIS a-GÓU'], ['last month', 'el mes pasado', 'LAST MANZ'], ['last year', 'el año pasado', 'LAST YÍAR'], ['at first', 'al principio', 'at FÉRST'], ['after that', 'después de eso', 'ÁF-ter DAT'], ['second', 'segundo, el que va después del primero', 'SÉ-kond']],
+      [['last weekend', 'el fin de semana pasado', 'LAST UÍK-end'], ['yesterday morning', 'ayer en la mañana', 'YÉS-ter-dei MÓR-ning'], ['the other day', 'el otro día, hace poco', 'di Á-der DÉI'], ['last month', 'el mes pasado', 'LAST MANZ'], ['last year', 'el año pasado', 'LAST YÍAR'], ['at first', 'al principio', 'at FÉRST'], ['after that', 'después de eso', 'ÁF-ter DAT'], ['second', 'segundo, el que va después del primero', 'SÉ-kond']],
       [['Last weekend I worked two days', 'El fin de semana pasado trabajé dos días', 'LAST UÍK-end ai UÉRKt TU DÉIS'], ['After that my brother felt better', 'Después de eso mi hermano se sintió mejor', 'ÁF-ter DAT mai BRÁ-der FELT BÉ-ter'], ['Two days ago I visited my mother', 'Hace dos días visité a mi mamá', 'TU DÉIS a-GÓU ai VÍ-si-ted mai MÁ-der']]),
     L('u20l2', 'Tus planes de mañana', 'En la cocina, hablando de tu futuro',
       'Quieres contar tu plan sin enredarte. Di next month I start a new job y añade tu meta: un paso, una fecha y una razón simple bastan.',
@@ -583,6 +583,32 @@ export const CURRICULUM = [
       'Te ofrecen un trabajo fácil, pero piden dinero para empezar. Di I will not pay to start: un trabajo real te paga a ti, tú no pagas primero.',
       [['training fee', 'cobro por entrenarte antes de empezar', 'TRÉI-ning FI'], ['gift card', 'tarjeta de regalo que usan los ladrones', 'GIFT KARD'], ['send money first', 'mandar dinero primero, antes de todo', 'SEND MÁ-ni FÉRST'], ['real company', 'empresa verdadera, que sí existe', 'RÍ-al KÁM-pa-ni'], ['check the company', 'revisar si la empresa es de verdad', 'CHEK da KÁM-pa-ni'], ['job scam', 'trabajo falso para robarte dinero', 'YOB SKAM'], ['pay to start', 'pagar para poder empezar a trabajar', 'PÉI tu START'], ['official email', 'correo verdadero de la empresa', 'o-FÍ-shal Í-meil']],
       [['I will not pay to start a job', 'No pagaré para empezar un trabajo', 'ai uil NOT PÉI tu START a YOB'], ['Please send the offer from an official email', 'Por favor manda la oferta desde un correo oficial', 'PLIS SEND di Ó-fer from an o-FÍ-shal Í-meil'], ['I need to check the company first', 'Necesito revisar la empresa primero', 'ai NID tu CHEK da KÁM-pa-ni FÉRST']]),
+  ], 'B1'),
+  // Unidad 25 · B1: contar historias completas, preparación invisible:
+  // LISTEN = seguir una historia y cazar el orden de los hechos (B1
+  // Preliminary); SELECT/ASSIST = leer historias cortas y su final;
+  // ORDER = historia en orden (empieza, pasa algo, termina);
+  // SPEAK = contar tu historia sin parar con principio y final;
+  // WRITE = historia corta con qué pasó y cómo te sentiste.
+  // Jefe-trampa (u25l4): un rumor jugoso que todos repiten sin saber
+  // -> no lo pases, revisa los hechos y cuenta solo la verdad.
+  U('u25', 'Unidad 25 · Cuenta tu historia', 'Empieza, sigue sin perderte y termina contando cómo te sentiste', [
+    L('u25l1', 'Empieza tu historia', 'En la cocina, contando lo de anoche',
+      'Anoche ibas a casa y oíste un ruido. Di one day o last night y suddenly: así tu historia empieza clara y todos quieren oír más.',
+      [['early that morning', 'temprano esa mañana', 'ÉR-li dat MÓR-ning'], ['years ago', 'hace años, mucho tiempo atrás', 'YÍARS a-GÓU'], ['suddenly', 'de repente, sin aviso', 'SÁ-den-li'], ['out of nowhere', 'de la nada, apareció sin aviso', 'ÁUT ov NÓU-juer'], ['I was walking', 'yo iba caminando', 'ai UAS UÓ-king'], ['I heard a noise', 'oí un ruido', 'ai JERD a NÓIS'], ['I turned around', 'me di la vuelta para mirar', 'ai TERND a-RÁUND'], ['it turned out', 'resultó que, al final era otra cosa', 'it TERND ÁUT']],
+      [['One day I was walking home alone', 'Un día iba caminando a casa solo', 'UAN DÉI ai UAS UÓ-king JÓUM a-LÓUN'], ['Suddenly I heard a loud noise behind me', 'De repente oí un ruido fuerte detrás de mí', 'SÁ-den-li ai JERD a LÁUD NÓIS bi-JÁIND MI'], ['It turned out to be my neighbor', 'Resultó que era mi vecino', 'it TERND ÁUT tu BI mai NÉI-bor']]),
+    L('u25l2', 'Sigue sin perderte', 'Contando el viaje a tu hermana',
+      'Tu historia se enreda y tu hermana se pierde. Di a few minutes later y at that moment: marcas el tiempo y nadie se pierde en el medio.',
+      [['meanwhile', 'mientras tanto, al mismo tiempo', 'MÍN-uail'], ['at that moment', 'en ese momento exacto', 'at DAT MÓU-ment'], ['just then', 'justo en ese instante', 'YAST DEN'], ['a few minutes later', 'unos minutos después', 'a FIÚ MÍ-nits LÉI-ter'], ['in the end', 'al final de todo', 'in di END'], ['before I knew it', 'antes de darme cuenta', 'bi-FOR ai NIÚ IT'], ['later that day', 'más tarde ese mismo día', 'LÉI-ter dat DÉI'], ['without stopping', 'sin parar, seguido', 'ui-DÁUT STÓ-ping']],
+      [['A few minutes later the rain stopped', 'Unos minutos después paró la lluvia', 'a FIÚ MÍ-nits LÉI-ter da RÉIN STOPT'], ['At that moment I saw my brother', 'En ese momento vi a mi hermano', 'at DAT MÓU-ment ai SO mai BRÁ-der'], ['Little by little we walked home together', 'Poco a poco caminamos a casa juntos', 'LÍ-tol bai LÍ-tol ui UOKT JÓUM tu-GUÉ-der']]),
+    L('u25l3', 'Di cómo te sentiste', 'En el parque, recordando el susto',
+      'Cuentas el susto pero no dices cómo te sentiste. Di I could not believe it: el sentimiento hace que tu historia se sienta de verdad.',
+      [['I felt scared', 'me sentí asustado', 'ai FELT SKÉARD'], ['relieved', 'aliviado, ya pasó el peligro', 'ri-LÍVD'], ['surprised', 'sorprendido, no lo esperaba', 'ser-PRÁISD'], ['I could not believe it', 'no lo podía creer', 'ai KUD NOT bi-LÍV IT'], ['my heart was beating fast', 'mi corazón latía muy rápido', 'mai JART UAS BÍ-ting FAST'], ['I started to laugh', 'empecé a reírme', 'ai STÁR-ted tu LAF'], ['I will never forget it', 'nunca lo voy a olvidar', 'ai UIL NÉ-ver for-GUÉT IT'], ['what a day', 'qué día, fue un día increíble', 'JUAT a DÉI']],
+      [['I could not believe my eyes that day', 'No podía creer lo que veía ese día', 'ai KUD NOT bi-LÍV mai ÁIS dat DÉI'], ['I felt relieved after arriving home', 'Me sentí aliviado después de llegar a casa', 'ai FELT ri-LÍVD ÁF-ter a-RÁI-ving JÓUM'], ['We started to laugh about it later', 'Empezamos a reírnos de eso después', 'ui STÁR-ted tu LAF a-BÁUT IT LÉI-ter']]),
+    L('u25l4', 'No pases el rumor', 'En el trabajo, todos hablan de alguien',
+      'Todos repiten una historia jugosa de un compañero y nadie sabe si es verdad. Di do not spread a rumor: revisa los hechos primero.',
+      [['rumor', 'rumor, historia que nadie ha probado', 'RÚ-mor'], ['gossip', 'chisme, hablar de otros sin prueba', 'GÓ-sip'], ['spread a rumor', 'pasar un rumor a más gente', 'SPRED a RÚ-mor'], ['check the facts', 'revisar los hechos, buscar la verdad', 'CHEK da FAKTS'], ['the whole truth', 'toda la verdad, sin esconder nada', 'da JÓUL TRUZ'], ['make up a story', 'inventar una historia falsa', 'MÉIK AP a STÓ-ri'], ['hurt someone', 'hacer daño a alguien', 'JERT SÁM-uan'], ['say you are sorry', 'pedir perdón de verdad', 'SÉI yu ar SÓ-ri']],
+      [['Do not spread a rumor about anyone', 'No pases un rumor sobre nadie', 'du NOT SPRED a RÚ-mor a-BÁUT É-ni-uan'], ['I need to check the facts first', 'Necesito revisar los hechos primero', 'ai NID tu CHEK da FAKTS FÉRST'], ['I am sorry I made up that story', 'Perdón por inventar esa historia', 'ai am SÓ-ri ai MÉID AP dat STÓ-ri']]),
   ], 'B1'),
 ];
 
