@@ -6,6 +6,10 @@
 <title>KELO Word Rush — Juega y conquista las 721</title>
 <meta name="description" content="Las 721 palabras del NGSL-Spoken 1.2: hasta el 90% de las conversaciones en inglés, jugando en escenas de Nueva York. Sin gramática aburrida.">
 <!--
+  KELO Word Rush v6.7 (2026-12-18): PORTADA 1:1 — el panel de inicio se reconstruye
+  como la referencia aprobada: mármol, 4 insignias, héroe en arco de Kelffren
+  saludando con burbuja, título dorado, misión con cofre 3D, progreso y Jugar 3D.
+  Solo cambia home() (clases p1-*); sesiones, guardado y demás pantallas intactos.
   KELO Word Rush v6.6 (2026-12-14): MÓVIL — JUGAR siempre visible sin scroll en la
   portada (héroe elástico + compactación en pantallas bajas, solo CSS acotado a
   #app:has(#play)); favicon y apple-touch-icon del avatar KELO.
@@ -387,6 +391,58 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .card.fit.resultcard .playdock>.btn{min-height:44px;padding:10px;margin:0}
 .card.fit.resultcard #prize .scene{flex:none;padding:10px 12px;margin:6px 0}
 .card.fit.resultcard #prize .btn{min-height:44px;padding:10px;margin-top:6px}
+
+/* ===== v6.7 PORTADA 1:1 (clases p1-*, solo el panel de inicio) ===== */
+.wrap:has(#play) .chrome{display:none}
+.wrap:has(#play){background:#FAF6ED url("assets/img/marmol-fondo.webp") center/cover no-repeat}
+#app:has(#play) .p1{display:flex;flex-direction:column;height:100%;flex:1 1 auto;min-height:0;padding:2px 2px 0}
+.p1-badges{display:flex;gap:7px;flex:none}
+.p1-badge{flex:1;background:#fff;border:1px solid #EBD9A8;border-radius:999px;padding:8px 2px;font-size:13.5px;font-weight:800;color:#152A4E;box-shadow:0 3px 10px rgba(31,27,10,.08);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.p1-hero{flex:1 1 auto;min-height:168px;position:relative;width:min(82%,330px);margin:12px auto 0}
+.p1-arch{position:absolute;inset:0;border-radius:175px 175px 26px 26px;border:2px solid #E3C878;overflow:hidden;box-shadow:0 14px 30px rgba(31,27,10,.13);background:#EFE3D2}
+.p1-hero-img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 50%;animation:p1Float 3.6s ease-in-out infinite}
+@keyframes p1Float{0%,100%{transform:translateY(2px) scale(1.03)}50%{transform:translateY(-2px) scale(1.03)}}
+.p1-bubble{position:absolute;top:12px;right:-8px;width:min(52%,200px);background:#fff;border-radius:18px;padding:11px 14px;font-size:15.5px;font-weight:800;color:#152A4E;line-height:1.35;box-shadow:0 8px 20px rgba(31,27,10,.10);z-index:2;hyphens:none;-webkit-hyphens:none}
+.p1-bubble::after{content:"";position:absolute;bottom:-7px;left:28px;width:14px;height:14px;background:#fff;transform:rotate(45deg);box-shadow:3px 3px 6px rgba(31,27,10,.05)}
+.p1-spark{position:absolute;color:#E3B93E;z-index:3;line-height:1;pointer-events:none}
+.p1-spark.a{top:-2px;right:6px;font-size:17px}
+.p1-spark.b{top:44%;right:5px;font-size:12px}
+.p1-title{flex:none;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",-apple-system,sans-serif;font-weight:900;font-size:clamp(46px,13.5vw,58px);color:#152A4E;text-align:center;margin-top:8px;line-height:1.05;letter-spacing:-.01em}
+.p1-title span{background:linear-gradient(180deg,#F4C93F,#DE9A0B);-webkit-background-clip:text;background-clip:text;color:transparent}
+.p1-sub{flex:none;font-size:min(16.5px,4.05vw);font-weight:600;color:#152A4E;text-align:center;margin:2px 0 0;white-space:nowrap}
+.wrap:has(#play) .aaa-daily{display:none}
+.p1 .deckwarn{flex:none}
+.p1-mission{flex:none;margin-top:12px;border-radius:26px;border:1.5px solid #E3C878;background:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.62)),url("assets/img/marmol-fondo.webp") center/cover;padding:15px 18px 13px;box-shadow:0 8px 20px rgba(31,27,10,.07);position:relative}
+.p1-kicker{font-size:11.5px;font-weight:800;letter-spacing:.14em;color:#B8860B}
+.p1-learn{font-size:27px;font-weight:800;color:#152A4E;margin-top:3px;line-height:1.15}
+.p1-zone{display:inline-block;margin-top:8px;background:#EAF2FD;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:800}
+.p1-reward{margin-top:11px;border-top:1px solid #EFE3C2;padding-top:11px;display:flex;align-items:center;gap:9px}
+.p1-trophy{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#FFD94D,#F0A90C);display:grid;place-items:center;font-size:17px;box-shadow:0 3px 8px rgba(176,120,10,.35)}
+.p1-reward-txt{font-size:15px;font-weight:700;color:#152A4E}
+.p1-chest{height:68px;width:auto;margin-left:auto;margin-top:-20px}
+.p1-prog{flex:none;display:flex;justify-content:space-between;margin-top:11px;font-size:15.5px;font-weight:800;color:#152A4E}
+.p1-bar{flex:none;height:16px;background:#EFE7D2;border-radius:99px;margin-top:6px;overflow:hidden}
+.p1-bar i{display:block;height:100%;background:linear-gradient(180deg,#FFDE59,#F5A623);border-radius:99px;box-shadow:inset 0 2px 2px rgba(255,255,255,.65)}
+.p1-play{flex:none;margin-top:12px;width:100%;height:68px;border-radius:20px;border:0;background:linear-gradient(180deg,#5AC81E,#3D9B0A);box-shadow:inset 0 -6px 0 #2E7D06,inset 0 2px 2px rgba(255,255,255,.35),0 10px 22px rgba(46,125,6,.30);color:#fff;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",-apple-system,sans-serif;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;touch-action:manipulation}
+.p1-play:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 #2E7D06,inset 0 2px 2px rgba(255,255,255,.35),0 5px 12px rgba(46,125,6,.30)}
+.p1-play-ic{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.p1-play-ic svg{display:block;margin-left:3px}
+.p1-nav{flex:none;display:flex;justify-content:space-between;padding:10px 30px 2px}
+.p1-navlink{background:none;border:0;font-size:17px;font-weight:800;color:#152A4E;min-height:44px;cursor:pointer;touch-action:manipulation;padding:6px 4px}
+@media (prefers-reduced-motion:reduce){.p1-hero-img{animation:none}}
+@media (max-height:760px){
+  .p1-hero{min-height:104px;margin-top:8px}
+  .p1-title{font-size:42px;margin-top:6px}
+  .p1-sub{font-size:15px}
+  .p1-mission{margin-top:10px;padding:11px 15px 10px}
+  .p1-learn{font-size:23px}
+  .p1-chest{height:54px;margin-top:-14px}
+  .p1-prog{margin-top:9px}
+  .p1-play{height:60px;margin-top:10px;font-size:23px}
+  .p1-play-ic{width:40px;height:40px}
+  .p1-nav{padding:4px 30px 0}
+  .p1-bubble{font-size:14px;padding:9px 12px}
+}
 </style><link rel="stylesheet" href="kelo-motion.css?v=aaa1"></head><body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="wrap">
@@ -550,6 +606,11 @@ function hud(){
   document.getElementById('xplabel').textContent=DECK_OK?(shown+'/721 encendidas 🌳 · 🏆 '+S.done.length+' tuyas aquí'
     +(e&&e.masterizadas?' · 👑 '+e.masterizadas+' dominadas':'')+' · ⭐ '+S.xp+' XP · 💎 '+S.gems)
     :('⚠️ Mazo reducido: '+got+' / '+NW+' palabras · ⭐ '+S.xp+' XP');
+  // v6.7: las insignias de la portada 1:1 se mantienen vivas con hud().
+  const bStreak=document.getElementById('p1Streak'); if(bStreak)bStreak.textContent='🔥 '+S.streak+(S.streak===1?' día':' días');
+  const bTree=document.getElementById('p1Tree'); if(bTree)bTree.textContent='🌳 '+shown+'/'+NW;
+  const bXp=document.getElementById('p1Xp'); if(bXp)bXp.textContent='⭐ '+S.xp+' XP';
+  const bGems=document.getElementById('p1Gems'); if(bGems)bGems.textContent='💎 '+S.gems;
 }
 // ---- Presión adaptativa (regla del fundador, 2026-12-09 23:52 EST) ----
 // «Si respondes lento el temporizador va lento; si respondes rápido va un
@@ -1074,16 +1135,29 @@ function home(){
     daysAway:S.visit?Math.round((today0-new Date(S.visit).setHours(0,0,0,0))/dayMs):0,
     hour:new Date().getHours(), mastered:busDesc||S.done.length});
   S.visit=Date.now(); save();
-  app.innerHTML = '<div class="stage hero">'+daniel(kfPick('entrada'))
-    +'<div class="bubble">'+greet
-    +'<small>Sesión de 90 segundos · sin gramática, solo juego</small></div></div>'
-    +'<h1>Word <span>Rush</span></h1>'
-    +'<p class="sub">Las '+NW+' palabras que sí se usan en Nueva York.</p>'
+  const dd=dailyToday(), pct=Math.min(100,dd.rounds/DAILY_GOAL*100);
+  const zEmoji=nw?((ZONES.find(z=>z[1]===nw[3])||[])[0]||''):''; // emoji de la zona desde ZONES
+  app.innerHTML = '<div class="p1">'
+    +'<div class="p1-badges">'
+    +'<span class="p1-badge" id="p1Streak">🔥 '+S.streak+(S.streak===1?' día':' días')+'</span>'
+    +'<span class="p1-badge" id="p1Tree">🌳 '+encendidas()+'/'+NW+'</span>'
+    +'<span class="p1-badge" id="p1Xp">⭐ '+S.xp+' XP</span>'
+    +'<span class="p1-badge" id="p1Gems">💎 '+S.gems+'</span></div>'
+    +'<div class="p1-hero"><div class="p1-arch"><img class="p1-hero-img" src="assets/img/kelffren-saluda-hero.webp" alt=""></div>'
+    +'<div class="p1-bubble">'+greet+'</div>'
+    +'<span class="p1-spark a">✦</span><span class="p1-spark b">✦</span></div>'
+    +'<div class="p1-title">Word <span>Rush</span></div>'
+    +'<p class="p1-sub">Las '+NW+' palabras que sí se usan en Nueva York.</p>'
     +(DECK_OK?'':'<div class="deckwarn" role="alert">⚠️ No se pudo cargar el mazo de 721 palabras (revisa tu conexión). Por ahora solo hay '+NW+' palabras básicas.<br><button class="navlink" id="retryDeck">Reintentar</button></div>')
-    +(nw? '<div class="mission"><div class="kicker">'+(PROMISED?'MISIÓN DEL ÁRBOL 🌳':'MISIÓN DE HOY')+'</div><p>'+(PROMISED?'Enciende':'Aprende')+' «'+esc(nw[0].toUpperCase())+'» · '+esc(nw[1])+'.</p><p class="where">'+esc(WHERE[nw[3]]||'')+'</p><span class="zonechip" style="color:'+(ACCENT[nw[3]]||'#161A21')+'">'+esc(nw[3])+'</span>'+purposeChips(nw)+'</div>' : '')
-    +'<button class="btn gold" id="play">Jugar</button>'
-    +'<div class="navrow"><button class="navlink" id="goMap">🗺️ Mapa</button>'
-    +'<button class="navlink" id="goColl">🏆 Colección</button></div>';
+    +(nw? '<div class="p1-mission"><div class="p1-kicker">'+(PROMISED?'MISIÓN DEL ÁRBOL 🌳':'MISIÓN DE HOY')+'</div>'
+      +'<div class="p1-learn">'+(PROMISED?'Enciende':'Aprende')+' «'+esc(nw[0].toUpperCase())+'»</div>'
+      +'<span class="p1-zone" style="color:'+(ACCENT[nw[3]]||'#161A21')+'">'+zEmoji+' '+esc(nw[3])+'</span>'
+      +'<div class="p1-reward"><span class="p1-trophy">🏆</span><span class="p1-reward-txt">Ganas: «'+esc(nw[0].toUpperCase())+'» tuya + cofre</span><img class="p1-chest" src="assets/img/cofre-3d.webp" alt=""></div></div>' : '')
+    +'<div class="p1-prog"><span>Progreso de hoy</span><span>'+dd.rounds+' de '+DAILY_GOAL+'</span></div>'
+    +'<div class="p1-bar"><i style="width:'+pct+'%"></i></div>'
+    +'<button class="p1-play" id="play"><span class="p1-play-ic"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#3D9B0A"/></svg></span>Jugar</button>'
+    +'<div class="p1-nav"><button class="p1-navlink" id="goMap">🗺 Mapa</button><button class="p1-navlink" id="goColl">🏆 Colección</button></div>'
+    +'</div>';
   hud();
   document.getElementById('play').addEventListener('pointerdown',()=>{ sfxPop(); startSession(PROMISED||undefined); },{once:true});
   const rd=document.getElementById('retryDeck'); if(rd)rd.addEventListener('click',()=>location.reload());
