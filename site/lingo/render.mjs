@@ -402,7 +402,7 @@ export function exerciseHTML(ex, ui = {}) {
     SELECT: 'Elige la respuesta', ASSIST: '¿Qué significa?', LISTEN_SELECT: 'Escucha y elige',
     LISTEN_WRITE: 'Escucha y escribe', TRANSLATE_WRITE: 'Traduce al inglés', MATCH: 'Empareja',
     FILL: 'Completa la frase', ORDER: 'Ordena la frase', TRUE_FALSE: '¿Verdadero o falso?', SPEAK: 'Ahora dilo tú',
-    OPEN_CLOZE: 'Completa sin opciones: escribe la palabra', WORD_FORM: 'Familia de palabra: escribe la forma que falta', TRANSFORM: 'Dilo de otra forma: escribe la frase', READ_LONG: 'Lee el texto y decide',
+    OPEN_CLOZE: 'Completa sin opciones: escribe la palabra', WORD_FORM: 'Familia de palabra: escribe la forma que falta', TRANSFORM: 'Dilo de otra forma: escribe la frase', READ_LONG: 'Lee el texto y decide', WRITE_LONG: 'Escribe tu texto largo: 140 a 190 palabras', SPEAK_LONG: 'Habla un minuto: compara las dos fotos',
   }[ex.type] || 'Ejercicio')}</p>`;
   let body = '';
   if (ex.type === 'SELECT' || ex.type === 'ASSIST' || ex.type === 'FILL') {
@@ -439,6 +439,16 @@ export function exerciseHTML(ex, ui = {}) {
         <button class="kl-option ${ui.selected === true ? 'is-selected' : ''} ${ui.reveal ? (ex.answer === true ? 'is-correct' : (ui.selected === true ? 'is-wrong' : '')) : ''}" data-action="pick-tf" data-value="true" aria-pressed="${ui.selected === true}" ${ui.reveal ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">A</span><span class="kl-opt-text">Verdadero</span></button>
         <button class="kl-option ${ui.selected === false ? 'is-selected' : ''} ${ui.reveal ? (ex.answer === false ? 'is-correct' : (ui.selected === false ? 'is-wrong' : '')) : ''}" data-action="pick-tf" data-value="false" aria-pressed="${ui.selected === false}" ${ui.reveal ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">B</span><span class="kl-opt-text">Falso</span></button>
       </div>`;
+  } else if (ex.type === 'SPEAK_LONG') {
+    body = `<h2 class="kl-ex-q">${esc(ex.question)}</h2>
+      <div class="kl-photos"><div class="kl-photo"><b>Foto A</b><p lang="en">${esc(ex.photoA)}</p></div><div class="kl-photo"><b>Foto B</b><p lang="en">${esc(ex.photoB)}</p></div></div>
+      <p class="kl-muted">Tu pareja simulada es Kelffren: escucha un minuto sin cortarte. Empieza cada parte con su marco:</p>
+      <div class="kl-frames">${(ex.frames || []).map(f => `<span class="kl-frame" lang="en">${esc(f)}</span>`).join('')}</div>
+      <div class="kl-speak-actions">
+        <button class="kl-btn kl-btn-primary kl-speak-mic${ui.listening ? ' is-listening' : ''}" data-action="speak-mic" ${ui.reveal ? 'disabled' : ''} aria-live="polite">${ui.listening ? 'Escuchándote… habla ahora' : 'Hablar con el micrófono'}</button>
+        <button class="kl-btn kl-speak-self${ui.spoke ? ' is-selected' : ''}" data-action="speak-self" ${ui.reveal ? 'disabled' : ''}>Ya hablé mi minuto</button>
+      </div>
+      ${ui.transcript ? `<p class="kl-speak-heard" role="status">Te escuché: «${esc(ui.transcript)}»${ui.spoke ? ' · ¡Eso es!' : ' · Casi: cubre los 5 marcos o marca que ya hablaste tu minuto, sin perder corazón.'}</p>` : '<p class="kl-muted">Sin micrófono o sin permiso no pasa nada: habla tu minuto en voz alta y marca el botón. Nunca te bloquea. Al comprobar ves un ejemplo completo.</p>'}`;
   } else if (ex.type === 'SPEAK') {
     body = `<h2 class="kl-ex-q">${esc(ex.question)}</h2>
       <p class="kl-speak-phrase" lang="en">${esc(ex.answer)}</p>${listenBtn()}${fonLine(ex)}

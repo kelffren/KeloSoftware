@@ -1005,7 +1005,7 @@ export const JARGON = ['sustantivo', 'adjetivo', 'adverbio', 'preposición', 'co
 // ---------------------------------------------------------------------------
 
 const TYPES = ['SELECT', 'ASSIST', 'LISTEN_SELECT', 'LISTEN_WRITE', 'TRANSLATE_WRITE', 'MATCH', 'FILL', 'ORDER', 'TRUE_FALSE', 'SPEAK'];
-export const B2_TYPES = ['OPEN_CLOZE', 'WORD_FORM', 'TRANSFORM', 'READ_LONG'];
+export const B2_TYPES = ['OPEN_CLOZE', 'WORD_FORM', 'TRANSFORM', 'READ_LONG', 'WRITE_LONG', 'SPEAK_LONG'];
 const ALL_TYPES = [...TYPES, ...B2_TYPES];
 
 /** Opciones de opción múltiple: la correcta + 3 distractores deterministas. */
@@ -1576,12 +1576,142 @@ const B2_EXTRA = {
  ]
 };
 
+// Reparación 2 auditoría académica 2026-12-17: Writing largo DENTRO de cada unidad B2
+// (1 texto de 140-190 palabras puntuado con el writeCheck de las puertas y guardado en
+// portafolio) + SPEAK de ~1 minuto comparando 2 fotos con la pareja simulada de las
+// puertas (Kelffren escucha, 5 marcos, sin parar). PLANTILLA OBLIGATORIA: toda unidad
+// B2 nueva nace con su WRITE_LONG y su SPEAK_LONG; validateCourse lo bloquea si falta.
+const B2_LONG = {
+ "u33l3": [
+  {
+   "id": "u33l3-x15",
+   "type": "SPEAK_LONG",
+   "question": "Habla un minuto comparando las dos fotos, como en el examen B2. Kelffren es tu pareja simulada: él escucha y no te corta. Usa los 5 marcos de abajo, en orden, sin parar: si falta una palabra, descríbela y sigue.",
+   "photoA": "Photo A: a small team sits around a table in an office. They look at one big screen with the agenda, and the manager points at the first topic.",
+   "photoB": "Photo B: two workers talk next to a delivery truck outside a warehouse. One holds a paper list, and the other points at the open truck door.",
+   "frames": [
+    "In the first photo, …",
+    "In the second photo, …",
+    "Both photos show …, but …",
+    "The big difference is …",
+    "I prefer the … photo because …"
+   ],
+   "mustSay": [
+    [
+     "first"
+    ],
+    [
+     "second"
+    ],
+    [
+     "both"
+    ],
+    [
+     "difference"
+    ],
+    [
+     "prefer"
+    ]
+   ],
+   "speakCheck": {
+    "seconds": 60
+   },
+   "answer": "In the first photo, a small team sits around a table and looks at a big screen with the agenda. The manager points at the first topic, and everybody listens with calm faces. In the second photo, two workers stand next to a delivery truck and talk about a paper list. Both photos show people at work, but the first group is planning, and the second group is doing the physical job. The big difference is the place and the moment: one team decides first, and the other team acts after. I prefer the first photo because a clear plan saves time, money, and stress for everyone later.",
+   "accept": [
+    "In the first photo, a small team sits around a table and looks at a big screen with the agenda. The manager points at the first topic, and everybody listens with calm faces. In the second photo, two workers stand next to a delivery truck and talk about a paper list. Both photos show people at work, but the first group is planning, and the second group is doing the physical job. The big difference is the place and the moment: one team decides first, and the other team acts after. I prefer the first photo because a clear plan saves time, money, and stress for everyone later."
+   ],
+   "why": "Un minuto comparando dos fotos: qué se ve en cada una, qué tienen igual, la diferencia grande y tu favorita con su razón."
+  }
+ ],
+ "u33l4": [
+  {
+   "id": "u33l4-x20",
+   "type": "WRITE_LONG",
+   "question": "Escribe el correo-resumen de la reunión para tu equipo, como en el examen B2: de 140 a 190 palabras. Cuenta en orden: 1) el problema, 2) las dos opciones, 3) la decisión, 4) quién hace qué y cuándo. Incluye las palabras agenda, decision y email. Tu texto queda guardado en tu portafolio.",
+   "answer": "Dear team, thank you for a clear and calm meeting this morning. First, our main problem is simple: we are behind schedule because two trucks broke down last week, and half of the delivery work is still waiting. We compared two options on the agenda. We can pay for a fast repair, or we can rent one truck for three days and fix our trucks slowly. Renting is cheaper, but the fast repair gives us our trucks back for the busy weekend. Our final decision is the fast repair, and we voted for it together. Carlos will call the repair shop today and ask for the total price in writing. Ana will call our customers and explain the new delivery dates with calm words. I will send this email summary today and check every task again on Friday morning. Please read your task, do it on time, and tell me early if you see a problem. Thank you all for your hard work and for helping each other every day.",
+   "accept": [
+    "Dear team, thank you for a clear and calm meeting this morning. First, our main problem is simple: we are behind schedule because two trucks broke down last week, and half of the delivery work is still waiting. We compared two options on the agenda. We can pay for a fast repair, or we can rent one truck for three days and fix our trucks slowly. Renting is cheaper, but the fast repair gives us our trucks back for the busy weekend. Our final decision is the fast repair, and we voted for it together. Carlos will call the repair shop today and ask for the total price in writing. Ana will call our customers and explain the new delivery dates with calm words. I will send this email summary today and check every task again on Friday morning. Please read your task, do it on time, and tell me early if you see a problem. Thank you all for your hard work and for helping each other every day."
+   ],
+   "writeCheck": {
+    "minWords": 140,
+    "must": [
+     "agenda",
+     "decision",
+     "email"
+    ]
+   },
+   "why": "Un resumen de verdad no es una frase: problema, opciones, decisión y tareas con nombre y fecha, en 140-190 palabras."
+  }
+ ],
+ "u34l3": [
+  {
+   "id": "u34l3-x15",
+   "type": "SPEAK_LONG",
+   "question": "Habla un minuto comparando las dos fotos, como en el examen B2. Kelffren es tu pareja simulada: él escucha y no te corta. Usa los 5 marcos de abajo, en orden, sin parar: si falta una palabra, descríbela y sigue.",
+   "photoA": "Photo A: a worker sits alone at a kitchen table at night, reading a contract slowly with a pen in his hand and his phone next to the paper.",
+   "photoB": "Photo B: the same worker shakes hands with his boss in a bright office. Both men smile, and the signed contract is on the desk between them.",
+   "frames": [
+    "In the first photo, …",
+    "In the second photo, …",
+    "Both photos show …, but …",
+    "The big difference is …",
+    "I prefer the … photo because …"
+   ],
+   "mustSay": [
+    [
+     "first"
+    ],
+    [
+     "second"
+    ],
+    [
+     "both"
+    ],
+    [
+     "difference"
+    ],
+    [
+     "prefer"
+    ]
+   ],
+   "speakCheck": {
+    "seconds": 60
+   },
+   "answer": "In the first photo, a worker sits alone at his kitchen table at night. He reads a contract slowly, pen in hand, because he wants to understand every line before he signs. In the second photo, the same worker shakes hands with his boss in a bright office, and the signed contract is on the desk. Both photos show the same man and the same contract, but the feelings are very different. The big difference is time and calm: first he thinks alone, and later he agrees with a clear head. I prefer the second photo because it shows the happy end of a fair deal for both sides.",
+   "accept": [
+    "In the first photo, a worker sits alone at his kitchen table at night. He reads a contract slowly, pen in hand, because he wants to understand every line before he signs. In the second photo, the same worker shakes hands with his boss in a bright office, and the signed contract is on the desk. Both photos show the same man and the same contract, but the feelings are very different. The big difference is time and calm: first he thinks alone, and later he agrees with a clear head. I prefer the second photo because it shows the happy end of a fair deal for both sides."
+   ],
+   "why": "Un minuto comparando dos fotos: el mismo hombre antes y después de negociar; la diferencia es pensar primero y firmar tranquilo."
+  }
+ ],
+ "u34l4": [
+  {
+   "id": "u34l4-x20",
+   "type": "WRITE_LONG",
+   "question": "Escribe tu correo al jefe para negociar la oferta, como en el examen B2: de 140 a 190 palabras. Cuenta en orden: 1) gracias por la oferta, 2) el problema del paquete completo, 3) tus tres pedidos claros, 4) tu cierre tranquilo. Incluye las palabras package, guaranteed y writing. Tu texto queda guardado en tu portafolio.",
+   "answer": "Dear Mr. Parker, thank you for the new offer and for thinking of me for this job. I am happy about the higher pay per hour, and I want to do this work well for a long time. Before I sign, I need to see the full package in writing, please. In the new contract, my hours are not guaranteed, and weekend work pays the same as normal days. My vacation days also go down from ten to five. When I did the math for the whole year, the new offer gives me less money than my old contract. I ask for three things: thirty-five guaranteed hours every week, extra pay for weekend work, and my ten vacation days in the contract. With those changes in writing, I can sign with a clear head and start on Monday with energy. I stay calm and I respect your time, but a good deal must be good for both sides. Thank you for reading my email and for your answer this week.",
+   "accept": [
+    "Dear Mr. Parker, thank you for the new offer and for thinking of me for this job. I am happy about the higher pay per hour, and I want to do this work well for a long time. Before I sign, I need to see the full package in writing, please. In the new contract, my hours are not guaranteed, and weekend work pays the same as normal days. My vacation days also go down from ten to five. When I did the math for the whole year, the new offer gives me less money than my old contract. I ask for three things: thirty-five guaranteed hours every week, extra pay for weekend work, and my ten vacation days in the contract. With those changes in writing, I can sign with a clear head and start on Monday with energy. I stay calm and I respect your time, but a good deal must be good for both sides. Thank you for reading my email and for your answer this week."
+   ],
+   "writeCheck": {
+    "minWords": 140,
+    "must": [
+     "package",
+     "guaranteed",
+     "writing"
+    ]
+   },
+   "why": "Negociar por escrito deja huella: gracias, problema con números, pedidos claros y cierre con calma, en 140-190 palabras."
+  }
+ ]
+};
+
 /** Curso completo ya construido: unidades → lecciones → ejercicios. */
 export const COURSE = {
   id: 'kelolingo-nyc', title: 'Inglés para vivir en Nueva York', lang: 'en-US',
   units: CURRICULUM.map(u => ({
     ...u,
-    lessons: u.lessons.map(l => ({ ...l, level: u.level, explica: l.tip, exercises: [...buildExercises(l), ...(B2_EXTRA[l.id] || [])] })),
+    lessons: u.lessons.map(l => ({ ...l, level: u.level, explica: l.tip, exercises: [...buildExercises(l), ...(B2_EXTRA[l.id] || []), ...(B2_LONG[l.id] || [])] })),
   })),
 };
 
@@ -1641,8 +1771,16 @@ export function validateCourse(course = COURSE) {
       if (e.type === 'ORDER') { if ([...e.tokens].sort().join(' ') !== e.answer.replace(/[?.!,]/g, '').split(' ').sort().join(' ')) problems.push(`${e.id}: tokens no coinciden con la respuesta`); }
       if (e.type === 'MATCH') { if (!e.pairs || e.pairs.length !== 4) problems.push(`${e.id}: MATCH sin 4 pares`); }
       if (e.type === 'TRUE_FALSE' && typeof e.answer !== 'boolean') problems.push(`${e.id}: TRUE_FALSE sin respuesta booleana`);
+      if (e.type === 'WRITE_LONG') { const wc = (e.answer || '').split(/\s+/).filter(Boolean).length; if (!e.writeCheck || e.writeCheck.minWords !== 140) problems.push(`${e.id}: WRITE_LONG sin writeCheck de 140`); if (wc < 140 || wc > 190) problems.push(`${e.id}: ejemplo de Writing de ${wc} palabras, fuera de 140-190`); const norm = normalizeAnswer(e.answer); for (const mst of (e.writeCheck?.must || [])) if (!norm.split(' ').includes(mst)) problems.push(`${e.id}: el ejemplo no incluye «${mst}»`); }
+      if (e.type === 'SPEAK_LONG') { const wc = (e.answer || '').split(/\s+/).filter(Boolean).length; if (!e.photoA || !e.photoB) problems.push(`${e.id}: SPEAK_LONG sin las 2 fotos`); if (!e.frames || e.frames.length < 5 || (e.mustSay || []).length !== e.frames.length) problems.push(`${e.id}: SPEAK_LONG sin sus 5 marcos`); if (e.speakCheck?.seconds !== 60) problems.push(`${e.id}: SPEAK_LONG sin su minuto`); if (wc < 90 || wc > 140) problems.push(`${e.id}: guion de Speaking de ${wc} palabras, fuera de ~1 minuto (90-140)`); }
       if (e.type === 'FILL' && !e.question.includes('_____')) problems.push(`${e.id}: FILL sin hueco _____`);
     }
+  }
+  for (const u of course.units) {
+    if (u.lessons?.[0]?.level !== 'B2') continue;
+    const types = u.lessons.flatMap(l => l.exercises.map(e => e.type));
+    if (!types.includes('WRITE_LONG')) problems.push(`${u.id}: unidad B2 sin Writing largo (plantilla B2, reparación 2)`);
+    if (!types.includes('SPEAK_LONG')) problems.push(`${u.id}: unidad B2 sin Speaking de 1 minuto (plantilla B2, reparación 2)`);
   }
   return problems;
 }
@@ -1656,6 +1794,17 @@ export function scoreSpeech(exercise, transcript) {
   return target.filter(w => heard.has(w)).length / target.length;
 }
 
+/** Cobertura de marcos del SPEAK_LONG (0-1): cuántos de los grupos de palabras
+ *  obligadas aparecen en lo que dijiste. Hablar un minuto no es repetir una
+ *  frase: es cubrir los 5 marcos comparando las dos fotos. */
+export function scoreSpeakLong(exercise, transcript) {
+  const groups = exercise?.mustSay || [];
+  if (!groups.length) return 0;
+  const heard = new Set(normalizeAnswer(transcript || '').split(' ').filter(Boolean));
+  if (!heard.size) return 0;
+  return groups.filter(g => g.some(w => heard.has(normalizeAnswer(w)))).length / groups.length;
+}
+
 /** Comprueba una respuesta según el tipo de ejercicio. Pura y reutilizable. */
 export function checkAnswer(exercise, given) {
   switch (exercise.type) {
@@ -1664,7 +1813,7 @@ export function checkAnswer(exercise, given) {
       return !!opt?.correct;
     }
     case 'TRUE_FALSE': return given === exercise.answer;
-    case 'LISTEN_WRITE': case 'TRANSLATE_WRITE': case 'OPEN_CLOZE': case 'WORD_FORM': case 'TRANSFORM': {
+    case 'LISTEN_WRITE': case 'TRANSLATE_WRITE': case 'OPEN_CLOZE': case 'WORD_FORM': case 'TRANSFORM': case 'WRITE_LONG': {
       if (exercise.writeCheck) {
         const text = normalizeAnswer(given), words = text.split(' ').filter(Boolean);
         const wc = exercise.writeCheck;
@@ -1675,6 +1824,7 @@ export function checkAnswer(exercise, given) {
     case 'ORDER': return normalizeAnswer((given || []).map(i => exercise.tokens[i]).join(' ')) === normalizeAnswer(exercise.answer.replace(/[?.!,]/g, ''));
     case 'MATCH': return Array.isArray(given) && given.length === exercise.pairs.length && given.every((es, i) => es === exercise.pairs[i].es);
     case 'SPEAK': return given === true || scoreSpeech(exercise, given) >= 0.6;
+    case 'SPEAK_LONG': return given === true || scoreSpeakLong(exercise, given) >= 0.5;
     default: return false;
   }
 }

@@ -23,6 +23,7 @@ export function decisionSeconds(exercise, index = 0, total = 11, { combo = 0, bo
   const [slow, fast] = exercise?.writeCheck ? [150, 90]
     : exercise?.type === 'MATCH' ? [28, 14]
     : exercise?.type === 'ORDER' ? [20, 10]
+    : exercise?.type === 'SPEAK_LONG' ? [75, 60]
     : exercise?.type === 'SPEAK' ? [22, 12]
     : exercise?.type === 'READ_LONG' ? [45, 28]
     : (exercise?.type === 'LISTEN_WRITE' || exercise?.type === 'TRANSLATE_WRITE' || exercise?.type === 'OPEN_CLOZE' || exercise?.type === 'WORD_FORM' || exercise?.type === 'TRANSFORM') ? [22, 11]

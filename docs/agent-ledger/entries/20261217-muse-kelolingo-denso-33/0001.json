@@ -1,0 +1,31 @@
+{
+  "task": "20261217-muse-kelolingo-denso-33",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-33-reparacion2-b2",
+  "base": "489673ceece5c7257276d1995c57e84b2f446d38",
+  "summary": "Ciclo 33 del bucle A1-C2 = Reparación 2 de la auditoría académica 2026-12-17 (nota 5,0/10), antes de avanzar unidades B2 nuevas: Writing largo y Speaking de producción DENTRO de las unidades B2, no solo en puertas. Nuevos tipos WRITE_LONG (1 texto de 140-190 palabras por unidad puntuado con el writeCheck que ya existía en las puertas: mínimo 140 + palabras obligadas; ejemplos medidos de 170 palabras en U33 resumen-correo de reunión y U34 correo de negociación, guardados en portafolio según la consigna) y SPEAK_LONG (1 producción de ~1 minuto por unidad comparando 2 fotos con la pareja simulada de las puertas: Kelffren escucha sin cortar, 5 marcos en pantalla, puntuación por cobertura de marcos scoreSpeakLong, vía manual sin micrófono que nunca bloquea; guiones ejemplo de 108/109 palabras). Aplicados a U33 y U34 (4 ejercicios nuevos) y convertidos en PLANTILLA obligatoria: validateCourse veta toda unidad B2 futura sin su WRITE_LONG y su SPEAK_LONG. Densidad 1274 palabras/408 frases/136 lecciones/1534 ejercicios + 29 tareas puerta A1 + 38 puerta A2 + 34 puerta B1, tests 50/50 (pasada alumno 136 lecciones sin bloqueos; test nuevo bloquea: Writing fuera de 140-190, texto corto o sin palabra obligada, Speaking sin 2 fotos/5 marcos/minuto o sin comparar). Render, main (answerReady/doCheck/micrófono) y presión (75-60 s para el minuto hablado) conectados; lección sin scroll intacta. Explicaciones para estúpidos en los why nuevos. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono. Con las reparaciones 1 y 2 cerradas con evidencia, queda abierta solo la 3 (vocabulario honesto/denso, horas reales y contador de horas por nivel).",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "site/lingo/pressure.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-denso-33/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-denso-32"
+  ],
+  "next": "Ciclo 34: Reparación 3 auditoría académica (vocabulario honesto/denso ~20 entradas por lección B2, contador de familias medido, metadatos de horas reales, contador de horas por nivel conectado al banco podcast); después B2 Unidad 35; sin voz clon",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-18T00:07:07.000Z",
+  "previous": null
+}
