@@ -799,25 +799,26 @@ export const CURRICULUM = [
   // ORDER = decisión en orden (tema, opciones, voto, dueño, fecha);
   // SPEAK = comparar 2 fotos 1 min (solo vs equipo) con razón y ejemplo;
   // WRITE = resumen de reunión 140-190 palabras en el portafolio (examen de unidad).
-  // Densidad B2: +128 familias nuevas en esta unidad (32 por lección, raíz+familia).
+  // Densidad B2: familias NUEVAS MEDIDAS en el contenido por measuredVocabulary()
+  // (nada de raíz+familia sin practicar: lo que no se ve en palabras/frases no cuenta).
   // Jefe-trampa (u33l4): reunión larga sin notas donde todos dicen sí callados
   // -> cierra con decisión por escrito, dueño y fecha, y confirma por correo.
   U('u33', 'Unidad 33 · Reuniones de trabajo', 'Abre la reunión, cuenta avances y atrasos, decide en equipo y cierra con todo por escrito', [
     L('u33l1', 'Abre la reunión', 'Sala de reuniones, lunes 9:00 a. m.',
       'En el trabajo te llaman a una reunión y no sabes ni el tema. Di please check the agenda: mira la lista de temas antes, lleva papel y di tu idea sin pena.',
-      [['agenda', 'la lista de temas de hoy', 'a-YÉN-da'], ['chair the meeting', 'llevar la reunión, dar la palabra', 'CHÉAR da MÍ-ting'], ['attend the meeting', 'ir a la reunión, estar ahí', 'a-TÉND da MÍ-ting'], ['note down key points', 'anotar los puntos clave en papel', 'NÓUT DÁUN KI PÓINTS'], ['voice your idea', 'decir tu idea en voz alta', 'VÓIS yor ai-DÍ-a'], ['turn to speak', 'tu turno de hablar', 'TERN tu SPIK'], ['meeting room', 'sala de reuniones', 'MÍ-ting RUM'], ['raise a question', 'hacer una pregunta en la reunión', 'RÉIS a KUÉS-chon'], ['participant', 'persona que está en la reunión', 'par-TÍ-si-pant'], ['meeting host', 'quien invita y abre la reunión', 'MÍ-ting JÓUST'], ['send an invitation', 'mandar la invitación a todos', 'SEND an in-vi-TÉI-shon'], ['schedule a meeting', 'poner día y hora a la reunión', 'SKÉ-yul a MÍ-ting'], ['reschedule the meeting', 'cambiar la reunión a otro día', 'ri-SKÉ-yul da MÍ-ting'], ['postpone the meeting', 'pasar la reunión para después', 'pous-PÓUN da MÍ-ting'], ['start on time', 'empezar a la hora exacta', 'START on TÁIM'], ['finish on time', 'terminar a la hora exacta', 'FÍ-nish on TÁIM'], ['break the ice', 'romper el hielo, empezar suave', 'BRÉIK di ÁIS'], ['welcome everyone', 'dar la bienvenida a todos', 'UÉL-kom ÉV-ri-uan'], ['main topic', 'el tema grande de hoy', 'MÉIN TÓ-pik'], ['side topic', 'tema chico, no es el grande', 'SÁID TÓ-pik'], ['question time', 'rato para preguntas al final', 'KUÉS-chon TÁIM'], ['raise your hand', 'levantar la mano para hablar', 'RÉIS yor JAND'], ['listen carefully', 'escuchar con atención, sin teléfono', 'LÍ-sen KÉAR-fu-li'], ['take turns talking', 'hablar por turnos, uno por vez', 'TÉIK TERNS TÓ-king'], ['wrap up the meeting', 'cerrar la reunión con lo acordado', 'RAP AP da MÍ-ting'], ['short summary', 'resumen corto de lo hablado', 'SHORT SÁ-ma-ri'], ['next meeting date', 'fecha de la próxima reunión', 'NEXT MÍ-ting DÉIT'], ['follow up later', 'dar seguimiento después', 'FÁ-lou AP LÉI-ter'], ['send the agenda', 'mandar la lista de temas antes', 'SEND di a-YÉN-da'], ['quiet participant', 'persona callada que escucha todo', 'KUÁI-et par-TÍ-si-pant'], ['loud voice', 'voz fuerte que se oye lejos', 'LÁUD VÓIS'], ['clear voice', 'voz clara que se entiende bien', 'KLÍAR VÓIS']],
+      [['agenda', 'la lista de temas de hoy', 'a-YÉN-da'], ['chair the meeting', 'llevar la reunión, dar la palabra', 'CHÉAR da MÍ-ting'], ['attend the meeting', 'ir a la reunión, estar ahí', 'a-TÉND da MÍ-ting'], ['note down key points', 'anotar los puntos clave en papel', 'NÓUT DÁUN KI PÓINTS'], ['voice your idea', 'decir tu idea en voz alta', 'VÓIS yor ai-DÍ-a'], ['turn to speak', 'tu turno de hablar', 'TERN tu SPIK'], ['meeting room', 'sala de reuniones', 'MÍ-ting RUM'], ['raise a question', 'hacer una pregunta en la reunión', 'RÉIS a KUÉS-chon'], ['participant', 'persona que está en la reunión', 'par-TÍ-si-pant'], ['meeting host', 'quien invita y abre la reunión', 'MÍ-ting JÓUST'], ['send an invitation', 'mandar la invitación a todos', 'SEND an in-vi-TÉI-shon'], ['schedule a meeting', 'poner día y hora a la reunión', 'SKÉ-yul a MÍ-ting'], ['reschedule the meeting', 'cambiar la reunión a otro día', 'ri-SKÉ-yul da MÍ-ting'], ['postpone the meeting', 'pasar la reunión para después', 'pous-PÓUN da MÍ-ting'], ['start on time', 'empezar a la hora exacta', 'START on TÁIM'], ['finish on time', 'terminar a la hora exacta', 'FÍ-nish on TÁIM'], ['break the ice', 'romper el hielo, empezar suave', 'BRÉIK di ÁIS'], ['welcome everyone', 'dar la bienvenida a todos', 'UÉL-kom ÉV-ri-uan'], ['main topic', 'el tema grande de hoy', 'MÉIN TÓ-pik'], ['side topic', 'tema chico, no es el grande', 'SÁID TÓ-pik'], ['question time', 'rato para preguntas al final', 'KUÉS-chon TÁIM'], ['raise your hand', 'levantar la mano para hablar', 'RÉIS yor JAND'], ['listen carefully', 'escuchar con atención, sin teléfono', 'LÍ-sen KÉAR-fu-li'], ['take turns talking', 'hablar por turnos, uno por vez', 'TÉIK TERNS TÓ-king'], ['wrap up the meeting', 'cerrar la reunión con lo acordado', 'RAP AP da MÍ-ting'], ['short summary', 'resumen corto de lo hablado', 'SHORT SÁ-ma-ri'], ['next meeting date', 'fecha de la próxima reunión', 'NEXT MÍ-ting DÉIT'], ['follow up later', 'dar seguimiento después', 'FÁ-lou AP LÉI-ter'], ['send the agenda', 'mandar la lista de temas antes', 'SEND di a-YÉN-da'], ['quiet participant', 'persona callada que escucha todo', 'KUÁI-et par-TÍ-si-pant'], ['loud voice', 'voz fuerte que se oye lejos', 'LÁUD VÓIS'], ['clear voice', 'voz clara que se entiende bien', 'KLÍAR VÓIS'], ['facilitator', 'la persona que ayuda a que la reunión fluya', 'fa-SÍ-li-tei-tor'], ['briefing', 'reunión corta para contar lo importante antes', 'BRÍ-fing'], ['attendance', 'quién vino y quién faltó, la lista de presentes', 'a-TÉN-dans'], ['punctual', 'que llega a la hora exacta, sin tardar', 'PÁNK-chu-al'], ['outline', 'el dibujo simple del plan, los puntos grandes', 'ÁUT-láin'], ['objective', 'la meta clara de la reunión de hoy', 'ob-YÉK-tiv'], ['timeframe', 'el rato o los días que tienes para terminar', 'TÁIM-fréim'], ['introductions', 'cuando cada uno dice su nombre y su trabajo', 'in-tro-DÁK-shons']],
       [['Please check the agenda before we start', 'Por favor revisa la lista de temas antes de empezar', 'PLIS CHEK di a-YÉN-da bi-FOR ui START'], ['Welcome everyone, today we have three topics and one decision', 'Bienvenidos todos, hoy tenemos tres temas y una decisión', 'UÉL-kom ÉV-ri-uan, tu-DÉI ui JAV zri TÓ-piks and uan di-SÍ-shon'], ['Can you speak up a little, please?', '¿Puedes hablar un poco más fuerte, por favor?', 'kan yu SPIK AP a LÍ-tol, PLIS']]),
     L('u33l2', 'Avances y atrasos', 'Tu jefe pregunta cómo va el proyecto',
       'Tu jefe pregunta cómo va el trabajo y vas atrasado. Di we are behind schedule: di la verdad, cuánto falta y qué necesitas para terminar a tiempo.',
-      [['work progress', 'cuánto avanzó el trabajo', 'UORK PRÓ-gres'], ['deadline day', 'el día límite, ya no hay más', 'DÉD-láin DÉI'], ['behind schedule', 'atrasado, vas detrás del plan', 'bi-JÁIND SKÉ-yul'], ['on track', 'vas bien, como dice el plan', 'on TRAK'], ['big milestone', 'paso grande ya logrado', 'BIG MÁIL-stoun'], ['update everyone', 'contar las novedades a todos', 'ap-DÉIT ÉV-ri-uan'], ['solve the delay', 'arreglar el atraso con un plan', 'SOLV da di-LÉI'], ['extra help', 'ayuda extra, más manos', 'ÉX-tra JELP'], ['project plan', 'el plan del proyecto paso a paso', 'PRÓ-yekt PLAN'], ['weekly report', 'reporte de la semana para el jefe', 'UÍK-li ri-PÓRT'], ['status update', 'aviso de cómo va todo hoy', 'STÁ-tus ap-DÉIT'], ['halfway done', 'la mitad ya está hecha', 'JAF-uéi DAN'], ['almost done', 'casi terminado, falta poco', 'ÓL-moust DAN'], ['fully done', 'terminado del todo', 'FÚ-li DAN'], ['task list', 'lista de tareas por hacer', 'TASK LIST'], ['top priority', 'lo primero y más importante', 'TOP prai-Ó-ri-ti'], ['urgent task', 'tarea urgente, para ya', 'ÉR-yent TASK'], ['small problem', 'problema chico, se arregla fácil', 'SMOL PRÓ-blem'], ['big risk', 'riesgo grande, puede salir mal', 'BIG RISK'], ['need more time', 'necesitar más tiempo para terminar', 'NID MOR TÁIM'], ['need more hands', 'necesitar más personas ayudando', 'NID MOR JANDS'], ['new deadline', 'fecha límite nueva, ya cambiada', 'NIU DÉD-láin'], ['finish early', 'terminar antes de la fecha', 'FÍ-nish ÉR-li'], ['work overtime', 'trabajar horas extra pagadas', 'UORK ÓU-ver-táim'], ['catch up fast', 'ponerse al día rápido', 'KACH AP FAST'], ['slow down a bit', 'bajar el ritmo un poco', 'SLÓU DÁUN a BIT'], ['speed up safely', 'apurar el paso sin peligro', 'SPID AP SÉIF-li'], ['quality check', 'revisar que quedó bien hecho', 'KUÁ-li-ti CHEK'], ['final check', 'última revisión antes de entregar', 'FÁI-nal CHEK'], ['deliver without delay', 'entregar sin atraso ninguno', 'di-LÍ-ver ui-ZÁUT di-LÉI'], ['long report', 'reporte largo con todos los datos', 'LONG ri-PÓRT'], ['read the report', 'leer el reporte con calma', 'RID da ri-PÓRT']],
+      [['work progress', 'cuánto avanzó el trabajo', 'UORK PRÓ-gres'], ['deadline day', 'el día límite, ya no hay más', 'DÉD-láin DÉI'], ['behind schedule', 'atrasado, vas detrás del plan', 'bi-JÁIND SKÉ-yul'], ['on track', 'vas bien, como dice el plan', 'on TRAK'], ['big milestone', 'paso grande ya logrado', 'BIG MÁIL-stoun'], ['update everyone', 'contar las novedades a todos', 'ap-DÉIT ÉV-ri-uan'], ['solve the delay', 'arreglar el atraso con un plan', 'SOLV da di-LÉI'], ['extra help', 'ayuda extra, más manos', 'ÉX-tra JELP'], ['project plan', 'el plan del proyecto paso a paso', 'PRÓ-yekt PLAN'], ['weekly report', 'reporte de la semana para el jefe', 'UÍK-li ri-PÓRT'], ['status update', 'aviso de cómo va todo hoy', 'STÁ-tus ap-DÉIT'], ['halfway done', 'la mitad ya está hecha', 'JAF-uéi DAN'], ['almost done', 'casi terminado, falta poco', 'ÓL-moust DAN'], ['fully done', 'terminado del todo', 'FÚ-li DAN'], ['task list', 'lista de tareas por hacer', 'TASK LIST'], ['top priority', 'lo primero y más importante', 'TOP prai-Ó-ri-ti'], ['urgent task', 'tarea urgente, para ya', 'ÉR-yent TASK'], ['small problem', 'problema chico, se arregla fácil', 'SMOL PRÓ-blem'], ['big risk', 'riesgo grande, puede salir mal', 'BIG RISK'], ['need more time', 'necesitar más tiempo para terminar', 'NID MOR TÁIM'], ['need more hands', 'necesitar más personas ayudando', 'NID MOR JANDS'], ['new deadline', 'fecha límite nueva, ya cambiada', 'NIU DÉD-láin'], ['finish early', 'terminar antes de la fecha', 'FÍ-nish ÉR-li'], ['work overtime', 'trabajar horas extra pagadas', 'UORK ÓU-ver-táim'], ['catch up fast', 'ponerse al día rápido', 'KACH AP FAST'], ['slow down a bit', 'bajar el ritmo un poco', 'SLÓU DÁUN a BIT'], ['speed up safely', 'apurar el paso sin peligro', 'SPID AP SÉIF-li'], ['quality check', 'revisar que quedó bien hecho', 'KUÁ-li-ti CHEK'], ['final check', 'última revisión antes de entregar', 'FÁI-nal CHEK'], ['deliver without delay', 'entregar sin atraso ninguno', 'di-LÍ-ver ui-ZÁUT di-LÉI'], ['long report', 'reporte largo con todos los datos', 'LONG ri-PÓRT'], ['read the report', 'leer el reporte con calma', 'RID da ri-PÓRT'], ['bottleneck', 'el punto lento que atrasa todo el trabajo', 'BÓ-tol-nek'], ['forecast', 'lo que crees que va a pasar, con números de hoy', 'FÓR-kast'], ['quarterly', 'cada tres meses, cuatro veces al año', 'KUÓR-ter-li'], ['revenue', 'todo el dinero que entra por las ventas', 'RÉ-ve-niu'], ['shortage', 'cuando falta algo y no alcanza para todos', 'SHÓR-tich'], ['supplier', 'la empresa que te vende lo que necesitas', 'sa-PLÁI-er'], ['shipment', 'la mercancía que viaja hasta tu puerta', 'SHÍP-ment'], ['inventory', 'la lista de todo lo guardado, contado uno a uno', 'ÍN-ven-to-ri']],
       [['We are behind schedule this week', 'Vamos atrasados esta semana', 'ui ar bi-JÁIND SKÉ-yul dis UÍK'], ['Our team finished half the work and needs two more days', 'Nuestro equipo terminó la mitad del trabajo y necesita dos días más', 'ÁU-er TIM FÍ-nisht JAF da UORK and NIDS TU MOR DÉIS'], ['Please update everyone before Friday noon', 'Por favor cuenta las novedades a todos antes del viernes al mediodía', 'PLIS ap-DÉIT ÉV-ri-uan bi-FOR FRÁI-dei NUN']]),
     L('u33l3', 'Decide y reparte tareas', 'La reunión debe cerrar con un plan claro',
       'Dos fotos: en una trabaja uno solo, en otra un equipo riendo. Di one picture shows: compara en voz alta qué ves en cada una, cuál te gusta más y por qué.',
-      [['compare options', 'comparar opciones antes de decidir', 'kom-PÉAR ÓP-shons'], ['vote for the plan', 'votar por el plan que te gusta', 'VÓUT for da PLAN'], ['agree on a plan', 'quedar todos en un mismo plan', 'a-GRÍ on a PLAN'], ['assign the task', 'dar la tarea a una persona', 'a-SÁIN da TASK'], ['person in charge', 'persona encargada de esa tarea', 'PÉR-son in CHARCH'], ['delivery date', 'día de entrega de la tarea', 'di-LÍ-ve-ri DÉIT'], ['first option', 'la primera opción de la lista', 'FÉRST ÓP-shon'], ['second option', 'la segunda opción de la lista', 'SÉ-kond ÓP-shon'], ['make a decision', 'tomar una decisión de una vez', 'MÉIK a di-SÍ-shon'], ['final decision', 'decisión final, ya no cambia', 'FÁI-nal di-SÍ-shon'], ['change the decision', 'cambiar la decisión ya tomada', 'CHÉINCH da di-SÍ-shon'], ['support the idea', 'apoyar la idea, estar a favor', 'sa-PÓRT di ai-DÍ-a'], ['against the idea', 'en contra de la idea', 'a-GUÉNST di ai-DÍ-a'], ['strong point', 'punto fuerte, lo bueno de la idea', 'STRONG PÓINT'], ['weak point', 'punto débil, lo flojo de la idea', 'UÍK PÓINT'], ['clear benefit', 'beneficio claro, lo que ganas', 'KLÍAR BÉ-ne-fit'], ['hidden drawback', 'lo malo escondido de la idea', 'JÍ-den DRÓ-bak'], ['cost of the plan', 'cuánto cuesta el plan en dinero', 'KOST ov da PLAN'], ['time it takes', 'cuánto tiempo toma hacerlo', 'TÁIM it TÉIKS'], ['choose the best one', 'elegir el mejor de todos', 'CHUS da BEST uan'], ['second plan ready', 'plan B listo por si falla', 'SÉ-kond PLAN RÉ-di'], ['try it first', 'probarlo primero en pequeño', 'TRÁI it FÉRST'], ['test the plan', 'poner el plan a prueba', 'TEST da PLAN'], ['measure the results', 'medir qué salió bien y qué no', 'MÉ-shur da ri-SÁLTS'], ['report back soon', 'contar el resultado pronto', 'ri-PÓRT BAK SUN'], ['keep the plan', 'seguir con el plan como está', 'KIP da PLAN'], ['drop the idea', 'dejar esa idea, no va más', 'DROP di ai-DÍ-a'], ['move forward now', 'seguir adelante ahora', 'MUV FÓR-uard NÁU'], ['clear next step', 'siguiente paso claro para todos', 'KLÍAR NEXT STEP'], ['team decision', 'decisión de todo el equipo', 'TIM di-SÍ-shon'], ['fair decision', 'decisión justa para todos', 'FÉAR di-SÍ-shon'], ['quick decision', 'decisión rápida, sin dar vueltas', 'KUÍK di-SÍ-shon']],
+      [['compare options', 'comparar opciones antes de decidir', 'kom-PÉAR ÓP-shons'], ['vote for the plan', 'votar por el plan que te gusta', 'VÓUT for da PLAN'], ['agree on a plan', 'quedar todos en un mismo plan', 'a-GRÍ on a PLAN'], ['assign the task', 'dar la tarea a una persona', 'a-SÁIN da TASK'], ['person in charge', 'persona encargada de esa tarea', 'PÉR-son in CHARCH'], ['delivery date', 'día de entrega de la tarea', 'di-LÍ-ve-ri DÉIT'], ['first option', 'la primera opción de la lista', 'FÉRST ÓP-shon'], ['second option', 'la segunda opción de la lista', 'SÉ-kond ÓP-shon'], ['make a decision', 'tomar una decisión de una vez', 'MÉIK a di-SÍ-shon'], ['final decision', 'decisión final, ya no cambia', 'FÁI-nal di-SÍ-shon'], ['change the decision', 'cambiar la decisión ya tomada', 'CHÉINCH da di-SÍ-shon'], ['support the idea', 'apoyar la idea, estar a favor', 'sa-PÓRT di ai-DÍ-a'], ['against the idea', 'en contra de la idea', 'a-GUÉNST di ai-DÍ-a'], ['strong point', 'punto fuerte, lo bueno de la idea', 'STRONG PÓINT'], ['weak point', 'punto débil, lo flojo de la idea', 'UÍK PÓINT'], ['clear benefit', 'beneficio claro, lo que ganas', 'KLÍAR BÉ-ne-fit'], ['hidden drawback', 'lo malo escondido de la idea', 'JÍ-den DRÓ-bak'], ['cost of the plan', 'cuánto cuesta el plan en dinero', 'KOST ov da PLAN'], ['time it takes', 'cuánto tiempo toma hacerlo', 'TÁIM it TÉIKS'], ['choose the best one', 'elegir el mejor de todos', 'CHUS da BEST uan'], ['second plan ready', 'plan B listo por si falla', 'SÉ-kond PLAN RÉ-di'], ['try it first', 'probarlo primero en pequeño', 'TRÁI it FÉRST'], ['test the plan', 'poner el plan a prueba', 'TEST da PLAN'], ['measure the results', 'medir qué salió bien y qué no', 'MÉ-shur da ri-SÁLTS'], ['report back soon', 'contar el resultado pronto', 'ri-PÓRT BAK SUN'], ['keep the plan', 'seguir con el plan como está', 'KIP da PLAN'], ['drop the idea', 'dejar esa idea, no va más', 'DROP di ai-DÍ-a'], ['move forward now', 'seguir adelante ahora', 'MUV FÓR-uard NÁU'], ['clear next step', 'siguiente paso claro para todos', 'KLÍAR NEXT STEP'], ['team decision', 'decisión de todo el equipo', 'TIM di-SÍ-shon'], ['fair decision', 'decisión justa para todos', 'FÉAR di-SÍ-shon'], ['quick decision', 'decisión rápida, sin dar vueltas', 'KUÍK di-SÍ-shon'], ['consensus', 'cuando todos llegan al mismo acuerdo', 'kon-SÉN-sus'], ['assignment', 'la tarea que te toca a ti, con tu nombre', 'a-SÁIN-ment'], ['accountable', 'que responde por su tarea, sin esconderse', 'a-KÁUN-ta-bol'], ['compromise', 'ceder un poco cada uno para cerrar el trato', 'KÓM-pro-máis'], ['ballot', 'el papelito o voto secreto para decidir', 'BÁ-lot'], ['unanimous', 'todos de acuerdo, ni uno solo en contra', 'iu-NÁ-ni-mos'], ['delegation', 'repartir tareas a otros con confianza', 'de-le-GÉI-shon'], ['follow-through', 'terminar lo que empezaste, hasta el final', 'FÁ-lou-ZRU']],
       [['Let us compare options before we vote', 'Comparemos opciones antes de votar', 'let AS kom-PÉAR ÓP-shons bi-FOR ui VÓUT'], ['One picture shows lone workers; another presents a cheerful team', 'Una foto muestra trabajadores solos; otra presenta un equipo alegre', 'uan PÍK-cher SHÓUS LÓUN UÓR-kers; a-NÁ-der pri-SÉNTS a CHÍAR-ful TIM'], ['I prefer the team photo because people help each other', 'Prefiero la foto del equipo porque la gente se ayuda', 'ai pri-FÉR da TIM FÓU-tou bi-KÓS PÍ-pol JELP ich Á-der']]),
     L('u33l4', 'Sin notas no hay trato', 'La reunión termina y nadie anotó nada',
       'Reunión larga, todos dicen sí, pero nadie anota nada. Di confirm by email: sin papel, cada quien recuerda otra cosa. Cierra con nombres, tareas y fechas.',
-      [['verbal promise', 'promesa solo de palabra, sin papel', 'VÉR-bal PRÓ-mis'], ['written decision', 'decisión por escrito, en papel', 'RÍ-ten di-SÍ-shon'], ['trust your memory', 'confiar solo en tu memoria', 'TRAST yor MÉ-mo-ri'], ['close the meeting', 'cerrar la reunión con lo acordado', 'KLÓUS da MÍ-ting'], ['confirm by email', 'confirmar por correo lo acordado', 'kon-FÉRM bai Í-meil'], ['task owner', 'dueño de la tarea, quien la hace', 'TASK ÓU-ner'], ['read it back', 'leerlo en voz alta para revisar', 'RID it BAK'], ['silent yes', 'decir sí callado, sin estar seguro', 'SÁI-lent YES'], ['notes from the meeting', 'notas que salieron de la reunión', 'NÓUTS from da MÍ-ting'], ['share the notes', 'compartir las notas con todos', 'SHÉAR da NÓUTS'], ['check the names', 'revisar los nombres de cada tarea', 'CHEK da NÉIMS'], ['check the dates', 'revisar las fechas una por una', 'CHEK da DÉITS'], ['each person and their task', 'cada persona y su tarea, claro', 'ICH PÉR-son and DÉAR TASK'], ['by when exactly', 'para cuándo exacto, qué día', 'bai JUEN ex-ÁKT-li'], ['email summary', 'resumen por correo para todos', 'Í-meil SÁ-ma-ri'], ['group chat note', 'nota en el chat del grupo', 'GRUP CHAT NÓUT'], ['shared folder', 'carpeta compartida del equipo', 'SHÉARD FÓUL-der'], ['save the file', 'guardar el archivo sin perderlo', 'SÉIV da FÁIL'], ['print the plan', 'imprimir el plan en papel', 'PRINT da PLAN'], ['sign the plan', 'firmar el plan ya acordado', 'SÁIN da PLAN'], ['approve the plan', 'aprobar el plan, decir que sí', 'a-PRUV da PLAN'], ['reject the plan', 'no aprobar el plan, decir que no', 'ri-YÉKT da PLAN'], ['pause the project', 'pausar el proyecto un rato', 'POS da PRÓ-yekt'], ['restart the work', 'volver a empezar el trabajo', 'ri-STÁRT da UORK'], ['clear any doubt', 'aclarar cualquier duda ahora', 'KLÍAR É-ni DÁUT'], ['ask once again', 'preguntar una vez más sin pena', 'ASK uans a-GUÉN'], ['repeat the plan', 'repetir el plan en voz alta', 'ri-PIT da PLAN'], ['loud and clear', 'fuerte y claro, se entiende todo', 'LÁUD and KLÍAR'], ['quiet agreement', 'acuerdo callado, nadie lo dijo', 'KUÁI-et a-GRÍ-ment'], ['real agreement', 'acuerdo de verdad, todos claros', 'RÍ-al a-GRÍ-ment'], ['fake agreement', 'acuerdo falso, dicen sí sin creer', 'FÉIK a-GRÍ-ment'], ['leave with a plan', 'salir con un plan claro en mano', 'LIV uiz a PLAN']],
+      [['verbal promise', 'promesa solo de palabra, sin papel', 'VÉR-bal PRÓ-mis'], ['written decision', 'decisión por escrito, en papel', 'RÍ-ten di-SÍ-shon'], ['trust your memory', 'confiar solo en tu memoria', 'TRAST yor MÉ-mo-ri'], ['close the meeting', 'cerrar la reunión con lo acordado', 'KLÓUS da MÍ-ting'], ['confirm by email', 'confirmar por correo lo acordado', 'kon-FÉRM bai Í-meil'], ['task owner', 'dueño de la tarea, quien la hace', 'TASK ÓU-ner'], ['read it back', 'leerlo en voz alta para revisar', 'RID it BAK'], ['silent yes', 'decir sí callado, sin estar seguro', 'SÁI-lent YES'], ['notes from the meeting', 'notas que salieron de la reunión', 'NÓUTS from da MÍ-ting'], ['share the notes', 'compartir las notas con todos', 'SHÉAR da NÓUTS'], ['check the names', 'revisar los nombres de cada tarea', 'CHEK da NÉIMS'], ['check the dates', 'revisar las fechas una por una', 'CHEK da DÉITS'], ['each person and their task', 'cada persona y su tarea, claro', 'ICH PÉR-son and DÉAR TASK'], ['by when exactly', 'para cuándo exacto, qué día', 'bai JUEN ex-ÁKT-li'], ['email summary', 'resumen por correo para todos', 'Í-meil SÁ-ma-ri'], ['group chat note', 'nota en el chat del grupo', 'GRUP CHAT NÓUT'], ['shared folder', 'carpeta compartida del equipo', 'SHÉARD FÓUL-der'], ['save the file', 'guardar el archivo sin perderlo', 'SÉIV da FÁIL'], ['print the plan', 'imprimir el plan en papel', 'PRINT da PLAN'], ['sign the plan', 'firmar el plan ya acordado', 'SÁIN da PLAN'], ['approve the plan', 'aprobar el plan, decir que sí', 'a-PRUV da PLAN'], ['reject the plan', 'no aprobar el plan, decir que no', 'ri-YÉKT da PLAN'], ['pause the project', 'pausar el proyecto un rato', 'POS da PRÓ-yekt'], ['restart the work', 'volver a empezar el trabajo', 'ri-STÁRT da UORK'], ['clear any doubt', 'aclarar cualquier duda ahora', 'KLÍAR É-ni DÁUT'], ['ask once again', 'preguntar una vez más sin pena', 'ASK uans a-GUÉN'], ['repeat the plan', 'repetir el plan en voz alta', 'ri-PIT da PLAN'], ['loud and clear', 'fuerte y claro, se entiende todo', 'LÁUD and KLÍAR'], ['quiet agreement', 'acuerdo callado, nadie lo dijo', 'KUÁI-et a-GRÍ-ment'], ['real agreement', 'acuerdo de verdad, todos claros', 'RÍ-al a-GRÍ-ment'], ['fake agreement', 'acuerdo falso, dicen sí sin creer', 'FÉIK a-GRÍ-ment'], ['leave with a plan', 'salir con un plan claro en mano', 'LIV uiz a PLAN'], ['notebook', 'la libreta de papel donde anotas todo', 'NÓUT-buk'], ['highlighter', 'el marcador de color para señalar lo clave', 'JÁI-lái-ter'], ['recording', 'la grabación de la reunión para repasarla', 'ri-KÓR-ding'], ['documentation', 'todos los papeles que prueban lo acordado', 'do-kiu-men-TÉI-shon'], ['archive', 'el lugar ordenado donde guardas papeles viejos', 'ÁR-káiv'], ['transcript', 'todo lo hablado, escrito palabra por palabra', 'TRÁNS-kript'], ['filing', 'guardar cada papel en su carpeta correcta', 'FÁI-ling'], ['distribution', 'repartir copias o cosas entre todos', 'dis-tri-BIÚ-shon']],
       [['Please confirm by email today', 'Por favor confirma por correo hoy', 'PLIS kon-FÉRM bai Í-meil tu-DÉI'], ['Verbal promises disappear fast, written decisions stay forever clear', 'Las promesas de palabra desaparecen rápido, las decisiones por escrito quedan claras para siempre', 'VÉR-bal PRÓ-mi-ses dis-a-PÍAR FAST, RÍ-ten di-SÍ-shons STÉI for-É-ver KLÍAR'], ['Close the meeting with names, tasks and dates', 'Cierra la reunión con nombres, tareas y fechas', 'KLÓUS da MÍ-ting uiz NÉIMS, TASKS and DÉITS']]),
   ], 'B2'),
   // Unidad 34 · B2: negociar en el trabajo, preparación invisible:
@@ -827,7 +828,8 @@ export const CURRICULUM = [
   // ORDER = trato en orden (preparar, pedir, escuchar, cerrar por escrito);
   // SPEAK = comparar 2 fotos 1 min (sueldo alto sin horas vs sueldo justo seguro);
   // WRITE = correo de trato 140-190 palabras en el portafolio (examen de unidad).
-  // Densidad B2: +128 familias nuevas en esta unidad (32 por lección, raíz+familia).
+  // Densidad B2: familias NUEVAS MEDIDAS en el contenido por measuredVocabulary()
+  // (nada de raíz+familia sin practicar: lo que no se ve en palabras/frases no cuenta).
   // Jefe-trampa (u34l4): oferta que suena grande pero sin horas seguras ni extras
   // -> pide todo el paquete por escrito, suma el total real del año y decide mañana.
   U('u34', 'Unidad 34 · Negociar en el trabajo', 'Prepara tu oferta, habla de dinero sin pena, aguanta el no y suma el total real antes de firmar', [
@@ -864,7 +866,7 @@ export const CURRICULUM = [
         ['walk away point', 'punto donde te levantas y te vas', 'UOK a-UÉI PÓINT'],
         ['stay calm and kind', 'quedarte calmado y amable siempre', 'STÉI KAM and KÁIND'],
         ['write your numbers', 'escribir tus números en papel', 'RÁIT yor NÁM-bers'],
-        ['practice out loud', 'practicar en voz alta antes', 'PRÁK-tis ÁUT LÁUD']],
+        ['practice out loud', 'practicar en voz alta antes', 'PRÁK-tis ÁUT LÁUD'], ['counteroffer', 'tu respuesta con un precio o trato distinto', 'KÁUN-ter-ó-fer'], ['bargaining', 'hablar y ajustar el trato entre los dos', 'BÁR-ge-ning'], ['concession', 'lo que cedes tú para que el trato siga', 'kon-SÉ-shon'], ['clause', 'una parte chica del contrato, con su regla', 'KLOS'], ['pension', 'el dinero guardado para cuando dejas de trabajar', 'PÉN-shon'], ['deadlock', 'cuando nadie cede y el trato se tranca', 'DÉD-lok'], ['mediator', 'la persona de en medio que ayuda a acordar', 'MÍ-di-éi-tor'], ['goodwill', 'la buena voluntad de ayudar sin obligarte', 'GUD-uíl']],
       [['Please know your bottom line before we start', 'Por favor conoce tu mínimo antes de empezar', 'PLIS NÓU yor BÓ-tom LÁIN bi-FOR ui START'],
         ['Bring proof of your wins to the meeting', 'Lleva pruebas de tus logros a la reunión', 'BRING PRUF ov yor UINS tu da MÍ-ting'],
         ['My target salary is fair for this city', 'Mi sueldo meta es justo para esta ciudad', 'mai TÁR-get SÁ-la-ri is FÉAR for dis SÍ-ti']]),
@@ -901,7 +903,7 @@ export const CURRICULUM = [
         ['do not rush', 'no apurarte al hablar de dinero', 'DU NOT RASH'],
         ['avoid nervous laughter', 'evitar la risa nerviosa al pedir', 'a-VÓID NÉR-vos LÁF-ter'],
         ['serious tone', 'tono serio y tranquilo', 'SÍ-ri-os TÓUN'],
-        ['professional tone', 'tono de trabajo, con respeto', 'pro-FÉ-sho-nal TÓUN']],
+        ['professional tone', 'tono de trabajo, con respeto', 'pro-FÉ-sho-nal TÓUN'], ['bonus', 'un pago extra por buen trabajo', 'BÓU-nus'], ['payroll', 'la lista de pagos de todos los trabajadores', 'PÉI-roul'], ['workload', 'todo el trabajo que llevas encima', 'UÉRK-lóud'], ['underpaid', 'que te pagan menos de lo justo', 'án-der-PÉID'], ['overworked', 'con tanto trabajo que ya no puedes más', 'óu-ver-UÉRKT'], ['deduction', 'el dinero que te quitan del pago, como impuestos', 'di-DÁK-shon'], ['commission', 'un pago extra por cada venta que haces', 'ko-MÍ-shon'], ['severance', 'el pago al irte de un trabajo por cierre', 'SÉ-ve-rans']],
       [['Based on my results, I deserve a raise this year', 'Según mis resultados, merezco un aumento este año', 'BÉIST on mai ri-SÁLTS, ai di-SÉRV a RÉIS dis YÍAR'],
         ['Rent went up so bills feel heavier now', 'La renta subió y las cuentas pesan más ahora', 'RENT UENT AP SÓU BILS FIL JÉ-vi-er NÁU'],
         ['Let them answer before you speak again', 'Deja que respondan antes de hablar otra vez', 'LET dem ÁN-ser bi-FOR yu SPIK a-GUÉN']]),
@@ -938,7 +940,7 @@ export const CURRICULUM = [
         ['learn from the no', 'aprender del no para la próxima', 'LERN from da NÓU'],
         ['plan your next step', 'planear tu siguiente paso con calma', 'PLAN yor NEXT STEP'],
         ['other offers exist', 'hay otras ofertas, no es el único trabajo', 'Á-der Ó-fers ex-ÍST'],
-        ['ask what changed', 'preguntar qué cambió desde antes', 'ASK JUAT CHÉINCHD']],
+        ['ask what changed', 'preguntar qué cambió desde antes', 'ASK JUAT CHÉINCHD'], ['handshake', 'apretón de manos al cerrar un trato', 'JÁND-shéik'], ['honesty', 'decir la verdad siempre, sin vueltas', 'Ó-nes-ti'], ['patience', 'esperar con calma, sin enojarte', 'PÉI-shens'], ['fairness', 'que el trato sea justo para los dos lados', 'FÉAR-nes'], ['courage', 'valor para decir lo que piensas con calma', 'KÁ-rich'], ['wisdom', 'saber elegir bien por tu experiencia', 'UÍS-dom'], ['body language', 'lo que dice tu cuerpo sin hablar', 'BÓ-di LÁN-guich'], ['trustworthy', 'persona en la que sí puedes confiar', 'TRÁST-uér-di']],
       [['What would it take to get a yes in June?', '¿Qué haría falta para un sí en junio?', 'JUAT UUD it TÉIK tu GET a YES in YUN'],
         ['Please put that promise in writing today', 'Por favor pon esa promesa por escrito hoy', 'PLIS PUT DAT PRÓ-mis in RÁI-ting tu-DÉI'],
         ['Thank them anyway and keep the door open', 'Da las gracias de todos modos y deja la puerta abierta', 'ZANK dem É-ni-uei and KIP da DOR ÓU-pen']]),
@@ -975,7 +977,7 @@ export const CURRICULUM = [
         ['never sign today', 'nunca firmar hoy mismo bajo presión', 'NÉ-ver SÁIN tu-DÉI'],
         ['take the offer home', 'llevarte la oferta a casa para leerla', 'TÉIK di Ó-fer JÓUM'],
         ['ask a trusted friend', 'preguntar a un amigo de confianza', 'ASK a TRÁS-ted FREND'],
-        ['real yearly total', 'total real del año, todo sumado', 'RÍ-al YÍAR-li TÓU-tal']],
+        ['real yearly total', 'total real del año, todo sumado', 'RÍ-al YÍAR-li TÓU-tal'], ['notary', 'la persona oficial que mira tu firma y pone su sello', 'NÓU-ta-ri'], ['initials', 'las primeras letras de tu nombre en cada página', 'i-NÍ-shols'], ['appendix', 'las páginas extra al final del contrato', 'a-PÉN-diks'], ['photocopy', 'la copia en papel de tu contrato firmado', 'FÓU-tou-kó-pi'], ['envelope', 'el sobre grande donde guardas tus papeles', 'ÉN-ve-lóup'], ['binder', 'la carpeta dura que guarda todo tu contrato', 'BÁIN-der'], ['calculator', 'la maquinita para sumar los números del trato', 'KÁL-kiu-léi-tor'], ['highlight', 'señalar con color la parte importante del papel', 'JÁI-láit']],
       [['Please show me the full package in writing', 'Por favor muéstrame todo el paquete por escrito', 'PLIS SHÓU mi da FUL PÁ-kach in RÁI-ting'],
         ['Do the math first and compare both totals carefully', 'Haz las cuentas primero y compara ambos totales con cuidado', 'DU da MAZ FÉRST and kom-PÉAR BÓUZ TÓU-tals KÉAR-fu-li'],
         ['A big offer sounds great, but guaranteed hours matter more', 'Una oferta grande suena bien, pero las horas seguras importan más', 'a BIG Ó-fer SÁUNDS GRÉIT, bat ga-ran-TÍD ÁU-ers MÁ-ter MOR']])
@@ -990,11 +992,16 @@ export const CURRICULUM = [
 // intensa (app + directo + hablar + leer). Sin promesas garantizadas.
 // ---------------------------------------------------------------------------
 export const LEVELS = [
-  { id: 'A1', name: 'Primeros pasos', units: 10, words: 500, phrases: 300, hours: 100, weeks: 'Semanas 1-4', gate: 'Examen de nivel: 40 preguntas de escuchar, leer, escribir y hablar. Pasas con 8 de cada 10 bien.' },
-  { id: 'A2', name: 'Ya me defiendo', units: 10, words: 1200, phrases: 700, hours: 200, weeks: 'Semanas 5-8', gate: 'Examen de nivel: 40 preguntas y una conversación corta de tu día. Pasas con 8 de cada 10 bien.' },
-  { id: 'B1', name: 'Hablo sin miedo', units: 12, words: 2500, phrases: 1400, hours: 400, weeks: 'Semanas 9-14', gate: 'Examen de nivel: 40 preguntas, un audio de tu trabajo y un texto corto. Pasas con 8 de cada 10 bien.' },
-  { id: 'B2', name: 'Trabajo en inglés', units: 12, words: 4500, phrases: 2400, hours: 600, weeks: 'Semanas 15-20', gate: 'Examen de nivel: 40 preguntas, entrevista de trabajo y defender tu idea hablando. Pasas con 8 de cada 10 bien.' },
-  { id: 'C1', name: 'Pienso en inglés', units: 12, words: 8000, phrases: 4000, hours: 800, weeks: 'Semanas 21-26', gate: 'Examen de nivel: 40 preguntas, explicar un tema difícil con palabras simples y escribir con orden. Pasas con 8 de cada 10 bien.' },
+  // hours/gameHours = horas REALES del juego hoy por nivel (lecciones x 12 min, medido en el contenido).
+  // cambridgeHours = meta guiada ACUMULADA del ecosistema completo (juego + podcast + directo + hablar),
+  // la oficial de Cambridge: NO es lo que trae el juego solo y la app lo dice así, sin disfrazarla.
+  // words/phrases = meta de vocabulario del nivel (Cambridge), no el conteo de hoy: el conteo real y medido vive en measuredVocabulary().
+  { id: 'A1', name: 'Primeros pasos', units: 10, words: 500, phrases: 300, hours: 8, gameHours: 8, cambridgeHours: 100, weeks: 'Semanas 1-4', gate: 'Examen de nivel: 40 preguntas de escuchar, leer, escribir y hablar. Pasas con 8 de cada 10 bien.' },
+  { id: 'A2', name: 'Ya me defiendo', units: 10, words: 1200, phrases: 700, hours: 8, gameHours: 8, cambridgeHours: 200, weeks: 'Semanas 5-8', gate: 'Examen de nivel: 40 preguntas y una conversación corta de tu día. Pasas con 8 de cada 10 bien.' },
+  { id: 'B1', name: 'Hablo sin miedo', units: 12, words: 2500, phrases: 1400, hours: 9.6, gameHours: 9.6, cambridgeHours: 400, weeks: 'Semanas 9-14', gate: 'Examen de nivel: 40 preguntas, un audio de tu trabajo y un texto corto. Pasas con 8 de cada 10 bien.' },
+  { id: 'B2', name: 'Trabajo en inglés', units: 12, words: 4500, phrases: 2400, hours: 1.6, gameHours: 1.6, cambridgeHours: 600, weeks: 'Semanas 15-20', gate: 'Examen de nivel: 40 preguntas, entrevista de trabajo y defender tu idea hablando. Pasas con 8 de cada 10 bien.' },
+  { id: 'C1', name: 'Pienso en inglés', units: 12, words: 8000, phrases: 4000, hours: 0, gameHours: 0, cambridgeHours: 800, weeks: 'Semanas 21-26', gate: 'Examen de nivel: 40 preguntas, explicar un tema difícil con palabras simples y escribir con orden. Pasas con 8 de cada 10 bien.' },
+  { id: 'C2', name: 'Hablo como maestro', units: 12, words: 8000, phrases: 5000, hours: 0, gameHours: 0, cambridgeHours: 1100, weeks: 'Semanas 27-34', gate: 'Examen de nivel estilo Proficiency: leer y usar el inglés, dos textos largos, escuchar y hablar defendiendo tu idea. Pasas con 8 de cada 10 bien. Todavía no jugable: no se vende hasta que exista.' },
 ];
 export const LEVEL_IDS = LEVELS.map(l => l.id);
 /** Palabras que nunca salen en una explicación KELO: si hace falta diccionario, se reescribe. */
@@ -1721,6 +1728,65 @@ export function explanationText(lesson) {
   return `Nivel ${lesson.level || 'A1'}. ${lesson.title}. ${lesson.explica || lesson.tip} Ahora mira el ejemplo de la lección y dilo en voz alta, sin prisa. Tú puedes.`;
 }
 
+/** Familia medida de una palabra: su raíz simple (minúsculas, sin signos y sin
+ *  terminaciones -ing/-ed/-es/-s/-ies). Solo cuenta lo que el alumno VE y practica
+ *  en words/phrases: nada de «raíz+familia» declarada sin aparecer en el contenido. */
+export function wordFamily(token) {
+  let t = String(token || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z']/g, '').replace(/'s$/, '');
+  if (t.length > 4 && t.endsWith('ies')) t = t.slice(0, -3) + 'y';
+  else if (t.length > 5 && t.endsWith('ing')) t = t.slice(0, -3);
+  else if (t.length > 4 && t.endsWith('ed')) t = t.slice(0, -2);
+  else if (t.length > 4 && t.endsWith('es')) t = t.slice(0, -2);
+  else if (t.length > 3 && t.endsWith('s')) t = t.slice(0, -1);
+  return t;
+}
+
+/** Vocabulario MEDIDO en el contenido real (reparación 3 de la auditoría académica
+ *  2026-12-17): entradas únicas, tokens únicos, familias medidas y cuántas familias
+ *  NUEVAS trae cada unidad y cada lección (primera vez que se ven en todo el curso). */
+export function measuredVocabulary(course = COURSE) {
+  const families = new Set(), tokens = new Set(), entries = new Set();
+  const newFamiliesByUnit = {}, newFamiliesByLesson = {};
+  let entryCount = 0;
+  for (const u of course.units) {
+    let unitNew = 0;
+    for (const l of u.lessons) {
+      let lessonNew = 0;
+      for (const e of [...(l.words || []), ...(l.phrases || [])]) {
+        entryCount += 1; entries.add(e.en.toLowerCase());
+        for (const raw of e.en.toLowerCase().split(/\s+/)) {
+          const tk = raw.replace(/[^a-z']/g, ''); if (tk) tokens.add(tk);
+          const f = wordFamily(raw);
+          if (f && !families.has(f)) { families.add(f); lessonNew += 1; unitNew += 1; }
+        }
+      }
+      newFamiliesByLesson[l.id] = lessonNew;
+    }
+    newFamiliesByUnit[u.id] = unitNew;
+  }
+  return { entries: entries.size, entryCount, tokens: tokens.size, families: families.size, newFamiliesByUnit, newFamiliesByLesson };
+}
+
+/** Banco de horas de podcast (fuente: BANCO-HORAS-PODCAST.md, línea base verificada
+ *  2026-12-17: Rose 8,4 h + Alberson 4,5 h + Familia 1,3 h + Historias 1,0 h).
+ *  Escuchar sin responder cuenta mitad en la app; aquí el banco se muestra tal cual:
+ *  horas únicas y exposición con 3 repasos en días distintos. */
+export const PODCAST_BANK = { uniqueMinutes: 912, uniqueHours: 15.2, replays: 3, exposureMinutes: 2736, exposureHours: 45.6, source: 'BANCO-HORAS-PODCAST.md línea base 2026-12-17' };
+
+/** Horas por nivel, medidas y honestas: lo que trae el JUEGO por nivel (lecciones x 12 min),
+ *  el banco de podcast del ecosistema y la meta guiada acumulada de Cambridge por nivel. */
+export function hoursStats(course = COURSE) {
+  const byLevel = {};
+  let gameMinutes = 0;
+  for (const u of course.units) for (const l of u.lessons) {
+    const lv = l.level || u.level || 'A1';
+    byLevel[lv] = byLevel[lv] || { lessons: 0, gameMinutes: 0, gameHours: 0 };
+    byLevel[lv].lessons += 1; byLevel[lv].gameMinutes += 12; gameMinutes += 12;
+  }
+  for (const lv of Object.values(byLevel)) lv.gameHours = Math.round((lv.gameMinutes / 60) * 10) / 10;
+  return { byLevel, gameMinutes, gameHours: Math.round((gameMinutes / 60) * 10) / 10, bank: PODCAST_BANK, exposureMinutes: gameMinutes + PODCAST_BANK.exposureMinutes };
+}
+
 /** Densidad real del curso hoy: palabras y frases únicas, lecciones, ejercicios y minutos. */
 export function densityStats(course = COURSE) {
   const words = new Set(), phrases = new Set();
@@ -1732,7 +1798,11 @@ export function densityStats(course = COURSE) {
     for (const w of l.words) words.add(w.en.toLowerCase());
     for (const p of l.phrases) phrases.add(p.en.toLowerCase());
   }
-  return { words: words.size, phrases: phrases.size, lessons, exercises, byLevel, minutes: lessons * 12 };
+  const mv = measuredVocabulary(course); const hs = hoursStats(course);
+  return { words: words.size, phrases: phrases.size, lessons, exercises, byLevel, minutes: lessons * 12,
+    entries: mv.entries, tokens: mv.tokens, families: mv.families,
+    newFamiliesByUnit: mv.newFamiliesByUnit, newFamiliesByLesson: mv.newFamiliesByLesson,
+    gameHours: hs.gameHours, byLevelHours: hs.byLevel };
 }
 
 export const ALL_LESSONS = COURSE.units.flatMap(u => u.lessons.map(l => ({ ...l, unitId: u.id, unitTitle: u.title })));
@@ -1747,6 +1817,12 @@ export const UNIT_EXAMS = COURSE.units.map(u => ({
 export const ALL_EXAM_EXERCISES = UNIT_EXAMS.flatMap(x => x.exercises);
 
 export const EXERCISE_TYPES = TYPES;
+
+/** Horas reales del juego en un nivel (lecciones x 12 min, en horas con 1 decimal). */
+function hsGameHours(course, levelId) {
+  let n = 0; for (const u of course.units) for (const l of u.lessons) if ((l.level || u.level) === levelId) n += 1;
+  return Math.round(((n * 12) / 60) * 10) / 10;
+}
 
 /** Valida el curso completo. Devuelve la lista de problemas (vacía = válido). */
 export function validateCourse(course = COURSE) {
@@ -1781,6 +1857,18 @@ export function validateCourse(course = COURSE) {
     const types = u.lessons.flatMap(l => l.exercises.map(e => e.type));
     if (!types.includes('WRITE_LONG')) problems.push(`${u.id}: unidad B2 sin Writing largo (plantilla B2, reparación 2)`);
     if (!types.includes('SPEAK_LONG')) problems.push(`${u.id}: unidad B2 sin Speaking de 1 minuto (plantilla B2, reparación 2)`);
+  }
+  { // Plantilla densidad B2 (reparación 3): >=20 entradas por lección y >=20 familias nuevas MEDIDAS por lección.
+    const mv = measuredVocabulary(course);
+    for (const u of course.units) for (const l of u.lessons) {
+      if (l.level !== 'B2') continue;
+      if ((l.words || []).length < 20) problems.push(`${l.id}: lección B2 con ${(l.words || []).length} entradas, plantilla pide >=20 (reparación 3)`);
+      if ((mv.newFamiliesByLesson[l.id] || 0) < 20) problems.push(`${l.id}: lección B2 con ${mv.newFamiliesByLesson[l.id] || 0} familias nuevas medidas, plantilla pide >=20 (reparación 3)`);
+    }
+    for (const lv of LEVELS) {
+      const real = hsGameHours(course, lv.id);
+      if (lv.gameHours !== real || lv.hours !== real) problems.push(`LEVELS ${lv.id}: horas declaradas ${lv.hours} != horas reales del juego ${real} (reparación 3)`);
+    }
   }
   return problems;
 }

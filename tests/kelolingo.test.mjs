@@ -4,7 +4,7 @@
 // el compañero Kelffren y los marcadores de marca en el render y el CSS.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, B2_TYPES, validateCourse, checkAnswer, normalizeAnswer, scoreSpeech, scoreSpeakLong, LEVELS, LEVEL_IDS, JARGON, densityStats, explanationText, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, examCoverage } from '../site/lingo/content.mjs';
+import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, B2_TYPES, validateCourse, checkAnswer, normalizeAnswer, scoreSpeech, scoreSpeakLong, LEVELS, LEVEL_IDS, JARGON, densityStats, measuredVocabulary, wordFamily, hoursStats, PODCAST_BANK, explanationText, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, examCoverage } from '../site/lingo/content.mjs';
 import * as E from '../site/lingo/engine.mjs';
 import { reactionFor, CLIPS, LINES, companionHTML, clipUrls, alphaFormat, isSafariOrIOS, enhanceCompanions } from '../site/lingo/companion.mjs';
 import * as R from '../site/lingo/render.mjs';
@@ -25,7 +25,7 @@ t('34 unidades, 136 lecciones, 1534 ejercicios', () => {
   assert.equal(ALL_EXERCISES.length, 1534);
 });
 t('ruta densa A1-C1: nivel en cada lección, explicación simple, densidad visible', () => {
-  assert.deepEqual(LEVEL_IDS, ['A1','A2','B1','B2','C1']);
+  assert.deepEqual(LEVEL_IDS, ['A1','A2','B1','B2','C1','C2']);
   for (const l of ALL_LESSONS) {
     assert.ok(LEVEL_IDS.includes(l.level), `${l.id} sin nivel`);
     assert.ok(l.explica && l.explica.length <= 240, `${l.id} explicación larga`);
@@ -33,12 +33,12 @@ t('ruta densa A1-C1: nivel en cada lección, explicación simple, densidad visib
     assert.ok(explanationText(l).startsWith(`Nivel ${l.level}.`), `${l.id} texto de voz sin nivel`);
   }
   const d = densityStats();
-  assert.equal(d.lessons, 136); assert.ok(d.words >= 1274 && d.phrases >= 408 && d.exercises === 1534);
+  assert.equal(d.lessons, 136); assert.ok(d.words >= 1338 && d.phrases >= 408 && d.exercises === 1534);
   assert.equal(d.byLevel.A2, 40, 'A2 sin sus diez unidades'); assert.equal(COURSE.units[19].level, 'A2');
   assert.equal(d.byLevel.B1, 48, 'B1 sin sus doce unidades'); assert.equal(COURSE.units[31].level, 'B1'); assert.equal(COURSE.units[31].id, 'u32');
   assert.equal(d.byLevel.B2, 8, 'B2 sin sus dos primeras unidades'); assert.equal(COURSE.units[32].level, 'B2'); assert.equal(COURSE.units[32].id, 'u33'); assert.equal(COURSE.units[33].level, 'B2'); assert.equal(COURSE.units[33].id, 'u34');
   const s = E.freshState(D('2026-12-15T10:00:00'));
-  assert.ok(R.homeHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('Tu ruta de A1 a C1'));
+  assert.ok(R.homeHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('Tu ruta de A1 a C2'));
   assert.ok(R.pathHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('kl-level'));
   const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
   assert.ok(main.includes('assets/voz/') && main.includes("lang: 'es-ES'"), 'voz clonada con respaldo en español');
@@ -114,6 +114,29 @@ t('reparación 2 B2 (auditoría 2026-12-17): Writing largo puntuado + Speaking 1
   assert.ok(html.includes('Foto A') && html.includes('Foto B') && html.includes('kl-frames'), 'SPEAK_LONG sin fotos ni marcos en pantalla');
   const whtml = R.exerciseHTML(ALL_EXERCISES.find(e => e.type === 'WRITE_LONG'), {});
   assert.ok(whtml.includes('write-input') && whtml.includes('140'), 'WRITE_LONG sin caja de texto largo ni mínimo visible');
+});
+t('reparación 3 B2 (auditoría 2026-12-17): vocabulario medido, densidad B2 y horas honestas', () => {
+  const mv = measuredVocabulary();
+  assert.equal(wordFamily('meetings'), 'meeting'); assert.equal(wordFamily('invitation'), 'invitation');
+  assert.ok(mv.families >= 1169 && mv.tokens >= 1266, `familias medidas ${mv.families} / tokens ${mv.tokens}`);
+  assert.equal(mv.newFamiliesByUnit.u33, 97, 'U33 familias nuevas medidas (no las +128 declaradas antes)');
+  assert.equal(mv.newFamiliesByUnit.u34, 104, 'U34 familias nuevas medidas (no las +128 declaradas antes)');
+  for (const l of ALL_LESSONS.filter(x => x.level === 'B2')) {
+    assert.ok(l.words.length >= 20, `${l.id} con ${l.words.length} entradas, plantilla B2 pide >=20`);
+    assert.ok(mv.newFamiliesByLesson[l.id] >= 20, `${l.id} con ${mv.newFamiliesByLesson[l.id]} familias nuevas medidas, plantilla pide >=20`);
+  }
+  const hs = hoursStats();
+  assert.equal(hs.gameHours, 27.2); assert.equal(hs.byLevel.B2.gameHours, 1.6);
+  assert.equal(PODCAST_BANK.uniqueMinutes, 912); assert.equal(PODCAST_BANK.exposureMinutes, 2736);
+  for (const lv of LEVELS) {
+    assert.equal(lv.hours, lv.gameHours, `LEVELS ${lv.id} horas disfrazadas de meta Cambridge`);
+    assert.equal(lv.gameHours, hs.byLevel[lv.id]?.gameHours || 0, `LEVELS ${lv.id} horas != horas reales medidas`);
+    assert.ok(lv.cambridgeHours > lv.gameHours, `LEVELS ${lv.id} sin meta Cambridge separada y mayor que el juego`);
+  }
+  const s = E.freshState(D('2026-12-15T10:00:00'));
+  const home = R.homeHTML(s, COURSE, D('2026-12-15T10:00:00'));
+  assert.ok(home.includes('Tus horas por nivel') && home.includes('Banco de podcast KELO') && home.includes('15.2 h únicas'), 'contador de horas por nivel sin banco podcast en Inicio');
+  assert.ok(home.includes('familias') && home.includes(String(mv.families)), 'Inicio sin familias medidas');
 });
 t('ORDER se resuelve reconstruyendo la frase desde los tokens', () => {
   for (const ex of ALL_EXERCISES.filter(e => e.type === 'ORDER')) {
