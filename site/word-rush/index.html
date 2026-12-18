@@ -6,6 +6,16 @@
 <title>KELO Word Rush — Juega y conquista las 721</title>
 <meta name="description" content="Las 721 palabras del NGSL-Spoken 1.2: hasta el 90% de las conversaciones en inglés, jugando en escenas de Nueva York. Sin gramática aburrida.">
 <!--
+  KELO Word Rush v6.8 (2026-12-18): TOQUE DEL MAESTRO — cada 2–4 ejercicios
+  (intervalo sorteado) puede aparecer una tarjeta con un AUDIO REAL del
+  fundador explicando algo breve. Solo audios suyos grabados (banco en
+  word-rush/maestro/manifest.json): prohibido clonar/sintetizar su voz y
+  prohibido sustituirlo por TTS. Banco vacío = función dormida, sesión
+  idéntica. El interludio pausa el reloj de sesión (t0 se desplaza al
+  cerrar y checkCap no cierra mientras la tarjeta está abierta), se puede
+  saltar con «Seguir» sin castigo y la sesión continúa donde iba. Rotación
+  barajada sin repetir hasta agotar el banco (clave propia
+  'kelo-wr-maestro-v1'; no toca 'kelo-word-rush' ni la ronda DE OÍDO).
   KELO Word Rush v6.7 (2026-12-18): PORTADA 1:1 — el panel de inicio se reconstruye
   como la referencia aprobada: mármol, 4 insignias, héroe en arco de Kelffren
   saludando con burbuja, título dorado, misión con cofre 3D, progreso y Jugar 3D.
@@ -481,6 +491,21 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
   .p1-learn{font-size:20px}
   .p1-play{height:47px}
 }
+
+/* ===== v6.8 TOQUE DEL MAESTRO: interludio con audio real del fundador.
+   Idioma visual de la portada 1:1: mármol con borde dorado sobre la
+   tarjeta .card.fit de siempre (cabe en el marco embebido). ===== */
+.card.fit.mt-card{background:linear-gradient(rgba(255,255,255,.66),rgba(255,255,255,.66)),url("assets/img/marmol-fondo.webp") center/cover;border:1.5px solid #E3C878}
+.mt-title{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",-apple-system,sans-serif;font-size:clamp(24px,6.4vw,30px);font-weight:900;color:#152A4E;line-height:1.12;margin-top:4px}
+.mt-tema{font-size:17px;font-weight:700;color:#3D3826;line-height:1.4;margin:8px 0 2px}
+.mt-player{display:flex;align-items:center;gap:14px;margin-top:14px}
+.mt-play{flex:0 0 68px;width:68px;height:68px;border-radius:50%;border:0;background:linear-gradient(180deg,#6BD844 0%,#4CC22E 45%,#34A816 100%);box-shadow:inset 0 -5px 0 #22730D,inset 0 2px 2px rgba(255,255,255,.35),0 8px 18px rgba(24,90,10,.30);color:#fff;font-size:26px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;padding:0}
+.mt-play:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 #22730D,inset 0 2px 2px rgba(255,255,255,.35),0 4px 10px rgba(24,90,10,.30)}
+.mt-track{flex:1;min-width:0}
+.mt-bar{height:14px;background:#EFE7D2;border-radius:99px;overflow:hidden}
+.mt-bar i{display:block;height:100%;width:0;background:linear-gradient(180deg,#FFDE59,#F5A623);border-radius:99px;box-shadow:inset 0 2px 2px rgba(255,255,255,.65);transition:width .2s linear}
+.mt-time{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#7A7462;margin-top:5px;font-variant-numeric:tabular-nums}
+.mt-note{font-size:13.5px;font-weight:600;color:#7A7462;margin-top:10px}
 </style><link rel="stylesheet" href="kelo-motion.css?v=aaa1"></head><body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="wrap">
@@ -603,7 +628,8 @@ const SESSION_SOFT=90, SESSION_HARD=120, SESSION_MAX_ANSWERS=20;
 function capReason(){ return ses&&(ses.answers||0)>=SESSION_MAX_ANSWERS?'respuestas':'tiempo'; }
 let capTimer=null;
 function sesElapsed(){ return ses&&ses.t0?(Date.now()-ses.t0)/1000:0; }
-function capReached(){ return !!ses&&(sesElapsed()>=SESSION_SOFT||(ses.answers||0)>=SESSION_MAX_ANSWERS); }
+function capReached(){ if(typeof MT!=='undefined'&&MT.open)return false; // Toque del Maestro abierto: sesión en pausa
+  return !!ses&&(sesElapsed()>=SESSION_SOFT||(ses.answers||0)>=SESSION_MAX_ANSWERS); }
 function countDailyRound(){ if(!ses||ses.counted)return; ses.counted=true;
   const dd=dailyToday(); dd.rounds++;
   if(dd.rounds>=DAILY_GOAL&&!dd.goalDone){ dd.goalDone=true; S.gems+=2;
@@ -617,6 +643,7 @@ function parkWord(slug){ if(!S.park||typeof S.park!=='object')S.park={};
   S.park[slug]=(k&&k.d===today)?{d:today,n:k.n+1}:{d:today,n:1};
   return parkedToday(slug); }
 function checkCap(){ if(!ses||ses.closed)return;
+  if(typeof MT!=='undefined'&&MT.open)return; // Toque del Maestro abierto: el reloj de sesión está en pausa
   if((ses.answers||0)>=SESSION_MAX_ANSWERS){ chest(true,'respuestas'); return; }
   if(sesElapsed()>=SESSION_HARD){ chest(true,'tiempo'); return; }
   if(sesElapsed()>=SESSION_SOFT&&!ses.capWarned){ ses.capWarned=true;
@@ -1338,9 +1365,79 @@ function startTimer(sec,onOut){
     if(timeLeft<=0){ clearInterval(timer); onOut(); }
   },50);
 }
+// ===== TOQUE DEL MAESTRO (v6.8, orden del fundador 2026-12-18) =====
+// Cada 2–4 ejercicios (intervalo sorteado tras cada aparición) la sesión se
+// detiene en una tarjeta con un AUDIO REAL del fundador explicando algo
+// breve. SOLO voz suya grabada: prohibido clonar/sintetizar y prohibido
+// sustituir por la Voz 1 TTS — sin audio suyo, la tarjeta no sale. Banco en
+// maestro/manifest.json; banco vacío = función dormida y sesión idéntica.
+// La tarjeta pausa el reloj de sesión (checkCap la respeta y al cerrarla
+// ses.t0 se desplaza lo que duró abierta), se salta con «Seguir» sin
+// castigo y la sesión continúa exactamente donde iba.
+const MT={items:[],ready:false,open:false,audio:null,openedAt:0};
+let mtJustClosed=false;
+const MT_ROT_KEY='kelo-wr-maestro-v1'; // rotación propia: NO toca 'kelo-word-rush'
+function mtDraw(){ return 2+Math.floor(Math.random()*3); } // 2, 3 o 4
+const MT_FORCE=(()=>{ try{ const v=parseInt(new URLSearchParams(location.search).get('mt'),10); return (v>=1&&v<=9)?v:0; }catch(e){ return 0; } })(); // ?mt=N solo para pruebas
+function mtLoad(){ fetch('maestro/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+  MT.items=(j&&Array.isArray(j.items))?j.items.filter(it=>it&&it.file):[];
+  MT.ready=true;
+}).catch(()=>{ MT.ready=true; MT.items=[]; }); }
+mtLoad();
+function mtNextItem(){ // rotación barajada sin repetir hasta agotar el banco
+  let st=null; try{ st=JSON.parse(localStorage.getItem(MT_ROT_KEY)||'null'); }catch(e){}
+  if(!st||!Array.isArray(st.order)||st.order.length!==MT.items.length||st.order.some(i=>i<0||i>=MT.items.length)) st={order:shuffle(MT.items.map((_,i)=>i)),idx:0};
+  if(st.idx>=st.order.length) st={order:shuffle(MT.items.map((_,i)=>i)),idx:0};
+  const it=MT.items[st.order[st.idx]]; st.idx++;
+  try{ localStorage.setItem(MT_ROT_KEY,JSON.stringify(st)); }catch(e){}
+  return it;
+}
+function mtMaybe(){ // true si mostró la tarjeta y la ronda queda en espera
+  if(mtJustClosed){ mtJustClosed=false; return false; }
+  if(!MT.ready||!MT.items.length) return false;
+  if(!ses||ses.closed||MT.open) return false;
+  if(qi<=0||qi>=queue.length) return false; // nunca antes de la 1ª tarjeta ni tras la última
+  ses.mtSince=(ses.mtSince||0)+1;
+  if(ses.mtNext==null) ses.mtNext=MT_FORCE||mtDraw();
+  if(ses.mtSince<ses.mtNext) return false;
+  ses.mtSince=0; ses.mtNext=MT_FORCE||mtDraw();
+  mtShow(mtNextItem());
+  return true;
+}
+function mtFmt(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function mtShow(item){
+  MT.open=true; MT.openedAt=Date.now(); clearInterval(timer);
+  const dur=item.duracion?Math.round(item.duracion):0;
+  app.innerHTML='<div class="stage mini">'+daniel(kfPick('escucha'))+'<div class="bubble">Para un segundo: esto te lo explico yo, con mi voz. 🎙️<small>Es un regalo entre ejercicios, sin presión.</small></div></div>'
+    +'<div class="card fit mt-card"><div class="kicker">🎙️ TOQUE DEL MAESTRO</div>'
+    +'<div class="mt-title">El maestro te lo explica</div>'
+    +'<p class="mt-tema">'+esc(String(item.tema||'Un consejo del maestro'))+'</p>'
+    +'<div class="mt-player"><button class="mt-play" id="mtPlay" aria-label="Escuchar al maestro">▶</button>'
+    +'<div class="mt-track"><div class="mt-bar"><i id="mtBar"></i></div>'
+    +'<div class="mt-time"><span id="mtCur">0:00</span><span>'+(dur?mtFmt(dur):'')+'</span></div></div></div>'
+    +'<p class="mt-note">Sin castigo: escúchalo entero o toca Seguir cuando quieras.</p>'
+    +'<div class="playdock"><button class="btn gold" id="mtGo">Seguir ▸</button></div></div>';
+  const a=new Audio('maestro/'+item.file); a.preload='auto'; MT.audio=a;
+  const playBtn=document.getElementById('mtPlay'), bar=document.getElementById('mtBar'), cur=document.getElementById('mtCur'), goBtn=document.getElementById('mtGo');
+  const setIcon=()=>{ playBtn.textContent=a.paused?'▶':'⏸'; };
+  playBtn.addEventListener('pointerdown',e=>{ e.preventDefault(); if(a.paused){ const pr=a.play(); if(pr&&pr.catch)pr.catch(()=>{}); } else a.pause(); setIcon(); });
+  a.addEventListener('play',setIcon); a.addEventListener('pause',setIcon);
+  a.addEventListener('timeupdate',()=>{ if(a.duration&&isFinite(a.duration))bar.style.width=(a.currentTime/a.duration*100)+'%'; cur.textContent=mtFmt(a.currentTime); });
+  a.addEventListener('ended',()=>{ setIcon(); bar.style.width='100%'; goBtn.classList.add('attn'); });
+  a.addEventListener('error',()=>{ cur.textContent='audio no disponible'; });
+  goBtn.addEventListener('pointerdown',()=>{ sfxPop(); mtClose(); },{once:true});
+}
+function mtClose(){
+  if(!MT.open)return; MT.open=false;
+  if(MT.audio){ try{ MT.audio.pause(); }catch(e){} MT.audio=null; }
+  if(ses&&ses.t0) ses.t0+=Date.now()-MT.openedAt; // lo escuchado no come el reloj de la sesión
+  mtJustClosed=true;
+  next();
+}
 function next(){
   clearInterval(timer); locked=false;
   if(qi>=queue.length){ chest(); return; }
+  if(mtMaybe())return; // Toque del Maestro: la ronda queda en espera hasta cerrar la tarjeta
   const r=queue[qi];
   if(ses&&qi===4&&!ses.midDone){ ses.midDone=true; // mitad de partida: una sola vez, con lo que va de verdad
     setTimeout(()=>{ if(!ses)return;
