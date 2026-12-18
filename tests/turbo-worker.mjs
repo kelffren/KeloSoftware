@@ -151,7 +151,7 @@ handlers.activate({ waitUntil: p => { activation = p; } });
 await activation;
 assert.equal(await meta('ready'), null);
 assert.equal(await meta('previous'), null);
-assert.equal(await meta('generation'), '2026-12-14-sin-portada-1');
+assert.equal(await meta('generation'), '2026-12-18-panel-nuevo-1');
 console.log('Purga de generación al activar PASS');
 
 // Tras la purga, navegar sirve de red y stagea la versión vigente en segundo plano.
