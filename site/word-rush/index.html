@@ -229,8 +229,8 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .casi{text-align:center;font-size:17px;font-weight:800;color:#C2570B;margin:14px 0 0}
 .chest{font-size:72px;text-align:center;cursor:pointer;min-height:88px;display:flex;align-items:center;justify-content:center;animation:chestbob 1.6s ease-in-out infinite}
 @keyframes chestbob{50%{transform:translateY(-6px)}}
-.flyxp{position:fixed;font-weight:900;color:#1D7A4F;font-size:24px;pointer-events:none;z-index:60;animation:fly .9s ease-out forwards}
-@keyframes fly{to{transform:translateY(-80px) scale(1.2);opacity:0}}
+.flyxp{position:fixed;font-weight:900;color:#1D7A4F;font-size:22px;pointer-events:none;z-index:60;background:#fff;border:2px solid #2F9E6E;border-radius:999px;padding:4px 14px;box-shadow:0 6px 18px rgba(22,26,33,.18);white-space:nowrap;transform:translate(-50%,-100%);animation:fly .9s ease-out forwards}
+@keyframes fly{0%{opacity:1}60%{opacity:1}to{transform:translate(-50%,-100%) translateY(-56px) scale(1.08);opacity:0}}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50}
 .shakewrap{animation:shake .35s}
 .foot{color:#6E6752;font-size:12px;text-align:center;margin-top:26px;line-height:1.6}
@@ -387,7 +387,7 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .card.fit.resultcard .playdock>.btn{min-height:44px;padding:10px;margin:0}
 .card.fit.resultcard #prize .scene{flex:none;padding:10px 12px;margin:6px 0}
 .card.fit.resultcard #prize .btn{min-height:44px;padding:10px;margin-top:6px}
-</style></head><body>
+</style><link rel="stylesheet" href="kelo-motion.css?v=aaa1"></head><body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="wrap">
 <div class="chrome">
@@ -749,7 +749,11 @@ function burst(x,y,n,big){ const cols=['#FFD43B','#2ee6a8','#ff8a3d','#a78bfa','
     fc.fillStyle=p.c; fc.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62); fc.restore(); }
   requestAnimationFrame(loopFx); })();
 function flyXP(txt,x,y){ const d=document.createElement('div'); d.className='flyxp'; d.textContent=txt;
-  d.style.left=(x-30)+'px'; d.style.top=(y-10)+'px'; document.body.appendChild(d);
+  // Nace ENCIMA del toque, como pastilla sólida legible — nunca desvanecido
+  // dentro de la tarjeta acertada (solape cazado por el fundador, 2026-12-18).
+  const cx=Math.min(Math.max(x||innerWidth/2,70),innerWidth-70);
+  const cy=Math.min(Math.max((y||innerHeight/2)-44,64),innerHeight-90);
+  d.style.left=cx+'px'; d.style.top=cy+'px'; document.body.appendChild(d);
   setTimeout(()=>d.remove(),920); }
 // ---- Kelffren ANIMADO: el fundador es el protagonista, VIVO (v7.0) ----
 // No es una foto moviéndose con CSS: son clips y pósters animados generados
@@ -983,6 +987,26 @@ document.addEventListener('pointerdown',()=>{ kfWarm(['saludo','piensa','celebra
 // ---- Utilidades ----
 function shuffle(a){ return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); }
 function others(w,n){ return shuffle(W.filter(x=>x!==w)).slice(0,n||3); }
+// DE OÍDO (corrección 2026-12-18): distractores PARECIDOS en sonido/escritura,
+// no al azar. Misma idea que similarWords del motor learn (0,6 edición de la
+// palabra + 0,25 prefijo común + 0,15 fonética), sobre el formato array de W.
+// Si hay menos de n parecidas, completa con others() para no romper la ronda.
+function lev(a,b){ const m=a.length,n=b.length; if(!m)return n; if(!n)return m;
+  let prev=Array.from({length:n+1},(_,j)=>j),cur=new Array(n+1);
+  for(let i=1;i<=m;i++){ cur[0]=i; for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); [prev,cur]=[cur,prev]; }
+  return prev[n]; }
+function similarOthers(w,n){ n=n||3;
+  const wa=String(w[0]).toLowerCase(), scored=[];
+  for(const x of W){ if(x===w)continue; const wb=String(x[0]).toLowerCase(); if(!wb||wb===wa)continue;
+    const maxLen=Math.max(wa.length,wb.length); let prefix=0;
+    while(prefix<Math.min(wa.length,wb.length)&&wa[prefix]===wb[prefix])prefix++;
+    const edit=1-lev(wa,wb)/maxLen;
+    const phon=(w[1]&&x[1])?1-lev(String(w[1]).toLowerCase(),String(x[1]).toLowerCase())/Math.max(w[1].length,x[1].length):0;
+    const s=0.6*edit+0.25*(prefix/maxLen)+0.15*phon; if(s>0.25)scored.push({x,s}); }
+  scored.sort((a,b)=>b.s-a.s);
+  const chosen=shuffle(scored.slice(0,Math.max(n*3,n)).map(o=>o.x)).slice(0,n);
+  if(chosen.length<n)for(const x of others(w,n*2)){ if(chosen.length>=n)break; if(!chosen.includes(x))chosen.push(x); }
+  return chosen; }
 function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 // Bloque protagonista reutilizable: ESCRITURA correcta grande + fonética española debajo.
 function wordHead(w){ return '<div class="wordhead"><div class="word">'+w[0].toUpperCase()
@@ -1180,7 +1204,7 @@ function startSession(word){
 function hudGame(){
   return '<div class="hud"><button class="exitgame" id="exitGame" aria-label="Salir a Inicio">✕</button><span class="lives" aria-label="'+hearts+' vidas">'+'❤️'.repeat(hearts)+'🖤'.repeat(Math.max(0,3-hearts))+'</span>'
     +'<span class="combo'+(combo>=3?' hot':'')+'" id="combo" style="visibility:'+(combo>1?'visible':'hidden')+'">🔥 COMBO ×'+combo+'</span>'
-    +'<span>⭐ '+score+'</span></div>'
+    +'<span id="hudScore">⭐ '+score+'</span></div>'
     +'<div class="pacechip" id="paceChip">'+paceLabel()+'</div>'
     +'<div class="timer"><i id="tbar" style="width:100%"></i></div>';
 }
@@ -1272,6 +1296,7 @@ function answer(ok,why,x,y,timedOut,precounted){
     // factor: quien juega con más aire no gana más puntos por tiempo regalado.
     const pts=10*combo+Math.round((1-frac)*(PACE_BASE[cardKind]||10));
     score+=pts; S.xp+=pts; combo++;
+    const hs=document.getElementById('hudScore'); if(hs)hs.textContent='⭐ '+score; // el contador del HUD se mueve con el XP real (antes se quedaba en 0)
     sfxGood(combo);
     if(combo===3||combo===5||combo===8){ sfxComboUp();
       flyXP('🔥 COMBO ×'+combo,innerWidth/2,innerHeight*0.32); burst(innerWidth/2,innerHeight*0.32,42,true); }
@@ -1303,11 +1328,15 @@ function answer(ok,why,x,y,timedOut,precounted){
 function renderRound(r){
   const w=r.w, os=others(w,3); try{window.KeloArbolBus?.registrarVista(w[0],'Word Rush')}catch(e){}
   if(r.type==='listen'){
-    const opts=shuffle([w,...os]); const ok=opts.indexOf(w);
-    roundShell(kfPick('escucha'),'Escucha… ¿qué palabra oíste? 👂','Toca rápido, el combo paga más',
+    // DE OÍDO corregido (2026-12-18): opciones SOLO con la palabra escrita —
+    // sin fonética ni significado antes de responder (eso lo regalaba por
+    // lectura) — y distractores parecidos en sonido, no al azar.
+    const opts=shuffle([w,...similarOthers(w,3)]); const ok=opts.indexOf(w);
+    roundShell(kfPick('escucha'),'Escucha… ¿qué palabra oíste? 👂','La escritura aparece al responder',
       '<div class="kicker">👂 DE OÍDO</div>'
       +'<button class="btn green" id="hear">🔊 Escuchar</button>'
-      +optionsHTML(opts.map(o=>optLabel(o,true))));
+      +'<div class="q" style="text-align:center">¿Qué palabra oíste? La escritura aparece al responder.</div>'
+      +optionsHTML(opts.map(o=>'<span class="opt-word">'+esc(o[0])+'</span>')));
     setTimeout(()=>speakWord(w,false),200);
     document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,false);});
     bindOptions(opts,ok,'Era <b>'+w[0].toUpperCase()+'</b> · '+w[1]+' = '+w[2]+'.');
@@ -1514,5 +1543,5 @@ if(PROMISED&&!new URLSearchParams(location.search).has('prueba'))startSession(PR
 // visibilidad para pausarlo fuera de pantalla (en los renders siguientes lo
 // hace kfSet al crear cada video).
 kfMountScene();
-</script><script src="../prueba-45.js?v=1" data-juego="Word Rush" data-inicio="#play" data-inicio2="#go" data-completo="./" data-resultado="#xplabel"></script>
+</script><script src="kelo-sound.js?v=aaa1"></script><script src="kelo-aaa.js?v=aaa1"></script><script src="../prueba-45.js?v=1" data-juego="Word Rush" data-inicio="#play" data-inicio2="#go" data-completo="./" data-resultado="#xplabel"></script>
 </body></html>
