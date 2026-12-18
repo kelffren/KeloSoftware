@@ -339,14 +339,34 @@ function timeRush(){mountGame('timerush','./time-rush/','TimeRush')}
 function wordRush(){mountGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word')}
 function keloTok(){mountGame('tiktok','./tiktok/?v=tok-15','KELO TikTok',' is-tiktok')}
 const games=new Map();
+let keloSwBuild='';
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
+ if(e.data?.type!=='KELO_READY'||!e.data.commit)return;
+ keloSwBuild=e.data.commit;
+ for(const wrap of games.values()){
+  if(wrap.dataset.keloBuild===e.data.commit)continue;
+  const frame=wrap.querySelector('iframe');
+  if(!frame)continue;
+  if(box.contains(wrap))wrap.dataset.keloStale='1';
+  else{frame.src=frame.src;wrap.dataset.keloBuild=e.data.commit}
+ }
+});
 function mountGame(id,src,title,extra=''){
  scroller.classList.add('knw-fill');
  if(!games.has(id))preloadGame(id,src,title,extra);
- box.append(games.get(id));
+ const wrap=games.get(id);
+ if(wrap.dataset.keloStale){
+  const frame=wrap.querySelector('iframe');
+  if(frame)frame.src=frame.src;
+  delete wrap.dataset.keloStale;
+  wrap.dataset.keloBuild=keloSwBuild||document.querySelector('meta[name=kelo-build]')?.content||'';
+ }
+ box.append(wrap);
 }
 function preloadGame(id,src,title,extra=''){
  if(games.has(id))return;
  const wrap=el('div',undefined,'knw-game');
+ wrap.dataset.keloBuild=document.querySelector('meta[name=kelo-build]')?.content||'';
  const veil=el('div','Abriendo…','knw-veil');
  const frame=el('iframe',undefined,'knw-frame'+extra);
  frame.src=src;frame.title=title;frame.allow='autoplay; camera; microphone; encrypted-media; picture-in-picture';
