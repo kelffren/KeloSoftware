@@ -1,0 +1,43 @@
+{
+  "task": "20261217-muse-kelolingo-denso-34",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-denso-34-reparacion3",
+  "base": "c26ec6b31a949eec62b125986e49963759c09473",
+  "summary": "Ciclo 34 del bucle A1-C2 = Reparación 3 de la auditoría académica 2026-12-17 (nota 5,0/10), la última de las 3 reparaciones antes de avanzar unidades B2 nuevas: vocabulario honesto y denso + horas reales. (1) Contador MEDIDO en el contenido: wordFamily() + measuredVocabulary() cuentan solo lo que el alumno ve y practica (entradas, tokens únicos y familias por raíz simple, con familias nuevas por unidad/lección); se corrige la cifra inflada de «+128 familias por unidad B2»: lo medido tras esta reparación es U33 97 y U34 104 familias nuevas. (2) Densidad B2 real: +64 entradas nuevas en U33/U34 (8 por lección, elegidas de bolsa temática solo si su familia era nueva medida en ese punto del curso: facilitator, bottleneck, consensus, counteroffer, notary…); cada lección B2 queda con 40 entradas y >=22 familias nuevas medidas, y validateCourse lo convierte en PLANTILLA obligatoria (>=20 entradas y >=20 familias nuevas medidas por lección B2). Totales medidos: 1338 palabras únicas de entrada, 408 frases, 1266 tokens distintos, 1169 familias, 136 lecciones, 1534 ejercicios. (3) Horas honestas: LEVELS ya no disfraza la meta Cambridge de contenido: hours/gameHours = horas reales del juego por nivel (A1 8, A2 8, B1 9,6, B2 1,6, C1/C2 0; total juego 27,2 h) y cambridgeHours separado (100/200/400/600/800/1100 acumuladas del ecosistema); C2 entra en LEVELS como meta todavía no jugable y no vendible. (4) Contador de horas por nivel en la app (Inicio): horas reales del juego por nivel, tus minutos en lecciones hechas, banco de podcast conectado (PODCAST_BANK 912 min únicos = 15,2 h, 45,6 h de exposición con 3 repasos, fuente BANCO-HORAS-PODCAST.md) y la meta por nivel, diciendo claro que el juego solo no llega a la meta. Render/main/css con versiones denso34/horas-1; lección sin scroll, presión y contador promedio intactos. Explicaciones para estúpidos en los textos nuevos. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono. Con las reparaciones 1, 2 y 3 cerradas con evidencia en el contenido real, el bucle retoma el avance normal: siguiente ciclo 35 = B2 Unidad 35 (quejas formales) con la plantilla completa.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-denso-34/"
+  ],
+  "changes": [
+    "site/lingo/content.mjs: measuredVocabulary/wordFamily/hoursStats/PODCAST_BANK jugables y medidos; +64 entradas de vocabulario nuevo en U33/U34 elegidas solo si su familia era nueva medida (U33 97 y U34 104 familias nuevas medidas, ya no +128 declaradas); LEVELS honesto (hours=gameHours reales: A1 8, A2 8, B1 9,6, B2 1,6, C1/C2 0; cambridgeHours separado 100-1100) y C2 en LEVELS; densityStats con families/tokens/byLevelHours; validateCourse bloquea lección B2 con <20 entradas o <20 familias nuevas medidas y LEVELS con horas != reales",
+    "site/lingo/render.mjs: densityHTML «Tu ruta de A1 a C2» con vocabulario medido (familias/tokens) y contador de horas por nivel (juego real por nivel, tus minutos, banco podcast y meta Cambridge)",
+    "site/lingo/kelolingo.css: filas del contador de horas (.kl-hours/.kl-hours-row)",
+    "site/lingo/main.mjs: content denso34, render horas-1",
+    "site/lingo/index.html: main denso34, css horas-1",
+    "tests 51/51 (1534 ejercicios, reparación 3 bloqueada por test)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "51/51 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-denso-33"
+  ],
+  "next": "Ciclo 35: B2 Unidad 35 (quejas formales) ya con plantilla completa (tipos B2 + Writing largo + SPEAK 1 min + densidad medida >=20 familias nuevas por lección); sin voz clon",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-18T02:08:25.000Z",
+  "previous": "e03d111c61595268f4937f10918aae417c1b31f618c4e04e354c60ed0c7473f2"
+}

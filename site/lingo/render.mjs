@@ -14,7 +14,7 @@ import * as P from './pressure.mjs?v=presion-1';
 import { companionHTML, reactionFor } from './companion.mjs';
 import { icon } from './icons.mjs';
 import { offerCardHTML } from './offer.mjs';
-import { LEVELS, LEVEL_GATES, densityStats, ALL_EXAM_EXERCISES, ALL_GATE_EXERCISES } from './content.mjs?v=city-1';
+import { LEVELS, LEVEL_GATES, densityStats, hoursStats, ALL_EXAM_EXERCISES, ALL_GATE_EXERCISES } from './content.mjs?v=city-1';
 
 /** Insignia de nivel visible en ruta, inicio y lección (orden fundador: clasificar cada lección). */
 export const levelBadgeHTML = level => `<span class="kl-level" aria-label="Nivel ${esc(level || 'A1')}">${esc(level || 'A1')}</span>`;
@@ -22,9 +22,14 @@ export const levelBadgeHTML = level => `<span class="kl-level" aria-label="Nivel
 /** Tarjeta de densidad: ruta A1→C1 y lo que ya hay dentro, sin promesas garantizadas. */
 export function densityHTML(course, state) {
   const d = densityStats(course);
+  const hs = hoursStats(course);
   const done = Object.keys(state.lessonsDone || {}).length;
   const chips = LEVELS.map(l => `<span class="kl-route-chip${d.byLevel[l.id] ? ' is-live' : ''}"><b>${l.id}</b><small>${l.name}</small></span>`).join('<span class="kl-route-arrow" aria-hidden="true">→</span>');
-  return `<div class="kl-card kl-density"><h3>Tu ruta de A1 a C1</h3><div class="kl-route">${chips}</div><p class="kl-muted">Hoy dentro hay <b>${d.words} palabras</b>, <b>${d.phrases} frases</b> y <b>${d.lessons} lecciones</b> (${done} hechas por ti). Cada semana entra más. La ruta completa pide practicar fuerte cada día: la app, el directo y hablar en voz alta. Sin atajos mágicos, pero con camino claro.</p></div>`;
+  const hoursRows = LEVELS.filter(l => hs.byLevel[l.id] || l.cambridgeHours).map(l => {
+    const real = hs.byLevel[l.id]?.gameHours || 0;
+    return `<div class="kl-hours-row"><b>${l.id}</b><span>${real} h en el juego</span><span>meta con podcast, directo y hablar: ${l.cambridgeHours} h</span></div>`;
+  }).join('');
+  return `<div class="kl-card kl-density"><h3>Tu ruta de A1 a C2</h3><div class="kl-route">${chips}</div><p class="kl-muted">Hoy dentro hay <b>${d.words} palabras</b>, <b>${d.phrases} frases</b> y <b>${d.lessons} lecciones</b> (${done} hechas por ti). Vocabulario medido en el contenido, sin inflar: <b>${d.families} familias</b> y <b>${d.tokens} palabras distintas</b> que sí ves y practicas.</p><div class="kl-hours"><h4>Tus horas por nivel (contador honesto)</h4>${hoursRows}<p class="kl-muted">Llevas unas <b>${done * 12} min de juego</b> en lecciones hechas. Banco de podcast KELO: <b>${hs.bank.uniqueHours} h únicas</b> (${hs.bank.exposureHours} h con 3 repasos en días distintos) que se suman escuchando y respondiendo; escuchar sin responder cuenta la mitad. El juego solo no llega a la meta de Cambridge: la ruta completa es juego + podcast + directo + hablar cada día. Sin atajos mágicos, pero con camino claro.</p></div></div>`;
 }
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
