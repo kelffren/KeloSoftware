@@ -13,6 +13,7 @@ import {AI_SCENES} from '../shared/kelo-cinematic/src/engine.mjs';
 import {playSpeech,unlockAudio} from '../shared/kelo-visual/src/speech.js';
 import {mediaScreen} from './media-ui.mjs';
 import {tutorScreen} from './tutor-ui.mjs';
+import {maybeAutoCall} from './kelffren-call-ui.mjs';
 import {coursePercent,resumeLesson} from './learning-tools.mjs';
 import {practiceScreen,achievementScreen,reflectionPanel,authorScreen} from './tools-ui.mjs';
 import {original} from './original.mjs';
@@ -384,7 +385,7 @@ function render(){
  else if(view==='achievements')achievementScreen(box,state,courses);
  else if(view==='author')authorScreen(box,storage);
  else if(view==='media')mediaScreen(box,storage);
- else if(view==='tutor')tutorScreen(box,courses,state);
+ else if(view==='tutor')tutorScreen(box,courses,state,undefined,undefined,{onStartLesson:plan=>openGanarMasDay(plan.firstLesson.day),onOpenTutor:()=>show('tutor')});
  else review(state,stats);
  top();
  seal(view);
@@ -512,6 +513,8 @@ courses=validateCatalog(original);
 if(requestedView==='ganar-mas')openGanarMas();
 else render();
 lockTabs(false);
+/* Llamada de Kelffren (Rozum): automatica max. 1/dia, solo si no hay plan de hoy y el ajuste lo permite. */
+try{maybeAutoCall({onStartLesson:plan=>openGanarMasDay(plan.firstLesson.day),onOpenTutor:()=>show('tutor')})}catch{/* sin almacenamiento: no se llama */}
 const warm=()=>{preloadGame('timerush','./time-rush/','TimeRush','');preloadGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word');preloadGame('tiktok','./tiktok/?v=tok-15','KELO TikTok',' is-tiktok')};
 if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:700});
 else setTimeout(warm,300);
