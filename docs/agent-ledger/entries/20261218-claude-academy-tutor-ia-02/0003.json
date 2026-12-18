@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "task": "20261218-claude-academy-tutor-ia-02",
+  "seq": 3,
+  "time": "2026-12-18T07:38:59Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "5dd1fc2ea6a084ae37a631f433452227c414eba3416f051b1b99c71ec80d64e1",
+  "branch": "agent/claude/academy-tutor-ia-v2",
+  "base": "053e764fa2d7f90d323b2912e2b5f8e519d34e28",
+  "summary": "Tutor IA nativo de Academy implementado y probado sobre main actual; PR #754 listo para fusionar. La verificación del despliegue en producción (Pages + Render) y la consulta real a proveedor se hacen justo tras el merge y se anotan en la memoria operativa; no se declaran hechas aquí.",
+  "paths": [
+    "src/ai-gateway/academy-tutor.mjs",
+    "src/ai-gateway/sales-coach.mjs",
+    "src/ai-gateway/agent-loop.mjs",
+    "server.mjs",
+    "site/academy/tutor-ui.mjs",
+    "site/academy/style.css",
+    "tests/academy-tutor.test.mjs",
+    "tests/ai-stream-memory.test.mjs",
+    ".github/workflows/inbox-ci.yml",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-AI-ARCHITECTURE.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/agent-ledger/entries/20261218-claude-academy-tutor-ia-02/"
+  ],
+  "changes": [
+    "Ruta educativa /academy-api/tutor/chat, /chat-stream y /status con auth de estudiante reutilizando el coach existente (mismo commit de rama, ver UPDATE 0002)",
+    "freeChat con canal interno de servidor y agentContext con instrucción propia; q.coachAdmin intacto",
+    "Agente educativo con 8 herramientas exclusivas y evaluación en servidor; cuota KELO_TUTOR_DAILY y fallback a guía local",
+    "tutor-ui conversacional directo con streaming, Detener, historial opt-in y esfera dorada CSS/SVG; CI ampliada; documentación actualizada"
+  ],
+  "undone": [
+    "PR #752 (tarea 01, base atrasada) cerrado sin fusionar y sustituido por el PR #754 de esta tarea"
+  ],
+  "tests": [
+    {
+      "command": "CI de GitHub, run Inbox CI 50249578818 sobre el head del PR #754",
+      "result": "PASS",
+      "evidence": "124 pass / 1 fail en el log oficial; el único fail es 'catálogo de jefes' (rpg-fase2), preexistente en main (los runs de Inbox CI sobre main 053e764f y d675390e también terminan en failure por la misma causa). Las 11 pruebas del tutor y la del canal interno de freeChat figuran 'ok' en el log."
+    },
+    {
+      "command": "node --test (conjuntos afectados, local)",
+      "result": "PASS",
+      "evidence": "106 pruebas, 105 PASS; único FAIL preexistente en main prístino: 'la página Cinematic English comparte el estado de Academy'."
+    },
+    {
+      "command": "Chromium headless 390x844, Academy de esta base",
+      "result": "PASS",
+      "evidence": "Tutor renderiza sin errores: esfera dorada, 5 acciones rápidas, modo local honesto sin sesión. Capturas tutor-mobile-v2.png / tutor-mobile-chat.png."
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Fusionar PR #754, verificar despliegue en producción (URL pública de Academy con el tutor nuevo, ruta del tutor en Render respondiendo 401 sin token y service worker por hash) y anotar el resultado en docs/PROJECT_MEMORY.md. Pendientes declarados: consulta real a proveedor autorizado con sesión real, pase de emoción del fundador en iPhone e integración Fase 5 con juegos."
+}

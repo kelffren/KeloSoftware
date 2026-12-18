@@ -1,5 +1,6 @@
 import {createApiVault,createVaultCipher,mountApiVault} from './src/ai-gateway/api-vault.mjs';
 import {mountSalesCoach} from './src/ai-gateway/sales-coach.mjs';
+import {mountAcademyTutor} from './src/ai-gateway/academy-tutor.mjs';
 import {mountToolBridge} from './src/ai-gateway/tool-bridge.mjs';
 import {mountComputerPower} from './src/computer-power.mjs';
 import {mountRemoteDesk} from './src/remote-desk.mjs';
@@ -124,7 +125,11 @@ const vaultWrite=async(method,query,body)=>{const r=await fetch(SUPABASE_URL+'/r
 const vault=createApiVault({cipher:createVaultCipher(ADMIN_KEY),store:{read:q=>store('api_vault',q),insert:b=>vaultWrite('POST','',b),update:(q,b)=>vaultWrite('PATCH',q,b),remove:q=>vaultWrite('DELETE',q)}});
 mountApiVault(app,{vault,lookupUser:vaultLookup,ownerId:process.env.COMPUTER_OWNER_ID});
 const toolBridge=mountToolBridge(app,{ownerId:process.env.COMPUTER_OWNER_ID,agentHash:process.env.COMPUTER_AGENT_HASH,lookupUser:vaultLookup});
-mountSalesCoach(app,{lookupUser:vaultLookup,loadVaultConfig:()=>vault.config(),toolBridge});
+const {coach}=mountSalesCoach(app,{lookupUser:vaultLookup,loadVaultConfig:()=>vault.config(),toolBridge});
+// KELO Academy tutor: ruta educativa autenticada para cualquier estudiante (sin
+// kelo_admin), reutilizando el mismo coach/motor y sus cuotas. Ver
+// src/ai-gateway/academy-tutor.mjs.
+mountAcademyTutor(app,{lookupUser:vaultLookup,coach});
 mountComputerPower(app,{agentHash:process.env.COMPUTER_AGENT_HASH,ownerId:process.env.COMPUTER_OWNER_ID,lookupUser:async token=>{
  const r=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_SERVICE_KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)});
  return r.ok?r.json():null;
