@@ -535,3 +535,10 @@ h3{margin-top:1.35em;color:#3d2f0a;letter-spacing:.01em}
 .respuesta{padding-top:1.15rem}
 .respuesta::before{content:"";display:block;width:3.2rem;height:3px;background:#c9a227;border-radius:2px;margin-bottom:.7rem}
 @media(prefers-reduced-motion:reduce){.respuesta{transition:none}}
+
+/* Pasada de diseno 37 (2026-12-18): la pronunciación de cada
+   frase va en pastilla cálida suave, como las guías de
+   pronunciación de SpanishDict/Babbel: se lee de un vistazo
+   sin pelear con la frase en inglés; solo CSS. */
+.pron{display:inline-block;background:#fdf3d7;border-radius:999px;padding:.08rem .5rem}
+@media(prefers-reduced-motion:reduce){.pron{transition:none}}
