@@ -24,6 +24,9 @@ import {mountNavigationWheel} from './navigation-wheel.mjs?v=instant-1';
 const $=s=>document.querySelector(s), box=$('#content'), status=$('#status'), scroller=$('#scroll');
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
 const store=createStore(storage);
+const KELO_BUILD=document.querySelector('meta[name=kelo-build]')?.content||'';
+const gameSrc=(path,build=KELO_BUILD)=>build?path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build):path;
+const refreshGameFrame=(frame,build)=>{if(!frame)return;if(build){try{const url=new URL(frame.src);url.searchParams.set('v',build);frame.src=url.href;return}catch{}}frame.src=frame.src};
 /* Pantallas pesadas de «Inglés para Ganar Más»: se bajan al entrar al curso, no al abrir la academia. */
 let gmTok=0,gmUiMod,gmPlayerMod;
 const gmUi=()=>gmUiMod?Promise.resolve(gmUiMod):import('./ganar-mas-ui.mjs?v=cine5').then(m=>gmUiMod=m);
@@ -335,9 +338,9 @@ function enterTimeRush(modo='rush'){
   }catch{clearInterval(trModeTimer)}
  },350);
 }
-function timeRush(){mountGame('timerush','./time-rush/','TimeRush')}
-function wordRush(){mountGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word')}
-function keloTok(){mountGame('tiktok','./tiktok/?v=tok-15','KELO TikTok',' is-tiktok')}
+function timeRush(){mountGame('timerush',gameSrc('./time-rush/'),'TimeRush')}
+function wordRush(){mountGame('wordrush',gameSrc('../word-rush/'),'WordRush',' is-word')}
+function keloTok(){mountGame('tiktok',gameSrc('./tiktok/'),'KELO TikTok',' is-tiktok')}
 const games=new Map();
 let keloSwBuild='';
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
@@ -348,7 +351,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
   const frame=wrap.querySelector('iframe');
   if(!frame)continue;
   if(box.contains(wrap))wrap.dataset.keloStale='1';
-  else{frame.src=frame.src;wrap.dataset.keloBuild=e.data.commit}
+  else{refreshGameFrame(frame,e.data.commit);wrap.dataset.keloBuild=e.data.commit}
  }
 });
 function mountGame(id,src,title,extra=''){
@@ -357,7 +360,7 @@ function mountGame(id,src,title,extra=''){
  const wrap=games.get(id);
  if(wrap.dataset.keloStale){
   const frame=wrap.querySelector('iframe');
-  if(frame)frame.src=frame.src;
+  refreshGameFrame(frame,keloSwBuild||KELO_BUILD);
   delete wrap.dataset.keloStale;
   wrap.dataset.keloBuild=keloSwBuild||document.querySelector('meta[name=kelo-build]')?.content||'';
  }
@@ -535,7 +538,7 @@ else render();
 lockTabs(false);
 /* Llamada de Kelffren (Rozum): automatica max. 1/dia, solo si no hay plan de hoy y el ajuste lo permite. */
 try{maybeAutoCall({onStartLesson:plan=>openGanarMasDay(plan.firstLesson.day),onOpenTutor:()=>show('tutor')})}catch{/* sin almacenamiento: no se llama */}
-const warm=()=>{preloadGame('timerush','./time-rush/','TimeRush','');preloadGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word');preloadGame('tiktok','./tiktok/?v=tok-15','KELO TikTok',' is-tiktok')};
+const warm=()=>{preloadGame('timerush',gameSrc('./time-rush/'),'TimeRush','');preloadGame('wordrush',gameSrc('../word-rush/'),'WordRush',' is-word');preloadGame('tiktok',gameSrc('./tiktok/'),'KELO TikTok',' is-tiktok')};
 if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:700});
 else setTimeout(warm,300);
 (async()=>{
