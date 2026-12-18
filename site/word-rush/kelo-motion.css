@@ -1,0 +1,57 @@
+/* KELO MOTION ENGINE v1 — Word Rush AAA.
+   GPU (transform/opacity), springs tipo iOS, duraciones: micro 80-150ms,
+   acierto 200-350ms, transición 200-400ms, celebración 600-1200ms.
+   Intensidad 1-5 en body[data-intensity]. Movimiento reducido respetado. */
+:root{ --spring:cubic-bezier(.34,1.56,.64,1); --ease-out:cubic-bezier(.22,1,.36,1); }
+.btn,.opt,.tile,.navlink,.back{ transition:transform .12s var(--spring),box-shadow .15s var(--ease-out),background .15s; will-change:transform; }
+.btn:active,.opt:active,.tile:active{ transform:translateY(3px) scale(.98); box-shadow:0 1px 0 rgba(0,0,0,.18)!important; }
+.opt.ok{ animation:keloPop .3s var(--spring); }
+.opt.bad{ animation:keloShake .32s var(--ease-out); }
+@keyframes keloPop{ 0%{transform:scale(1)} 40%{transform:scale(1.06)} 100%{transform:scale(1)} }
+@keyframes keloShake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 60%{transform:translateX(5px)} }
+.card,.mission,.stage{ animation:keloIn .32s var(--ease-out); }
+@keyframes keloIn{ from{opacity:0;transform:translateY(10px) scale(.99)} to{opacity:1;transform:none} }
+.xpbar i,#tbar{ transition:width .35s var(--ease-out); }
+.word{ transition:text-shadow .2s,transform .2s; }
+body.speaking .word{ text-shadow:0 0 18px rgba(232,181,43,.55); transform:scale(1.02); }
+body.speaking .wordhead{ animation:keloPulse 0.9s ease-in-out infinite alternate; }
+@keyframes keloPulse{ from{filter:brightness(1)} to{filter:brightness(1.12)} }
+/* Personaje: respiración viva sobre el asset existente, sin deformarlo */
+#daniel{ animation:keloBreath 3.4s ease-in-out infinite; transform-origin:50% 90%; }
+@keyframes keloBreath{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.015) translateY(-2px)} }
+body[data-mood="celebra"] #daniel{ animation:keloBounce .7s var(--spring) 2; }
+@keyframes keloBounce{ 0%,100%{transform:translateY(0)} 40%{transform:translateY(-10px)} }
+body[data-mood="consuelo"] #daniel{ animation:keloNod 1s var(--ease-out); }
+@keyframes keloNod{ 0%,100%{transform:rotate(0)} 30%{transform:rotate(-2deg)} 60%{transform:rotate(2deg)} }
+/* Intensidad audiovisual 1-5 */
+body[data-intensity="2"] .wrap{ box-shadow:inset 0 0 60px rgba(232,181,43,.05); }
+body[data-intensity="3"] .wrap{ box-shadow:inset 0 0 80px rgba(232,181,43,.10); }
+body[data-intensity="3"] .combo.hot{ animation:keloPulse .5s infinite alternate; }
+body[data-intensity="4"] .wrap{ box-shadow:inset 0 0 110px rgba(232,181,43,.20); }
+body[data-intensity="4"] .btn.gold{ box-shadow:0 6px 24px rgba(232,181,43,.45); }
+body[data-intensity="5"] .wrap{ box-shadow:inset 0 0 130px rgba(64,156,255,.28); }
+body[data-intensity="5"] .btn.gold{ box-shadow:0 6px 28px rgba(64,156,255,.55); }
+body[data-intensity="5"] h1 span,body[data-intensity="5"] .combo.hot{ color:#3D9BFF; }
+/* Home compacta sin duplicados: 100dvh, JUGAR visible sin scroll */
+.wrap{ min-height:100dvh; display:flex; flex-direction:column; }
+#app{ flex:1; display:flex; flex-direction:column; justify-content:flex-start; }
+body.embedded .foot{ display:none; }
+body.embedded h1{ font-size:34px; margin:2px 0; }
+body.embedded .stage.hero{ transform:scale(.88); margin:-8px 0; }
+body.embedded .sub{ margin:2px 0 6px; font-size:14px; }
+.aaa-daily{ display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;font-weight:700;color:#5b5340; }
+.aaa-daily .dots{ letter-spacing:3px; color:#C99612; font-size:15px; }
+.aaa-reveal{ opacity:0; transform:translateY(8px); }
+.aaa-reveal.on{ opacity:1; transform:none; transition:opacity .3s var(--ease-out),transform .3s var(--spring); }
+.aaa-count{ font-variant-numeric:tabular-nums; }
+/* Panel de ajustes AAA */
+.aaa-gear{ border:none;background:#fff;border-radius:999px;width:38px;height:38px;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer; }
+.aaa-panel{ position:fixed;inset:auto 12px 12px 12px;z-index:60;background:#FFFDF6;border-radius:20px;box-shadow:0 18px 50px rgba(20,26,33,.3);padding:18px; }
+.aaa-panel h3{ margin:0 0 10px;font-size:17px; }
+.aaa-panel label{ display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;font-size:14px;margin:10px 0; }
+.aaa-panel input[type=range]{ flex:1; accent-color:#C99612; }
+.aaa-panel .row{ display:flex;gap:8px;margin-top:12px; }
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{ animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{ animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
