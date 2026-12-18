@@ -563,3 +563,5 @@ body > div[role="status"][style*="2147483000"]{background:linear-gradient(180deg
 @media (prefers-reduced-motion: reduce){.kl-ring.is-danger,.kl-tbar i.is-danger,.kl-lesson.is-danger .kl-challenge,.kl-chest-emoji,.kl-minus-heart{animation:none!important}.kl-avg-track i{transition:none}}
 
 .kl-reading{max-height:38dvh;overflow:auto;background:var(--paper,#fff8ea);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:16px;line-height:1.55;text-align:left}
+
+.kl-photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.kl-photo{background:var(--paper,#fff8ea);border:2px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;line-height:1.5}.kl-photo b{display:block;margin-bottom:4px}.kl-frames{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.kl-frame{border:2px dashed var(--line);border-radius:999px;padding:4px 10px;font-size:13px;background:var(--paper,#fff8ea)}

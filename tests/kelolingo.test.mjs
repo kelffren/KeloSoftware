@@ -4,7 +4,7 @@
 // el compañero Kelffren y los marcadores de marca en el render y el CSS.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, B2_TYPES, validateCourse, checkAnswer, normalizeAnswer, scoreSpeech, LEVELS, LEVEL_IDS, JARGON, densityStats, explanationText, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, examCoverage } from '../site/lingo/content.mjs';
+import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, B2_TYPES, validateCourse, checkAnswer, normalizeAnswer, scoreSpeech, scoreSpeakLong, LEVELS, LEVEL_IDS, JARGON, densityStats, explanationText, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, examCoverage } from '../site/lingo/content.mjs';
 import * as E from '../site/lingo/engine.mjs';
 import { reactionFor, CLIPS, LINES, companionHTML, clipUrls, alphaFormat, isSafariOrIOS, enhanceCompanions } from '../site/lingo/companion.mjs';
 import * as R from '../site/lingo/render.mjs';
@@ -19,10 +19,10 @@ const D = s => new Date(s);
 t('currículo válido: validateCourse sin problemas', () => {
   assert.deepEqual(validateCourse(), []);
 });
-t('34 unidades, 136 lecciones, 1530 ejercicios', () => {
+t('34 unidades, 136 lecciones, 1534 ejercicios', () => {
   assert.equal(COURSE.units.length, 34);
   assert.equal(ALL_LESSONS.length, 136);
-  assert.equal(ALL_EXERCISES.length, 1530);
+  assert.equal(ALL_EXERCISES.length, 1534);
 });
 t('ruta densa A1-C1: nivel en cada lección, explicación simple, densidad visible', () => {
   assert.deepEqual(LEVEL_IDS, ['A1','A2','B1','B2','C1']);
@@ -33,7 +33,7 @@ t('ruta densa A1-C1: nivel en cada lección, explicación simple, densidad visib
     assert.ok(explanationText(l).startsWith(`Nivel ${l.level}.`), `${l.id} texto de voz sin nivel`);
   }
   const d = densityStats();
-  assert.equal(d.lessons, 136); assert.ok(d.words >= 1274 && d.phrases >= 408 && d.exercises === 1530);
+  assert.equal(d.lessons, 136); assert.ok(d.words >= 1274 && d.phrases >= 408 && d.exercises === 1534);
   assert.equal(d.byLevel.A2, 40, 'A2 sin sus diez unidades'); assert.equal(COURSE.units[19].level, 'A2');
   assert.equal(d.byLevel.B1, 48, 'B1 sin sus doce unidades'); assert.equal(COURSE.units[31].level, 'B1'); assert.equal(COURSE.units[31].id, 'u32');
   assert.equal(d.byLevel.B2, 8, 'B2 sin sus dos primeras unidades'); assert.equal(COURSE.units[32].level, 'B2'); assert.equal(COURSE.units[32].id, 'u33'); assert.equal(COURSE.units[33].level, 'B2'); assert.equal(COURSE.units[33].id, 'u34');
@@ -48,7 +48,7 @@ t('los 10 tipos de ejercicio existen y aparecen en cada lección', () => {
   for (const l of ALL_LESSONS) {
     const types = new Set(l.exercises.map(e => e.type));
     for (const type of EXERCISE_TYPES) assert.ok(types.has(type), `${l.id} sin tipo ${type}`);
-    assert.equal(l.exercises.length, l.level === 'B2' ? (l.id.endsWith('l4') ? 19 : 14) : 11);
+    assert.equal(l.exercises.length, l.level === 'B2' ? (l.id.endsWith('l4') ? 20 : l.id.endsWith('l3') ? 15 : 14) : 11);
   }
 });
 t('cada ejercicio es resoluble con su propia respuesta correcta', () => {
@@ -65,7 +65,7 @@ t('cada ejercicio es resoluble con su propia respuesta correcta', () => {
   }
 });
 t('reparación B2 (auditoría 2026-12-17): tipos reales en U33/U34, no solo texto', () => {
-  assert.deepEqual(B2_TYPES, ['OPEN_CLOZE', 'WORD_FORM', 'TRANSFORM', 'READ_LONG']);
+  assert.deepEqual(B2_TYPES, ['OPEN_CLOZE', 'WORD_FORM', 'TRANSFORM', 'READ_LONG', 'WRITE_LONG', 'SPEAK_LONG']);
   const b2 = ALL_LESSONS.filter(l => l.level === 'B2');
   assert.equal(b2.length, 8);
   for (const l of b2) {
@@ -84,6 +84,36 @@ t('reparación B2 (auditoría 2026-12-17): tipos reales en U33/U34, no solo text
     assert.ok(wc >= 180 && wc <= 250, `${uid} lectura de ${wc} palabras fuera de 180-250`);
     for (const e of reads) assert.ok(checkAnswer(e, e.options.findIndex(o => o.correct)), `${e.id} lectura no resoluble`);
   }
+});
+t('reparación 2 B2 (auditoría 2026-12-17): Writing largo puntuado + Speaking 1 min en cada unidad B2', () => {
+  for (const uid of ['u33', 'u34']) {
+    const writes = ALL_EXERCISES.filter(e => e.type === 'WRITE_LONG' && e.lessonId.startsWith(uid));
+    assert.equal(writes.length, 1, `${uid} sin su Writing largo de unidad`);
+    const w = writes[0];
+    assert.equal(w.writeCheck.minWords, 140, `${w.id} sin writeCheck de 140 (el de las puertas)`);
+    const wc = w.answer.split(/\s+/).filter(Boolean).length;
+    assert.ok(wc >= 140 && wc <= 190, `${w.id} ejemplo de ${wc} palabras fuera de 140-190`);
+    assert.ok(checkAnswer(w, w.answer), `${w.id} no acepta su ejemplo completo`);
+    assert.ok(!checkAnswer(w, 'Dear team, the meeting was good and we talked about the agenda.'), `${w.id} acepta un texto corto`);
+    const missing = w.answer.replace(new RegExp(w.writeCheck.must[0], 'i'), 'thing');
+    assert.ok(!checkAnswer(w, missing), `${w.id} acepta un texto sin una palabra obligada`);
+    const speaks = ALL_EXERCISES.filter(e => e.type === 'SPEAK_LONG' && e.lessonId.startsWith(uid));
+    assert.equal(speaks.length, 1, `${uid} sin su Speaking de 1 minuto de unidad`);
+    const s = speaks[0];
+    assert.ok(s.photoA && s.photoB && s.photoA !== s.photoB, `${s.id} sin dos fotos distintas que comparar`);
+    assert.equal(s.speakCheck.seconds, 60, `${s.id} sin su minuto`);
+    assert.equal(s.frames.length, 5, `${s.id} sin sus 5 marcos`);
+    const swc = s.answer.split(/\s+/).filter(Boolean).length;
+    assert.ok(swc >= 90 && swc <= 140, `${s.id} guion de ${swc} palabras fuera de ~1 minuto`);
+    assert.equal(scoreSpeakLong(s, s.answer), 1, `${s.id} su ejemplo no cubre los 5 marcos`);
+    assert.ok(checkAnswer(s, s.answer), `${s.id} no acepta su ejemplo hablado`);
+    assert.ok(checkAnswer(s, true), `${s.id} la vía manual (sin micrófono) debe contar, como en SPEAK`);
+    assert.ok(!checkAnswer(s, 'hello good morning'), `${s.id} acepta hablar sin comparar fotos`);
+  }
+  const html = R.exerciseHTML(ALL_EXERCISES.find(e => e.type === 'SPEAK_LONG'), {});
+  assert.ok(html.includes('Foto A') && html.includes('Foto B') && html.includes('kl-frames'), 'SPEAK_LONG sin fotos ni marcos en pantalla');
+  const whtml = R.exerciseHTML(ALL_EXERCISES.find(e => e.type === 'WRITE_LONG'), {});
+  assert.ok(whtml.includes('write-input') && whtml.includes('140'), 'WRITE_LONG sin caja de texto largo ni mínimo visible');
 });
 t('ORDER se resuelve reconstruyendo la frase desde los tokens', () => {
   for (const ex of ALL_EXERCISES.filter(e => e.type === 'ORDER')) {

@@ -7,9 +7,9 @@
 // alta (archivo de la KELO Audio Library o TTS robusto) en ese mismo momento.
 
 import * as City from './city.mjs?v=city-1';
-import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs?v=denso32';
+import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, scoreSpeakLong, explanationText } from './content.mjs?v=denso33';
 import * as E from './engine.mjs?v=city-1';
-import * as R from './render.mjs?v=b2tipos-1';
+import * as R from './render.mjs?v=b2largos-1';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio, stopVoice } from './audio.mjs?v=voice-1';
 import { icon } from './icons.mjs';
@@ -18,7 +18,7 @@ import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xp
 import { placementQuestions, placementResult } from './onboarding.mjs';
 import { track as trackEvent } from './offer.mjs';
 import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=pack-12'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
-import * as P from './pressure.mjs?v=presion-2'; // Presión + contador promedio (2026-12-17)
+import * as P from './pressure.mjs?v=presion-3'; // Presión + contador promedio (2026-12-17)
 
 const root = document.getElementById('app');
 // Dentro de Academy (iframe ?embed=1) la barra de Lingo pasa arriba para no apilar dos docks inferiores.
@@ -226,10 +226,11 @@ function answerReady() {
   const ex = currentExercise(); if (!ex) return false;
   const ui = session.ui;
   if (ex.type === 'SELECT' || ex.type === 'ASSIST' || ex.type === 'LISTEN_SELECT' || ex.type === 'FILL' || ex.type === 'TRUE_FALSE' || ex.type === 'READ_LONG') return ui.selected != null;
+  if (ex.type === 'WRITE_LONG') return (ui.typed || '').split(/\s+/).filter(Boolean).length >= (ex.writeCheck?.minWords || 140);
   if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE' || ex.type === 'OPEN_CLOZE' || ex.type === 'WORD_FORM' || ex.type === 'TRANSFORM') return !!(ui.typed || '').trim();
   if (ex.type === 'ORDER') return (ui.order || []).length === ex.tokens.length;
   if (ex.type === 'MATCH') return Object.keys(ui.matched || {}).length === ex.pairs.length;
-  if (ex.type === 'SPEAK') return ui.spoke === true;
+  if (ex.type === 'SPEAK' || ex.type === 'SPEAK_LONG') return ui.spoke === true;
   return false;
 }
 // --- Presión 2026-12-17: cuenta atrás adaptativa + contador promedio ---
@@ -302,7 +303,7 @@ function paintExercise(feedback = null) {
   const pressureBlock = pressureEligible()
     ? R.averageHTML(session.target.secs) + (teach ? R.teachHTML(lesson) : feedback ? '' : R.pressureHTML(secs, { heartAtStake: P.heartAtStake(session) }))
     : '';
-  const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check${ready ? '' : ' is-wait'}" data-action="check">${ready ? 'Comprobar' : ex.type === 'SPEAK' ? 'Dilo en voz alta' : ex.type.endsWith('_WRITE') ? 'Escribe la respuesta' : ex.type === 'ORDER' ? 'Ordena las palabras' : ex.type === 'MATCH' ? 'Forma las parejas' : 'Elige una respuesta'}</button></div>`;
+  const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check${ready ? '' : ' is-wait'}" data-action="check">${ready ? 'Comprobar' : ex.type === 'SPEAK' || ex.type === 'SPEAK_LONG' ? 'Dilo en voz alta' : ex.type.includes('WRITE') ? 'Escribe la respuesta' : ex.type === 'ORDER' ? 'Ordena las palabras' : ex.type === 'MATCH' ? 'Forma las parejas' : 'Elige una respuesta'}</button></div>`;
   show(`${R.auroraHTML()}<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}${pressureBlock}${R.comboMeterHTML(session.combo)}<div class="kl-lesson-body">${session.memory || textMode ? '' : companion}${tip}<div class="kl-challenge">${R.exerciseHTML(ex, { ...session.ui, textMode: textMode || session.ui.usedText })}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
   paintAvg();
   if (secs) { session.bonusSecs = 0; startPressure(secs); } else stopPressure();
@@ -356,7 +357,7 @@ function showVoiceWarning() {
 /** SPEAK: reconocimiento de voz si el navegador lo permite. Si no hay micrófono,
  *  permiso o reconocimiento (iPhone incluido), avisa y deja la vía manual: nunca bloquea ni quita corazón. */
 function startSpeaking() {
-  const ex = currentExercise(); if (!ex || ex.type !== 'SPEAK') return;
+  const ex = currentExercise(); if (!ex || (ex.type !== 'SPEAK' && ex.type !== 'SPEAK_LONG')) return;
   const active = session.ui;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { session.ui.transcript = ''; session.ui.micUnavailable = true; sounds.locked();
@@ -369,9 +370,10 @@ function startSpeaking() {
     rec.onresult = ev => {
       if (session?.ui !== active || active.reveal) return;
       const alts = [...(ev.results?.[0] || [])].map(r => r.transcript || '');
-      const best = alts.sort((a, b) => scoreSpeech(ex, b) - scoreSpeech(ex, a))[0] || '';
+      const sc = t => ex.type === 'SPEAK_LONG' ? scoreSpeakLong(ex, t) : scoreSpeech(ex, t);
+      const best = alts.sort((a, b) => sc(b) - sc(a))[0] || '';
       session.ui.listening = false; session.ui.transcript = best;
-      if (scoreSpeech(ex, best) >= 0.6) { session.ui.spoke = true; session.ui.spokeViaMic = true; sounds.matchOk(); } else sounds.wrong();
+      if (sc(best) >= (ex.type === 'SPEAK_LONG' ? 0.5 : 0.6)) { session.ui.spoke = true; session.ui.spokeViaMic = true; sounds.matchOk(); } else sounds.wrong();
       paintExercise();
     };
     rec.onerror = () => { if (session?.ui !== active || active.reveal) return; session.ui.listening = false; session.ui.transcript = ''; sounds.locked(); paintExercise();
@@ -391,10 +393,10 @@ function doCheck(timeout = false) {
   let given, ready = true;
   if (ex.type === 'SELECT' || ex.type === 'ASSIST' || ex.type === 'LISTEN_SELECT' || ex.type === 'FILL' || ex.type === 'READ_LONG') { given = ui.selected; if (given == null) ready = false; }
   else if (ex.type === 'TRUE_FALSE') { given = ui.selected; if (given == null) ready = false; }
-  else if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE' || ex.type === 'OPEN_CLOZE' || ex.type === 'WORD_FORM' || ex.type === 'TRANSFORM') { given = root.querySelector('[data-role="write-input"]')?.value || ''; if (!given.trim()) ready = false; }
+  else if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE' || ex.type === 'OPEN_CLOZE' || ex.type === 'WORD_FORM' || ex.type === 'TRANSFORM' || ex.type === 'WRITE_LONG') { given = root.querySelector('[data-role="write-input"]')?.value || ''; if (!given.trim()) ready = false; }
   else if (ex.type === 'ORDER') { given = ui.order || []; if (given.length !== ex.tokens.length) ready = false; }
   else if (ex.type === 'MATCH') { given = Object.keys(ui.matched || {}).sort((a, b) => a - b).map(i => ui.matched[i]); if (given.length !== ex.pairs.length) ready = false; }
-  else if (ex.type === 'SPEAK') { given = ui.transcript && ui.spokeViaMic ? ui.transcript : true; if (!ui.spoke) ready = false; }
+  else if (ex.type === 'SPEAK' || ex.type === 'SPEAK_LONG') { given = ui.transcript && ui.spokeViaMic ? ui.transcript : true; if (!ui.spoke) ready = false; }
   if (!ready && !timeout) { sounds.locked(); root.querySelector('.kl-challenge')?.classList.add('is-need'); return; }
   if (timeout) given = null; // se acabó el tiempo: cuenta como fallo, suena la correcta y sigue
 
