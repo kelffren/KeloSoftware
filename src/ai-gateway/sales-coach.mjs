@@ -86,7 +86,7 @@ async function invokeGroqChat(p,messages,fetcher,signal){
   return invoke({...p,model},messages,fetcher,signal);
  }
 }
-export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loadVaultConfig=null,toolBridge=null}={}){
+export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loadVaultConfig=null,toolBridge=null,userDailyLimit=10}={}){
  const configured=async()=>providerConfig({...env,...(loadVaultConfig?await loadVaultConfig():{})});
  const providers=providerConfig(env);let day='',counts=new Map(),cool=new Map(),busy=new Set();
  let metadata=null,metadataAt=0,metadataPending=null;
@@ -113,7 +113,7 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loa
  }
  function rollover(){const d=new Date(now()).toISOString().slice(0,10);if(d!==day){day=d;counts.clear();cool.clear()}}
  function reserve(k,max){const n=counts.get(k)||0;if(n>=max)return false;counts.set(k,n+1);return true}
- function reserveChat(user,p){rollover();const key='user:'+user;if((counts.get(key)||0)>=10||(counts.get(p.id)||0)>=p.limit)return false;return reserve(key,10)&&reserve(p.id,p.limit)}
+ function reserveChat(user,p,limit=userDailyLimit){rollover();const key='user:'+user;if((counts.get(key)||0)>=limit||(counts.get(p.id)||0)>=p.limit)return false;return reserve(key,limit)&&reserve(p.id,p.limit)}
  const status=()=>{rollover();return providers.map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))};
  async function chat(user,body){
   rollover();
@@ -137,8 +137,14 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loa
    return {text:localGuide(preset),provider:'rules',mode:'rules',unavailable:errors,diagnostics,notice:'Guía por reglas, no respuesta de IA. Proveedor sin configurar, ocupado o cuota agotada.'};
   }finally{busy.delete(user)}
  }
- async function freeChat(user,body,signal,onDelta){
+ // `internal` is a server-only channel (never read from the client body): trusted in-process
+ // callers such as the Academy tutor may override the system prompt, the per-user daily
+ // limit and the agent tool allowlist. HTTP handlers in this module never pass it.
+ async function freeChat(user,body,signal,onDelta,internal={}){
   signal?.throwIfAborted();
+  const userLimit=Number.isInteger(internal?.userDailyLimit)&&internal.userDailyLimit>=1&&internal.userDailyLimit<=200?internal.userDailyLimit:userDailyLimit;
+  const systemPrompt=typeof internal?.systemPrompt==='string'&&internal.systemPrompt.trim()?internal.systemPrompt.slice(0,8000):null;
+  const eduAgent=internal?.eduAgent&&typeof internal.eduAgent.instruction==='string'&&internal.eduAgent.tools&&typeof internal.eduAgent.tools==='object'&&Array.isArray(internal.eduAgent.allowed)?internal.eduAgent:null;
   rollover();const raw=body?.messages;if(!Array.isArray(raw)||raw.length<1||raw.length>12||raw.some(m=>!m||!['user','assistant'].includes(m.role)||typeof m.content!=='string'||!m.content.trim()||m.content.length>4000)||raw.at(-1).role!=='user'||raw.reduce((n,m)=>n+m.content.length,0)>16000)throw Object.assign(Error('Conversación inválida o demasiado larga'),{status:400});
   const provider=body.provider??'groq',model=body.model??'auto';
   if(typeof provider!=='string'||!Object.hasOwn(PROVIDER_NAMES,provider)||typeof model!=='string'||model.length>200)throw Object.assign(Error('Modelo o proveedor inválido'),{status:400});
@@ -150,27 +156,33 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loa
    if(!live?.has(model))throw Object.assign(Error('Modelo no disponible en el catálogo actual'),{status:503});
   }
   if(body.teamMode!=null&&!['research','code'].includes(body.teamMode))throw Object.assign(Error('Modo de equipo inválido'),{status:400});
-  if(onDelta&&(provider!=='groq'||body.agentMode===true||body.toolMode===true||body.teamMode))throw Object.assign(Error('Streaming solo en conversación Groq'),{status:400});
+  if(onDelta&&(provider!=='groq'||body.agentMode===true||body.toolMode===true||body.teamMode||eduAgent))throw Object.assign(Error('Streaming solo en conversación Groq'),{status:400});
   let streamModel=model==='auto'?p.model:model;if(onDelta&&model==='auto'){const live=await groqModels(p,fetcher).catch(()=>null);if(live&&!live.has(streamModel)){streamModel=GROQ_MODELS.find(id=>live.has(id));if(!streamModel)throw Object.assign(Error('No hay modelo disponible'),{status:503})}}
   signal?.throwIfAborted();
-  if((cool.get(p.id)||0)>now()||busy.has(user)||busy.size>=3||!reserveChat(user,p))throw Object.assign(Error('Límite temporal o diario alcanzado'),{status:429});busy.add(user);const start=now();try{
-  if(onDelta){const answer=await streamSdkChat({provider,model:streamModel,key:p.key,messages:[{role:'system',content:'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher,signal,onDelta});return {...answer,mode:'cloud-chat',latencyMs:now()-start}}
-  if(body.teamMode){let calls=0,last=null;const selected={...p,model:model==='auto'?p.model:model};const result=await runTeam({mode:body.teamMode,messages:raw,signal,invoke:async messages=>{if(calls>0&&((cool.get(p.id)||0)>now()||!reserveChat(user,p)))throw Object.assign(Error('Cuota agotada'),{status:429});calls++;try{last=await invoke(selected,messages,fetcher,signal)}catch(e){signal?.throwIfAborted();cool.set(p.id,now()+(e.status===429?120000:30000));throw e}return last.text}});return {...result,agent:{...result.agent,calls},provider:p.id,model:last?.model||selected.model,mode:'cloud-chat',latencyMs:now()-start}}
-  if(body.agentMode===true){
+  if((cool.get(p.id)||0)>now()||busy.has(user)||busy.size>=3||!reserveChat(user,p,userLimit))throw Object.assign(Error('Límite temporal o diario alcanzado'),{status:429});busy.add(user);const start=now();try{
+  if(onDelta){const answer=await streamSdkChat({provider,model:streamModel,key:p.key,messages:[{role:'system',content:systemPrompt||'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher,signal,onDelta});return {...answer,mode:'cloud-chat',latencyMs:now()-start}}
+  if(body.teamMode){let calls=0,last=null;const selected={...p,model:model==='auto'?p.model:model};const result=await runTeam({mode:body.teamMode,messages:raw,signal,invoke:async messages=>{if(calls>0&&((cool.get(p.id)||0)>now()||!reserveChat(user,p,userLimit)))throw Object.assign(Error('Cuota agotada'),{status:429});calls++;try{last=await invoke(selected,messages,fetcher,signal)}catch(e){signal?.throwIfAborted();cool.set(p.id,now()+(e.status===429?120000:30000));throw e}return last.text}});return {...result,agent:{...result.agent,calls},provider:p.id,model:last?.model||selected.model,mode:'cloud-chat',latencyMs:now()-start}}
+  if(body.agentMode===true||eduAgent){
    // Explicit mode only: every additional model request consumes existing quotas.
    // No fallback, paid provider discovery, MCP, PC jobs or external writes in this mode.
+   // eduAgent (server-only) swaps the creative instruction/tools for a caller's own
+   // bounded allowlist (Academy tutor); the client body can never select it.
    let calls=0,last=null;const selected={...p,model:model==='auto'?p.model:model};
-   const result=await runAgent({signal,messages:raw,tools:NATIVE_AGENT_TOOLS,allowed:Object.keys(NATIVE_AGENT_TOOLS),decide:async state=>{
-    if(calls>0&&((cool.get(p.id)||0)>now()||!reserveChat(user,p)))throw Object.assign(Error('Cuota agotada'),{status:429});
-    calls++;try{last=await invoke(selected,agentContext(state),fetcher,signal)}catch(e){signal?.throwIfAborted();cool.set(p.id,now()+(e.status===429?120000:30000));throw e}return parseAgentDecision(last.text);
+   const result=await runAgent({signal,messages:raw,tools:eduAgent?eduAgent.tools:NATIVE_AGENT_TOOLS,allowed:eduAgent?eduAgent.allowed:Object.keys(NATIVE_AGENT_TOOLS),decide:async state=>{
+    if(calls>0&&((cool.get(p.id)||0)>now()||!reserveChat(user,p,userLimit)))throw Object.assign(Error('Cuota agotada'),{status:429});
+    calls++;try{last=await invoke(selected,agentContext(state,eduAgent?eduAgent.instruction:undefined),fetcher,signal)}catch(e){signal?.throwIfAborted();cool.set(p.id,now()+(e.status===429?120000:30000));throw e}return parseAgentDecision(last.text);
    }});
    const descriptions={quota:'Cuota agotada',model_failed:'Proveedor no disponible',tool_not_allowed:'Respuesta o herramienta no autorizada',step_budget:'Límite de pasos alcanzado',repeated_action:'Acción repetida detenida',invalid_arguments:'Argumentos inválidos',tool_failed:'Herramienta no disponible'};
    return {provider:p.id,model:last?.model||selected.model,mode:'cloud-chat',latencyMs:now()-start,text:result.status==='complete'?result.text:'Agente detenido: '+(descriptions[result.reason]||'No completado')+'. Los archivos ya generados siguen disponibles.',artifacts:result.artifacts,agent:{status:result.status,reason:result.reason,calls,steps:result.trace.map(({name,status})=>({name,status})),omitted:result.omitted,...agentUsage(raw)}};
   }
-  const answer=await (provider==='groq'&&model==='auto'?invokeGroqChat:invoke)({...p,model:model==='auto'?p.model:model},[{role:'system',content:body.toolMode===true?PLAN_INSTRUCTION+(user===env.COMPUTER_OWNER_ID?toolBridge?.instruction()||'':''):'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher,signal);signal?.throwIfAborted();return {...answer,...(body.toolMode===true?executePlan(answer.text,user===env.COMPUTER_OWNER_ID?toolBridge:null):{}),mode:'cloud-chat',latencyMs:now()-start}}catch(e){signal?.throwIfAborted();cool.set(p.id,now()+(e.status===429?120000:30000));throw Object.assign(Error(PROVIDER_NAMES[provider]+': '+(Number.isInteger(e.status)?(e.status===404?'modelo no disponible; revisa el catálogo':e.status===401?'llave no válida':e.status===429?'cuota agotada':'HTTP '+e.status):'error de conexión o respuesta')), {status:502})}finally{busy.delete(user)}
+  const answer=await (provider==='groq'&&model==='auto'?invokeGroqChat:invoke)({...p,model:model==='auto'?p.model:model},[{role:'system',content:body.toolMode===true?PLAN_INSTRUCTION+(user===env.COMPUTER_OWNER_ID?toolBridge?.instruction()||'':''):systemPrompt||'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher,signal);signal?.throwIfAborted();return {...answer,...(body.toolMode===true?executePlan(answer.text,user===env.COMPUTER_OWNER_ID?toolBridge:null):{}),mode:'cloud-chat',latencyMs:now()-start}}catch(e){signal?.throwIfAborted();cool.set(p.id,now()+(e.status===429?120000:30000));throw Object.assign(Error(PROVIDER_NAMES[provider]+': '+(Number.isInteger(e.status)?(e.status===404?'modelo no disponible; revisa el catálogo':e.status===401?'llave no válida':e.status===429?'cuota agotada':'HTTP '+e.status):'error de conexión o respuesta')), {status:502})}finally{busy.delete(user)}
  }
  return {status,chat,freeChat,models,publicCatalog,async liveStatus(){rollover();return (await configured()).map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))}};
 }
+// Returns the internal coach so other trusted server modules (Academy tutor) can reuse
+// the same generation engine, quotas and provider configuration instead of duplicating
+// them. Existing callers may ignore the return value.
+
 export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch,loadVaultConfig=null,toolBridge=null}){
  const coach=createSalesCoach({env,fetcher,loadVaultConfig,toolBridge});
  const toolEngine=createToolEngine({env});
@@ -196,4 +208,5 @@ export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch,lo
  app.get('/coach-api/tools',auth,(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);const c=toolEngine.catalog();if(!env.COMPUTER_OWNER_ID||q.coachUser!==env.COMPUTER_OWNER_ID)c.connectors=c.connectors.map(t=>({...t,configured:false,allowed:[]}));s.json(c)});
  app.post('/coach-api/tools-run',auth,async(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);if(!['poster','document'].includes(q.body?.tool)&&(!env.COMPUTER_OWNER_ID||q.coachUser!==env.COMPUTER_OWNER_ID))return s.sendStatus(403);try{s.json(await toolEngine.run(q.body))}catch(e){const status=[400,429,502,503].includes(e.status)?e.status:503;s.status(status).json({error:e.status===status?e.message:'Herramienta no disponible'})}});
  app.post('/coach-api/chat',auth,async(q,s)=>{try{s.json(await coach.chat(q.coachUser,q.body))}catch(e){s.status(e.status===400||e.status===429?e.status:503).json({error:e.status===400||e.status===429?e.message:'Motor temporalmente no disponible'})}});
+ return {coach};
 }

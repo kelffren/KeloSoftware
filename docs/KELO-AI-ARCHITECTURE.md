@@ -33,3 +33,13 @@ El plan validado puede encolar `poster_pdf` y `promo_video` además de tres cont
 
 ## Fase 2 — streaming, memoria y especialistas
 Groq conversación por Vercel AI SDK compatible, URL fija y sin nuevos reintentos; API NDJSON, cancelación y texto incremental real. Historial local persistente opt-in, sin credenciales ni sincronización. Equipos de tres especialistas con cuota por consulta, código de un archivo descargable y revisión de modelo, nunca ejecutado. 52/52 Node y smoke modular local PASS; CI y prueba física pendientes. [Auditoría](KELO-OPENCODE-EXTRACTION.md).
+
+## Tutor IA de Academy (2026-12-18, orden del fundador)
+El motor existente se conecta por fin con el estudiante, sin duplicarlo ni abrir el panel administrativo:
+- `src/ai-gateway/academy-tutor.mjs` monta POST `/academy-api/tutor/chat` y `/chat-stream` (mismo NDJSON) y GET `/academy-api/tutor/status`. Autenticación: cualquier usuario KELO autenticado; las rutas `/coach-api/*` conservan intactas sus comprobaciones de admin/vendedor.
+- Reutilización real: `freeChat` gana un canal interno de servidor (`internal`) para prompt del sistema, límite por usuario y agente con lista propia; el cuerpo del cliente no puede activar `agentMode`/`toolMode`/`teamMode` ni instrucciones ajenas.
+- Identidad pedagógica propia (`TUTOR_INSTRUCTION`), contexto de la lección actual como datos y foto acotada del progreso del propio estudiante. Agente educativo con `runAgent` (máx. 3 pasos) y 8 herramientas solo educativas; la respuesta correcta del cuestionario se evalúa en el servidor y nunca entra en el prompt.
+- Cuotas: `KELO_TUTOR_DAILY` (40/día por estudiante) sobre las cuotas existentes del proveedor. Sin proveedor disponible o con cuota agotada responde la guía local de Academy (`studyGuide`, `mode:'local-guide'`), sin fingir IA.
+- Cliente: `site/academy/tutor-ui.mjs` conversa directo en Academy (fuera el formulario curso/lección y el borrador al chat general), con streaming, Detener, historial local opt-in, esfera dorada CSS/SVG y guía local siempre visible.
+- Evidencia: `tests/academy-tutor.test.mjs` 11/11 con proveedor simulado y HTTP real en loopback (autenticación de estudiante, streaming, cancelación, cuota y aislamiento, denegación de herramientas, no filtración de la respuesta); Inbox CI ampliada 64/64. Consulta real a proveedor en producción y prueba en iPhone físico pendientes tras el despliegue.
+- Valor: función gratuita de Academy (retención y práctica diaria del estudiante; papel indirecto hacia cursos), sin gasto nuevo: reutiliza proveedores ya autorizados y sus cuotas. KPI: conversaciones/estudiante, % que termina en ejercicio evaluado, % de caída a guía local.
