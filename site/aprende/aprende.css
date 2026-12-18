@@ -542,3 +542,10 @@ h3{margin-top:1.35em;color:#3d2f0a;letter-spacing:.01em}
    sin pelear con la frase en inglés; solo CSS. */
 .pron{display:inline-block;background:#fdf3d7;border-radius:999px;padding:.08rem .5rem}
 @media(prefers-reduced-motion:reduce){.pron{transition:none}}
+
+/* Pasada de diseno 38 (2026-12-18): el nombre de quien habla
+   en el diálogo va en pastilla cálida suave, como las guías
+   de conversación de BBC Learning English/Babbel: se sabe
+   quién habla de un vistazo; solo CSS. */
+.burbuja .quien{display:inline-block;background:#fdf3d7;border-radius:999px;padding:.1rem .55rem}
+@media(prefers-reduced-motion:reduce){.burbuja .quien{transition:none}}
