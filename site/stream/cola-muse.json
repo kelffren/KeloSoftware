@@ -1688,6 +1688,56 @@
    "url": "https://muse.ai/files/1271298526072844/1943669270129862/vo35i2qh9bqy9l3gf1dnw66d/alberson-pieza100-sustituida-ligero720.mp4",
    "sha256": "bb7f2c5f3ef75a4934dfa50e3cdf1f28601a2aed11dc334bf587d808cd2a8849",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza91-20261216",
+   "tipo": "video",
+   "nombre": "Do you have any questions: tu pregunta clara",
+   "titulo": "Do you have any questions: tu pregunta clara",
+   "fecha": "2026-12-17T19:57:44.889854-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2601700546973859/44w5gxoha7ytzrrby6f58ky0/alberson-pieza91-sustituida-ligero720.mp4",
+   "sha256": "0fab9e65c9e4a1947d9780d76d965de7a6f6086119dbdb6a9fe16820a6ca6561",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza92-20261216",
+   "tipo": "video",
+   "nombre": "Just a little, thanks: tu cantidad clara",
+   "titulo": "Just a little, thanks: tu cantidad clara",
+   "fecha": "2026-12-17T19:57:44.889854-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1164871889233609/odhl6dvob063abtoxlpdh940/alberson-pieza92-sustituida-ligero720.mp4",
+   "sha256": "546181c2f07eba98b57b3f5838f52ebc23b56af2a476d5c1e8698e4c7ab8afde",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza93-20261216",
+   "tipo": "video",
+   "nombre": "I work every day: tu dia claro",
+   "titulo": "I work every day: tu dia claro",
+   "fecha": "2026-12-17T19:57:44.889854-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1744161960747955/wfaqjissmb269a06oeq2207i/alberson-pieza93-sustituida-ligero720.mp4",
+   "sha256": "ca8f6556c840fa96929dc4a73ea81af30e94f19a3d9539152cea17ddeacaf75f",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza94-20261216",
+   "tipo": "video",
+   "nombre": "I'm late because of traffic: tu excusa clara",
+   "titulo": "I'm late because of traffic: tu excusa clara",
+   "fecha": "2026-12-17T19:57:44.889854-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1527456349449183/xwsm4erfrlapgp1ecz5tpj84/alberson-pieza94-sustituida-ligero720.mp4",
+   "sha256": "a8795572b989d0f8f202bfd1aa643f5e107b0f8d98f9c64ba8e096b3c80e70f2",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza95-20261216",
+   "tipo": "video",
+   "nombre": "If it rains, I'll stay home: tu plan claro",
+   "titulo": "If it rains, I'll stay home: tu plan claro",
+   "fecha": "2026-12-17T19:57:44.889854-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1106333929091342/80sjxuhorknifnh3wvpcfvy4/alberson-pieza95-sustituida-ligero720.mp4",
+   "sha256": "861dd0b2bcf04d634c4b2fafcaef279ad4b95a257fc4ec708efb94d7175699e7",
+   "modo": "bolsa"
   }
  ]
 }
