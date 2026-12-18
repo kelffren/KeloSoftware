@@ -1,6 +1,7 @@
 // El curso carga solo el índice. Cada MP3 se solicita al tocar, sin esperar otra petición.
 import { getSpeechUrl } from '../shared/kelo-visual/src/speech.js';
 import clips from './ganar-mas-clips.mjs?v=1';
+import clipsVoces from './ganar-mas-clips-voces.mjs?v=1';
 import { createSounds } from '../lingo/sounds.mjs?v=pack-12';
 
 const win = globalThis.window;
@@ -45,8 +46,22 @@ export function sfx(id) {
   if (['correct','wrong','finish','levelUp'].includes(name))
     quietUntil = Date.now() + (name === 'finish' || name === 'levelUp' ? 1050 : 440);
 }
-export const clipFor = (text, lang = 'en') =>
-  clips[lang + ':' + String(text).trim().replace(/[’]/g, "'").replace(/\s+/g, ' ')];
+const normText = (text) => String(text).trim().replace(/[’]/g, "'").replace(/\s+/g, ' ');
+/* Arreglo de voces mezcladas (2026-12-17): el índice genérico se grabó con UNA sola voz
+ * de mujer para todos los personajes (Piper en_US-ljspeech + Aria de la biblioteca), así
+ * que el vendedor joven sonaba «como la anciana» y el mentor sonaba a robot Piper, no a
+ * la Voz 1. Ahora cada línea puede traer su personaje (speaker: 'hombre' | 'mujer' |
+ * 'mujer-mayor' | 'kelffren') y el clip POR PERSONAJE de ganar-mas-clips-voces.mjs manda
+ * sobre el genérico. Sin clip por personaje se usa el genérico de siempre (la migración
+ * de clips va día a día; el Día 1, el reportado, ya está completo). */
+export const clipFor = (text, lang = 'en', speaker) => {
+  const key = normText(text);
+  if (speaker) {
+    const own = clipsVoces[lang + '@' + speaker + ':' + key];
+    if (own) return own;
+  }
+  return clips[lang + ':' + key];
+};
 export function stopCourseVoice(owner) {
   if (owner && current?.owner !== owner) return;
   serial++;
@@ -77,8 +92,31 @@ function notice(message) {
   }
 }
 
+/* Respaldo de voz del dispositivo SIN trampa silenciosa (2026-12-17): antes se tomaba la
+ * PRIMERA voz del idioma en la lista del sistema — el orden cambia por teléfono y por eso
+ * un personaje salía con la voz del otro. Ahora la elección es determinista: primero las
+ * voces del idioma cuyo nombre coincide con el género del personaje (listas fijas en
+ * orden), luego el idioma exacto y al final cualquier voz del idioma. El tono separa más:
+ * el vendedor suena grave de hombre joven y Mrs. Johnson, mujer mayor pausada. */
+const VOICE_NAMES = {
+  hombre: ['aaron', 'david', 'daniel', 'george', 'arthur', 'ryan', 'christopher', 'guy', 'eric', 'fred'],
+  mujer: ['samantha', 'zira', 'aria', 'victoria', 'karen', 'moira', 'tessa', 'fiona', 'ava', 'jenny'],
+  'mujer-mayor': ['samantha', 'zira', 'aria', 'victoria', 'karen', 'moira', 'tessa', 'fiona', 'ava', 'jenny'],
+  kelffren: ['jorge', 'pablo', 'diego', 'carlos', 'miguel', 'javier', 'alejandro', 'raúl', 'raul'],
+};
+const VOICE_PITCH = { hombre: 0.88, mujer: 1.05, 'mujer-mayor': 0.95, kelffren: 0.95 };
+function deviceVoice(exactLang, lang, speaker) {
+  const inLang = voices.filter(v => (v.lang || '').replace('_', '-').startsWith(lang));
+  const names = VOICE_NAMES[speaker] || [];
+  for (const n of names) {
+    const hit = inLang.find(v => (v.name || '').toLowerCase().includes(n));
+    if (hit) return hit;
+  }
+  return voices.find(v => v.lang === exactLang) || inLang[0] || null;
+}
+
 // La promesa termina al acabar la frase, para no superponer las líneas de la escena.
-export async function courseVoice(text, { lang = 'en', rate = 1, owner = 'phrase', host, onPlaying, automatic = false } = {}) {
+export async function courseVoice(text, { lang = 'en', rate = 1, owner = 'phrase', host, onPlaying, automatic = false, speaker } = {}) {
   if (!win || !text) return false;
   stopCourseVoice();
   const id = serial;
@@ -86,7 +124,7 @@ export async function courseVoice(text, { lang = 'en', rate = 1, owner = 'phrase
   const delay = quietUntil - Date.now();
   if (automatic && delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
   if (serial !== id) return false;
-  const path = clipFor(text, lang) || getSpeechUrl(text, lang === 'en' ? 'en-US' : 'es-MX');
+  const path = clipFor(text, lang, speaker) || getSpeechUrl(text, lang === 'en' ? 'en-US' : 'es-MX');
   try {
     if (win.navigator.audioSession) win.navigator.audioSession.type = 'playback';
   } catch {}
@@ -126,10 +164,11 @@ export async function courseVoice(text, { lang = 'en', rate = 1, owner = 'phrase
         if (!ss || !win.SpeechSynthesisUtterance) return fail();
         utterance = new win.SpeechSynthesisUtterance(text);
         utterance.lang = lang === 'en' ? 'en-US' : 'es-MX';
-        utterance.rate = rate;
+        utterance.rate = speaker === 'mujer-mayor' ? rate * 0.94 : rate;
         if (!voices.length) refreshVoices();
-        const voice = voices.find(v => v.lang === utterance.lang) || voices.find(v => v.lang.startsWith(lang));
+        const voice = deviceVoice(utterance.lang, lang, speaker);
         if (voice) utterance.voice = voice;
+        utterance.pitch = VOICE_PITCH[speaker] ?? 1;
         utterance.onstart = () => { if (!done) onPlaying?.(true); };
         utterance.onend = () => finish(true);
         utterance.onerror = fail;

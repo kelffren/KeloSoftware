@@ -898,7 +898,7 @@ test('ciclo 56: voces que suenan, clip de la casa primero y sin cancel mudo (sec
   const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
   const audio = readFileSync(new URL('../site/academy/ganar-mas-audio.mjs', import.meta.url), 'utf8');
   for (const src of [ui,player]) assert.ok(src.includes('courseVoice('), 'Paso 2 y práctica comparten la reproducción');
-  assert.ok(audio.includes('clipFor(text, lang) || getSpeechUrl('), 'clip de la casa antes que TTS');
+  assert.ok(audio.includes('clipFor(text, lang, speaker) || getSpeechUrl('), 'clip de la casa antes que TTS');
   assert.ok(audio.includes('cancelledAt + 90') && audio.includes('setTimeout(go, wait)'), 'sin cancel justo antes de speak');
   assert.ok(audio.includes('Tu teléfono no dio voz'), 'aviso visible si no hay voz');
   assert.ok(css.includes('.gm-voice-note{'), '.gm-voice-note{');
