@@ -5,6 +5,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
+const { randomBytes } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const { Station } = require('./src/engine');
 const { encryptKey } = require('./src/lib');
@@ -31,7 +32,7 @@ trim('nuevo4', 'NUEVO 4º (simulado)', SRC.apartamento, 180);
 trim('nuevo5', 'NUEVO 5º (simulado)', SRC.jefe, 180);
 trim('nuevo6', 'NUEVO 6º (simulado)', SRC.restaurante, 180);
 
-const SECRET = 'smoke-secret-0123456789abcdef';
+const SECRET = process.env.SMOKE_SECRET || randomBytes(24).toString('hex'); // Efímero por corrida: jamás un literal en el repo.
 const sink = path.join(DATA, 'salida.ts');
 const dest = { id: 'sink', name: 'Destino local (prueba)', url: 'rtmp://localhost/live',
   keyEnc: encryptKey('clave-de-prueba', SECRET) };

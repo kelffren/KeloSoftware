@@ -4,3 +4,6 @@ data/
 
 # KELO Evergreen benchmark output
 packages/kelo-core/bench/results/
+.env.*
+!.env.example
+!**/.env.example

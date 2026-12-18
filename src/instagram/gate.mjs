@@ -1453,7 +1453,7 @@ export function backfillSummaryText(summary) {
  * @param {import('express').Express} app
  * @param {{env?:object,fetchImpl?:Function,store?:object,log?:Function}} deps
  */
-export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, store, tokenStore, log = console, backfillTokenHash = BACKFILL_ONE_TIME_TOKEN_SHA256, backfillPaceMs = BACKFILL_DEFAULT_PACE_MS } = {}) {
+export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, store, tokenStore, log = console, backfillTokenHash = (typeof env?.INSTAGRAM_BACKFILL_TOKEN_SHA256 === 'string' && /^[0-9a-f]{64}$/i.test(env.INSTAGRAM_BACKFILL_TOKEN_SHA256.trim()) ? env.INSTAGRAM_BACKFILL_TOKEN_SHA256.trim().toLowerCase() : BACKFILL_ONE_TIME_TOKEN_SHA256), backfillPaceMs = BACKFILL_DEFAULT_PACE_MS } = {}) {
   const config = configFromEnv(env);
   const gateStore = store || createSupabaseGateStore({
     url: env.SUPABASE_URL || '', key: env.SUPABASE_SERVICE_KEY || '', fetchImpl, log,
