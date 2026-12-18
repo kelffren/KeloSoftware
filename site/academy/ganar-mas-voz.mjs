@@ -1,4 +1,4 @@
-import { courseVoice, stopCourseVoice } from './ganar-mas-audio.mjs?v=cine4';
+import { courseVoice, stopCourseVoice } from './ganar-mas-audio.mjs?v=cine5';
 // «Inglés para Ganar Más» — KELFFREN TE EXPLICA EN CADA PANTALLA (orden del fundador 2026-12-10:
 // «en cada página una breve explicación con voz en español, y en nativo inglés cuando pronuncie
 // alguna frase; mi avatar ahí explicando para que el alumno siempre se sienta acompañado, aunque
@@ -19,10 +19,18 @@ import { courseVoice, stopCourseVoice } from './ganar-mas-audio.mjs?v=cine4';
 export const EXPLAIN_KEY = 'kelo-ganar-mas-explica-voz';
 const UNLOCK_KEY = 'kelo-ganar-mas-voz-unlocked';
 
-/** Normaliza segmentos: acepta 'texto' (español) o ['en'|'es', 'texto']. */
+/** Normaliza segmentos: acepta 'texto' (español) o ['en'|'es', 'texto'] y un tercer
+ *  elemento opcional con el personaje que dice la frase en inglés ('hombre', 'mujer',
+ *  'mujer-mayor'): la frase de la escena suena con la voz de quien la dice, no con una
+ *  voz genérica. El español es siempre Kelffren (clave 'kelffren', la Voz 1 oficial). */
 export function normalizeSegments(segments) {
   return (segments || [])
-    .map(s => Array.isArray(s) ? [s[0] === 'en' ? 'en' : 'es', String(s[1] || '')] : ['es', String(s || '')])
+    .map(s => {
+      if (!Array.isArray(s)) return ['es', String(s || '')];
+      const seg = [s[0] === 'en' ? 'en' : 'es', String(s[1] || '')];
+      if (typeof s[2] === 'string' && s[2]) seg.push(s[2]);
+      return seg;
+    })
     .filter(([, t]) => t.trim());
 }
 export const segmentsText = (segments) => normalizeSegments(segments).map(([, t]) => t).join(' ');
@@ -39,10 +47,24 @@ export function createNarrator({ storage, bubble, synth } = {}) {
   let token = 0, last = [], speaking = false, destroyed = false, pendingResolve = null;
 
   function voices() { try { return ss?.getVoices?.() || []; } catch { return []; } }
-  function pickVoice(lang) {
+  function pickVoice(lang, speaker) {
     const vs = voices();
-    if (lang === 'en') return vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
-    return vs.find(v => /^es[-_](MX|US|419)/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null;
+    if (lang === 'en') {
+      // La frase en inglés suena con el género de quien la dice en la escena.
+      const names = speaker === 'hombre'
+        ? ['aaron', 'david', 'daniel', 'george', 'arthur', 'fred']
+        : speaker ? ['samantha', 'zira', 'aria', 'victoria', 'karen', 'moira', 'tessa'] : [];
+      const en = vs.filter(v => /^en/i.test(v.lang));
+      for (const n of names) { const hit = en.find(v => (v.name || '').toLowerCase().includes(n)); if (hit) return hit; }
+      return vs.find(v => /^en[-_]US/i.test(v.lang)) || en[0] || null;
+    }
+    // El mentor es Kelffren: voz de hombre en español, nunca la primera que dé el sistema.
+    const es = vs.filter(v => /^es/i.test(v.lang));
+    for (const n of ['jorge', 'pablo', 'diego', 'carlos', 'miguel', 'javier', 'alejandro']) {
+      const hit = es.find(v => (v.name || '').toLowerCase().includes(n));
+      if (hit) return hit;
+    }
+    return vs.find(v => /^es[-_](MX|US|419)/i.test(v.lang)) || es[0] || null;
   }
   function paint(segments, activeIdx = -1) {
     if (!bubble) return;
@@ -55,14 +77,15 @@ export function createNarrator({ storage, bubble, synth } = {}) {
     });
     bubble.classList.toggle('is-speaking', speaking);
   }
-  function speakSegment([lang, text], myToken) {
+  function speakSegment([lang, text, segSpeaker], myToken) {
     return new Promise(resolve => {
       if (!ss || destroyed || myToken !== token) return resolve(false);
       try {
         const u = new SpeechSynthesisUtterance(text);
         u.lang = lang === 'en' ? 'en-US' : 'es-MX';
         u.rate = lang === 'en' ? 0.94 : 1.0;
-        const v = pickVoice(lang); if (v) u.voice = v;
+        const v = pickVoice(lang, segSpeaker); if (v) u.voice = v;
+        if (lang === 'es') u.pitch = 0.95; else if (segSpeaker === 'hombre') u.pitch = 0.88; else if (segSpeaker === 'mujer-mayor') u.pitch = 0.95;
         let done = false;
         const finish = ok => { if (!done) { done = true; if (pendingResolve === finish) pendingResolve = null; resolve(ok); } };
         pendingResolve = finish;
@@ -86,9 +109,9 @@ export function createNarrator({ storage, bubble, synth } = {}) {
     for (let i = 0; i < segs.length; i++) {
       if (destroyed || myToken !== token) return false;
       paint(segs, i);
-      const [lang, text] = segs[i];
+      const [lang, text, segSpeaker] = segs[i];
       if (useClips) {
-        const ok = await courseVoice(text, { lang, rate: lang === 'en' ? .94 : 1, owner, automatic: !force });
+        const ok = await courseVoice(text, { lang, rate: lang === 'en' ? .94 : 1, owner, automatic: !force, speaker: lang === 'es' ? 'kelffren' : segSpeaker });
         if (!ok) break;
       } else await speakSegment(segs[i], myToken);
     }
