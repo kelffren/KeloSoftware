@@ -1638,6 +1638,56 @@
    "url": "https://muse.ai/files/1271298526072844/2005528397087804/hzzriyg63f3hds5d0qd8e9vp/alberson-pieza80-sustituida-ligero720.mp4",
    "sha256": "d22781c7859c77266b51c6540a735a0cdeed0783ee824bd95dd85afbd3a8bae7",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza96-20261216",
+   "tipo": "video",
+   "nombre": "Could you help me, please?: tu cortesia clara",
+   "titulo": "Could you help me, please?: tu cortesia clara",
+   "fecha": "2026-12-17T19:57:39.864437-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2989171531464646/djpw9e96raclxduamxp50n3l/alberson-pieza96-sustituida-ligero720.mp4",
+   "sha256": "20545b6df5cf85459dd3207372f69be38d531da71dec764febfdb4bade1fd459",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza97-20261216",
+   "tipo": "video",
+   "nombre": "I agree with you: tu opinion clara",
+   "titulo": "I agree with you: tu opinion clara",
+   "fecha": "2026-12-17T19:57:39.864437-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1865807087790951/xn4rts84yvodi7pm5snvs0xd/alberson-pieza97-sustituida-ligero720.mp4",
+   "sha256": "3c86983d671d83044849cd096cd2a6837e38db789253c626affb3678c3886ad6",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza98-20261216",
+   "tipo": "video",
+   "nombre": "How was your weekend?: tu finde claro",
+   "titulo": "How was your weekend?: tu finde claro",
+   "fecha": "2026-12-17T19:57:39.864437-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2701017303667666/ti9mgxltjx4y6p24gzsqo7q5/alberson-pieza98-sustituida-ligero720.mp4",
+   "sha256": "23c5c519bdee77c2f0b3783554a9444233d4d5d19ff2e10734707a40e92abdcd",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza99-20261216",
+   "tipo": "video",
+   "nombre": "Have a good one!: tu despedida clara",
+   "titulo": "Have a good one!: tu despedida clara",
+   "fecha": "2026-12-17T19:57:39.864437-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1495185529434445/gfch0lgv90nxju9ds124n4u6/alberson-pieza99-sustituida-ligero720.mp4",
+   "sha256": "5062676f78af2e4849759a378d80e34d7a229f97cfefb15dd21342b03bd73938",
+   "modo": "bolsa"
+  },
+  {
+   "id": "kelo-alberson-pieza100-20261216",
+   "tipo": "video",
+   "nombre": "My name is Kelffren: tu presentacion clara",
+   "titulo": "My name is Kelffren: tu presentacion clara",
+   "fecha": "2026-12-17T19:57:39.864437-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1943669270129862/vo35i2qh9bqy9l3gf1dnw66d/alberson-pieza100-sustituida-ligero720.mp4",
+   "sha256": "bb7f2c5f3ef75a4934dfa50e3cdf1f28601a2aed11dc334bf587d808cd2a8849",
+   "modo": "bolsa"
   }
  ]
 }
