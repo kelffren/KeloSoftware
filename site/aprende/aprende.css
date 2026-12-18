@@ -582,3 +582,11 @@ h2+ol li{margin:.5rem 0;line-height:1.55}
 .error{border-left:5px solid var(--dorado)}
 .error p{line-height:1.6}
 @media(prefers-reduced-motion:reduce){.error{transition:none}}
+
+/* Pasada de diseno 43 (2026-12-18): el dialogo en burbujas
+   se lee como una conversacion real —interlineado comodo
+   en cada mensaje—, como los dialogos de BBC Learning
+   English/Busuu: el dialogo es donde la frase se vuelve
+   uso real; solo CSS. */
+.burbuja p{line-height:1.6}
+@media(prefers-reduced-motion:reduce){.burbuja p{transition:none}}
