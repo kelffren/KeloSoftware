@@ -28,7 +28,8 @@
 // Datos: inscripciones en `kelo-mis-cursos-v1` (my-courses.mjs) y progreso en el estado de
 // Academy. Esta pantalla no cobra nada: «De pago» describe el tipo de curso.
 
-import { el, button as btn, icon, toneForSeed, coverGradient } from './ui.mjs';
+import { el, button as btn, icon } from './ui.mjs';
+import { courseCoverElement } from './course-cover.mjs';
 import {
   PAID_COURSE, readEnrollments, writeEnrollments, unenroll, togglePin,
   organize, filterRows, progressFor, lastActivityLabel,
@@ -91,7 +92,8 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
   const stack = el('div', undefined, 'ac-stack'); page.append(stack);
   const count = el('p', undefined, 'sr-only'); count.setAttribute('role', 'status'); page.append(count);
 
-  const openRow = row => { sfx('kelo.sfx.tap'); (row.course.id === PAID_COURSE.id ? openGanarMas : () => openCourse(row.course))(); };
+  const buzz = () => { try { navigator.vibrate?.(10); } catch { /* sin háptica disponible */ } };
+  const openRow = row => { sfx('kelo.sfx.tap'); buzz(); (row.course.id === PAID_COURSE.id ? openGanarMas : () => openCourse(row.course))(); };
   const read = () => readEnrollments(storage);
   const save = items => writeEnrollments(storage, items);
 
@@ -99,12 +101,10 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
     const { course, progress, status } = row;
     const paid = (course.access || 'free') === 'paid';
     const card = el('article', undefined, 'mc-hero');
-    const cover = el('div', undefined, 'mc-hero-cover');
-    cover.style.background = coverGradient(toneForSeed(course.category || course.title));
-    cover.append(el('span', (course.title || 'K').trim().charAt(0).toUpperCase(), 'mc-hero-letter'));
-    card.append(cover);
+    card.append(courseCoverElement(course, 'hero'));
     const body = el('div', undefined, 'mc-hero-body');
-    const eyebrow = status === 'completed' ? 'Curso completado' : status === 'in-progress' ? 'Tu próximo objetivo · sigue donde ibas' : 'Tu próximo objetivo';
+    const owned = !!row.entry;
+    const eyebrow = !owned ? 'Recomendado para ti' : status === 'completed' ? 'Adquirido · Curso completado' : status === 'in-progress' ? 'Adquirido · Sigue donde ibas' : 'Adquirido · Tu próximo objetivo';
     body.append(el('p', eyebrow, 'ac-eyebrow'));
     body.append(el('h2', course.title, 'mc-hero-title'));
     if (course.description) body.append(el('p', course.description, 'mc-hero-sub'));
@@ -117,6 +117,7 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
     const next = nextLessonLabel(row, state);
     if (next) body.append(el('p', next, 'mc-hero-next'));
     const badges = el('div', undefined, 'mc-badges');
+    badges.append(el('span', owned ? 'Tuyo' : 'Recomendado', 'mc-badge ' + (owned ? 'is-owned' : 'is-rec')));
     badges.append(el('span', paid ? 'De pago' : 'Gratis', 'mc-badge ' + (paid ? 'is-paid' : 'is-free')));
     if (row.entry?.pinned) badges.append(el('span', 'Fijado', 'mc-badge is-pin'));
     if (status === 'completed') badges.append(el('span', 'Completado', 'mc-badge is-done'));
@@ -130,15 +131,15 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
 
   function compactRow(row) {
     const { course, progress, entry } = row;
+    const owned = !!entry; // las tarjetas compactas siempre son de cursos adquiridos
     const paid = (course.access || 'free') === 'paid';
     const card = el('article', undefined, 'mc-card');
     const top = el('div', undefined, 'mc-top');
-    const cover = el('span', undefined, 'mc-cover');
-    cover.style.background = coverGradient(toneForSeed(course.category || course.title));
-    cover.append(icon(course.id === PAID_COURSE.id ? 'cap' : 'book-open', 22));
+    const cover = courseCoverElement(course, 'card');
     const copy = el('div', undefined, 'mc-copy');
     copy.append(el('strong', course.title, 'mc-title'));
     const badges = el('div', undefined, 'mc-badges');
+    badges.append(el('span', owned ? 'Tuyo' : 'Recomendado', 'mc-badge ' + (owned ? 'is-owned' : 'is-rec')));
     badges.append(el('span', paid ? 'De pago' : 'Gratis', 'mc-badge ' + (paid ? 'is-paid' : 'is-free')));
     if (entry.pinned) badges.append(el('span', 'Fijado', 'mc-badge is-pin'));
     if (row.status === 'completed') badges.append(el('span', 'Completado', 'mc-badge is-done'));
@@ -270,7 +271,7 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
       } else if (filtered.length) {
         const list = el('div', undefined, 'mc-list');
         for (const r of filtered) list.append(compactRow(r));
-        stack.append(el('h2', 'Tus cursos', 'ac-h2 mc-list-head'), list);
+        stack.append(el('h2', 'Tus cursos adquiridos', 'ac-h2 mc-list-head'), list);
       }
       count.textContent = rows.length + (rows.length === 1 ? ' curso' : ' cursos');
     }
