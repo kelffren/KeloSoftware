@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "task": "20261218-claude-academy-tutor-ia-01",
+  "seq": 2,
+  "time": "2026-12-18T07:18:18Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "UPDATE",
+  "previous": "317c309745ab5eddcc6f7ad794a40360944153d5ac78dcb0f30f3fe35f6a4509",
+  "branch": "agent/claude/academy-tutor-ia",
+  "base": "7b8498a48c98c91f8308b755bf7b3d83fa0bf4fb",
+  "summary": "Implementación completa en la rama: ruta educativa /academy-api/tutor/* reutilizando freeChat (canal interno), agente educativo con 8 herramientas, tutor-ui conversacional directo, CSS de la esfera dorada, CI ampliada y documentación. Pendiente: push/PR, merge y verificación en producción para el FINISH.",
+  "paths": [
+    "src/ai-gateway/academy-tutor.mjs",
+    "src/ai-gateway/sales-coach.mjs",
+    "src/ai-gateway/agent-loop.mjs",
+    "server.mjs",
+    "site/academy/tutor-ui.mjs",
+    "site/academy/style.css",
+    "tests/academy-tutor.test.mjs",
+    "tests/ai-stream-memory.test.mjs",
+    ".github/workflows/inbox-ci.yml",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-AI-ARCHITECTURE.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/agent-ledger/entries/20261218-claude-academy-tutor-ia-01/"
+  ],
+  "changes": [
+    "src/ai-gateway/academy-tutor.mjs nuevo: rutas educativas autenticadas para estudiantes, identidad pedagógica, herramientas solo educativas, cuota KELO_TUTOR_DAILY y fallback a studyGuide",
+    "sales-coach.mjs: freeChat acepta canal interno de servidor (systemPrompt/userDailyLimit/eduAgent) y mountSalesCoach devuelve el coach para compartirlo; agent-loop.mjs: agentContext acepta instrucción propia",
+    "server.mjs: monta mountAcademyTutor con el mismo coach y lookupUser",
+    "tutor-ui.mjs reescrito: conversación directa con streaming NDJSON, Detener, historial opt-in, esfera dorada CSS/SVG, acciones rápidas, guía local sin sesión; style.css con los estilos del chat y la esfera",
+    "tests/academy-tutor.test.mjs nuevo (11) y ampliación de ai-stream-memory.test.mjs; inbox-ci.yml incluye la nueva suite y node --check de los módulos nuevos",
+    "Documentación: mapa maestro, arquitectura IA, memoria operativa y roadmap actualizados"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy-tutor.test.mjs",
+      "result": "PASS",
+      "evidence": "11/11 PASS: auth estudiante sin admin, prompt pedagógico sin filtrar la respuesta del cuestionario, streaming NDJSON, cancelación con servidor sano, cuota propia con fallback local y aislamiento entre estudiantes, guía local sin proveedor, agente con solo herramientas educativas, denegación de poster/document/github/terminal/mcp, evaluate_answer sin filtración previa"
+    },
+    {
+      "command": "node --test (lista completa de Inbox CI incl. academy-tutor)",
+      "result": "PASS",
+      "evidence": "64/64 PASS"
+    },
+    {
+      "command": "node --test tests/academy.test.mjs tests/academy-explore.test.mjs tests/agent-ledger.test.mjs",
+      "result": "PASS",
+      "evidence": "67/67 PASS (incluye la regresión de motions corregida reutilizando kelo-motion-wave/fade-in en la nueva UI)"
+    },
+    {
+      "command": "Arranque del servidor completo con env ficticio + curl a /academy-api/tutor/chat y /status sin token",
+      "result": "PASS",
+      "evidence": "401 en ambas rutas (montadas); KELO Inbox listening. En modo setup_required (sin env) la ruta no existe, igual que el resto de APIs: comportamiento preexistente"
+    },
+    {
+      "command": "Chromium headless (playwright-core, viewport 390x844) sobre la Academy local",
+      "result": "PASS",
+      "evidence": "Tutor renderiza sin errores de página: esfera dorada con cara correcta (corregida tras la primera captura), 5 acciones rápidas, mensaje de bienvenida, y en modo sin sesión la respuesta es la guía local etiquetada. Capturas en ~/workspace/kelo-tutor-ia-entrega/"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Push de la rama y PR; al fusionar, verificar despliegue (Pages + Render), versión pública y service worker; después registrar FINISH."
+}

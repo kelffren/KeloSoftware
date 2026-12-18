@@ -157,3 +157,29 @@ fieldset.quiz legend{font-weight:700;line-height:1.5}
  .reader{padding:var(--space-4)}
 }
 @media(max-width:340px){:root{--gutter:12px}.brand-name{font-size:17px}.logo{width:34px;height:34px;font-size:19px}.top-end{gap:8px}}
+
+/* Tutor IA conversacional (2026-12-18): esfera dorada KELO + chat directo en Academy.
+   Sin modelos 3D: la esfera es CSS/SVG con estados reposo/pensando/hablando. */
+.tutor-orb{position:relative;display:grid;place-items:center;width:96px;height:96px;flex:none;border-radius:50%;color:#8a5a00;background:radial-gradient(circle at 32% 28%,#ffe9a8,#f2b035 55%,#c07f12);box-shadow:0 10px 24px -10px #c07f12aa,inset 0 -10px 18px #00000022;animation:tutor-breathe 3.6s ease-in-out infinite}
+.tutor-orb svg{width:64px;height:64px}
+.tutor-orb.is-thinking{animation:tutor-think 1s ease-in-out infinite}
+.tutor-orb.is-speaking{animation:tutor-speak .7s ease-in-out infinite}
+@keyframes tutor-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes tutor-think{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.07) rotate(2deg)}}
+@keyframes tutor-speak{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@media (prefers-reduced-motion:reduce){.tutor-orb{animation:none}}
+.tutor-context-chip{font-weight:650;color:var(--brand-ink);background:var(--brand-soft);border-radius:var(--radius-pill);padding:6px 12px;justify-self:start}
+.tutor-guide-details summary{cursor:pointer;font-weight:650;color:var(--brand-ink)}
+.tutor-chat-log{display:grid;gap:var(--space-3);max-height:52dvh;overflow-y:auto;padding:var(--space-2);scroll-behavior:smooth}
+.tutor-msg{max-width:88%;padding:10px 14px;border-radius:18px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.tutor-msg p{margin:0}
+.tutor-msg-user{justify-self:end;background:var(--brand);color:var(--brand-contrast);border-bottom-right-radius:6px}
+.tutor-msg-assistant{justify-self:start;background:var(--surface-2);border:1px solid var(--line);border-bottom-left-radius:6px}
+.tutor-msg-meta{display:block;margin-top:6px;font-size:var(--text-xs);opacity:.75}
+.tutor-listen{margin-top:8px;font-size:var(--text-xs);padding:4px 10px;border-radius:var(--radius-pill)}
+.tutor-chips{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.tutor-chip{border-radius:var(--radius-pill);padding:8px 14px;font-weight:650;background:var(--gold-soft);color:#6f4a00;border:1px solid #e5c15c}
+.tutor-composer{display:flex;gap:var(--space-2);align-items:flex-end}
+.tutor-composer textarea{flex:1;min-width:0;resize:vertical;border-radius:14px;padding:10px 12px;font:inherit}
+.tutor-memory-row{display:flex;gap:var(--space-2);align-items:center;font-size:var(--text-sm)}
+.tutor-note{font-size:var(--text-xs)}
