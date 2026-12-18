@@ -458,7 +458,7 @@ async function answerExercise(value, btn) {
       method: 'POST', body: { exerciseId: exercise.id, answer: value },
     });
     const r = data.result;
-    try{window.KeloArbolBus?.r.correct?window.KeloArbolBus.registrarAcierto(exercise.word,'KELO RPG'):window.KeloArbolBus.registrarFallo(exercise.word,'KELO RPG')}catch(e){} // 🌳 Zona de Maestría
+    try{r.correct?window.KeloArbolBus?.registrarAcierto(exercise.word,'KELO RPG'):window.KeloArbolBus?.registrarFallo(exercise.word,'KELO RPG')}catch(e){} // 🌳 Zona de Maestría
     if (btn) btn.classList.add(r.correct ? 'ok' : 'bad');
     const fb = document.getElementById('exFeedback');
     fb.innerHTML = r.correct

@@ -515,7 +515,7 @@ export async function screenJefes(ctx) {
     try {
       const data = await api(path, { method: 'POST', body: { answer } });
       if (!alive()) return;
-      try{window.KeloArbolBus?.(()=>{const ex=state?.exercise||state?.telegraph?.exercise;const txt=(data?.reteach&&data.reteach.word)||(ex&&(ex.speak||ex.prompt))||'';data?.correct?window.KeloArbolBus.registrarAcierto(txt,'KELO RPG',15):window.KeloArbolBus.registrarFallo(txt,'KELO RPG')})()}catch(e){} // 🌳 batalla +15
+      try{const ex=state?.exercise||state?.telegraph?.exercise;const txt=(data?.reteach&&data.reteach.word)||(ex&&(ex.speak||ex.prompt))||'';data?.correct?window.KeloArbolBus?.registrarAcierto(txt,'KELO RPG',15):window.KeloArbolBus?.registrarFallo(txt,'KELO RPG')}catch(e){} // 🌳 batalla +15
       if (btn) btn.classList.add(data?.correct ? 'ok' : 'bad');
       paintHit(data);
       await sleep(reducedMotion ? 150 : 650); // que se vea el golpe

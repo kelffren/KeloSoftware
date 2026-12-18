@@ -436,7 +436,7 @@ function doCheck(timeout = false) {
   stopVoice(window);
   sounds.check();
   const ok = !timeout && checkAnswer(ex, given);
-  try{window.KeloArbolBus?.(ok?window.KeloArbolBus.registrarAcierto(ex.say||ex.answer||(ex.pairs?ex.pairs.map(q=>q.en).join(' '):''),'KeloLingo'):window.KeloArbolBus.registrarFallo(ex.say||ex.answer||'','KeloLingo'))}catch(e){} // 🌳
+  try{ok?window.KeloArbolBus?.registrarAcierto(ex.say||ex.answer||(ex.pairs?ex.pairs.map(q=>q.en).join(' '):''),'KeloLingo'):window.KeloArbolBus?.registrarFallo(ex.say||ex.answer||'','KeloLingo')}catch(e){} // 🌳
   session.attempts += 1;
   const firstTry = !(session.failedIds ??= new Set()).has(ex.id);
   /* Modo tranquilo (oleada 2): heartLoss=false — el motor registra igual (XP,

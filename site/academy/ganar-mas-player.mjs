@@ -43,7 +43,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const rawD = typeof day === 'number' ? DAYS[day - 1] : day;
   const plan = readPlan(storage);
   const d = personalizeDay(rawD, plan.profile);
-  try{window.KeloArbolBus?.(d.words||[]).forEach(w=>window.KeloArbolBus.registrarVista(w,'Curso'))}catch(e){} // 🌳 abrir el día descubre sus palabras
+  try{(d.words||[]).forEach(w=>window.KeloArbolBus?.registrarVista(w,'Curso'))}catch(e){} // 🌳 abrir el día descubre sus palabras
   const isReview = mode === 'review';
   /* Reanudar donde ibas (ciclo 11): clave separada, nunca toca PLAN_KEY ni el progreso.
    * Salir a mitad y volver ya no reinicia la lección; se limpia al completar el día. */
