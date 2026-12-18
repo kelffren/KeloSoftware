@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261218-0029-cobro-banco",
+  "agent": "muse",
+  "branch": "seo/reclamar-cobro-banco",
+  "seq": 2,
+  "time": "2026-12-18T00:32:36.671554-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion cobro de mas enlazada hub/blog/sitemap 122/llms/feed + diseno 37 (pronunciacion en pastilla calida)",
+  "changes": [
+    "site/aprende/como-reclamar-un-cobro-de-mas-en-ingles/index.html",
+    "hub/blog/sitemap 122/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap 122; medir indexacion 14d, posicion 30d (E8)"
+}

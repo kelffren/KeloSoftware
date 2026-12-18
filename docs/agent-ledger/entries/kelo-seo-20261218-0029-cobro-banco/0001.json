@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261218-0029-cobro-banco",
+  "agent": "muse",
+  "branch": "seo/reclamar-cobro-banco",
+  "seq": 1,
+  "time": "2026-12-18T00:32:36.671554-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - reclamar un cobro de mas en el banco/tarjeta en ingles",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
