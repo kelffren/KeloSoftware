@@ -1,0 +1,1518 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF6ED">
+<link rel="icon" type="image/png" sizes="48x48" href="../academy/icons/avatar-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../academy/icons/avatar-180.png">
+<title>KELO Word Rush — Juega y conquista las 721</title>
+<meta name="description" content="Las 721 palabras del NGSL-Spoken 1.2: hasta el 90% de las conversaciones en inglés, jugando en escenas de Nueva York. Sin gramática aburrida.">
+<!--
+  KELO Word Rush v6.6 (2026-12-14): MÓVIL — JUGAR siempre visible sin scroll en la
+  portada (héroe elástico + compactación en pantallas bajas, solo CSS acotado a
+  #app:has(#play)); favicon y apple-touch-icon del avatar KELO.
+  KELO Word Rush v6.5 (2026-12-14): P0 de lógica y guardado — con 0 corazones la
+  palabra NO se conquista ni suma racha; la racha se reinicia si la última sesión
+  no fue hoy ni ayer; el Árbol de Palabras registra aciertos/fallos (antes se
+  llamaba al objeto como función) y el jefe usa su parámetro good; carga de
+  localStorage robusta ("null", JSON corrupto, tipos raros; setItem que lanza
+  error → se juega en memoria con aviso); si words-data.js falla, aviso claro y
+  contador del mazo real (no «0 / 721»). Prueba: tests/word-rush-browser.py.
+  KELO Word Rush v6.4 (2026-12-10): PACK ALFA — Kelffren sin fondo (alfa
+  real, fuera la máscara CSS): WebM VP9 en Chrome/Android, WebP animado
+  lite en Safari/iOS, póster lite de respaldo y en reduced-motion,
+  expresiones fijas lite, escala de compensación por estado. Misma
+  máquina de reacciones, pools, burbujas, timers y lógica de juego.
+  KELO Word Rush v6.3 (2026-12-10): KELFFREN ANIMADO — el personaje 3D ya no
+  es una foto con saltitos CSS: son clips animados desde sus expresiones
+  oficiales que reaccionan a lo que hace el participante (pregunta/escucha →
+  piensa, acierto → celebra, combo ≥3 lo mantiene celebrando, fallo/timeout →
+  anima, últimos ~25% del reloj o chip «Con presión» → apura, resultado →
+  celebra/anima, sin interacción → idle respirando). El clip de anima aún no
+  existe (falló 2 veces en el servidor de video): ese estado usa
+  25 estados con pools de reacciones y Modo Compañero (ver bloque Kelffren):
+  anima ya tiene clip; triste/campeon/baile también (misma convención en
+  site/assets/, ver kelffren.mjs de Time Rush).
+  KELO Word Rush v6.2 (2026-12-09): PRESIÓN ADAPTATIVA — regla textual del
+  fundador (23:52 EST): «si respondes lento el temporizador va lento, si
+  respondes rápido va un poco más rápido cada vez, para que vayas sintiendo
+  presión moderada sin llegar a ser frustrante». Un factor de ritmo por
+  jugador (0,70–1,60, persistido en el progreso) multiplica el tiempo base
+  de cada ronda; se ajusta por tarjeta según la fracción usada del reloj
+  (medida solo con el reloj corriendo: las pausas por audio no cuentan),
+  con pisos anti-frustración (nunca menos que los tiempos originales) y
+  respiro tras fallos. NOTA DE RESTAURACIÓN: el merge del PR #190 devolvió
+  este archivo a la build v6 (378c62d5) y borró en silencio la v6.1 del
+  PR #187 ya mergeada; esta versión parte de la build v6.1 (ef245321)
+  restaurada y le añade la presión adaptativa, sin tocar datos ni audios.
+  KELO Word Rush v6.1 (2026-12-09): arreglo de voces y ritmo pedido por el fundador
+  tras probar v6 en su iPhone — respaldo de voz del dispositivo robusto (precarga de
+  voces, voz explícita por idioma, un solo reintento por fallo y aviso visible si el
+  equipo no da voz) y temporizadores +50% (escucha 10→15 s, escena 12→18 s,
+  Conexión voz↔elemento (orden del fundador): presentación/oído → en/<slug>.mp3,
+  botón lento → en/<slug>-slow.mp3, frase-escena → en/<slug>-phrase.mp3,
+  significado (toca la línea «significa…») → es/<slug>.mp3; respaldo TTS solo
+  cuando la palabra sigue pending en el manifiesto (su ruta viene en null).
+  verdadero/falso 7→11 s, ordena 18→27 s, jefe 9→14 s; siguiente tarjeta 0,8→1,2 s;
+  el reloj se pausa mientras suena un audio). Solo código: datos y audios intactos.
+  KELO Word Rush v6 (rediseño UI Apple aprobado por el fundador 2026-12-09: una idea por
+  pantalla — Inicio/Mapa/Partida/Resultado/Colección — fondo crema, un acento por zona,
+  dorado solo para fonética y recompensas. Misma lógica, datos y progreso que v5.)
+  v5 (mazo completo NGSL-Spoken 1.2: 721 palabras, 2026-12-09)
+  Voces: audios TTS pregrabados en assets/audio/ (palabra natural, palabra lenta y frase
+  NYC por palabra; carga diferida, fallback a speechSynthesis si un archivo falta).
+  Arte: Kelffren, avatar 3D oficial del fundador — clips animados y expresiones
+  en ../assets/ (copias únicas compartidas con Time Rush; sustituye a Daniel
+  desde 2026-12-10 por orden del fundador).
+  Qué es: sesión de ~90 s. Entras y juegas en <3 s: palabra nueva presentada en 5 s
+  dentro del juego (escucha → AVAILABLE gigante con a-VEI-la-bol debajo → úsala) y luego rondas rápidas
+  mezcladas (oído, escena NYC, verdadero/falso, ordena la frase, jefe con barra de vida).
+  Juice: Kelffren reacciona, botones 3D que se hunden al touch-down, partículas, combo con
+  fuego, sonido en capas con pitch por combo, háptica, cofre de recompensa variable.
+  Datos: EDITABLES y externos — ../kelo-audio/words-data.js trae las 721 fichas
+  (una por línea: rank, word, phonetic, meaning, zone, phrase, phrasePhonetic,
+  phraseEs, audio). Este juego SOLO lee ese archivo y presenta con su plantilla:
+  corregir una palabra = editar su línea; cambiar el formato = tocar solo aquí.
+  Audios: biblioteca compartida ../kelo-audio/ (en/ Aria americana, es/ Aria
+  mexicana) según el manifiesto; si una ficha trae audio null, respaldo con la
+  voz del dispositivo sin romperse. Las 25 originales conservan sus pregrabados.
+  Progreso: localStorage 'kelo-word-rush' {done[], streak, last, xp, gems, pace, paceAt} por
+  palabra (migra solo: done guarda el slug de la palabra, no su posición).
+  Prueba: abrir la página, tocar JUGAR, completar una sesión hasta el cofre.
+-->
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+html,body{height:100%;margin:0}
+body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,"Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none}
+.wrap{max-width:520px;margin:0 auto;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:8px 14px 8px;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:800;letter-spacing:-.01em;font-size:20px;color:#161A21;white-space:nowrap}.logo b{color:#A87B00;font-weight:800}
+.pills{display:flex;gap:8px}.pill{background:#fff;border:1px solid #EFE7D3;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(31,27,10,.05);min-height:44px;display:inline-flex;align-items:center}
+.pill.flame{color:#C2570B}.pill.xp{color:#1D7A4F}
+.xpbar{height:8px;background:#EDE6D2;border-radius:99px;margin:12px 0 6px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:#263D30;border-radius:99px;transition:width .6s cubic-bezier(.2,1.2,.3,1)}
+.xplabel{font-size:13px;color:#5F5947;font-weight:600;font-variant-numeric:tabular-nums}
+/* Kelffren LIBRE y ALFA (2026-12-10): el personaje ya no vive atrapado en
+   una cajita ni necesita máscara CSS: el pack alfa viene sin fondo y se
+   apoya directo sobre el crema de la página. Sin borde, sin radio, sin
+   sombra de caja. El medio va en contain con escala de compensación por
+   estado (--kf-s/--kf-y, origen en los zapatos) para que la presencia no
+   se encoja y gorro y zapatos queden completos; el contenedor no recorta
+   (overflow visible). En Inicio es HÉROE (~336px); en rondas ~152px y se
+   sale por arriba de la tarjeta, sin tapar la palabra jamás. */
+.stage{display:flex;align-items:flex-end;gap:12px;margin:18px 0 8px}
+.kelffren{display:block;position:relative;overflow:hidden;width:126px;height:168px;flex:0 0 126px;border-radius:18px;background:#EFE3D2;box-shadow:0 10px 24px rgba(31,27,10,.14);animation:kfIn .38s ease both}
+.kelffren .kf-scene-poster,.kelffren .kf-scene-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block}.kelffren .kf-scene-video{opacity:0;transition:opacity .18s ease}.kelffren .kf-scene-video.is-active{opacity:1}
+.kelffren .kf-still{height:94%}
+@keyframes kfIn{from{opacity:0;transform:scale(.94)}}
+.stage.hero{display:block;position:relative;height:332px;margin:14px -8px 2px}
+.stage.hero .kelffren{position:absolute;left:2px;bottom:-16px;width:252px;height:336px}
+.stage.hero .bubble{position:absolute;top:16px;right:0;width:min(56%,228px);z-index:2}
+.kf-still{animation:kfSway 2.8s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes kfSway{0%,100%{transform:translateY(var(--kf-y,3%)) scale(var(--kf-s,1)) rotate(-1.1deg)}50%{transform:translateY(calc(var(--kf-y,3%) - 2px)) scale(var(--kf-s,1)) rotate(1.1deg)}}
+.stage.mini{align-items:center;margin:10px 0 6px;position:relative;z-index:2}
+.stage.mini .kelffren{width:76px;height:96px;flex:0 0 76px}
+.stage.mini .bubble{margin-bottom:0}
+.stage.mini .kelffren{width:114px;height:152px;flex:0 0 114px}
+.stage.mini .bubble{font-size:14px;padding:10px 13px;margin-bottom:30px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.bubble{flex:1;background:#fff;color:#161A21;border:1px solid #EFE7D3;border-radius:20px;border-bottom-left-radius:6px;padding:13px 15px;font-weight:700;font-size:16px;line-height:1.4;box-shadow:0 8px 20px rgba(31,27,10,.07);animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
+.bubble small{display:block;color:#7A7462;font-weight:600;font-size:13px;margin-top:3px}
+@keyframes pop{from{transform:scale(.96) translateY(6px);opacity:0}}
+/* Un solo botón principal por pantalla; el resto, enlaces tranquilos */
+.btn{display:block;width:100%;border:0;border-radius:20px;padding:18px;min-height:56px;font-size:19px;font-weight:800;cursor:pointer;margin-top:12px;letter-spacing:.01em;box-shadow:0 4px 14px rgba(31,27,10,.10);transition:transform .22s cubic-bezier(.2,1.4,.4,1),box-shadow .22s}
+.btn:active,.btn.down{transform:scale(.98)}
+.gold{background:#263D30;color:#fff;font-weight:700;font-size:17px}
+.btn.attn{animation:attn 1s ease-in-out infinite}
+@keyframes attn{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.mean.tap{cursor:pointer}
+.voicenote[hidden]{display:none}
+.deckwarn{margin-top:12px;background:#FDECEC;color:#8A1F1F;border:1px solid #F3C4C4;border-radius:18px;padding:12px 14px;font-size:14px;font-weight:700;text-align:center;line-height:1.4}
+.deckwarn .navlink{color:#8A1F1F;text-decoration:underline;min-height:40px;padding:6px}
+.voicenote{margin-top:12px;background:#FFF4D6;color:#7A5200;border-radius:18px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center}
+.green{background:#E9F3EC;color:#1D5C3A;box-shadow:none}
+.purple{background:#F0EBFA;color:#4A2E8F;box-shadow:none}
+.ghost{background:#fff;color:#161A21;border:1.5px solid #E7DFC9;box-shadow:none}
+.audiorow{display:flex;gap:10px}.audiorow .btn{flex:1;font-size:16px;padding:14px;min-height:52px}
+.navrow{display:flex;gap:10px;margin-top:14px}
+.navlink{flex:1;background:none;border:0;color:#5C5644;font-size:16px;font-weight:700;padding:12px;min-height:44px;cursor:pointer}
+.mission{background:#fff;border:1px solid #EFE7D3;border-radius:22px;padding:18px 20px;margin-top:20px;box-shadow:0 8px 20px rgba(31,27,10,.05)}
+.arbolpanel{background:#EDF5EC;border:1px solid #CBE3C8;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:15px;line-height:1.45;color:#1D3A24;text-align:left}.arbolpanel span{color:#3E6B4A;font-weight:700;font-size:13px}
+.purpose{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.purpose span{background:#F7F1E1;border:1px solid #EFE0BC;color:#5C4A12;border-radius:999px;padding:7px 11px;font-size:13px;font-weight:800;line-height:1.25}.purpose.strip{margin:10px 0 2px}
+.mission p{margin:6px 0 0;font-size:18px;font-weight:700;line-height:1.4}
+.card{background:#fff;border:1px solid #EFE7D3;border-radius:26px;padding:24px;box-shadow:0 14px 34px rgba(31,27,10,.08);animation:pop .3s cubic-bezier(.2,1.4,.4,1);margin-top:10px}
+.kicker{color:#665E4A;font-size:12px;font-weight:800;letter-spacing:.08em}
+/* Palabra protagonista: primero cómo se ESCRIBE (enorme), debajo cómo SUENA (fonética dorada) */
+.word{text-align:center;font-size:clamp(44px,12vw,62px);font-weight:900;letter-spacing:-.02em;color:#161A21;line-height:1.05;margin:12px 0 0;overflow-wrap:break-word}
+.phon{font-size:clamp(26px,8vw,40px);font-weight:800;color:#A87B00;text-align:center;margin:6px 0 0;line-height:1.1}
+.wordhead{text-align:center}
+.wordhead .word{font-size:clamp(36px,10vw,52px)}
+.wordhead .phon{font-size:clamp(22px,6.5vw,30px)}
+.opt-word{display:block;font-size:20px;font-weight:800;letter-spacing:.03em;line-height:1.15;color:#161A21}
+.opt-phon{display:block;color:#A87B00;font-size:16px;font-weight:700;margin-top:2px}
+.opt-mean{color:#7A7462;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{background:#fff;border:1px solid #EFE7D3;border-radius:14px;padding:9px 13px;text-align:center}
+.chip b{display:block;font-size:15px;letter-spacing:.03em}
+.chip span{color:#A87B00;font-size:13px;font-weight:700}
+.mean{text-align:center;font-size:22px;margin:12px 0 2px;color:#161A21}.mean b{color:#1D7A4F}
+.scene{background:#F7F1E1;border-radius:18px;padding:16px;margin:16px 0 4px;line-height:1.45}
+.scene .en{font-size:19px;font-weight:700}.scene .ph{color:#A87B00;font-size:17px;margin-top:4px;font-weight:700}.scene .es{color:#7A7462;margin-top:4px;font-size:15px}
+.exitgame{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1.5px solid #E7DFC9;background:#fff;color:#5C5644;font-size:16px;font-weight:900;cursor:pointer}
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:800;margin:2px 0 10px;color:#161A21}
+.combo{color:#C2570B;transition:transform .2s;display:inline-block}.combo.pop{animation:comboPop .35s cubic-bezier(.2,1.6,.4,1)}@keyframes comboPop{40%{transform:scale(1.35) rotate(-2deg)}}.combo.hot{animation:breathe 1s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.14)}}
+.timer{height:6px;background:#EDE6D2;border-radius:99px;overflow:hidden;margin-bottom:16px}
+.timer i{display:block;height:100%;background:#2F9E6E;border-radius:99px;transition:width .1s linear}
+.timer i.low{background:#E4572E}
+.q{font-size:20px;line-height:1.45;margin:8px 0 14px;font-weight:700}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:#161A21;border:1.5px solid #E7DFC9;border-radius:18px;padding:16px;margin:10px 0;min-height:56px;font-size:18px;font-weight:700;cursor:pointer;transition:transform .18s cubic-bezier(.2,1.4,.4,1),background .15s,border-color .15s}
+.opt:active,.opt.down{transform:scale(.98)}
+.opt.ok{border-color:#2F9E6E;background:#EAF6EE;animation:squash .32s}
+.opt.bad{border-color:#E4572E;background:#FDEEE8}
+.opt:disabled{opacity:.95}
+@keyframes squash{35%{transform:scale(1.03,.95)}65%{transform:scale(.99,1.02)}}
+.tapnext{color:#A87B00;font-weight:800;white-space:nowrap}
+.fb{min-height:28px;margin-top:12px;line-height:1.45;color:#5C5644;font-size:16px}.fb b{color:#1D7A4F}
+.tiles{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.tile{background:#F1EAD2;color:#161A21;border:0;border-radius:14px;padding:13px 16px;min-height:48px;font-size:18px;font-weight:800;cursor:pointer;transition:transform .18s}
+.tile:active{transform:scale(.96)}
+.tile.used{opacity:.25;pointer-events:none}
+.answer{min-height:56px;background:#FBF8EF;border:2px dashed #D8CFB0;border-radius:16px;padding:13px;font-size:19px;font-weight:700;line-height:1.5}
+.bosshp{height:14px;background:#F6E3DE;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bosshp i{display:block;height:100%;background:#D64545;transition:width .3s cubic-bezier(.2,1.4,.4,1)}
+/* Mapa: una tarjeta limpia por zona, anillo de progreso con el único acento de esa zona */
+.viewhead{display:flex;align-items:center;gap:12px;margin-top:8px}
+.viewhead h2{font-size:26px;margin:0;letter-spacing:-.02em}
+.back{background:#fff;border:1.5px solid #E7DFC9;border-radius:999px;padding:9px 15px;min-height:44px;font-size:15px;font-weight:700;cursor:pointer;color:#161A21}
+.map{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.zone{background:#fff;border:1px solid #EFE7D3;border-radius:22px;padding:0;display:flex;flex-direction:column;align-items:stretch;min-height:0;box-shadow:0 6px 16px rgba(31,27,10,.05);overflow:hidden}
+.zone-hit{display:flex;align-items:flex-start;gap:14px;width:100%;padding:16px 18px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:76px}
+.zone-words{border-top:1px solid #EFE7D3;max-height:46vh;overflow:auto;background:#FFFcf6}
+.wrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border:0;border-bottom:1px solid #F3EEE2;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:52px}
+.wrow .mark{width:22px;flex:none;font-weight:800;color:#C4BBA6}
+.wrow.got .mark{color:#1D7A4F}
+.wrow .en{display:block;font-weight:800;font-size:15px}
+.wrow .ph{color:#A87B00;font-size:12px;font-weight:700}
+.wrow .es{display:block;color:#7A7462;font-size:13px;font-weight:600}
+.wrow:active{background:#F7F1E4}
+.wrow .mark{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#F4EFE4;font-size:14px}
+.wrow.got{background:#F4FAF6}
+.wrow.got .mark{background:#E5F4EB;color:#1D7A4F}
+.wrow .wmeta{flex:1;min-width:0}
+.wrow .go{margin-left:auto;color:#A87B00;font-size:13px;font-weight:800;flex:none}
+.chev{color:#8A8171;font-size:14px;flex:none}
+.ztools{position:sticky;top:0;z-index:2;background:#FFFCF6;padding:10px 12px 8px;border-bottom:1px solid #EFE7D3}
+.zfind{margin:0;min-height:40px}
+.zsegs{display:flex;gap:6px;margin-top:8px}
+.zsegs button{flex:1;border:1px solid #E7DFC9;background:#fff;border-radius:999px;min-height:44px;padding:4px 6px;font-size:12px;font-weight:800;color:#5C5644}
+.zsegs button.on{background:#263D30;color:#fff;border-color:#263D30}
+.zempty{margin:12px;color:#7A7462;font-weight:700;text-align:center}
+.zone.open .zone-words{max-height:62vh}
+.zone.current{border-color:#263D30;border-width:1.5px;background:#FBF6EA}
+.zone.done{border-color:#263D30}
+.zone b{font-size:17px}.zone small{display:block;color:#7A7462;margin-top:3px;font-size:13px;font-weight:600}
+.ring{width:48px;height:48px;flex:0 0 48px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.ring .ringbg{stroke:#EDE6D2}
+.bar{height:8px;background:#EDE6D2;border-radius:99px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:#263D30;border-radius:99px;transition:width .6s}
+/* Colección: la misma plantilla de tarjeta, en lista tranquila */
+.collcard{background:#fff;border:1px solid #EFE7D3;border-radius:24px;padding:18px;margin-top:12px;text-align:center;cursor:pointer;box-shadow:0 6px 16px rgba(31,27,10,.05)}
+.collcard .cword{font-size:32px;font-weight:900;letter-spacing:.02em}
+.collcard .cphon{color:#A87B00;font-size:20px;font-weight:800;margin-top:2px}
+.collcard .cmean{color:#7A7462;font-weight:600;margin-top:4px}
+.collcard:active{transform:scale(.985)}
+/* Resultado */
+.result{text-align:left}
+.bigscore{font-size:64px;font-weight:900;letter-spacing:-.03em;line-height:1;text-align:center;margin-top:8px;font-variant-numeric:tabular-nums}
+.scorelabel{text-align:center;color:#7A7462;font-weight:600;margin-top:6px}
+.casi{text-align:center;font-size:17px;font-weight:800;color:#C2570B;margin:14px 0 0}
+.chest{font-size:72px;text-align:center;cursor:pointer;min-height:88px;display:flex;align-items:center;justify-content:center;animation:chestbob 1.6s ease-in-out infinite}
+@keyframes chestbob{50%{transform:translateY(-6px)}}
+.flyxp{position:fixed;font-weight:900;color:#1D7A4F;font-size:24px;pointer-events:none;z-index:60;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translateY(-80px) scale(1.2);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.shakewrap{animation:shake .35s}
+.foot{color:#6E6752;font-size:12px;text-align:center;margin-top:26px;line-height:1.6}
+h1{font-size:44px;line-height:1;margin:16px 0 6px;letter-spacing:-.03em;font-weight:900}h1 span{color:#A87B00}
+h2{letter-spacing:-.02em}
+.sub{color:#5F5947;font-size:17px;line-height:1.45;margin:0}
+@media (prefers-reduced-motion:reduce){
+  .kelffren,.kf-still,.chest,.combo.hot,.btn.attn,.bubble,.card,.shakewrap,.flyxp,.xpbar i,.timer i,.bar i,.bosshp i{animation:none;transition:none}
+}
+.wrap ::selection{background:#E7DFC9;color:#161A21}
+button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offset:2px}
+.zone .copy{flex:1;min-width:0}
+.zone .where{display:block;color:#5C5644;font-size:14px;font-weight:600;line-height:1.35;margin-top:4px}
+.zone .pct{font-size:15px;font-weight:800;color:#161A21;margin-left:8px}
+.find{display:block;width:100%;margin-top:14px;min-height:48px;border-radius:16px;border:1.5px solid #E7DFC9;background:#fff;padding:12px 14px;font:600 16px -apple-system,system-ui,sans-serif;color:#161A21;user-select:text;-webkit-user-select:text}
+.pacechip{font-size:13px;font-weight:700;color:#7A7462;margin:-2px 0 8px}
+.q .hint{color:#7A7462;font-size:17px;font-weight:600}
+.fb .soft{color:#7A7462}
+.collcard .where,.mission .where{display:block;color:#5C5644;font-size:14px;font-weight:600;line-height:1.35;margin-top:6px}
+.chrome{position:relative;z-index:5;background:#FAF6ED;flex:none;padding-bottom:4px}
+#app{flex:1;min-height:0;overflow:auto}
+#app:has(.card.fit){display:flex;flex-direction:column;overflow:hidden}
+#app:has(.card.fit) .stage{display:flex;flex:none;align-items:center;gap:10px;margin:6px 0 8px}
+#app:has(.card.fit) .stage .kelffren{width:58px;height:72px;flex:0 0 58px;border-radius:14px}
+#app:has(.card.fit) .stage .bubble{font-size:14px;padding:9px 12px;margin:0}
+#app:has(.card.fit) .stage .bubble small{font-size:12px}
+.wrap:has(.card.fit) .xpbar,.wrap:has(.card.fit) .xplabel{display:none}
+.wrap:has(.card.fit) .logo{font-size:15px}
+.card.fit{flex:1;min-height:0;margin:0;padding:12px 14px 10px;display:flex;flex-direction:column;overflow:hidden;border-radius:18px}
+.card.fit .hud{margin:0 0 2px;font-size:15px}
+.card.fit .pacechip{margin:0}
+.card.fit .timer{margin-bottom:8px}
+.card.fit .kicker{margin:0}
+.card.fit .word,.card.fit .wordhead .word{font-size:clamp(28px,8vw,40px);margin:4px 0 0}
+.card.fit .phon,.card.fit .wordhead .phon{font-size:clamp(16px,4.5vw,22px);margin:0}
+.card.fit .mean{font-size:18px;margin:6px 0}
+.card.fit .q{font-size:17px;line-height:1.25;margin:6px 0}
+.card.fit .q .hint{font-size:14px}
+.card.fit .opts{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.card.fit .opt{flex:1 1 0;min-height:0;margin:0;padding:6px 14px;border-radius:14px;display:flex;flex-direction:row;align-items:center;gap:12px;overflow:hidden}.optkey{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#F7F1E1;border:1.5px solid #E7D9AE;color:#8A6400;font-weight:900;display:grid;place-items:center;font-size:15px}.opt.ok .optkey{background:#2F9E6E;color:#fff;border-color:#2F9E6E}.opt.bad .optkey{background:#E4572E;color:#fff;border-color:#E4572E}.optbody{min-width:0}
+.card.fit > .btn{flex:none;min-height:40px;margin:4px 0;padding:8px 12px;font-size:15px;border-radius:14px}
+.card.fit .opt-word{font-size:clamp(15px,4vw,18px);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.fit .opt-phon{font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.fit .playdock{flex:none;display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.card.fit .playdock .btn,.card.fit .audiorow .btn{min-height:44px;padding:10px 12px;margin:0;font-size:16px;border-radius:14px}
+.card.fit .scene{flex:1;min-height:0;overflow:auto;margin:8px 0;padding:12px}
+.card.fit .build{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.card.fit .answer{min-height:40px;padding:8px 10px;font-size:16px}
+.card.fit .tiles{margin:0;gap:6px}
+.card.fit .tile{min-height:40px;padding:8px 12px;font-size:16px}
+.card.fit .fb{flex:none;min-height:0;margin-top:6px;font-size:14px}
+.card.fit .chest{font-size:17px;min-height:64px;cursor:pointer;font-weight:800;background:linear-gradient(180deg,#FFF6DE,#F7E8BC);color:#6B4E00;border:1.5px solid #E7D9AE;border-radius:16px;gap:12px;padding:6px 14px}
+.card.fit .bigscore{font-size:48px;margin:0}
+#app:has(.map){display:flex;flex-direction:column;overflow:hidden}
+#app:has(.map) .stage{display:flex} .zone{flex:none}
+#app:has(.map) .map{flex:1;min-height:0;overflow:auto;margin:8px 0}
+#app:has(.map) #play2{flex:none;margin-top:0}
+#app:has(.card) ~ .foot,#app:has(.map) ~ .foot,#app:has(.collcard) ~ .foot,#app:has(.find) ~ .foot{display:none}
+.zone .pct,.scorelabel,.bigscore{font-variant-numeric:tabular-nums}
+.zone .where{overflow-wrap:anywhere}
+.zonechip{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #EFE7D3;font-size:13px;font-weight:700}
+.find::placeholder{color:#A39A83}
+.nomatch{margin-top:14px}
+.quiet{box-shadow:none}
+.wrap ::selection{background:#E7DFC9;color:#161A21}
+.audiorow{flex-wrap:nowrap}
+.btn,.opt,.tile,.navlink,.back,.collcard,.mean.tap,.wrow,.zone-hit,.zsegs button{touch-action:manipulation}
+.ztools .find{margin:0}
+@media (prefers-reduced-motion:reduce){.opt.ok{animation:none}}
+/* v6.6 (2026-12-14) MÓVIL: JUGAR siempre visible sin scroll. La portada es una columna flex: el héroe de
+   Kelffren se encoge con el alto disponible (en 1280x800 y teléfonos grandes queda como antes) y todo lo
+   demás conserva su tamaño; en pantallas bajas se compacta la misión. Solo afecta la portada (#play). */
+#app:has(#play){display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto}
+#app:has(#play)>*{flex:none}
+#app:has(#play)>.stage.hero{flex:1 1 0;min-height:120px;height:auto;max-height:332px;margin:10px -8px 2px}
+#app:has(#play) .stage.hero .kelffren{height:calc(100% + 4px);width:auto;aspect-ratio:3/4}
+#app:has(#play) .stage.hero .bubble{right:8px}
+@media (max-height:760px){
+  #app:has(#play) h1{font-size:36px;margin:8px 0 2px}
+  #app:has(#play) .sub{font-size:15px;line-height:1.35}
+  #app:has(#play) .mission{padding:12px 16px;margin-top:10px}
+  #app:has(#play) .mission p{font-size:16px;margin-top:4px}
+  #app:has(#play) .mission .where{display:none}
+  #app:has(#play) .zonechip{margin-top:6px}
+  #app:has(#play) .btn{padding:14px;margin-top:10px}
+  #app:has(#play) .navrow{margin-top:6px}
+  #app:has(#play) .navlink{padding:6px;min-height:44px}
+  #app:has(#play) .stage.hero .bubble{font-size:14px;padding:9px 12px}
+  #app:has(#play) .stage.hero .bubble small{font-size:12px}
+  .foot{margin-top:6px;font-size:11px;line-height:1.4}
+}
+/* Ciclo 10: toast del bus sin tapar botones ni la cara de Kelffren. El bus
+   lee --kelo-toast-bottom: en portada/resultado va sobre el dock de botones;
+   en partida toastZone() lo sube a la franja del logo. */
+:root{--kelo-toast-bottom:282px}
+/* Ciclo 11: aire muerto fuera sin perder legibilidad. Escena de intro/
+   resultado a su tamaño (sin media pantalla vacía ni scroll interno),
+   opciones con techo y texto mayor, progreso de sesión al pie. */
+.card.fit.intro .scene{flex:none;overflow:visible}
+.card.fit.intro .word{font-size:clamp(40px,11vw,54px)}
+.card.fit.intro .mean{font-size:21px}
+.steps{display:flex;gap:8px;margin-top:12px}
+.steps span{flex:1;background:#F7F1E1;border:1px solid #EFE0BC;border-radius:14px;padding:10px 6px;text-align:center;font-size:13px;font-weight:800;color:#5C4A12;line-height:1.3}
+.card.fit .opts{justify-content:space-evenly;gap:8px}
+.card.fit .opt{max-height:74px;min-height:62px;padding:9px 16px}
+.card.fit .opt-word{font-size:clamp(19px,5.2vw,22px)}
+.card.fit .opt-phon{font-size:15px;margin-top:3px}
+.card.fit .optkey{flex-basis:38px;width:38px;height:38px;font-size:16px}
+.card.fit>.btn{min-height:44px}
+.card.fit .tile{min-height:44px}
+.card.fit .build{flex:none;overflow:visible}
+.sesprog{flex:none;margin-top:10px;text-align:center;color:#7A7462;font-size:13px;font-weight:700}
+.sesprog b{color:#A87B00;letter-spacing:2px}
+.card.fit.resultcard .bigscore{font-size:44px}
+.card.fit.resultcard .scene{padding:12px 14px;margin:8px 0}
+.card.fit.resultcard .scene .sub{font-size:15px;line-height:1.4}
+.card.fit.resultcard .casi{font-size:15px;margin:8px 0 0;line-height:1.4}
+.card.fit.resultcard .word{font-size:30px;margin:6px 0 0}
+.card.fit.resultcard .phon{font-size:18px}
+.card.fit.resultcard .mean{font-size:16px;margin:4px 0}
+.card.fit.resultcard .arbolpanel{padding:10px 12px;margin-top:8px;font-size:14px}
+.card.fit.resultcard .chest{min-height:56px}
+/* Ciclo 13: portada sin pliegue — Jugar entero y Mapa/Colección visibles
+   sin scroll en 390x844 (sin scrollbar): héroe flexible, misión compacta,
+   pie fuera solo en portada. */
+#app:has(#play){overflow:hidden}
+#app:has(#play)~.foot{display:none}
+#app:has(#play)>.stage.hero{min-height:96px}
+#app:has(#play) h1{font-size:38px;margin:8px 0 2px}
+#app:has(#play) .sub{font-size:16px}
+#app:has(#play) .mission{padding:13px 16px;margin-top:11px}
+#app:has(#play) .mission p{font-size:17px;margin-top:4px}
+#app:has(#play) .mission .where{margin-top:3px;font-size:13px}
+#app:has(#play) .purpose{margin-top:8px;gap:5px}
+#app:has(#play) .purpose span{padding:5px 9px;font-size:12px}
+#app:has(#play) .zonechip{margin-top:7px}
+#app:has(#play) #play{margin-top:11px;padding:15px}
+#app:has(#play) .navrow{margin-top:4px}
+#app:has(#play) .navlink{min-height:44px;padding:9px}
+/* Ciclo 14: resultado con acciones siempre visibles sin bajar — la escena
+   cede (flex+scroll interno solo si sobra texto) y el dock de acciones
+   (cofre/Otra ronda/Mapa/Colección) queda fijo al pie de la tarjeta. */
+.card.fit.resultcard .scene{flex:1 1 auto;min-height:0;overflow:auto}
+.card.fit.resultcard .playdock{flex:none;gap:6px;margin-top:8px}
+.card.fit.resultcard .bigscore{font-size:40px}
+.card.fit.resultcard .casi{font-size:14.5px;margin:6px 0 0}
+.card.fit.resultcard .word{font-size:27px}
+.card.fit.resultcard .phon{font-size:16px}
+.card.fit.resultcard .mean{font-size:15px;margin:3px 0}
+.card.fit.resultcard .arbolpanel{padding:9px 11px;font-size:13.5px}
+.card.fit.resultcard .chest{min-height:52px}
+.card.fit.resultcard .navrow{margin-top:0;gap:8px}
+.card.fit.resultcard .navrow .btn{min-height:44px;padding:9px;margin:0}
+.card.fit.resultcard .playdock>.btn{min-height:44px;padding:10px;margin:0}
+.card.fit.resultcard #prize .scene{flex:none;padding:10px 12px;margin:6px 0}
+.card.fit.resultcard #prize .btn{min-height:44px;padding:10px;margin-top:6px}
+</style><link rel="stylesheet" href="kelo-motion.css?v=aaa1"></head><body>
+<canvas id="fx"></canvas>
+<div class="wrap" id="wrap">
+<div class="chrome">
+<div class="top"><div class="logo">KELO <b>WORD RUSH</b></div>
+<div class="pills"><span class="pill flame" id="streak">🔥 0 días</span></div></div>
+<div class="xpbar"><i id="xpfill" style="width:2%"></i></div>
+<div class="xplabel" id="xplabel">0/721 encendidas 🌳</div>
+<div class="voicenote" id="savenote" role="status" hidden></div>
+</div>
+<div id="app"></div>
+<div class="foot">Hasta el 90% de lo que se habla en inglés, jugando en Nueva York.<br>NGSL-Spoken 1.2 · Browne & Culligan, 2017 · CC BY-SA 4.0</div>
+</div>
+<script src="../kelo-audio/words-data.js"></script>
+<script src="../kelo-arbol-bus.js?v=1"></script>
+<script>
+const FALLBACK_W=[
+["because","bi-KOZ","porque","Calle","I'm late because the train is slow.","aim LEIT bi-KOZ da TREIN is SLOU","Llego tarde porque el tren va lento."],
+["actually","AK-chu-li","en realidad","Trabajo","Actually, I work on Saturdays.","AK-chu-li, ai UORK on SA-ter-deis","En realidad, trabajo los sábados."],
+["available","a-VEI-la-bol","disponible","Trabajo","I'm available tomorrow.","aim a-VEI-la-bol tu-MO-rou","Estoy disponible mañana."],
+["appointment","a-POINT-ment","cita","Salud","I have an appointment at three.","ai jav an a-POINT-ment at zri","Tengo una cita a las tres."],
+["schedule","SKE-yul","horario","Trabajo","What's your schedule this week?","uats yor SKE-yul dis uiik","¿Cuál es tu horario esta semana?"],
+["rent","rent","renta / alquiler","Casa","The rent is too high.","da rent is tu jai","La renta está muy alta."],
+["landlord","LAND-lord","el dueño del apartamento","Casa","My landlord raised the rent.","mai LAND-lord reist da rent","Mi landlord subió la renta."],
+["subway","SOB-uei","el tren / metro","Calle","The subway is late again.","da SOB-uei is leit a-GUEN","El subway va tarde otra vez."],
+["late","leit","tarde","Calle","Sorry, I'm late.","SO-rri, aim leit","Perdón, llegué tarde."],
+["tired","TAI-erd","cansado","Casa","I'm tired because I work all day.","aim TAI-erd bi-KOZ ai uork ol dei","Estoy cansado porque trabajo todo el día."],
+["hungry","JAN-gri","hambriento / con hambre","Calle","I'm hungry. Let's eat.","aim JAN-gri. lets it","Tengo hambre. Vamos a comer."],
+["busy","BI-si","ocupado","Trabajo","I'm busy right now.","aim BI-si rait nau","Estoy ocupado ahora mismo."],
+["ready","RE-di","listo","Trabajo","Are you ready to go?","ar yu RE-di tu gou","¿Estás listo para irnos?"],
+["need","nid","necesitar","Dinero","I need help, please.","ai nid jelp, plis","Necesito ayuda, por favor."],
+["want","uant","querer","Dinero","I want a coffee, please.","ai uant a KO-fi, plis","Quiero un café, por favor."],
+["help","jelp","ayuda / ayudar","Calle","Can you help me?","kan yu jelp mi","¿Puedes ayudarme?"],
+["understand","an-der-STAND","entender","Calle","I don't understand.","ai DON an-der-STAND","No entiendo."],
+["speak","spik","hablar","Calle","Can you speak more slowly?","kan yu spik mor SLOU-li","¿Puedes hablar más despacio?"],
+["slowly","SLOU-li","despacio","Calle","Speak slowly, please.","spik SLOU-li, plis","Habla despacio, por favor."],
+["tomorrow","tu-MO-rou","mañana","Trabajo","See you tomorrow.","si yu tu-MO-rou","Nos vemos mañana."],
+["today","tu-DEI","hoy","Trabajo","I work today until six.","ai uork tu-DEI an-TIL siks","Hoy trabajo hasta las seis."],
+["money","MO-ni","dinero","Dinero","I need money for the rent.","ai nid MO-ni for da rent","Necesito dinero para la renta."],
+["cheap","chip","barato","Dinero","This store is cheap.","dis stor is chip","Esta tienda es barata."],
+["expensive","eks-PEN-siv","caro","Dinero","New York is expensive.","niu york is eks-PEN-siv","Nueva York es caro."],
+["lost","lost","perdido","Calle","I'm lost. Where is the subway?","aim lost. uer is da SOB-uei","Estoy perdido. ¿Dónde está el subway?"]];
+const ZONES=[["🚇","Calle"],["💼","Trabajo"],["🏠","Casa"],["💵","Dinero"],["🏥","Salud"],["🎒","Escuela de los niños"]];
+const ACCENT={'Calle':'#0B6BCB','Trabajo':'#1D7A4F','Casa':'#C05621','Dinero':'#6E56CF','Salud':'#C92A2A','Escuela de los niños':'#D6336C'};
+const ZONE_TALK={
+  'Calle':'aquí se sobrevive en la calle',
+  'Trabajo':'aquí se gana dinero',
+  'Casa':'tu casa, tus palabras',
+  'Dinero':'cada palabra vale plata',
+  'Salud':'para cuidarte sin miedo',
+  'Escuela de los niños':'para hablar en la escuela sin pena'
+};
+const WHERE={
+  'Calle':'En el tren, la fila y la acera.',
+  'Trabajo':'En el turno, el horario y la oficina.',
+  'Casa':'En el apartamento, la renta y la cocina.',
+  'Dinero':'En el precio, la cuenta y la caja.',
+  'Salud':'En la cita, el cuerpo y la farmacia.',
+  'Escuela de los niños':'En la escuela, con los niños.'
+};
+const SAYS={
+  'Calle':'EN LA CALLE SE DICE',
+  'Trabajo':'EN EL TRABAJO SE DICE',
+  'Casa':'EN CASA SE DICE',
+  'Dinero':'CUANDO PAGAS SE DICE',
+  'Salud':'EN LA CITA SE DICE',
+  'Escuela de los niños':'EN LA ESCUELA SE DICE'
+};
+// W sale de la biblioteca editable (words-data.js). Si el archivo no cargó,
+// se juega con las 25 originales embebidas: el juego nunca queda en blanco.
+const W=(window.KELO_WORDS&&window.KELO_WORDS.length===721)
+  ? window.KELO_WORDS.map(o=>[o.word,o.phonetic,o.meaning,o.zone,o.phrase,o.phrasePhonetic,o.phraseEs,o.audio])
+  : FALLBACK_W;
+const DECK_OK=(W!==FALLBACK_W), NW=W.length; // NW = 721 con el mazo completo; 25 solo si words-data.js falló
+const TOTAL=NW, AUDIO_BASE='../kelo-audio/';
+
+// ---- Estado (compatible con v1: done/streak/last; suma xp/gems) ----
+// Carga robusta (v6.5): "null", JSON corrupto, arreglos/strings/números en vez de objeto o campos
+// con tipos raros caen a un estado por defecto con migración segura (nunca pantalla en blanco).
+// Si el JSON está corrupto se guarda una copia en 'kelo-word-rush-corrupt' antes de partir de cero.
+const SAVE_KEY='kelo-word-rush';
+function safeInt(v,def){ v=Number(v); return (isFinite(v)&&v>=0)?Math.floor(v):def; }
+function loadState(){
+  let raw=null, text=null;
+  try{ text=localStorage.getItem(SAVE_KEY); }catch(e){ text=null; }
+  if(text){ try{ raw=JSON.parse(text); }catch(e){ raw=null; try{ localStorage.setItem(SAVE_KEY+'-corrupt',text); }catch(e2){} } }
+  const o=(raw&&typeof raw==='object'&&!Array.isArray(raw))?raw:{};
+  const st=Object.assign({},o);
+  st.done=Array.isArray(o.done)?Array.from(new Set(o.done.filter(x=>typeof x==='string'&&x))):[];
+  st.streak=safeInt(o.streak,0); st.last=(typeof o.last==='string')?o.last:'';
+  st.xp=safeInt(o.xp,0); st.gems=safeInt(o.gems,0);
+  if(o.visit!==undefined&&!(typeof o.visit==='number'&&isFinite(o.visit)))delete st.visit;
+  return st;
+}
+let S=loadState();
+let storageOK=true; // false si localStorage no deja guardar (modo privado, cuota, WebView): se juega en memoria
+// Racha: solo sigue viva si la última sesión conquistada fue hoy o ayer; si no, vuelve a 0.
+function dayDiff(last){ const d=new Date(last); if(!last||isNaN(d))return NaN;
+  return Math.round((new Date().setHours(0,0,0,0)-d.setHours(0,0,0,0))/86400000); }
+function streakCheck(){ const d=dayDiff(S.last); if(S.streak>0&&!(d===0||d===1))S.streak=0; }
+streakCheck();
+// Presión adaptativa (v6.2): factor de ritmo del jugador y cuándo se tocó por
+// última vez. Migración sin pérdida: un progreso viejo sin estos campos
+// arranca en 1,00 (ritmo base) y con paceAt=ahora (sin regresión el primer día).
+if(typeof S.pace!=='number'||!(S.pace>=0.7&&S.pace<=1.6))S.pace=1;
+if(typeof S.paceAt!=='number'||!S.paceAt)S.paceAt=Date.now();
+// Ciclo 5: misión del día persistente (campo nuevo S.daily, aditivo).
+const DAILY_GOAL=3;
+function dailyToday(){ const today=new Date().toDateString();
+  if(!S.daily||typeof S.daily!=='object'||S.daily.d!==today)
+    S.daily={d:today,rounds:0,goalDone:false};
+  S.daily.rounds=safeInt(S.daily.rounds,0); return S.daily; }
+dailyToday();
+// Ciclo 9+12: techo de sesión real por tiempo Y por respuestas. A los 90 s
+// se cierra tras la tarjeta en curso, a los 120 sí o sí, y a las 20
+// respuestas (opciones, cada ficha de ordenar, jefe y timeouts cuentan)
+// se cierra igual: victoria parcial digna, lo ganado se celebra y se
+// guarda, la misión cuenta y otra ronda queda a un toque. Sin eternizar.
+const SESSION_SOFT=90, SESSION_HARD=120, SESSION_MAX_ANSWERS=20;
+function capReason(){ return ses&&(ses.answers||0)>=SESSION_MAX_ANSWERS?'respuestas':'tiempo'; }
+let capTimer=null;
+function sesElapsed(){ return ses&&ses.t0?(Date.now()-ses.t0)/1000:0; }
+function capReached(){ return !!ses&&(sesElapsed()>=SESSION_SOFT||(ses.answers||0)>=SESSION_MAX_ANSWERS); }
+function countDailyRound(){ if(!ses||ses.counted)return; ses.counted=true;
+  const dd=dailyToday(); dd.rounds++;
+  if(dd.rounds>=DAILY_GOAL&&!dd.goalDone){ dd.goalDone=true; S.gems+=2;
+    setTimeout(()=>{ sfxGoal(); burst(innerWidth/2,innerHeight*0.3,60,true); },900); } }
+// Palabra aparcada: 2 cierres parciales hoy y descansa hasta mañana, para que
+// fallar no eternice la misma misión; otra palabra toma el relevo.
+function parkedToday(slug){ const k=S.park&&S.park[slug];
+  return !!(k&&k.d===new Date().toDateString()&&k.n>=2); }
+function parkWord(slug){ if(!S.park||typeof S.park!=='object')S.park={};
+  const today=new Date().toDateString(), k=S.park[slug];
+  S.park[slug]=(k&&k.d===today)?{d:today,n:k.n+1}:{d:today,n:1};
+  return parkedToday(slug); }
+function checkCap(){ if(!ses||ses.closed)return;
+  if((ses.answers||0)>=SESSION_MAX_ANSWERS){ chest(true,'respuestas'); return; }
+  if(sesElapsed()>=SESSION_HARD){ chest(true,'tiempo'); return; }
+  if(sesElapsed()>=SESSION_SOFT&&!ses.capWarned){ ses.capWarned=true;
+    const b=document.querySelector('.stage .bubble');
+    if(b)b.innerHTML='Última tarjeta y cerramos con lo ganado. ⏱️<small>Lo conquistado se queda guardado.</small>'; } }
+function dailyDots(){ const d=dailyToday();
+  return '●'.repeat(Math.min(d.rounds,DAILY_GOAL))+'○'.repeat(Math.max(0,DAILY_GOAL-d.rounds)); }
+function dailyChip(){ const d=dailyToday();
+  return d.goalDone?'<span>✅ Meta de hoy cumplida · vuelve mañana por tu racha</span>'
+    :'<span>🎯 Meta de hoy: '+DAILY_GOAL+' rondas '+dailyDots()+' ('+d.rounds+'/'+DAILY_GOAL+')</span>'; }
+const app=document.getElementById('app');
+function save(){
+  try{ localStorage.setItem(SAVE_KEY,JSON.stringify(S)); storageOK=true; }catch(e){ storageOK=false; }
+  const n=document.getElementById('savenote');
+  if(n){ n.hidden=storageOK; if(!storageOK)n.textContent='⚠️ Este equipo no deja guardar (modo privado o sin espacio). Puedes jugar, pero tu avance solo dura mientras no cierres la página.'; }
+  hud();
+}
+function hud(){
+  document.getElementById('streak').textContent='🔥 '+S.streak+(S.streak===1?' día':' días');
+  const got=DECK_OK?S.done.length:W.filter(w=>S.done.includes(w[0])).length;
+  // Ciclo 9: la portada refleja el bus (descubiertas/dominadas en cualquier
+  // modo), no solo las conquistadas aquí: nada de 0/721 tras jugar.
+  const e=arbolEstado(), shown=encendidas(); // cifra única oficial del bus
+  document.getElementById('xpfill').style.width=Math.max(2,shown/NW*100)+'%';
+  document.getElementById('xplabel').textContent=DECK_OK?(shown+'/721 encendidas 🌳 · 🏆 '+S.done.length+' tuyas aquí'
+    +(e&&e.masterizadas?' · 👑 '+e.masterizadas+' dominadas':'')+' · ⭐ '+S.xp+' XP · 💎 '+S.gems)
+    :('⚠️ Mazo reducido: '+got+' / '+NW+' palabras · ⭐ '+S.xp+' XP');
+}
+// ---- Presión adaptativa (regla del fundador, 2026-12-09 23:52 EST) ----
+// «Si respondes lento el temporizador va lento; si respondes rápido va un
+// poco más rápido cada vez: presión moderada sin llegar a ser frustrante».
+// Un factor por jugador multiplica el tiempo base de cada ronda. Se ajusta
+// UNA vez por tarjeta temporizada, al resolverse, según la fracción usada
+// del reloj de ESA tarjeta (usado/límite). La fracción es honesta: el reloj
+// ya se pausa mientras suena un audio o habla el TTS (timerHeld), así que
+// escuchar nunca cuenta como lentitud. Ajustes graduales, nunca bruscos:
+//   acierto rápido (≤40% usado) → −0,05 · acierto normal (40–75%) → −0,02
+//   acierto lento (>75%) → +0,08 (más aire)
+//   fallo o reloj agotado → +0,12 al instante y la siguiente tarjeta NO
+//   puede acelerar (paceLock); dos fallos seguidos → +0,08 extra (respiro).
+// Candados anti-frustración: el factor vive entre 0,70 y 1,60, y el tiempo
+// efectivo jamás baja del tiempo ORIGINAL de esa ronda (pisos pre-v6.1) ni
+// sube de base×1,60. El factor se guarda en el mismo progreso (S.pace) y
+// acompaña al jugador entre sesiones; tras >24 h sin jugar regresa a mitad
+// de camino hacia 1,00 al empezar la sesión (ver startSession).
+const PACE_BASE={listen:15,scene:18,tf:11,order:27,boss:14}; // tiempos v6.1 por tipo de ronda
+const PACE_FLOOR={listen:10,scene:12,tf:7,order:18,boss:9};  // originales: jamás bajar de aquí
+const PACE_MIN=0.7, PACE_MAX=1.6;
+let paceFactor=S.pace, paceLock=0, paceFails=0, paceDelta=0;
+let cardKind=null, cardLimit=0, cardSettled=true; // tarjeta temporizada en curso
+function paceTime(kind){ // tiempo efectivo de una ronda, en segundos limpios
+  const base=PACE_BASE[kind]||15;
+  let eff=Math.round(base*paceFactor);
+  eff=Math.max(eff,PACE_FLOOR[kind]||base);      // piso anti-frustración
+  eff=Math.min(eff,Math.round(base*PACE_MAX));   // techo = base × 1,60
+  return eff;
+}
+function paceLabel(){ // señal mínima en el HUD: 3 estados, sin números técnicos
+  if(paceFactor<=0.9)return '⚡ Con presión';
+  if(paceFactor>=1.15)return '🍃 A tu ritmo';
+  if(paceDelta<0)return '⚡ Subiendo';
+  return '🎵 A tu ritmo';
+}
+function updatePaceChip(){ const el=document.getElementById('paceChip'); if(el)el.textContent=paceLabel(); }
+function settlePace(ok,timedOut){
+  if(cardSettled)return cardLimit>0?Math.min(1,Math.max(0,(cardLimit-timeLeft)/cardLimit)):1;
+  cardSettled=true;
+  const frac=timedOut?1:(cardLimit>0?Math.min(1,Math.max(0,(cardLimit-timeLeft)/cardLimit)):1);
+  let d=0;
+  if(ok&&!timedOut){
+    paceFails=0;
+    d=frac<=0.40?-0.05:(frac<=0.75?-0.02:0.08);
+    if(paceLock>0){ if(d<0)d=0; paceLock--; } // bloqueo de aceleración: dura 1 tarjeta
+  }else{
+    paceFails++;
+    d=0.12+(paceFails>=2?0.08:0); // respiro extra tras 2 fallos seguidos
+    paceLock=1;
+  }
+  paceDelta=d;
+  paceFactor=Math.min(PACE_MAX,Math.max(PACE_MIN,Math.round((paceFactor+d)*100)/100));
+  S.pace=paceFactor; S.paceAt=Date.now(); save();
+  updatePaceChip();
+  return frac;
+}
+function startPaceTimer(kind,onOut){ // arranca el reloj de una tarjeta con su tiempo adaptado
+  cardKind=kind; cardLimit=paceTime(kind); cardSettled=false;
+  startTimer(cardLimit,onOut);
+  if(paceFactor<=0.9)kfSet('apura'); // chip «Con presión»: Kelffren ya arranca apurando en esta tarjeta
+}
+// ---- Voces pregrabadas (biblioteca kelo-audio) con respaldo de voz del dispositivo ----
+// Cada ficha trae 4 rutas: palabra natural, palabra lenta, frase NYC y significado
+// en español. OJO: words-data.js trae las rutas de las 721, pero los MP3 de las
+// palabras "pending" del manifiesto aún no existen (404): por eso el respaldo TTS
+// es la voz real de la mayoría de palabras hasta que lleguen las tandas grabadas.
+// ---- Respaldo speechSynthesis robusto (iPhone/Safari) ----
+// El respaldo anterior fallaba EN SILENCIO por tres causas: (a) las voces del
+// sistema llegan tarde y getVoices() vuelve vacío en la primera llamada, (b) sin
+// voz elegida a mano algunos equipos no hablan, y (c) speak() lanzado fuera del
+// gesto del usuario (tras un setTimeout) puede quedar bloqueado sin error.
+// Solución: precarga de voces + voiceschanged, voz explícita por idioma, cancel
+// previo, UN solo respaldo por fallo y aviso visible si el equipo no da voz
+// (nada de silencio mudo: el botón queda latiendo, listo para un toque).
+let timerHeld=false; // true mientras suena un audio o habla el TTS: el reloj no castiga por escuchar
+let TTS_VOICES=[];
+function loadVoices(){ try{ TTS_VOICES=speechSynthesis.getVoices()||[]; }catch(e){} }
+if('speechSynthesis' in window){ loadVoices(); try{ speechSynthesis.onvoiceschanged=loadVoices; }catch(e){} }
+function pickVoice(lang){ // voz real del idioma si el equipo la tiene
+  const want=lang==='es'?['es-us','es-mx','es-es','es']:['en-us','en'];
+  for(const w of want){ const v=TTS_VOICES.find(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith(w)); if(v)return v; }
+  return null;
+}
+function voiceWarn(){
+  const b=document.getElementById('hear'); if(b)b.classList.add('attn');
+  let n=document.getElementById('voicenote');
+  if(!n){ const card=document.querySelector('.card'); if(!card)return;
+    n=document.createElement('div'); n.id='voicenote'; n.className='voicenote'; card.appendChild(n); }
+  n.textContent='🔇 Este equipo no dio voz ahora. Toca «Escuchar» para oírla.';
+}
+function speakFallback(t,rate,lang){
+  lang=lang||'en';
+  try{
+    if(!('speechSynthesis' in window))return voiceWarn();
+    if(!TTS_VOICES.length)loadVoices();
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang=lang==='es'?'es-US':'en-US'; u.rate=rate||0.92;
+    const v=pickVoice(lang); if(v)u.voice=v;
+    timerHeld=false;
+    u.onstart=()=>{ timerHeld=true; };
+    u.onend=()=>{ timerHeld=false; };
+    u.onerror=()=>{ timerHeld=false; voiceWarn(); };
+    // cancel+speak en el mismo tick sale mudo en iPhone: si estaba hablando, respiro breve.
+    if(speechSynthesis.speaking||speechSynthesis.pending){ speechSynthesis.cancel(); setTimeout(()=>{ try{speechSynthesis.resume();speechSynthesis.speak(u);}catch(e){voiceWarn();} },60); }
+    else { try{speechSynthesis.resume();}catch(e){} speechSynthesis.speak(u); }
+  }catch(e){ voiceWarn(); }
+}
+let voiceAudio=null, voiceUnlocked=false;
+// Patrón KeloLingo (audio.mjs): desbloquear en CADA toque y reutilizar UN solo
+// elemento Audio ya desbloqueado; crear un Audio nuevo fuera del gesto (los
+// setTimeout de intro/escucha) es lo que iOS bloquea en silencio.
+function unlockVoice(){ try{ speechSynthesis.resume(); }catch(e){}
+  try{ if(!voiceAudio){ voiceAudio=new Audio(); voiceAudio.playsInline=true; }
+    if(!voiceUnlocked){ voiceAudio.muted=true;
+      voiceAudio.src='data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA/+M4wAAAAAAAAAAAAEluZm8AAAAPAAAAAwAAAbAAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAQKAAAAAAAAAbD/////////////////////';
+      const p=voiceAudio.play();
+      if(p&&p.then)p.then(()=>{ voiceAudio.pause(); voiceAudio.muted=false; voiceUnlocked=true; }).catch(()=>{ voiceAudio.muted=false; });
+      else { voiceAudio.muted=false; voiceUnlocked=true; } } }catch(e){} }
+addEventListener('pointerdown',unlockVoice,true);
+function playVoice(file){
+  // La palabra tiene grabación (generated): suena SU archivo o no suena; el
+  // respaldo TTS es SOLO para palabras pending (las que traen la ruta en null).
+  // Si el archivo falla (red), aviso visible y botón listo para reintentar.
+  let settled=false;
+  const fall=()=>{ if(settled)return; settled=true; timerHeld=false; voiceWarn(); };
+  try{
+    if(!voiceAudio){ voiceAudio=new Audio(); voiceAudio.playsInline=true; }
+    voiceAudio.pause();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    timerHeld=false;
+    voiceAudio.muted=false;
+    voiceAudio.src=file;
+    voiceAudio.preload='auto';
+    voiceAudio.addEventListener('playing',()=>{ timerHeld=true; });
+    voiceAudio.addEventListener('ended',()=>{ timerHeld=false; });
+    voiceAudio.addEventListener('error',fall);
+    const p=voiceAudio.play();
+    if(p&&p.catch)p.catch(fall);
+  }catch(e){ fall(); }
+}
+// CONEXIÓN VOZ↔ELEMENTO (orden del fundador): cada elemento dispara EXACTAMENTE
+// su audio de la ficha — palabra/presentación/oído → en (natural), botón lento →
+// enSlow, frase-escena → enPhrase, significado → es. Sin rutas cruzadas: la ruta
+// sale de la ficha de ESA palabra y de ESE elemento; si esa ruta es null la
+// palabra sigue pending en el manifiesto y solo entonces habla el dispositivo.
+function speakWord(w,slow){ const a=w[7]; const f=a?(slow?a.enSlow:a.en):null;
+  if(f)playVoice(AUDIO_BASE+f); else speakFallback(w[0],slow?0.62:0.95,'en'); }
+function speakPhrase(w){ const a=w[7]; const f=a?a.enPhrase:null;
+  if(f)playVoice(AUDIO_BASE+f); else speakFallback(w[4],0.95,'en'); }
+function speakMeaning(w){ const a=w[7]; const f=a?a.es:null;
+  if(f)playVoice(AUDIO_BASE+f); else speakFallback(w[2],0.95,'es'); }
+// ---- Sonidos KELO: archivos reales de la familia aprobada (orden fundador
+// 2026-12-15). Misma fuente que KeloLingo (espejo: si la familia cambia, este
+// juego cambia solo). Acierto sube con el combo: correct_0..4. Sin osciladores.
+let AC=null; const SFX_BASE='../lingo/assets/sfx/', SFX_V='?v=2';
+const SFX_EXT=(()=>{ try{ return new Audio().canPlayType('audio/ogg; codecs="opus"')?'ogg':'m4a'; }catch(e){ return 'm4a'; } })();
+const sfxBufs={};
+function sfxCtx(){ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended')AC.resume(); return AC; }
+function sfxLoad(name){ if(!sfxBufs[name]){ sfxBufs[name]=fetch(SFX_BASE+name+'.'+SFX_EXT+SFX_V)
+  .then(r=>{ if(!r.ok)throw new Error(r.status); return r.arrayBuffer(); })
+  .then(b=>sfxCtx().decodeAudioData(b)).catch(()=>null); } return sfxBufs[name]; }
+function sfxFile(name,vol){ try{ const ac=sfxCtx();
+  sfxLoad(name).then(buf=>{ if(!buf)return; const src=ac.createBufferSource(),g=ac.createGain();
+    src.buffer=buf; g.gain.value=vol==null?.6:vol;
+    src.connect(g).connect(ac.destination); src.start(); }); }catch(e){} }
+// Precarga al primer toque (política del navegador): después suena al instante.
+addEventListener('pointerdown',()=>{ try{ sfxCtx();
+  ['tap','correct_0','correct_1','correct_2','correct_3','correct_4','wrong','unlock','xp','heartLost','finish','dailyStreak','goalReached','gem','coin','chestOpen','streak','levelUp']
+    .forEach(sfxLoad); }catch(e){} },{once:true});
+function sfxPop(){ sfxFile('tap',.45); }
+function sfxGood(combo){ sfxFile('correct_'+Math.min(Math.max(combo||0,0),4),.8);
+  if(navigator.vibrate)navigator.vibrate(18); }
+function sfxBad(){ sfxFile('wrong',.7);
+  if(navigator.vibrate)navigator.vibrate([35,30,35]); }
+function sfxChest(){ sfxFile('unlock',.9);
+  if(navigator.vibrate)navigator.vibrate([40,40,90]); }
+function sfxTick(){ sfxFile('xp',.3); }
+// Ciclo 3: cada momento importante suena con su archivo de la familia oficial.
+function sfxFinish(){ sfxFile('finish',.85); }
+function sfxStreakDay(){ sfxFile('dailyStreak',.85); }
+function sfxGoal(){ sfxFile('goalReached',.9); }
+function sfxComboUp(){ sfxFile('streak',.8); }
+function sfxHeart(){ sfxFile('heartLost',.65); }
+// ---- Partículas grandes y pocas ----
+const fx=document.getElementById('fx'),fc=fx.getContext('2d'); let parts=[];
+function sizeFx(){ fx.width=innerWidth; fx.height=innerHeight; } sizeFx(); addEventListener('resize',sizeFx);
+function burst(x,y,n,big){ const cols=['#FFD43B','#2ee6a8','#ff8a3d','#a78bfa','#fff'];
+  for(let i=0;i<(n||22);i++){ const a=Math.random()*6.28,sp=2+Math.random()*(big?8:5);
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-3,g:.28,life:1,
+      s:(big?7:5)+Math.random()*7,c:cols[i%cols.length],r:Math.random()*3}); } }
+(function loopFx(){ fc.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.life-=.022; p.r+=.12;
+    fc.save(); fc.translate(p.x,p.y); fc.rotate(p.r); fc.globalAlpha=Math.max(0,p.life);
+    fc.fillStyle=p.c; fc.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62); fc.restore(); }
+  requestAnimationFrame(loopFx); })();
+function flyXP(txt,x,y){ const d=document.createElement('div'); d.className='flyxp'; d.textContent=txt;
+  d.style.left=(x-30)+'px'; d.style.top=(y-10)+'px'; document.body.appendChild(d);
+  setTimeout(()=>d.remove(),920); }
+// ---- Kelffren ANIMADO: el fundador es el protagonista, VIVO (v7.0) ----
+// No es una foto moviéndose con CSS: son clips y pósters animados generados
+// desde sus expresiones oficiales, que cambian por EVENTOS REALES del juego.
+// CATÁLOGO DE 25 ESTADOS con POOLS por evento (rotación sin repetir el mismo
+// estado dos veces seguidas en un pool): acierto → celebra/pulgar/asentir ·
+// combo o acierto rápido → risa/fuego/celebra · FALLO → triste SIEMPRE la
+// primera vez (breve, ~1,6 s, y luego anima), después rota triste/anima/
+// determinado, y con 2+ fallos seguidos triste/preocupado · timeout →
+// preocupado/triste · pregunta → piensa/senala/concentrado · escucha →
+// escucha/piensa · jefe → concentrado/fuego · victoria → campeon/baile ·
+// logro → corazon/orgulloso/campeon · derrota → triste/cansado · tardanza
+// sin responder → guino/explica (compañía, cero presión).
+// MODO COMPAÑERO: está en TODAS las pantallas (Inicio, Mapa, Partida,
+// Resultado, Colección), saluda con memoria (kfGreeting), comenta el
+// resultado con datos reales de la partida (kfResultComment), acompaña
+// mientras piensas y bosteza si pasan ~20 s sin tocar nada en partida.
+// Diseño espejo de site/academy/time-rush/kelffren.mjs (allí es módulo; aquí
+// va en línea porque este HTML es autónomo). ESCENA FONDO FIJO aprobada: idle/saluda/piensa/celebra en
+// ../assets/kelffren-escena/, doble buffer MP4 en todos los navegadores;
+// respaldo y reduced-motion: póster del primer fotograma.
+const KF_BASE='../assets/kelffren-escena/';
+const KF_SCENE={idle:'kelffren-idle-escena-v1.mp4',saluda:'kelffren-saluda-escena-v1.mp4',piensa:'kelffren-piensa-escena-v1.mp4',celebra:'kelffren-celebra-escena-v1.mp4'};
+const KF_POSTER=KF_BASE+'kelffren-escena-poster-v1.webp';
+// clip = nombre en el pack alfa (idle → idle-loop); scale/y compensan el aire
+// del encuadre alfa (origen 50% 100%): la presencia no se encoge y gorro y
+// zapatos quedan completos (celebra/campeon traen más aire: y los apoya).
+const KF_STATES={
+  idle:        {clip:'idle-loop', scale:1.07, y:0},
+  piensa:      {clip:'piensa',    scale:1.07, y:0},
+  celebra:     {clip:'celebra',   scale:1.40, y:11.7},
+  apura:       {clip:'apura',     scale:1.07, y:0},
+  anima:       {clip:'anima',     scale:1.07, y:0},
+  triste:      {clip:'triste',    scale:1.07, y:0},
+  campeon:     {clip:'campeon',   scale:1.28, y:0.9},
+  baile:       {clip:'baile',     scale:1.05, y:0},
+  sorprendido: {clip:null}, escucha: {clip:null}, orgulloso: {clip:null},
+  guino: {clip:null}, risa: {clip:null}, concentrado: {clip:null},
+  asentir: {clip:null}, saludo: {clip:null}, senala: {clip:null},
+  pulgar: {clip:null}, preocupado: {clip:null}, bostezo: {clip:null},
+  determinado: {clip:null}, corazon: {clip:null}, fuego: {clip:null},
+  cansado: {clip:null}, explica: {clip:null},
+};
+const KF_LINES={
+  idle:[],
+  celebra:['¡Eso es!','¡Vamos! ¡Así se hace!','¡Imparable!','¡Esa es la actitud!'],
+  pulgar:['Bien. Así, tranquilo.','Eso. Paso a paso.','Bien hecho.'],
+  asentir:['Exacto, así es.','Ajá. Lo tienes.','Eso mismo.'],
+  risa:['¡Ja! ¡Qué rápido!','¡Me encanta cuando pasa eso!','¡Volaste!'],
+  fuego:['¡Estás en fuego!','¡Nadie te sigue el paso!','¡A romperla!'],
+  anima:['¡Casi! Tú puedes.','La próxima es tuya.','Sin miedo: otra vez.','Eso se aprende intentando.'],
+  triste:['Ay… esa dolió.','Uf. La tenías cerca.','Me dolió también. Seguimos.'],
+  determinado:['Otra vez. Vamos de nuevo.','De pie. Una más.','Esto no nos para.'],
+  preocupado:['Respira… todavía hay tiempo.','Calma, mírala otra vez.','No pasa nada, seguimos.'],
+  piensa:['Escucha bien…','Piensa… tú sabes.','Con calma, mírala bien.'],
+  senala:['Mira esta…','Fíjate en esta palabra.','Esta es de las buenas.'],
+  concentrado:['Modo serio. Tú puedes.','Enfocado. Vamos.','Esta se gana con cabeza fría.'],
+  escucha:['Escucha bien…','Oído atento: suena así.','Escúchala otra vez si quieres.'],
+  sorprendido:['¡Oh! ¡Palabra nueva!','¡Mira lo que llegó!','¡Esta no la tenías!'],
+  apura:['¡Rápido, tú sabes!','¡El reloj no espera!','¡Ahora, confía!'],
+  campeon:['¡CAMPEÓN!','¡El trofeo es tuyo!','¡Lo hiciste!'],
+  baile:['¡A celebrar bailando!','¡Se ganó y se baila!','¡Qué cierre!'],
+  corazon:['Estoy orgulloso de ti.','Esto lo hiciste tú.','Gracias por no rendirte.'],
+  orgulloso:['¡Mírate! Ya eres otro.','Eso es nivel.','Orgullo total.'],
+  saludo:['¡Hola! Aquí estoy.','¡Llegaste! Vamos.','¡Qué bueno verte!'],
+  guino:['Tómate tu tiempo.','Escúchala otra vez si quieres.','Sin prisa: respira y mira.'],
+  explica:['Mírala por partes.','La frase te da la pista.','Fíjate en cómo suena.'],
+  bostezo:['¿Seguimos? Aquí estoy.','Un bostezo y seguimos.','Cuando quieras, retomamos.'],
+  cansado:['Uf, buena pelea.','Descansamos y seguimos.','Lo dimos todo hoy.'],
+};
+// Pools por momento: el primer elemento es la elección de la primera vez.
+const KF_POOLS={
+  acierto:['celebra','pulgar','asentir'],
+  combo:['risa','fuego','celebra'],
+  fallo:['triste','anima','determinado'],
+  fallo2:['triste','preocupado'],
+  timeout:['preocupado','triste'],
+  pregunta:['piensa','senala','concentrado'],
+  escucha:['escucha','piensa'],
+  nueva:['sorprendido','concentrado'],
+  jefe:['concentrado','fuego'],
+  victoria:['campeon','baile'],
+  logro:['corazon','orgulloso','campeon'],
+  derrota:['triste','cansado'],
+  entrada:['saludo','idle'],
+  espera:['guino','explica'],
+  mitadBien:['orgulloso','fuego'],
+  mitadMal:['preocupado','anima'],
+  frase:['explica','senala'],
+  racha:['orgulloso','fuego'],
+  mapa:['senala','saludo'],
+};
+const KF_QUESTION_STATES=['piensa','senala','concentrado','escucha','sorprendido'];
+const KF_ALIAS={wow:'piensa',happy:'celebra',cheer:'celebra',neutral:'idle'}; // estados heredados de la era foto
+let kfState='idle', kfRelaxT=0, kfTristeT=0; const kfLineIdx={};
+// Selector de pools: elige el miembro menos usado (rotación real, sin
+// repetir el mismo estado dos veces seguidas dentro del pool).
+const kfUsed={}; let kfTick=0;
+function kfPick(pool){ const P=KF_POOLS[pool]||['idle']; let best=P[0],bestAt=Infinity;
+  for(const st of P){ const at=kfUsed[st]||0; if(at<bestAt){ bestAt=at; best=st; } }
+  kfUsed[best]=++kfTick; return best; }
+function kfMarkUsed(st){ kfUsed[st]=++kfTick; }
+// Saludo con memoria (puro): primera vez / regreso hoy / días fuera / hora.
+function kfGreeting(ctx){ ctx=ctx||{};
+  const tod=ctx.hour<12?'Buenos días':ctx.hour<19?'Buenas tardes':'Buenas noches';
+  if(ctx.first)return '¡Hola! Soy Kelffren. Vamos juntos, paso a paso.';
+  if((ctx.daysAway||0)>=1)return '¡Volviste! Te estaba esperando.';
+  let s=tod+'. Seguimos, ¿eh?';
+  if(ctx.mastered)s+=' Ya llevas '+ctx.mastered+(ctx.mastered===1?' palabra.':' palabras.');
+  return s; }
+// Comentario de resultado con datos REALES de la partida (puro).
+function kfResultComment(st){ st=st||{};
+  const ok=st.ok||0,bad=st.bad||0,best=st.best||0;
+  if(st.earlyBad>0&&st.lateRun>=3)
+    return 'Fallaste '+st.earlyBad+(st.earlyBad===1?' vez':' veces')+' al principio pero cerraste con racha de '+st.lateRun+'. Así se hace.';
+  if(best>=4)return 'Tu mejor racha: '+best+' seguidas. Eso ya es hablar inglés.';
+  if(st.early)return 'Hoy no cayó, pero sumaste '+ok+(ok===1?' acierto':' aciertos')+'. La próxima es tuya.';
+  if(bad===0&&ok>0)return '¡Sin un solo fallo! '+ok+(ok===1?' acierto limpio.':' aciertos limpios.');
+  return 'Aciertos: '+ok+' de '+(ok+bad)+'. Cada ronda te deja más cerca.'; }
+function kfNorm(st){ return KF_STATES[st]?st:(KF_ALIAS[st]||'idle'); }
+function kfLine(st){ const L=KF_LINES[st]||[]; if(!L.length)return '';
+  kfLineIdx[st]=(kfLineIdx[st]||0)+1; return L[(kfLineIdx[st]-1)%L.length]; }
+// Reproductor escena fondo fijo (copia en línea del compartido porque este
+// HTML es autónomo): doble buffer MP4, poster, muted/playsinline, regreso
+// a idle y throttle para no celebrar/pensar en cada microacción.
+let kfVisual='idle'; const kfSceneAt={};
+function kfSceneFor(st){
+  if(st==='saludo')return 'saluda';
+  if(['celebra','campeon','baile','corazon','orgulloso','fuego','risa'].includes(st))return 'celebra';
+  if(['piensa','anima','triste','preocupado','concentrado','escucha','senala','sorprendido','apura','determinado','cansado','explica'].includes(st))return 'piensa';
+  return 'idle';
+}
+function kfGatedScene(st){
+  const next=kfSceneFor(st); if(next==='idle')return next;
+  const now=Date.now(), cd=next==='saluda'?20000:next==='piensa'?12000:9000;
+  if(kfSceneAt[next]&&now-kfSceneAt[next]<cd)return kfVisual===next?'idle':kfVisual;
+  kfSceneAt[next]=now; return next;
+}
+function kfReduced(){ try{return !!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;} }
+function kfMedia(st){
+  return '<img class="kf-scene-poster" src="'+KF_POSTER+'" alt="" aria-hidden="true">'
+    +'<video class="kf-scene-video" muted playsinline preload="none" poster="'+KF_POSTER+'" aria-hidden="true"></video>'
+    +'<video class="kf-scene-video" muted playsinline preload="none" poster="'+KF_POSTER+'" aria-hidden="true"></video>';
+}
+function kfSceneSet(d,visual){
+  if(!d)return; kfVisual=visual; d.dataset.sceneState=visual;
+  const vids=d.querySelectorAll?[...d.querySelectorAll('video.kf-scene-video')]:[]; if(vids.length<2)return;
+  if(kfReduced()){ vids.forEach(v=>{v.pause();v.classList.remove('is-active');}); return; }
+  const active=vids.findIndex(v=>v.classList.contains('is-active'));
+  const nextIdx=active<0?0:1-active, incoming=vids[nextIdx], outgoing=vids[active];
+  const src=KF_BASE+KF_SCENE[visual];
+  incoming.loop=visual==='idle'; incoming.muted=true; incoming.playsInline=true; incoming.preload='auto';
+  if(incoming.dataset.src!==src){ incoming.dataset.src=src; incoming.src=src; incoming.load(); }
+  incoming.currentTime=0;
+  incoming.onended=()=>{ if(kfVisual!=='idle')kfSceneSet(d,'idle'); };
+  let done=false; const swap=()=>{ if(done||!d.isConnected)return; done=true;
+    const pr=incoming.play&&incoming.play(); if(pr&&pr.catch)pr.catch(()=>{});
+    incoming.classList.add('is-active'); if(outgoing&&outgoing!==incoming){outgoing.classList.remove('is-active');outgoing.pause();}
+    clearTimeout(d._kfReturnT); if(visual!=='idle')d._kfReturnT=setTimeout(()=>kfSceneSet(d,'idle'),4450);
+  };
+  if(incoming.readyState>=2)swap(); else { incoming.addEventListener('canplay',swap,{once:true}); setTimeout(swap,750); }
+  kfObserve(incoming);
+}
+function kfMountScene(){ const d=document.getElementById('daniel'); if(!d||d.dataset.mountedState===kfState)return; d.dataset.mountedState=kfState; kfSceneSet(d,kfGatedScene(kfState)); }
+function kfArmRelax(){ clearTimeout(kfRelaxT);
+  if(KF_QUESTION_STATES.includes(kfState))kfRelaxT=setTimeout(()=>{ if(KF_QUESTION_STATES.includes(kfState))kfSet('idle'); },4200); } // el momento de pregunta pasó: a respirar
+let kfIO=null;
+function kfObserve(v){ if(!('IntersectionObserver' in window))return;
+  kfIO=kfIO||new IntersectionObserver(es=>{ for(const e of es){
+    if(e.isIntersecting&&!document.hidden){ const pr=e.target.play&&e.target.play(); if(pr&&pr.catch)pr.catch(()=>{}); }
+    else if(e.target.pause)e.target.pause(); } },{threshold:0.15});
+  kfIO.observe(v); }
+let kfLastAct=Date.now(), kfCompanionOn=false;
+function kfSet(st){
+  kfState=kfNorm(st); kfMarkUsed(kfState); kfLastAct=Date.now(); kfArmRelax();
+  clearTimeout(kfTristeT);
+  if(kfState==='triste')kfTristeT=setTimeout(()=>{ if(kfState==='triste')kfSet('anima'); },1600); // tristeza breve: le duele y enseguida anima
+  const d=document.getElementById('daniel'); if(!d)return;
+  d.dataset.state=kfState; d.dataset.mountedState=kfState;
+  if(!d.querySelector('video.kf-scene-video'))d.innerHTML=kfMedia(kfState);
+  kfSceneSet(d,kfGatedScene(kfState));
+  const line=kfLine(kfState); // la burbuja dice la línea de la reacción, rotando variantes
+  if(line){ const b=document.querySelector('.stage .bubble');
+    if(b&&b.firstChild&&b.firstChild.nodeType===3)b.firstChild.textContent=line; }
+}
+function kfSay(st,line){ kfSet(st); // comentario del compañero: estado + texto exacto (datos reales)
+  const b=document.querySelector('.stage .bubble');
+  if(b&&b.firstChild&&b.firstChild.nodeType===3)b.firstChild.textContent=line; }
+function daniel(mood){ // nombre histórico de la función; pinta a Kelffren ANIMADO en el estado dado
+  kfState=kfNorm(mood||'idle'); kfMarkUsed(kfState); kfArmRelax();
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(kfMountScene);
+  return '<span class="kelffren" id="daniel" data-state="'+kfState+'">'+kfMedia(kfState)+'</span>';
+}
+function stage(mood,line,small){
+  return '<div class="stage">'+daniel(mood)+'<div class="bubble">'+line
+    +(small?'<small>'+small+'</small>':'')+'</div></div>';
+}
+function react(st){ kfSet(st); } // reacción directa a un evento real del juego
+function reactPool(pool){ const st=kfPick(pool); kfSet(st); return st; } // reacción por pool (rota sin repetir)
+// Fallos con memoria: la 1ª vez de la sesión SIEMPRE triste; 2+ seguidos → fallo2.
+let kfFailStreak=0, kfFirstFailDone=false;
+function reactFail(timedOut){
+  if(timedOut){ reactPool('timeout'); return; }
+  kfFailStreak++;
+  if(!kfFirstFailDone){ kfFirstFailDone=true; kfSet('triste'); return; }
+  reactPool(kfFailStreak>=2?'fallo2':'fallo');
+}
+function reactCorrect(fast){ kfFailStreak=0; reactPool(fast?'combo':'acierto'); }
+// Precarga perezosa por pools: tras la primera interacción bajan solo los
+// clips núcleo; el resto se calienta cuando su momento se acerca (kfWarm).
+const kfWarmed={};
+function kfWarm(names){ const d=document.getElementById('daniel'); if(!d)return;
+  const free=(d.querySelectorAll?[...d.querySelectorAll('video.kf-scene-video')]:[]).find(v=>!v.classList.contains('is-active')); if(!free)return;
+  for(const n of names||[]){ const visual=kfSceneFor(n); if(kfWarmed[visual]||visual===kfVisual)continue; kfWarmed[visual]=1;
+    free.preload='metadata'; free.dataset.src=KF_BASE+KF_SCENE[visual]; free.src=free.dataset.src; free.load(); break; } }
+// Modo Compañero en partida: ~20 s sin tocar nada → bosteza; luego, a respirar.
+function kfCompanionArm(on){ kfCompanionOn=!!on; kfLastAct=Date.now(); }
+setInterval(()=>{ if(!kfCompanionOn)return;
+  const idleMs=Date.now()-kfLastAct;
+  if(idleMs>20000&&kfState==='idle')kfSet('bostezo');
+  else if(idleMs>24000&&kfState==='bostezo')kfSet('idle'); },2000);
+document.addEventListener('pointerdown',()=>{ kfLastAct=Date.now(); });
+// Con la pestaña oculta, el clip no quema batería (el WebP animado de
+// Safari se cambia por su póster y vuelve al regresar).
+document.addEventListener('visibilitychange',()=>{ const v=document.querySelector('#daniel video');
+  if(v){ if(document.hidden)v.pause(); else { const pr=v.play&&v.play(); if(pr&&pr.catch)pr.catch(()=>{}); } }
+});
+// Precarga inteligente: solo el clip del estado actual al entrar; el resto
+// baja en segundo plano tras la primera interacción del jugador.
+document.addEventListener('pointerdown',()=>{ kfWarm(['saludo','piensa','celebra']); },{once:true});
+// ---- Utilidades ----
+function shuffle(a){ return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); }
+function others(w,n){ return shuffle(W.filter(x=>x!==w)).slice(0,n||3); }
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+// Bloque protagonista reutilizable: ESCRITURA correcta grande + fonética española debajo.
+function wordHead(w){ return '<div class="wordhead"><div class="word">'+w[0].toUpperCase()
+  +'</div><div class="phon">'+w[1]+'</div></div>'; }
+// Etiqueta de opción en dos líneas: palabra en inglés + fonética (y significado opcional).
+function optLabel(o,mean){ return '<span class="opt-word">'+o[0].toUpperCase()+'</span>'
+  +'<span class="opt-phon">'+o[1]+(mean?' <span class="opt-mean">· '+o[2]+'</span>':'')+'</span>'; }
+// Ciclo 10: el Árbol promete «Enciéndela THE» y aquí se cumple: ?palabra=THE
+// arranca esa palabra; si no existe en el mazo, misión normal sin romper.
+const PROMISED=(()=>{ try{ const raw=(new URLSearchParams(location.search).get('palabra')||'').trim().toLowerCase();
+  return raw?(W.find(w=>w[0]===raw)||null):null; }catch(e){ return null; } })();
+function nextWord(){ let i=W.findIndex(w=>!S.done.includes(w[0])&&!parkedToday(w[0]));
+  if(i<0)i=W.findIndex(w=>!S.done.includes(w[0]));
+  return i<0?Math.floor(Math.random()*W.length):i; }
+// Propósito en 5 s (ciclo 1): qué gano, cuánto llevo de la zona y qué sigue.
+function zoneStats(z){ const list=W.filter(w=>w[3]===z);
+  return {tot:list.length, dn:list.filter(w=>S.done.includes(w[0])).length}; }
+function nextZoneAfter(z){ const i=ZONES.findIndex(x=>x[1]===z);
+  for(let k=1;k<=ZONES.length;k++){ const zn=ZONES[(i+k)%ZONES.length][1];
+    if(zoneStats(zn).dn<zoneStats(zn).tot)return zn; } return null; }
+// Ciclo 4: próximo desbloqueo alcanzable (nunca «te faltan 314 y casi»).
+const LOGROS=[[1,'🌱 Primera palabra'],[3,'🔥 Trío en racha'],[5,'✋ Mano llena'],[10,'🥇 Diez de oro'],[25,'🚇 Veinticinco de calle'],[50,'💼 Cincuenta que pagan'],[100,'💯 Club de las 100'],[200,'🗽 Neoyorquino'],[350,'👑 Mitad del mapa'],[500,'🏆 Quinientas'],[721,'👑 Las 721']];
+function nextLogro(){ const n=S.done.length;
+  const hit=LOGROS.find(l=>l[0]===n), next=LOGROS.find(l=>l[0]>n);
+  return {n,hit:hit?hit[1]:null,next:next?{meta:next[0],nombre:next[1],faltan:next[0]-n}:null}; }
+function logroChip(){ const L=nextLogro();
+  return L.next?'<span>🎖️ Próximo logro: '+L.next.nombre+' · te faltan '+L.next.faltan+'</span>':'<span>👑 Todos los logros</span>'; }
+// Ciclo 6: Árbol visible con su API existente (estado), sin tocar el bus.
+function arbolEstado(){ try{ return window.KeloArbolBus?window.KeloArbolBus.estado():null; }catch(e){ return null; } }
+// Ciclo 13: UNA sola cifra en todo KELO: «X/721 encendidas», la oficial del
+// bus (misma etiqueta que el Árbol). Lo demás se etiqueta distinto
+// (tuyas aquí, dominadas, puntos) y nunca compite como /721.
+function encendidas(){ const e=arbolEstado(); return e?Math.min(721,e.descubiertas||0):S.done.length; }
+function arbolPanel(w,early){ const e=arbolEstado(); if(!e)return '';
+  return '<div class="arbolpanel">🌳 <b>Tu Árbol de Palabras</b><br>'
+    +(early?'«'+esc(w[0].toUpperCase())+'» ya está encendida; conquistarla la hace tuya del todo.'
+           :'✨ «'+esc(w[0].toUpperCase())+'» encendida en tu Árbol.')
+    +'<br><span>'+encendidas()+'/721 encendidas · '+e.puntosTotales+' puntos de maestría'
+    +(e.masterizadas?' · '+e.masterizadas+' dominadas':'')+'</span></div>'; }
+function purposeChips(w){ const st=zoneStats(w[3]), nz=nextZoneAfter(w[3]);
+  return '<div class="purpose"><span>🏆 Ganas: «'+esc(w[0].toUpperCase())+'» tuya + cofre</span>'
+    +'<span>'+esc(w[3])+' '+st.dn+'/'+st.tot+'</span>'
+    +(nz?'<span>➡️ Siguiente zona: '+esc(nz)+'</span>':'<span>👑 Última zona</span>')+arbolChip()+logroChip()+dailyChip()+'</div>'; }
+function toastZone(zone){ try{ document.documentElement.style.setProperty('--kelo-toast-bottom',
+  zone==='game'?'calc(100dvh - 60px)':'282px'); }catch(e){} }
+function arbolChip(){ const e=arbolEstado(); if(!e||!e.descubiertas)return '';
+  return '<span>🌳 '+encendidas()+'/721 encendidas'
+    +(e.masterizadas?' · 👑 '+e.masterizadas+' dominadas':'')+'</span>'; }
+
+// ---- Sesión: palabra foco + rondas rápidas mezcladas ----
+let focus=null, queue=[], qi=0, combo=1, hearts=3, score=0, timer=null, timeLeft=0, bossHP=0, locked=false, ses=null;
+function ringSVG(pct,color){
+  const c=2*Math.PI*19;
+  return '<svg class="ring" viewBox="0 0 44 44"><circle class="ringbg" cx="22" cy="22" r="19"></circle>'
+    +'<circle cx="22" cy="22" r="19" stroke="'+color+'" stroke-dasharray="'+(pct/100*c).toFixed(1)+' '+c.toFixed(1)+'"></circle></svg>';
+}
+function home(){
+  clearInterval(timer); kfCompanionArm(false);
+  const nw=PROMISED||W[nextWord()]; toastZone('home');
+  // Saludo con memoria: primera vez / regreso el mismo día / tras 1+ días,
+  // con la hora y las palabras dominadas reales. S.visit = última visita.
+  const dayMs=86400000, today0=new Date().setHours(0,0,0,0);
+  const busE=arbolEstado(), busDesc=busE?busE.descubiertas||0:0;
+  const greet=kfGreeting({first:!S.done.length&&!busDesc&&!S.visit,
+    daysAway:S.visit?Math.round((today0-new Date(S.visit).setHours(0,0,0,0))/dayMs):0,
+    hour:new Date().getHours(), mastered:busDesc||S.done.length});
+  S.visit=Date.now(); save();
+  app.innerHTML = '<div class="stage hero">'+daniel(kfPick('entrada'))
+    +'<div class="bubble">'+greet
+    +'<small>Sesión de 90 segundos · sin gramática, solo juego</small></div></div>'
+    +'<h1>Word <span>Rush</span></h1>'
+    +'<p class="sub">Las '+NW+' palabras que sí se usan en Nueva York.</p>'
+    +(DECK_OK?'':'<div class="deckwarn" role="alert">⚠️ No se pudo cargar el mazo de 721 palabras (revisa tu conexión). Por ahora solo hay '+NW+' palabras básicas.<br><button class="navlink" id="retryDeck">Reintentar</button></div>')
+    +(nw? '<div class="mission"><div class="kicker">'+(PROMISED?'MISIÓN DEL ÁRBOL 🌳':'MISIÓN DE HOY')+'</div><p>'+(PROMISED?'Enciende':'Aprende')+' «'+esc(nw[0].toUpperCase())+'» · '+esc(nw[1])+'.</p><p class="where">'+esc(WHERE[nw[3]]||'')+'</p><span class="zonechip" style="color:'+(ACCENT[nw[3]]||'#161A21')+'">'+esc(nw[3])+'</span>'+purposeChips(nw)+'</div>' : '')
+    +'<button class="btn gold" id="play">Jugar</button>'
+    +'<div class="navrow"><button class="navlink" id="goMap">🗺️ Mapa</button>'
+    +'<button class="navlink" id="goColl">🏆 Colección</button></div>';
+  hud();
+  document.getElementById('play').addEventListener('pointerdown',()=>{ sfxPop(); startSession(PROMISED||undefined); },{once:true});
+  const rd=document.getElementById('retryDeck'); if(rd)rd.addEventListener('click',()=>location.reload());
+  document.getElementById('goMap').addEventListener('pointerdown',()=>{ sfxPop(); viewMap(); });
+  document.getElementById('goColl').addEventListener('pointerdown',()=>{ sfxPop(); viewCollection(); });
+}
+function viewMap(openZone){
+  clearInterval(timer);
+  const cur=(W[nextWord()]||[])[3];
+  app.innerHTML=(openZone?'':'<div class="stage mini">'+daniel(kfPick('mapa'))
+    +'<div class="bubble">Toca un lugar. Dentro ves cada palabra y si ya la sabes.<small>'+encendidas()+'/721 encendidas 🌳 · '+S.done.length+' tuyas aquí.</small></div></div>')
+    +'<div class="viewhead"><button class="back" id="back">Inicio</button><h2>Tu mapa</h2></div>'
+    +'<div class="purpose strip"><span>🎯 Meta: las '+NW+' palabras</span><span>🏆 '+S.done.length+' tuyas aquí</span><span>➡️ Estás en '+esc(cur||'')+'</span>'+logroChip()+'</div>'
+    +'<div class="map">'+ZONES.map(([e,z])=>{
+        const list=W.map((w,i)=>({w,i})).filter(x=>x.w[3]===z);
+        const tot=list.length, dn=list.filter(x=>S.done.includes(x.w[0])).length;
+        const done=tot>0&&dn===tot, open=openZone===z;
+        const rows=open?list.map(({w,i})=>{
+          const got=S.done.includes(w[0]);
+          const blob=esc((w[0]+' '+w[1]+' '+w[2]).toLowerCase());
+          return '<button class="wrow'+(got?' got':'')+'" data-i="'+i+'" data-state="'+(got?'got':'new')+'" data-blob="'+blob+'"><span class="mark">'+(got?'✓':'○')+'</span><span class="wmeta"><span class="en">'+esc(w[0].toUpperCase())+'</span><span class="ph">'+esc(w[1])+'</span><span class="es">'+esc(w[2])+(got?' · aprendida':' · por aprender')+'</span></span><span class="go">Jugar</span></button>';
+        }).join(''):'';
+        return '<section class="zone'+(z===cur?' current':'')+(done?' done':'')+(open?' open':'')+'">'
+          +'<button class="zone-hit" data-zone="'+esc(z)+'" aria-expanded="'+(open?'true':'false')+'">'
+          +ringSVG(tot?dn/tot*100:0,ACCENT[z]||'#263D30')
+          +'<div class="copy"><b>'+e+' '+esc(z)+'</b><small>'+dn+' aprendidas · '+(tot-dn)+' por aprender'+(z===cur?' · estás aquí':'')+'</small>'
+          +'<span class="where">'+WHERE[z]+'</span></div>'
+          +'<span class="pct">'+(tot?Math.round(dn/tot*100):0)+'%</span><span class="chev">'+(open?'▴':'▾')+'</span></button>'
+          +(open?'<div class="zone-words"><div class="ztools"><input class="find zfind" type="search" enterkeyhint="search" placeholder="Buscar en '+esc(z)+'" aria-label="Buscar en '+esc(z)+'"><div class="zsegs"><button type="button" data-seg="all" class="on">Todas '+tot+'</button><button type="button" data-seg="new">Por aprender '+(tot-dn)+'</button><button type="button" data-seg="got">Aprendidas '+dn+'</button></div></div><p class="zempty" hidden>Ninguna con eso.</p>'+rows+'</div>':'')
+          +'</section>';}).join('')
+    +'</div><button class="btn gold" id="play2">Jugar desde donde vas</button>';
+  hud();
+  document.getElementById('back').addEventListener('pointerdown',()=>{ sfxPop(); home(); });
+  document.getElementById('play2').addEventListener('pointerdown',()=>{ sfxPop(); startSession(); },{once:true});
+  document.querySelectorAll('.zone-hit').forEach(btn=>{
+    btn.addEventListener('pointerdown',e=>{ e.preventDefault(); sfxPop();
+      const z=btn.dataset.zone; viewMap(openZone===z?null:z); });
+  });
+  document.querySelectorAll('.wrow').forEach(btn=>{
+    btn.addEventListener('pointerdown',e=>{ e.preventDefault();
+      const w=W[+btn.dataset.i]; if(!w)return; sfxPop(); startSession(w); });
+  });
+  const box=document.querySelector('.zone.open .zone-words');
+  if(box){
+    const input=box.querySelector('.zfind');
+    const segs=[...box.querySelectorAll('[data-seg]')];
+    let seg='all';
+    const apply=()=>{
+      const q=(input.value||'').trim().toLowerCase();
+      let n=0;
+      box.querySelectorAll('.wrow').forEach(row=>{
+        const show=(seg==='all'||row.dataset.state===seg)&&(!q||row.dataset.blob.includes(q));
+        row.hidden=!show; if(show)n++;
+      });
+      box.querySelector('.zempty').hidden=n>0;
+    };
+    input.addEventListener('input',apply);
+    segs.forEach(b=>b.addEventListener('pointerdown',e=>{
+      e.preventDefault(); seg=b.dataset.seg;
+      segs.forEach(x=>x.classList.toggle('on',x===b)); apply();
+    }));
+  }
+  const shown=openZone?document.querySelector('.zone.open'):document.querySelector('.zone.current');
+  if(shown)setTimeout(()=>shown.scrollIntoView({block:'start',behavior:'smooth'}),40);
+}
+function viewCollection(){
+  clearInterval(timer);
+  const mine=W.filter(w=>S.done.includes(w[0]));
+  app.innerHTML='<div class="stage mini">'+daniel(mine.length?kfPick('logro'):kfPick('entrada'))
+    +'<div class="bubble">'+(mine.length?'Tu colección ya tiene '+mine.length+' palabras tuyas. Toca una y suena.':'Aquí guardarás tus palabras. La primera llega en tu primera ronda.')+'</div></div>'
+    +'<div class="viewhead"><button class="back" id="back">Inicio</button><h2>Tu colección</h2></div>'
+    +'<div class="purpose strip"><span>🏆 '+mine.length+' tuyas aquí</span><span>🔊 Toca una y suena</span><span>➡️ Cada ronda suma 1</span>'+(arbolEstado()?'<span>🌳 '+encendidas()+'/721 encendidas</span>':'')+'</div>'
+    +(mine.length? '<p class="sub" style="margin-top:12px">'+mine.length+' tuyas aquí. Toca una y suena.</p>'
+      +'<input class="find" id="find" type="search" enterkeyhint="search" placeholder="Buscar palabra, zona o lugar" aria-label="Buscar en tu colección">'
+      +'<p class="sub nomatch" id="nomatch" hidden>Nada con ese nombre.</p>'
+      +mine.map(w=>'<div class="collcard" data-w="'+esc(w[0])+'" data-blob="'+esc((w[0]+' '+w[1]+' '+w[2]+' '+w[3]+' '+(WHERE[w[3]]||'')).toLowerCase())+'"><div class="cword">'+esc(w[0].toUpperCase())
+        +'</div><div class="cphon">'+w[1]+'</div><div class="cmean">'+esc(w[2])+'</div><div class="where">'+esc(WHERE[w[3]]||w[3])+'</div></div>').join('')
+      : '<div class="card quiet"><p class="sub">Todavía no tienes palabras. La primera ronda te da la primera.</p></div>')
+    +'<button class="btn gold" id="play3">Jugar</button>';
+  hud();
+  document.getElementById('back').addEventListener('pointerdown',()=>{ sfxPop(); home(); });
+  document.getElementById('play3').addEventListener('pointerdown',()=>{ sfxPop(); startSession(); },{once:true});
+  document.querySelectorAll('.collcard').forEach(c=>c.addEventListener('pointerdown',()=>{
+    const w=W.find(x=>x[0]===c.dataset.w); if(w)speakWord(w,false); }));
+  const find=document.getElementById('find');
+  if(find)find.addEventListener('input',()=>{
+    const q=find.value.trim().toLowerCase();
+    let n=0;
+    document.querySelectorAll('.collcard').forEach(c=>{ const hide=q && !c.dataset.blob.includes(q); c.hidden=hide; if(!hide)n++; });
+    const miss=document.getElementById('nomatch'); if(miss)miss.hidden=!q||n>0;
+  });
+}
+function startSession(word){
+  // Sesión nueva tras >24 h sin jugar: el factor regresa a mitad de camino
+  // hacia 1,00 (media vuelta), para no recibir al jugador con la presión
+  // acumulada de la semana pasada. Se persiste al instante.
+  if(Date.now()-(S.paceAt||0)>24*3600*1000){ S.pace=1+(S.pace-1)/2; S.paceAt=Date.now(); }
+  paceFactor=S.pace; paceLock=0; paceFails=0; paceDelta=0;
+  ses={ok:0,bad:0,best:0,earlyBad:0,lateRun:0,midDone:false,t0:Date.now(),answers:0,counted:false,closed:false,capWarned:false}; // datos reales + techo ciclo 9
+  clearInterval(capTimer); capTimer=setInterval(checkCap,1000);
+  kfCompanionArm(true); kfWarm(['fallo','timeout','victoria','logro']);
+  focus=(word&&W.includes(word))?word:W[nextWord()]; combo=1; hearts=3; score=0; qi=0;
+  save();
+  const mine=shuffle(W.filter(w=>w!==focus&&S.done.includes(w[0])));
+  const review=[0,1,2].map(i=>mine[i]||focus); // ciclo 2: repaso justo, cero palabras nunca enseñadas
+  queue=[
+    {type:'intro', w:focus},
+    {type:'listen', w:focus},
+    {type:'scene', w:review[0]},
+    {type:'tf', w:focus},
+    {type:'order', w:focus},
+    {type:'scene', w:review[1]},
+    {type:'listen', w:review[2]},
+    {type:'boss', w:focus},
+  ];
+  next();
+}
+function hudGame(){
+  return '<div class="hud"><button class="exitgame" id="exitGame" aria-label="Salir a Inicio">✕</button><span class="lives" aria-label="'+hearts+' vidas">'+'❤️'.repeat(hearts)+'🖤'.repeat(Math.max(0,3-hearts))+'</span>'
+    +'<span class="combo'+(combo>=3?' hot':'')+'" id="combo" style="visibility:'+(combo>1?'visible':'hidden')+'">🔥 COMBO ×'+combo+'</span>'
+    +'<span>⭐ '+score+'</span></div>'
+    +'<div class="pacechip" id="paceChip">'+paceLabel()+'</div>'
+    +'<div class="timer"><i id="tbar" style="width:100%"></i></div>';
+}
+let kfLowCard=false; // esta tarjeta ya disparó el aviso de poco tiempo
+let kfSlowCard=false; // esta tarjeta ya recibió la compañía suave al pensar
+function startTimer(sec,onOut){
+  clearInterval(timer); timeLeft=sec; const total=sec; let lastTick=99; kfLowCard=false; kfSlowCard=false;
+  timer=setInterval(()=>{ if(timerHeld)return; // pausa: nadie pierde tiempo por escuchar
+    timeLeft-=0.05;
+    if(!kfSlowCard&&timeLeft/total<=0.40){ kfSlowCard=true; // llevas >60% pensando: Kelffren acompaña, sin presión
+      if(!locked&&(KF_QUESTION_STATES.includes(kfState)||kfState==='idle'))reactPool('espera'); }
+    if(!kfLowCard&&timeLeft/total<=0.25){ kfLowCard=true; // recta final de la tarjeta: Kelffren apura hasta que respondas
+      if(kfState==='piensa'||kfState==='idle')kfSet('apura'); }
+    const b=document.getElementById('tbar');
+    if(b){ b.style.width=Math.max(0,timeLeft/total*100)+'%';
+      if(timeLeft<3)b.classList.add('low'); }
+    const s=Math.ceil(timeLeft);
+    if(s<=3&&s!==lastTick&&s>0){ lastTick=s; sfxTick(); }
+    if(timeLeft<=0){ clearInterval(timer); onOut(); }
+  },50);
+}
+function next(){
+  clearInterval(timer); locked=false;
+  if(qi>=queue.length){ chest(); return; }
+  const r=queue[qi];
+  if(ses&&qi===4&&!ses.midDone){ ses.midDone=true; // mitad de partida: una sola vez, con lo que va de verdad
+    setTimeout(()=>{ if(!ses)return;
+      if(ses.ok>=ses.bad)kfSay(kfPick('mitadBien'),'Vas bien: '+ses.ok+' aciertos y tu mejor racha es '+ses.best+'.');
+      else kfSay(kfPick('mitadMal'),'Respira: llevas '+ses.ok+' buenas. La siguiente es tuya.'); },650); }
+  if(r.type==='intro')return intro(r.w);
+  if(r.type==='boss')return bossIntro(r.w);
+  renderRound(r);
+}
+// Presentación integrada en 5 s: escucha → fonética gigante → úsala. Sin pantallas muertas.
+function intro(w){ toastZone('game'); let rv=null; try{rv=window.KeloArbolBus?.registrarVista(w[0],'Word Rush')}catch(e){} // 🌳 verla la descubre
+  if(rv&&rv.nuevas)setTimeout(()=>{ flyXP('🌳 +5 encendida',innerWidth*0.66,innerHeight*0.30); sfxFile('unlock',.5); },550); // primera recompensa visible <10 s
+  app.innerHTML = '<div class="stage mini">'+daniel(kfPick('entrada'))+'<div class="bubble">Palabra nueva: escúchala y hazla tuya.<small>Al conquistarla se enciende en tu Árbol 🌳</small></div></div>'
+    +'<div class="card fit intro"><div class="kicker">PALABRA NUEVA</div>'
+    +wordHead(w)
+    +'<div class="mean tap" id="meanTap" title="Escuchar el significado">significa <b>'+w[2]+'</b></div>'
+    +'<div class="scene"><div class="kicker">'+(SAYS[w[3]]||'ASÍ SE DICE')+'</div>'
+    +'<div class="en">'+esc(w[4])+'</div><div class="ph">'+w[5]+'</div><div class="es">'+w[6]+'</div></div>'
+    +purposeChips(w)
+    +'<div class="steps"><span>👂 1 · Escucha</span><span>⚡ 2 · Responde</span><span>👑 3 · Jefe = tuya</span></div>'
+    +'<div class="playdock"><div class="audiorow"><button class="btn green" id="hear">Escuchar</button>'
+    +'<button class="btn ghost" id="hearSlow">Lento</button></div>'
+    +'<button class="btn gold" id="go">A jugar</button></div></div>';
+  setTimeout(()=>speakWord(w,false),250);
+  setTimeout(()=>speakPhrase(w),1700);
+  document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,false);});
+  document.getElementById('hearSlow').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,true);});
+  document.getElementById('meanTap').addEventListener('pointerdown',e=>{e.preventDefault();speakMeaning(w);});
+  document.getElementById('go').addEventListener('pointerdown',()=>{ sfxPop(); qi++; next(); },{once:true});
+}
+function roundShell(mood,line,small,body){ toastZone('game');
+  const st=combo>=3?'celebra':mood; // combo alto: Kelffren sigue celebrando mientras dure la racha
+  app.innerHTML = '<div class="stage mini">'+daniel(st)+'<div class="bubble">'+line
+    +(small?'<small>'+small+'</small>':'')+'</div></div>'
+    +'<div class="card fit">'+hudGame()+body+'<div class="fb" id="fb" aria-live="polite"></div>'
+    +'<div class="sesprog"><b>'+'●'.repeat(Math.min(qi+1,8))+'○'.repeat(Math.max(0,8-qi-1))+'</b> Tarjeta '+Math.min(qi+1,8)+'/8 · máx. 20 respuestas</div></div>';
+  const ex=document.getElementById('exitGame');
+  if(ex)ex.addEventListener('pointerdown',e=>{ e.preventDefault(); sfxPop(); clearInterval(timer); clearInterval(capTimer);
+    if(ses&&(ses.ok+ses.bad)>0){ countDailyRound(); save(); } // salir a medias también cuenta lo jugado hoy
+    if(ses)ses.closed=true; home(); });
+}
+function optionsHTML(opts){
+  return '<div class="opts">'+opts.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="optkey">'+'ABCD'[i]+'</span><span class="optbody">'+o+'</span></button>').join('')+'</div>';
+}
+function bindOptions(opts,okIdx,why){
+  document.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('pointerdown',e=>{ e.preventDefault();
+      if(locked)return; locked=true; clearInterval(timer);
+      const i=+btn.dataset.i, ok=i===okIdx;
+      document.querySelectorAll('.opt').forEach((o,j)=>{
+        o.disabled=true; if(j===okIdx)o.classList.add('ok'); });
+      if(!ok)btn.classList.add('bad');
+      answer(ok,why,e.clientX,e.clientY);
+    });
+  });
+}
+function answer(ok,why,x,y,timedOut,precounted){
+  try{const B=window.KeloArbolBus,cw=queue[qi]&&queue[qi].w; if(B&&cw)(ok?B.registrarAcierto(cw[0],'Word Rush'):B.registrarFallo(cw[0],'Word Rush'));}catch(e){} // 🌳 v6.5: antes se llamaba al objeto como función y el try tragaba el error
+  const fb=document.getElementById('fb');
+  const frac=settlePace(ok,!!timedOut); // ajusta el ritmo con la fracción usada de esta tarjeta
+  if(ses){ if(!precounted)ses.answers=(ses.answers||0)+1; if(ok){ ses.ok++; ses.lateRun++; if(ses.lateRun>ses.best)ses.best=ses.lateRun; }
+    else { ses.bad++; if(qi<=3)ses.earlyBad++; ses.lateRun=0; } }
+  if(ok){
+    // Extra por rapidez calculado con la fracción usada REAL, no con el
+    // factor: quien juega con más aire no gana más puntos por tiempo regalado.
+    const pts=10*combo+Math.round((1-frac)*(PACE_BASE[cardKind]||10));
+    score+=pts; S.xp+=pts; combo++;
+    sfxGood(combo);
+    if(combo===3||combo===5||combo===8){ sfxComboUp();
+      flyXP('🔥 COMBO ×'+combo,innerWidth/2,innerHeight*0.32); burst(innerWidth/2,innerHeight*0.32,42,true); }
+    if(ses&&ses.lateRun>0&&ses.lateRun%5===0)reactPool('racha'); // milestone de racha: orgulloso/fuego
+    else reactCorrect(frac<=0.35); // rápido → pool combo; normal → pool acierto
+    burst(x||innerWidth/2,y||innerHeight/2,combo>=4?34:20,combo>=4);
+    flyXP('+'+pts+' XP',x||innerWidth/2,y||innerHeight/2);
+    if(fb)fb.innerHTML='✅ <b>¡Eso!</b> '+why;
+  }else{
+    combo=1; hearts--; sfxBad(); sfxHeart(); reactFail(!!timedOut); // 1ª vez triste; timeout → preocupado/triste
+    if(fb)fb.innerHTML='💪 <b>Casi.</b> '+why+'<br><span class="soft">Sin castigo: vuelve en la siguiente.</span>';
+  }
+  save();
+  // Patrón KeloLingo: la respuesta correcta se ESCUCHA en el momento de contestar.
+  const aw=queue[qi]&&queue[qi].w; if(aw)setTimeout(()=>speakWord(aw,false),380);
+  const c=document.getElementById('combo');
+  if(c){ c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); c.textContent='🔥 COMBO ×'+combo; c.classList.toggle('hot',combo>=3); c.style.visibility=combo>1?'visible':'hidden'; }
+  // Patrón KeloLingo: el ejercicio fallado vuelve al final de la cola (una vez).
+  if(!ok&&queue[qi]&&!queue[qi].retry){ queue.push({...queue[qi],retry:true}); }
+  qi++;
+  if(fb)fb.innerHTML+=' <span class="tapnext">Toca para seguir ▸</span>';
+  let advDone=false; const adv=()=>{ if(advDone)return; advDone=true;
+    if(hearts<=0){ chest(true); } else if(capReached()){ chest(true,capReason()); } else next(); };
+  const advT=setTimeout(adv, ok?1000:1400);
+  const card=document.querySelector('.card.fit');
+  // setTimeout: el toque que respondió no debe contar como «toca para seguir»
+  if(card)setTimeout(()=>card.addEventListener('pointerdown',()=>{ clearTimeout(advT); adv(); },{once:true}),60);
+}
+function renderRound(r){
+  const w=r.w, os=others(w,3); try{window.KeloArbolBus?.registrarVista(w[0],'Word Rush')}catch(e){}
+  if(r.type==='listen'){
+    const opts=shuffle([w,...os]); const ok=opts.indexOf(w);
+    roundShell(kfPick('escucha'),'Escucha… ¿qué palabra oíste? 👂','Toca rápido, el combo paga más',
+      '<div class="kicker">👂 DE OÍDO</div>'
+      +'<button class="btn green" id="hear">🔊 Escuchar</button>'
+      +optionsHTML(opts.map(o=>optLabel(o,true))));
+    setTimeout(()=>speakWord(w,false),200);
+    document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,false);});
+    bindOptions(opts,ok,'Era <b>'+w[0].toUpperCase()+'</b> · '+w[1]+' = '+w[2]+'.');
+    startPaceTimer('listen',()=>timeout(w));
+  }
+  else if(r.type==='scene'){
+    const blank=w[4].replace(new RegExp(w[0],'i'),'______');
+    const opts=shuffle([w,...os]); const ok=opts.indexOf(w);
+    roundShell(kfPick('pregunta'),'Estás en NYC. Completa la frase 🚇','Zona '+w[3],
+      '<div class="kicker">🗽 ESCENA REAL</div><div class="q">'+esc(blank)
+      +'<br><span class="hint">'+esc(w[6])+'</span></div>'
+      +optionsHTML(opts.map(o=>optLabel(o))));
+    bindOptions(opts,ok,'<b>'+esc(w[4])+'</b><br>'+w[5]);
+    startPaceTimer('scene',()=>timeout(w));
+  }
+  else if(r.type==='tf'){
+    const lie=Math.random()<0.5;
+    const shown=lie?os[0][2]:w[2];
+    roundShell(kfPick('pregunta'),'¿Verdad o mentira? ⚡','Rápido, como en la calle',
+      '<div class="kicker">⚡ VERDADERO O FALSO</div>'
+      +wordHead(w)+'<div class="q" style="text-align:center;font-size:24px;margin-top:10px">= '+shown+' ?</div>'
+      +optionsHTML(['✅ VERDAD','❌ MENTIRA']));
+    bindOptions(null,lie?1:0,'<b>'+w[0].toUpperCase()+'</b> · '+w[1]+' = '+w[2]+'. Directo, sin traducir en tu cabeza.');
+    startPaceTimer('tf',()=>timeout(w));
+  }
+  else if(r.type==='order'){
+    orderRound(w);
+  }
+}
+function timeout(w){
+  if(locked)return; locked=true;
+  document.querySelectorAll('.opt,.tile').forEach(o=>o.disabled=true);
+  answer(false,'Era <b>'+w[0].toUpperCase()+'</b> · '+w[1]+' = '+w[2]+'. El reloj también entrena.',undefined,undefined,true);
+}
+// Ordena la frase tocando fichas (gramática por imitación, sin explicarla)
+function orderRound(w){
+  const words=w[4].replace(/[.?!,]/g,'').split(' ');
+  const tiles=shuffle(words.map((t,i)=>({t,i})));
+  let picked=[];
+  roundShell(kfPick('frase'),'Arma la frase como un neoyorquino 🧩','Toca las fichas en orden',
+    '<div class="kicker">🧩 ORDENA LA FRASE</div>'+wordHead(w)
+    +'<div class="q">'+esc(w[6])+'<br><span class="hint">'+esc(w[5])+'</span></div>'
+    +'<div class="build"><div class="answer" id="ans">…</div>'
+    +'<div class="tiles">'+tiles.map((t,j)=>'<button class="tile" data-j="'+j+'">'+esc(t.t)+'</button>').join('')+'</div></div>');
+  speakPhrase(w);
+  document.querySelectorAll('.tile').forEach(btn=>{
+    btn.addEventListener('pointerdown',e=>{ e.preventDefault();
+      if(locked||btn.classList.contains('used'))return;
+      btn.classList.add('used'); sfxPop();
+      if(ses)ses.answers=(ses.answers||0)+1; // ciclo 12: cada ficha es una respuesta
+      picked.push(tiles[+btn.dataset.j]);
+      document.getElementById('ans').textContent=picked.map(p=>p.t).join(' ');
+      if(picked.length===words.length){
+        locked=true; clearInterval(timer);
+        const ok=picked.every((p,i)=>p.i===i);
+        answer(ok,'<b>'+esc(w[4])+'</b> — así, en ese orden, todos los días.',e.clientX,e.clientY,false,true);
+      }else if(ses&&(ses.answers||0)>=SESSION_MAX_ANSWERS){
+        locked=true; clearInterval(timer); chest(true,'respuestas'); // techo tocado a mitad de frase: cierre digno
+      }
+    });
+  });
+  startPaceTimer('order',()=>timeout(w));
+}
+// Jefe final: barra de vida, 3 golpes rápidos, screen shake + hit-stop
+let bossHits=0;
+function bossIntro(w){ toastZone('game');
+  bossHP=3; bossHits=0;
+  app.innerHTML='<div class="stage mini">'+daniel(kfPick('jefe'))+'<div class="bubble">¡El jefe! Tres golpes y la palabra es tuya. ⚔️</div></div>'
+    +'<div class="card fit intro"><div class="kicker">JEFE</div>'
+    +wordHead(w)
+    +'<p class="sub" style="text-align:center">Tres golpes con esta palabra.</p>'
+    +'<div class="steps"><span>💥 Golpe 1</span><span>💥 Golpe 2</span><span>👑 Golpe 3 = tuya</span></div>'+purposeChips(w)
+    +'<div class="playdock"><button class="btn purple" id="go">A pelear</button></div></div>';
+  sfxFile('heartLost',.55); // intro jefe: familia cercana; candidata propia esperando oído del fundador
+  if(navigator.vibrate)navigator.vibrate([50,40,80]);
+  document.getElementById('go').addEventListener('pointerdown',()=>{ sfxPop(); bossRound(w); },{once:true});
+}
+function bossRound(w){
+  locked=false;
+  const os=others(w,3);
+  const kinds=[
+    {q:'¿Qué significa esta palabra?'+wordHead(w),opts:shuffle([w,...os]),label:o=>esc(o[2])},
+    {q:'Completa: <b>'+esc(w[4].replace(new RegExp(w[0],'i'),'______'))+'</b>',opts:shuffle([w,...os]),label:o=>optLabel(o)},
+    {q:'¿Cómo se dice <b>'+w[2]+'</b> en la calle?',opts:shuffle([w,...os]),label:o=>optLabel(o)},
+  ];
+  const k=kinds[bossHits%3], ok=k.opts.indexOf(w);
+  roundShell(kfPick('jefe'),'¡Golpea, golpea! ⚔️','Jefe: '+bossHP+' ❤️ de vida',
+    '<div class="kicker">👑 JEFE FINAL · '+w[0].toUpperCase()+' · '+w[1]+'</div>'
+    +'<div class="bosshp"><i style="width:'+(bossHP/3*100)+'%"></i></div>'
+    +'<div class="q">'+k.q+'</div>'+optionsHTML(k.opts.map(k.label)));
+  document.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('pointerdown',e=>{ e.preventDefault();
+      if(locked)return; locked=true; clearInterval(timer);
+      const good=+btn.dataset.i===ok;
+      document.querySelectorAll('.opt').forEach((o,j)=>{ o.disabled=true; if(j===ok)o.classList.add('ok'); });
+      if(!good)btn.classList.add('bad');
+      bossHit(good,w,e.clientX,e.clientY);
+    });
+  });
+  startPaceTimer('boss',()=>{ if(locked)return; locked=true; if(ses)ses.answers=(ses.answers||0)+1; settlePace(false,true); combo=1; hearts--; sfxBad();
+    setTimeout(()=>{ hearts<=0?chest(true):(capReached()?chest(true,capReason()):bossRound(w)); },900); });
+}
+// Cada golpe del jefe es una tarjeta temporizada más: puntúa y ajusta el
+// ritmo con settlePace, con el mismo factor que el resto de rondas.
+function bossHit(good,w,x,y){ try{const B=window.KeloArbolBus; if(B)(good?B.registrarAcierto(w[0],'Word Rush',15):B.registrarFallo(w[0],'Word Rush'));}catch(e){} // 🌳 jefe = contra reloj +15
+  const wrap=document.getElementById('wrap');
+  if(ses){ ses.answers=(ses.answers||0)+1; if(good){ ses.ok++; ses.lateRun++; if(ses.lateRun>ses.best)ses.best=ses.lateRun; }
+    else { ses.bad++; ses.lateRun=0; } }
+  if(good){
+    bossHP--; bossHits++; combo++; score+=30*combo; S.xp+=30*combo;
+    sfxGood(combo); reactCorrect(combo>=3);
+    burst(x||innerWidth/2,y||innerHeight/2,36,true); flyXP('💥 -1 HP',x||innerWidth/2,y||innerHeight/2);
+    wrap.classList.remove('shakewrap'); void wrap.offsetWidth; wrap.classList.add('shakewrap');
+    if(navigator.vibrate)navigator.vibrate(45);
+  }else{
+    combo=1; hearts--; sfxBad(); sfxHeart(); reactFail(false);
+  }
+  settlePace(good,false);
+  save();
+  setTimeout(()=>{ // hit-stop breve antes del siguiente golpe
+    if(bossHP<=0){ qi++; chest(); }
+    else if(hearts<=0){ chest(true); }
+    else if(capReached()){ chest(true,capReason()); }
+    else bossRound(w);
+  }, good?650:1400);
+}
+// Resultado de la ronda: puntuación grande, palabra aprendida, cierre «te falta 1» y cofre variable
+const CHEST_SVG='<svg viewBox="0 0 96 72" width="72" height="54" aria-hidden="true"><rect x="8" y="30" width="80" height="36" rx="8" fill="#8A5A12"/><path d="M8 34a40 26 0 0 1 80 0z" fill="#B9822E"/><rect x="8" y="30" width="80" height="7" fill="#E9C46A"/><rect x="42" y="24" width="12" height="22" rx="3" fill="#F4D35E" stroke="#8A5A12" stroke-width="2"/><circle cx="48" cy="35" r="3.4" fill="#8A5A12"/><path d="M20 14l2.4 5 5.6.8-4 4 1 5.6-5-2.6-5 2.6 1-5.6-4-4 5.6-.8z" fill="#F4D35E"/><path d="M74 8l1.8 3.8 4.2.6-3 3 .7 4.2-3.7-2-3.7 2 .7-4.2-3-3 4.2-.6z" fill="#E9C46A"/></svg>';
+function chest(early,reason){
+  if(ses&&ses.closed)return; if(ses)ses.closed=true; toastZone('result');
+  clearInterval(timer); clearInterval(capTimer); kfCompanionArm(false); if(!early)sfxFinish(); else sfxFile('unlock',.7);
+  const w=focus;
+  // v6.5: en parcial la palabra NO se conquista; ciclo 9: pero lo ganado se
+  // celebra y se guarda, y la misión del día + la racha cuentan lo jugado.
+  let parked=false;
+  if(!early){
+    if(!S.done.includes(w[0]))S.done.push(w[0]);
+    try{window.KeloArbolBus?.desbloquear([w[0]],'Word Rush','palabra conquistada')}catch(e){} // 🌳 conquistar suma maestría
+  }else parked=parkWord(w[0]);
+  const today=new Date().toDateString();
+  streakCheck();
+  if(S.last!==today){ S.streak++; S.last=today; setTimeout(sfxStreakDay,450); }
+  countDailyRound();
+  save();
+  const left=W.filter(x=>x[3]===w[3]&&!S.done.includes(x[0])).length;
+  const L=nextLogro();
+  if(!early&&L.hit)setTimeout(()=>sfxFile('levelUp',.9),700);
+  const casi = early ? ((reason==='respuestas'?'Cerramos a las 20 respuestas, sin eternizar: ':'')
+      +'«'+esc(w[0].toUpperCase())+'» ya está encendida en tu Árbol y tus '+score+' puntos se quedan guardados.'
+      +(parked?' Hoy descansa: mañana vuelve y la conquistamos. La siguiente palabra ya te espera.'
+               :' Todavía no es tuya del todo: otra ronda y la conquistamos.'))
+    : left===0 ? '¡Zona '+w[3]+' cerrada! 🏆'
+    : (L.hit?'🎖️ ¡Logro desbloqueado: '+L.hit+'! ':'')
+      +(L.next?'Te faltan '+L.next.faltan+' palabra'+(L.next.faltan===1?'':'s')+' para «'+L.next.nombre+'» ('+L.n+'/'+L.next.meta+' tuyas).':'')
+      +' En '+w[3]+' llevas '+(zoneStats(w[3]).dn)+'/'+zoneStats(w[3]).tot+'.';
+  const comment=kfResultComment({ok:ses?ses.ok:0,bad:ses?ses.bad:0,best:ses?ses.best:0,
+    earlyBad:ses?ses.earlyBad:0,lateRun:ses?ses.lateRun:0,early:!!early}); // comentario con lo que pasó DE VERDAD
+  const nz=ZONES.map(z=>z[1]).find(z=>W.some(x=>x[3]===z&&!S.done.includes(x[0])));
+  const dd2=dailyToday();
+  const farewell=early?('Meta de hoy: '+dd2.rounds+'/'+DAILY_GOAL+' rondas '+dailyDots()+' — lo jugado hoy ya cuenta. Otra ronda a un toque.')
+    : dd2.goalDone?'✅ Meta de hoy cumplida (+💎2). Mañana seguimos'+(nz?' con '+nz:'')+' y tu racha crece.'
+    : 'Meta de hoy: '+dd2.rounds+'/'+DAILY_GOAL+' rondas '+dailyDots()+' — '+(DAILY_GOAL-dd2.rounds===1?'una más y la cierras.':'te faltan '+(DAILY_GOAL-dd2.rounds)+'.');
+  app.innerHTML='<div class="stage mini">'+daniel(early?kfPick('anima'):kfPick('logro'))+'<div class="bubble">'+(early?((ses&&ses.ok>0)?'¡Victoria parcial! Lo ganado ya es tuyo. 🌳':'Palabra encendida: ya brilla en tu Árbol. 🌳'):'¡Palabra conquistada! Mira tu cofre. 🎉')+'</div></div>'
+    +'<div class="card fit intro resultcard"><div class="kicker">RESULTADO</div>'
+    +'<div class="bigscore">'+score+'</div>'
+    +'<div class="scorelabel">puntos · ⭐ '+S.xp+' XP · 🔥 '+S.streak+(S.streak===1?' día':' días')+'</div>'
+    +'<div class="scene"><p class="sub">'+comment+'</p><p class="casi">'+casi+'</p><p class="casi">'+farewell+'</p>'
+    +wordHead(w)+'<div class="mean">significa <b>'+w[2]+'</b></div>'+arbolPanel(w,early)+'</div>'
+    +'<div class="playdock"><div class="chest" id="chest" role="button" tabindex="0" aria-label="Abrir el cofre de recompensa">'+CHEST_SVG+'<span>Toca el cofre</span></div><div id="prize"></div>'
+    +'<button class="btn gold" id="again0">▶ Otra ronda · siguiente: '+esc((W[nextWord()]||w)[0].toUpperCase())+'</button>'
+    +'<div class="navrow"><button class="btn ghost" id="map0">🗺️ Mapa</button>'
+    +'<button class="btn ghost" id="coll0">🏆 Colección</button></div></div></div>';
+  document.getElementById('again0').addEventListener('pointerdown',()=>{sfxPop();startSession();},{once:true});
+  document.getElementById('map0').addEventListener('pointerdown',()=>{sfxPop();viewMap();},{once:true});
+  document.getElementById('coll0').addEventListener('pointerdown',()=>{sfxPop();viewCollection();},{once:true});
+  document.getElementById('chest').addEventListener('pointerdown',e=>{
+    const roll=Math.random();
+    let prize;
+    if(roll<0.45){ const xp=20+Math.floor(Math.random()*41); S.xp+=xp; prize='⭐ +'+xp+' XP extra'; }
+    else if(roll<0.8){ const g=1+Math.floor(Math.random()*3); S.gems+=g; prize='💎 +'+g+' gemas'; }
+    else { S.xp+=60; S.gems+=2; prize='👑 ¡JACKPOT! +60 XP y 💎 +2'; }
+    save(); sfxFile('chestOpen',.9); sfxFile(prize.includes('💎')?'gem':'coin',.8); reactPool('logro');
+    burst(e.clientX,e.clientY,60,true);
+    document.getElementById('chest').textContent='🎉';
+    document.getElementById('prize').innerHTML=
+      '<p style="font-size:23px;font-weight:900;color:#A87B00;text-align:center">'+prize+'</p>'
+      +'<div class="scene"><div class="en">'+esc(w[4])+'</div>'
+      +'<div class="ph">'+w[5]+'</div><div class="es">'+w[6]+'</div></div>'
+      +'<button class="btn gold" id="again">Otra ronda</button>'
+      +'<button class="btn ghost" id="map">Mapa</button>';
+    speakPhrase(w);
+    document.getElementById('again').addEventListener('pointerdown',()=>{sfxPop();startSession();},{once:true});
+    document.getElementById('map').addEventListener('pointerdown',()=>{sfxPop();viewMap();},{once:true});
+  },{once:true});
+}
+// Ciclo 8: teclado — Enter/Espacio sobre un botón enfocado equivale al toque.
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const t=document.activeElement;
+  if(t&&(t.tagName==='BUTTON'||t.getAttribute('role')==='button')){
+    e.preventDefault(); t.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); }});
+if(PROMISED&&!new URLSearchParams(location.search).has('prueba'))startSession(PROMISED); else home();
+// El primer video ya viene con autoplay; lo registramos en el observador de
+// visibilidad para pausarlo fuera de pantalla (en los renders siguientes lo
+// hace kfSet al crear cada video).
+kfMountScene();
+</script><script src="kelo-sound.js?v=aaa1"></script><script src="kelo-aaa.js?v=aaa1"></script><script src="../prueba-45.js?v=1" data-juego="Word Rush" data-inicio="#play" data-inicio2="#go" data-completo="./" data-resultado="#xplabel"></script>
+</body></html>
