@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SCRIPT, LOCATIONS, THEMES, EPISODES, TIPS, tipFor } from '../site/academy/ganar-mas-cine.mjs';
+import { SCRIPT, LOCATIONS, THEMES, EPISODES, TIPS, tipFor, speakerFor } from '../site/academy/ganar-mas-cine.mjs';
 import { createNarrator, normalizeSegments, EXPLAIN_KEY } from '../site/academy/ganar-mas-voz.mjs';
 
 const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
@@ -174,4 +174,13 @@ test('escenario legible por localización y barras de cine finas', () => {
   assert.ok(!css.includes('.gm-stage-props'), 'sin atrezzo de franjas abstractas');
   assert.match(css, /\.gm-bar\{[^}]*height:14px/, 'barras finas con intención');
   assert.match(player, /setArt\(ep0\.theme\)/);
+});
+
+test('voces por personaje: cada quien suena con su voz (arreglo 2026-12-17)', () => {
+  assert.equal(speakerFor(EPISODES[1], 'T'), 'hombre');        // tú, el vendedor joven
+  assert.equal(speakerFor(EPISODES[1], 'O'), 'mujer-mayor');  // Mrs. Johnson
+  assert.equal(speakerFor(EPISODES[2], 'O'), 'hombre');       // Mr. Carter
+  assert.equal(speakerFor(EPISODES[9], 'O'), 'mujer');        // Ms. Lee
+  assert.equal(speakerFor(EPISODES[10], 'O'), 'mujer');       // Ana
+  assert.equal(speakerFor(EPISODES[5], 'O'), 'mujer-mayor');  // una señora en la calle
 });
