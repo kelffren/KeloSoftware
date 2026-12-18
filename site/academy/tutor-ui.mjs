@@ -24,6 +24,7 @@ import {readKeloStream} from '../core/kelo-ai-stream.js';
 import {createChatMemory} from '../core/kelo-ai-memory.js';
 import {learningStats,lessonKey} from './engine.mjs';
 import {playSpeech} from '../shared/kelo-visual/src/speech.js';
+import {mountCallPanel} from './kelffren-call-ui.mjs';
 
 const API='https://kelo-software-inbox.onrender.com/academy-api/tutor/chat-stream';
 
@@ -70,7 +71,7 @@ function localGuideText(course,lesson,state){
  return ['Guía local de KELO (sin IA):','1. Elige una frase de la vida real que puedas usar hoy y repítela en voz alta tres veces.','2. Escribe un ejemplo propio con esa frase, corto y verdadero.','3. Abre una lección y responde su pregunta sin mirar la explicación.'].join('\n');
 }
 
-export function tutorScreen(box,courses,state,initialCourse,initialLesson){
+export function tutorScreen(box,courses,state,initialCourse,initialLesson,callOpts={}){
  const session=findSession();
  const memory=createChatMemory(localStorage);
  const memoryKey=session?.userId||'academy-guest';
@@ -90,6 +91,7 @@ export function tutorScreen(box,courses,state,initialCourse,initialLesson){
  words.append(el('h1','Tutor KELO'),el('p','Tu profesor dentro de Academy. Conversa directo aquí: sin formularios ni pasos extra. La guía local sigue gratis y sin cuenta.'),status);
  hero.append(orb,words);
  box.replaceChildren(hero);
+ if(!initialLesson)mountCallPanel(box,{onStartLesson:callOpts.onStartLesson,onOpenTutor:callOpts.onOpenTutor});
 
  const panel=el('section',undefined,'reader tutor-panel tutor-chat-panel kelo-motion-fade-in');
  if(lesson&&course){

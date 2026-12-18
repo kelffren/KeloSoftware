@@ -1,0 +1,107 @@
+/* KELO Academy — Llamada de Kelffren + Plan en 1 llamada.
+   Capa de videollamada nivel Zoom profesional (2026-12-18): barra superior
+   sobria, mosaico con etiqueta de nombre, PiP «Tú», controles inferiores,
+   insignia K oficial en entrante y en curso. Pantalla completa sin scroll
+   en móvil (100dvh): cara libre, subtítulos en la franja inferior. */
+#kcall-overlay{position:fixed;inset:0;z-index:120;background:#0b0d0f}
+.kcall-root{height:100dvh;display:flex}
+.kcall-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 20px calc(20px + env(safe-area-inset-bottom));text-align:center;color:#f5f5f4;overflow:hidden;width:100%;background:#0b0d0f}
+.kcall-eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#d8b45a;margin:0}
+.kcall-name{font-size:42px;margin:0;line-height:1.05;font-weight:650}
+.kcall-sub{font-size:17px;margin:0;color:#c9ced4}
+.kcall-reason{font-size:16px;line-height:1.45;margin:0;max-width:32ch;color:#e8eaed}
+.kcall-note{font-size:13px;color:#9aa3ad;margin:0}
+.kcall-k{display:block;border-radius:22%}
+.kcall-k-sm{width:30px;height:30px}
+.kcall-brand{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;display:flex;align-items:center;gap:9px}
+.kcall-brand-name{font-size:15px;font-weight:650;letter-spacing:.02em;color:#f5f5f4}
+/* Llamada entrante */
+.kcall-incoming{position:relative;animation:kcall-rise .45s cubic-bezier(.2,.8,.25,1)}
+@keyframes kcall-rise{from{transform:translateY(36px);opacity:0}to{transform:translateY(0);opacity:1}}
+.kcall-ring{width:min(44vw,176px);aspect-ratio:1;border-radius:50%;padding:5px;background:#23272b;box-shadow:0 0 0 0 rgba(35,165,89,.5);animation:kcall-pulse 1.7s ease-out infinite}
+.kcall-avatar{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+@keyframes kcall-pulse{0%{box-shadow:0 0 0 0 rgba(35,165,89,.45)}100%{box-shadow:0 0 0 26px rgba(35,165,89,0)}}
+.kcall-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.kcall-round{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;color:#f5f5f4;font-size:14px;font-weight:600}
+.kcall-round-ic{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.kcall-round-ic svg{width:30px;height:30px}
+.kcall-round.is-accept .kcall-round-ic{background:#23a559;animation:kcall-bounce 1.7s ease-in-out infinite}
+.kcall-round.is-decline .kcall-round-ic{background:#e0281e}
+@keyframes kcall-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.kcall-btn{min-height:54px;padding:13px 24px;border-radius:999px;border:1px solid #3a4046;background:#23272b;color:#f5f5f4;font-size:17px;font-weight:650;cursor:pointer}
+.kcall-btn.is-accept{background:#23a559;border-color:#23a559;color:#fff}
+/* Reunión en curso (Zoom) */
+.kcall-meet{padding:0;gap:0;justify-content:flex-start;text-align:left;animation:kcall-zoom-in .35s ease-out}
+@keyframes kcall-zoom-in{from{transform:scale(.97);opacity:.4}to{transform:scale(1);opacity:1}}
+.kcall-topbar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#17191c;border-bottom:1px solid #26292d}
+.kcall-top-left{display:flex;align-items:center;gap:10px;min-width:0}
+.kcall-top-titles{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.kcall-top-title{font-size:13px;font-weight:650;color:#f5f5f4;line-height:1.2}
+.kcall-top-sub{font-size:12px;color:#9aa3ad}
+.kcall-top-right{display:flex;align-items:center;gap:10px}
+.kcall-secure{display:flex;align-items:center;gap:4px;font-size:12px;color:#7ee2a8}
+.kcall-secure-ic svg{width:13px;height:13px;display:block}
+.kcall-timer{font-size:13px;font-weight:650;color:#f5f5f4;background:#23272b;border:1px solid #33373d;border-radius:999px;padding:4px 10px;font-variant-numeric:tabular-nums}
+.kcall-body{flex:1;width:100%;min-height:0;display:flex;flex-direction:column}
+.kcall-tilewrap{position:relative;flex:1;min-height:0;margin:10px 12px 0}
+.kcall-tilewrap.has-panel{flex:0 0 34%}
+.kcall-tile{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 32%,#2b3540,#14171a);transition:box-shadow .25s}
+.kcall-tile.is-speaking{box-shadow:0 0 0 3px #23a559,0 0 22px rgba(35,165,89,.35)}
+.kcall-video-img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.kcall-video-el{width:100%;height:100%;object-fit:cover;display:block}
+.kcall-nametag{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:6px;background:rgba(10,12,14,.72);color:#fff;font-size:12px;font-weight:600;padding:5px 9px;border-radius:6px;max-width:55%}
+.kcall-mic-dot{width:7px;height:7px;border-radius:50%;background:#23a559;flex:none}
+.kcall-captionbar{margin:8px 12px 0;background:#23272b;border:1px solid #33373d;border-radius:10px;padding:8px 14px;text-align:center;animation:kcall-caption-in .3s ease-out}
+@keyframes kcall-caption-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.kcall-subtitle{font-size:16px;line-height:1.35;margin:0;font-weight:600;color:#fff}
+.kcall-pip{position:absolute;right:10px;bottom:10px;width:82px;height:110px;border-radius:10px;background:#23272b;border:1px solid #3a4046;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.kcall-pip.is-off{opacity:.35}
+.kcall-pip-initial{width:38px;height:38px;border-radius:50%;background:#3d454e;color:#e8eaed;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.kcall-pip-label{font-size:11px;color:#c9ced4;font-weight:600}
+.kcall-reaction{position:absolute;right:22px;bottom:132px;width:46px;height:46px;border-radius:50%;background:#f5c542;color:#26292d;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+.kcall-reaction-ic svg{width:24px;height:24px;display:block}
+.kcall-reaction.is-pop{animation:kcall-pop .45s ease-out}
+@keyframes kcall-pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.kcall-inpanel{width:100%;padding:14px 18px 6px;display:flex;flex-direction:column;align-items:center;gap:11px;text-align:center;overflow:hidden}
+.kcall-inpanel h2{font-size:23px;line-height:1.25;margin:0;max-width:26ch}
+.kcall-firstq{width:100%;display:flex;flex-direction:column;align-items:center;gap:11px}
+.kcall-firstq h2{font-size:23px;margin:0}
+/* Controles */
+.kcall-pop{width:calc(100% - 24px);margin:8px 12px 0;background:#23272b;border:1px solid #33373d;border-radius:12px;padding:10px 14px;text-align:left}
+.kcall-pop-title{font-size:13px;color:#d8b45a}
+.kcall-pop-text{font-size:14px;line-height:1.5;margin:5px 0 0;color:#e8eaed;white-space:pre-line}
+.kcall-hint{width:calc(100% - 24px);margin:8px 12px 0;background:#3a2320;border:1px solid #6e3a32;border-radius:12px;padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;color:#ffd9d4}
+.kcall-hint-btn{background:#e0281e;color:#fff;border:none;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;cursor:pointer;flex:none}
+.kcall-controls{width:100%;display:flex;justify-content:space-between;gap:2px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#17191c;border-top:1px solid #26292d;margin-top:auto}
+.kcall-ctrl{position:relative;flex:1;max-width:70px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:#e8eaed;cursor:pointer;padding:4px 0}
+.kcall-ctrl-ic{width:46px;height:46px;border-radius:50%;background:#2e3237;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.kcall-ctrl-ic svg{width:22px;height:22px}
+.kcall-ctrl:active .kcall-ctrl-ic{background:#3d434a}
+.kcall-ctrl.is-off .kcall-ctrl-ic{background:#e0281e;color:#fff}
+.kcall-ctrl-label{font-size:10.5px;font-weight:600;color:#c9ced4;white-space:nowrap}
+.kcall-ctrl-badge{position:absolute;top:0;right:6px;background:#2d8cff;color:#fff;font-size:10px;font-weight:700;border-radius:999px;min-width:17px;height:17px;display:flex;align-items:center;justify-content:center}
+.kcall-ctrl.is-hangup{max-width:82px}
+.kcall-ctrl.is-hangup .kcall-ctrl-ic{width:64px;border-radius:999px;background:#e0281e;color:#fff}
+.kcall-ctrl.is-hangup.is-armed .kcall-ctrl-ic{background:#ff5147;animation:kcall-pulse 1s ease-out infinite}
+/* Preguntas y plan */
+.kcall-question h2,.kcall-plan h2{font-size:26px;line-height:1.25;margin:0;max-width:24ch}
+.kcall-inpanel .kcall-chips{max-width:440px}
+.kcall-chips{display:flex;flex-direction:column;gap:9px;width:100%;max-width:420px}
+.kcall-chips.is-big{gap:11px}
+.kcall-chip{min-height:52px;padding:12px 16px;border-radius:12px;border:1px solid #4a4230;background:#1d2126;color:#f5f5f4;font-size:17px;font-weight:650;cursor:pointer;text-align:center;transition:background .15s,transform .1s}
+.kcall-chip:active{background:#2a3038;transform:scale(.99)}
+.kcall-result{font-size:17px;line-height:1.5;max-width:34ch;margin:0}
+.kcall-objective{font-size:20px;line-height:1.45;font-weight:650;max-width:34ch;margin:0}
+.kcall-chapters{display:flex;flex-direction:column;gap:8px;width:100%;max-width:440px;text-align:left;overflow:hidden}
+.kcall-chapter{background:#1a1e23;border:1px solid #2c3138;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.kcall-chapter strong{font-size:15px;color:#f2d492}
+.kcall-chapter span{font-size:14px;line-height:1.4;color:#dbe2e8}
+.kcall-first{font-size:16px;line-height:1.45;max-width:36ch;margin:0}
+.kcall-plan{position:relative;gap:10px;justify-content:flex-start;padding-top:64px;overflow-y:auto}
+/* Panel en la vista Tutor */
+.kcall-panel h2{margin-top:0}
+.kcall-plan-mini{margin-top:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+@media (prefers-reduced-motion:reduce){.kcall-ring,.kcall-round.is-accept .kcall-round-ic,.kcall-incoming,.kcall-meet{animation:none}}
+
+/* hidden manda: ningún elemento oculto se ve por su display propio */
+.kcall-captionbar[hidden],.kcall-reaction[hidden],.kcall-pop[hidden],.kcall-hint[hidden]{display:none!important}
