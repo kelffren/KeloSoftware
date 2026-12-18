@@ -404,3 +404,5 @@ Integración de la unidad 12 de main c42212c5 en 4adaf320 y prueba de recorrido 
 - Prueba: `node --test tests/academy-explore.test.mjs tests/academy-flow.test.mjs` 14/14 (una aserción del test de flujo actualizada a la nueva estructura de «Tu ruta»); captura CDP 390×844 mirada contra la referencia; clics reales verificados: JUGAR abre el curso, nodo Word Rush → vista wordrush, nodo KeloLingo → vista lingo.
 - Comprador/valor/KPI: alumno de Academy; una sola acción protagonista por pantalla para subir inicio de lección diaria (retención primero). Sin coste nuevo; función gratuita dentro del 80% gratuito constitucional.
 - Próximo paso: merge y verificación en vivo en https://kelffren.github.io/KeloSoftware/academy/ (captura pública + sello de generación).
+
+- Verificación en vivo (2026-12-18 11:26 UTC): PR #757 fusionado (merge a6b276ff); https://keloacademy.com/academy/ sirve explore.mjs, home-muestra.css, app.mjs y kelolingo-nodo.webp byte-idénticos al commit (sha256), index con cache-bust home-1a1-1. Ledger FINISH en 20261218-muse-academy-home-1a1/0002.json.
