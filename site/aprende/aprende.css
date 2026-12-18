@@ -549,3 +549,11 @@ h3{margin-top:1.35em;color:#3d2f0a;letter-spacing:.01em}
    quién habla de un vistazo; solo CSS. */
 .burbuja .quien{display:inline-block;background:#fdf3d7;border-radius:999px;padding:.1rem .55rem}
 @media(prefers-reduced-motion:reduce){.burbuja .quien{transition:none}}
+
+/* Pasada de diseno 39 (2026-12-18): la frase en inglés de cada
+   tarjeta gana presencia tipográfica (un punto más, interlineado
+   cómodo), como las tarjetas de frase de SpanishDict/FluentU:
+   el inglés es lo que se viene a aprender y se lee primero;
+   solo CSS. */
+.frase .en{font-size:1.12rem;line-height:1.45}
+@media(prefers-reduced-motion:reduce){.frase .en{transition:none}}
