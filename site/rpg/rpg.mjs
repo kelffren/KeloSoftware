@@ -53,15 +53,24 @@ function speakEN(text) {
   }
 }
 
-async function api(path, { method = 'GET', body } = {}) {
-  const res = await fetch(API + path, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+async function api(path, { method = 'GET', body, timeoutMs = 12000 } = {}) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  let res;
+  try {
+    res = await fetch(API + path, {
+      method,
+      signal: ctrl.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw new Error('El servidor tardó demasiado en responder.');
+    throw new Error('No se pudo contactar el servidor. Revisa tu conexión.');
+  } finally { clearTimeout(t); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'El servidor no respondió. Inténtalo de nuevo.');
   if (data.profile) profile = data.profile;
@@ -682,25 +691,44 @@ window.__keloRpg = {
   goWord: async (rank) => { tab = 'maestria'; masteryWord = Number(rank); await paint(); },
 };
 
-(async () => {
-  try {
-    config = await api('/rpg-api/config');
-    if (token) {
-      try { await api('/rpg-api/profile'); }
-      catch { token = ''; profile = null; localStorage.removeItem(TOKEN_KEY); }
-    }
-  } catch {
-    document.body.classList.add('k-crear');
-    screen.innerHTML = `<section class="kf-crear kf-estado" aria-label="El servidor está despertando">
-      <img class="kf-bg" src="./assets/fiel/fondo-atenas.webp" alt="" aria-hidden="true">
-      <div class="kf-crear-panel kf-estado-panel">
-        <div class="kf-greca" aria-hidden="true"></div>
-        <h1 class="kf-estado-title">El servidor está despertando</h1>
-        <p class="kf-crear-pitch">Atenas tarda hasta un minuto en abrir sus puertas. Espera unos segundos y recarga.</p>
-        <button type="button" class="kf-crear-cta" onclick="location.reload()">Recargar</button>
-      </div>
-    </section>`;
-    return;
+function pantallaDespertando(intentos) {
+  document.body.classList.add('k-crear');
+  screen.innerHTML = `<section class="kf-crear kf-estado" aria-label="El servidor está despertando">
+    <img class="kf-bg" src="./assets/fiel/fondo-atenas.webp" alt="" aria-hidden="true">
+    <div class="kf-crear-panel kf-estado-panel">
+      <div class="kf-greca" aria-hidden="true"></div>
+      <h1 class="kf-estado-title">El servidor está despertando</h1>
+      <p class="kf-crear-pitch">Atenas tarda unos segundos en abrir sus puertas. Estamos llamando de nuevo… (intento ${intentos} de 3)</p>
+    </div>
+  </section>`;
+}
+function pantallaSinServidor(motivo) {
+  document.body.classList.add('k-crear');
+  screen.innerHTML = `<section class="kf-crear kf-estado" aria-label="Sin conexión con el servidor">
+    <img class="kf-bg" src="./assets/fiel/fondo-atenas.webp" alt="" aria-hidden="true">
+    <div class="kf-crear-panel kf-estado-panel">
+      <div class="kf-greca" aria-hidden="true"></div>
+      <h1 class="kf-estado-title">Atenas no respondió</h1>
+      <p class="kf-crear-pitch">${motivo || 'No se pudo contactar el servidor.'} Tu progreso guardado no se ha perdido: está en el servidor y volverá en cuanto responda.</p>
+      <button type="button" class="kf-crear-cta" id="kfReintentar">Reintentar</button>
+    </div>
+  </section>`;
+  document.getElementById('kfReintentar').addEventListener('click', () => arranque());
+}
+async function arranque() {
+  let ultimoError = null;
+  for (let intento = 1; intento <= 3; intento++) {
+    pantallaDespertando(intento);
+    try {
+      config = await api('/rpg-api/config');
+      if (token) {
+        try { await api('/rpg-api/profile'); }
+        catch { token = ''; profile = null; localStorage.removeItem(TOKEN_KEY); }
+      }
+      await paint();
+      return;
+    } catch (e) { ultimoError = e; if (intento < 3) await new Promise(r => setTimeout(r, 2000 * intento)); }
   }
-  await paint();
-})();
+  pantallaSinServidor(ultimoError && ultimoError.message);
+}
+arranque();

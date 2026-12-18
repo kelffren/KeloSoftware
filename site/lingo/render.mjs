@@ -264,8 +264,17 @@ export function onboardingHTML(ob, questions = [], now = new Date()) {
   } else {
     const g = E.GOAL_OPTIONS.find(x => x.min === ob.goalMin) || E.GOAL_OPTIONS[1];
     const start = ob.skipUnits > 0 ? `Empiezas en la <b>Unidad ${ob.skipUnits + 1}</b>: la prueba mostró que ya dominas lo anterior.` : 'Empiezas en la <b>Unidad 1</b>, paso a paso.';
-    inner = `<div class="kl-ob-guide">${characterHTML('kelito', { size: 140, mood: 'jump', enter: true })}</div><h1>¡Todo listo!</h1>
-      <div class="kl-card"><p><b>Tu meta:</b> ${g.count} aciertos al día.</p><p>${start}</p></div>
+    /* Resultado HONESTO de la prueba rápida (oleada 1, Misión Maestra, portado
+       a la estructura actual): la reacción y el texto salen de las respuestas
+       reales (ob.answers), nunca de una celebración fija de perfección. */
+    const total = (ob.answers || []).length;
+    const aciertos = (ob.answers || []).filter(Boolean).length;
+    const mood = !ob.placed ? 'idle' : (total > 0 && aciertos === total ? 'jump' : 'think');
+    const detalle = !ob.placed
+      ? '<p><b>Sin prueba:</b> empiezas desde cero, a tu ritmo. Perfecto también es un plan.</p>'
+      : `<p><b>Tu prueba rápida:</b> acertaste ${aciertos} de ${total}.</p>`;
+    inner = `<div class="kl-ob-guide">${characterHTML('kelito', { size: 140, mood, enter: true })}</div><h1>¡Todo listo!</h1>
+      <div class="kl-card"><p><b>Tu meta:</b> ${g.count} aciertos al día.</p>${detalle}<p>${start}</p></div>
       <div class="kl-actions"><button class="kl-btn kl-btn-gold kl-btn-hero" data-action="ob-finish">Ir a mi primera lección</button></div>`;
   }
   return `${auroraHTML()}<main class="kl-main kl-onboard"><section class="kl-screen kl-ob kl-ob-${ob.step}">${bar}${inner}</section></main>`;
@@ -412,10 +421,10 @@ export function exerciseHTML(ex, ui = {}) {
   let body = '';
   if (ex.type === 'SELECT' || ex.type === 'ASSIST' || ex.type === 'FILL') {
     body = `<h2 class="kl-ex-q">${esc(question)}</h2>${ex.say && (ui.reveal || ex.type !== 'SELECT' && ex.type !== 'FILL') ? listenBtn() + fonLine(ex) : ''}
-      <div class="kl-options">${ex.options.map((o, i) => `<button class="kl-option ${ui.selected === i ? 'is-selected' : ''} ${ui.reveal ? (o.correct ? 'is-correct' : (ui.selected === i ? 'is-wrong' : '')) : ''}" data-action="pick" data-index="${i}" aria-pressed="${ui.selected === i}" ${ui.reveal ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">${'ABCD'[i] || ''}</span><span class="kl-opt-text">${esc(o.text)}</span>${ui.reveal && o.correct ? '<span class="kl-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' : ''}</button>`).join('')}</div>`;
+      <div class="kl-options">${ex.options.map((o, i) => `<button class="kl-option ${ui.selected === i ? 'is-selected' : ''} ${ui.apoyoIdx === i && !ui.reveal ? 'is-apoyo' : ''} ${ui.reveal ? (o.correct ? 'is-correct' : (ui.selected === i ? 'is-wrong' : '')) : ''}" data-action="pick" data-index="${i}" aria-pressed="${ui.selected === i}" ${ui.reveal || ui.apoyoIdx === i ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">${'ABCD'[i] || ''}</span><span class="kl-opt-text">${esc(o.text)}</span>${ui.reveal && o.correct ? '<span class="kl-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' : ''}</button>`).join('')}</div>`;
   } else if (ex.type === 'LISTEN_SELECT') {
     body = `<h2 class="kl-ex-q">${esc(question)}</h2>${controls}${fonLine(ex)}
-      <div class="kl-options">${ex.options.map((o, i) => `<button class="kl-option ${ui.selected === i ? 'is-selected' : ''} ${ui.reveal ? (o.correct ? 'is-correct' : (ui.selected === i ? 'is-wrong' : '')) : ''}" data-action="pick" data-index="${i}" aria-pressed="${ui.selected === i}" ${ui.reveal ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">${'ABCD'[i] || ''}</span><span class="kl-opt-text">${esc(o.text)}</span>${ui.reveal && o.correct ? '<span class="kl-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' : ''}</button>`).join('')}</div>`;
+      <div class="kl-options">${ex.options.map((o, i) => `<button class="kl-option ${ui.selected === i ? 'is-selected' : ''} ${ui.apoyoIdx === i && !ui.reveal ? 'is-apoyo' : ''} ${ui.reveal ? (o.correct ? 'is-correct' : (ui.selected === i ? 'is-wrong' : '')) : ''}" data-action="pick" data-index="${i}" aria-pressed="${ui.selected === i}" ${ui.reveal || ui.apoyoIdx === i ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">${'ABCD'[i] || ''}</span><span class="kl-opt-text">${esc(o.text)}</span>${ui.reveal && o.correct ? '<span class="kl-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' : ''}</button>`).join('')}</div>`;
   } else if (ex.writeCheck) {
     body = `<h2 class="kl-ex-q">${esc(ex.question)}</h2>
       <textarea class="kl-input" rows="6" lang="en" aria-label="Tu mensaje" data-role="write-input" ${ui.reveal ? 'readonly' : ''}>${esc(ui.typed || '')}</textarea>

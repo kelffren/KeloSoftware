@@ -567,3 +567,6 @@ body > div[role="status"][style*="2147483000"]{background:linear-gradient(180deg
 .kl-photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.kl-photo{background:var(--paper,#fff8ea);border:2px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;line-height:1.5}.kl-photo b{display:block;margin-bottom:4px}.kl-frames{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.kl-frame{border:2px dashed var(--line);border-radius:999px;padding:4px 10px;font-size:13px;background:var(--paper,#fff8ea)}
 
 .kl-hours{margin-top:10px}.kl-hours h4{margin:0 0 6px;font-size:15px}.kl-hours-row{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:5px 0;border-top:1px solid var(--line)}.kl-hours-row b{min-width:30px}.kl-hours-row span{font-size:13px}
+
+/* Oleada 2: opción descartada por el apoyo (dificultad que recupera confianza) */
+.kl-option.is-apoyo{opacity:.42;text-decoration:line-through;text-decoration-thickness:1px}

@@ -120,6 +120,18 @@ export function createNarrator({ storage, bubble, synth } = {}) {
   }
   return {
     explain,
+    /** Solo texto, nunca voz: para montar una pantalla sin autoplay de audio
+     * (oleada 2, Misión Maestra, portado a la voz actual con personajes/clips:
+     * cancela lo que suene — clip o síntesis — con el stop() propio del módulo
+     * y pinta los segmentos en la burbuja). La voz arranca con un gesto del
+     * alumno: controles de explicación o toque sobre el acompañante. */
+    explainText(segments) {
+      const segs = normalizeSegments(segments);
+      last = segs; token++; speaking = false; pendingResolve?.(false);
+      stop();
+      paint(segs);
+      return false;
+    },
     repeat: () => { unlocked = true; return explain(last, { force: true }); },
     toggle() {
       enabled = !enabled;

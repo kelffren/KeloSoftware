@@ -127,6 +127,29 @@ function flowRows(storage,goCourse,percent){
   rows.ids=ids;return rows;
 }
 
+/* ——— Modo de ritmo del alumno (oleada 2, Misión Maestra) ———
+ * Selector de energía de la home: «Con energía ⚡» / «Modo tranquilo 🌙».
+ * La elección se guarda en localStorage y la leen las superficies del mismo
+ * origen (hoy: KeloLingo — sin corazones ni portón de corazones). El shell lo
+ * anuncia en body[data-kelo-modo] para las superficies que lo adopten.
+ * Sugerir nunca es imponer: de noche (21:00–05:00) o tras una última sesión de
+ * KeloLingo con 3+ errores se muestra la sugerencia, pero el modo solo cambia
+ * si el alumno lo toca. */
+export const MODO_KEY='kelo-academy-modo';
+export function leerModo(storage){
+  try{const v=storage?.getItem(MODO_KEY);if(v==='tranquilo'||v==='energia')return v}catch{/* almacenamiento privado */}
+  return 'energia';
+}
+export function sugerirTranquilo(storage){
+  const h=new Date().getHours();
+  if(h>=21||h<5)return 'Es tarde: el modo tranquilo quita relojes y corazones.';
+  try{if(storage?.getItem('kelo-lingo-ultima-con-fallos')==='1')return 'La última vez costó: el modo tranquilo quita relojes y corazones.'}catch{/* sin historial */}
+  return null;
+}
+function aplicarModo(modo){
+  try{document.body.dataset.keloModo=modo}catch{/* sin DOM */}
+}
+
 export function discoverScreen(box,{state,storage,goCourse,openGanarMas,onCourses,onLibrary,onMine,onTok,onLingo,onWords}){
   document.body.classList.add('ac-home-muestra');
   const menuBtn=document.querySelector('.hm-menu-btn');
@@ -147,18 +170,44 @@ export function discoverScreen(box,{state,storage,goCourse,openGanarMas,onCourse
   const hero=el('section',undefined,'hm-hero');
   const heroImg=el('img');heroImg.src='./assets/ganar-mas-espacio/hero-atenea-v2.webp';heroImg.alt='Estatua de Atenea entre columnas con el Empire State detrás';
   const heroCopy=el('div',undefined,'hm-hero-copy');
-  heroCopy.append(el('span','DÍA '+day+' · DE 30 · '+(streak>=2?'RACHA '+streak:level),'hm-eyebrow'),el('h1',who?('Hola, '+who):'Tu clase'),
+  let modo=leerModo(storage);aplicarModo(modo);
+  heroCopy.append(el('span','DÍA '+day+' · DE 30 · '+(modo==='tranquilo'?'SIN PRISA':(streak>=2?'RACHA '+streak:level)),'hm-eyebrow'),el('h1',who?('Hola, '+who):'Tu clase'),
     el('p',today?('Hoy · día '+cur+': '+today.title):(next?('Lección siguiente: '+next.title):'Ruta completada. Repasa cuando quieras.')));
   hero.append(heroImg,heroCopy);
   page.append(hero);
+  /* Selector de ritmo: dos opciones, memoria de la última elección (diseño 30 min). */
+  const modoBox=el('div',undefined,'hm-modo');modoBox.setAttribute('role','radiogroup');modoBox.setAttribute('aria-label','Tu ritmo de hoy');
+  const modoBtns=[];
+  for(const [valor,txt] of [['energia','Con energía ⚡'],['tranquilo','Modo tranquilo 🌙']]){
+    const b=btn(undefined,()=>{
+      modo=valor;aplicarModo(modo);
+      try{storage?.setItem(MODO_KEY,modo)}catch{/* almacenamiento privado */}
+      for(const x of modoBtns){const on=x.dataset.modo===modo;x.classList.toggle('is-on',on);x.setAttribute('aria-checked',String(on))}
+      const eb=page.querySelector('.hm-eyebrow');if(eb)eb.textContent='DÍA '+day+' · DE 30 · '+(modo==='tranquilo'?'SIN PRISA':(streak>=2?'RACHA '+streak:level));
+    },'hm-modo-btn'+(modo===valor?' is-on':''));
+    b.dataset.modo=valor;b.setAttribute('role','radio');b.setAttribute('aria-checked',String(modo===valor));
+    b.append(el('span',txt));modoBtns.push(b);modoBox.append(b);
+  }
+  page.append(modoBox);
+  const sug=sugerirTranquilo(storage);
+  if(sug&&modo!=='tranquilo')page.append(el('p',sug+' Tú eliges.','hm-modo-tip'));
   const card=el('section',undefined,'hm-card');
   const track=el('div',undefined,'hm-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Progreso del curso');
   track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(progress.percent));
   const fill=el('i');fill.style.width=Math.max(progress.percent,2)+'%';track.append(fill);
   const prog=el('div',undefined,'hm-progress');prog.append(track,el('span',progress.percent+' %','hm-pct'));
-  const cta=btn(undefined,()=>openGanarMas(),'hm-cta');cta.append(el('span',progress.started?'Seguir la clase':'Entrar a clase'));
+  /* Puerta principal (decisión del fundador 2026-12-18, B-07): el botón grande
+   * lleva a JUGAR — la ruta de palabras, que ya era la buena de 2 toques — y el
+   * curso/venta queda como acceso secundario, visible pero sin secuestrar la
+   * entrada del alumno nuevo. Quien ya empezó conserva «Seguir la clase» como
+   * principal y «Jugar» como secundario. */
+  const jugar=onWords||openGanarMas;
+  const cta=btn(undefined,()=>{progress.started?openGanarMas():jugar()},'hm-cta');
+  cta.append(el('span',progress.started?'Seguir la clase':'Jugar'));
+  const cta2=btn(undefined,()=>{progress.started?jugar():openGanarMas()},'hm-cta-ghost');
+  cta2.append(el('span',progress.started?'Jugar · Palabras':'Ver el curso'));
   card.append(el('span','INGLÉS','hm-seal'),el('h2','Inglés para Ganar Más'),
-    el('p','22 lecciones · 7 módulos · 30 días','hm-meta'),prog,cta);
+    el('p','22 lecciones · 7 módulos · 30 días','hm-meta'),prog,cta,cta2);
   page.append(card);
   const ruta=storage&&goCourse?flowRows(storage,goCourse,progress.percent):[];
   if(ruta.length)page.append(hmSection('Tu ruta','Sigue donde lo dejaste y pasa al siguiente curso.',ruta));

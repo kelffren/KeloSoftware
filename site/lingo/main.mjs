@@ -54,6 +54,15 @@ let ob = null; // estado de la bienvenida: { step, goalMin, q, answers, placed, 
 let view = 'home';
 let session = null; // { queue, index, lessonId|null, practice, review, xp, errors[], attempts, correctFirst, combo }
 
+/* ——— Oleada 2 (Misión Maestra): modo tranquilo + dificultad que recupera ———
+ * El shell de Academy guarda el ritmo del alumno en 'kelo-academy-modo'
+ * (mismo origen). En «tranquilo»: sin pérdida de corazones y sin corte de
+ * sesión por corazones — el XP, la maestría y el SRS registran EXACTAMENTE
+ * igual (no es un modo fácil: es el mismo contenido sin presión). Se integra
+ * con la política actual de corazones (pressure.mjs/engine): basta pasar
+ * heartLoss=false a recordAnswer, cuyo resto de efectos no cambia. */
+const modoTranquilo = () => { try { return localStorage.getItem('kelo-academy-modo') === 'tranquilo'; } catch { return false; } };
+
 function show(html) {
   scene++;
   root.innerHTML = html; root.scrollTop = 0;
@@ -123,12 +132,24 @@ function startOnboarding() {
   show(R.onboardingHTML(ob, PQ));
   try { history.replaceState(null, '', '#welcome'); } catch {}
 }
+/* Sella el perfil en cuanto se llega a «¡Todo listo!» (oleada 1, B-04): si el
+   alumno cierra ahí (la pantalla parece final), su meta y su nivel ya quedaron
+   guardados y la bienvenida no se repite al volver. Antes solo se guardaba en
+   el CTA final «Ir a mi primera lección». */
+function sellarOnboarding() {
+  if (!ob || ob.sellado || ob.edit) return;
+  ob.sellado = true;
+  state.goalCount = E.GOAL_OPTIONS.find(g => g.min === ob.goalMin).count;
+  const skipUnits = ob.placed ? ob.skipUnits : 0;
+  E.completeOnboarding(state, { goalMin: ob.goalMin, skipUnits, course: COURSE });
+  save();
+}
 function finishOnboarding(skipped = false) {
   if (!ob) return;
   state.goalCount = E.GOAL_OPTIONS.find(g => g.min === ob.goalMin).count;
   if (ob.edit) { ob = null; save(); go('home'); return; }
   const skipUnits = ob.placed && !skipped ? ob.skipUnits : 0;
-  const profile = E.completeOnboarding(state, { goalMin: ob.goalMin, skipUnits, course: COURSE });
+  const profile = ob.sellado && !skipped ? state.profile : E.completeOnboarding(state, { goalMin: ob.goalMin, skipUnits, course: COURSE });
   save();
   trackEvent('lingo_onboarding_done', { goal_min: profile.goalMin, placed_units: profile.placedUnits, skipped, placement: ob.placed && !skipped });
   const quick = ob.quick, obPlaced = ob.placed;
@@ -292,6 +313,18 @@ function paintExercise(feedback = null) {
   const companion = companionHTML(reactionFor(session.index === 0 ? 'lessonStart' : 'thinking', ex.id), { size: 'sm' });
   const lesson = session.lessonId ? lessonById.get(session.lessonId).lesson : null;
   const tip = !feedback && session.index === 0 && lesson?.tip ? `<details class="kl-tip"><summary>Pista de la escena</summary>${R.levelBadgeHTML(lesson.level)}<p>${R.esc(lesson.explica || lesson.tip)}</p><button type="button" class="kl-btn kl-btn-ghost kl-explica-btn" data-action="listen-explica" data-lesson="${lesson.id}">Escuchar la explicación</button></details>` : '';
+  /* Dificultad que recupera confianza (oleada 2): con el apoyo activo (2 fallos
+   * seguidos), el ejercicio de opciones llega con UNA opción incorrecta ya
+   * descartada (ui.apoyoIdx, lo pinta render.mjs). */
+  if (!feedback && session.apoyo && ex?.options && session.ui.apoyoIdx === undefined) {
+    const idx = ex.options.findIndex(o => !o.correct);
+    if (idx >= 0) session.ui.apoyoIdx = idx;
+  }
+  const apoyo = !feedback && session.apoyo
+    ? (ex?.options
+      ? '<p class="kl-tip">🌙 Con apoyo: una opción viene descartada y el audio está listo. Sin prisa.</p>'
+      : '<p class="kl-tip">🌙 Con apoyo: escucha con calma, sin prisa.</p>')
+    : '';
   const ready = answerReady();
   if (textMode && isListening(ex)) session.ui.usedText = true;
   // Enseñar sin presión primero: el primer ejercicio lleva la oración usable
@@ -304,11 +337,11 @@ function paintExercise(feedback = null) {
     ? R.averageHTML(session.target.secs) + (teach ? R.teachHTML(lesson) : feedback ? '' : R.pressureHTML(secs, { heartAtStake: P.heartAtStake(session) }))
     : '';
   const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check${ready ? '' : ' is-wait'}" data-action="check">${ready ? 'Comprobar' : ex.type === 'SPEAK' || ex.type === 'SPEAK_LONG' ? 'Dilo en voz alta' : ex.type.includes('WRITE') ? 'Escribe la respuesta' : ex.type === 'ORDER' ? 'Ordena las palabras' : ex.type === 'MATCH' ? 'Forma las parejas' : 'Elige una respuesta'}</button></div>`;
-  show(`${R.auroraHTML()}<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}${pressureBlock}${R.comboMeterHTML(session.combo)}<div class="kl-lesson-body">${session.memory || textMode ? '' : companion}${tip}<div class="kl-challenge">${R.exerciseHTML(ex, { ...session.ui, textMode: textMode || session.ui.usedText })}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
+  show(`${R.auroraHTML()}<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}${pressureBlock}${R.comboMeterHTML(session.combo)}<div class="kl-lesson-body">${session.memory || textMode ? '' : companion}${tip}${apoyo}<div class="kl-challenge">${R.exerciseHTML(ex, { ...session.ui, textMode: textMode || session.ui.usedText })}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
   paintAvg();
   if (secs) { session.bonusSecs = 0; startPressure(secs); } else stopPressure();
   if (feedback) root.querySelector('[data-action="next"]')?.focus({ preventScroll: true });
-  else if (isListening(ex) && !textMode && !session.ui.prompted) { session.ui.prompted = true; speakPrompt(); }
+  else if ((isListening(ex) || (session.apoyo && ex.say)) && !textMode && !session.ui.prompted) { session.ui.prompted = true; speakPrompt(); }
 
 }
 
@@ -406,10 +439,13 @@ function doCheck(timeout = false) {
   try{window.KeloArbolBus?.(ok?window.KeloArbolBus.registrarAcierto(ex.say||ex.answer||(ex.pairs?ex.pairs.map(q=>q.en).join(' '):''),'KeloLingo'):window.KeloArbolBus.registrarFallo(ex.say||ex.answer||'','KeloLingo'))}catch(e){} // 🌳
   session.attempts += 1;
   const firstTry = !(session.failedIds ??= new Set()).has(ex.id);
-  const heartLoss = pressureEligible() ? P.heartAtStake(session) && !((textMode || ui.usedText) && isListening(ex)) : undefined;
+  /* Modo tranquilo (oleada 2): heartLoss=false — el motor registra igual (XP,
+   * errores, SRS) pero ningún corazón se pierde ni suena su pérdida. */
+  const heartLoss = modoTranquilo() ? false : pressureEligible() ? P.heartAtStake(session) && !((textMode || ui.usedText) && isListening(ex)) : undefined;
   const result = E.recordAnswer(state, { ...ex, lessonId: session.lessonId || ex.lessonId }, ok, { practice: session.practice || ((textMode || ui.usedText) && isListening(ex) && !ok), heartLoss, now: new Date() });
   session.xp += result.xpGained;
   if (ok) {
+    session.failStreak = 0;
     session.combo += 1;
     if (firstTry) { session.correctFirst += 1; if (session.gate) session.gateResults[ex.id] = true; }
     sounds.correct(session.combo - 1);
@@ -419,9 +455,19 @@ function doCheck(timeout = false) {
     if (result.heartLost) sounds.heartLost(); else sounds.wrong();
     try { navigator.vibrate?.([12, 36, 12]); } catch {}
     if (!session.errors.find(e => e.id === ex.id)) session.errors.push(ex);
+    /* Dificultad que recupera confianza (oleada 2, diseño 30 min, reglas 2 y 3):
+     * - 2 fallos seguidos → se activa el apoyo para el resto de la sesión.
+     * - 3 fallos en el mismo ejercicio → se aparca con cariño: no vuelve más en
+     *   esta sesión; el SRS ya lo reprogramó a corto plazo (+1 día). */
+    session.failStreak = (session.failStreak || 0) + 1;
+    if (session.failStreak >= 2) session.apoyo = true;
     if (session.lessonId) {
-      // El ejercicio fallado vuelve al final de la cola (rescate): sigues sin bloquearte.
-      session.queue.push(ex.id);
+      const fallosEste = ((session.failCount ??= {})[ex.id] = (session.failCount[ex.id] || 0) + 1);
+      if (fallosEste >= 3) { (session.parked ??= []).push(ex.id); }
+      else {
+        // El ejercicio fallado vuelve al final de la cola (rescate): sigues sin bloquearte.
+        session.queue.push(ex.id);
+      }
     }
   }
   session.missionGems = (session.missionGems || 0) + E.collectRewards(state);
@@ -499,7 +545,7 @@ function doNext() {
     if (session !== active) return;
     session.index += 1; session.ui = {};
     if (session.index >= session.queue.length) { finishSession(); return; }
-    if (P.heartAtStake(session) && state.hearts <= 0 && session.index < session.queue.length) { finishSession(true); return; }
+    if (!modoTranquilo() && P.heartAtStake(session) && state.hearts <= 0 && session.index < session.queue.length) { finishSession(true); return; }
     paintExercise();
   }, { sounds });
 }
@@ -507,6 +553,9 @@ function doNext() {
 function finishSession(outOfHearts = false) {
   stopPressure();
   const s = session; session = null;
+  /* Marca para la sugerencia del shell (oleada 2): una última sesión con 3+
+   * errores sugiere — nunca impone — el modo tranquilo la próxima vez. */
+  try { if (s.errors.length >= 3) localStorage.setItem('kelo-lingo-ultima-con-fallos', '1'); else localStorage.removeItem('kelo-lingo-ultima-con-fallos'); } catch {}
   if (s.memory) {
     state.memoryOffset = (s.offset + s.queue.length) % MEMORY_ROUNDS.length;
     delete state.memoryRun;
@@ -556,6 +605,11 @@ function finishSession(outOfHearts = false) {
     memoryEnd: s.offset + s.queue.length, memorySize: s.queue.length, restored: s.restored,
     nextLesson: next?.lesson, tomorrow, chest, nextMission: E.dailyMissions(state).find(m => !m.done), missionGems,
   }, new Date()));
+  if (s.parked?.length) {
+    const p = document.createElement('p'); p.className = 'kl-tip';
+    p.textContent = '🌙 ' + s.parked.length + ' palabra(s) quedaron aparcadas para mañana con calma: ya están en tu repaso. Sin castigo.';
+    root.append(p);
+  }
   if (unitJustCompleted || s.errors.length === 0) sounds.levelUp(); else sounds.finish();
   celebrateDay(s);
   // El confeti ya cae solo por CSS; aquí solo falta el count-up de números.
@@ -646,11 +700,11 @@ root.addEventListener('click', ev => {
     else if (action === 'ob-next') { sounds.onboardingDone(); finishOnboarding(); return; }
     else if (action === 'ob-goal') { ob.goalMin = Number(btn.dataset.min); }
     else if (action === 'ob-place-start') { ob.placed = true; ob.step = 'place'; ob.q = 0; ob.answers = []; }
-    else if (action === 'ob-place-zero') { ob.placed = false; ob.skipUnits = 0; ob.step = 'result'; }
+    else if (action === 'ob-place-zero') { ob.placed = false; ob.skipUnits = 0; ob.step = 'result'; sellarOnboarding(); }
     else if (action === 'ob-pick') {
       ob.answers.push(checkAnswer(PQ[ob.q].exercise, Number(btn.dataset.index)));
       ob.q += 1;
-      if (ob.q >= PQ.length) { ob.skipUnits = placementResult(ob.answers, PQ).skipUnits; ob.step = 'result'; }
+      if (ob.q >= PQ.length) { ob.skipUnits = placementResult(ob.answers, PQ).skipUnits; ob.step = 'result'; sellarOnboarding(); }
     }
     else if (action === 'ob-skip') { sounds.clickNav(); finishOnboarding(true); return; }
     else if (action === 'ob-finish') { sounds.onboardingDone(); finishOnboarding(false); return; }
