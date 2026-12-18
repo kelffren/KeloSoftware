@@ -42,6 +42,13 @@ body.ac-home-muestra #scroll>*{max-width:560px}
 .hm-pct{font-size:12px;color:#d8c9a8;font-variant-numeric:tabular-nums}
 .hm-cta{width:100%;min-height:var(--tap-min,44px);border:0;border-radius:999px;padding:8px;background:linear-gradient(180deg,#8c2434,#6d1626);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 16px -8px rgba(122,30,43,.7)}
 .hm-cta:active{transform:scale(.985)}
+.hm-cta-ghost{width:100%;min-height:40px;margin-top:7px;border:1px solid rgba(247,241,227,.35);border-radius:999px;padding:6px;background:transparent;color:#e6dcc8;font-size:13.5px;font-weight:600;cursor:pointer}
+.hm-cta-ghost:active{transform:scale(.985)}
+.hm-modo{display:flex;gap:6px;margin:10px var(--space-2,8px) 0;position:relative;z-index:2}
+.hm-modo-btn{flex:1;min-height:44px;border-radius:999px;border:1px solid rgba(140,106,61,.35);background:rgba(255,255,255,.68);color:#3d3325;font-size:14px;font-weight:700;cursor:pointer}
+.hm-modo-btn.is-on{background:linear-gradient(180deg,#2e2417,#1f180f);color:#f7f1e3;border-color:#a37c46}
+.hm-modo-btn:active{transform:scale(.985)}
+.hm-modo-tip{margin:6px var(--space-2,8px) 0;font-size:12.5px;color:#6e5f49;position:relative;z-index:2}
 .hm-sec{margin-top:6px}
 .hm-sec h2{font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:1.05;margin:0;font-weight:700}
 .hm-sec>p{margin:1px 0 6px;font-size:12.5px;color:#5b4c36}
