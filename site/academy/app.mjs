@@ -1,6 +1,6 @@
 import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
-import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=flow-1';
+import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=home-1a1-1';
 import {myCoursesScreen} from './my-courses-ui.mjs';
 import {juegosScreen} from './juegos.mjs';
 import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
@@ -56,7 +56,7 @@ const SECTIONS=[
 const WHEEL_SECTIONS=[
   {id:'discover',label:'Inicio',icon:'compass'},
   {id:'juegos',label:'Juegos',icon:'play'},
-  {id:'courses',label:'Aprender',icon:'presentation'},
+  {id:'courses',label:'Ruta',icon:'presentation'},
   {id:'mine',label:'Perfil',icon:'user-round'},
 ];
 /* A qué sección del dock pertenece cada vista al sincronizar la rueda. */
