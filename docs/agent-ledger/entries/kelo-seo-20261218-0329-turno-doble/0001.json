@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261218-0329-turno-doble",
+  "agent": "muse",
+  "branch": "seo/turno-doble",
+  "seq": 1,
+  "time": "2026-12-18T03:32:29.970775-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si te piden trabajar un turno doble",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
