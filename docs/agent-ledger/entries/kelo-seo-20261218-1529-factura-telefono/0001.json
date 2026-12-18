@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261218-1529-factura-telefono",
+  "agent": "muse",
+  "branch": "seo/factura-telefono-ingles",
+  "seq": 1,
+  "time": "2026-12-18T15:32:05.264368-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - como bajar tu factura de telefono en ingles",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

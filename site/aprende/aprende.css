@@ -573,3 +573,12 @@ h2+ol li{margin:.5rem 0;line-height:1.55}
    solo CSS. */
 .frase .es{display:block;margin-top:.15rem;line-height:1.5}
 @media(prefers-reduced-motion:reduce){.frase .es{transition:none}}
+
+/* Pasada de diseno 42 (2026-12-18): el bloque del error se
+   lee como aviso serio y guardable —filete dorado grueso a
+   la izquierda e interlineado cómodo—, como los avisos de
+   "mistake to avoid" de BBC Learning English/Preply: el error
+   es lo que más se recuerda de la lección; solo CSS. */
+.error{border-left:5px solid var(--dorado)}
+.error p{line-height:1.6}
+@media(prefers-reduced-motion:reduce){.error{transition:none}}
