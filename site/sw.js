@@ -1,4 +1,4 @@
-const root=new URL(self.registration.scope),objects='kelo-os-objects-v1',maxBytes=50000000,generation='2026-12-18-wordrush-1a1-2';let staging=false;
+const root=new URL(self.registration.scope),objects='kelo-os-objects-v1',maxBytes=50000000,generation='2026-12-18-wordrush-1a1-3';let staging=false;
 const key=s=>new URL('__kelo_object__/'+s,root).href,meta=s=>new URL('__kelo_meta__/'+s,root).href;
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const read=async(c,k)=>{const r=await c.match(meta(k));return r?await r.json():null};
