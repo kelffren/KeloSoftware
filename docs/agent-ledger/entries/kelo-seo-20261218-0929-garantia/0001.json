@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261218-0929-garantia",
+  "agent": "muse",
+  "branch": "seo/garantia-ingles",
+  "seq": 1,
+  "time": "2026-12-18T09:32:02.776168-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - como pedir la garantia en ingles",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

@@ -557,3 +557,11 @@ h3{margin-top:1.35em;color:#3d2f0a;letter-spacing:.01em}
    solo CSS. */
 .frase .en{font-size:1.12rem;line-height:1.45}
 @media(prefers-reduced-motion:reduce){.frase .en{transition:none}}
+
+/* Pasada de diseno 40 (2026-12-18): la lista de la estrategia
+   se lee con aire —cada paso con su respiro e interlineado
+   cómodo—, como las guías paso a paso de BBC Learning
+   English/Preply: la estrategia es lo que se viene a guardar;
+   solo CSS. */
+h2+ol li{margin:.5rem 0;line-height:1.55}
+@media(prefers-reduced-motion:reduce){h2+ol li{transition:none}}
