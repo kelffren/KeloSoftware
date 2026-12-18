@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261217-2129-carro-propio",
+  "agent": "muse",
+  "branch": "seo/carro-propio-trabajo",
+  "seq": 2,
+  "time": "2026-12-17T21:32:19.746650-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion carro propio enlazada hub/blog/sitemap 121/llms/feed + diseno 36 (respuesta directa con regla dorada)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-piden-usar-tu-propio-carro-para-el-trabajo/index.html",
+    "hub/blog/sitemap 121/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap 121; medir indexacion 14d, posicion 30d (E8)"
+}

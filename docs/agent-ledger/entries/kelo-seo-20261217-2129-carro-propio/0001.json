@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261217-2129-carro-propio",
+  "agent": "muse",
+  "branch": "seo/carro-propio-trabajo",
+  "seq": 1,
+  "time": "2026-12-17T21:32:19.746650-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral cola larga - usar tu propio carro para el trabajo y que te paguen las millas",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
