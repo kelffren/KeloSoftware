@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="48x48" href="../icons/avatar-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../icons/avatar-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<title>Lector · KELO Academy</title>
+<meta name="description" content="Lee tus libros KELO dentro de la Academy: sigue donde quedaste, marca páginas y lee a tu manera.">
+<style>
+/* Lector interno KELO — PDF.js vendorizado (vendor/), sin salir de la app.
+   Temas claro/sepia/oscuro = filtros sobre el lienzo de la página
+   (honesto: el PDF es imagen de página; no hay texto refluido). */
+:root{--gold:#d9b45b;--gold2:#a97f24;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,Roboto,sans-serif;
+ -webkit-font-smoothing:antialiased;overflow:hidden;background:#ece5d8;color:#f7ecd2}
+body.t-sepia{background:#efdfbe}
+body.t-oscuro{background:#0d1017}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+.bar{background:rgba(23,17,6,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ display:flex;align-items:center;gap:4px;padding:6px 10px;z-index:20;
+ transition:transform .45s var(--ease),opacity .45s var(--ease)}
+#topbar{padding-top:calc(6px + env(safe-area-inset-top));border-bottom:1px solid rgba(217,180,91,.25)}
+#botbar{padding-bottom:calc(6px + env(safe-area-inset-bottom));border-top:1px solid rgba(217,180,91,.25);justify-content:space-between}
+body.chrome-off #topbar{transform:translateY(-100%);opacity:0;pointer-events:none}
+body.chrome-off #botbar{transform:translateY(100%);opacity:0;pointer-events:none}
+.bar .title{flex:1;min-width:0;text-align:center;font-weight:700;font-size:14px;letter-spacing:.02em;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f7ecd2}
+.ibtn{flex:none;min-width:44px;height:44px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:#f7ecd2;
+ font-size:19px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;text-decoration:none}
+.ibtn:hover{background:rgba(217,180,91,.16)}
+.ibtn:active{transform:scale(.94)}
+.ibtn.small{font-size:13px;font-weight:700;min-width:40px}
+.ibtn.marked{color:var(--gold)}
+#pageLabel{font-size:14px;font-weight:700;color:#f7ecd2;min-width:96px;text-align:center;cursor:pointer;padding:12px 4px}
+#progressLine{height:3px;background:rgba(217,180,91,.25);z-index:15}
+#progressLine i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .4s var(--ease)}
+#stage{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;position:relative;z-index:5}
+#pageWrap{display:flex;justify-content:center;align-items:flex-start;min-height:100%;padding:20px 12px 30px}
+canvas#page{display:block;background:#fff;border-radius:4px;box-shadow:0 18px 44px -14px rgba(20,14,2,.45);flex:none}
+body.t-sepia canvas#page{filter:sepia(.48) contrast(.94) brightness(.99)}
+body.t-oscuro canvas#page{filter:invert(.93) hue-rotate(180deg) contrast(.92) brightness(.96)}
+/* Carga y error */
+#overlay{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+ background:inherit;text-align:center;padding:24px;color:#2a2113}
+body.t-oscuro #overlay{color:#f7ecd2}
+#overlay[hidden]{display:none}
+.spinner{width:46px;height:46px;border-radius:50%;border:4px solid rgba(169,127,36,.25);border-top-color:var(--gold2);animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loadBarWrap{width:min(280px,70vw);height:8px;border-radius:99px;background:rgba(169,127,36,.2);overflow:hidden}
+#loadBar{height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .3s}
+#overlay p{margin:0;font-size:15px;max-width:340px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 26px;border-radius:999px;border:0;cursor:pointer;
+ font-weight:700;font-size:15px;text-decoration:none;background:linear-gradient(160deg,#e8c96e,#c39a35);color:#241a04}
+.btn.ghost{background:transparent;border:1px solid rgba(169,127,36,.5);color:inherit}
+/* Hojas inferiores: índice / marcadores / ir a página */
+#sheetWrap{position:absolute;inset:0;z-index:40;background:rgba(15,10,2,.45);display:flex;align-items:flex-end}
+#sheetWrap[hidden]{display:none}
+.sheet{background:#faf6ec;color:#211b10;width:100%;max-height:72%;overflow:auto;border-radius:22px 22px 0 0;
+ padding:10px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -18px 44px rgba(20,14,2,.35)}
+.sheet h3{font-family:Georgia,"Times New Roman",serif;margin:12px 0 8px;font-size:21px}
+.sheet .closeRow{display:flex;justify-content:flex-end}
+.sheet .closeRow button{border:0;background:rgba(33,27,16,.07);width:40px;height:40px;border-radius:50%;font-size:16px;cursor:pointer}
+.sheet ul{list-style:none;margin:0;padding:0}
+.sheet li button,.sheet li .rowlink{display:flex;width:100%;gap:10px;align-items:baseline;text-align:left;border:0;background:transparent;
+ padding:13px 6px;font-size:16px;color:#211b10;cursor:pointer;border-bottom:1px solid rgba(169,127,36,.16);text-decoration:none}
+.sheet li .pg{margin-left:auto;color:var(--gold2);font-weight:700;font-size:14px;flex:none}
+.sheet li.lvl1 button{padding-left:22px;font-size:15px}
+.sheet li.lvl2 button{padding-left:38px;font-size:14px}
+.sheet .empty{color:#6f6450;font-size:15px;padding:10px 0 16px}
+.sheet .del{flex:none;border:0;background:transparent;color:#b0492f;font-size:16px;cursor:pointer;padding:6px 8px;margin-left:4px}
+#gotoForm{display:flex;gap:10px;align-items:center;padding:8px 0 14px}
+#gotoInput{flex:1;font-size:17px;padding:13px 14px;border-radius:12px;border:1px solid rgba(169,127,36,.4);background:#fff;color:#211b10}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;background:#241a04;color:#f7ecd2;
+ font-weight:700;font-size:14px;padding:12px 22px;border-radius:999px;transition:transform .45s var(--ease),opacity .45s var(--ease);z-index:50;box-shadow:0 16px 34px -12px rgba(20,14,2,.6);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+@media(prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}.bar,#progressLine i{transition:none}}
+</style>
+</head>
+<body class="t-claro">
+<div id="app">
+  <div class="bar" id="topbar">
+    <a class="ibtn" href="index.html" aria-label="Volver a la Biblioteca">←</a>
+    <button class="ibtn" id="btnOutline" type="button" aria-label="Índice del libro" hidden>☰</button>
+    <div class="title" id="bookTitle">Cargando…</div>
+    <button class="ibtn" id="btnTheme" type="button" aria-label="Cambiar tema de lectura">◐</button>
+    <button class="ibtn small" id="btnZoomOut" type="button" aria-label="Alejar">A−</button>
+    <button class="ibtn small" id="btnZoomIn" type="button" aria-label="Acercar">A+</button>
+    <a class="ibtn" id="btnDownload" href="#" target="_blank" rel="noopener" aria-label="Descargar el PDF">⬇</a>
+  </div>
+  <div id="progressLine"><i></i></div>
+  <div id="stage">
+    <div id="pageWrap"><canvas id="page"></canvas></div>
+    <div id="overlay">
+      <div class="spinner" id="spin"></div>
+      <div id="loadBarWrap"><div id="loadBar"></div></div>
+      <p id="loadMsg">Cargando tu libro…</p>
+      <div id="errBox" hidden>
+        <button class="btn" id="btnRetry" type="button">Reintentar</button>
+        <a class="btn ghost" id="btnNative" href="#" target="_blank" rel="noopener" style="margin-left:8px">Abrir el PDF</a>
+      </div>
+    </div>
+  </div>
+  <div class="bar" id="botbar">
+    <button class="ibtn" id="btnPrev" type="button" aria-label="Página anterior">‹</button>
+    <button class="ibtn" id="btnMark" type="button" aria-label="Marcar esta página">☆</button>
+    <div id="pageLabel" role="button" tabindex="0" aria-label="Ir a una página">– / –</div>
+    <button class="ibtn" id="btnMarks" type="button" aria-label="Ver mis marcadores">☷</button>
+    <button class="ibtn" id="btnNext" type="button" aria-label="Página siguiente">›</button>
+  </div>
+</div>
+
+<div id="sheetWrap" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="closeRow"><button id="sheetClose" type="button" aria-label="Cerrar">✕</button></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="vendor/pdf.min.js"></script>
+<script src="biblioteca-core.js"></script>
+<script>
+(function(){
+'use strict';
+var L = window.KELO_LIB;
+var params = new URLSearchParams(location.search);
+var book = L.bookById(params.get('libro')) || L.BOOKS[0];
+document.title = book.title + ' · Lector KELO';
+
+var pdfUrl = L.pdfUrl(book);
+document.getElementById('bookTitle').textContent = book.title;
+document.getElementById('btnDownload').href = pdfUrl;
+document.getElementById('btnNative').href = pdfUrl;
+
+var stage = document.getElementById('stage');
+var canvas = document.getElementById('page');
+var ctx = canvas.getContext('2d');
+var overlay = document.getElementById('overlay');
+var loadBar = document.getElementById('loadBar');
+var loadMsg = document.getElementById('loadMsg');
+var pageLabel = document.getElementById('pageLabel');
+var progressLine = document.querySelector('#progressLine i');
+var btnMark = document.getElementById('btnMark');
+var toast = document.getElementById('toast');
+
+function showToast(t){ toast.textContent=t; toast.classList.add('show'); clearTimeout(showToast._t); showToast._t=setTimeout(function(){toast.classList.remove('show')},2600); }
+
+/* ---------- tema ---------- */
+var THEMES = ['claro','sepia','oscuro'];
+function applyTheme(t){
+  document.body.classList.remove('t-claro','t-sepia','t-oscuro');
+  document.body.classList.add('t-'+t);
+  L.setTheme(t);
+}
+applyTheme(L.getTheme());
+document.getElementById('btnTheme').onclick = function(){
+  var cur = L.getTheme();
+  var next = THEMES[(THEMES.indexOf(cur)+1) % THEMES.length];
+  applyTheme(next);
+  showToast('Tema: '+next);
+};
+
+/* ---------- estado del lector ---------- */
+var pdfDoc = null, pageNum = 1, pageRendering = false, pageNumPending = null;
+var zoomSteps = [1, 1.3, 1.6, 2, 2.5], zoomIdx = 0;
+var saved = L.getProgress(book.id);
+if(saved && saved.page > 1) pageNum = saved.page;
+
+function fitScale(page){
+  var vp = page.getViewport({scale:1});
+  var avail = Math.max(280, stage.clientWidth - 24);
+  return avail / vp.width;
+}
+function renderPage(num){
+  pageRendering = true;
+  pdfDoc.getPage(num).then(function(page){
+    var base = fitScale(page) * zoomSteps[zoomIdx];
+    var vp = page.getViewport({scale: base});
+    var outputScale = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(vp.width * outputScale);
+    canvas.height = Math.floor(vp.height * outputScale);
+    canvas.style.width = Math.floor(vp.width) + 'px';
+    canvas.style.height = Math.floor(vp.height) + 'px';
+    var transform = outputScale !== 1 ? [outputScale,0,0,outputScale,0,0] : null;
+    return page.render({canvasContext: ctx, viewport: vp, transform: transform}).promise;
+  }).then(function(){
+    pageRendering = false;
+    overlay.hidden = true;
+    pageLabel.textContent = pageNum + ' / ' + pdfDoc.numPages;
+    progressLine.style.width = (pdfDoc.numPages ? (pageNum/pdfDoc.numPages*100) : 0) + '%';
+    refreshMarkBtn();
+    L.setProgress(book.id, pageNum, pdfDoc.numPages);
+    if(pageNumPending !== null){ var p = pageNumPending; pageNumPending = null; renderPage(p); }
+  }).catch(function(){
+    pageRendering = false;
+    showToast('No se pudo mostrar esa página. Prueba de nuevo.');
+  });
+}
+function queueRender(num){
+  if(pageRendering){ pageNumPending = num; } else { renderPage(num); }
+}
+function goTo(num){
+  if(!pdfDoc) return;
+  num = Math.max(1, Math.min(pdfDoc.numPages, num));
+  if(num === pageNum && !pageRendering) return;
+  pageNum = num;
+  stage.scrollTop = 0;
+  queueRender(num);
+  pokeChrome();
+}
+document.getElementById('btnPrev').onclick = function(){ goTo(pageNum - 1); };
+document.getElementById('btnNext').onclick = function(){ goTo(pageNum + 1); };
+document.getElementById('btnZoomIn').onclick = function(){ if(zoomIdx < zoomSteps.length-1){ zoomIdx++; queueRender(pageNum); } };
+document.getElementById('btnZoomOut').onclick = function(){ if(zoomIdx > 0){ zoomIdx--; queueRender(pageNum); } };
+document.addEventListener('keydown', function(e){
+  if(e.key === 'ArrowRight') goTo(pageNum + 1);
+  if(e.key === 'ArrowLeft') goTo(pageNum - 1);
+});
+/* Deslizar para pasar página (solo sin zoom: con zoom manda el desplazamiento) */
+var touchX = null;
+stage.addEventListener('touchstart', function(e){ touchX = e.changedTouches[0].clientX; pokeChrome(); }, {passive:true});
+stage.addEventListener('touchend', function(e){
+  if(touchX === null || zoomIdx !== 0) { touchX = null; return; }
+  var dx = e.changedTouches[0].clientX - touchX; touchX = null;
+  if(Math.abs(dx) > 56){ goTo(pageNum + (dx < 0 ? 1 : -1)); }
+}, {passive:true});
+
+/* ---------- cromo inmersivo: se esconde solo, vuelve al tocar ---------- */
+var chromeTimer = null;
+function pokeChrome(){
+  document.body.classList.remove('chrome-off');
+  clearTimeout(chromeTimer);
+  chromeTimer = setTimeout(function(){ document.body.classList.add('chrome-off'); }, 3200);
+}
+stage.addEventListener('click', function(e){ if(e.target === canvas || e.target === stage || e.target.id === 'pageWrap') pokeChrome(); });
+pokeChrome();
+
+/* ---------- marcadores ---------- */
+function refreshMarkBtn(){
+  var marks = L.getBookmarks(book.id);
+  var on = marks.indexOf(pageNum) >= 0;
+  btnMark.textContent = on ? '★' : '☆';
+  btnMark.classList.toggle('marked', on);
+}
+btnMark.onclick = function(){
+  var list = L.toggleBookmark(book.id, pageNum);
+  var on = list.indexOf(pageNum) >= 0;
+  refreshMarkBtn();
+  showToast(on ? '★ Página '+pageNum+' marcada' : 'Marca quitada de la página '+pageNum);
+};
+
+/* ---------- hojas: índice / marcadores / ir a página ---------- */
+var sheetWrap = document.getElementById('sheetWrap');
+var sheetBody = document.getElementById('sheetBody');
+function openSheet(html){ sheetBody.innerHTML = html; sheetWrap.hidden = false; }
+function closeSheet(){ sheetWrap.hidden = true; }
+document.getElementById('sheetClose').onclick = closeSheet;
+sheetWrap.addEventListener('click', function(e){ if(e.target === sheetWrap) closeSheet(); });
+
+document.getElementById('btnMarks').onclick = function(){
+  var marks = L.getBookmarks(book.id);
+  if(!marks.length){ openSheet('<h3>Mis marcadores</h3><p class="empty">Todavía no marcaste páginas de este libro. Toca ☆ abajo para guardar la página donde vas.</p>'); return; }
+  openSheet('<h3>Mis marcadores</h3><ul>' + marks.map(function(p){
+    return '<li><div class="rowlink"><button type="button" data-goto="'+p+'" style="all:unset;flex:1;cursor:pointer">Página '+p+'</button><span class="pg">'+p+' / '+(pdfDoc?pdfDoc.numPages:'–')+'</span><button class="del" type="button" data-del="'+p+'" aria-label="Quitar marcador de la página '+p+'">✕</button></div></li>';
+  }).join('') + '</ul>');
+};
+pageLabel.onclick = function(){
+  if(!pdfDoc) return;
+  openSheet('<h3>Ir a una página</h3><form id="gotoForm"><input id="gotoInput" type="number" min="1" max="'+pdfDoc.numPages+'" value="'+pageNum+'" inputmode="numeric" aria-label="Número de página"><button class="btn" type="submit">Ir</button></form><p class="empty">El libro tiene '+pdfDoc.numPages+' páginas.</p>');
+  var input = document.getElementById('gotoInput'); input.focus(); input.select();
+  document.getElementById('gotoForm').onsubmit = function(ev){ ev.preventDefault(); var v = parseInt(input.value,10); closeSheet(); if(v) goTo(v); };
+};
+sheetBody.addEventListener('click', function(e){
+  var g = e.target.closest ? e.target.closest('[data-goto]') : null;
+  if(g){ closeSheet(); goTo(parseInt(g.getAttribute('data-goto'),10)); return; }
+  var d = e.target.closest ? e.target.closest('[data-del]') : null;
+  if(d){ L.toggleBookmark(book.id, parseInt(d.getAttribute('data-del'),10)); refreshMarkBtn(); closeSheet(); showToast('Marca quitada'); }
+});
+
+/* ---------- índice del libro (si el PDF lo trae) ---------- */
+function buildOutline(){
+  if(!pdfDoc || !pdfDoc.getOutline) return;
+  pdfDoc.getOutline().then(function(outline){
+    if(!outline || !outline.length) return; /* sin índice: el botón queda oculto, sin promesas */
+    var items = [];
+    (function walk(list, lvl){
+      list.forEach(function(it){
+        items.push({title: it.title, dest: it.dest, lvl: lvl});
+        if(it.items && it.items.length) walk(it.items, lvl+1);
+      });
+    })(outline, 0);
+    var btn = document.getElementById('btnOutline');
+    btn.hidden = false;
+    btn.onclick = function(){
+      openSheet('<h3>Índice</h3><p class="empty" id="olLoad">Cargando índice…</p>');
+      Promise.all(items.map(function(it){
+        var destP = (typeof it.dest === 'string') ? pdfDoc.getDestination(it.dest) : Promise.resolve(it.dest);
+        return destP.then(function(dest){
+          if(!dest || !dest[0]) return null;
+          return pdfDoc.getPageIndex(dest[0]).then(function(idx){ return {title: it.title, lvl: it.lvl, page: idx+1}; }).catch(function(){ return null; });
+        }).catch(function(){ return null; });
+      })).then(function(rows){
+        rows = rows.filter(Boolean);
+        if(!rows.length){ document.getElementById('olLoad').textContent = 'Este libro no trae índice navegable.'; return; }
+        sheetBody.innerHTML = '<h3>Índice</h3><ul>' + rows.map(function(r){
+          return '<li class="lvl'+Math.min(r.lvl,2)+'"><button type="button" data-goto="'+r.page+'">'+String(r.title).replace(/</g,'&lt;')+'<span class="pg">'+r.page+'</span></button></li>';
+        }).join('') + '</ul>';
+      });
+    };
+  }).catch(function(){ /* sin índice: nada que mostrar */ });
+}
+
+/* ---------- carga del PDF ---------- */
+function fail(msg){
+  document.getElementById('spin').style.display = 'none';
+  document.getElementById('loadBarWrap').style.display = 'none';
+  loadMsg.textContent = msg;
+  document.getElementById('errBox').hidden = false;
+}
+function load(){
+  overlay.hidden = false;
+  document.getElementById('errBox').hidden = true;
+  document.getElementById('spin').style.display = '';
+  document.getElementById('loadBarWrap').style.display = '';
+  loadMsg.textContent = 'Cargando tu libro…';
+  if(!window.pdfjsLib){ fail('El lector no pudo arrancar en este navegador. Puedes abrir el PDF directamente.'); return; }
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+  var task = pdfjsLib.getDocument({ url: pdfUrl });
+  task.onProgress = function(p){
+    if(p && p.total){ loadBar.style.width = Math.round(p.loaded/p.total*100)+'%'; loadMsg.textContent = 'Cargando tu libro… '+Math.round(p.loaded/p.total*100)+'%'; }
+  };
+  task.promise.then(function(doc){
+    pdfDoc = doc;
+    if(pageNum > doc.numPages) pageNum = 1;
+    renderPage(pageNum);
+    buildOutline();
+    if(saved && saved.page > 1) showToast('Seguimos en la página '+pageNum+' — donde quedaste');
+  }).catch(function(){
+    fail('No se pudo cargar el libro. Revisa tu conexión y reintenta, o abre el PDF directamente.');
+  });
+}
+document.getElementById('btnRetry').onclick = load;
+
+/* Guardar también al salir o esconder la app */
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'hidden' && pdfDoc) L.setProgress(book.id, pageNum, pdfDoc.numPages);
+});
+window.addEventListener('pagehide', function(){ if(pdfDoc) L.setProgress(book.id, pageNum, pdfDoc.numPages); });
+
+/* Al girar o redimensionar, la página se reajusta al ancho */
+var rsT = null;
+window.addEventListener('resize', function(){ clearTimeout(rsT); rsT = setTimeout(function(){ if(pdfDoc) queueRender(pageNum); }, 220); });
+
+load();
+})();
+</script>
+</body>
+</html>
