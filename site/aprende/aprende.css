@@ -565,3 +565,11 @@ h3{margin-top:1.35em;color:#3d2f0a;letter-spacing:.01em}
    solo CSS. */
 h2+ol li{margin:.5rem 0;line-height:1.55}
 @media(prefers-reduced-motion:reduce){h2+ol li{transition:none}}
+
+/* Pasada de diseno 41 (2026-12-18): la traducción al español
+   de cada frase se lee en tinta cálida y con un punto más de
+   cuerpo, como las tarjetas bilingües de SpanishDict/Babbel:
+   primero el inglés, justo debajo su significado sin esfuerzo;
+   solo CSS. */
+.frase .es{display:block;margin-top:.15rem;line-height:1.5}
+@media(prefers-reduced-motion:reduce){.frase .es{transition:none}}
