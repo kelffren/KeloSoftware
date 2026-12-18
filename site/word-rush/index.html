@@ -506,6 +506,57 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .mt-bar i{display:block;height:100%;width:0;background:linear-gradient(180deg,#FFDE59,#F5A623);border-radius:99px;box-shadow:inset 0 2px 2px rgba(255,255,255,.65);transition:width .2s linear}
 .mt-time{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#7A7462;margin-top:5px;font-variant-numeric:tabular-nums}
 .mt-note{font-size:13.5px;font-weight:600;color:#7A7462;margin-top:10px}
+/* ===== Ciclo 15: sesión jugable en alturas cortas (embebido en la shell de
+   Academy ~530-620px y teléfonos de pantalla baja). Causa raíz del corte:
+   body, #app:has(.card.fit) y .card.fit van en overflow:hidden, y la
+   tarjeta de intro era de alto natural (Ciclo 11: .scene flex:none y
+   overflow:visible) calibrada para 844px — en el iframe el .playdock
+   (Escuchar/Lento/A jugar) caía fuera de la tarjeta, cortado y sin scroll
+   que lo rescatara; y las opciones (.opt min-height:62px ×4) desbordaban
+   la tarjeta corta y la última quedaba fuera. Aquí la sesión CEDE sin
+   tocar el diseño en alto: la escena de la intro flexiona y scrollea por
+   dentro (sombra interior que avisa el scroll), chips y pasos compactos,
+   acciones siempre al pie, opciones con mínimo menor para caber enteras
+   y .build vuelve a flex + scroll interno. */
+@media (max-height:680px){
+  .card.fit.intro .scene{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:inset 0 -26px 20px -22px rgba(140,100,0,.55),inset 0 14px 14px -14px rgba(140,100,0,.35)}
+  .card.fit.intro .word{font-size:clamp(32px,9.5vw,42px)}
+  .card.fit.intro .mean{font-size:18px;margin:3px 0}
+  .card.fit.intro .purpose{flex:none;margin-top:8px;gap:5px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 93%,transparent);mask-image:linear-gradient(90deg,#000 93%,transparent)}
+  .card.fit.intro .purpose span{flex:none;padding:5px 9px;font-size:12px}
+  .card.fit.intro .scene{min-height:60px}
+  .card.fit.intro .steps{flex:none;margin-top:8px}
+  .card.fit.intro .steps span{padding:7px 4px;font-size:12px}
+  .card.fit .opt{min-height:50px;max-height:60px;padding:6px 12px}
+  .card.fit .opts{gap:6px}
+  .card.fit .opt-word{font-size:17px}
+  .card.fit .opt-phon{font-size:13px;margin-top:1px}
+  .card.fit .q{font-size:16px;margin:4px 0}
+  .card.fit .build{flex:1 1 auto;min-height:0;overflow:auto}
+  .card.fit .sesprog{margin-top:6px}
+  /* Resultado al abrir el cofre: el premio se inyecta DENTRO del .playdock
+     (flex:none) y lo empuja ~200px fuera de la tarjeta — Otra ronda/Mapa
+     inalcanzables. #prize queda con techo y scroll propio (sombra que lo
+     avisa) y la .scene principal absorbe el resto; sin premio el dock
+     queda fijo al pie como lo dejó el Ciclo 14. */
+  .card.fit.resultcard .bigscore{font-size:36px}
+  .card.fit.resultcard #prize{max-height:84px;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:inset 0 -22px 18px -20px rgba(140,100,0,.45)}
+}
+@media (max-height:560px){
+  .card.fit.intro .word{font-size:clamp(28px,8.5vw,36px)}
+  .card.fit.intro .scene{padding:10px;margin:6px 0;min-height:48px}
+  #app:has(.card.fit) .stage{margin:4px 0 6px}
+  #app:has(.card.fit) .stage .kelffren{width:46px;height:56px;flex:0 0 46px}
+  #app:has(.card.fit) .stage .bubble{font-size:13px;padding:7px 10px}
+  .card.fit .opt{min-height:42px;max-height:54px;padding:5px 10px}
+  .card.fit .optkey{flex-basis:32px;width:32px;height:32px;font-size:14px}
+  .card.fit .opt-word{font-size:16px}
+  .card.fit .hud{font-size:14px}
+  .card.fit .timer{margin-bottom:5px}
+  .card.fit .playdock .btn,.card.fit .audiorow .btn{min-height:40px}
+  .card.fit.resultcard #prize{max-height:76px}
+  .card.fit.resultcard .bigscore{font-size:34px}
+}
 </style><link rel="stylesheet" href="kelo-motion.css?v=aaa1"></head><body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="wrap">
