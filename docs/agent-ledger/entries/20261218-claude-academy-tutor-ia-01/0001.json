@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "task": "20261218-claude-academy-tutor-ia-01",
+  "seq": 1,
+  "time": "2026-12-18T07:03:02Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/claude/academy-tutor-ia",
+  "base": "7b8498a48c98c91f8308b755bf7b3d83fa0bf4fb",
+  "summary": "Integración nativa KELO AI Academy (orden del fundador 2026-12-18, aprobación expresa de procesar el repo): ruta educativa autenticada POST /academy-api/tutor/chat y /chat-stream reutilizando freeChat y el streaming NDJSON del gateway propio sin tocar q.coachAdmin; tutor conversacional directo en Academy sin formulario obligatorio ni borrador al chat general; agente educativo acotado con herramientas solo educativas; fallback a la guía local gratuita.",
+  "paths": [
+    "src/ai-gateway/academy-tutor.mjs",
+    "src/ai-gateway/sales-coach.mjs",
+    "src/ai-gateway/agent-loop.mjs",
+    "server.mjs",
+    "site/academy/tutor-ui.mjs",
+    "site/academy/style.css",
+    "tests/academy-tutor.test.mjs",
+    "tests/ai-stream-memory.test.mjs",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node scripts/agent-ledger.mjs verify (línea base en main 7b8498a)",
+      "result": "FAIL",
+      "evidence": "Falla preexistente ajena a esta tarea: 'Closure requires changes...' en 20261206-muse-academy-cinematic-english-05/0002; validate() lanza antes de escribir, por lo que los eventos de esta tarea se crean como JSON directos según el fallback documentado en docs/agent-ledger/README.md. No se modifican eventos ajenos."
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar academy-tutor.mjs + extensión interna de freeChat (systemPrompt/herramientas educativas/límite propio), montar en server.mjs, rehacer tutor-ui.mjs y pruebas."
+}
