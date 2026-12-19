@@ -463,6 +463,44 @@ disco ni logs.
    ellos es que comenten «100» otra vez en un reel nuevo.
 4. Revisar logs de Render: `[instagram-gate] activo` al arrancar.
 
+## Códigos por video (orden del fundador, 2026-12-19)
+
+Sistema tipo Rozzy montado sobre este mismo motor (sin ManyChat, $0):
+cada reel tiene **una palabra código propia** y quien la comenta recibe
+por DM **la lección completa de ese video**, tras el mismo follow gate.
+
+- **Tabla:** `src/instagram/codigos.mjs` → `CODIGOS_POR_VIDEO`
+  (una fila por video: `codigo`, `tema`, `url`, `pregunta`).
+  Primera fila viva: **INON → «IN vs ON» →
+  https://keloacademy.com/aprende/in-vs-on-en-ingles/**
+- **Flujo:** comentario con el código (token completo, sin caso) →
+  respuesta pública corta («Esa es la buena 👌 te mando la lección
+  completa por DM…») → DM con botones y el gate nombrando la lección,
+  **sin link** → la persona queda «pendiente de ese código» → al pulsar
+  «Ya te sigo»: si sigue, DM con el link de LA lección + una pregunta
+  fácil; si no sigue, se repite el gate de la lección; si Meta no da el
+  dato, reintento fail-closed. El código también se acepta escrito
+  directo por DM. Si un comentario trae código y «100», manda el código.
+- **El flujo «100» → libro no se toca** y convive: sin código pendiente,
+  «Ya te sigo» entrega el libro como siempre.
+- **Medición:** cada disparo y cada entrega se registra en el log de
+  Render como línea JSON `[instagram-codigos] {"evento":"disparo"|
+  "leccion_entregada","codigo","tema","fecha","usuario"}`. Contar por
+  código = saber qué video convierte.
+- **Verificación:** `GET /instagram/health` incluye `"codigos":["INON",…]`
+  con la tabla activa servida.
+- **Límites honestos:** el pendiente por persona vive en memoria del
+  proceso (un reinicio de Render lo olvida; la persona repite su código
+  y listo, sin castigo). El backfill manual sigue siendo solo de «100»:
+  los códigos anteriores al despliegue no se contestan solos.
+- **Pruebas:** `node --test tests/instagram-100-gate.test.mjs` (sección
+  «códigos») y `node scripts/simular-codigos.mjs` (transcripción de
+  ambos flujos sin enviar nada).
+- **Añadir un video:** ver el documento operativo
+  `SISTEMA-CODIGOS-POR-VIDEO.md` (carpeta kelo-robot-instagram del
+  workspace): crear su página desde la plantilla publicada, elegir su
+  código, añadir la fila y desplegar.
+
 ## Reglas de Meta que el motor respeta
 
 - **Un solo private reply por comentario**, dentro de **7 días**; los

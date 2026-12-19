@@ -1504,3 +1504,188 @@ test('preguntas obvias: continuidad por respuesta típica, avanzado incluido', (
     assert.ok(!esPreguntaDebil(paso.respuesta), paso.respuesta);
   }
 });
+
+// ---------------------------------------------------------------------------
+// Sistema de códigos por video (orden del fundador 2026-12-19): cada reel
+// tiene su palabra código; comentarla manda por DM la lección DE ESE video
+// tras el mismo follow gate. El flujo «100» → libro queda intacto.
+// ---------------------------------------------------------------------------
+import {
+  CODIGOS_POR_VIDEO, buscarCodigo, textoGateCodigo, textoLeccion,
+  textoPublicoCodigo,
+} from '../src/instagram/codigos.mjs';
+
+const LECCION_INON = 'https://keloacademy.com/aprende/in-vs-on-en-ingles/';
+
+function engineWithLog(routes) {
+  const { fetchImpl, calls } = fakeFetch(routes);
+  const config = configFromEnv(ENV);
+  const logs = [];
+  const log = { warn() {}, log: (...a) => logs.push(a.join(' ')) };
+  const engine = createGateEngine({ config, fetchImpl, store: createMemoryGateStore(), log, retryDelayMs: 0, sendRetryDelaysMs: [0, 0, 0] });
+  return { engine, calls, config, logs };
+}
+
+const dmTextPayload = (text, senderId = '999', mid = 'm-codigo-1') => ({
+  object: 'instagram',
+  entry: [{
+    id: ENV.INSTAGRAM_USER_ID,
+    messaging: [{ sender: { id: senderId }, timestamp: 456, message: { mid, text } }],
+  }],
+});
+
+test('códigos: tabla con la primera fila viva INON → lección IN vs ON', () => {
+  assert.equal(CODIGOS_POR_VIDEO.length >= 1, true);
+  const fila = CODIGOS_POR_VIDEO[0];
+  assert.equal(fila.codigo, 'INON');
+  assert.equal(fila.tema, 'IN vs ON');
+  assert.equal(fila.url, LECCION_INON);
+});
+
+test('códigos: buscarCodigo por token completo, sin caso ni falsos positivos', () => {
+  for (const yes of ['INON', 'inon', '¡INON!', '#inon', 'quiero el INON porfa', 'INON 🙏']) {
+    assert.equal(buscarCodigo(yes)?.codigo, 'INON', yes);
+  }
+  for (const no of ['inonx', 'quieroinon', 'IN', 'ON', '100', 'cien', 'gracias', '']) {
+    assert.equal(buscarCodigo(no), null, no);
+  }
+});
+
+test('códigos: textos sin link en gate/pública; lección con tema, link y UNA pregunta', () => {
+  const fila = CODIGOS_POR_VIDEO[0];
+  const gate = textoGateCodigo(fila, { nombre: 'Ana' });
+  assert.match(gate, /IN vs ON/);
+  assert.match(gate, /Ana/);
+  assert.ok(!gate.includes('http'), 'el gate del código nunca lleva el link');
+  const publica = textoPublicoCodigo(fila, { seed: 'c1' });
+  assert.ok(!publica.includes('http'), 'la respuesta pública nunca lleva el link');
+  assert.ok(publica.length < 200, 'pública corta');
+  const leccion = textoLeccion(fila, { nombre: 'Ana' });
+  assert.match(leccion, /IN vs ON/);
+  assert.ok(leccion.includes(LECCION_INON));
+  assert.equal((leccion.match(/\?/g) || []).length, 1, 'exactamente una pregunta fácil');
+  assert.ok(!leccion.includes(DEFAULT_BOOK_LINK), 'la lección no es el libro');
+});
+
+test('código INON en comentario: gate de la lección por DM + pública, sin link, con registro', async () => {
+  const { engine, calls, logs } = engineWithLog([]);
+  const [result] = await engine.handlePayload(commentPayload('INON', 'c-inon', '999'));
+  assert.equal(result.flujo, 'codigo');
+  assert.equal(result.codigo, 'INON');
+  assert.equal(result.privateReply, 'sent');
+  assert.equal(result.publicReply, 'sent');
+  const sends = calls.filter((c) => c.method === 'POST');
+  assert.equal(sends.length, 2);
+  const [dm, pub] = sends;
+  const payload = dm.body.message.attachment.payload;
+  assert.equal(payload.template_type, 'button');
+  assert.match(payload.text, /IN vs ON/);
+  assert.ok(!payload.text.includes('http'), 'sin link antes del follow');
+  assert.deepEqual(payload.buttons[1], { type: 'postback', title: 'Ya te sigo 👍', payload: FOLLOW_CHECK_PAYLOAD });
+  assert.ok(!pub.body.message.includes('http'));
+  const registro = logs.find((l) => l.includes('[instagram-codigos]'));
+  assert.ok(registro, 'disparo registrado');
+  const datos = JSON.parse(registro.replace('[instagram-codigos] ', ''));
+  assert.equal(datos.evento, 'disparo');
+  assert.equal(datos.codigo, 'INON');
+  assert.equal(datos.usuario, 'fan');
+  assert.ok(datos.fecha);
+});
+
+test('código INON completo: seguidor confirmado recibe LA lección (no el libro), con registro', async () => {
+  const { engine, calls, logs } = engineWithLog([
+    ['fields=name', { json: { name: 'Ana', username: 'ana', is_user_follow_business: true } }],
+  ]);
+  await engine.handlePayload(commentPayload('INON', 'c-inon2', '999'));
+  const [result] = await engine.handlePayload(postbackPayload('999', 789));
+  assert.equal(result.action, 'leccion_sent');
+  assert.equal(result.codigo, 'INON');
+  const dms = calls.filter((c) => c.method === 'POST' && String(c.url).includes('/messages'));
+  const entrega = dms[dms.length - 1];
+  assert.ok(entrega.body.message.text.includes(LECCION_INON), 'link de la lección');
+  assert.match(entrega.body.message.text, /IN vs ON/);
+  assert.ok(!entrega.body.message.text.includes(DEFAULT_BOOK_LINK), 'no manda el libro');
+  const registro = logs.find((l) => l.includes('leccion_entregada'));
+  assert.ok(registro, 'entrega registrada');
+  const datos = JSON.parse(registro.replace('[instagram-codigos] ', ''));
+  assert.equal(datos.codigo, 'INON');
+  assert.equal(datos.usuario, 'ana');
+});
+
+test('código INON sin follow: se repite el gate de la lección, jamás el link', async () => {
+  const { engine, calls } = engineWithLog([
+    ['fields=name', { json: { username: 'fan', is_user_follow_business: false } }],
+  ]);
+  await engine.handlePayload(commentPayload('INON', 'c-inon3', '999'));
+  const [result] = await engine.handlePayload(postbackPayload('999', 790));
+  assert.equal(result.action, 'codigo_gate_repeated');
+  const dms = calls.filter((c) => c.method === 'POST' && String(c.url).includes('/messages'));
+  const ultimo = dms[dms.length - 1];
+  const texto = ultimo.body.message.attachment.payload.text;
+  assert.match(texto, /IN vs ON/);
+  assert.ok(!texto.includes('http'), 'sin link sin follow');
+});
+
+test('código INON fail-closed: Meta sin dato → reintento del gate, sin link', async () => {
+  const { engine, calls } = engineWithLog([
+    ['fields=name', { json: { username: 'fan' } }],
+  ]);
+  await engine.handlePayload(commentPayload('INON', 'c-inon4', '999'));
+  const [result] = await engine.handlePayload(postbackPayload('999', 791));
+  assert.equal(result.action, 'codigo_verify_retry');
+  const dms = calls.filter((c) => c.method === 'POST' && String(c.url).includes('/messages'));
+  const texto = dms[dms.length - 1].body.message.attachment.payload.text;
+  assert.ok(!texto.includes('http'));
+});
+
+test('código por DM directo: manda el gate de la lección y queda pendiente', async () => {
+  const { engine, calls } = engineWithLog([
+    ['fields=name', { json: { username: 'fan', is_user_follow_business: true } }],
+  ]);
+  const [r1] = await engine.handlePayload(dmTextPayload('INON'));
+  assert.equal(r1.action, 'codigo_gate_sent');
+  const [r2] = await engine.handlePayload(postbackPayload('999', 792));
+  assert.equal(r2.action, 'leccion_sent');
+  const dms = calls.filter((c) => c.method === 'POST' && String(c.url).includes('/messages'));
+  assert.ok(dms[dms.length - 1].body.message.text.includes(LECCION_INON));
+});
+
+test('convivencia: tras un flujo de código, el «100» sigue entregando el libro', async () => {
+  const { engine, calls } = engineWithLog([
+    ['fields=name', { json: { username: 'fan', is_user_follow_business: true } }],
+  ]);
+  // Persona A usa el código; persona B usa el 100: flujos independientes.
+  await engine.handlePayload(commentPayload('INON', 'c-mix-a', '111'));
+  const [ra] = await engine.handlePayload(postbackPayload('111', 800));
+  assert.equal(ra.action, 'leccion_sent');
+  await engine.handlePayload(commentPayload('100', 'c-mix-b', '222'));
+  const [rb] = await engine.handlePayload(postbackPayload('222', 801));
+  assert.equal(rb.action, 'book_sent');
+  const dms = calls.filter((c) => c.method === 'POST' && String(c.url).includes('/messages'));
+  assert.ok(dms[dms.length - 1].body.message.text.includes(DEFAULT_BOOK_LINK));
+});
+
+test('código + keyword en el mismo comentario: manda el código', async () => {
+  const { engine } = engineWithLog([]);
+  const [result] = await engine.handlePayload(commentPayload('INON 100', 'c-ambos', '999'));
+  assert.equal(result.flujo, 'codigo');
+  assert.equal(result.codigo, 'INON');
+});
+
+test('health: la tabla de códigos activa se anuncia en /instagram/health', async () => {
+  const express = (await import('express')).default;
+  const app = express();
+  mountInstagramGate(app, {
+    env: ENV, fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({}) }),
+    store: createMemoryGateStore(), log: { warn() {}, log() {} },
+  });
+  const server = app.listen(0);
+  try {
+    const r = await fetch(`http://127.0.0.1:${server.address().port}/instagram/health`);
+    const json = await r.json();
+    assert.deepEqual(json.codigos, ['INON']);
+    assert.equal(json.enabled, true);
+  } finally {
+    server.close();
+  }
+});

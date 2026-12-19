@@ -7,6 +7,16 @@
  *   «Ver perfil» y «Ya te sigo 👍» → al tocar «Ya te sigo» se consulta
  *   `is_user_follow_business` → si sigue, se manda el link del libro;
  *   si no sigue, se repite el gate SIN link.
+ * - Códigos por video (orden del fundador 2026-12-19, sistema tipo
+ *   Rozzy): cada reel tiene su palabra código en src/instagram/
+ *   codigos.mjs (primera fila: INON → lección «IN vs ON»). Comentar el
+ *   código dispara el MISMO esqueleto (DM con gate + respuesta
+ *   pública), pero al confirmar el follow se entrega LA lección de ese
+ *   video en vez del libro. El flujo «100» queda intacto; si un
+ *   comentario trae código y keyword, manda el código. Cada disparo y
+ *   entrega se registra en el log `[instagram-codigos]` (JSON) para
+ *   medir qué video convierte. La tabla activa se verifica en
+ *   GET /instagram/health (campo `codigos`).
  * - Dónde vive: se monta en server.mjs con mountInstagramGate(app, ...).
  *   Rutas: GET /instagram/callback (OAuth Unified Login), GET/POST
  *   /instagram/webhook, GET /instagram/health y GET/POST
@@ -88,6 +98,10 @@ import {
   mensajeDesbloqueo, mensajeNoSigue, mensajeReintento, continuidad,
   estadoInicial, rellenar,
 } from './mensajes.mjs';
+import {
+  CODIGOS_POR_VIDEO, buscarCodigo, textoGateCodigo, textoLeccion,
+  textoPublicoCodigo,
+} from './codigos.mjs';
 
 /** Payload del botón/postback «Ya te sigo» (contrato propio, versionado). */
 export const FOLLOW_CHECK_PAYLOAD = 'KELO_IG100_FOLLOW_CHECK_V1';
@@ -643,6 +657,40 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
   // asume persistencia que no existe.
   const rotador = crearRotador();
   const conversaciones = new Map(); // senderId -> estado de continuidad
+  // Códigos por video (codigos.mjs): senderId -> fila pendiente de
+  // entregar cuando confirme el follow. Memoria del proceso, con la
+  // misma honestidad que `conversaciones`: un reinicio lo olvida y la
+  // persona puede repetir su código sin castigo. TTL = ventana del
+  // private reply de Meta (7 días).
+  const pendientesCodigo = new Map();
+  const CODIGO_PENDIENTE_TTL_MS = 7 * 24 * 3600 * 1000;
+  function guardarPendienteCodigo(personaId, fila) {
+    pendientesCodigo.set(String(personaId), { ...fila, at: Date.now() });
+  }
+  function tomarPendienteCodigo(personaId) {
+    const pendiente = pendientesCodigo.get(String(personaId));
+    if (!pendiente) return null;
+    if (Date.now() - pendiente.at > CODIGO_PENDIENTE_TTL_MS) {
+      pendientesCodigo.delete(String(personaId));
+      return null;
+    }
+    return pendiente;
+  }
+  function borrarPendienteCodigo(personaId) {
+    pendientesCodigo.delete(String(personaId));
+  }
+  /**
+   * Registro medible de códigos: línea JSON estructurada en el mismo
+   * log del robot (visible en Render), sin secretos. Es el conteo con
+   * el que se mide qué video convierte: disparo y leccion_entregada.
+   */
+  function registrarCodigo(datos) {
+    try {
+      log.log?.('[instagram-codigos]', JSON.stringify({
+        fecha: new Date().toISOString(), ...datos,
+      }));
+    } catch { /* el registro nunca rompe el flujo */ }
+  }
 
   /** Llamada a la Graph API con Bearer; lanza Error con status si Meta rechaza. */
   async function graph(path, { method = 'GET', body } = {}) {
@@ -774,6 +822,10 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     if (!commentId || !fromId) return { skipped: 'comment_incomplete' };
     if (String(fromId) === String(config.igUserId)) return { skipped: 'own_comment' };
     if (entryId && String(entryId) !== String(config.igUserId)) return { skipped: 'other_account' };
+    // Código por video manda sobre la keyword: es la intención más
+    // específica (la lección de ESE video, no el libro genérico).
+    const codigo = buscarCodigo(text);
+    if (codigo) return handleCommentCodigo(value, codigo);
     if (!matchesKeyword(text, config.keywords)) return { skipped: 'no_keyword' };
 
     const result = { commentId, publicReply: 'skipped', privateReply: 'skipped' };
@@ -828,6 +880,67 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
   }
 
   /**
+   * Comentario con código por video: mismo esqueleto que el flujo
+   * «100» (DM primero con el gate, respuesta pública después, claims
+   * por envío), pero el gate nombra LA lección de ese video y queda
+   * pendiente por persona: cuando confirme el follow en
+   * handleMessaging se le entrega esa lección, no el libro.
+   */
+  async function handleCommentCodigo(value, fila) {
+    const commentId = value?.id;
+    const text = value?.text || '';
+    const fromId = value?.from?.id;
+    const result = {
+      commentId, flujo: 'codigo', codigo: fila.codigo,
+      publicReply: 'skipped', privateReply: 'skipped',
+    };
+    const context = {
+      seed: String(commentId),
+      name: value?.from?.name || '',
+      username: value?.from?.username || '',
+    };
+    if (await claims.claim(`comment:${commentId}:dm`)) {
+      try {
+        await sendDm(
+          { comment_id: commentId },
+          gateMessage(config, textoGateCodigo(fila, { nombre: displayName(context) })),
+        );
+        result.privateReply = 'sent';
+        guardarPendienteCodigo(fromId, fila);
+        registrarCodigo({
+          evento: 'disparo', via: 'comentario', codigo: fila.codigo,
+          tema: fila.tema, usuario: context.username || String(fromId),
+        });
+        if (!conversaciones.has(String(fromId))) {
+          conversaciones.set(String(fromId), estadoInicial(context.name));
+        }
+      } catch (e) {
+        await claims.release(`comment:${commentId}:dm`);
+        result.privateReply = 'failed';
+        result.privateReplyErrorCode = String(e.metaCode ?? e.status ?? 'unknown');
+        log.warn?.('[instagram-gate] private reply (código) falló:', e.message);
+        return result;
+      }
+    } else result.privateReply = 'duplicate';
+
+    if (await claims.claim(`comment:${commentId}:public`)) {
+      try {
+        await graph(`/${encodeURIComponent(commentId)}/replies`, {
+          method: 'POST',
+          body: { message: textoPublicoCodigo(fila, { seed: String(commentId) }) },
+        });
+        result.publicReply = 'sent';
+      } catch (e) {
+        await claims.release(`comment:${commentId}:public`);
+        result.publicReply = 'failed';
+        result.publicReplyErrorCode = String(e.metaCode ?? e.status ?? 'unknown');
+        log.warn?.('[instagram-gate] respuesta pública (código) falló:', e.message);
+      }
+    } else result.publicReply = 'duplicate';
+    return result;
+  }
+
+  /**
    * Mensaje/postback entrante: tap «Ya te sigo» (postback o quick reply),
    * texto «ya te sigo», o keyword por DM como respaldo.
    * Con follow confirmado manda el link; sin follow repite el gate;
@@ -843,15 +956,16 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     const text = event?.message?.text || '';
     const cleanText = normalizeText(text).replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
     const isFollowCheck = payload === FOLLOW_CHECK_PAYLOAD || cleanText === 'ya te sigo';
-    const isKeywordDm = !isFollowCheck && matchesKeyword(text, config.keywords);
+    const codigoDm = !isFollowCheck ? buscarCodigo(text) : null;
+    const isKeywordDm = !isFollowCheck && !codigoDm && matchesKeyword(text, config.keywords);
     // Continuidad: si ya hay conversación abierta con esta persona (le
     // mandamos gate/desbloqueo con pregunta) o pregunta si es un robot,
     // se responde con valor y una siguiente pregunta. Sin conversación
     // previa no se interviene en DM ajenos al flujo.
     const esPreguntaRobot = /\brobot\b|automatico|eres (una )?(ia|inteligencia)|eres humano/.test(normalizeText(text));
-    const esContinuidad = !isFollowCheck && !isKeywordDm && text
+    const esContinuidad = !isFollowCheck && !isKeywordDm && !codigoDm && text
       && (conversaciones.has(String(senderId)) || esPreguntaRobot);
-    if (!isFollowCheck && !isKeywordDm && !esContinuidad) return { skipped: 'unrelated_message' };
+    if (!isFollowCheck && !isKeywordDm && !codigoDm && !esContinuidad) return { skipped: 'unrelated_message' };
 
     // Dedupe por mid del mensaje; postbacks sin mid usan timestamp+sender.
     // Sin mid ni timestamp no hay clave segura: mejor procesar que
@@ -871,6 +985,18 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
         conversaciones.set(seed, paso.estado);
         return { action: paso.estado.cerrada ? 'continuidad_cierre' : 'continuidad', etapa: paso.estado.etapa };
       }
+      if (codigoDm) {
+        // Código escrito directo por DM (respaldo si el comentario no
+        // llegó): mismo gate de la lección, queda pendiente por persona.
+        await sendDm({ id: senderId }, gateMessage(config, textoGateCodigo(codigoDm)));
+        guardarPendienteCodigo(senderId, codigoDm);
+        registrarCodigo({
+          evento: 'disparo', via: 'dm', codigo: codigoDm.codigo,
+          tema: codigoDm.tema, usuario: String(senderId),
+        });
+        if (!conversaciones.has(seed)) conversaciones.set(seed, estadoInicial());
+        return { action: 'codigo_gate_sent', codigo: codigoDm.codigo };
+      }
       if (isKeywordDm) {
         await sendDm({ id: senderId }, gateMessage(config, { seed, commentText: text }));
         if (!conversaciones.has(seed)) conversaciones.set(seed, estadoInicial());
@@ -878,15 +1004,43 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
       }
       const profile = await checkFollowsProfile(senderId);
       const context = { seed, name: profile.name, username: profile.username, personaId: seed, rotador };
+      // Si esta persona llegó por un código, su entrega es LA lección
+      // de ese video (no el libro). Sin pendiente, el flujo «100»
+      // sigue exactamente como estaba.
+      const pendiente = tomarPendienteCodigo(senderId);
       if (profile.follows === true) {
+        if (pendiente) {
+          await sendDm({ id: senderId }, {
+            text: textoLeccion(pendiente, { nombre: displayName(context) }),
+          });
+          borrarPendienteCodigo(senderId);
+          registrarCodigo({
+            evento: 'leccion_entregada', codigo: pendiente.codigo,
+            tema: pendiente.tema, usuario: profile.username || String(senderId),
+          });
+          conversaciones.set(seed, estadoInicial(profile.name));
+          return { action: 'leccion_sent', codigo: pendiente.codigo };
+        }
         await sendDm({ id: senderId }, bookMessage(config, context));
         // La pregunta del desbloqueo abre la continuidad: estado fresco.
         conversaciones.set(seed, estadoInicial(profile.name));
         return { action: 'book_sent' };
       }
       if (profile.follows === false) {
+        if (pendiente) {
+          await sendDm({ id: senderId }, gateMessage(
+            config, textoGateCodigo(pendiente, { nombre: displayName(context) }),
+          ));
+          return { action: 'codigo_gate_repeated', codigo: pendiente.codigo };
+        }
         await sendDm({ id: senderId }, gateMessage(config, { ...context, kind: 'notFollowing' }));
         return { action: 'gate_repeated' };
+      }
+      if (pendiente) {
+        await sendDm({ id: senderId }, gateMessage(
+          config, textoGateCodigo(pendiente, { nombre: displayName(context), reintento: true }),
+        ));
+        return { action: 'codigo_verify_retry', codigo: pendiente.codigo };
       }
       await sendDm({ id: senderId }, gateMessage(config, { ...context, kind: 'verifyRetry' }));
       return { action: 'verify_retry' };
@@ -1484,6 +1638,9 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
       backfillReady: config.enabled,
       simulacionReady: config.enabled,
       redirectUri: config.redirectUri,
+      // Códigos por video activos (codigos.mjs): verificación pública
+      // de que la tabla nueva está servida tras un despliegue.
+      codigos: CODIGOS_POR_VIDEO.map((fila) => fila.codigo),
     });
   });
 
