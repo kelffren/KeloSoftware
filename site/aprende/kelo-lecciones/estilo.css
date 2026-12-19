@@ -128,3 +128,31 @@ dialog input{width:100%;padding:10px}
  @keyframes bounceDown{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
  .vl-arrow,.go-arrow{animation:bounceDown 1.2s ease-in-out infinite}
 }
+
+/* Explicación interactiva de la plantilla (orden del fundador 2026-12-19):
+   sección ARRIBA, antes del ejercicio. Dos reglas con ejemplos tocables y un
+   mini reto «¿IN o ON?» con feedback inmediato y la razón en una frase.
+   Primera pasada sin castigo: fallar aquí no suma errores a la lección.
+   Misma paleta de la página: tarjetas blancas radio 21, azul KELO y verde. */
+.explica{background:white;border:1px solid #e5dfd6;border-radius:21px;box-shadow:0 6px 16px #54310d09;padding:13px 15px;margin-bottom:10px}
+.ex-label{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#195999;margin-bottom:10px}
+.ex-rule{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:11px 12px;border:2px solid #dce4ef;border-radius:15px;background:#fbfdff}
+.ex-rule+.ex-rule{margin-top:9px}
+.ex-word{font-size:19px;font-weight:850;color:white;border-radius:11px;padding:8px 13px;min-width:60px;text-align:center;letter-spacing:.05em;line-height:1.1}
+.ex-word.on{background:#185d9f;box-shadow:0 3px #b6d3f1}
+.ex-word.in{background:#0d7653;box-shadow:0 3px #71cca6}
+.ex-text{flex:1;min-width:170px;font-size:15px;font-weight:600;color:#33475f}
+.ex-chips{display:flex;flex-wrap:wrap;gap:7px;flex-basis:100%}
+.ex-chip{background:#ebf5ff;border:1.5px solid #bfddfe;color:#193966;border-radius:999px;padding:5px 11px;font-size:14px;font-weight:700}
+.ex-play{margin-top:13px;border-top:1px solid #eee5d5;padding-top:12px}
+.ex-ask{font-size:15px;color:#172f54}
+.ex-sentence{background:#ebf5ff;border:2px solid #bfddfe;border-radius:17px;padding:12px 10px;text-align:center;font-size:clamp(18px,5.15vw,24px);color:#193966;line-height:1.65;margin-top:10px}
+.ex-sentence .blank.filled{border:2px solid #71cca6;background:#d1faeb;color:#0d7653}
+.ex-opts{display:flex;gap:9px;margin-top:12px}
+.ex-opt{flex:1;justify-content:center;text-align:center;padding:9px 13px;min-height:53px;font-size:19px;font-weight:850;letter-spacing:.06em;background:#fff;border:2px solid #dce4ef;border-radius:15px;box-shadow:0 4px #ced8e5}
+.ex-opt.right{background:#e0f8ed;color:#0c634b;border-color:#89d8b9;box-shadow:0 4px #3aaa83}
+.ex-opt.wrong{background:#fff1f0;color:#a32639;border-color:#f8b2b6;box-shadow:0 4px #e4838b}
+.explica .feedback{border-radius:16px}
+.ex-next{margin:12px 0 0}
+.ex-done{font-weight:700;font-size:15px;color:#0c634b;background:#e0f8ed;border-radius:14px;padding:12px 14px;text-align:center}
+@media(prefers-reduced-motion:no-preference){.explica{animation:rise .22s ease-out}}

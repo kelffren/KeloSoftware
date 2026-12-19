@@ -5,6 +5,20 @@ export const lessons = [
     intro: 'Te doy un truco. En bus o tren, usa ON. En coche o taxi, usa IN.',
     art: 'nueva-york.webp', options: ['in', 'on'],
     tip: 'Para viajar en autobús, tren o avión usa ON. En coche o taxi usa IN. En bici también es ON porque vas encima.',
+    explain: {
+      onText: 'ON es encima de una superficie, donde te puedes parar o apoyar.',
+      onExamples: ['on the bus', 'on the table', 'on Monday'],
+      inText: 'IN es dentro de un espacio cerrado, o en un periodo largo.',
+      inExamples: ['in the car', 'in the room', 'in June'],
+      taps: [
+        ['the bus', 'on', 'En el bus te levantas y caminas por el pasillo.'],
+        ['the car', 'in', 'En el coche vas dentro, sentado.'],
+        ['the table', 'on', 'El libro va encima de la mesa, sobre la superficie.'],
+        ['June', 'in', 'Junio es un periodo largo: todo el mes.'],
+        ['Monday', 'on', 'Los días de la semana van con ON.'],
+        ['the room', 'in', 'La habitación es un espacio cerrado: estás dentro.']
+      ]
+    },
     chat: 'Tu amiga te pregunta en qué vas. Dile que vas en taxi.',
     lines: [
       ["Mom! I'm on the bus!", '¡Mamá! Estoy en el autobús.', 'on', 'Vas a bordo del autobús. Di «on the bus».'],
