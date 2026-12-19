@@ -597,3 +597,11 @@ h2+ol li{margin:.5rem 0;line-height:1.55}
    un titulo largo en movil se lea de un vistazo—; solo CSS. */
 .aprende h2,.leccion h2{line-height:1.25;letter-spacing:-.01em}
 @media(prefers-reduced-motion:reduce){.aprende h2,.leccion h2{transition:none}}
+
+/* Pasada de diseno 45 (2026-12-19): las respuestas de las
+   preguntas frecuentes se leen con aire —interlineado comodo
+   en el parrafo que sigue a cada pregunta—, como las FAQ de
+   BBC Learning English/Babbel: la respuesta es lo que el
+   lector vino a guardar; solo CSS. */
+h3+p{line-height:1.6}
+@media(prefers-reduced-motion:reduce){h3+p{transition:none}}
