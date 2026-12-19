@@ -153,3 +153,5 @@ El alumno puede abrir los retos desde Repaso sin esperar tareas vencidas. Se con
 - 2026-12-19 · Academy #687 · Alumnos que practican inglés en móvil. Elecciones de dos opciones y respuesta de marimba para reconocer errores sin penalizar el tiempo. Hipótesis de mejor finalización y retorno al día siguiente. Vigilar tiempo por paso y abandonos. Sin servicio nuevo ni cobro adicional. Reutiliza sonido Madera y las frases del curso. Pruebas de navegador correctas, uso real pendiente.
 
 - 2026-12-19 · Conciliación de KeloLingo. Recuperación del audio de explicación para quien empieza la lección. Valor indirecto esperado en el inicio y finalización de la primera práctica. Sin nuevo coste ni cobro. Reutiliza los MP3. Riesgo de solapamiento comprobado con capturas de 320 y 390 px. Pendiente verificación pública.
+
+- 2026-12-19 · Academy · Quienes practican en móvil pueden devolver una ficha sin reiniciar. La hipótesis es que completarían más ejercicios tras fallar. Medir el porcentaje que llega a la decisión tras el primer fallo. Vigilar la confusión entre fichas usadas y disponibles. Sin coste adicional de contenido.
