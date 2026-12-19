@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261219-1529-bajan-el-sueldo",
+  "agent": "muse",
+  "branch": "seo/bajan-el-sueldo",
+  "seq": 1,
+  "time": "2026-12-19T15:33:06.400480-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si te bajan el sueldo",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

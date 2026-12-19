@@ -634,3 +634,10 @@ h1,h2{text-wrap:balance}
    como las guias de pronunciacion de SpanishDict; solo CSS. */
 .frase .pron{line-height:1.45}
 @media(prefers-reduced-motion:reduce){.frase .pron{transition:none}}
+
+/* Pasada de diseno 50 (2026-12-19): el bloque de error se
+   lee sin esfuerzo —interlineado comodo en su parrafo—,
+   como los avisos de error de BBC Learning English: es el
+   parrafo que el lector no debe saltarse; solo CSS. */
+.error p{line-height:1.6}
+@media(prefers-reduced-motion:reduce){.error p{transition:none}}
