@@ -78,7 +78,7 @@ if(guide&&(active.has('guia')||location.hash)){
 }else{
   // El artículo oficial sigue disponible si no carga el juego.
   const sheet=el('link');
-  sheet.rel='stylesheet';sheet.href=asset('estilo.css?v=4');
+  sheet.rel='stylesheet';sheet.href=asset('estilo.css?v=5');
   const shadow=host.attachShadow({mode:'open'});
   const ready=new Promise((resolve,reject)=>{sheet.onload=resolve;sheet.onerror=reject});
   shadow.append(sheet,app,dialog);
@@ -229,6 +229,17 @@ function start(){
       el('div','cb-top',el('span','cb-label',cambridge.level+' · Tiempo para ser '+cambridge.level+' según Cambridge'),el('span','cb-hours',cambridge.range+' horas')),
       el('div','cb-track',fill),
       el('p','cb-text','Esta lección suma minutos a tu '+cambridge.level+'. Progreso de esta lección: ',el('b','',done+' de '+total),' · Llevas ',el('b','',el('span','cb-mins',String(Math.floor((p.activeSec||0)/60))),' min'),' activo aquí'+(p.complete?' · ¡Lección completada!':'')));
+  }
+  function lessonVideo(){
+    const frame=el('iframe','vl-frame');
+    frame.src='https://www.instagram.com/reel/DflFzclsXv3/embed';
+    frame.title='Video de la lección · IN vs ON';
+    frame.loading='lazy';
+    frame.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');
+    frame.setAttribute('allowfullscreen','');
+    return el('section','video-leccion',
+      el('small','vl-label','Video de la lección'),
+      el('div','vl-wrap',frame));
   }
   function begin(queue,review=false){
     Object.assign(p,{queue,step:0,errors:[],review});
@@ -389,7 +400,7 @@ function start(){
     },icon('circle-help',18),'Mostrar pista');
     if(kind==='gap')bank.append(clue);
     card.append(banner,prompt,scene,note,bank,fb,actions);
-    app.replaceChildren(header(),el('div','row',el('h1','',lesson.title),counter),bars,cambridgeBar(false),intro,card,footer(current));
+    app.replaceChildren(header(),el('div','row',el('h1','',lesson.title),counter),bars,cambridgeBar(false),intro,...(lesson.slug==='in-vs-on-en-ingles'?[lessonVideo()]:[]),card,footer(current));
     if(temporary)app.append(el('small','note','No se pudo guardar en este navegador.'));
     startClock();window.scrollTo(0,0);
   }

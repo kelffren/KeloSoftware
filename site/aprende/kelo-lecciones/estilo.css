@@ -95,3 +95,9 @@ dialog input{width:100%;padding:10px}
 .cb-text{font-size:13px;color:#455973}
 .cb-text b{color:#172f54}
 @media(max-width:355px){.cb-hours{font-size:22px}.cb-label{font-size:10px}}
+
+/* Video de la lección: embed vertical 9:16 en la paleta de la plantilla */
+.video-leccion{background:white;border:1px solid #e5dfd6;border-radius:21px;box-shadow:0 6px 16px #54310d09;padding:13px 15px;margin-bottom:10px}
+.vl-label{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#195999;margin-bottom:10px}
+.vl-wrap{max-width:340px;margin:0 auto;border-radius:15px;overflow:hidden;background:#142853}
+.vl-frame{display:block;width:100%;aspect-ratio:9/16;border:0;background:#142853}

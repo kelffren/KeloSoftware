@@ -1,0 +1,21 @@
+{
+  "task": "kelo-seo-20261219-video-referencia-in-on",
+  "agent": "muse",
+  "branch": "seo/in-on-video-referencia-rozzy",
+  "seq": 2,
+  "time": "2026-12-19T11:19:31.383122-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Reel de referencia embebido con el iframe oficial de Instagram (instagram.com/reel/DflFzclsXv3/embed), bloque 'Video de la leccion' vertical 9:16 centrado entre el truco de Kelffren y la practica, solo en la leccion in-vs-on-en-ingles; sin descargar ni resubir el video; la barra Cambridge sigue en primera pantalla. Limite: el Chromium de la VM no carga instagram.com (ERR_TUNNEL_CONNECTION_FAILED), la captura del espejo muestra el hueco enmarcado; el embed responde 200 por HTTP y en un navegador real carga el reel.",
+  "changes": [
+    "site/aprende/in-vs-on-en-ingles/index.html",
+    "site/aprende/kelo-lecciones/juego.mjs",
+    "site/aprende/kelo-lecciones/estilo.css"
+  ],
+  "tests": [
+    "node --check juego.mjs OK",
+    "captura espejo local mirada: barra Cambridge en primera pantalla, bloque de video entero sin cortes ni solapes, practica intacta",
+    "embed verificado HTTP 200 con el reel de Rozzy (english.with.rozzy)"
+  ],
+  "next": "Sustituir el embed por el video propio KELO de la leccion cuando exista"
+}
