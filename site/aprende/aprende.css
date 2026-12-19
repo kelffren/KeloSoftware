@@ -620,3 +620,10 @@ h3+p{line-height:1.6}
    English—; el lector aterriza justo en su seccion; solo CSS. */
 h2[id]{scroll-margin-top:5.5rem}
 @media(prefers-reduced-motion:reduce){h2[id]{transition:none}}
+
+/* Pasada de diseno 48 (2026-12-19): titulos con balance
+   tipografico —las lineas se reparten parejas como en las
+   guias de BBC Learning English—; menos titulos huerfanos,
+   solo CSS, sin coste de carga. */
+h1,h2{text-wrap:balance}
+@media(prefers-reduced-motion:reduce){h1,h2{transition:none}}
