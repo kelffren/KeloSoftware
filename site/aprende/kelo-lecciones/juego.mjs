@@ -1,4 +1,4 @@
-import {lessons} from './catalogo.mjs?v=3';
+import {lessons} from './catalogo.mjs?v=4';
 import samples from './madera.mjs';
 import {createSounds} from '../../lingo/sounds.mjs';
 import {svgIcon} from '../../shared/kelo-assets/src/icons.js';
@@ -78,7 +78,7 @@ if(guide&&(active.has('guia')||location.hash)){
 }else{
   // El artículo oficial sigue disponible si no carga el juego.
   const sheet=el('link');
-  sheet.rel='stylesheet';sheet.href=asset('estilo.css?v=8');
+  sheet.rel='stylesheet';sheet.href=asset('estilo.css?v=9');
   const shadow=host.attachShadow({mode:'open'});
   const ready=new Promise((resolve,reject)=>{sheet.onload=resolve;sheet.onerror=reject});
   shadow.append(sheet,app,dialog);
@@ -233,6 +233,72 @@ function start(){
   function goGame(){
     effect('tap');
     app.querySelector('.card')?.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  // Explicación interactiva de la plantilla (orden del fundador 2026-12-19):
+  // va ARRIBA, antes del ejercicio. El alumno toca y decide cada pocos
+  // segundos; equivocarse aquí NO suma errores a la lección (primera pasada
+  // sin castigo). El avance vive en exState para sobrevivir a los repintados
+  // de cada reto. Solo se pinta si la lección trae datos `explain`.
+  const exState={step:0,choice:null};
+  function explainSection(){
+    const data=lesson.explain;
+    const box=el('section','explica');
+    box.append(el('small','ex-label','Explicación · primero entiende esto'));
+    const rule=(word,cls,text,examples)=>{
+      const block=el('div','ex-rule');
+      block.append(el('span','ex-word '+cls,word),el('p','ex-text',text));
+      const chips=el('div','ex-chips');
+      for(const ex of examples)chips.append(el('span','ex-chip',ex));
+      block.append(chips);
+      return block;
+    };
+    box.append(rule('ON','on',data.onText,data.onExamples),rule('IN','in',data.inText,data.inExamples));
+    const taps=data.taps;
+    const play=el('div','ex-play');
+    box.append(play);
+    function paint(){
+      play.replaceChildren();
+      if(exState.step>=taps.length){
+        play.append(el('p','ex-done','Ya lo tienes: ON encima, IN dentro. Ahora mira el video y a jugar.'));
+        return;
+      }
+      const [phrase,answer,why]=taps[exState.step];
+      const chosen=exState.choice;
+      play.append(el('div','row',el('b','ex-ask','Toca y prueba: ¿IN o ON?'),el('span','count',(exState.step+1)+' de '+taps.length)));
+      const blank=el('span','blank'+(chosen?' filled':''),chosen?answer.toUpperCase():'?');
+      const sentence=el('p','ex-sentence',blank,' '+phrase);
+      sentence.lang='en';
+      play.append(sentence);
+      const opts=el('div','ex-opts');
+      for(const word of ['in','on']){
+        const b=button('ex-opt',word.toUpperCase(),()=>{
+          if(exState.choice)return;
+          exState.choice=word;
+          effect(word===answer?'correct':'pop');
+          paint();
+        });
+        b.textContent=word.toUpperCase();
+        if(chosen){
+          b.disabled=true;
+          if(word===answer)b.classList.add('right');
+          else if(word===chosen)b.classList.add('wrong');
+        }
+        opts.append(b);
+      }
+      play.append(opts);
+      if(chosen){
+        const ok=chosen===answer;
+        const fb=el('div','feedback '+(ok?'good':'retry'));
+        fb.setAttribute('role','status');
+        fb.textContent=(ok?'¡Eso es! ':'Era '+answer.toUpperCase()+'. Sin castigo: así se aprende. ')+why;
+        play.append(fb);
+        play.append(button('primary ex-next',exState.step===taps.length-1?'Terminar explicación':'Siguiente',()=>{
+          exState.step++;exState.choice=null;effect('tap');paint();
+        },exState.step===taps.length-1?'Terminar explicación':'Siguiente',icon('t-chevronRight')));
+      }
+    }
+    paint();
+    return box;
   }
   function lessonVideo(){
     const frame=el('iframe','vl-frame');
@@ -432,7 +498,7 @@ function start(){
     },icon('circle-help',18),'Mostrar pista');
     if(kind==='gap')bank.append(clue);
     card.append(banner,prompt,scene,note,bank,fb,actions);
-    app.replaceChildren(header(),el('div','row',el('h1','',lesson.title),counter),bars,cambridgeBar(false),intro,...(lesson.slug==='in-vs-on-en-ingles'?[lessonVideo()]:[]),card,footer(current));
+    app.replaceChildren(header(),el('div','row',el('h1','',lesson.title),counter),bars,cambridgeBar(false),intro,...(!mixed&&lesson.explain?[explainSection()]:[]),...(lesson.slug==='in-vs-on-en-ingles'?[lessonVideo()]:[]),card,footer(current));
     if(temporary)app.append(el('small','note','No se pudo guardar en este navegador.'));
     watchCard();startClock();window.scrollTo(0,0);
   }
