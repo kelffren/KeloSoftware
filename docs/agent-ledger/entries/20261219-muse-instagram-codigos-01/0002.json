@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "task": "20261219-muse-instagram-codigos-01",
+  "seq": 2,
+  "time": "2026-12-19T13:03:00Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "4c236672ecf9f4a59e489511a686a601dcabe59a5e9d39ecd8684375b85ce973",
+  "branch": "agent/muse/instagram-codigos-20261219",
+  "base": "7e971d13c2efe7a886a5a5f5e73cb1788db53296",
+  "summary": "Sistema de codigos por video publicado: tabla CODIGOS_POR_VIDEO con INON vivo, flujo por codigo con el mismo follow gate (sin link antes del follow, fail-closed), registro medible [instagram-codigos] en el log, health anuncia la tabla activa y el flujo 100 intacto.",
+  "paths": [
+    "src/instagram/codigos.mjs",
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "scripts/simular-codigos.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/agent-ledger/entries/20261219-muse-instagram-codigos-01/"
+  ],
+  "changes": [
+    "codigos.mjs NUEVO: CODIGOS_POR_VIDEO (INON -> IN vs ON -> https://keloacademy.com/aprende/in-vs-on-en-ingles/), buscarCodigo por token completo, textos publico/gate/leccion en tono WhatsApp hablado, leccion cierra con una pregunta facil.",
+    "gate.mjs: handleComment deriva a handleCommentCodigo si hay codigo (manda sobre la keyword); pendiente por persona en memoria (TTL 7 dias); handleMessaging acepta el codigo por DM y al confirmar follow entrega LA leccion (leccion_sent) en vez del libro cuando hay pendiente; gate repetido y reintento fail-closed propios del codigo; registro JSON [instagram-codigos] en disparo y entrega; /instagram/health incluye codigos activos.",
+    "tests: +11 tests de codigos (tabla, matching, textos sin link, flujo completo, sin follow, fail-closed, DM directo, convivencia con 100, precedencia codigo+keyword, health).",
+    "scripts/simular-codigos.mjs NUEVO: transcripcion de ambos flujos con Meta mockeado y aserciones de convivencia.",
+    "docs/INSTAGRAM-100-GATE.md: seccion Codigos por video con limites honestos."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/instagram-100-gate.test.mjs",
+      "result": "73/78 con el cambio vs 62/67 en main sin el cambio; los 5 fallos son los mismos preexistentes de backfill por ventana de 7 dias con fixtures del 2026-12-11. Los 11 tests nuevos de codigos pasan.",
+      "evidence": "corrida local 2026-12-19 sobre copia exacta de main 7e971d1"
+    },
+    {
+      "command": "node scripts/simular-codigos.mjs",
+      "result": "PASS: INON entrega la leccion del video y 100 entrega el libro; ningun link antes del follow.",
+      "evidence": "transcripcion impresa en la corrida local"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261217-muse-instagram-dm-libro-01/0002"
+  ],
+  "next": "Verificar en vivo que /instagram/health anuncia codigos [INON] tras el despliegue de Render; el fundador usa INON en el proximo reel de IN vs ON."
+}

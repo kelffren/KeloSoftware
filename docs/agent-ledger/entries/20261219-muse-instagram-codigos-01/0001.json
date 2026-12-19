@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "task": "20261219-muse-instagram-codigos-01",
+  "seq": 1,
+  "time": "2026-12-19T13:03:00Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/instagram-codigos-20261219",
+  "base": "7e971d13c2efe7a886a5a5f5e73cb1788db53296",
+  "summary": "Orden expresa del fundador 2026-12-19: montar el sistema de codigos por video (tipo Rozzy) en el robot propio de Instagram. Cada reel tiene su palabra codigo; quien la comenta recibe por DM la leccion completa de ese video tras el mismo follow gate. Primera fila viva: INON -> leccion IN vs ON (plantilla publicada PR #767/#768). El flujo 100 -> libro queda intacto.",
+  "paths": [
+    "src/instagram/codigos.mjs",
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "scripts/simular-codigos.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/agent-ledger/entries/20261219-muse-instagram-codigos-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261217-muse-instagram-dm-libro-01/0002"
+  ],
+  "next": "Construir codigos.mjs, extender gate.mjs, tests, simulador, docs, PR, merge y verificar despliegue en Render."
+}
