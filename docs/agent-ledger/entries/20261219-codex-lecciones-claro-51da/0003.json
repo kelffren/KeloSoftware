@@ -1,0 +1,57 @@
+{
+  "task": "20261219-codex-lecciones-claro-51da",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/lecciones-claro-51da",
+  "base": "5633a9318a28b7f9c8d4126e0cfd3fc4c761e27b",
+  "summary": "Presentación clara tipo Academy, explicación de Kelffren y suscripción después del último reto.",
+  "paths": [
+    "docs/KELO-LECCIONES.md",
+    "scripts/kelo-lecciones.mjs",
+    "site/aprende/a-vs-an-en-la-cafeteria/index.html",
+    "site/aprende/at-vs-in-lugares/index.html",
+    "site/aprende/in-vs-on-en-ingles/index.html",
+    "site/aprende/kelo-lecciones/audio/a-vs-an-en-la-cafeteria-intro.mp3",
+    "site/aprende/kelo-lecciones/audio/at-vs-in-lugares-intro.mp3",
+    "site/aprende/kelo-lecciones/audio/in-vs-on-en-ingles-intro.mp3",
+    "site/aprende/kelo-lecciones/audio/some-vs-any-en-la-tienda-intro.mp3",
+    "site/aprende/kelo-lecciones/catalogo.mjs",
+    "site/aprende/kelo-lecciones/estilo.css",
+    "site/aprende/kelo-lecciones/index.html",
+    "site/aprende/kelo-lecciones/juego.mjs",
+    "site/aprende/some-vs-any-en-la-tienda/index.html",
+    "tests/kelo-lecciones.py",
+    "docs/agent-ledger/entries/20261219-codex-lecciones-claro-51da/"
+  ],
+  "changes": [
+    "0e9e6e68. Diseño, explicación y oferta de continuación solicitados para producción."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy-landing.test.mjs",
+      "result": "PASS",
+      "evidence": "10 pruebas"
+    },
+    {
+      "command": "python tests/kelo-lecciones.py",
+      "result": "PASS",
+      "evidence": "Chromium 390 y WebKit 320. Audio, retos, oferta y repaso."
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Entrada histórica"
+    }
+  ],
+  "blockers": [
+    "Registro anterior 20261206-muse-academy-cinematic-english-05/0002 y CHECKOUT_URL sin configurar"
+  ],
+  "related": [],
+  "next": "Verificar despliegue. El proveedor de pagos y el registro previo están pendientes.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-19T14:15:39.792Z",
+  "previous": "4803e8b708b5a78dddfbb8a7a3058466b2a6d4cb7848557508e86cbf1ceb184c"
+}

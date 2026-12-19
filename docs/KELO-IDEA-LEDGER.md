@@ -157,3 +157,5 @@ El alumno puede abrir los retos desde Repaso sin esperar tareas vencidas. Se con
 - 2026-12-19 · Academy · Quienes practican en móvil pueden devolver una ficha sin reiniciar. La hipótesis es que completarían más ejercicios tras fallar. Medir el porcentaje que llega a la decisión tras el primer fallo. Vigilar la confusión entre fichas usadas y disponibles. Sin coste adicional de contenido.
 
 - 2026-12-19 · Kelo Lecciones #773 · Alumnos que llegan desde un reel. Un enlace directo y un siguiente tema jugable pueden aumentar la proporción que completa dos lecciones. Medir esa proporción y el retorno sin exigir cuenta. Reutiliza ilustraciones y efectos, con audio inglés local. Vigilar la comprensión de las pistas y los fallos de sonido en móviles.
+
+- 2026-12-19 · Kelo Lecciones #775 · Ofrecer la suscripción tras resolver una lección desde Instagram. Medir la proporción que termina y solicita información. No contar esos toques como ventas. Sin cambio de precio ni cobro.
