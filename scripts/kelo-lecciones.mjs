@@ -43,3 +43,17 @@ for(const lesson of [{slug:'kelo-lecciones',title:'Kelo Lecciones',topic:'Practi
 <article><h1>${title}</h1><p>${desc}</p>${fallback}</article></body></html>
 `);
 }
+
+// Empaqueta solo las muestras del juego. El reproductor de Academy sigue
+// controlando el formato, la mezcla y la respuesta al primer toque de iOS.
+const {SFX_FILES}=await import('../site/lingo/sounds.mjs');
+const fx={};
+for(const cue of ['tap','correct','wrong','finish','select','pop','modalOpen','modalClose','press','release','tokenPlace','tokenRemove']){
+  for(const file of SFX_FILES[cue]){
+    for(const ext of ['ogg','m4a']){
+      const name=file+'.'+ext;
+      fx[name]=(await readFile('site/lingo/assets/sfx/'+name)).toString('base64');
+    }
+  }
+}
+await writeFile(base+'/kelo-lecciones/madera.mjs','// Generado por scripts/kelo-lecciones.mjs desde el paquete Madera.\nexport default '+JSON.stringify(fx,null,2)+';\n');
