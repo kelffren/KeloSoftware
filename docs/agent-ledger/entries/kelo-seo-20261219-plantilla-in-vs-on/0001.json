@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261219-plantilla-in-vs-on",
+  "agent": "muse",
+  "branch": "seo/plantilla-leccion-in-vs-on",
+  "seq": 1,
+  "time": "2026-12-19T06:42:10.357272-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Plantilla de leccion por reel (muestra IN vs ON, calidad Rolex, marmol crema) subida al proyecto por orden del fundador",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

@@ -1,0 +1,20 @@
+{
+  "task": "kelo-seo-20261219-plantilla-in-vs-on",
+  "agent": "muse",
+  "branch": "seo/plantilla-leccion-in-vs-on",
+  "seq": 2,
+  "time": "2026-12-19T06:42:10.357272-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina plantilla IN vs ON publicada en /aprende/in-vs-on-en-ingles/ enlazada en hub/sitemap/llms",
+  "changes": [
+    "site/aprende/in-vs-on-en-ingles/index.html",
+    "hub/sitemap/llms"
+  ],
+  "tests": [
+    "export autocontenido del Space verificado",
+    "titulo publico sin 'muestra'",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200; usar como plantilla para cada reel nuevo"
+}
