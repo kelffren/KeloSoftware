@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261218-2129-entrenar-empleado",
+  "agent": "muse",
+  "branch": "seo/entrenar-empleado-nuevo",
+  "seq": 1,
+  "time": "2026-12-18T21:33:02.783311-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si te piden entrenar a un empleado nuevo",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

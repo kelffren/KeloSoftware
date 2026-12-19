@@ -590,3 +590,10 @@ h2+ol li{margin:.5rem 0;line-height:1.55}
    uso real; solo CSS. */
 .burbuja p{line-height:1.6}
 @media(prefers-reduced-motion:reduce){.burbuja p{transition:none}}
+
+/* Pasada de diseno 44 (2026-12-18): los titulos de seccion
+   respiran como en las guias de BBC Learning English —
+   interlineado comodo y tracking apenas cerrado para que
+   un titulo largo en movil se lea de un vistazo—; solo CSS. */
+.aprende h2,.leccion h2{line-height:1.25;letter-spacing:-.01em}
+@media(prefers-reduced-motion:reduce){.aprende h2,.leccion h2{transition:none}}
