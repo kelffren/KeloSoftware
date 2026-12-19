@@ -1,0 +1,18 @@
+{
+  "task": "kelo-seo-20261219-plantilla-meta",
+  "agent": "muse",
+  "branch": "seo/plantilla-in-vs-on-meta",
+  "seq": 2,
+  "time": "2026-12-19T07:29:10.525728-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Head de /aprende/in-vs-on-en-ingles/ con description, canonical, OG/Twitter con imagen de marca oficial y JSON-LD LearningResource; sin tocar diseno ni contenido",
+  "changes": [
+    "site/aprende/in-vs-on-en-ingles/index.html"
+  ],
+  "tests": [
+    "cada tag 1 sola vez en el head",
+    "diff solo pagina + ledger"
+  ],
+  "next": "Verificar en vivo 200 + tags presentes; IndexNow"
+}
