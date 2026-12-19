@@ -1,5 +1,9 @@
 # Memoria operativa KELO Software
 
+## 2026-12-19 UTC · Codex · Conciliación de KeloLingo y Academy
+- Publicación solicitada por el fundador. Se verificaron las seis ramas de las PR #469, #647, #649, #653, #658 y #687. Academy 32bc593a pasó en producción las pruebas de recorrido, audio y silencio.
+- KeloLingo 5f9ad7a0. La tarjeta Primero aprende ocultaba el acceso anterior a la voz de la explicación. Oír y Repetir ya están en la tarjeta. Pruebas locales de audio y voz correctas con Chromium y voz con WebKit. Las cinco incidencias de Node son iguales antes y después (54 correctas). Queda verificar el nuevo acceso público.
+
 ## 2026-12-19 UTC · Codex · Turnos, botones y sonidos · PR #687
 - d91bd622, 88addd1b y efad713e. Decisiones cada dos o tres palabras clave, pulso de dos segundos sin caducidad, botones con profundidad y sonidos Madera. Se integraron las voces por personaje y se evitó que la llamada automática interrumpa el curso abierto.
 - 173 pruebas Node correctas. Recorridos de juego, voz, silencio y secuencia de efectos en Chromium y WebKit. La vista previa permite resolver la primera ronda y avanzar. Falta probar en el iPhone físico y revisar antes de publicar. Persiste el fallo del registro anterior 20261206-muse-academy-cinematic-english-05/0002.

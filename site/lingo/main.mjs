@@ -9,7 +9,7 @@
 import * as City from './city.mjs?v=city-1';
 import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, scoreSpeakLong, explanationText } from './content.mjs?v=denso34';
 import * as E from './engine.mjs?v=city-1';
-import * as R from './render.mjs?v=horas-1';
+import * as R from './render.mjs?v=voz35';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio, stopVoice } from './audio.mjs?v=voice-1';
 import { icon } from './icons.mjs';
@@ -337,7 +337,7 @@ function paintExercise(feedback = null) {
     ? R.averageHTML(session.target.secs) + (teach ? R.teachHTML(lesson) : feedback ? '' : R.pressureHTML(secs, { heartAtStake: P.heartAtStake(session) }))
     : '';
   const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check${ready ? '' : ' is-wait'}" data-action="check">${ready ? 'Comprobar' : ex.type === 'SPEAK' || ex.type === 'SPEAK_LONG' ? 'Dilo en voz alta' : ex.type.includes('WRITE') ? 'Escribe la respuesta' : ex.type === 'ORDER' ? 'Ordena las palabras' : ex.type === 'MATCH' ? 'Forma las parejas' : 'Elige una respuesta'}</button></div>`;
-  show(`${R.auroraHTML()}<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}${pressureBlock}${R.comboMeterHTML(session.combo)}<div class="kl-lesson-body">${session.memory || textMode ? '' : companion}${tip}${apoyo}<div class="kl-challenge">${R.exerciseHTML(ex, { ...session.ui, textMode: textMode || session.ui.usedText })}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
+  show(`${R.auroraHTML()}<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}${pressureBlock}${R.comboMeterHTML(session.combo)}<div class="kl-lesson-body">${session.memory || textMode ? '' : companion}${teach ? '' : tip}${apoyo}<div class="kl-challenge">${R.exerciseHTML(ex, { ...session.ui, textMode: textMode || session.ui.usedText })}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
   paintAvg();
   if (secs) { session.bonusSecs = 0; startPressure(secs); } else stopPressure();
   if (feedback) root.querySelector('[data-action="next"]')?.focus({ preventScroll: true });
@@ -371,11 +371,18 @@ function speakPrompt(rate = 0.95, btn) {
 function playExplanation(btn) {
   const lessonId = btn.dataset.lesson;
   const entry = lessonById.get(lessonId); if (!entry) return;
-  btn.textContent = 'Cargando audio…';
+  const compact = btn.closest('.kl-teach-head');
+  if (compact) btn.setAttribute('aria-busy', 'true');
+  else btn.textContent = 'Cargando audio…';
   speak(window, explanationText(entry.lesson), {
     lang: 'es-ES', file: `./assets/voz/${lessonId}.mp3`, controlsAfter: btn, onUnavailable: showVoiceWarning,
   }).then(ok => {
-    btn.textContent = ok ? 'Volver a escuchar la explicación' : 'Reintentar la explicación';
+    const label = ok ? 'Volver a escuchar la explicación' : 'Reintentar la explicación';
+    if (compact) {
+      btn.removeAttribute('aria-busy');
+      btn.setAttribute('aria-label', label);
+      btn.innerHTML = icon('speaker') + (ok ? ' Repetir' : ' Reintentar');
+    } else btn.textContent = label;
   });
 }
 

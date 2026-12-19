@@ -1,0 +1,55 @@
+{
+  "task": "20261219-codex-lingo-conciliar-739b",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/lingo-conciliar-739b",
+  "base": "32bc593afefe96bb3024cc09f8af8ff64c12286e",
+  "summary": "Conciliar el trabajo del chat con main. Recuperar la explicación de voz oculta al enseñar en KeloLingo.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/lingo/index.html",
+    "site/lingo/juice.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo-audio.py",
+    "tests/kelolingo-voice.py",
+    "docs/agent-ledger/entries/20261219-codex-lingo-conciliar-739b/"
+  ],
+  "changes": [
+    "5f9ad7a0. Explicación integrada y probada. Publicación solicitada expresamente."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "python tests/kelolingo-voice.py",
+      "result": "PASS",
+      "evidence": "Explicación normal y repetida, frase lenta y normal en Chromium y WebKit"
+    },
+    {
+      "command": "python tests/kelolingo-audio.py",
+      "result": "PASS",
+      "evidence": "Efectos y silencio"
+    },
+    {
+      "command": "node --test tests/kelolingo*.test.mjs",
+      "result": "FAIL",
+      "evidence": "54 pasan y 5 fallan también en main antes del cambio"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Cierre histórico no válido en main"
+    }
+  ],
+  "blockers": [
+    "Registro previo 20261206-muse-academy-cinematic-english-05/0002 y cinco incidencias históricas de las pruebas de KeloLingo"
+  ],
+  "related": [],
+  "next": "Verificar despliegue. Registro anterior y pruebas históricas requieren seguimiento independiente.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-19T12:54:06.526Z",
+  "previous": "24d7f945f41c96dd3f51cb57ff633492684531c3600fc47854413ab106105e01"
+}

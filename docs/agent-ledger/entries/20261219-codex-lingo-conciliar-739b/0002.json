@@ -1,0 +1,30 @@
+{
+  "task": "20261219-codex-lingo-conciliar-739b",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/lingo-conciliar-739b",
+  "base": "32bc593afefe96bb3024cc09f8af8ff64c12286e",
+  "summary": "Conciliar el trabajo del chat con main. Recuperar la explicación de voz oculta al enseñar en KeloLingo.",
+  "paths": [
+    "site/lingo/index.html",
+    "site/lingo/juice.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo-audio.py",
+    "tests/kelolingo-voice.py",
+    "docs/agent-ledger/entries/20261219-codex-lingo-conciliar-739b/"
+  ],
+  "changes": [
+    "Recuperado Oír y Repetir en Primero aprende con voces existentes y ajustadas pruebas al primer ejercicio sin corazones."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar aplicación pública tras la integración.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-19T12:53:41.801Z",
+  "previous": "8d48f80bbd72fd674f82f54cb23c1f5b597f80d60372f46810cdc1977f70e728"
+}
