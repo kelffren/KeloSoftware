@@ -1,0 +1,25 @@
+{
+  "task": "20261219-codex-lecciones-audio-d781",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/lecciones-audio-d781",
+  "base": "5b884e6ca32abcf56424f6e10b7fa7b9d076a8b7",
+  "summary": "Evitar precarga de efectos al cambiar de página en WebKit.",
+  "paths": [
+    "site/aprende/",
+    "tests/",
+    "docs/",
+    "scripts/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-19T14:19:44.276Z",
+  "previous": null
+}
