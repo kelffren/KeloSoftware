@@ -45,8 +45,10 @@ with sync_playwright() as pw:
             loc('.bank').get_by_text(text,exact=True).tap()
         loc('.feedback.good').wait_for()
     p.goto(base+catalog[0]['slug']+'/')
-    tap('button.listen')
+    tap('.intro')
     p.wait_for_function('voices>0')
+    tap('button.listen')
+    p.wait_for_function('voices>1')
     tap('.rate')
     tap('.clue')
     loc('p.clue').wait_for()
@@ -67,34 +69,31 @@ with sync_playwright() as pw:
                 n=p.evaluate("slug=>JSON.parse(localStorage.getItem('kelo-lecciones-v1'))[slug].queue[5]",l['slug'])
             else:n=step
             if step==1:
-                assert loc('.place svg').bounding_box()['width']<=18
-                assert loc('button.listen svg').bounding_box()['width']>=44
+                assert loc('button.listen').bounding_box()['height']>=44
                 tap('button.listen')
                 p.wait_for_function('voices>0')
             if i==0 and step in [1,2]:shot(kind)
             answer(l['lines'][n],kind)
             if i==0 and step==0:shot('correct')
-            tap('.actions .gold')
+            tap('.actions .primary')
         loc('.result').wait_for()
         print(l['slug'],'OK',flush=True)
         if not i:
             shot('result')
             tap('.result .secondary')
             answer(l['lines'][0],'gap')
-            tap('.actions .gold')
-        tap('.result .gold')
-    loc('.scene').wait_for()
-    assert 'modo=mezcla' in p.url
-    shot('mix')
-    deck=[line for l in catalog for line in l['lines']]
-    for i in range(6):
-        loc('.card.gap').wait_for()
-        meaning=loc('.prompt p').inner_text()
-        answer(next(line for line in deck if line[1]==meaning),'gap')
-        tap('.actions .gold')
-    tap('.result .gold')
+            tap('.actions .primary')
+        tap('.result .primary')
+        loc('dialog a.primary').wait_for()
+        assert 'desde=lecciones' in loc('dialog a.primary').get_attribute('href')
+        if not i:
+            shot('offer')
+            tap('dialog a.primary')
+            p.locator('#lx-sheet-title').wait_for()
+        if i+1<len(catalog):
+            p.goto(base+catalog[i+1]['slug']+'/')
+    p.goto(base+'kelo-lecciones/?modo=mezcla')
     loc('.card.gap').wait_for()
-    assert loc('.count').inner_text()=='1 de 6'
     tap('.tool')
     assert loc('dialog .route').count()==len(catalog)
     tap('dialog .route')

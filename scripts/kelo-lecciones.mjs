@@ -11,6 +11,8 @@ for(const item of lessons){
  if(!/^[a-z0-9-]+$/.test(slug)||seen.has(slug)||lines.length<6||options.length<2)throw Error(slug);
  seen.add(slug);
  await access(base+'/kelo-lecciones/'+art);
+ if(!item.intro)throw Error('Explicación pendiente '+slug);
+ await access(base+'/kelo-lecciones/audio/'+slug+'-intro.mp3');
  for(const [i,[en,es,word,why]] of lines.entries()){
    if(!options.includes(word)||!en.toLowerCase().split(' ').includes(word)||!es||!why)throw Error(slug+' '+i);
    await access(base+'/kelo-lecciones/audio/'+slug+'-'+i+'.mp3');
