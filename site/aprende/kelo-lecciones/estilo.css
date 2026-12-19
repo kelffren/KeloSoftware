@@ -84,3 +84,14 @@ dialog input{width:100%;padding:10px}
  .tray button,.primary,.prize,.right,mark{animation:pop .3s cubic-bezier(.3,1.7,.5,1)}
  .talking svg,.playing button.listen{animation:pop .55s alternate infinite}
 }
+
+/* Barra Cambridge: horas del nivel, progreso de ESTA lección y tiempo activo */
+.cambridge{background:white;border:1px solid #e5dfd6;border-radius:21px;box-shadow:0 6px 16px #54310d09;padding:13px 15px;margin-bottom:10px}
+.cb-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.cb-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#195999}
+.cb-hours{font-size:26px;font-weight:850;letter-spacing:-.02em;color:#172f54;white-space:nowrap}
+.cb-track{height:12px;background:#e5ded3;border-radius:10px;margin:10px 0 8px;overflow:hidden}
+.cb-track i{display:block;height:100%;background:#a91739;border-radius:10px;transition:width .4s ease}
+.cb-text{font-size:13px;color:#455973}
+.cb-text b{color:#172f54}
+@media(max-width:355px){.cb-hours{font-size:22px}.cb-label{font-size:10px}}

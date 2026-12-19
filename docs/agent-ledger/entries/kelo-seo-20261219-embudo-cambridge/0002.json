@@ -1,0 +1,21 @@
+{
+  "task": "kelo-seo-20261219-embudo-cambridge",
+  "agent": "muse",
+  "branch": "seo/plantilla-in-vs-on-embudo",
+  "seq": 2,
+  "time": "2026-12-19T10:52:34.928436-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Embudo aplicado: barra grande A1 Tiempo para ser A1 segun Cambridge 90-100 h con progreso real de la leccion (practica + tiempo activo visible, guardado local), pantalla Siguiente clase con puerta Suscripcion proximamente (aviso por trailer/Instagram, sin pago activo) y puerta Gratis (codigo escondido en video de YouTube @keloenglish), cierre con enlace a YouTube. Video de la leccion embebido: BLOQUEADO, no existe asset propio verificable de IN vs ON (solo el reel original de Rozzy, de terceros).",
+  "changes": [
+    "site/aprende/in-vs-on-en-ingles/index.html",
+    "site/aprende/kelo-lecciones/juego.mjs",
+    "site/aprende/kelo-lecciones/estilo.css"
+  ],
+  "tests": [
+    "node --check juego.mjs OK",
+    "Chromium headless (CDP): quiz completo 6/6 a la primera, barra Cambridge visible en primera pantalla y al completar, dialogo Siguiente clase con ambas puertas y enlaces verificados, estado local con activeSec y complete",
+    "capturas locales miradas: primera pantalla, leccion completa y dialogo, sin solapes ni cortes"
+  ],
+  "next": "Verificar en vivo tras el despliegue de Pages y reusar la barra/panel en cada leccion nueva del embudo"
+}

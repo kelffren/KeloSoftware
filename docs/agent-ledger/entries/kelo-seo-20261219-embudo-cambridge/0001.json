@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261219-embudo-cambridge",
+  "agent": "muse",
+  "branch": "seo/plantilla-in-vs-on-embudo",
+  "seq": 1,
+  "time": "2026-12-19T10:52:34.928436-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Aplicar embudo KELO 2026-12-19 sobre la plantilla oficial de leccion: barra Cambridge A1, Siguiente clase con dos puertas y cierre a YouTube",
+  "changes": [],
+  "tests": [],
+  "next": "Editar juego/estilo de Kelo Lecciones y bloque estatico en la pagina IN vs ON; verificar quiz 6/6 en Chromium y mergear"
+}
