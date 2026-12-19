@@ -605,3 +605,11 @@ h2+ol li{margin:.5rem 0;line-height:1.55}
    lector vino a guardar; solo CSS. */
 h3+p{line-height:1.6}
 @media(prefers-reduced-motion:reduce){h3+p{transition:none}}
+
+/* Pasada de diseno 46 (2026-12-19): la lista de lecciones
+   relacionadas se lee con aire —interlineado comodo en cada
+   enlace—, como los "sigue aprendiendo" de BBC Learning
+   English/Babbel: el siguiente paso se elige de un vistazo;
+   solo CSS. */
+.relacionadas li{line-height:1.6}
+@media(prefers-reduced-motion:reduce){.relacionadas li{transition:none}}
