@@ -434,3 +434,54 @@ body:has(.gm30-player) #content{max-width:540px;margin:auto}
  @keyframes gm-turn-meter{from{transform:scaleX(0)}to{transform:scaleX(1)}}
  @keyframes gm-turn-pulse{0%,80%,100%{translate:0 0}90%{translate:0 -3px}}
 }
+
+/* Controles táctiles: profundidad, foco y retorno del botón. */
+:is(.gm30-player,.gm-espacio,.gme-sheet) :is(button,summary){
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  -webkit-user-select:none;user-select:none
+}
+:is(.gm30-player,.gm-espacio,.gme-sheet) :is(button,summary):focus-visible{
+  outline:3px solid #3288df;outline-offset:3px
+}
+.gm30-player .gm-turn .gm-turn-answer{
+  border:2px solid #accbea;border-radius:18px;min-height:58px;
+  font-weight:800;letter-spacing:-.02em;box-shadow:0 5px #90b3dc,inset 0 3px #fff9
+}
+.gm30-player .gm-turn .gm-turn-answer.hit{border-color:#39bd8b;box-shadow:0 4px #15996d}
+.gm30-player .gm-turn .gm-turn-answer.miss{border-color:#ee8e97;box-shadow:0 4px #cf5268}
+.gm30-player .gm-turn .gm-turn-answer:not(:disabled){background:linear-gradient(#fff,#f8fbff)}
+.gm-study .gm30-card :is(.gm30-option,.gm30-block,.gm30-slow):not(.now,.wrong,.right,:disabled){
+  border-width:2px;box-shadow:0 4px #ced8e5;border-radius:16px
+}
+.gm-study .gm30-card .gm30-listen:not(:disabled){
+  background:linear-gradient(#ffe5a7,#ffd371);border:2px solid #f7c355;
+  box-shadow:0 4px #dc9e32,inset 0 2px #fff7;border-radius:16px
+}
+.gm30-player .gm30-cta:not(.gm30-quiet-rescue,.gm-finish-back,:disabled),
+.gm-study .gm30-rec:not(:disabled,.recording),.gm-espacio :is(.gme-continue,.gme-start):not(:disabled){
+  min-height:56px;padding:12px 14px;font-weight:800;letter-spacing:-.01em;border-radius:18px;
+  color:white;background:linear-gradient(#d42c4d,#b41438);border:1px solid #af1637;
+  box-shadow:0 5px #80112b,inset 0 2px #ffffff42
+}
+.gm-study .gm30-card .gm30-option.right::before{content:"✓";background:#0e895f;color:white}
+.gm-study .gm30-card .gm30-option.wrong::before{content:"×";background:#be2d48;color:white}
+.gm-study .gm30-card .gm30-block.now{border-width:2px;box-shadow:0 4px #639edd}
+.gm-study .gm-turn{position:relative}
+@media(prefers-reduced-motion:no-preference){
+ :is(.gm30-player,.gm-espacio,.gme-sheet) button{
+   transition:transform .16s cubic-bezier(.18,1.55,.42,1),box-shadow .14s,filter .12s,background-color .16s
+ }
+ .gm30-player .gm-turn .gm-turn-answer.hit{animation:gm-stamp .28s ease-out}
+ .gm30-player .gm-turn .gm-turn-answer.miss{animation:gm-nudge .25s ease-out}
+ @keyframes gm-stamp{40%{transform:translateY(-4px) scale(1.04)}75%{transform:translateY(1px) scale(.99)}}
+ @keyframes gm-nudge{25%,75%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+ :is(.gm30-player,.gm-espacio,.gme-sheet) button:active:not(:disabled){
+   transform:translateY(4px) scale(.985)!important;translate:none!important;
+   transition-duration:35ms;box-shadow:inset 0 2px 3px #14254118!important;filter:brightness(.97)
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ :is(.gm30-player,.gm-espacio,.gme-sheet) button:active:not(:disabled){
+   transform:none!important;filter:brightness(.9);box-shadow:none!important
+ }
+}

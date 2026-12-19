@@ -9,7 +9,7 @@ import {el,button as btn,icon,artImage,celebrate} from './ui.mjs';
 import {COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
 import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeDay,personalizeText,routeStreak,readActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-2';
-import {sfx, setEffects, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=cine5';
+import {sfx, wireCourseButtons, setEffects, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=madera6';
 export {leaveCourseAudio};
 
 
@@ -498,7 +498,7 @@ function practiceGame(phrases,play,hear,stop,voiceEnabled,entry){
 export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue,entry='day'}){
   const data=gmePaso2Data(day,storage?readPlan(storage).profile:null);
   const flip=day%2===0; /* Kelffren alterna de lado día a día (Día 2 aprobado: izquierda) */
-  const page=el('div',undefined,'gm-course gm-espacio gme-lesson');box.append(page);
+  const page=el('div',undefined,'gm-course gm-espacio gme-lesson');box.append(page);wireCourseButtons(page);
   let voiceOn=true;
   warmEffects();
   sfx('select');
@@ -627,7 +627,7 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
   const plan30d=readPlan(storage), cur=currentDay(plan30d);
   const doneDays=Object.values(plan30d.days).filter(x=>x?.done).length;
   const due=dueCards(plan30d,Math.min(cur,30));
-  const page=el('div',undefined,'gm-course gm-espacio');box.append(page);
+  const page=el('div',undefined,'gm-course gm-espacio');box.append(page);wireCourseButtons(page);
   const scrollToId=(id,openIt)=>{const n=page.querySelector('#'+id);if(!n)return;if(openIt&&n.tagName==='DETAILS')n.open=true;n.scrollIntoView({behavior:'smooth',block:'start'})};
   let mapEl=null;
   const hideMap=()=>{sfx('clickNav');mapEl?.remove();mapEl=null;[...page.children].forEach(c=>c.style.display='');document.querySelector('#scroll')?.scrollTo(0,0)};

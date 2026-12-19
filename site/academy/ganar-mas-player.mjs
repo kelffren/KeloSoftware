@@ -18,13 +18,13 @@
 // ObjectURL local y las métricas se calculan con WebAudio en el propio equipo.
 // Los clips del curso comparten reproductor con Paso 2 y con el narrador.
 import { wordTurns, exampleTurns, voiceTurns } from './ganar-mas-turnos.mjs?v=pulso1';
-import { courseVoice, stopCourseVoice, prepareMic, warmEffects, setEffects, sfx } from './ganar-mas-audio.mjs?v=cine5';
+import { courseVoice, stopCourseVoice, prepareMic, warmEffects, setEffects, sfx, wireCourseButtons } from './ganar-mas-audio.mjs?v=madera6';
 import { el, button as btn, icon, celebrate, countUp } from './ui.mjs';
 import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, recordRouteActivity, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=escena-premium-1';
 import { EPISODES, THEMES, STEP_SCENE, KELFFREN, SCRIPT, LOCATIONS, shortWho, tipFor, actOf, characterArt, protagonistArt, setArt, speakerFor } from './ganar-mas-cine.mjs?v=escena-premium-2';
 import { createKelffrenScene } from '../assets/kelffren-escena/scene-player.mjs';
-import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=cine5';
+import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=madera6';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -81,6 +81,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const every = (fn, ms) => { const t = setInterval(fn, ms); timers.add(t); return t; };
 
   const root = el('div', undefined, 'gm30-player');
+  wireCourseButtons(root);
   /* Presentación (UI profesional): los botones de audio muestran estado cargando mientras suena la frase. */
   root.addEventListener('click', e => {
     const b = e.target.closest?.('.gm30-listen,.gm30-slow');
@@ -252,16 +253,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (event.target.matches('audio[controls]')) { narrator.cancel(); stopCourseVoice(); }
   }, true);
   root.addEventListener('pointerdown', () => narrator.unlock(), { once: true });
-  /* WOW 4/100 escena viva: campanita de verdad al abrir la escena (tienda/deli), suena en tu primer toque */
-  if (['tienda', 'deli'].includes(loc0.ambience)) { const bell = el('span', '🔔', 'gm-door-bell'); bell.setAttribute('aria-hidden', 'true'); frame.append(bell); later(() => bell.remove(), 2600); }
-  root.addEventListener('pointerdown', () => { if (!['tienda', 'deli'].includes(loc0.ambience)) return;
-    try { if (storage.getItem('kelo-ganar-mas-cine-sound') === 'off') return;
-      const AC = globalThis.AudioContext || globalThis.webkitAudioContext; const ctx = new AC(); ctx.resume?.();
-      [1568, 2093].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; o.type = 'sine';
-        const t0 = ctx.currentTime + i * 0.16; g.gain.setValueAtTime(0.0001, t0);
-        g.gain.exponentialRampToValueAtTime(0.055, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.1);
-        o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + 1.2); });
-      setTimeout(() => { try { ctx.close(); } catch {} }, 1800); } catch {} }, { once: true });
+  /* WOW 4/100 escena viva: campanita grabada al entrar en la tienda o el deli */
+  if (['tienda', 'deli'].includes(loc0.ambience)) { if (mode !== 'resume') sfx('gem'); const bell = el('span', '🔔', 'gm-door-bell'); bell.setAttribute('aria-hidden', 'true'); frame.append(bell); later(() => bell.remove(), 2600); }
   const body = el('div', undefined, 'gm30-body'); root.append(body);
   /* Cámara, reacción de Kelffren y háptica suave: el lenguaje de la serie. */
   const CAMERAS = ['open', 'scene', 'freeze', 'freeze', 'soft', 'turn', 'practice', 'decide', 'exam', 'credits'];
@@ -555,7 +548,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         [['es', 'Examen sin apuntes, pero sin sorpresas: todo esto ya te lo expliqué. ' + tipFor('animo', d.n + 2)]],
         [['es', 'Episodio ganado. Mira tus créditos, protagonista.']],
       ][stepIdx];
-    if (explainSegs !== 'defer') narrator.explain(explainSegs || defaultExplain); else mentorBubble.textContent = 'Empieza la escena: escúchala completa con subtítulos. Cuando el letrero diga TÚ, esa frase pronto será tuya.';
+    if (explainSegs !== 'defer') narrator.explain(explainSegs || defaultExplain);
     react(stepIdx === 0 ? 'saluda' : scene.face === 'celebra' ? 'celebra' : scene.face === 'piensa' || scene.face === 'concentrado' || scene.face === 'determinado' ? 'piensa' : 'idle');
     const label = el('p', kicker, 'gm30-kicker');
     const heading = el('h2', title, 'gm30-title');
@@ -771,8 +764,9 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           dots[index].className = 'won';
           panel.dataset.state = 'won';
           status.textContent = '¡Bien! ' + turn.answer;
-          sfx('kelo.sfx.correct');
-          buzz(10);
+          const final = index + 1 === turns.length;
+          sfx(final ? 'streak' : 'kelo.sfx.correct');
+          buzz(final ? [12, 35, 12] : 10);
           index++;
           if (index < turns.length) {
             later(() => draw(focus || option === document.activeElement), 380);
@@ -781,6 +775,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
             next.classList.add('gm-beat-ready');
             panel.classList.add('complete');
             prompt.textContent = '¡Ronda completa!';
+            if (!reduced()) celebrate(panel, {pieces: 12});
             status.textContent = '';
             clue.remove();
             choices.remove();
@@ -829,8 +824,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const falta = el('p', 'Te faltan ' + d.phrases.length + ' frases por oír: toca Reproducir escena, o Escuchar / Más lento en cada frase. Al oírlas todas se abre el avance.', 'gm30-note'); // ciclo 31: avance bloqueado siempre explicado
     falta.setAttribute('role', 'status');
     card.append(list, falta, go);
-    let playing = false, fromLine = 0, playToken = 0, exploring = false;
-    pauseForObject = () => { exploring = true; pauseScene(); hideSubs(); };
+    let playing = false, fromLine = 0, playToken = 0;
+    pauseForObject = () => { pauseScene(); hideSubs(); };
     // El marco permanece quieto para que la cámara nunca desplace los botones.
     const controlsBar = el('div', undefined, 'gm-director');
     controlsBar.setAttribute('role','group');
@@ -875,7 +870,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     };
     frame.onpointercancel = () => { finger = null; };
     clearDirector = () => {
-      controlsBar.remove();
+      controlsBar.remove(); go.remove();
       frame.onpointerdown = frame.onpointerup = frame.onpointercancel = null;
       delete stage.dataset.shot;
       stageBg.classList.remove('gm-parallax-touch');
@@ -887,7 +882,12 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       goSpan.textContent = goLabel + ' (' + heard.size + '/' + d.phrases.length + ')';
       const quedan = d.phrases.length - heard.size;
       falta.textContent = quedan > 0 ? 'Te falta' + (quedan === 1 ? '' : 'n') + ' ' + quedan + ' frase' + (quedan === 1 ? '' : 's') + ' por oír: toca Seguir escena, o Escuchar / Más lento en la que falta.' : 'Escena completa oída: ya puedes desarmarla pieza por pieza.';
-      if (heard.size >= d.phrases.length) { go.disabled = false; go.classList.remove('is-off'); }
+      if (heard.size >= d.phrases.length && go.disabled) {
+        go.disabled = false;
+        go.classList.remove('is-off');
+        go.classList.add('gm-beat-ready');
+        if (!playing) controlsBar.after(go);
+      }
     }
     async function playLine(i, rate = 1) {
       position = i;
@@ -923,7 +923,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     function pauseScene() { if (!playing) return; playing = false; playToken++; paintPlay(); stopCourseVoice(); }
     function stopScene() { pauseScene(); stopCourseVoice(); hideSubs(); }
     paintPlay();
-    later(async () => { if (disposed || playing || heard.size || exploring) return; if (narrator.enabled && narrator.unlocked) await Promise.race([narrator.explain([['es', 'Empieza la escena: escúchala completa con subtítulos. Cuando el letrero diga TÚ, esa frase pronto será tuya.']]), new Promise(r => later(r, 9000))]); if (!disposed && !playing && !heard.size && !exploring && card.isConnected) playLine(0); }, 450); // explicación breve y la película arranca sola tras tu toque
+    // El toque de inicio reproduce la primera línea. El alumno decide cuándo avanzar.
+    playLine(0);
   }
 
   /* ——— Paso 3 · DECONSTRUCCIÓN (una frase por pantalla, bloques que aparecen uno a uno y se tocan) ——— */
