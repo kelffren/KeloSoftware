@@ -1,8 +1,9 @@
+import {sfx as cue,stopCourseVoice,setEffects} from './ganar-mas-audio.mjs?v=madera6';
 import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
-import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=home-1a1-1';
+import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=atenea8';
 import {myCoursesScreen} from './my-courses-ui.mjs';
-import {juegosScreen} from './juegos.mjs';
+import {juegosScreen} from './juegos.mjs?v=atenea8';
 import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
 import {markVisit} from './flow.mjs';
 import {readCourseMeta,writeCourseMeta} from './ganar-mas-model.mjs';
@@ -78,12 +79,22 @@ const TOOLS=[
 ];
 const nav=$('#nav'),menu=$('#menu'),meBtn=$('#me'),bell=$('#bell'),bellDot=el('span',undefined,'bell-dot');
 bell.append(icon('bell',24),bellDot);bellDot.hidden=true;
+// Una respuesta por gesto. La voz de la lección y los efectos se controlan por separado.
+function menuSound(name) {
+ if (!isMuted(storage)) cue(name);
+}
+document.addEventListener('click',event=>{
+ const target=event.target.closest?.('button,a,summary');
+ if(!target || target.disabled)return;
+ if(target.matches('.hm1-cta,.hm1-node,.cp-cta,.cp-row,.jg-mode,.jg-actions .primary,.ap-start'))menuSound('select');
+ else if(target.matches('.hm1-stat,.ap-filters button,.ap-details summary,.hm-menu-btn,#me,#bell,.menu-item'))menuSound('press');
+},true);
 let wheelSync=false;
 const wheel=mountNavigationWheel(nav,{
-  items:WHEEL_SECTIONS,
+  items:WHEEL_SECTIONS,sideDeg:14,radius:430,
   renderIcon:item=>icon(item.icon,26),
   initialId:WHEEL_OF[view]||'discover',
-  onSelect:id=>{if(id===view)return;sfx('kelo.sfx.tap');wheelSync=true;navigated=true;show(id);wheelSync=false},
+  onSelect:id=>{if(id===view)return;menuSound('tab');wheelSync=true;navigated=true;show(id);wheelSync=false},
   onReselect:id=>{if(view!==id){show(id);return}scroller.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},
 });
 const menuHead=el('div',undefined,'menu-head'),menuTools=el('div',undefined,'menu-tools');
@@ -98,13 +109,16 @@ const callCopy=el('span',undefined,'menu-copy');callCopy.append(el('strong','KEL
 callLink.append(icon('messages-square',18),callCopy);menuTools.append(callLink);
 menu.append(menuHead,el('p','Modo invitado · tu progreso se guarda solo en este navegador; no guardes datos privados. Sin cuenta ni pago.','menu-note'),menuTools);
 if(window.parent===window){const a=el('a','Volver a KELO','menu-back');a.href='../';menu.append(a)}else document.documentElement.classList.add('embedded');
-function openMenu(){menu.hidden=false;meBtn.setAttribute('aria-expanded','true');menu.classList.remove('kelo-motion-pop-in');requestAnimationFrame(()=>menu.classList.add('kelo-motion-pop-in'))}
-function closeMenu(){if(menu.hidden)return;menu.hidden=true;meBtn.setAttribute('aria-expanded','false')}
-meBtn.onclick=e=>{e.stopPropagation();menu.hidden?openMenu():closeMenu()};
+const menuButton=$('.hm-menu-btn');
+menuButton.setAttribute('aria-controls','menu');
+menuButton.setAttribute('aria-expanded','false');
+function openMenu(){menuButton.setAttribute('aria-expanded','true');menu.hidden=false;meBtn.setAttribute('aria-expanded','true');menu.classList.remove('kelo-motion-pop-in');requestAnimationFrame(()=>menu.classList.add('kelo-motion-pop-in'))}
+function closeMenu(){if(menu.hidden)return;menuButton.setAttribute('aria-expanded','false');menu.hidden=true;meBtn.setAttribute('aria-expanded','false')}
+menuButton.onclick=meBtn.onclick=e=>{e.stopPropagation();menu.hidden?openMenu():closeMenu()};
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!meBtn.contains(e.target))closeMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();meBtn.focus()}});
 bell.onclick=()=>show('review');
-const lockTabs=on=>{wheel.lock(on);for(const b of [meBtn,bell])b.disabled=on};
+const lockTabs=on=>{wheel.lock(on);for(const b of [meBtn,menuButton,bell])b.disabled=on};
 let navigated=false;
 
 function persist(s){for(const key of ['courses','mine','discover'])kept.delete(key);if(!store.save(s))status.textContent='No se pudo guardar el progreso; seguirá disponible durante esta sesión.'}
@@ -123,14 +137,18 @@ function show(name){
  view=name;active=null;closeMenu();try{if(SECTIONS.some(item=>item.id===name))sessionStorage.setItem('kelo.academy.view',name)}catch{}render();if(!wheelSync&&SECTIONS.some(item=>item.id===name))wheel.setActive(WHEEL_OF[name]||'discover',{animate:true,silent:true})}
 let disposeCinema;
 function clear(){
+ if(box.querySelector('.hm1-phrase.is-speaking'))stopCourseVoice('home');
  gmTok++;
- if(box.querySelector('.gm-course,.gm30-player'))gmUiMod?.leaveCourseAudio();
+ if(box.querySelector('.gm-course,.gm30-player')){
+   gmUiMod?.leaveCourseAudio();
+   for(const section of ['discover','courses','mine'])kept.delete(section);
+ }
  const keptNode=box.querySelector(':scope > .ac-keep');
  if(keptNode?.dataset.keep){keptNode.dataset.scroll=String(scroller.scrollTop);kept.set(keptNode.dataset.keep,keptNode);}
  disposeCinema?.();disposeCinema=null;scroller.classList.remove('knw-fill');box.replaceChildren();
 }
 function top(){scroller.scrollTo({top:0,behavior:'auto'})}
-const KEEP=new Set(['discover','courses','library','mine','lingo','tiktok','timerush','wordrush']);
+const KEEP=new Set(['discover','courses','mine','library','lingo','tiktok','timerush','wordrush']);
 const kept=new Map();
 function showKept(name){
  const node=kept.get(name);
@@ -158,6 +176,8 @@ function avatarNode(size){
  return profile?.name?avatar(profile.name,{size}):guestAvatar(size);
 }
 function paintMe(stats){
+ const portrait=nav.querySelector('[data-knw-item="mine"] .knw-ico');
+ if(portrait&&profile)portrait.replaceChildren(avatarNode(30));
  meBtn.replaceChildren(avatarNode(38));meBtn.setAttribute('aria-label',(profile?.name?profile.name+' · ':'')+'Perfil y herramientas');
  const text=el('div',undefined,'menu-who');text.append(el('strong',profile?.name||'Invitado KELO'),el('span','Nivel '+stats.level,'muted'),progressBar(levelProgress(stats),{label:'Progreso al siguiente nivel'}));
  menuHead.replaceChildren(avatarNode(44),text);
@@ -221,20 +241,41 @@ function openGanarMasDay(dayN,mode='day'){clear();view='discover';markNav();whee
   disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas,onNext:(n)=>openGanarMasDay(n),onReview:(n)=>openGanarMasDay(n,'review')});top()})}
 
 function mine(state,stats){
- box.append(el('h1','Mi aprendizaje','ac-title'),el('p','Lo que ya empezaste. Solo en este navegador.','ac-lead'));
+ box.append(el('h1','Mi aprendizaje','ac-title'),el('p','Progreso guardado en este navegador.','ac-lead'));
  const due=stats.due.length+stats.phrasesDue.length;
- const level=el('section',undefined,'ac-continue is-compact');
+ const level=el('section',undefined,'ap-level');
  const text=el('div',undefined,'ac-continue-text');
- text.append(el('span','Nivel '+stats.level,'ac-eyebrow'),el('h3',stats.xp+' XP'),el('p',stats.passed+' lecciones dominadas · '+stats.completed+' rutas completas','ac-sub'));
- level.append(text,progressBar(levelProgress(stats),{label:'Progreso al siguiente nivel'}));
- box.append(block('Nivel','Un contador. No es un certificado.',level));
+ text.append(el('span','Nivel '+stats.level,'ac-eyebrow'),el('h3',stats.xp+' XP'));
+ level.append(text,el('p',stats.passed+' lecciones dominadas · '+stats.completed+' rutas completas','ac-sub'),progressBar(levelProgress(stats),{label:'Progreso al siguiente nivel'}));
+ level.append(el('p','Te faltan '+(50-stats.xp%50)+' XP para el nivel '+(stats.level+1)));
+ const start=btn(due?'Repasar ahora':'Ir a mi clase',()=>due?show('review'):openGanarMas(),'ap-start');
+ level.append(start);
+ box.append(level);
  const facts=listRows([
   infoRow('Academy',stats.academyXp+' XP'),
   infoRow('Entrenamiento',stats.learnXp+' XP'),
   infoRow('Lecciones',stats.passed+' dominadas'),
   infoRow('Rutas',stats.completed+' completas'),
  ]);
- box.append(block('El número','Academy y entrenamiento van juntos.',facts));
+ const breakdown=el('details',undefined,'ap-details');
+ breakdown.append(el('summary','Ver mis puntos por actividad'),facts);
+ const effects=btn(undefined,()=>{
+   const enabled=effects.getAttribute('aria-checked')!=='true';
+   try{storage.setItem('kelo-ganar-mas-cine-sound',enabled?'on':'off')}catch{}
+   setEffects(enabled);
+   paintEffects(enabled);
+   if(enabled)menuSound('release');
+ },'ap-effects');
+ effects.setAttribute('role','switch');
+ effects.setAttribute('aria-label','Efectos de sonido');
+ function paintEffects(enabled){
+   effects.setAttribute('aria-checked',String(enabled));
+   effects.replaceChildren(icon('volume-2',20),el('span','Efectos de sonido'),el('strong',enabled?'Sí':'No'));
+ }
+ let enabled=true;
+ try{enabled=storage.getItem('kelo-ganar-mas-cine-sound')!=='off'}catch{}
+ paintEffects(enabled);
+ box.append(breakdown,effects);
  const practice=el('div');mountVisualPractice(practice,storage);
  box.append(block('Práctica','Una imagen. Tres palabras.',practice));
  if(due)box.append(block('Hoy',due+(due===1?' repaso pendiente':' repasos pendientes'),listRows([goRow('Abrir repaso','Frases y lecciones que tocan',()=>show('review'))])));
@@ -393,6 +434,7 @@ function preloadGame(id,src,title,extra=''){
 function render(){
  const state=store.get(), stats=learningStats(state,courses);paintMe(stats);markNav();
  clear();
+ if(['discover','mine','courses','juegos'].includes(view))document.body.classList.add('ac-home-muestra');
  if(KEEP.has(view)&&showKept(view))return;
  if(view==='lingo'){scroller.classList.add('knw-fill');lingoScreen(box,storage);}
  else if(view==='tiktok')keloTok();

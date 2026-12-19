@@ -155,3 +155,5 @@ El alumno puede abrir los retos desde Repaso sin esperar tareas vencidas. Se con
 - 2026-12-19 · Conciliación de KeloLingo. Recuperación del audio de explicación para quien empieza la lección. Valor indirecto esperado en el inicio y finalización de la primera práctica. Sin nuevo coste ni cobro. Reutiliza los MP3. Riesgo de solapamiento comprobado con capturas de 320 y 390 px. Pendiente verificación pública.
 
 - 2026-12-19 · Academy · Quienes practican en móvil pueden devolver una ficha sin reiniciar. La hipótesis es que completarían más ejercicios tras fallar. Medir el porcentaje que llega a la decisión tras el primer fallo. Vigilar la confusión entre fichas usadas y disponibles. Sin coste adicional de contenido.
+
+- 2026-12-19 · Academy #772 · Para alumnos de móvil, escuchar la frase del día y revelar su significado puede facilitar la entrada en clase. Medir la proporción que empieza después de escucharla y el retorno al día siguiente. Reutiliza recursos propios. Evitar exceso de sonido mediante el interruptor de Perfil y comprobar en iPhone.

@@ -1,3 +1,4 @@
+import {courseVoice,stopCourseVoice} from './ganar-mas-audio.mjs?v=madera6';
 // «Explorar» screen of KELO Academy, built to the iPhone mockup (t55u): title, search pill with filters, «Continúa
 // aprendiendo» card (since t66u: the single «Inglés para Ganar Más» card), category chips and a 2–4 column course grid with 3D art. Data: real catalog + real local progress.
 import {el,button as btn,icon} from './ui.mjs';
@@ -7,7 +8,7 @@ import {COURSE} from '../lingo/content.mjs';
 import {lessonStates,loadState} from '../lingo/engine.mjs';
 import {lingoContinue,chipsFor,lessonsLabel,filterCourses,courseStarted} from './explore-model.mjs';
 import {readPlan,currentDay,routeStreak,DAYS} from './ganar-mas-days.mjs?v=escena-premium-1';
-import {courseProgress as englishProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
+import {courseProgress as englishProgress,planDay,readCourseMeta} from './ganar-mas-model.mjs';
 import {suggest} from './flow.mjs';
 
 const SVG='http://www.w3.org/2000/svg';
@@ -152,15 +153,13 @@ function aplicarModo(modo){
 
 export function discoverScreen(box,{state,storage,goCourse,openGanarMas,onCourses,onLibrary,onMine,onTok,onLingo,onWords}){
   document.body.classList.add('ac-home-muestra');
-  const menuBtn=document.querySelector('.hm-menu-btn');
-  if(menuBtn&&!menuBtn.dataset.wired){menuBtn.dataset.wired='1';menuBtn.addEventListener('click',()=>document.querySelector('#me')?.click())}
   const page=el('div',undefined,'hm-home hm1');box.append(page);
   const progress=englishProgress(state);
-  let day=1;try{const meta=readCourseMeta(localStorage);if(meta.startedAt!=null)day=planDay(meta.startedAt)}catch{}
+
   let streak=0,cur=1;try{const plan=readPlan(localStorage);cur=currentDay(plan);streak=routeStreak(localStorage)}catch{/* almacenamiento privado */}
-  day=Math.min(cur,30);// «Día X de 30» = el día real de la ruta del alumno, no el calendario
+  const day=Math.min(cur,30);// «Día X de 30» = el día real de la ruta del alumno, no el calendario
   const today=DAYS[cur-1];
-  const level=day<=7?'A1':day<=14?'A2':day<=21?'B1':'B1';
+  const level=day<=7?'A1':day<=14?'A2':'B1';
   /* Fila de stats (referencia 1:1 del fundador): racha, XP, gemas y corazones
    * reales del estado de KeloLingo (kelolingo-v3); sin estado aún, los valores
    * iniciales del propio motor (gemas 20, corazones 5). La racha usa la mayor
@@ -169,8 +168,26 @@ export function discoverScreen(box,{state,storage,goCourse,openGanarMas,onCourse
   try{const ls=loadState(localStorage);xp=ls.xp||0;gems=Number.isFinite(ls.gems)?ls.gems:20;hearts=Number.isFinite(ls.hearts)?ls.hearts:5;lingoStreak=ls.streak||0}catch{/* valores iniciales */}
   const racha=Math.max(streak,lingoStreak);
   const stats=el('div',undefined,'hm1-stats');
+  const help=el('p',undefined,'ap-stat-help');
+  help.hidden=true;
+  help.id='ap-stat-help';
+  help.setAttribute('role','status');
+  const tips={
+    flame:'Tu mejor racha entre la ruta de inglés y KeloLingo. Practica hoy para mantenerla.',
+    xp:'Estos puntos son de KeloLingo. En Perfil puedes consultar tus puntos de Academy.',
+    gem:'Tus gemas de KeloLingo sirven para recargar corazones.',
+    heart:'Son tus vidas en KeloLingo. Puedes seguir practicando en el curso.'
+  };
   const stat=(name,txt,label)=>{
-    const s=el('span',undefined,'hm1-stat');s.setAttribute('aria-label',label);
+    const s=btn(undefined,()=>{
+      const open=s.getAttribute('aria-expanded')!=='true';
+      for(const item of stats.children)item.setAttribute('aria-expanded',String(open&&item===s));
+      help.hidden=!open;
+      help.textContent=open?tips[name]:'';
+    },'hm1-stat');
+    s.setAttribute('aria-label',label+', '+txt);
+    s.setAttribute('aria-expanded','false');
+    s.setAttribute('aria-controls',help.id);
     const ico=el('span',undefined,'hm1-stat-ico hm1-ico-'+name);ico.append(hm1Icon(name));
     s.append(ico,el('strong',txt));return s;
   };
@@ -180,7 +197,7 @@ export function discoverScreen(box,{state,storage,goCourse,openGanarMas,onCourse
     stat('gem',String(gems),'Gemas KELO'),
     stat('heart',String(hearts),'Corazones'),
   );
-  page.append(stats);
+  page.append(stats,help);
   /* Tarjeta héroe única: la clase de hoy y la frase que el alumno sale diciendo. */
   const hero=el('section',undefined,'hm-hero hm1-hero');
   const heroImg=el('img');heroImg.src='./assets/ganar-mas-espacio/hero-atenea-v2.webp';heroImg.alt='Estatua de Atenea entre columnas con el Empire State detrás';
@@ -189,21 +206,29 @@ export function discoverScreen(box,{state,storage,goCourse,openGanarMas,onCourse
   heroCopy.append(el('span','DÍA '+day+' DE 30 · NIVEL '+level,'hm-eyebrow'),
     el('h1','Tu clase de hoy'),
     el('p',today?today.title:'Ruta completada. Repasa cuando quieras.'));
-  const phrase='Good morning, how can I help you?';
-  const chip=btn(undefined,()=>{
+  const [phrase,meaning]=(today||DAYS[29]).phrases[0];
+  const translation=el('p',meaning,'ap-meaning');
+  translation.hidden=true;
+  translation.setAttribute('aria-live','polite');
+  const chip=btn(undefined,async()=>{
+    if(chip.classList.contains('is-speaking')){stopCourseVoice('home');return}
+    chip.classList.add('is-speaking');
+    chip.setAttribute('aria-label','Detener audio');
+    translation.hidden=false;
     try{
-      const ss=window.speechSynthesis;if(!ss)return;ss.cancel();
-      const u=new SpeechSynthesisUtterance(phrase);u.lang='en-US';u.rate=.92;
-      const v=ss.getVoices().find(x=>/^en[-_]US/i.test(x.lang));if(v)u.voice=v;
-      ss.speak(u);
-    }catch{/* sin voz en este navegador */}
+      const heard=await courseVoice(phrase,{rate:.92,owner:'home'});
+      if(!heard&&chip.isConnected)chip.title='Toca para volver a escuchar';
+    }finally{
+      chip.classList.remove('is-speaking');
+      chip.setAttribute('aria-label','Escuchar la frase de hoy: '+phrase);
+    }
   },'hm1-phrase');
   chip.setAttribute('aria-label','Escuchar la frase de hoy: '+phrase);
   const chipIco=el('span',undefined,'hm1-phrase-ico');chipIco.append(hm1Icon('speaker'));
   chip.append(chipIco,el('span','\u201C'+phrase+'\u201D','hm1-phrase-txt'));
   heroBody.append(heroCopy,chip);
   hero.append(heroImg,heroBody);
-  page.append(hero);
+  page.append(hero,translation);
   /* UNA sola CTA: JUGAR, al flujo real de la clase («Entrar a clase»). */
   const cta=btn(undefined,()=>{openGanarMas&&openGanarMas()},'hm1-cta');
   const ctaIco=el('span',undefined,'hm1-cta-ico');ctaIco.append(hm1Icon('play'));
@@ -213,7 +238,7 @@ export function discoverScreen(box,{state,storage,goCourse,openGanarMas,onCourse
   const prog=el('div',undefined,'hm1-prog');
   const track=el('div',undefined,'hm1-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Progreso del curso');
   track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(progress.percent));
-  const fill=el('i');fill.style.width=Math.max(progress.percent,2)+'%';track.append(fill);
+  const fill=el('i');fill.style.width=progress.percent+'%';track.append(fill);
   prog.append(track,el('p',progress.percent+'% · Lección '+Math.min(progress.done+1,total)+' de '+total,'hm1-prog-txt'));
   page.append(prog);
   /* «Tu ruta»: mapa de 3 nodos con línea dorada (Clase de hoy / Word Rush /
@@ -260,12 +285,11 @@ function hm1Icon(name){
 
 export function coursesScreen(box,{courses,state,openCourse,openGanarMas}){
   document.body.classList.add('ac-home-muestra');
-  const menuBtn=document.querySelector('.hm-menu-btn');
-  if(menuBtn&&!menuBtn.dataset.wired){menuBtn.dataset.wired='1';menuBtn.addEventListener('click',()=>document.querySelector('#me')?.click())}
   const page=el('div',undefined,'cp-home');box.append(page);
-  const next=nextItem(state);
   const progress=englishProgress(state);
-  let day=1;try{const meta=readCourseMeta(localStorage);if(meta.startedAt!=null)day=planDay(meta.startedAt)}catch{}
+  let day=1;
+  try{day=Math.min(30,currentDay(readPlan(localStorage)))}catch{}
+  const next=DAYS[day-1];
   const level=day<=7?'A1':day<=14?'A2':'B1';
   const search=el('div',undefined,'cp-search');
   const input=el('input');
@@ -281,13 +305,21 @@ export function coursesScreen(box,{courses,state,openCourse,openGanarMas}){
   img.alt='Estatua de Atenea entre columnas con el Empire State detrás';
   const track=el('div',undefined,'cp-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Progreso del curso');
   track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(progress.percent));
-  const fill=el('i');fill.style.width=Math.max(progress.percent,2)+'%';track.append(fill);
+  const fill=el('i');fill.style.width=progress.percent+'%';track.append(fill);
   const prog=el('div',undefined,'cp-progress');prog.append(track,el('span',progress.percent+' %','cp-pct'));
   const cta=btn(undefined,()=>openGanarMas&&openGanarMas(),'cp-cta');
-  cta.append(el('span',progress.started?'Seguir la clase':'Entrar a clase'));
+  cta.append(el('span',progress.started||day>1?'Seguir la clase':'Entrar a clase'));
   card.append(seals,img,el('h2','Inglés para Ganar Más'),
     el('p','22 lecciones · 7 módulos · 30 días','cp-meta'),
     el('p','Día '+day+' de 30'+(next?' · Lección siguiente: '+next.title:''),'cp-meta'),prog,cta);
+  const itinerary=el('details',undefined,'ap-details ap-plan');
+  itinerary.append(el('summary','Ver mis próximos días'));
+  for(const lesson of DAYS.slice(day-1,day+2)){
+    const row=el('p');
+    row.append(el('strong','Día '+lesson.n),el('span',lesson.title));
+    itinerary.append(row);
+  }
+  card.append(itinerary);
   page.append(card);
   const soonRow=({title,sub,ico,href,tag='MUY PRONTO'})=>{
     const row=href?el('a',undefined,'cp-row'):el('div',undefined,'cp-row');
