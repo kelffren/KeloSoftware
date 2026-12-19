@@ -18,7 +18,16 @@ if(typeof state!=='object'||Array.isArray(state))state={};
 function save(){
   try{localStorage.setItem(key,JSON.stringify(state))}catch{temporary=true}
 }
-const sounds=createSounds(window,{muted:()=>state.muted,volume:()=>.64});
+// Si el primer toque abre la guía, evita iniciar descargas en la página saliente.
+let pack;
+function effect(name,n){
+  if(state.muted)return;
+  if(!pack){
+    pack=createSounds(window,{muted:()=>state.muted,volume:()=>.64});
+    pack.unlockAudio();
+  }
+  pack[name](n);
+}
 const audio=new Audio();
 const icon=(name,size=20)=>svgIcon(name,{size});
 function el(tag,cls='',...children){
@@ -36,7 +45,7 @@ function button(cls,label,action,...children){
 }
 function link(href,cls,...children){
   const a=el('a',cls,...children);a.href=href;
-  a.onclick=()=>sounds.select();
+  a.onclick=()=>pack?.select();
   return a;
 }
 function shuffle(list){
@@ -73,17 +82,17 @@ if(guide&&(active.has('guia')||location.hash)){
 function stop(){
   audio.pause();
   audio.onended=audio.onerror=null;
-  sounds.stop();
+  pack?.stop();
 }
 function progress(l){
   const saved=state[l.slug];
   return saved&&typeof saved==='object'?saved:{};
 }
 function openPanel(title,...items){
-  sounds.modalOpen();
+  effect('modalOpen');
   dialog.replaceChildren(el('div','row',el('h2','',title),button('round','Cerrar',()=>dialog.close(),icon('t-x'))),...items);
   dialog.showModal();
-  dialog.onclose=()=>sounds.modalClose();
+  dialog.onclose=()=>effect('modalClose');
 }
 function routes(){
   return lessons.map((l,i)=>{
@@ -96,7 +105,7 @@ function routes(){
 function header(){
   const mute=button('round','Efectos de sonido',()=>{
     state.muted=!state.muted;save();
-    if(state.muted)sounds.stop();else sounds.release();
+    if(state.muted)pack?.stop();else effect('release');
     paint();
   },icon('volume-2'));
   function paint(){
@@ -110,7 +119,7 @@ function header(){
 function share(){
   const href=new URL(url(lesson),location.href).href;
   const data={url:href,title:'Kelo Lecciones · '+lesson.title};
-  sounds.press();
+  effect('press');
   if(navigator.share){
     navigator.share(data).catch(e=>{if(e.name!=='AbortError')copy()});
   }else copy();
@@ -157,7 +166,7 @@ function start(){
     save();render();
   }
   function finish(){
-    stop();sounds.finish();
+    stop();effect('finish');
     const next=lessons[(index+1)%lessons.length];
     const last=mixed||index===lessons.length-1;
     const mistakes=p.errors.filter(valid);
@@ -223,13 +232,13 @@ function start(){
       if(solved)return;
       if(!ok){
         if(!p.errors.includes(n))p.errors.push(n);
-        save();sounds.wrong();
+        save();effect('wrong');
         if(b){b.disabled=true;b.classList.add('wrong')}
         fb.className='feedback retry';fb.textContent=kind==='order'?'Revisa la ficha marcada. Tócala para devolverla.':why;
         return;
       }
       solved=true;
-      sounds.correct(Math.min(p.step,4));
+      effect('correct',Math.min(p.step,4));
       const full=el('h2');
       full.lang='en';
       en.split(' ').forEach((word,i)=>{
@@ -242,7 +251,7 @@ function start(){
       fb.replaceChildren(icon('circle-check',23),el('span','',el('b','','¡Muy bien! '),why));
       actions.append(button('gold','Continuar',()=>{
         if(++p.step>=p.queue.length)finish();
-        else{save();render();sounds.tap()}
+        else{save();render();effect('tap')}
       },'Continuar',icon('t-chevronRight')));
       actions.firstChild.focus({preventScroll:true});
       actions.scrollIntoView({block:'nearest'});
@@ -266,14 +275,14 @@ function start(){
       const tiles=order.map((word,i)=>button('tile',word,()=>{
         picked.push(i);
         paint();
-        if(picked.length<target.length)sounds.tokenPlace();
+        if(picked.length<target.length)effect('tokenPlace');
       }));
       bank.append(...tiles);
       function paint(){
         fb.replaceChildren();tray.replaceChildren();
         if(!picked.length)tray.append('Toca las fichas en orden');
         tiles.forEach((t,i)=>t.disabled=picked.includes(i));
-        picked.forEach((i,pos)=>tray.append(button('tile','Quitar '+order[i],()=>{picked.splice(pos,1);sounds.tokenRemove();paint()},order[i])));
+        picked.forEach((i,pos)=>tray.append(button('tile','Quitar '+order[i],()=>{picked.splice(pos,1);effect('tokenRemove');paint()},order[i])));
         if(picked.length===target.length){
           const first=picked.findIndex((i,j)=>order[i]!==target[j]);
           if(first>=0)tray.children[first].classList.add('wrong');
@@ -293,7 +302,7 @@ function start(){
       }
     }
     const clue=button('clue','Mostrar pista',()=>{
-      sounds.pop();
+      effect('pop');
       clue.replaceWith(el('p','clue',icon('circle-help'),current.tip));
     },icon('circle-help',18),'Mostrar pista');
     if(kind==='gap')bank.append(clue);

@@ -37,7 +37,7 @@ for(const lesson of [{slug:'kelo-lecciones',title:'Kelo Lecciones',topic:'Practi
 <meta property="og:description" content="${desc}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="https://keloacademy.com/aprende/img/kelffren-imagen-marca-oficial.jpg">
-</head><body>${entry.replace('in-vs-on-en-ingles',lesson.slug)}
+</head><body>${entry.trimEnd().replace('in-vs-on-en-ingles',lesson.slug)}
 <article><h1>${title}</h1><p>${desc}</p>${fallback}</article></body></html>
 `);
 }
