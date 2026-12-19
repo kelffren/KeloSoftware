@@ -1,4 +1,7 @@
 # Memoria operativa KELO Software
+## 2026-12-19 UTC · Codex · Kelo Lecciones
+- El fundador autorizó la publicación de #773. En 69cfb6d3 y c18cb658 se reutilizó la plantilla de IN vs ON, con la guía disponible mediante ?guia=1, para crear cuatro enlaces independientes y rondas mixtas. Documentación en [Kelo Lecciones](KELO-LECCIONES.md).
+- WebKit a 320 px completó las cuatro escenas, el repaso, la mezcla, el reinicio y el regreso a la guía. Se difiere la carga de efectos para evitar que WebKit interrumpa peticiones al abrir la guía. Revisar el sonido también en iPhone físico. El registro global sigue fallando por una entrada histórica.
 ## 2026-12-19 UTC · Codex · Práctica guiada en Academy
 - 527b244f en codex/academy-practica-73bf actualiza el paso 7 de Ganar Más. Huecos con pistas, orden con fichas reversibles y oído con dos velocidades. Reutiliza la ilustración de Kelffren y sonidos del curso.
 - Pasaron 162 pruebas y el recorrido de Chromium a 390 px y WebKit a 320 px. Pendientes la revisión en iPhone real y la publicación. El verificador del registro falla en la entrada previa 20261206-muse-academy-cinematic-english-05/0002.
