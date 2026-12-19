@@ -28,10 +28,14 @@
     const root = document.getElementById('landing');
     try {
       const product = await (await fetch('../products/english/product.json')).json();
-      mountLanding(root, product, {
+      const landing = mountLanding(root, product, {
         assetBase: '../products/english/',
         checkoutUrl: checkoutTarget(CHECKOUT_URL),   // empty today → the sheet says payments are not active yet
       });
+      if (new URLSearchParams(location.search).get('desde') === 'lecciones') {
+        document.getElementById('oferta')?.scrollIntoView();
+        landing.buy('lecciones');
+      }
     } catch (e) {
       root.innerHTML = '<main style="padding:96px 20px;max-width:640px;margin:auto"><h1>Inglés para Ganar Más</h1><p>No se pudo cargar la página. <a href="" style="color:#3AD07A">Reintentar</a> o <a href="../?view=ganar-mas" style="color:#3AD07A">abrir el curso</a>.</p></main>';
       console.error(e);

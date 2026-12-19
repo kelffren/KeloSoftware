@@ -1,4 +1,4 @@
-import {lessons} from './catalogo.mjs';
+import {lessons} from './catalogo.mjs?v=3';
 import {createSounds} from '../../lingo/sounds.mjs';
 import {svgIcon} from '../../shared/kelo-assets/src/icons.js';
 
@@ -29,6 +29,8 @@ function effect(name,n){
   pack[name](n);
 }
 const audio=new Audio();
+const coach=new Audio();
+coach.preload='none';
 const icon=(name,size=20)=>svgIcon(name,{size});
 function el(tag,cls='',...children){
   const node=document.createElement(tag);
@@ -62,24 +64,25 @@ const active=new URLSearchParams(location.search);
 const guide=document.getElementById('kl-return');
 if(guide&&(active.has('guia')||location.hash)){
   guide.hidden=false;
-  guide.style.cssText='display:block;text-align:center;background:#251d16;color:#ffe5ae;padding:14px;position:relative;z-index:2';
+  guide.style.cssText='display:block;text-align:center;background:#153962;color:#ffffff;padding:14px;position:relative;z-index:2';
 }else{
   // El artículo oficial sigue disponible si no carga el juego.
   const sheet=el('link');
-  sheet.rel='stylesheet';sheet.href=asset('estilo.css?v=2');
+  sheet.rel='stylesheet';sheet.href=asset('estilo.css?v=3');
   const shadow=host.attachShadow({mode:'open'});
   const ready=new Promise((resolve,reject)=>{sheet.onload=resolve;sheet.onerror=reject});
   shadow.append(sheet,app,dialog);
   await ready;
   if(guide)document.querySelector('head style').disabled=true;
   for(const node of document.body.children)if(node!==host)node.hidden=true;
-  document.documentElement.style.background='#140f0d';
-  document.body.style.cssText='margin:0;background:#140f0d;color:#fff8ed';
+  document.documentElement.style.background='#faf6ef';
+  document.body.style.cssText='margin:0;background:#faf6ef;color:#172f54';
   window.addEventListener('pagehide',stop);
   start();
 }
 
 function stop(){
+  coach.pause();
   audio.pause();
   audio.onended=audio.onerror=null;
   pack?.stop();
@@ -94,11 +97,25 @@ function openPanel(title,...items){
   dialog.showModal();
   dialog.onclose=()=>effect('modalClose');
 }
+function subscribe(title){
+  stop();
+  if(dialog.open)dialog.close();
+  openPanel('Sigue con KELO Academy',
+    el('div','prize'),el('h3','','Siguiente · '+title),
+    el('p','','Suscríbete para continuar con las lecciones. Puedes repetir tu práctica gratis.'),
+    link('../../academy/trailer/?desde=lecciones#oferta','primary','Ver suscripción',icon('t-chevronRight')),
+    link('https://ig.me/m/keloacademy','secondary','Solicitar por Instagram'),
+    el('small','fine','El pago en línea aún no está activo. Puedes pedir tu suscripción a @keloacademy.'));
+}
+function routeLink(l,cls,...content){
+  if(l===lesson||progress(l).complete||(!lesson&&!lessons.some(item=>progress(item).complete)))return link(url(l),cls,...content);
+  return button(cls,'Suscripción · '+l.title,()=>subscribe(l.title),...content);
+}
 function routes(){
   return lessons.map((l,i)=>{
     const p=progress(l);
     const badge=p.complete?icon('circle-check',25):icon('t-chevronRight');
-    return link(url(l),'route',el('span','number',String(i+1).padStart(2,'0')),
+    return routeLink(l,'route',el('span','number',String(i+1).padStart(2,'0')),
       el('span','grow',el('b','',l.title),el('small','',l.topic+(p.complete?' · Completada':p.step?' · '+p.step+'/6':''))),badge);
   });
 }
@@ -138,7 +155,7 @@ function footer(current=lesson){
     tool('Reglas','circle-help',()=>openPanel('Reglas',...(mixed?lessons:[current]).map(l=>el('p','',el('b','',l.title+' · '),l.tip)))),
     tool('Compartir','share-2',share));
   if(guide)nav.append(link('?guia=1','tool',icon('file-text',21),'Guía'));
-  else if(!mixed)nav.append(link(mixUrl,'tool',icon('bolt',21),'Mezcla'));
+  else if(!mixed)nav.append(tool('Mezcla','bolt',()=>subscribe('Reto mixto')));
   else nav.append(link(hub,'tool',icon('compass',21),'Mi ruta'));
   return nav;
 }
@@ -147,7 +164,7 @@ function start(){
     const next=lessons.find(l=>progress(l).step&&!progress(l).complete)||lessons.find(l=>!progress(l).complete)||lessons[0];
     const done=lessons.filter(l=>progress(l).complete).length;
     app.append(header(),el('section','cover',el('small','label','INGLÉS COTIDIANO'),el('h1','','Tu ruta'),el('p','',done+' de '+lessons.length+' lecciones')),
-      link(url(next),'gold',done===lessons.length?'Volver a jugar':'Continuar · '+next.title,icon('t-chevronRight')),...routes(),link(mixUrl,'secondary',icon('bolt'),'Reto mixto · 6 preguntas'));
+      routeLink(next,'primary',done===lessons.length?'Volver a jugar':'Continuar · '+next.title,icon('t-chevronRight')),...routes(),button('secondary','Reto mixto',()=>subscribe('Reto mixto'),icon('bolt'),'Reto mixto · 6 preguntas'));
     return;
   }
   const p=progress(lesson);
@@ -177,7 +194,7 @@ function start(){
     const result=el('section','result',el('div','prize'),el('small','label',lesson.title),
       el('h1','',p.review?'¡Repaso completo!':'¡Lección completa!'),
       el('p','', (mistakes.length?'Has corregido '+mistakes.length+(mistakes.length===1?' reto':' retos')+'.':'¡Todo a la primera!')+' '+lessons.filter(l=>progress(l).complete).length+' de '+lessons.length+' lecciones.'),
-      last?button('gold','Reto mixto',()=>{if(mixed)begin(fresh());else location.href=mixUrl},icon('bolt'),mixed?'Otra ronda mixta':'Seguir · Reto mixto'):link(url(next),'gold','Seguir · '+next.title,icon('t-chevronRight')));
+      button('primary','Seguir',()=>subscribe(last?'Reto mixto':next.title),'Seguir · '+(last?'Reto mixto':next.title),icon('t-chevronRight')));
     if(mistakes.length)result.append(button('secondary','Repasar mis errores',()=>begin(mistakes,true)));
     result.append(button('secondary','Volver a jugar',()=>begin(fresh())),link(hub,'text','Ver mi ruta'));
     app.replaceChildren(header(),result,footer());window.scrollTo(0,0);
@@ -190,24 +207,29 @@ function start(){
     const {options}=current;
     const [en,es,answer,why]=lines[n];
     const kind=p.review||mixed?'gap':(['gap','listen','order','chat','gap','gap'][p.step]||'gap');
-    const label={gap:'Completa la frase',listen:'¿Qué escuchaste?',order:'Ordena las palabras',chat:'Tu turno'}[kind];
+    const label={gap:'¿Qué pieza falta?',listen:'¿Qué escuchaste?',order:'Ordena las palabras',chat:'Tu turno'}[kind];
     const counter=el('span','count',(p.step+1)+' de '+p.queue.length);
     const bars=el('div','bars',...p.queue.map((_,i)=>el('i',i<=p.step?'lit':'')));
     const card=el('section','card '+kind);
-    const scene=el('div','scene'+(p.step?' compact':''));
-    scene.style.backgroundImage='url("'+asset(current.art)+'")';
-    const loc=el('span','place',icon('compass',16),current.place);
+    const scene=el('div','scene');
+    const banner=el('div','banner',el('small','','PRÁCTICA · '+counter.textContent),el('h2','',label));
+    const intro=button('intro','Escuchar explicación de Kelffren',()=>{
+      if(!coach.paused){coach.pause();return}
+      audio.pause();resetPlay();
+      coach.src=asset('audio/'+current.slug+'-intro.mp3');
+      coach.play().catch(e=>{if(e.name!=='AbortError')note.textContent='Lee la explicación de Kelffren arriba.'});
+    },icon('volume-2'),el('span','',el('b','','Kelffren'),current.intro));
+    coach.onplaying=()=>intro.classList.add('talking');
+    coach.onpause=coach.onended=()=>intro.classList.remove('talking');
     const toggle=button('listen','Escuchar',play,icon('play'),el('strong','','Escuchar'));
     const rate=button('rate','Cambiar velocidad',()=>{
       speed=speed===1 ? .72 : 1;rate.textContent=speed===1?'1×':'0,72×';
       audio.playbackRate=speed;
       if(audio.paused)play();
     },speed===1?'1×':'0,72×');
-    const wave=el('div','wave',...Array.from({length:28},(_,i)=>{
-      const bar=el('i');bar.style.height=[5,10,16,9,20,13,6,12,7][i%9]+'px';return bar;
-    }));
+    const wave=el('span','speed','Velocidad');
     const media=el('div','media',toggle,wave,rate);
-    scene.append(loc,media);
+    scene.append(media);
     const note=el('small','note');note.setAttribute('role','status');
     audio.src=asset('audio/'+current.slug+'-'+lineIndex+'.mp3');
     audio.playbackRate=speed;
@@ -217,6 +239,7 @@ function start(){
     }
     function failed(){resetPlay();note.textContent='Audio no disponible. Lee la frase: '+en}
     function play(){
+      coach.pause();
       if(!audio.paused){audio.pause();resetPlay();return}
       note.textContent='';audio.currentTime=0;audio.playbackRate=speed;
       scene.classList.add('playing');toggle.lastChild.textContent='Pausar';toggle.setAttribute('aria-label','Pausar');
@@ -245,11 +268,15 @@ function start(){
         if(i)full.append(' ');
         full.append(word.toLowerCase()===answer?el('mark','',word):word);
       });
-      prompt.replaceChildren(full,el('p','',es));
-      bank.replaceChildren();
+      prompt.replaceChildren(el('p','',es),full);
+      if(b){
+        b.classList.add('right');
+        for(const item of bank.querySelectorAll('button'))item.disabled=true;
+        bank.querySelector('.clue')?.remove();
+      }else bank.replaceChildren();
       fb.className='feedback good';
       fb.replaceChildren(icon('circle-check',23),el('span','',el('b','','¡Muy bien! '),why));
-      actions.append(button('gold','Continuar',()=>{
+      actions.append(button('primary','Continuar',()=>{
         if(++p.step>=p.queue.length)finish();
         else{save();render();effect('tap')}
       },'Continuar',icon('t-chevronRight')));
@@ -261,7 +288,7 @@ function start(){
       const at=words.findIndex(w=>w.toLowerCase()===answer);
       const sentence=el('h2','',words.slice(0,at).join(' ')+' ',el('span','blank','?'),' '+words.slice(at+1).join(' '));
       sentence.lang='en';
-      prompt.append(sentence,el('p','',es));
+      prompt.append(el('p','',es),sentence);
       for(const word of options){
         const b=button('choice',word.toUpperCase(),()=>check(word===answer,b));
         bank.append(b);
@@ -306,8 +333,8 @@ function start(){
       clue.replaceWith(el('p','clue',icon('circle-help'),current.tip));
     },icon('circle-help',18),'Mostrar pista');
     if(kind==='gap')bank.append(clue);
-    card.append(scene,note,el('small','label',label),prompt,bank,fb,actions);
-    app.replaceChildren(header(),el('div','row',el('h1','',lesson.title),counter),bars,card,footer(current));
+    card.append(banner,prompt,scene,note,bank,fb,actions);
+    app.replaceChildren(header(),el('div','row',el('h1','',lesson.title),counter),bars,intro,card,footer(current));
     if(temporary)app.append(el('small','note','No se pudo guardar en este navegador.'));
     window.scrollTo(0,0);
   }

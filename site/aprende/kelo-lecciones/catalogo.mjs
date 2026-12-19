@@ -2,6 +2,7 @@
 export const lessons = [
   {
     slug: 'in-vs-on-en-ingles', title: 'IN vs. ON', place: 'Nueva York', topic: 'En el transporte',
+    intro: 'Te doy un truco. En bus o tren, usa ON. En coche o taxi, usa IN.',
     art: 'nueva-york.webp', options: ['in', 'on'],
     tip: 'Para viajar en autobús, tren o avión usa ON. En coche o taxi usa IN. En bici también es ON porque vas encima.',
     chat: 'Tu amiga te pregunta en qué vas. Dile que vas en taxi.',
@@ -17,6 +18,7 @@ export const lessons = [
   },
   {
     slug: 'at-vs-in-lugares', title: 'AT vs. IN', place: 'Manhattan', topic: 'Dónde estás',
+    intro: 'Piensa en el mapa. Para un punto exacto usa AT. Para una ciudad usa IN.',
     art: '../../academy/assets/ganar-mas-espacio/thumb-dia-6.webp', options: ['at', 'in'],
     tip: 'Usa AT para un punto de encuentro o una dirección exacta. Usa IN para una ciudad, un barrio o un país.',
     chat: 'Tu hermano quiere recogerte. Dile que estás en casa.',
@@ -32,6 +34,7 @@ export const lessons = [
   },
   {
     slug: 'a-vs-an-en-la-cafeteria', title: 'A vs. AN', place: 'Cafetería', topic: 'Pedir el desayuno',
+    intro: 'Escucha el primer sonido. Si es vocal, usa AN. Si es consonante, usa A.',
     art: '../../academy/assets/ganar-mas-espacio/thumb-dia-13.webp', options: ['a', 'an'],
     tip: 'Escucha el primer sonido de la palabra siguiente. Antes de un sonido de vocal va AN. Antes de un sonido de consonante va A.',
     chat: 'Estás en la caja. Pide un café con hielo.',
@@ -47,6 +50,7 @@ export const lessons = [
   },
   {
     slug: 'some-vs-any-en-la-tienda', title: 'SOME vs. ANY', place: 'La tienda', topic: 'Hacer la compra',
+    intro: 'Te doy una pista. Para afirmar usa SOME. Para negar o preguntar si hay, prueba con ANY.',
     art: '../../academy/assets/ganar-mas-espacio/thumb-dia-3.webp', options: ['some', 'any'],
     tip: 'Para afirmar que hay algo, suele usarse SOME. Para negar o preguntar si hay, suele usarse ANY. Para ofrecer algo se suele usar SOME.',
     chat: 'Un cliente pide pan. Dile que no queda nada de pan.',

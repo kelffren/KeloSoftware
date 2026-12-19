@@ -1,0 +1,25 @@
+{
+  "task": "20261219-codex-lecciones-claro-51da",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/lecciones-claro-51da",
+  "base": "5633a9318a28b7f9c8d4126e0cfd3fc4c761e27b",
+  "summary": "Presentación clara tipo Academy, explicación de Kelffren y suscripción después del último reto.",
+  "paths": [
+    "site/aprende/",
+    "tests/",
+    "docs/",
+    "scripts/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-19T14:12:25.554Z",
+  "previous": null
+}

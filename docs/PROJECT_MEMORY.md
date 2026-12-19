@@ -1,4 +1,7 @@
 # Memoria operativa KELO Software
+## 2026-12-19 UTC · Codex · Kelo Lecciones desde Instagram
+- #775, 0e9e6e68. Publicación solicitada. Entradas por reel con tema claro, explicación breve con voz sintética y oferta de Academy al continuar. Los enlaces individuales siguen siendo públicos. Sin proveedor de pago ni verificación de suscriptor. La solicitud se puede dirigir a Instagram.
+- Chromium y WebKit completaron los cuatro temas y comprobaron la oferta. Pasaron las diez pruebas de la página comercial. Sigue pendiente el registro histórico de diciembre.
 ## 2026-12-19 UTC · Codex · Revisión de Kelo Lecciones
 - #773 desplegada en fa1c5e86 con éxito en 50495928762. Se comprobaron 37 archivos y el recorrido completo en producción con WebKit y Chromium. El registro histórico y el catálogo de jefes de KeloLingo fallaron en controles separados.
 - La revisión visual detectó que la brújula del segundo paso heredaba el tamaño del reproductor. #774, bd897c60, restringe la regla al botón y comprueba por separado los dos iconos y el audio. Sin cambios en las URL compartidas.
