@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261219-reel-propio",
+  "agent": "muse",
+  "branch": "seo/plantilla-in-vs-on-reel-propio",
+  "seq": 1,
+  "time": "2026-12-19T18:04:40.765938-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Sustituir el reel de referencia de Rozzy (DflFzclsXv3) del hueco «Video de la lección» por un reel propio de @keloacademy, segun orden del fundador 2026-12-19 18:01 ET: «pon un reel nuestro como plantilla»",
+  "changes": [],
+  "tests": [],
+  "next": "Elegir reel propio verificable, re-medir geometria del embed, sustituir, capturar y verificar en vivo"
+}

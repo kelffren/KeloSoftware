@@ -78,7 +78,7 @@ if(guide&&(active.has('guia')||location.hash)){
 }else{
   // El artículo oficial sigue disponible si no carga el juego.
   const sheet=el('link');
-  sheet.rel='stylesheet';sheet.href=asset('estilo.css?v=6');
+  sheet.rel='stylesheet';sheet.href=asset('estilo.css?v=7');
   const shadow=host.attachShadow({mode:'open'});
   const ready=new Promise((resolve,reject)=>{sheet.onload=resolve;sheet.onerror=reject});
   shadow.append(sheet,app,dialog);
@@ -232,8 +232,8 @@ function start(){
   }
   function lessonVideo(){
     const frame=el('iframe','vl-frame');
-    frame.src='https://www.instagram.com/reel/DflFzclsXv3/embed';
-    frame.title='Video de la lección · IN vs ON';
+    frame.src='https://www.instagram.com/reel/DhCLxUQh9uH/embed';
+    frame.title='Video de la lección · EL TREN SE VA (KELO Academy)';
     frame.loading='lazy';
     frame.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');
     frame.setAttribute('allowfullscreen','');
