@@ -1,0 +1,50 @@
+{
+  "task": "20261219-codex-lecciones-audio-d781",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/lecciones-audio-d781",
+  "base": "5b884e6ca32abcf56424f6e10b7fa7b9d076a8b7",
+  "summary": "Evitar precarga de efectos al cambiar de página en WebKit.",
+  "paths": [
+    "scripts/kelo-lecciones.mjs",
+    "site/aprende/a-vs-an-en-la-cafeteria/index.html",
+    "site/aprende/at-vs-in-lugares/index.html",
+    "site/aprende/in-vs-on-en-ingles/index.html",
+    "site/aprende/kelo-lecciones/index.html",
+    "site/aprende/kelo-lecciones/juego.mjs",
+    "site/aprende/kelo-lecciones/madera.mjs",
+    "site/aprende/some-vs-any-en-la-tienda/index.html",
+    "docs/agent-ledger/entries/20261219-codex-lecciones-audio-d781/"
+  ],
+  "changes": [
+    "79577417. Precarga local de efectos para evitar fallos al salir de la mezcla en WebKit."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node scripts/kelo-lecciones.mjs",
+      "result": "PASS",
+      "evidence": "Regeneración sin cambios"
+    },
+    {
+      "command": "WEBKIT=1 python tests/kelo-lecciones.py",
+      "result": "PASS",
+      "evidence": "Efectos, voces, suscripción, mezcla y retorno a la guía."
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Cierre histórico no válido en main"
+    }
+  ],
+  "blockers": [
+    "Registro previo 20261206-muse-academy-cinematic-english-05/0002"
+  ],
+  "related": [],
+  "next": "Confirmar despliegue. Registro histórico pendiente.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-19T14:20:28.658Z",
+  "previous": "07a81a7211a104a0f0df43408f4f0e12af6982bf6b22c9770357b5e5498299eb"
+}
