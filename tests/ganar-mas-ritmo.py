@@ -273,6 +273,27 @@ tap(".gm-blind-btn")
 assert target.inner_text() == original
 tap(".gm30-quiet-rescue")
 assert p.locator(".gm30-card > .gm30-cta").is_enabled()
+tap(".gm30-card > .gm30-cta")
+p.locator(".gm-gap-slot").wait_for()
+shot("gap")
+tap(".gm-practice-hint")
+assert p.locator(".gm-practice-hint").is_disabled()
+choices = p.locator(".gm30-options")
+next(b for b in choices.locator("button").all() if b.inner_text() != "I").tap()
+assert choices.locator(".wrong").is_disabled()
+choices.get_by_text("I", exact=True).tap()
+assert p.locator(".gm-gap-slot.filled").inner_text() == "I"
+tap(".gm30-feedback.ok button")
+bank = p.locator(".gm30-chips")
+bank.get_by_text("How", exact=True).tap()
+assert bank.locator("button:disabled").count() == 1
+tap(".gm30-built-word")
+assert bank.locator("button:enabled").count() == 7
+for word in "Hello How can I help you today".split():
+    bank.get_by_text(word, exact=True).tap()
+    if word == "can":
+        shot("order")
+p.locator(".gm30-feedback.ok button").wait_for()
 resume(8)
 shot("exam")
 answers = p.evaluate(

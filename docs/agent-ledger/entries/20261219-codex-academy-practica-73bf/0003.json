@@ -1,0 +1,50 @@
+{
+  "task": "20261219-codex-academy-practica-73bf",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/academy-practica-73bf",
+  "base": "f5f1ca679e67b26a02cc59fbdf16abf4e41185f5",
+  "summary": "Unificar visualmente las actividades de práctica con ayuda y facilitar la corrección por toque.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ritmo.css",
+    "site/academy/index.html",
+    "tests/ganar-mas-ritmo.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261219-codex-academy-practica-73bf/"
+  ],
+  "changes": [
+    "527b244f. Tres actividades de práctica integradas en la rama y verificadas en móvil simulado."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas*.test.mjs",
+      "result": "PASS",
+      "evidence": "162 pruebas superadas"
+    },
+    {
+      "command": "python tests/ganar-mas-ritmo.py",
+      "result": "PASS",
+      "evidence": "Chromium 390 y WebKit 320 hasta el día 2"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Cierre histórico no válido en main"
+    }
+  ],
+  "blockers": [
+    "Registro previo 20261206-muse-academy-cinematic-english-05/0002"
+  ],
+  "related": [],
+  "next": "Revisión en iPhone antes de publicar. Resolver el registro histórico por separado.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-19T13:18:31.859Z",
+  "previous": "7a70ae898700326a63cedc57344fbe1da62543eef805058ad3eacef2edd6fef2"
+}

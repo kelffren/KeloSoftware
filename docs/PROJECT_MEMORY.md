@@ -1,4 +1,7 @@
 # Memoria operativa KELO Software
+## 2026-12-19 UTC · Codex · Práctica guiada en Academy
+- 527b244f en codex/academy-practica-73bf actualiza el paso 7 de Ganar Más. Huecos con pistas, orden con fichas reversibles y oído con dos velocidades. Reutiliza la ilustración de Kelffren y sonidos del curso.
+- Pasaron 162 pruebas y el recorrido de Chromium a 390 px y WebKit a 320 px. Pendientes la revisión en iPhone real y la publicación. El verificador del registro falla en la entrada previa 20261206-muse-academy-cinematic-english-05/0002.
 
 ## 2026-12-19 UTC · Codex · Conciliación de KeloLingo y Academy
 - Publicación solicitada por el fundador. Se verificaron las seis ramas de las PR #469, #647, #649, #653, #658 y #687. Academy 32bc593a pasó en producción las pruebas de recorrido, audio y silencio.

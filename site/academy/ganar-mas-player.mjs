@@ -365,7 +365,16 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     'Kelffren actúa el lío: le entrega a ' + 'la persona equivocada lo que no pidió. Ese segundo de confusión es justo el que tu frase correcta evita.',
   ];
   let humorSeed = 0;
-  function humorEl() { const h = el('p', '🎭 ' + HUMOR[humorSeed++ % HUMOR.length], 'gm-humor'); h.setAttribute('role', 'status'); return h; }
+  function humorEl() {
+    const h = el('p', '🎭 ' + HUMOR[humorSeed++ % HUMOR.length], 'gm-humor');
+    if (root.dataset.step === String(IX.scaffold)) {
+      const more = el('details', undefined, 'gm-practice-joke');
+      more.append(el('summary', 'Un chiste de Kelffren'), h);
+      return more;
+    }
+    h.setAttribute('role', 'status');
+    return h;
+  }
   function cheer(kind) {
     if (kind === 'fallo') resetCombo();
     if (kind === 'fallo') sessionFails++;
@@ -513,7 +522,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     clearDirector?.();clearDirector = null;
     pauseForObject = null;
     root.dataset.step = String(stepIdx);
-    const study = !isReview && stepIdx >= IX.phrases && stepIdx <= IX.voice;
+    const study = !isReview && stepIdx >= IX.phrases && stepIdx <= IX.scaffold;
     root.classList.toggle('gm-study', study);
     guide.hidden = !study || stepIdx === IX.phrases;
     guide.open = false;
@@ -552,7 +561,15 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     react(stepIdx === 0 ? 'saluda' : scene.face === 'celebra' ? 'celebra' : scene.face === 'piensa' || scene.face === 'concentrado' || scene.face === 'determinado' ? 'piensa' : 'idle');
     const label = el('p', kicker, 'gm30-kicker');
     const heading = el('h2', title, 'gm30-title');
-    if (study) {
+    if (study && stepIdx === IX.scaffold) {
+      card.classList.add('gm-practice');
+      const banner = el('header', undefined, 'gm-practice-banner');
+      const art = el('img');
+      art.src='./assets/ganar-mas-espacio/kelffren-retos.webp';
+      art.alt = '';
+      banner.append(art, label, heading);
+      card.append(banner);
+    } else if (study) {
       const header = el('header', undefined, 'gm-study-head');
       const art = el('span', undefined, 'gme-toy');
       const img = el('img');
@@ -1077,15 +1094,36 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const src = d.phrases.map(p => explainPhrase(p[0], p[1])).find(x => x.blocks.length >= 4) || explainPhrase(d.phrases[0][0], d.phrases[0][1]);
     const blankAt = Math.min(src.blocks.length - 1, Math.max(1, Math.floor(src.blocks.length / 2)));
     const answer = src.blocks[blankAt];
-    const card = shell(IX.scaffold, 'Practica con ayuda · completa el hueco', '¿Qué pieza falta?');
-    card.append(el('p', '«' + src.es + '» — ya viste esta frase pieza por pieza. Elige la que falta:', 'gm30-sub'));
-    const rhythmChip = el('p', undefined, 'gm-rhythm');
-    rhythmChip.append(el('span', '♪', 'gm-rhythm-note'), el('span', 'Ritmo suave de práctica: el ambiente respira contigo y baja solo cuando hablas.'));
-    card.append(rhythmChip);
+    const card = shell(IX.scaffold, 'Práctica · 1 de 2', '¿Qué pieza falta?');
+    const prompt = el('div', undefined, 'gm-practice-prompt');
     const built = el('div', undefined, 'gm30-built');
-    built.textContent = src.blocks.map((b, i) => i === blankAt ? '____' : b.en).join(' ');
-    card.append(built);
-    const pool = [...new Set(d.phrases.flatMap(p => explainPhrase(p[0], p[1]).blocks.map(b => b.en)))].filter(w => w !== answer.en);
+    const slot = el('span', '?', 'gm-gap-slot');
+    slot.setAttribute('aria-label', 'Palabra que falta');
+    // Conserva la puntuación y ubica la ocurrencia correcta si la pieza se repite.
+    const phrase = src.en.replace(/[’‘]/g, "'");
+    let cursor = 0, start = -1;
+    for (const block of src.blocks.slice(0, blankAt + 1)) {
+      start = phrase.indexOf(block.en, cursor);
+      if (start < 0) break;
+      cursor = start + block.en.length;
+    }
+    if (start >= 0) built.append(src.en.slice(0, start), slot, src.en.slice(cursor));
+    else src.blocks.forEach((block, i) => {
+      if (i) built.append(' ');
+      built.append(i === blankAt ? slot : block.en);
+    });
+    prompt.append(el('p', src.es, 'gm30-sub'), built);
+    const hint = btn('Ver pista', () => {
+      hint.textContent = answer.es;
+      hint.disabled = true;
+      sfx('pop');
+    }, 'gm-practice-hint');
+    const tools = el('div', undefined, 'gm-practice-tools');
+    const rhythmChip = el('span', undefined, 'gm-rhythm');
+    rhythmChip.append(el('span', '♪', 'gm-rhythm-note'), el('span', 'Ritmo suave de práctica'));
+    tools.append(rhythmChip, hint);
+    card.append(prompt, tools);
+    const pool = [...new Set(d.phrases.flatMap(p => explainPhrase(p[0], p[1]).blocks.map(b => b.en)))].filter(w => w.toLowerCase() !== answer.en.toLowerCase());
     const distract = shuffledIdx(pool.length).slice(0, 2).map(i => pool[i]);
     const opts = el('div', undefined, 'gm30-options');
     const fb = el('div', undefined, 'gm30-feedback'); fb.setAttribute('role', 'status'); fb.hidden = true;
@@ -1095,10 +1133,24 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         if (done) return;
         const ok = w === answer.en;
         fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
-        if (ok) { done = true; built.textContent = src.en; fb.textContent = '¡Completa! «' + answer.en + '» = ' + answer.es + '.'; sfx('kelo.sfx.correct'); cheer('acierto'); speakLine(src.en, 1); fb.append(cta('Entendido · seguir', () => variant ? stepVariant() : stepDecide())); } // ciclo 23: el «EN = ES» espera tu toque
-        else { fb.textContent = 'Esa pieza es de otra frase de hoy. Piensa qué significa el hueco: «' + answer.es + '».'; sfx('kelo.sfx.wrong'); b.disabled = true; b.classList.add('wrong'); }
-        if (!ok) sessionFails++;
-        if (!ok) fb.append(humorEl());
+        if (ok) {
+          done = true;
+          b.classList.add('right');
+          for (const item of opts.children) item.disabled = true;
+          slot.removeAttribute('aria-label');
+          slot.textContent = answer.en;
+          slot.classList.add('filled');
+          tools.hidden = true;
+          fb.textContent = '¡Muy bien! ' + answer.en + ' · ' + answer.es;
+          sfx('kelo.sfx.correct'); cheer('acierto'); speakLine(src.en, 1, true);
+          // ciclo 23: la frase queda visible hasta continuar.
+          fb.append(cta('Continuar', () => variant ? stepVariant() : stepDecide()));
+        } else {
+          fb.textContent = 'Busca la pieza que significa «' + answer.es + '».';
+          fb.append(humorEl());
+          sfx('kelo.sfx.wrong'); b.disabled = true; b.classList.add('wrong');
+          sessionFails++;
+        }
       }, 'gm30-option');
       opts.append(b);
     }
@@ -1108,51 +1160,92 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* ——— Paso 7b · ANDAMIO: mecánica distinta diaria alternando (ordenar / oído), sobre lo ya explicado ——— */
   function stepVariant() { variant === 'order' ? stepOrder() : stepEar(); }
   function stepOrder() {
-    const card = shell(IX.scaffold, 'Ordena la frase · toca las palabras en orden', 'Arma la frase de hoy');
-    const target = d.phrases[0][0].replace(/[.!?…]/g, '').split(/\s+/).filter(Boolean);
-    card.append(el('p', '«' + d.phrases[0][1] + '» — toca las palabras en el orden correcto. Así se graba la estructura, no la traducción.', 'gm30-sub'));
-    const built = el('div', undefined, 'gm30-built'); built.setAttribute('aria-live', 'polite');
+    const card = shell(IX.scaffold, 'Práctica · 2 de 2', 'Ordena la frase');
+    const [english, spanish] = d.phrases[0];
+    const target = english.replace(/[.!?…]/g, '').split(/\s+/).filter(Boolean);
+    const built = el('div', undefined, 'gm30-built gm-order-tray');
+    built.setAttribute('aria-live', 'polite');
+    const tools = el('div', undefined, 'gm-practice-tools');
+    const counter = el('strong', '', 'gm-order-count');
+    const reset = btn('Reiniciar', () => {
+      picked.length = 0;
+      sfx('tokenRemove');
+      paint();
+    }, 'gm-practice-hint');
+    tools.append(counter, reset);
     const chips = el('div', undefined, 'gm30-chips');
-    const fb = el('div', undefined, 'gm30-feedback'); fb.setAttribute('role', 'status'); fb.hidden = true;
-    let order = shuffledIdx(target.length);
-    if (target.length > 2 && order.every((v, i) => v === i)) order = [...order.slice(1), order[0]];
+    const fb = el('div', undefined, 'gm30-feedback');
+    fb.setAttribute('role', 'status');
     const picked = [];
-    const paint = () => {
-      /* mejora 14/50 enganche: cada pieza vuela a su sitio al tocarla */
+    let solved = false;
+    const order = shuffledIdx(target.length);
+    if (order.every((v, i) => target[v] === target[i])) order.push(order.shift());
+    // Los huecos del banco conservan su lugar para que no se mueva el siguiente botón.
+    for (const i of order) {
+      const chip = btn(target[i], () => {
+        if (solved || picked.includes(i)) return;
+        picked.push(i);
+        if (picked.length < target.length) sfx('tokenPlace');
+        paint(true);
+        if (picked.length === target.length) check();
+      }, 'gm30-chip-word');
+      chips.append(chip);
+    }
+    function paint(added = false) {
+      fb.hidden = true;
+      fb.replaceChildren();
+      reset.disabled = !picked.length;
+      counter.textContent = picked.length + ' de ' + target.length + ' palabras';
       built.replaceChildren();
-      if (!picked.length) built.textContent = '…';
+      if (!picked.length) built.append(el('span', 'Toca las palabras en orden', 'gm-order-empty'));
+      // mejora 14/50 enganche: solo se anima la nueva ficha.
       picked.forEach((wi, pos) => {
-        const w = el('span', target[wi], 'gm30-built-word' + (pos === picked.length - 1 ? ' gm30-built-fly' : ''));
-        built.append(w, document.createTextNode(' '));
+        const word = btn(target[wi], () => {
+          if (solved) return;
+          picked.splice(pos, 1);
+          sfx('tokenRemove');
+          paint();
+        }, 'gm30-built-word');
+        word.setAttribute('aria-label', 'Quitar ' + target[wi]);
+        if (added && pos === picked.length - 1) word.classList.add('gm30-built-fly');
+        built.append(word);
       });
-      built.setAttribute('aria-label', picked.length ? picked.map(i => target[i]).join(' ') : 'Frase por armar');
-      chips.replaceChildren();
-      for (const i of order) {
-        if (picked.includes(i)) continue;
-        const c = btn(target[i], () => { picked.push(i); if (picked.length < target.length) sfx('tokenPlace'); paint(); check(); }, 'gm30-chip-word');
-        chips.append(c);
+      Array.from(chips.children).forEach((chip, pos) => {
+        chip.disabled = picked.includes(order[pos]);
+      });
+    }
+    function check() {
+      // Dos fichas de la misma palabra son intercambiables.
+      solved = picked.every((wi, pos) => target[wi] === target[pos]);
+      fb.hidden = false;
+      fb.className = 'gm30-feedback ' + (solved ? 'ok' : 'retry');
+      sfx(solved ? 'kelo.sfx.correct' : 'kelo.sfx.wrong');
+      cheer(solved ? 'acierto' : 'fallo');
+      if (solved) {
+        built.textContent = english;
+        built.classList.add('solved');
+        tools.hidden = chips.hidden = tip.hidden = true;
+        speakLine(english, 1, true);
+        // ciclo 23: el alumno decide cuándo avanzar.
+        fb.append('¡Frase completa!', cta('Continuar', () => stepDecide()));
+      } else {
+        const first = picked.findIndex((wi, pos) => target[wi] !== target[pos]);
+        built.children[first].classList.add('misplaced');
+        fb.textContent = 'En el lugar ' + (first + 1) + ' va «' + target[first] + '». Toca una ficha para quitarla.';
       }
-    };
-    const check = () => {
-      if (picked.length < target.length) return;
-      const ok = picked.every((v, i) => v === i);
-      fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
-      fb.textContent = ok ? '¡Frase armada! Así se dice: «' + d.phrases[0][0] + '»' : 'Casi: el orden era «' + target.join(' ') + '». Tócala otra vez, palabra a palabra.'; cheer(ok ? 'acierto' : 'fallo');
-      sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong');
-      if (ok) { speakLine(d.phrases[0][0], 1, true); fb.append(cta('Entendido · seguir', () => stepDecide())); } // ciclo 23: la frase armada espera tu toque
-      else fb.append(cta('Entendido · armarla otra vez', () => { sfx('tokenRemove'); picked.length = 0; fb.hidden = true; paint(); })); // ciclo 14: el orden correcto espera tu toque, sin auto-borrado
-    };
-    const reset = btn('Empezar de nuevo', () => { sfx('tokenRemove'); picked.length = 0; fb.hidden = true; paint(); }, 'gm30-slow');
-    card.append(built, chips, reset, fb);
+    }
+    const tip = el('p', 'Toca una ficha de arriba para devolverla.', 'gm-order-tip');
+    card.append(el('p', spanish, 'gm30-sub'), built, tools, chips, tip, fb);
     paint();
   }
   function stepEar() {
-    const card = shell(IX.scaffold, 'Oído · escucha y elige qué se dijo', '¿Qué frase acabas de oír?');
+    const card = shell(IX.scaffold, 'Práctica · 2 de 2', '¿Qué escuchaste?', [['es', 'Escucha y elige la frase exacta.']]);
+    card.classList.add('gm-practice-ear');
     const target = d.phrases[2];
-    card.append(el('p', 'Sin leer: escucha y elige la frase exacta. El oído se entrena como el músculo.', 'gm30-sub'));
+    card.append(el('p', 'Elige la frase que escuchas.', 'gm30-sub'));
     const playRow = el('div', undefined, 'gm30-model-btns');
     const pb1 = btn(undefined, () => speakLine(target[0], 1), 'gm30-listen'); pb1.append(icon('volume-2', 18), el('span', 'Escuchar'));
-    const pb2 = btn('Lento', () => speakLine(target[0], 0.62), 'gm30-slow');
+    const pb2 = btn('Más lento', () => speakLine(target[0], 0.62), 'gm30-slow');
     playRow.append(pb1, pb2);
     const opts = el('div', undefined, 'gm30-options');
     const fb = el('div', undefined, 'gm30-feedback'); fb.setAttribute('role', 'status'); fb.hidden = true;
@@ -1163,10 +1256,19 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         if (doneEar) return;
         const ok = src === target;
         fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
-        if (ok) { doneEar = true; fb.textContent = '¡Ese oído! Era: «' + target[0] + '» — ' + target[1]; sfx('kelo.sfx.correct'); cheer('acierto'); fb.append(cta('Entendido · seguir', () => stepDecide())); } // ciclo 23: la frase oída espera tu toque
-        else { fb.textContent = 'Esa no era. Escucha otra vez y fíjate en la primera palabra.'; sfx('kelo.sfx.wrong'); b.disabled = true; b.classList.add('wrong'); }
-        if (!ok) sessionFails++;
-        if (!ok) fb.append(humorEl());
+        if (ok) {
+          doneEar = true;
+          b.classList.add('right');
+          for (const item of opts.children) item.disabled = true;
+          fb.textContent = '¡Buen oído! ' + target[1];
+          sfx('kelo.sfx.correct'); cheer('acierto');
+          // ciclo 23: no avanzar sin confirmación.
+          fb.append(cta('Continuar', () => stepDecide()));
+        } else {
+          fb.textContent = 'Toca «Más lento» y escucha cómo termina la frase.';
+          fb.append(humorEl());
+          sfx('kelo.sfx.wrong'); b.disabled = true; b.classList.add('wrong'); sessionFails++;
+        }
       }, 'gm30-option');
       opts.append(b);
     }

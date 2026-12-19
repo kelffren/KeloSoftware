@@ -1,0 +1,30 @@
+{
+  "task": "20261219-codex-academy-practica-73bf",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/academy-practica-73bf",
+  "base": "f5f1ca679e67b26a02cc59fbdf16abf4e41185f5",
+  "summary": "Unificar visualmente las actividades de práctica con ayuda y facilitar la corrección por toque.",
+  "paths": [
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ritmo.css",
+    "site/academy/index.html",
+    "tests/ganar-mas-ritmo.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261219-codex-academy-practica-73bf/"
+  ],
+  "changes": [
+    "Práctica de huecos, orden y oído con tarjetas ilustradas, pistas y fichas reversibles. 162 pruebas del curso superadas."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar el recorrido completo en Chromium y WebKit.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-19T13:17:52.317Z",
+  "previous": "5ab1f06392efb35bd486e1430b1df57c2b8a4eab5510109f361c7657cd4af4d8"
+}
