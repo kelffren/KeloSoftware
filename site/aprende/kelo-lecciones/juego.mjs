@@ -1,4 +1,5 @@
 import {lessons} from './catalogo.mjs?v=3';
+import samples from './madera.mjs';
 import {createSounds} from '../../lingo/sounds.mjs';
 import {svgIcon} from '../../shared/kelo-assets/src/icons.js';
 
@@ -23,7 +24,14 @@ let pack;
 function effect(name,n){
   if(state.muted)return;
   if(!pack){
-    pack=createSounds(window,{muted:()=>state.muted,volume:()=>.64});
+    pack=createSounds(window,{
+      muted:()=>state.muted,volume:()=>.64,
+      fetchImpl:async src=>{
+        const sample=samples[new URL(src).pathname.split('/').pop()];
+        if(!sample)return new Response(null,{status:404});
+        return new Response(Uint8Array.from(atob(sample),char=>char.charCodeAt(0)));
+      }
+    });
     pack.unlockAudio();
   }
   pack[name](n);

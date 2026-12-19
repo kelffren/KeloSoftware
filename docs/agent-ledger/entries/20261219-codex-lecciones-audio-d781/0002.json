@@ -1,0 +1,32 @@
+{
+  "task": "20261219-codex-lecciones-audio-d781",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/lecciones-audio-d781",
+  "base": "5b884e6ca32abcf56424f6e10b7fa7b9d076a8b7",
+  "summary": "Evitar precarga de efectos al cambiar de página en WebKit.",
+  "paths": [
+    "scripts/kelo-lecciones.mjs",
+    "site/aprende/a-vs-an-en-la-cafeteria/index.html",
+    "site/aprende/at-vs-in-lugares/index.html",
+    "site/aprende/in-vs-on-en-ingles/index.html",
+    "site/aprende/kelo-lecciones/index.html",
+    "site/aprende/kelo-lecciones/juego.mjs",
+    "site/aprende/kelo-lecciones/madera.mjs",
+    "site/aprende/some-vs-any-en-la-tienda/index.html",
+    "docs/agent-ledger/entries/20261219-codex-lecciones-audio-d781/"
+  ],
+  "changes": [
+    "Empaquetados los efectos empleados en la lección en ambos formatos originales para evitar peticiones al salir."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar en producción con WebKit.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-19T14:20:09.407Z",
+  "previous": "88b58fd9063637d2dda52566056b027d25f1c45d12abb89851023cf022b8083d"
+}

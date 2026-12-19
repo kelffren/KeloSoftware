@@ -1,4 +1,6 @@
 # Memoria operativa KELO Software
+## 2026-12-19 UTC · Codex · Sonidos de Kelo Lecciones en WebKit
+- #775 se publicó en 5b884e6c. La prueba en el dominio detectó peticiones de efectos interrumpidas al abrir la guía desde el reto mixto. #776, 79577417, incluye solo las muestras necesarias en madera.mjs y conserva el reproductor de Academy. La prueba local en WebKit pasó.
 ## 2026-12-19 UTC · Codex · Kelo Lecciones desde Instagram
 - #775, 0e9e6e68. Publicación solicitada. Entradas por reel con tema claro, explicación breve con voz sintética y oferta de Academy al continuar. Los enlaces individuales siguen siendo públicos. Sin proveedor de pago ni verificación de suscriptor. La solicitud se puede dirigir a Instagram.
 - Chromium y WebKit completaron los cuatro temas y comprobaron la oferta. Pasaron las diez pruebas de la página comercial. Sigue pendiente el registro histórico de diciembre.
