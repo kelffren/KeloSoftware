@@ -627,3 +627,10 @@ h2[id]{scroll-margin-top:5.5rem}
    solo CSS, sin coste de carga. */
 h1,h2{text-wrap:balance}
 @media(prefers-reduced-motion:reduce){h1,h2{transition:none}}
+
+/* Pasada de diseno 49 (2026-12-19): la pronunciacion guiada
+   de cada tarjeta se lee con interlineado comodo (1.45);
+   es la linea que el alumno lee en voz alta en el telefono,
+   como las guias de pronunciacion de SpanishDict; solo CSS. */
+.frase .pron{line-height:1.45}
+@media(prefers-reduced-motion:reduce){.frase .pron{transition:none}}
