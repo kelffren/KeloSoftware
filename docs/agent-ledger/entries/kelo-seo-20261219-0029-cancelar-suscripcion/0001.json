@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261219-0029-cancelar-suscripcion",
+  "agent": "muse",
+  "branch": "seo/cancelar-suscripcion",
+  "seq": 1,
+  "time": "2026-12-19T00:32:41.123754-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - como cancelar una suscripcion en ingles",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

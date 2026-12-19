@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261219-0029-cancelar-suscripcion",
+  "agent": "muse",
+  "branch": "seo/cancelar-suscripcion",
+  "seq": 2,
+  "time": "2026-12-19T00:32:41.123754-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion cancelar suscripcion enlazada hub/blog/sitemap 130/llms/feed + diseno 45 (respuestas FAQ con interlineado comodo)",
+  "changes": [
+    "site/aprende/como-cancelar-una-suscripcion-en-ingles/index.html",
+    "hub/blog/sitemap 130/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap 130; medir indexacion 14d, posicion 30d (E8)"
+}
