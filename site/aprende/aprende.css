@@ -613,3 +613,10 @@ h3+p{line-height:1.6}
    solo CSS. */
 .relacionadas li{line-height:1.6}
 @media(prefers-reduced-motion:reduce){.relacionadas li{transition:none}}
+
+/* Pasada de diseno 47 (2026-12-19): al saltar desde el indice
+   a una seccion, el titulo no queda pegado al borde superior
+   —margen de desplazamiento como en las guias de BBC Learning
+   English—; el lector aterriza justo en su seccion; solo CSS. */
+h2[id]{scroll-margin-top:5.5rem}
+@media(prefers-reduced-motion:reduce){h2[id]{transition:none}}
