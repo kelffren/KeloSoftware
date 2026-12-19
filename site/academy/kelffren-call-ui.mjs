@@ -318,13 +318,13 @@ export function openKelffrenCall({reason='manual',onStartLesson,onOpenTutor}={})
 }
 
 /** Disparo automático: 1 vez al día como máximo, respetando el ajuste. Devuelve el motivo o null. */
-export function maybeAutoCall({delayMs=3500,onStartLesson,onOpenTutor}={}){
+export function maybeAutoCall({delayMs=3500,onStartLesson,onOpenTutor,canOpen}={}){
  const storage=storageOf();
  touchSeen(storage);
  const reason=autoCallReason(storage);
  if(!reason)return null;
  setTimeout(()=>{
-  if(overlayOpen)return;
+  if(overlayOpen || (canOpen && !canOpen()))return;
   if(!autoCallReason(storage))return;
   writeCallState(storage,{lastAutoDay:dayKey(Date.now())});
   openKelffrenCall({reason,onStartLesson,onOpenTutor});

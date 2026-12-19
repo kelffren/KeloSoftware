@@ -1,0 +1,57 @@
+{
+  "task": "20261216-codex-academy-estudio-d52f",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/academy-estudio-d52f",
+  "base": "7b9191efebd2368f28b7070bb2a6769d71cae7c5",
+  "summary": "Mejorar las cinco vistas móviles de lección de Academy según capturas.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ritmo.css",
+    "site/academy/index.html",
+    "tests/ganar-mas-30.test.mjs",
+    "tests/ganar-mas-explica.test.mjs",
+    "tests/ganar-mas-ritmo.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261216-codex-academy-estudio-d52f/"
+  ],
+  "changes": [
+    "PR #687 con cc66acb8 y 56bb0e5a. Prototipo móvil validado sin despliegue de producción."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas*.test.mjs",
+      "result": "PASS",
+      "evidence": "159 de 159"
+    },
+    {
+      "command": "python tests/ganar-mas-ritmo.py",
+      "result": "PASS",
+      "evidence": "Chromium 390 y WebKit 320, incluido paso al episodio 2"
+    },
+    {
+      "command": "python tests/ganar-mas-audio.py",
+      "result": "PASS",
+      "evidence": "Chromium y WebKit, voz y efectos"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Cierre histórico no válido en main"
+    }
+  ],
+  "blockers": [
+    "Fallo histórico del registro global 20261206-muse-academy-cinematic-english-05/0002"
+  ],
+  "related": [],
+  "next": "Revisar en iPhone y resolver aparte el fallo histórico del registro global.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-17T03:47:31.641Z",
+  "previous": "945fc36b0405e3a466fa40670e34f72579c48321a9325f1e76c0e1b5dc0becb8"
+}

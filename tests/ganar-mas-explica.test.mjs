@@ -68,8 +68,8 @@ test('orden de la lección en el reproductor: explicar antes que preguntar', () 
   const flow = ['stepListen()', 'stepDeconstruct(0)', 'stepStructure()', 'stepSoft(0)', 'stepVoice()', 'stepGap()', 'stepDecide()', 'stepExam()'];
   // Cada paso llama al siguiente en ese orden (la cadena de CTA del reproductor).
   for (const call of flow) assert.ok(player.includes(call), `falta ${call}`);
-  assert.ok(player.includes("cta(last ? 'Ya entiendo las piezas: la plantilla'"), 'deconstrucción → plantilla');
-  assert.ok(player.includes("cta('Lo tengo: comprobar sin reloj', () => stepSoft(0))"), 'plantilla → comprensión suave');
+  assert.ok(player.includes("cta(last ? 'Ver la estructura'"), 'deconstrucción → plantilla');
+  assert.ok(player.includes("cta('Practicar sin reloj', () => stepSoft(0))"), 'plantilla → comprensión suave');
   assert.ok(player.includes('rescue ? stepExam() : stepGap()'), 'voz → andamio (rescate de examen aparte)');
   assert.ok(player.includes("cta('Entendido · seguir al examen', () => stepExam())"), 'decide → examen');
   assert.ok(!player.includes('a decidir\')') && !player.includes('Ya las escuché: a decidir'), 'nunca más escuchar → decidir directo');
@@ -101,5 +101,27 @@ test('capa cinematográfica: temporada completa con arco, personajes y anticipac
   for (const step of ['escena', 'frases', 'piezas', 'plantilla', 'comprueba', 'habla', 'practica', 'decide', 'examen', 'listo']) {
     assert.ok(STEP_SCENE[step]?.line, `Kelffren reacciona en ${step}`);
     assert.ok(KELFFREN[STEP_SCENE[step].face]?.includes('kelffren-alfa/expresiones-lite/'), `asset real en ${step}`);
+  }
+});
+
+test('turnos táctiles con dos opciones distintas en las 150 frases y 30 episodios', async () => {
+  const {wordTurns, voiceTurns, exampleTurns} = await import('../site/academy/ganar-mas-turnos.mjs');
+  for (const day of DAYS) {
+    const d = personalizeDay(day, null);
+    const examples = DAY_TEACH[d.n].template.examples;
+    const rounds = [exampleTurns(examples), voiceTurns(d.voice)];
+    for (const [en,es] of d.phrases) {
+      const turns = wordTurns(explainPhrase(en, es).blocks);
+      rounds.push(turns.length ? turns : voiceTurns(en));
+    }
+    for (const turns of rounds) {
+      assert.ok(turns.length >= 2 && turns.length <= 3, 'Día ' + d.n);
+      for (const t of turns) {
+        assert.ok(t.prompt.trim() && t.answer.trim() && t.other.trim());
+        assert.notEqual(t.answer.toLowerCase(), t.other.toLowerCase());
+      }
+    }
+    for (const t of rounds[0]) assert.ok(examples.some(([en]) => en === t.prompt.replace('____',t.answer)));
+    for (const t of rounds[1]) assert.equal(t.prompt.replace('____',t.answer),d.voice);
   }
 });

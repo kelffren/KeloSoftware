@@ -15,18 +15,27 @@ refreshVoices();
 try { win.speechSynthesis.addEventListener('voiceschanged', refreshVoices); } catch {}
 let soundOn = true;
 try { soundOn = win.localStorage.getItem('kelo-ganar-mas-cine-sound') !== 'off'; } catch {}
-// Mezclas propias de Academy. El resto del pack y el respaldo quedan compartidos.
-async function effectFile(url) {
-  const match = /\/((?:correct_[0-4]|wrong)\.(?:ogg|m4a))\?/.exec(url);
-  if (match) {
-    try {
-      const response = await win.fetch(new URL('./assets/sfx/' + match[1], import.meta.url));
-      if (response.ok) return response;
-    } catch {}
-  }
-  return win.fetch(url);
+// Madera: marimba y arpa grabadas de KELO. Los toques se mezclan por debajo de la voz.
+let lastCue = '', cueNumber = 0;
+const sounds = createSounds(win, {
+  muted: () => !soundOn,
+  volume: () => ['press', 'release', 'tap', 'tab', 'clickNav'].includes(lastCue) ? .42
+    : lastCue === 'wrong' ? .72 : .92,
+});
+
+// Un gesto, un sonido. Si el control ya dio una respuesta (p. ej. acierto),
+// no se añade otro clic. Esperar al click evita sonar al desplazar en iOS.
+export function wireCourseButtons(root) {
+  let before;
+  root.addEventListener('click', () => { before = cueNumber; }, true);
+  root.addEventListener('click', event => {
+    const button = event.target.closest?.('button,summary');
+    if (!button || before !== cueNumber || button.disabled ||
+        button.closest('.gm-narrator-controls,.gm30-rec,.gm-mute,.gme-mute,.gme-switch,.gm30-listen,.gm30-slow:not(.gm-blind-btn),.gm30-block,.gme-speak,.gme-narrate,.gme-outline-btn,.gme-part-row,.gm-obj,.gm-director')) return;
+    sfx(button.matches('summary,.gm-blind-btn') ? 'release' : 'press');
+  });
 }
-const sounds = createSounds(win, { muted: () => !soundOn, fetchImpl: effectFile });
+
 export function setEffects(enabled) {
   soundOn = enabled;
   if (!enabled) { quietUntil = 0; sounds.stop(); }
@@ -38,13 +47,16 @@ export function warmEffects() {
 export function sfx(id) {
   if (!soundOn) return;
   const name = id.replace('kelo.sfx.', '');
+  cueNumber++;
+  lastCue = name;
   if (name === 'correct') sounds.correct(combo++);
   else {
+    if (name === 'streak') combo++;
     if (name === 'wrong' || name === 'finish') combo = 0;
     sounds[name]?.();
   }
-  if (['correct','wrong','finish','levelUp'].includes(name))
-    quietUntil = Date.now() + (name === 'finish' || name === 'levelUp' ? 1050 : 440);
+  if (['correct','wrong','finish','levelUp','streak'].includes(name))
+    quietUntil = Date.now() + (name === 'finish' || name === 'levelUp' ? 1050 : name === 'streak' ? 750 : 440);
 }
 const normText = (text) => String(text).trim().replace(/[’]/g, "'").replace(/\s+/g, ' ');
 /* Arreglo de voces mezcladas (2026-12-17): el índice genérico se grabó con UNA sola voz

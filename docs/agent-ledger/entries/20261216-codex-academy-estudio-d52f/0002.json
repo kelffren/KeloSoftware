@@ -1,0 +1,32 @@
+{
+  "task": "20261216-codex-academy-estudio-d52f",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/academy-estudio-d52f",
+  "base": "7b9191efebd2368f28b7070bb2a6769d71cae7c5",
+  "summary": "Mejorar las cinco vistas móviles de lección de Academy según capturas.",
+  "paths": [
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ritmo.css",
+    "site/academy/index.html",
+    "tests/ganar-mas-30.test.mjs",
+    "tests/ganar-mas-explica.test.mjs",
+    "tests/ganar-mas-ritmo.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261216-codex-academy-estudio-d52f/"
+  ],
+  "changes": [
+    "Reorganizados diálogo, piezas, estructura, comprensión y voz. Ayuda desplegable y audio táctil. 159 pruebas Node correctas."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Completar recorridos móviles de las cinco vistas y registrar evidencias.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-16T11:52:50.824Z",
+  "previous": "0eceba9d961205190af5fe876dacdb5d276040685d13a8d98af5124ab1a3d2ae"
+}

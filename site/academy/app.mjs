@@ -29,8 +29,8 @@ const gameSrc=(path,build=KELO_BUILD)=>build?path+(path.includes('?')?'&':'?')+'
 const refreshGameFrame=(frame,build)=>{if(!frame)return;if(build){try{const url=new URL(frame.src);url.searchParams.set('v',build);frame.src=url.href;return}catch{}}frame.src=frame.src};
 /* Pantallas pesadas de «Inglés para Ganar Más»: se bajan al entrar al curso, no al abrir la academia. */
 let gmTok=0,gmUiMod,gmPlayerMod;
-const gmUi=()=>gmUiMod?Promise.resolve(gmUiMod):import('./ganar-mas-ui.mjs?v=cine5').then(m=>gmUiMod=m);
-const gmPlayer=()=>gmPlayerMod?Promise.resolve(gmPlayerMod):import('./ganar-mas-player.mjs?v=cine5').then(m=>gmPlayerMod=m);
+const gmUi=()=>gmUiMod?Promise.resolve(gmUiMod):import('./ganar-mas-ui.mjs?v=madera6').then(m=>gmUiMod=m);
+const gmPlayer=()=>gmPlayerMod?Promise.resolve(gmPlayerMod):import('./ganar-mas-player.mjs?v=madera6').then(m=>gmPlayerMod=m);
 const FLOW_OF={lingo:'lingo',wordrush:'wordrush',tiktok:'tiktok',timerush:'timerush',library:'biblioteca'};
 const visit=id=>{try{markVisit(storage,id)}catch{/* sin almacenamiento */}};
 let courses=[], query='',category='',offset=0,active=null;
@@ -537,7 +537,7 @@ if(requestedView==='ganar-mas')openGanarMas();
 else render();
 lockTabs(false);
 /* Llamada de Kelffren (Rozum): automatica max. 1/dia, solo si no hay plan de hoy y el ajuste lo permite. */
-try{maybeAutoCall({onStartLesson:plan=>openGanarMasDay(plan.firstLesson.day),onOpenTutor:()=>show('tutor')})}catch{/* sin almacenamiento: no se llama */}
+try{maybeAutoCall({canOpen:()=>!document.querySelector('.gm-course,.gm30-player'),onStartLesson:plan=>openGanarMasDay(plan.firstLesson.day),onOpenTutor:()=>show('tutor')})}catch{/* sin almacenamiento: no se llama */}
 const warm=()=>{preloadGame('timerush',gameSrc('./time-rush/'),'TimeRush','');preloadGame('wordrush',gameSrc('../word-rush/'),'WordRush',' is-word');preloadGame('tiktok',gameSrc('./tiktok/'),'KELO TikTok',' is-tiktok')};
 if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:700});
 else setTimeout(warm,300);

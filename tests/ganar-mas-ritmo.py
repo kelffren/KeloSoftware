@@ -198,6 +198,8 @@ p.locator(".gme-resume").wait_for()
 
 
 def resume(n, part=0):
+    # Dejar que WebKit termine las descargas de audio antes de recargar el documento.
+    p.wait_for_load_state("networkidle")
     p.evaluate(
         "a=>localStorage.setItem('kelo-ganar-mas-resume-v1',JSON.stringify({day:1,step:a[0],part:a[1]}))",
         [n, part],
@@ -209,14 +211,68 @@ def resume(n, part=0):
     check()
 
 
+def turns(answers, control):
+    game = p.locator(".gm-turn")
+    assert p.locator(control).is_disabled()
+    for i, answer in enumerate(answers):
+        game.locator(".gm-turn-head").get_by_text(f"{i+1} / {len(answers)}").wait_for()
+        if i == 0:
+            if p.evaluate("matchMedia('(prefers-reduced-motion: no-preference)').matches"):
+                assert game.locator(".active").evaluate("e=>getComputedStyle(e,'::after').animationDuration") == "2s"
+            game.locator("button").filter(has_not_text=answer).first.tap()
+            game.locator(".miss").wait_for()
+            p.wait_for_timeout(2100)
+            assert game.locator(".gm-turn-head span").inner_text().startswith("1 /")
+        game.get_by_role("button", name=answer, exact=True).tap()
+    p.locator(".gm-turn.complete").wait_for()
+    assert p.locator(control).is_enabled()
+    check()
+
+
 resume(2, 1)
 shot("pieces")
+turns(["What", "you", "looking for"], ".gm30-card > .gm30-cta")
+tap(".gm-guide summary")
+p.locator(".gm-mentor-bubble").wait_for()
+tap(".gm-guide summary")
+tap(".gm30-block")
+assert p.locator('.gm30-block[aria-pressed="true"]').count() == 1
+tap(".gm-expand summary")
+p.locator(".gm30-literal").wait_for()
 assert "frase 2 de" in p.locator(".gm30-kicker").inner_text().lower()
 tap(".gm30-card > .gm30-cta")
 tap(".gm30-back")
 tap(".gme-resume")
 p.locator(".gm30-kicker").wait_for()
 assert "frase 3 de" in p.locator(".gm30-kicker").inner_text().lower()
+resume(3)
+shot("structure")
+turns(["help", "show"], ".gm30-card > .gm30-cta")
+tap(".gm30-card > .gm30-cta")
+shot("meaning")
+options = p.locator(".gm30-options")
+options.locator("button").filter(has_not_text="Hola").first.tap()
+p.locator(".gm30-feedback.retry").wait_for()
+options.get_by_text("Hola", exact=False).first.tap()
+p.locator(".gm30-option.right").wait_for()
+assert options.locator("button:enabled").count() == 0
+tap(".gm30-feedback.ok button")
+assert "2 de" in p.locator(".gm30-kicker").inner_text().lower()
+resume(5)
+turns(["Hello!", "I", "today?"], ".gm30-rec")
+target = p.locator(".gm30-target")
+original = target.inner_text()
+height = target.bounding_box()["height"]
+for i in range(len(original.split())):
+    tap(".gm-blind-btn")
+    assert p.locator(".gm-blind-word.is-hidden").count() == i + 1
+    assert abs(target.bounding_box()["height"] - height) < 2
+    if i == 2:
+        shot("voice")
+tap(".gm-blind-btn")
+assert target.inner_text() == original
+tap(".gm30-quiet-rescue")
+assert p.locator(".gm30-card > .gm30-cta").is_enabled()
 resume(8)
 shot("exam")
 answers = p.evaluate(

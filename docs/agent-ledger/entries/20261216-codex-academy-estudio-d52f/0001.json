@@ -1,0 +1,24 @@
+{
+  "task": "20261216-codex-academy-estudio-d52f",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/academy-estudio-d52f",
+  "base": "7b9191efebd2368f28b7070bb2a6769d71cae7c5",
+  "summary": "Mejorar las cinco vistas móviles de lección de Academy según capturas.",
+  "paths": [
+    "site/academy/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-16T11:46:50.583Z",
+  "previous": null
+}

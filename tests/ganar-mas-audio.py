@@ -78,5 +78,30 @@ with sync_playwright() as pw:
     hear('.gm-narrator-repeat')
     tap('.gm-narrator-toggle')
     assert p.evaluate('track.paused')
+    # Ronda completa. Registrar búferes reproducidos y comprobar que el efecto
+    # de una respuesta no dispara además el clic normal de navegación.
+    p.wait_for_load_state("networkidle")
+    p.evaluate("""localStorage.setItem('kelo-ganar-mas-resume-v1',
+        JSON.stringify({day:1,step:2,part:0}))""")
+    tap('.gm30-back')
+    tap('.gme-resume')
+    p.locator('.gm-turn-answer').first.wait_for()
+    p.wait_for_load_state('networkidle')
+    p.evaluate("effects.length=0")
+    tap('.gm-guide summary')
+    p.wait_for_function("effects.includes('release')")
+    tap('.gm-mute')
+    tap('.gm-guide summary')
+    assert p.evaluate('effects.length') == 1
+    tap('.gm-guide summary')
+    tap('.gm-mute')
+    tap('.gm-guide summary')
+    p.evaluate("effects.length=0")
+    for answer in ['How','Hello','I','today']:
+        p.locator('.gm-turn').get_by_role('button',name=answer,exact=True).tap()
+    p.locator('.gm-turn.complete').wait_for()
+    p.wait_for_function("effects.includes('streak')")
+    print('ronda',p.evaluate('effects'),flush=True)
+    assert p.evaluate('effects') == ['wrong','correct_0','correct_1','streak']
     assert not errors,errors
     b.close()

@@ -1,5 +1,13 @@
 # Memoria operativa KELO Software
 
+## 2026-12-19 UTC · Codex · Turnos, botones y sonidos · PR #687
+- d91bd622, 88addd1b y efad713e. Decisiones cada dos o tres palabras clave, pulso de dos segundos sin caducidad, botones con profundidad y sonidos Madera. Se integraron las voces por personaje y se evitó que la llamada automática interrumpa el curso abierto.
+- 173 pruebas Node correctas. Recorridos de juego, voz, silencio y secuencia de efectos en Chromium y WebKit. La vista previa permite resolver la primera ronda y avanzar. Falta probar en el iPhone físico y revisar antes de publicar. Persiste el fallo del registro anterior 20261206-muse-academy-cinematic-english-05/0002.
+
+## 2026-12-17 UTC · Codex · Lecciones móviles de Academy · PR #687
+- cc66acb8 y 56bb0e5a. Se reorganizaron diálogo, palabras, estructura, comprensión y pronunciación a partir de cinco capturas de iPhone. Los controles de explicación y audio comparten una barra compacta. La actividad de memoria mantiene la altura de la frase.
+- 159 pruebas Node correctas. Recorrido hasta el siguiente episodio y reproducción de voz y efectos en Chromium a 390 px y WebKit a 320 px. Se repitió WebKit esperando a la precarga. Vista personal verificada con cinco accesos directos. Falta prueba en dispositivo físico y revisión previa a publicación. Sigue el fallo histórico del registro global 20261206-muse-academy-cinematic-english-05/0002.
+
 ## 2026-12-18 · Tutor IA nativo de KELO Academy (Muse)
 - Qué: el motor de IA propio (gateway de `sales-coach.mjs`) queda conectado con el estudiante. Nueva ruta educativa autenticada POST `/academy-api/tutor/chat` y `/chat-stream` (NDJSON reutilizado) en `src/ai-gateway/academy-tutor.mjs`, montada en `server.mjs` compartiendo el mismo `coach` de `mountSalesCoach`. Cualquier usuario autenticado puede usar el tutor; las rutas administrativas conservan su `q.coachAdmin` intacto.
 - Por qué: el tutor de Academy preparaba un borrador y obligaba a enviarlo a mano en el chat general; el fundador ordenó (2026-12-18, aprobación expresa de procesar el repo pese a la comprobación de seguridad) conversación directa reutilizando el motor, sin instalar OpenCode ni duplicar gateway.

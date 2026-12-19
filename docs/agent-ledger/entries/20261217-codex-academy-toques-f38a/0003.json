@@ -1,0 +1,64 @@
+{
+  "task": "20261217-codex-academy-toques-f38a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/academy-estudio-d52f",
+  "base": "4aa08240eae232ad8dbc2b7d26fa0a10366d6b96",
+  "summary": "Decisiones táctiles de ritmo de dos segundos en cinco vistas móviles de Academy.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-audio.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ritmo.css",
+    "site/academy/ganar-mas-turnos.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/ganar-mas-voz.mjs",
+    "site/academy/index.html",
+    "site/academy/kelffren-call-ui.mjs",
+    "tests/ganar-mas-30.test.mjs",
+    "tests/ganar-mas-audio.py",
+    "tests/ganar-mas-explica.test.mjs",
+    "tests/ganar-mas-ritmo.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261217-codex-academy-toques-f38a/"
+  ],
+  "changes": [
+    "PR #687. Turnos d91bd622 y sonido y botones efad713e. Vistas probadas en móvil simulado."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas*.test.mjs tests/academy-kelffren-call.test.mjs",
+      "result": "PASS",
+      "evidence": "173 de 173"
+    },
+    {
+      "command": "python tests/ganar-mas-ritmo.py",
+      "result": "PASS",
+      "evidence": "Chromium 390 y WebKit 320"
+    },
+    {
+      "command": "python tests/ganar-mas-audio.py",
+      "result": "PASS",
+      "evidence": "Ambos navegadores. wrong, correct_0, correct_1, streak y silencio"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Cierre histórico no válido en main"
+    }
+  ],
+  "blockers": [
+    "Fallo histórico del registro 20261206-muse-academy-cinematic-english-05/0002"
+  ],
+  "related": [],
+  "next": "Probar en iPhone y revisar antes de publicar. Corregir por separado el registro histórico.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-19T12:41:39.045Z",
+  "previous": "478ea18d9188c065d23ffc809056eaade48f614cc0a610dacc22271232a7f9c8"
+}
