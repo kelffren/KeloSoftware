@@ -13,6 +13,8 @@ const hub='../kelo-lecciones/';
 const url=l=>l.slug==='mezcla'?mixUrl:'../'+l.slug+'/';
 const asset=path=>new URL(path,import.meta.url).href;
 const key='kelo-lecciones-v1';
+// Ruta actual de Kelo Lecciones: fundamentos de nivel A1 (Cambridge pide 90-100 h guiadas acumuladas para A1).
+const cambridge={level:'A1',range:'90–100'};
 let state={}, temporary=false;
 try {state=JSON.parse(localStorage.getItem(key))||{}} catch {}
 if(typeof state!=='object'||Array.isArray(state))state={};
@@ -76,7 +78,7 @@ if(guide&&(active.has('guia')||location.hash)){
 }else{
   // El artículo oficial sigue disponible si no carga el juego.
   const sheet=el('link');
-  sheet.rel='stylesheet';sheet.href=asset('estilo.css?v=3');
+  sheet.rel='stylesheet';sheet.href=asset('estilo.css?v=4');
   const shadow=host.attachShadow({mode:'open'});
   const ready=new Promise((resolve,reject)=>{sheet.onload=resolve;sheet.onerror=reject});
   shadow.append(sheet,app,dialog);
@@ -104,6 +106,20 @@ function openPanel(title,...items){
   dialog.replaceChildren(el('div','row',el('h2','',title),button('round','Cerrar',()=>dialog.close(),icon('t-x'))),...items);
   dialog.showModal();
   dialog.onclose=()=>effect('modalClose');
+}
+function nextClass(){
+  stop();
+  if(dialog.open)dialog.close();
+  openPanel('Siguiente clase',
+    el('p','','Terminaste esta lección y ya sumaste minutos a tu A1. La siguiente clase se abre por una de estas dos puertas:'),
+    el('h3','','Puerta 1 · Suscripción'),
+    el('p','','Sigue al instante con todas las lecciones, sin buscar códigos. La suscripción en línea está en camino: todavía no hay ningún pago activo.'),
+    link('../../academy/trailer/?desde=lecciones#oferta','primary','Quiero que me avisen',icon('t-chevronRight')),
+    link('https://ig.me/m/keloacademy','text','Pedirla por Instagram · @keloacademy'),
+    el('h3','','Puerta 2 · Gratis'),
+    el('p','','El código de la siguiente clase está escondido en un video nuestro de YouTube. Encuéntralo, coméntalo en el video y pide tu clase por DM.'),
+    link('https://www.youtube.com/@keloenglish','secondary','Buscar el código en YouTube',icon('play')),
+    el('small','fine','La clase gratis solo te cuesta tiempo de vista, un comentario y un DM.'));
 }
 function subscribe(title){
   stop();
@@ -186,12 +202,40 @@ function start(){
   }
   p.errors=Array.isArray(p.errors)?p.errors.filter(i=>p.queue.includes(i)):[];
   let speed=1;
+  // Tiempo activo en esta lección (solo cuenta con la página visible): alimenta la barra Cambridge.
+  if(!Number.isFinite(p.activeSec)||p.activeSec<0)p.activeSec=0;
+  let tick=null,pendingSec=0;
+  function paintClock(){
+    const mins=String(Math.floor((p.activeSec||0)/60));
+    for(const node of app.querySelectorAll('.cb-mins'))node.textContent=mins;
+  }
+  function startClock(){
+    if(tick)return;
+    tick=setInterval(()=>{
+      if(document.visibilityState!=='visible')return;
+      pendingSec++;
+      if(pendingSec>=5){p.activeSec+=pendingSec;pendingSec=0;save();paintClock()}
+    },1000);
+  }
+  function stopClock(){
+    if(tick){clearInterval(tick);tick=null}
+    if(pendingSec){p.activeSec+=pendingSec;pendingSec=0;save()}
+  }
+  function cambridgeBar(solvedNow){
+    const total=p.queue?p.queue.length:6;
+    const done=p.complete?total:Math.min(total,(p.step||0)+(solvedNow?1:0));
+    const fill=el('i');fill.style.width=Math.round(done/total*100)+'%';
+    return el('section','cambridge',
+      el('div','cb-top',el('span','cb-label',cambridge.level+' · Tiempo para ser '+cambridge.level+' según Cambridge'),el('span','cb-hours',cambridge.range+' horas')),
+      el('div','cb-track',fill),
+      el('p','cb-text','Esta lección suma minutos a tu '+cambridge.level+'. Progreso de esta lección: ',el('b','',done+' de '+total),' · Llevas ',el('b','',el('span','cb-mins',String(Math.floor((p.activeSec||0)/60))),' min'),' activo aquí'+(p.complete?' · ¡Lección completada!':'')));
+  }
   function begin(queue,review=false){
     Object.assign(p,{queue,step:0,errors:[],review});
     save();render();
   }
   function finish(){
-    stop();effect('finish');
+    stop();stopClock();effect('finish');
     const next=lessons[(index+1)%lessons.length];
     const last=mixed||index===lessons.length-1;
     const mistakes=p.errors.filter(valid);
@@ -202,13 +246,14 @@ function start(){
     const result=el('section','result',el('div','prize'),el('small','label',lesson.title),
       el('h1','',p.review?'¡Repaso completo!':'¡Lección completa!'),
       el('p','', (mistakes.length?'Has corregido '+mistakes.length+(mistakes.length===1?' reto':' retos')+'.':'¡Todo a la primera!')+' '+lessons.filter(l=>progress(l).complete).length+' de '+lessons.length+' lecciones.'),
-      button('primary','Seguir',()=>subscribe(last?'Reto mixto':next.title),'Seguir · '+(last?'Reto mixto':next.title),icon('t-chevronRight')));
+      cambridgeBar(false),
+      button('primary','Siguiente clase',()=>nextClass(),'Siguiente clase',icon('t-chevronRight')));
     if(mistakes.length)result.append(button('secondary','Repasar mis errores',()=>begin(mistakes,true)));
-    result.append(button('secondary','Volver a jugar',()=>begin(fresh())),link(hub,'text','Ver mi ruta'));
-    app.replaceChildren(header(),result,footer());window.scrollTo(0,0);
+    result.append(button('secondary','Volver a jugar',()=>begin(fresh())),link(hub,'text','Ver mi ruta'),link('https://www.youtube.com/@keloenglish','text','Sigue sumando horas en YouTube · @keloenglish'));
+    app.replaceChildren(header(),result,footer());startClock();window.scrollTo(0,0);
   }
   function render(){
-    stop();
+    stop();stopClock();
     const n=p.queue[p.step];
     const current=mixed?deck[n].lesson:lesson;
     const lineIndex=mixed?deck[n].i:n;
@@ -269,6 +314,8 @@ function start(){
         return;
       }
       solved=true;
+      const barNow=app.querySelector('.cambridge');
+      if(barNow)barNow.replaceWith(cambridgeBar(true));
       effect('correct',Math.min(p.step,4));
       const full=el('h2');
       full.lang='en';
@@ -342,9 +389,9 @@ function start(){
     },icon('circle-help',18),'Mostrar pista');
     if(kind==='gap')bank.append(clue);
     card.append(banner,prompt,scene,note,bank,fb,actions);
-    app.replaceChildren(header(),el('div','row',el('h1','',lesson.title),counter),bars,intro,card,footer(current));
+    app.replaceChildren(header(),el('div','row',el('h1','',lesson.title),counter),bars,cambridgeBar(false),intro,card,footer(current));
     if(temporary)app.append(el('small','note','No se pudo guardar en este navegador.'));
-    window.scrollTo(0,0);
+    startClock();window.scrollTo(0,0);
   }
   render();
 }
