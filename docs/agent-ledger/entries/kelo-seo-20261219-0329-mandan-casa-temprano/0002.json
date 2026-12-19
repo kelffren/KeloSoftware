@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261219-0329-mandan-casa-temprano",
+  "agent": "muse",
+  "branch": "seo/mandan-a-casa-temprano",
+  "seq": 2,
+  "time": "2026-12-19T03:32:36.025950-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion mandan a casa temprano enlazada hub/blog/sitemap 131/llms/feed + diseno 46 (lista de lecciones relacionadas con interlineado comodo)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-mandan-a-casa-temprano-del-trabajo/index.html",
+    "hub/blog/sitemap 131/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap 131; medir indexacion 14d, posicion 30d (E8)"
+}

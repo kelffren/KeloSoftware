@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261219-0329-mandan-casa-temprano",
+  "agent": "muse",
+  "branch": "seo/mandan-a-casa-temprano",
+  "seq": 1,
+  "time": "2026-12-19T03:32:36.025950-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si te mandan a casa temprano del trabajo",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
