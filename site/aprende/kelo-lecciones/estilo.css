@@ -99,5 +99,12 @@ dialog input{width:100%;padding:10px}
 /* Video de la lección: embed vertical 9:16 en la paleta de la plantilla */
 .video-leccion{background:white;border:1px solid #e5dfd6;border-radius:21px;box-shadow:0 6px 16px #54310d09;padding:13px 15px;margin-bottom:10px}
 .vl-label{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#195999;margin-bottom:10px}
-.vl-wrap{max-width:340px;margin:0 auto;border-radius:15px;overflow:hidden;background:#142853}
-.vl-frame{display:block;width:100%;aspect-ratio:9/16;border:0;background:#142853}
+/* Recorte del embed de Instagram: el iframe mide 1000px de alto (más que su
+   contenido, ~640px: nunca aparece su scroll interno) y la ventana .vl-wrap
+   termina justo al final del video. Altura = cabecera IG fija (54px) + video
+   4:5 (125% del ancho). Medido sobre el embed real a 340/358/375px de ancho.
+   Fuera quedan: «View more on Instagram», acciones, likes y comentarios. */
+.vl-box{container-type:inline-size;max-width:340px;margin:0 auto}
+.vl-wrap{border-radius:15px;overflow:hidden;background:#142853;aspect-ratio:340/479}
+@supports (width:1cqw){.vl-wrap{aspect-ratio:auto;height:calc(54px + 125cqw)}}
+.vl-frame{display:block;width:100%;height:1000px;border:0;background:white}

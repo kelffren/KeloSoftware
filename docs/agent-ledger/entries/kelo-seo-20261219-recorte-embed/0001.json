@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261219-recorte-embed",
+  "agent": "muse",
+  "branch": "seo/plantilla-in-vs-on-recorte-embed",
+  "seq": 1,
+  "time": "2026-12-19T14:18:50.395035-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Ajustar el marco del video de la leccion IN vs ON: esconder el scroll interno del embed de Instagram y recortar la fila inferior (View more, acciones, likes, comentarios) segun orden del fundador 2026-12-19 14:03 ET",
+  "changes": [],
+  "tests": [],
+  "next": "Medir la geometria real del embed, aplicar recorte CSS por contenedor y verificar con capturas"
+}
