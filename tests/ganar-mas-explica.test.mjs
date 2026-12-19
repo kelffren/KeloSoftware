@@ -103,3 +103,25 @@ test('capa cinematográfica: temporada completa con arco, personajes y anticipac
     assert.ok(KELFFREN[STEP_SCENE[step].face]?.includes('kelffren-alfa/expresiones-lite/'), `asset real en ${step}`);
   }
 });
+
+test('turnos táctiles con dos opciones distintas en las 150 frases y 30 episodios', async () => {
+  const {wordTurns, voiceTurns, exampleTurns} = await import('../site/academy/ganar-mas-turnos.mjs');
+  for (const day of DAYS) {
+    const d = personalizeDay(day, null);
+    const examples = DAY_TEACH[d.n].template.examples;
+    const rounds = [exampleTurns(examples), voiceTurns(d.voice)];
+    for (const [en,es] of d.phrases) {
+      const turns = wordTurns(explainPhrase(en, es).blocks);
+      rounds.push(turns.length ? turns : voiceTurns(en));
+    }
+    for (const turns of rounds) {
+      assert.ok(turns.length >= 2 && turns.length <= 3, 'Día ' + d.n);
+      for (const t of turns) {
+        assert.ok(t.prompt.trim() && t.answer.trim() && t.other.trim());
+        assert.notEqual(t.answer.toLowerCase(), t.other.toLowerCase());
+      }
+    }
+    for (const t of rounds[0]) assert.ok(examples.some(([en]) => en === t.prompt.replace('____',t.answer)));
+    for (const t of rounds[1]) assert.equal(t.prompt.replace('____',t.answer),d.voice);
+  }
+});

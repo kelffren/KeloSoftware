@@ -211,8 +211,27 @@ def resume(n, part=0):
     check()
 
 
+def turns(answers, control):
+    game = p.locator(".gm-turn")
+    assert p.locator(control).is_disabled()
+    for i, answer in enumerate(answers):
+        game.locator(".gm-turn-head").get_by_text(f"{i+1} / {len(answers)}").wait_for()
+        if i == 0:
+            if p.evaluate("matchMedia('(prefers-reduced-motion: no-preference)').matches"):
+                assert game.locator(".active").evaluate("e=>getComputedStyle(e,'::after').animationDuration") == "2s"
+            game.locator("button").filter(has_not_text=answer).first.tap()
+            game.locator(".miss").wait_for()
+            p.wait_for_timeout(2100)
+            assert game.locator(".gm-turn-head span").inner_text().startswith("1 /")
+        game.get_by_role("button", name=answer, exact=True).tap()
+    p.locator(".gm-turn.complete").wait_for()
+    assert p.locator(control).is_enabled()
+    check()
+
+
 resume(2, 1)
 shot("pieces")
+turns(["What", "you", "looking for"], ".gm30-card > .gm30-cta")
 tap(".gm-guide summary")
 p.locator(".gm-mentor-bubble").wait_for()
 tap(".gm-guide summary")
@@ -228,6 +247,7 @@ p.locator(".gm30-kicker").wait_for()
 assert "frase 3 de" in p.locator(".gm30-kicker").inner_text().lower()
 resume(3)
 shot("structure")
+turns(["help", "show"], ".gm30-card > .gm30-cta")
 tap(".gm30-card > .gm30-cta")
 shot("meaning")
 options = p.locator(".gm30-options")
@@ -239,6 +259,7 @@ assert options.locator("button:enabled").count() == 0
 tap(".gm30-feedback.ok button")
 assert "2 de" in p.locator(".gm30-kicker").inner_text().lower()
 resume(5)
+turns(["Hello!", "I", "today?"], ".gm30-rec")
 target = p.locator(".gm30-target")
 original = target.inner_text()
 height = target.bounding_box()["height"]

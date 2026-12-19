@@ -17,6 +17,7 @@
 // limpia temporizadores, reconocimiento de voz y micrófono. La voz NUNCA se sube: la grabación vive en un
 // ObjectURL local y las métricas se calculan con WebAudio en el propio equipo.
 // Los clips del curso comparten reproductor con Paso 2 y con el narrador.
+import { wordTurns, exampleTurns, voiceTurns } from './ganar-mas-turnos.mjs?v=pulso1';
 import { courseVoice, stopCourseVoice, prepareMic, warmEffects, setEffects, sfx } from './ganar-mas-audio.mjs?v=cine4';
 import { el, button as btn, icon, celebrate, countUp } from './ui.mjs';
 import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, recordRouteActivity, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=escena-premium-1';
@@ -704,9 +705,89 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   }
 
   /* ——— Paso 2 · LA ESCENA SE REPRODUCE (diálogo línea a línea, cortes de cámara, subtítulos) ——— */
+  // El pulso orienta la mirada. Solo una elección correcta mueve la ronda.
+  function turnGame(card, anchor, title, turns, next) {
+    if (!turns.length) return;
+    const panel = el('section', undefined, 'gm-turn');
+    const head = el('div', undefined, 'gm-turn-head');
+    const counter = el('span');
+    head.append(el('strong', title), counter);
+    const progress = el('div', undefined, 'gm-turn-dots');
+    const dots = turns.map(() => {
+      const dot = el('span');
+      progress.append(dot);
+      return dot;
+    });
+    const prompt = el('div', undefined, 'gm-turn-prompt');
+    const clue = el('small', undefined, 'gm-turn-clue');
+    const choices = el('div', undefined, 'gm-turn-choices');
+    const status = el('div', undefined, 'gm-turn-status');
+    status.setAttribute('role', 'status');
+    prompt.setAttribute('aria-live', 'polite');
+    panel.append(head, progress, prompt, clue, choices, status);
+    anchor.after(panel);
+    next.disabled = true;
+    let index = 0;
+    function draw(focus) {
+      if (disposed || !card.isConnected) return;
+      const turn = turns[index];
+      counter.textContent = (index + 1) + ' / ' + turns.length;
+      prompt.textContent = turn.prompt;
+      clue.textContent = turn.hint || '';
+      choices.replaceChildren();
+      status.textContent = '';
+      panel.dataset.state = 'waiting';
+      dots[index].className = 'active';
+      let answered = false;
+      for (const n of shuffledIdx(2)) {
+        const option = btn(n ? turn.other : turn.answer, () => {
+          if (answered || option.disabled) return;
+          narrator.cancel();
+          stopCourseVoice();
+          if (n) {
+            option.disabled = true;
+            option.classList.add('miss');
+            panel.dataset.state = 'retry';
+            status.textContent = 'Casi. Prueba la otra opción.';
+            sfx('kelo.sfx.wrong');
+            buzz(12);
+            return;
+          }
+          answered = true;
+          option.classList.add('hit');
+          for (const b of choices.children) b.disabled = true;
+          dots[index].className = 'won';
+          panel.dataset.state = 'won';
+          status.textContent = '¡Bien! ' + turn.answer;
+          sfx('kelo.sfx.correct');
+          buzz(10);
+          index++;
+          if (index < turns.length) {
+            later(() => draw(focus || option === document.activeElement), 380);
+          } else {
+            next.disabled = false;
+            next.classList.add('gm-beat-ready');
+            panel.classList.add('complete');
+            prompt.textContent = '¡Ronda completa!';
+            status.textContent = '';
+            clue.remove();
+            choices.remove();
+            react('celebra');
+            if (focus) next.focus({preventScroll:true});
+            if (next.getBoundingClientRect().bottom > innerHeight - 12)
+              next.scrollIntoView({block:'center', behavior:reduced() ? 'instant' : 'smooth'});
+          }
+        }, 'gm-turn-answer');
+        choices.append(option);
+      }
+      if (focus) choices.firstElementChild.focus({preventScroll:true});
+    }
+    draw(false);
+  }
+
   function stepListen() {
     const card = shell(IX.phrases, 'Diálogo', ep.title, 'defer');
-    card.append(el('p', 'Desliza para cambiar de frase. Toca las estrellas para escuchar los objetos.', 'gm30-sub'));
+    card.append(el('p', 'Elige Más lento o Siguiente tras cada frase. Para oírlas todas seguidas, reproduce la escena.', 'gm30-sub'));
     const script = SCRIPT[d.n];
     const heard = new Set();
     const goLabel = 'Explorar las palabras';
@@ -744,7 +825,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     controlsBar.setAttribute('aria-label','Controles de la escena');
     const view = btn('Cámara auto', cycle, 'gm-lens');
     const rewind = btn('Anterior', () => cue(-1));
-    const repeat = btn('Repetir', () => cue(0));
+    const repeat = btn('Más lento', () => cue(0, 0.62));
     const forward = btn('Siguiente', () => cue(1));
     const frameCount = el('strong', '1 / ' + d.phrases.length);
     controlsBar.append(view, frameCount, rewind, repeat, forward);
@@ -758,12 +839,12 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       view.textContent = ['Cámara auto','Primer plano','Plano general'][index];
       sfx('tab');
     }
-    function cue(delta) {
+    function cue(delta, rate = 1) {
       const wanted = position + delta;
       if (wanted < 0 || wanted >= rows.length) return;
       pauseScene();
       fromLine = wanted;
-      playLine(wanted, 1);
+      playLine(wanted, rate);
       paintPlay();
     }
     // Arrastrar de lado cambia el diálogo. El gesto vertical sigue desplazando la página.
@@ -800,6 +881,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       position = i;
       rewind.disabled = i === 0;
       forward.disabled = i === d.phrases.length - 1;
+      controlsBar.classList.toggle('gm-beat-ready', !playing);
       frameCount.textContent = (i+1) + ' / ' + d.phrases.length;
       frame.querySelectorAll('.gm-obj--open').forEach(dot => { dot.classList.remove('gm-obj--open'); dot.textContent = '✦'; });
       const [en, es] = d.phrases[i];
@@ -829,7 +911,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     function pauseScene() { if (!playing) return; playing = false; playToken++; paintPlay(); stopCourseVoice(); }
     function stopScene() { pauseScene(); stopCourseVoice(); hideSubs(); }
     paintPlay();
-    later(async () => { if (disposed || playing || heard.size || exploring) return; if (narrator.enabled && narrator.unlocked) await Promise.race([narrator.explain([['es', 'Empieza la escena: escúchala completa con subtítulos. Cuando el letrero diga TÚ, esa frase pronto será tuya.']]), new Promise(r => later(r, 9000))]); if (!disposed && !playing && !heard.size && !exploring) playScene(0); }, 450); // explicación breve y la película arranca sola tras tu toque
+    later(async () => { if (disposed || playing || heard.size || exploring) return; if (narrator.enabled && narrator.unlocked) await Promise.race([narrator.explain([['es', 'Empieza la escena: escúchala completa con subtítulos. Cuando el letrero diga TÚ, esa frase pronto será tuya.']]), new Promise(r => later(r, 9000))]); if (!disposed && !playing && !heard.size && !exploring && card.isConnected) playLine(0); }, 450); // explicación breve y la película arranca sola tras tu toque
   }
 
   /* ——— Paso 3 · DECONSTRUCCIÓN (una frase por pantalla, bloques que aparecen uno a uno y se tocan) ——— */
@@ -875,7 +957,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const b2 = btn('Más lento', () => { subs(en, es); speakPhrase(en, 0.55); }, 'gm30-slow');
     btns.append(b1, b2); card.querySelector('.gm30-sub').after(btns); subs(en, es); setSpeaker('kelffren');
     const last = i >= d.phrases.length - 1;
-    card.append(cta(last ? 'Ver la estructura' : 'Siguiente frase', () => last ? stepStructure() : stepDeconstruct(i + 1)));
+    const advance = cta(last ? 'Ver la estructura' : 'Siguiente frase', () => last ? stepStructure() : stepDeconstruct(i + 1));
+    card.append(advance);
+    const turns = wordTurns(x.blocks);
+    turnGame(card, btns, turns.length ? 'Elige en inglés' : 'Completa la frase',
+      turns.length ? turns : voiceTurns(en), advance);
   }
   /* Repaso SRS: recordar las piezas de la frase clave antes de decirla (ya fue explicada su día). */
   function stepReviewPieces() {
@@ -911,7 +997,9 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       el('p', 'Descubre la respuesta de ' + shortWho(ep.who) + ' al tomar tu decisión.', 'gm-cliff-mid-txt'),
       el('strong', 'Respuesta oculta', 'gm-cliff-mid-masked'));
     card.append(cliffMid);
-    card.append(cta('Practicar sin reloj', () => stepSoft(0)));
+    const practice = cta('Practicar sin reloj', () => stepSoft(0));
+    card.append(practice);
+    turnGame(card, tpl, 'Completa el ejemplo', exampleTurns(teach.template.examples), practice);
   }
   /* ——— Paso 5 · COMPRENSIÓN SUAVE (reconocer lo ya explicado, sin reloj y sin castigo) ——— */
   function stepSoft(qi) {
@@ -932,7 +1020,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         if (done) return;
         const ok = src === target;
         fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
-        if (ok) { done = true; b.classList.add('right'); for (const option of opts.children) option.disabled = true; fb.textContent = '¡Correcto!'; sfx('kelo.sfx.correct'); cheer('acierto'); fb.append(cta(qi + 1 >= picks.length ? 'Entendido · seguir a hablar' : 'Entendido · siguiente', () => stepSoft(qi + 1))); } // ciclo 22: el acierto espera tu toque, sin auto-avance a 1,3 s
+        if (ok) { opts.classList.remove('gm-beat-ready'); fb.classList.add('gm-beat-ready'); done = true; b.classList.add('right'); for (const option of opts.children) option.disabled = true; fb.textContent = '¡Correcto!'; sfx('kelo.sfx.correct'); cheer('acierto'); fb.append(cta(qi + 1 >= picks.length ? 'Entendido · seguir a hablar' : 'Entendido · siguiente', () => stepSoft(qi + 1))); } // ciclo 22: el acierto espera tu toque, sin auto-avance a 1,3 s
         if (ok) {
           /* mejora 20/50 enganche: pregunta relámpago sorpresa entre pasos, 5 s, XP extra de combo.
            * Opcional y sin castigo: si se acaba el tiempo, se revela y sigues igual. */
@@ -967,6 +1055,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       }, 'gm30-option');
       opts.append(b);
     }
+    opts.classList.add('gm-beat-ready');
     card.append(opts, fb);
   }
   /* ——— Paso 7a · ANDAMIO: completar el hueco con una pieza ya explicada ——— */
@@ -1420,6 +1509,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     card.append(recBtn, status, result);
     if (reviewWords) card.append(reviewWords);
     card.append(quietBtn, go);
+    if (!isReview && !rescue) turnGame(card, model, 'Antes de hablar', voiceTurns(target), recBtn);
   }
 
   /* ——— Paso 9 · EXAMEN (recuperación sin apuntes, solo sobre lo explicado: 3 preguntas, 5 en hitos) ——— */
