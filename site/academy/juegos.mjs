@@ -32,6 +32,7 @@ function rangoRpg(){
 /** Tarjeta base de la biblioteca: portada, título, descripción, progreso y acciones. */
 function tarjeta({icono, titulo, descripcion, progreso, acciones, nota}){
   const card=el('article',undefined,'jg-card');
+  card.dataset.game=icono;
   const head=el('div',undefined,'jg-head');
   const arte=el('span',undefined,'jg-arte');arte.append(icon(icono,30));
   const copy=el('div',undefined,'jg-copy');
@@ -54,7 +55,7 @@ function barraProgreso(valor,total,etiqueta){
 }
 
 export function juegosScreen(box,{show,enterTimeRush}){
-  box.append(el('h1','Juegos','ac-title'),el('p','Todos tus videojuegos en un solo lugar. Cada uno suma al mismo progreso.','ac-lead'));
+  box.append(el('h1','Juegos','ac-title'),el('p','¿Qué quieres entrenar hoy?','ac-lead'));
   const grid=el('div',undefined,'jg-grid');
 
   // TIME RUSH — un solo juego con tres modos. El selector de modo vive aquí:
@@ -70,8 +71,8 @@ export function juegosScreen(box,{show,enterTimeRush}){
   }
   grid.append(tarjeta({
     icono:'clock-3',titulo:'Time Rush',
-    descripcion:'Velocidad y reconocimiento mental. Un solo juego, tres modos.',
-    nota:'Elige un modo para entrar:',
+    descripcion:'Reconoce palabras a contrarreloj.',
+    nota:'Elige tu modo',
     acciones:[modos],
   }));
 
@@ -110,5 +111,18 @@ export function juegosScreen(box,{show,enterTimeRush}){
     acciones:[btn('Ver el Árbol',()=>{location.href='../arbol-palabras/'},'primary')],
   }));
 
-  box.append(grid);
+  const filters=el('div',undefined,'ap-filters');
+  filters.setAttribute('role','group');
+  filters.setAttribute('aria-label','Filtrar juegos');
+  for(const [label,games] of [
+    ['Todos',null],['Rapidez',['clock-3']],['Palabras',['languages','t-book']],['Aventura',['shield-check']],['Hablar',['messages-square']]
+  ]){
+    const filter=btn(label,()=>{
+      for(const tab of filters.children)tab.setAttribute('aria-pressed',String(tab===filter));
+      for(const card of grid.children)card.hidden=!!games&&!games.includes(card.dataset.game);
+    },'ap-filter');
+    filter.setAttribute('aria-pressed',String(!games));
+    filters.append(filter);
+  }
+  box.append(filters,grid);
 }

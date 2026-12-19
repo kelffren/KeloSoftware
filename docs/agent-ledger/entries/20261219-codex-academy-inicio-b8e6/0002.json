@@ -1,0 +1,33 @@
+{
+  "task": "20261219-codex-academy-inicio-b8e6",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/academy-inicio-b8e6",
+  "base": "dd7656ae14fc7bacebb85bf777966cc1bd94b226",
+  "summary": "Publicar #771 y refinar las cuatro vistas principales de Academy y sus efectos.",
+  "paths": [
+    "site/academy/app.mjs",
+    "site/academy/atenea.css",
+    "site/academy/explore.mjs",
+    "site/academy/index.html",
+    "site/academy/juegos.mjs",
+    "tests/academy-atenea.py",
+    "tests/academy-icons.test.mjs",
+    "tests/academy.test.mjs",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261219-codex-academy-inicio-b8e6/"
+  ],
+  "changes": [
+    "Publicada #771. Cuatro pantallas refinadas, menú accesible, sonido Madera y pruebas actualizadas de marca y progreso."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Validar la navegación y el sonido en WebKit y Chromium.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-19T13:28:57.201Z",
+  "previous": "75783ea17de19b845f35d6ccdee403e270d3ccf0a39ef8c36733a486c4594687"
+}
