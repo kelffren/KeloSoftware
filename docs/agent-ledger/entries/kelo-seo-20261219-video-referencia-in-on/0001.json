@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261219-video-referencia-in-on",
+  "agent": "muse",
+  "branch": "seo/in-on-video-referencia-rozzy",
+  "seq": 1,
+  "time": "2026-12-19T11:19:31.383122-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Orden fundador 2026-12-19 11:15 ET: poner el reel de referencia de Rozzy (IN vs ON, DflFzclsXv3) como video de referencia en el hueco de video de la leccion IN vs ON para ver como queda",
+  "changes": [],
+  "tests": [],
+  "next": "Embed oficial de Instagram en juego.mjs solo para esta leccion + CSS en paleta; captura en espejo local; PR y merge"
+}
