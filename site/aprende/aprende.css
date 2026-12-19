@@ -641,3 +641,11 @@ h1,h2{text-wrap:balance}
    parrafo que el lector no debe saltarse; solo CSS. */
 .error p{line-height:1.6}
 @media(prefers-reduced-motion:reduce){.error p{transition:none}}
+
+/* Pasada de diseno 51 (2026-12-19): el indice de la leccion
+   se lee con aire —interlineado comodo en sus enlaces—,
+   como los indices de las guias de BBC Learning English:
+   es el mapa que el lector toca primero en el telefono;
+   solo CSS. */
+.toc a{line-height:1.5}
+@media(prefers-reduced-motion:reduce){.toc a{transition:none}}
