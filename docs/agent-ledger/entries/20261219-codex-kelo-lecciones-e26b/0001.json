@@ -1,0 +1,25 @@
+{
+  "task": "20261219-codex-kelo-lecciones-e26b",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/kelo-lecciones-e26b",
+  "base": "dd7656ae14fc7bacebb85bf777966cc1bd94b226",
+  "summary": "Kelo Lecciones. Motor enlazable y práctica continua desde la plantilla IN vs ON.",
+  "paths": [
+    "site/aprende/",
+    "tests/",
+    "docs/",
+    "scripts/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-19T13:36:16.401Z",
+  "previous": null
+}

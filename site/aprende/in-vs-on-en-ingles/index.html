@@ -997,6 +997,11 @@
     </style>
   </head>
   <body>
+    <!-- Kelo Lecciones -->
+    <div id="kelo-game" data-lesson="in-vs-on-en-ingles"></div>
+    <script type="module" src="../kelo-lecciones/juego.mjs"></script>
+    <!-- Fin Kelo Lecciones -->
+    <a id="kl-return" hidden href="./">Volver a Kelo Lecciones</a>
     <div id="read-progress" aria-hidden="true"></div>
     <div id="room-light" aria-hidden="true"></div>
     <div id="dust" aria-hidden="true"></div>
@@ -1302,6 +1307,7 @@
 
     <script>
       (function () {
+        if (!location.hash && !new URLSearchParams(location.search).has('guia')) return;
         var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var FINE = window.matchMedia("(pointer: fine)").matches;
 
@@ -1740,6 +1746,7 @@
   
     <script>
       (function () {
+        if (!location.hash && !new URLSearchParams(location.search).has('guia')) return;
         var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         /* ---------- 29 · monedas de aciertos ---------- */
@@ -1914,6 +1921,7 @@
 
     <script>
       (function () {
+        if (!location.hash && !new URLSearchParams(location.search).has('guia')) return;
         var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         /* ---------- 2 · Cada bloque entra con su carácter ---------- */
@@ -2033,6 +2041,7 @@
     </script>
     <script>
       (function () {
+        if (!location.hash && !new URLSearchParams(location.search).has('guia')) return;
         var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var FINE = window.matchMedia("(pointer: fine)").matches;
 
@@ -2188,6 +2197,7 @@
     </script>
     <script>
       (function () {
+        if (!location.hash && !new URLSearchParams(location.search).has('guia')) return;
         var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         /* ============ RONDA 4 · Voz KELO: speechSynthesis en-US a 0.92 ============ */
@@ -2393,6 +2403,7 @@
     </script>
     <script>
       (function () {
+        if (!location.hash && !new URLSearchParams(location.search).has('guia')) return;
         var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         /* ---------- 1 · El anillo dorado acelera un instante al tocar el medallón ---------- */

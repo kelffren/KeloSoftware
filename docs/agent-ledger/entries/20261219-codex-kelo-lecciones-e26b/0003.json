@@ -1,0 +1,84 @@
+{
+  "task": "20261219-codex-kelo-lecciones-e26b",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/kelo-lecciones-e26b",
+  "base": "dd7656ae14fc7bacebb85bf777966cc1bd94b226",
+  "summary": "Kelo Lecciones. Motor enlazable y práctica continua desde la plantilla IN vs ON.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-LECCIONES.md",
+    "docs/PROJECT_MEMORY.md",
+    "scripts/kelo-lecciones.mjs",
+    "site/aprende/a-vs-an-en-la-cafeteria/index.html",
+    "site/aprende/at-vs-in-lugares/index.html",
+    "site/aprende/in-vs-on-en-ingles/index.html",
+    "site/aprende/kelo-lecciones/audio/a-vs-an-en-la-cafeteria-0.mp3",
+    "site/aprende/kelo-lecciones/audio/a-vs-an-en-la-cafeteria-1.mp3",
+    "site/aprende/kelo-lecciones/audio/a-vs-an-en-la-cafeteria-2.mp3",
+    "site/aprende/kelo-lecciones/audio/a-vs-an-en-la-cafeteria-3.mp3",
+    "site/aprende/kelo-lecciones/audio/a-vs-an-en-la-cafeteria-4.mp3",
+    "site/aprende/kelo-lecciones/audio/a-vs-an-en-la-cafeteria-5.mp3",
+    "site/aprende/kelo-lecciones/audio/a-vs-an-en-la-cafeteria-6.mp3",
+    "site/aprende/kelo-lecciones/audio/at-vs-in-lugares-0.mp3",
+    "site/aprende/kelo-lecciones/audio/at-vs-in-lugares-1.mp3",
+    "site/aprende/kelo-lecciones/audio/at-vs-in-lugares-2.mp3",
+    "site/aprende/kelo-lecciones/audio/at-vs-in-lugares-3.mp3",
+    "site/aprende/kelo-lecciones/audio/at-vs-in-lugares-4.mp3",
+    "site/aprende/kelo-lecciones/audio/at-vs-in-lugares-5.mp3",
+    "site/aprende/kelo-lecciones/audio/at-vs-in-lugares-6.mp3",
+    "site/aprende/kelo-lecciones/audio/in-vs-on-en-ingles-0.mp3",
+    "site/aprende/kelo-lecciones/audio/in-vs-on-en-ingles-1.mp3",
+    "site/aprende/kelo-lecciones/audio/in-vs-on-en-ingles-2.mp3",
+    "site/aprende/kelo-lecciones/audio/in-vs-on-en-ingles-3.mp3",
+    "site/aprende/kelo-lecciones/audio/in-vs-on-en-ingles-4.mp3",
+    "site/aprende/kelo-lecciones/audio/in-vs-on-en-ingles-5.mp3",
+    "site/aprende/kelo-lecciones/audio/in-vs-on-en-ingles-6.mp3",
+    "site/aprende/kelo-lecciones/audio/some-vs-any-en-la-tienda-0.mp3",
+    "site/aprende/kelo-lecciones/audio/some-vs-any-en-la-tienda-1.mp3",
+    "site/aprende/kelo-lecciones/audio/some-vs-any-en-la-tienda-2.mp3",
+    "site/aprende/kelo-lecciones/audio/some-vs-any-en-la-tienda-3.mp3",
+    "site/aprende/kelo-lecciones/audio/some-vs-any-en-la-tienda-4.mp3",
+    "site/aprende/kelo-lecciones/audio/some-vs-any-en-la-tienda-5.mp3",
+    "site/aprende/kelo-lecciones/audio/some-vs-any-en-la-tienda-6.mp3",
+    "site/aprende/kelo-lecciones/catalogo.mjs",
+    "site/aprende/kelo-lecciones/estilo.css",
+    "site/aprende/kelo-lecciones/index.html",
+    "site/aprende/kelo-lecciones/juego.mjs",
+    "site/aprende/kelo-lecciones/nueva-york.webp",
+    "site/aprende/some-vs-any-en-la-tienda/index.html",
+    "tests/kelo-lecciones.py",
+    "docs/agent-ledger/entries/20261219-codex-kelo-lecciones-e26b/"
+  ],
+  "changes": [
+    "Motor, plantilla, cuatro temas y reto mixto en 69cfb6d3 y c18cb658. PR #773 aprobada por el fundador."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node scripts/kelo-lecciones.mjs",
+      "result": "PASS",
+      "evidence": "Generación idempotente, 28 MP3 y cuatro escenas"
+    },
+    {
+      "command": "python tests/kelo-lecciones.py",
+      "result": "PASS",
+      "evidence": "Chromium 390 y WebKit 320. Enlaces, sonido, lecciones, reanudación, repaso, mezcla y guía."
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Cierre histórico no válido en main"
+    }
+  ],
+  "blockers": [
+    "Registro previo 20261206-muse-academy-cinematic-english-05/0002"
+  ],
+  "related": [],
+  "next": "Verificar publicación y resolver el cierre histórico por separado.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-19T13:57:56.251Z",
+  "previous": "34693419e6626f96706cfb1ba69ba389c8876ec34367f1a3e8f79fd2d621f314"
+}
