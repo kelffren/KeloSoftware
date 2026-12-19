@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261219-0629-cobran-dos-veces",
+  "agent": "muse",
+  "branch": "seo/cobran-dos-veces",
+  "seq": 1,
+  "time": "2026-12-19T06:31:48.525660-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si te cobran dos veces la misma compra",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
