@@ -1672,6 +1672,97 @@ test('código + keyword en el mismo comentario: manda el código', async () => {
   assert.equal(result.codigo, 'INON');
 });
 
+const VIDEO_AINA = 'https://youtu.be/CuQpuufHJYA';
+
+test('códigos: fila AINA → video completo de Ainara en YouTube', () => {
+  const fila = CODIGOS_POR_VIDEO.find((f) => f.codigo === 'AINA');
+  assert.ok(fila, 'la fila AINA existe en la tabla');
+  assert.equal(fila.tema, 'Ainara');
+  assert.equal(fila.url, VIDEO_AINA);
+  assert.match(fila.entrega, /video completo de Ainara en YouTube/);
+});
+
+test('códigos: buscarCodigo encuentra AINA sin falsos positivos', () => {
+  for (const yes of ['AINA', 'aina', '¡AINA!', '#aina', 'quiero el AINA', 'AINA 🙏']) {
+    assert.equal(buscarCodigo(yes)?.codigo, 'AINA', yes);
+  }
+  for (const no of ['ainax', 'quieroaina', 'AIN', 'ana', 'nina']) {
+    assert.equal(buscarCodigo(no), null, no);
+  }
+});
+
+test('códigos: textos de AINA sin link en gate/pública; la entrega dice el video completo', () => {
+  const fila = CODIGOS_POR_VIDEO.find((f) => f.codigo === 'AINA');
+  const gate = textoGateCodigo(fila, { nombre: 'Ana' });
+  assert.match(gate, /video completo de Ainara en YouTube/);
+  assert.ok(!gate.includes('http'), 'el gate del código nunca lleva el link');
+  const publica = textoPublicoCodigo(fila, { seed: 'c-aina' });
+  assert.ok(!publica.includes('http'), 'la respuesta pública nunca lleva el link');
+  assert.ok(publica.length < 200, 'pública corta');
+  const entrega = textoLeccion(fila, { nombre: 'Ana' });
+  assert.match(entrega, /video completo de Ainara en YouTube/);
+  assert.ok(entrega.includes(VIDEO_AINA));
+  assert.equal((entrega.match(/\?/g) || []).length, 1, 'exactamente una pregunta fácil');
+  assert.ok(!entrega.includes(DEFAULT_BOOK_LINK), 'la entrega no es el libro');
+});
+
+test('código AINA en comentario: gate por DM + pública, sin link, con registro', async () => {
+  const { engine, calls, logs } = engineWithLog([]);
+  const [result] = await engine.handlePayload(commentPayload('AINA', 'c-aina', '999'));
+  assert.equal(result.flujo, 'codigo');
+  assert.equal(result.codigo, 'AINA');
+  assert.equal(result.privateReply, 'sent');
+  assert.equal(result.publicReply, 'sent');
+  const sends = calls.filter((c) => c.method === 'POST');
+  assert.equal(sends.length, 2);
+  const [dm, pub] = sends;
+  const payload = dm.body.message.attachment.payload;
+  assert.equal(payload.template_type, 'button');
+  assert.match(payload.text, /Ainara/);
+  assert.ok(!payload.text.includes('http'), 'sin link antes del follow');
+  assert.deepEqual(payload.buttons[1], { type: 'postback', title: 'Ya te sigo 👍', payload: FOLLOW_CHECK_PAYLOAD });
+  assert.ok(!pub.body.message.includes('http'));
+  const registro = logs.find((l) => l.includes('[instagram-codigos]'));
+  assert.ok(registro, 'disparo registrado');
+  const datos = JSON.parse(registro.replace('[instagram-codigos] ', ''));
+  assert.equal(datos.evento, 'disparo');
+  assert.equal(datos.codigo, 'AINA');
+  assert.ok(datos.fecha);
+});
+
+test('código AINA completo: seguidor confirmado recibe el video de YouTube (no el libro), con registro', async () => {
+  const { engine, calls, logs } = engineWithLog([
+    ['fields=name', { json: { name: 'Ana', username: 'ana', is_user_follow_business: true } }],
+  ]);
+  await engine.handlePayload(commentPayload('AINA', 'c-aina2', '999'));
+  const [result] = await engine.handlePayload(postbackPayload('999', 793));
+  assert.equal(result.action, 'leccion_sent');
+  assert.equal(result.codigo, 'AINA');
+  const dms = calls.filter((c) => c.method === 'POST' && String(c.url).includes('/messages'));
+  const entrega = dms[dms.length - 1];
+  assert.ok(entrega.body.message.text.includes(VIDEO_AINA), 'link del video completo');
+  assert.match(entrega.body.message.text, /video completo de Ainara en YouTube/);
+  assert.ok(!entrega.body.message.text.includes(DEFAULT_BOOK_LINK), 'no manda el libro');
+  const registro = logs.find((l) => l.includes('leccion_entregada'));
+  assert.ok(registro, 'entrega registrada');
+  const datos = JSON.parse(registro.replace('[instagram-codigos] ', ''));
+  assert.equal(datos.codigo, 'AINA');
+  assert.equal(datos.usuario, 'ana');
+});
+
+test('código AINA sin follow: se repite el gate, jamás el link del video', async () => {
+  const { engine, calls } = engineWithLog([
+    ['fields=name', { json: { username: 'fan', is_user_follow_business: false } }],
+  ]);
+  await engine.handlePayload(commentPayload('AINA', 'c-aina3', '999'));
+  const [result] = await engine.handlePayload(postbackPayload('999', 794));
+  assert.equal(result.action, 'codigo_gate_repeated');
+  const dms = calls.filter((c) => c.method === 'POST' && String(c.url).includes('/messages'));
+  const texto = dms[dms.length - 1].body.message.attachment.payload.text;
+  assert.match(texto, /Ainara/);
+  assert.ok(!texto.includes('http'), 'sin link sin follow');
+});
+
 test('health: la tabla de códigos activa se anuncia en /instagram/health', async () => {
   const express = (await import('express')).default;
   const app = express();
@@ -1683,7 +1774,7 @@ test('health: la tabla de códigos activa se anuncia en /instagram/health', asyn
   try {
     const r = await fetch(`http://127.0.0.1:${server.address().port}/instagram/health`);
     const json = await r.json();
-    assert.deepEqual(json.codigos, ['INON']);
+    assert.deepEqual(json.codigos, ['INON', 'AINA']);
     assert.equal(json.enabled, true);
   } finally {
     server.close();
