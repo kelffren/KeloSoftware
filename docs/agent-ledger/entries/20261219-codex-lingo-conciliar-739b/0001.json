@@ -1,0 +1,24 @@
+{
+  "task": "20261219-codex-lingo-conciliar-739b",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/lingo-conciliar-739b",
+  "base": "32bc593afefe96bb3024cc09f8af8ff64c12286e",
+  "summary": "Conciliar el trabajo del chat con main. Recuperar la explicación de voz oculta al enseñar en KeloLingo.",
+  "paths": [
+    "site/lingo/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-19T12:52:00.416Z",
+  "previous": null
+}
