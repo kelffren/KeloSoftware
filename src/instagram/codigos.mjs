@@ -35,7 +35,9 @@ function normalizeText(text) {
  * mayúsculas por legibilidad; la comparación es sin caso ni acentos y
  * por token completo (ver buscarCodigo). `pregunta` es la pregunta
  * fácil que cierra el DM de entrega (regla de oro del prompt maestro:
- * una sola, respondible en 2-5 palabras).
+ * una sola, respondible en 2-5 palabras). `entrega` (opcional) dice
+ * en palabras qué se manda cuando no es una página de lección
+ * (ej. un video completo de YouTube); los textos la usan tal cual.
  */
 export const CODIGOS_POR_VIDEO = [
   {
@@ -43,6 +45,13 @@ export const CODIGOS_POR_VIDEO = [
     tema: 'IN vs ON',
     url: 'https://keloacademy.com/aprende/in-vs-on-en-ingles/',
     pregunta: '¿Dónde te confundes más tú: en el bus o en el carro?',
+  },
+  {
+    codigo: 'AINA',
+    tema: 'Ainara',
+    url: 'https://youtu.be/CuQpuufHJYA',
+    entrega: 'el video completo de Ainara en YouTube',
+    pregunta: '¿Qué es lo que más te gusta de Ainara, la bebé?',
   },
 ];
 
@@ -86,7 +95,7 @@ export function textoPublicoCodigo(fila, { seed = '' } = {}) {
   const variantes = [
     'Esa es la buena 👌 te mando la lección completa por DM, revisa tus mensajes 📩',
     '¡Esa misma! 🔑 Te dejé la lección completa en tu DM, búscala en tus mensajes',
-    `Buena esa 🙌 la lección de «${fila.tema}» completa te espera en tu DM`,
+    `Buena esa 🙌 ${fila.entrega || `la lección de «${fila.tema}» completa`} te espera en tu DM`,
   ];
   return variantes[indicePorSemilla(seed, variantes.length)];
 }
@@ -102,15 +111,16 @@ export function textoPublicoCodigo(fila, { seed = '' } = {}) {
  */
 export function textoGateCodigo(fila, { nombre = '', reintento = false } = {}) {
   const saludo = nombre ? `¡Hola, ${nombre}! ` : '';
+  const loQue = fila.entrega || `la lección completa de «${fila.tema}», con el quiz y todo`;
   if (reintento) {
     return (
       `⏳ ${saludo}No pude verificar si me sigues en este momento. ` +
-      `Confirma que me sigues y pulsa «Ya te sigo» otra vez, y te mando tu lección de «${fila.tema}» de una 🙌`
+      `Confirma que me sigues y pulsa «Ya te sigo» otra vez, y te mando ${fila.entrega || `tu lección de «${fila.tema}»`} de una 🙌`
     );
   }
   return (
-    `🔑 ${saludo}Esa palabra es la llave: te dejo la lección completa de «${fila.tema}», ` +
-    'con el quiz y todo, aquí mismo en el DM.\n' +
+    `🔑 ${saludo}Esa palabra es la llave: te dejo ${loQue}, ` +
+    'aquí mismo en el DM.\n' +
     '👋 Sígueme si aún no me sigues, y pulsa «Ya te sigo» y te la suelto de una 🙌'
   );
 }
@@ -126,6 +136,13 @@ export function textoGateCodigo(fila, { nombre = '', reintento = false } = {}) {
 export function textoLeccion(fila, { nombre = '' } = {}) {
   const saludo = nombre ? `¡Listo, ${nombre}! ` : '¡Listo! ';
   const pregunta = fila.pregunta || '¿Qué es lo primero que quieres poder decir en inglés?';
+  if (fila.entrega) {
+    return (
+      `${saludo}Aquí está ${fila.entrega}:\n` +
+      `${fila.url}\n` +
+      `Es el capítulo completo de la bebé, para verlo entero y sin cortes. ${pregunta}`
+    );
+  }
   return (
     `${saludo}Aquí está tu lección de «${fila.tema}», completa y con el quiz:\n` +
     `${fila.url}\n` +

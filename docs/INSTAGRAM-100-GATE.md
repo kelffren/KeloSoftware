@@ -473,6 +473,9 @@ por DM **la lección completa de ese video**, tras el mismo follow gate.
   (una fila por video: `codigo`, `tema`, `url`, `pregunta`).
   Primera fila viva: **INON → «IN vs ON» →
   https://keloacademy.com/aprende/in-vs-on-en-ingles/**
+  Segunda fila: **AINA → «Ainara» → https://youtu.be/CuQpuufHJYA**
+  (el video completo de la bebé en YouTube; la fila trae `entrega`
+  y los textos del robot lo nombran como video, no como lección).
 - **Flujo:** comentario con el código (token completo, sin caso) →
   respuesta pública corta («Esa es la buena 👌 te mando la lección
   completa por DM…») → DM con botones y el gate nombrando la lección,
