@@ -54,7 +54,8 @@ with sync_playwright() as pw:
     click('check')
     click('pick', 0)
     click('check')
-    assert heard()[-4:] == ['locked', 'select', 'check', 'heartLost'], heard()
+    # Primer ejercicio guiado sin pérdida de corazón.
+    assert heard()[-4:] == ['locked', 'select', 'check', 'wrong'], heard()
     print(heard(), flush=True)
     click('exit-lesson')
     click('toggle-mute')

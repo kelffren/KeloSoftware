@@ -349,7 +349,10 @@ export function pathHTML(state, course, now = new Date()) {
 /** Presión 2026-12-17: enseñar primero sin reloj — una oración usable HOY. */
 export function teachHTML(lesson) {
   const ph = lesson?.phrases?.[0]; if (!ph) return '';
-  return `<div class="kl-teach"><p class="kl-eyebrow">Primero aprende · sin reloj, sin corazones</p>
+  return `<div class="kl-teach"><div class="kl-teach-head">
+    <p class="kl-eyebrow">Primero aprende · sin reloj, sin corazones</p>
+    ${lesson.explica || lesson.tip ? `<button type="button" class="kl-listen" data-action="listen-explica" data-lesson="${esc(lesson.id)}" aria-label="Escuchar la explicación">${icon('speaker')} Oír</button>` : ''}
+    </div>
     <p class="kl-teach-scene">${esc(lesson.scene || '')}. Hoy mismo puedes decir:</p>
     <p class="kl-teach-phrase" lang="en">${esc(ph.en)}</p>
     <p class="kl-muted">${esc(ph.es)}${ph.fon ? ` · <span class="kl-fon-inline">Se dice: ${esc(ph.fon)}</span>` : ''}</p>

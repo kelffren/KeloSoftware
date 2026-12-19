@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     page.goto(url, wait_until='domcontentloaded')
     tap('ob-skip')
     tap('start-lesson')
-    page.locator('summary').first.tap()
+    page.locator('.kl-teach [data-action="listen-explica"]').wait_for()
     tap('listen-explica')
     verify('u1l1.mp3')
     tap('listen-explica')

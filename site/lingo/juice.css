@@ -566,3 +566,22 @@ html:has(.kl-lesson),body:has(.kl-lesson){height:100vh;height:100dvh;overflow:hi
 .kl-podium-name b{font-size:14px}
 .kl-podium-name small{font-size:11px;font-weight:700;color:var(--ink-soft);text-wrap:balance}
 .kl-ladder-step small{white-space:nowrap}
+
+/* Mantener la explicación y el audio en la misma fila del primer ejercicio. */
+.kl-teach-head{display:flex;align-items:center;gap:8px;min-width:0}
+.kl-teach-head .kl-eyebrow{flex:1;min-width:0}
+.kl-teach-head .kl-listen{flex:none;min-height:44px;min-width:44px;margin:0}
+.kl-teach-head:has(audio:not([hidden])) .kl-eyebrow{display:none}
+.kl-teach-head audio:not([hidden]){flex:1;width:0;min-width:0;max-height:42px;margin:0}
+@media(max-width:380px){
+  .kl-lesson .kl-avg-note{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis}
+  .kl-lesson .kl-avg-row{font-size:11px;gap:5px}
+}
+@media(max-height:740px){
+  .kl-lesson .kl-teach{max-height:32dvh;overflow:auto;grid-auto-rows:max-content}
+  .kl-teach-head audio:not([hidden]){margin:0!important}
+}
+@media(max-height:640px){
+  .kl-lesson:has(.kl-teach) .kl-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kl-lesson:has(.kl-teach) .kl-option{padding:4px 6px;gap:4px;overflow-wrap:anywhere}
+}
