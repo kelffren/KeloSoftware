@@ -26,8 +26,8 @@ h1{font-size:clamp(27px,7.6vw,35px);letter-spacing:-.05em;line-height:1.12}
 .place{position:absolute;top:12px;left:12px;padding:6px 12px;color:#fff6df;background:#19130de0;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:650}
 .place svg{color:var(--gold)}
 .media{position:absolute;inset:auto 0 0;padding:34px 14px 13px;background:linear-gradient(transparent,#100b08f5);gap:12px}
-.listen{font-size:14px}
-.listen svg{color:#2b1b0c;fill:#2b1b0c;padding:12px;width:44px;height:44px;border-radius:50%;background:#fff0d5}
+button.listen{font-size:14px}
+button.listen svg{color:#2b1b0c;fill:#2b1b0c;padding:12px;width:44px;height:44px;border-radius:50%;background:#fff0d5}
 .rate{padding:0 12px;font-size:14px;background:#31251dbf}
 .wave{display:flex;flex:1;align-items:center;justify-content:space-between}
 .wave i{width:2px;background:#ffdf9c;border-radius:4px}
@@ -89,4 +89,4 @@ p.clue{background:#ffffff09;border:1px solid var(--line);border-radius:15px;padd
 .card:has(.retry) .clue{display:none}
 
 mark{color:var(--gold);background:none;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-.playing .listen svg{fill:transparent;stroke:transparent;background:linear-gradient(90deg,#291906 35%,transparent 35% 65%,#291906 65%) center/14px 16px no-repeat #fff0d5}
+.playing button.listen svg{fill:transparent;stroke:transparent;background:linear-gradient(90deg,#291906 35%,transparent 35% 65%,#291906 65%) center/14px 16px no-repeat #fff0d5}

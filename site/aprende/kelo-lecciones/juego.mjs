@@ -66,7 +66,7 @@ if(guide&&(active.has('guia')||location.hash)){
 }else{
   // El artículo oficial sigue disponible si no carga el juego.
   const sheet=el('link');
-  sheet.rel='stylesheet';sheet.href=asset('estilo.css');
+  sheet.rel='stylesheet';sheet.href=asset('estilo.css?v=2');
   const shadow=host.attachShadow({mode:'open'});
   const ready=new Promise((resolve,reject)=>{sheet.onload=resolve;sheet.onerror=reject});
   shadow.append(sheet,app,dialog);

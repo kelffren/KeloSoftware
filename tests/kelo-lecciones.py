@@ -45,7 +45,7 @@ with sync_playwright() as pw:
             loc('.bank').get_by_text(text,exact=True).tap()
         loc('.feedback.good').wait_for()
     p.goto(base+catalog[0]['slug']+'/')
-    tap('.listen')
+    tap('button.listen')
     p.wait_for_function('voices>0')
     tap('.rate')
     tap('.clue')
@@ -66,6 +66,11 @@ with sync_playwright() as pw:
             if step==5:
                 n=p.evaluate("slug=>JSON.parse(localStorage.getItem('kelo-lecciones-v1'))[slug].queue[5]",l['slug'])
             else:n=step
+            if step==1:
+                assert loc('.place svg').bounding_box()['width']<=18
+                assert loc('button.listen svg').bounding_box()['width']>=44
+                tap('button.listen')
+                p.wait_for_function('voices>0')
             if i==0 and step in [1,2]:shot(kind)
             answer(l['lines'][n],kind)
             if i==0 and step==0:shot('correct')

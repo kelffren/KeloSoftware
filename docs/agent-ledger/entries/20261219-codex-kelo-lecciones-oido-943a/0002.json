@@ -1,0 +1,32 @@
+{
+  "task": "20261219-codex-kelo-lecciones-oido-943a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/kelo-lecciones-oido-943a",
+  "base": "fa1c5e86cd6e0fa52e46cb934010cd469b0eafa8",
+  "summary": "Separar el estilo del botón de escucha de la tarjeta en el reto de oído.",
+  "paths": [
+    "site/aprende/a-vs-an-en-la-cafeteria/index.html",
+    "site/aprende/at-vs-in-lugares/index.html",
+    "site/aprende/in-vs-on-en-ingles/index.html",
+    "site/aprende/kelo-lecciones/estilo.css",
+    "site/aprende/kelo-lecciones/index.html",
+    "site/aprende/kelo-lecciones/juego.mjs",
+    "site/aprende/some-vs-any-en-la-tienda/index.html",
+    "tests/kelo-lecciones.py",
+    "docs/agent-ledger/entries/20261219-codex-kelo-lecciones-oido-943a/"
+  ],
+  "changes": [
+    "Corregida la colisión .listen con button.listen. Se regeneraron entradas y se agregó prueba de tamaño y escucha."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar en WebKit, Chromium y dominio público.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-19T14:01:09.448Z",
+  "previous": "d8511f688358ed2f2f4e0925b0cd6c1167cfb865c99e25b113918e6abfb4db20"
+}

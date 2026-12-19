@@ -1,4 +1,7 @@
 # Memoria operativa KELO Software
+## 2026-12-19 UTC · Codex · Revisión de Kelo Lecciones
+- #773 desplegada en fa1c5e86 con éxito en 50495928762. Se comprobaron 37 archivos y el recorrido completo en producción con WebKit y Chromium. El registro histórico y el catálogo de jefes de KeloLingo fallaron en controles separados.
+- La revisión visual detectó que la brújula del segundo paso heredaba el tamaño del reproductor. #774, bd897c60, restringe la regla al botón y comprueba por separado los dos iconos y el audio. Sin cambios en las URL compartidas.
 ## 2026-12-19 UTC · Codex · Kelo Lecciones
 - El fundador autorizó la publicación de #773. En 69cfb6d3 y c18cb658 se reutilizó la plantilla de IN vs ON, con la guía disponible mediante ?guia=1, para crear cuatro enlaces independientes y rondas mixtas. Documentación en [Kelo Lecciones](KELO-LECCIONES.md).
 - WebKit a 320 px completó las cuatro escenas, el repaso, la mezcla, el reinicio y el regreso a la guía. Se difiere la carga de efectos para evitar que WebKit interrumpa peticiones al abrir la guía. Revisar el sonido también en iPhone físico. El registro global sigue fallando por una entrada histórica.

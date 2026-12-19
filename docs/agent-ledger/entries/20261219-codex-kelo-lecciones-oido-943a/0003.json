@@ -1,0 +1,51 @@
+{
+  "task": "20261219-codex-kelo-lecciones-oido-943a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/kelo-lecciones-oido-943a",
+  "base": "fa1c5e86cd6e0fa52e46cb934010cd469b0eafa8",
+  "summary": "Separar el estilo del botón de escucha de la tarjeta en el reto de oído.",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/aprende/a-vs-an-en-la-cafeteria/index.html",
+    "site/aprende/at-vs-in-lugares/index.html",
+    "site/aprende/in-vs-on-en-ingles/index.html",
+    "site/aprende/kelo-lecciones/estilo.css",
+    "site/aprende/kelo-lecciones/index.html",
+    "site/aprende/kelo-lecciones/juego.mjs",
+    "site/aprende/some-vs-any-en-la-tienda/index.html",
+    "tests/kelo-lecciones.py",
+    "docs/agent-ledger/entries/20261219-codex-kelo-lecciones-oido-943a/"
+  ],
+  "changes": [
+    "Corrección visual bd897c60. Publicación solicitada en la misma intervención que #773."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node scripts/kelo-lecciones.mjs",
+      "result": "PASS",
+      "evidence": "Entradas regeneradas para cargar la hoja corregida"
+    },
+    {
+      "command": "WEBKIT=1 python tests/kelo-lecciones.py",
+      "result": "PASS",
+      "evidence": "WebKit 320. Icono de ubicación y escucha del segundo paso, cuatro temas y mezcla."
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Cierre histórico no válido en main"
+    }
+  ],
+  "blockers": [
+    "Registro previo 20261206-muse-academy-cinematic-english-05/0002"
+  ],
+  "related": [],
+  "next": "Verificar el segundo paso en producción tras el despliegue. Registro previo pendiente.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-19T14:01:36.116Z",
+  "previous": "e84e4063148b823c3fefa43ec077cec8a3a5a98e8a4b91a0cf994a172cabe7bd"
+}

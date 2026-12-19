@@ -1,0 +1,25 @@
+{
+  "task": "20261219-codex-kelo-lecciones-oido-943a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/kelo-lecciones-oido-943a",
+  "base": "fa1c5e86cd6e0fa52e46cb934010cd469b0eafa8",
+  "summary": "Separar el estilo del botón de escucha de la tarjeta en el reto de oído.",
+  "paths": [
+    "site/aprende/",
+    "tests/",
+    "docs/",
+    "scripts/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-19T14:00:48.254Z",
+  "previous": null
+}
