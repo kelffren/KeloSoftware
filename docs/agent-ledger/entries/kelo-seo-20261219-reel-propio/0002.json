@@ -1,0 +1,21 @@
+{
+  "task": "kelo-seo-20261219-reel-propio",
+  "agent": "muse",
+  "branch": "seo/plantilla-in-vs-on-reel-propio",
+  "seq": 2,
+  "time": "2026-12-19T18:04:40.765938-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Reel propio puesto: «EL TREN SE VA» de @keloacademy (https://www.instagram.com/reel/DhCLxUQh9uH/, transporte/tren, 1.356 reproducciones y 43 likes segun el conector de Instagram el 2026-12-19; no existe reel propio de IN vs ON publicado: revisadas las 30 piezas con mas vistas de la cuenta). La pastilla «Download Rozum App» desaparece: era de la portada de Rozzy y el reel nuestro lleva @keloacademy quemado. Geometria re-medida sobre el embed real del reel nuevo a 340/358/375px: cabecera IG fija 54px, caja de video 4:5 (125% del ancho, el 9:16 va pillarbox dentro con su play), «View more» a +13px del final del video: la formula de .vl-wrap (54px + 125cqw, iframe de 1000px sin scroll interno) queda igual, solo se actualiza el comentario del CSS. Cache: juego.mjs v8, estilo.css v7.",
+  "changes": [
+    "site/aprende/in-vs-on-en-ingles/index.html",
+    "site/aprende/kelo-lecciones/juego.mjs",
+    "site/aprende/kelo-lecciones/estilo.css"
+  ],
+  "tests": [
+    "Conector Instagram: cuentas y reels de @keloacademy verificados; candidatos DhCLxUQh9uH (tren, 1.356 plays, publico, nuestro) y Dg1RnfZpTY9 (propina, 183 plays) confirmados con post --url",
+    "Geometria del embed nuevo medida cargandolo como pagina (anchos 340/358/375): video y=54, h=125% del ancho en los tres anchos; captura del embed mirada: portada «EL TREN SE VA» con play, sin pastilla de terceros",
+    "node --check juego.mjs OK"
+  ],
+  "next": "Verificar en vivo tras el despliegue de Pages y capturar la pagina con el reel nuestro en el marco"
+}

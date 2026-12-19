@@ -103,7 +103,11 @@ dialog input{width:100%;padding:10px}
    contenido, ~640px: nunca aparece su scroll interno) y la ventana .vl-wrap
    termina justo al final del video. Altura = cabecera IG fija (54px) + video
    4:5 (125% del ancho). Medido sobre el embed real a 340/358/375px de ancho.
-   Fuera quedan: «View more on Instagram», acciones, likes y comentarios. */
+   Fuera quedan: «View more on Instagram», acciones, likes y comentarios.
+   Reel actual: «EL TREN SE VA» de @keloacademy (DhCLxUQh9uH, propio).
+   Re-medido 2026-12-19: el embed de IG mete todo reel en la misma caja de
+   video 4:5 (el 9:16 va pillarbox dentro, con su play centrado), cabecera
+   54px y «View more» a +13px del final del video: la fórmula no cambia. */
 .vl-box{container-type:inline-size;max-width:340px;margin:0 auto}
 .vl-wrap{border-radius:15px;overflow:hidden;background:#142853;aspect-ratio:340/479}
 @supports (width:1cqw){.vl-wrap{aspect-ratio:auto;height:calc(54px + 125cqw)}}
