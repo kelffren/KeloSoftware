@@ -1,4 +1,8 @@
 # Memoria operativa KELO Software
+## 2026-12-19 UTC · Codex · Pantallas principales de Academy
+- El fundador aprobó publicar la práctica. #771 llegó a main en dd7656ae y el despliegue 50492404451 terminó correctamente. Recorrido en producción verificado hasta el día 2.
+- #772 en revisión, d844a7c3. Inicio usa la frase del día, Ruta consulta el mismo día que Inicio, Juegos filtra por habilidad y Perfil muestra puntos, repaso y control de sonido. Los efectos usan los recursos de KeloLingo. Se corrigió el doble manejo del botón de menú.
+- 278 pruebas locales pasan tras actualizar dos comprobaciones obsoletas reproducidas en main. Navegación, audio y curso probados en Chromium y WebKit. Pendiente revisión en iPhone físico. El registro histórico falla en 20261206-muse-academy-cinematic-english-05/0002.
 ## 2026-12-19 UTC · Codex · Práctica guiada en Academy
 - 527b244f en codex/academy-practica-73bf actualiza el paso 7 de Ganar Más. Huecos con pistas, orden con fichas reversibles y oído con dos velocidades. Reutiliza la ilustración de Kelffren y sonidos del curso.
 - Pasaron 162 pruebas y el recorrido de Chromium a 390 px y WebKit a 320 px. Pendientes la revisión en iPhone real y la publicación. El verificador del registro falla en la entrada previa 20261206-muse-academy-cinematic-english-05/0002.

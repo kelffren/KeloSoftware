@@ -1,0 +1,58 @@
+{
+  "task": "20261219-codex-academy-inicio-b8e6",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/academy-inicio-b8e6",
+  "base": "dd7656ae14fc7bacebb85bf777966cc1bd94b226",
+  "summary": "Publicar #771 y refinar las cuatro vistas principales de Academy y sus efectos.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/atenea.css",
+    "site/academy/explore.mjs",
+    "site/academy/index.html",
+    "site/academy/juegos.mjs",
+    "tests/academy-atenea.py",
+    "tests/academy-icons.test.mjs",
+    "tests/academy.test.mjs",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261219-codex-academy-inicio-b8e6/"
+  ],
+  "changes": [
+    "Práctica en producción dd7656ae. Portadas móviles y pruebas d844a7c3 en #772."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/{academy*,ganar-mas*,navigation-wheel}.test.mjs",
+      "result": "PASS",
+      "evidence": "278 pruebas"
+    },
+    {
+      "command": "python tests/academy-atenea.py",
+      "result": "PASS",
+      "evidence": "Chromium y WebKit. Audio, preferencias, menú, filtros y navegación."
+    },
+    {
+      "command": "python tests/ganar-mas-ritmo.py",
+      "result": "PASS",
+      "evidence": "Chromium 390 y WebKit 320 en local. Chromium en producción con #771."
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Cierre histórico no válido en main"
+    }
+  ],
+  "blockers": [
+    "Registro previo 20261206-muse-academy-cinematic-english-05/0002"
+  ],
+  "related": [],
+  "next": "Revisar en iPhone antes de publicar las portadas. Resolver el registro histórico por separado.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-19T13:29:38.242Z",
+  "previous": "e17e79cd1e68c1ef534eec6d12afa005080d12bafac93e8db053d070eb15e057"
+}
