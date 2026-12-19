@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261219-aviso-juego",
+  "agent": "muse",
+  "branch": "seo/plantilla-in-vs-on-aviso-juego",
+  "seq": 1,
+  "time": "2026-12-19T18:15:12.175451-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Señalizar el juego bajo el video de la lección IN vs ON, por orden del fundador 2026-12-19 18:12 ET: «no se entiende que hay un juego abajo»",
+  "changes": [],
+  "tests": [],
+  "next": "Añadir aviso pegado al video + botón flotante «Jugar ahora», probar el flujo con capturas, publicar y verificar en vivo"
+}

@@ -1,0 +1,20 @@
+{
+  "task": "kelo-seo-20261219-aviso-juego",
+  "agent": "muse",
+  "branch": "seo/plantilla-in-vs-on-aviso-juego",
+  "seq": 2,
+  "time": "2026-12-19T18:15:12.175451-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Aviso del juego aplicado: (1) franja verde pegada al video con «Abajo tienes el JUEGO de esta lección» + «6 retos · completa y suma a tu A1» y flecha ↓ con rebote suave (también es botón: baja al juego); (2) botón flotante «Jugar ahora ↓» fijo abajo, visible en la zona del video, que hace scroll suave al juego y se oculta cuando el juego está en pantalla (IntersectionObserver, umbral 0.5) o la lección está completada. Sin reordenar ni rediseñar la plantilla. Cache: juego.mjs v9, estilo.css v8.",
+  "changes": [
+    "site/aprende/in-vs-on-en-ingles/index.html",
+    "site/aprende/kelo-lecciones/juego.mjs",
+    "site/aprende/kelo-lecciones/estilo.css"
+  ],
+  "tests": [
+    "node --check juego.mjs OK",
+    "Espejo local del repo con Chromium/CDP (390x844): primera pantalla con botón flotante visible; zona del video con la franja legible en pantalla y el botón visible; tras tocar «Jugar ahora», el juego queda en pantalla y el botón se oculta (medido por DOM y capturas miradas: sin solapes, flecha visible)"
+  ],
+  "next": "Verificar en vivo tras el despliegue de Pages con captura de la página real"
+}

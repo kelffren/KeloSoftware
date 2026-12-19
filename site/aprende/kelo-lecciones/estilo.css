@@ -112,3 +112,19 @@ dialog input{width:100%;padding:10px}
 .vl-wrap{border-radius:15px;overflow:hidden;background:#142853;aspect-ratio:340/479}
 @supports (width:1cqw){.vl-wrap{aspect-ratio:auto;height:calc(54px + 125cqw)}}
 .vl-frame{display:block;width:100%;height:1000px;border:0;background:white}
+
+/* Aviso del juego pegado al video (orden del fundador 2026-12-19: «no se
+   entiende que hay un juego abajo»): franja verde bajo el video + botón
+   flotante «Jugar ahora» que baja al juego y se oculta al verlo. */
+.vl-game-note{width:100%;margin-top:12px;background:#12805c;color:white;border-radius:15px;box-shadow:0 5px #07533f,inset 0 2px #ffffff38;padding:12px 14px;justify-content:space-between;text-align:left;gap:12px}
+.vl-game-txt{display:flex;flex-direction:column;gap:2px}
+.vl-game-txt b{font-size:16px;font-weight:850;line-height:1.2}
+.vl-game-txt small{font-size:13px;font-weight:650;color:#d9f5e7}
+.vl-arrow{font-size:26px;font-weight:900;line-height:1;flex:none}
+.go-game{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;background:#12805c;color:white;border-radius:999px;box-shadow:0 8px 22px #07533f59,0 5px #07533f,inset 0 2px #ffffff38;padding:12px 22px;font-size:16px;font-weight:850;min-height:49px;white-space:nowrap}
+.go-game.oculto{display:none}
+.go-arrow{font-size:20px;font-weight:900;line-height:1}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes bounceDown{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+ .vl-arrow,.go-arrow{animation:bounceDown 1.2s ease-in-out infinite}
+}
