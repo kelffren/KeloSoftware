@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261219-0929-vacaciones-canceladas",
+  "agent": "muse",
+  "branch": "seo/vacaciones-canceladas",
+  "seq": 2,
+  "time": "2026-12-19T09:31:50.786214-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion vacaciones canceladas enlazada hub/blog/sitemap 133/llms/feed + diseno 48 (titulos con balance tipografico)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-cancelan-tus-vacaciones-aprobadas/index.html",
+    "hub/blog/sitemap 133/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap 133; medir indexacion 14d, posicion 30d (E8)"
+}
