@@ -78,7 +78,7 @@ if(guide&&(active.has('guia')||location.hash)){
 }else{
   // El artículo oficial sigue disponible si no carga el juego.
   const sheet=el('link');
-  sheet.rel='stylesheet';sheet.href=asset('estilo.css?v=5');
+  sheet.rel='stylesheet';sheet.href=asset('estilo.css?v=6');
   const shadow=host.attachShadow({mode:'open'});
   const ready=new Promise((resolve,reject)=>{sheet.onload=resolve;sheet.onerror=reject});
   shadow.append(sheet,app,dialog);
@@ -239,7 +239,7 @@ function start(){
     frame.setAttribute('allowfullscreen','');
     return el('section','video-leccion',
       el('small','vl-label','Video de la lección'),
-      el('div','vl-wrap',frame));
+      el('div','vl-box',el('div','vl-wrap',frame)));
   }
   function begin(queue,review=false){
     Object.assign(p,{queue,step:0,errors:[],review});

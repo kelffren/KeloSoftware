@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261219-recorte-embed",
+  "agent": "muse",
+  "branch": "seo/plantilla-in-vs-on-recorte-embed",
+  "seq": 2,
+  "time": "2026-12-19T14:18:50.395035-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Recorte aplicado: iframe de 1000px de alto (su contenido mide ~640px: nunca aparece su scroll interno) dentro de una ventana .vl-wrap con overflow hidden cuya altura es cabecera IG fija (54px) + video 4:5 (125% del ancho, via unidades cqw con .vl-box como contenedor; respaldo aspect-ratio 340/479). Dentro del marco solo quedan la cabecera y el video entero con su play: fuera «View more on Instagram», acciones, likes, «Add a comment» y el logo final. La pastilla «Download Rozum App» NO sale con el recorte: esta quemada dentro de la imagen del propio reel de Rozzy (poster), recortarla exigiria cortar el video; desaparecera al sustituir el reel de referencia por el video propio KELO.",
+  "changes": [
+    "site/aprende/in-vs-on-en-ingles/index.html",
+    "site/aprende/kelo-lecciones/juego.mjs",
+    "site/aprende/kelo-lecciones/estilo.css"
+  ],
+  "tests": [
+    "Geometria del embed medida cargandolo como pagina (anchos 340/358/375): cabecera 54px fija, video 4:5 desde y=54, «View more» a +13px del final del video, scroll interno de 15px, contenido total 614-658px",
+    "Espejo local con el mismo codigo (Chromium, DPR 1): wrap 334px -> alto calculado 471.5px exacto (54 + 1.25*334); captura mirada: video entero y centrado, sin scroll visible y sin filas inferiores; zoom del borde inferior limpio",
+    "Nota: con emulacion DPR 2 en este Chromium headless el embed se renderiza a media escala (artefacto del entorno: le pasa igual a la pagina viva actual sin cambios); en navegador real (captura del fundador) el embed llena el marco",
+    "node --check juego.mjs OK; versiones de cache: estilo.css v6, juego.mjs v7"
+  ],
+  "next": "Verificar en vivo tras el despliegue de Pages; cuando exista el video propio KELO de IN vs ON, sustituir el reel de referencia"
+}
