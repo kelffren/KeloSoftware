@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "task": "20261218-claude-academy-tutor-ia-02",
+  "seq": 2,
+  "time": "2026-12-18T07:35:06Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "UPDATE",
+  "previous": "26e307919aedd4a2c1c61e6dc6632be93db6882b6f0a04d758d98d55ffa965ff",
+  "branch": "agent/claude/academy-tutor-ia-v2",
+  "base": "053e764fa2d7f90d323b2912e2b5f8e519d34e28",
+  "summary": "Implementación portada y re-probada sobre main actual. Pendiente: PR, merge y verificación del despliegue para el FINISH.",
+  "paths": [
+    "src/ai-gateway/academy-tutor.mjs",
+    "src/ai-gateway/sales-coach.mjs",
+    "src/ai-gateway/agent-loop.mjs",
+    "server.mjs",
+    "site/academy/tutor-ui.mjs",
+    "site/academy/style.css",
+    "tests/academy-tutor.test.mjs",
+    "tests/ai-stream-memory.test.mjs",
+    ".github/workflows/inbox-ci.yml",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-AI-ARCHITECTURE.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/agent-ledger/entries/20261218-claude-academy-tutor-ia-02/"
+  ],
+  "changes": [
+    "Mismo alcance que la tarea 01, portado a main 053e764f: academy-tutor.mjs nuevo, canal interno en freeChat, agentContext con instrucción propia, montaje en server.mjs, tutor-ui conversacional, CSS de la esfera, CI ampliada y documentación (mapa, arquitectura, memoria, roadmap)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy-tutor.test.mjs tests/ai-stream-memory.test.mjs tests/agent-loop.test.mjs tests/ai-sales-coach.test.mjs tests/academy.test.mjs tests/academy-explore.test.mjs tests/agent-ledger.test.mjs",
+      "result": "PASS",
+      "evidence": "106 pruebas: 105 PASS. Único FAIL: 'la página Cinematic English comparte el estado de Academy', comprobado idéntico en un worktree prístino de main 053e764f (preexistente, ajeno a esta tarea)."
+    },
+    {
+      "command": "node --test (lista completa de Inbox CI, 18 archivos)",
+      "result": "PASS",
+      "evidence": "127 pruebas: 124 PASS. FAIL ajenos: 'catálogo de jefes' de rpg-fase2 (idéntico en main prístino) y 2 de tool-bridge/tool-engine que fallan solo con el /tmp del entorno lleno (512M al 100% por restos de otros agentes); con TMPDIR propio pasan 13/13."
+    },
+    {
+      "command": "Chromium headless 390x844 sobre la Academy de esta base (?view=tutor)",
+      "result": "PASS",
+      "evidence": "Esfera dorada, 5 acciones rápidas, estado de modo local y cero errores de página. Captura tutor-mobile-v2.png."
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Crear PR contra main, fusionar si CI lo permite y verificar producción (Pages + Render + service worker); después FINISH."
+}

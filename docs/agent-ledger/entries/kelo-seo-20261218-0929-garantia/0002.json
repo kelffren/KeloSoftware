@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261218-0929-garantia",
+  "agent": "muse",
+  "branch": "seo/garantia-ingles",
+  "seq": 2,
+  "time": "2026-12-18T09:32:02.776168-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion garantia enlazada hub/blog/sitemap 125/llms/feed + diseno 40 (estrategia con aire)",
+  "changes": [
+    "site/aprende/como-pedir-la-garantia-en-ingles/index.html",
+    "hub/blog/sitemap 125/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap 125; medir indexacion 14d, posicion 30d (E8)"
+}

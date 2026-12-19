@@ -43,6 +43,7 @@ export function freshState(now = new Date()) {
     streak: 0, lastDay: null, xpToday: 0, xpDay: null, profile: null,
     xpByWeek: {}, lessonsDone: {}, exerciseDone: {}, perfectLessons: 0,
     errors: {}, chests: {}, missions: null, legacyCompleted: 0, muted: false,
+    lessonTimes: {}, lessonChestDay: {}, // presión 2026-12-17: tiempos por lección (promedio futuro) y cofre diario
   };
 }
 
@@ -58,6 +59,8 @@ function sanitize(s, now) {
   out.errors = out.errors && typeof out.errors === 'object' ? out.errors : {};
   out.xpByWeek = out.xpByWeek && typeof out.xpByWeek === 'object' ? out.xpByWeek : {};
   out.chests = out.chests && typeof out.chests === 'object' ? out.chests : {};
+  out.lessonTimes = out.lessonTimes && typeof out.lessonTimes === 'object' ? out.lessonTimes : {};
+  out.lessonChestDay = out.lessonChestDay && typeof out.lessonChestDay === 'object' ? out.lessonChestDay : {};
   if (![5, 10, 20, 30].includes(out.goalCount)) delete out.goalCount;
   if (!Number.isSafeInteger(out.correctToday) || out.correctToday < 0) out.correctToday = 0;
   refreshDay(out, now);
@@ -166,7 +169,7 @@ function addXp(state, amount, now) {
  * - Acierto en repaso: el error sube de nivel en la escalera 1→3→7→16→35 días;
  *   al superar el último nivel, sale del repaso (dominado).
  */
-export function recordAnswer(state, exercise, correct, { practice = false, now = new Date() } = {}) {
+export function recordAnswer(state, exercise, correct, { practice = false, heartLoss = null, now = new Date() } = {}) {
   regenHearts(state, now);
   const out = { ok: correct, xpGained: 0, gemsGained: 0, heartLost: false, review: false };
   const err = state.errors[exercise.id];
@@ -184,21 +187,36 @@ export function recordAnswer(state, exercise, correct, { practice = false, now =
       else state.errors[exercise.id] = { ...err, level, due: reviewDate(now, level) };
     }
   } else {
-    if (!practice && state.hearts > 0) { state.hearts -= 1; state.heartsAt = now.getTime(); out.heartLost = true; }
+    if ((heartLoss ?? !practice) && state.hearts > 0) { state.hearts -= 1; state.heartsAt = now.getTime(); out.heartLost = true; }
     state.errors[exercise.id] = { fails: (err?.fails || 0) + 1, level: 0, due: reviewDate(now, 0), lessonId: exercise.lessonId || err?.lessonId || null };
   }
   return out;
 }
 
 /** Al terminar una lección: gemas, misión, práctica restaura 1 corazón, cofre si la unidad queda completa. */
-export function completeLesson(state, lesson, { perfect = false, practice = false, unitComplete = false, now = new Date() } = {}) {
+export function completeLesson(state, lesson, { perfect = false, practice = false, unitComplete = false, chest = null, elapsedSecs = null, now = new Date() } = {}) {
   const first = !state.lessonsDone[lesson.id];
-  if (first) { state.lessonsDone[lesson.id] = { at: now.toISOString(), perfect }; state.gems += GEMS_PER_LESSON; }
+  if (first) state.lessonsDone[lesson.id] = { at: now.toISOString(), perfect };
+  // Cofre de lección (presión 2026-12-17): entero dentro del objetivo, mitad
+  // si te pasas. Una vez al día por lección; sin cofre, las gemas de siempre.
+  let gemsGained = 0, chestClaimed = false;
+  state.lessonTimes = state.lessonTimes && typeof state.lessonTimes === 'object' ? state.lessonTimes : {};
+  state.lessonChestDay = state.lessonChestDay && typeof state.lessonChestDay === 'object' ? state.lessonChestDay : {};
+  if (Number.isFinite(elapsedSecs) && elapsedSecs > 0) {
+    const arr = Array.isArray(state.lessonTimes[lesson.id]) ? state.lessonTimes[lesson.id] : [];
+    arr.push(Math.round(elapsedSecs));
+    state.lessonTimes[lesson.id] = arr.slice(-20); // alimenta el promedio futuro
+  }
+  if (chest && state.lessonChestDay[lesson.id] !== dayKey(now)) {
+    state.lessonChestDay[lesson.id] = dayKey(now);
+    gemsGained = chest.earned; chestClaimed = true;
+  } else if (first && !chest) gemsGained = GEMS_PER_LESSON;
+  state.gems += gemsGained;
   if (perfect && !practice) state.perfectLessons += 1;
   if (practice && state.hearts < MAX_HEARTS) { state.hearts += 1; state.heartsAt = now.getTime(); }
   bumpMission(state, 'lesson', 1, now);
   if (perfect) bumpMission(state, 'perfect', 1, now);
-  return { firstTime: first, gemsGained: first ? GEMS_PER_LESSON : 0, unitComplete };
+  return { firstTime: first, gemsGained, unitComplete, chestClaimed };
 }
 
 /** Reclama el cofre de una unidad completada: +15 gemas, una sola vez por unidad. */
@@ -273,9 +291,9 @@ export function leagueTableFor(state, wk, dayIdx = 6) {
   const seed = seedFrom(wk);
   const rivals = LEAGUE_RIVALS.slice(0, 9).map((name, i) => {
     const base = 40 + (((seed >>> (i % 16)) + i * 37) % 160);
-    return { name, xp: Math.max(0, Math.round(base * (0.35 + dayIdx * 0.13))), me: false };
+    return { name, xp: Math.max(0, Math.round(base * (0.35 + dayIdx * 0.13))), me: false, practice: true, streak: 1 + ((seed >>> (i % 12)) + i * 3) % 21 };
   });
-  const mine = { name: 'Tú', xp: Math.max(0, Number(state.xpByWeek[wk]) || 0), me: true };
+  const mine = { name: 'Tú', xp: Math.max(0, Number(state.xpByWeek[wk]) || 0), me: true, streak: state.streak || 0 };
   const rows = [...rivals, mine].sort((a, b) => b.xp - a.xp).map((r, i) => ({ ...r, rank: i + 1 }));
   const myRank = rows.find(r => r.me).rank;
   const level = Number.isInteger(state.leagueLevel) ? Math.max(0, Math.min(LEAGUES.length - 1, state.leagueLevel))

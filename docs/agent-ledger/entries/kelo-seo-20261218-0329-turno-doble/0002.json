@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261218-0329-turno-doble",
+  "agent": "muse",
+  "branch": "seo/turno-doble",
+  "seq": 2,
+  "time": "2026-12-18T03:32:29.970775-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion turno doble enlazada hub/blog/sitemap 123/llms/feed + diseno 38 (quien habla en pastilla calida)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-piden-trabajar-un-turno-doble/index.html",
+    "hub/blog/sitemap 123/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap 123; medir indexacion 14d, posicion 30d (E8)"
+}

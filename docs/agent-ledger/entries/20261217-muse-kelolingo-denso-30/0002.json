@@ -1,0 +1,38 @@
+{
+  "task": "20261217-muse-kelolingo-denso-30",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-denso-30-b2-u33",
+  "base": "bb94e74877d80a73d2b33f017be7f4e734beeb3c",
+  "summary": "Ciclo 30 del bucle A1-C2: B2 Unidad 33 reuniones de trabajo (4 lecciones nivel B2 visible, +128 familias nuevas = 32 por lección raíz+familia según exigencia B2 de la auditoría Cambridge, jefe-trampa reunión larga sin notas con todos diciendo sí callados -> decisión por escrito con dueño y fecha y confirmación por correo, mapeo preparación invisible B2 First en content: lectura larga de reporte, Use of English 3 tipos, Speaking comparar 2 fotos 1 min, Writing resumen 140-190 en portafolio), examen de unidad 16 preguntas también en u33, densidad 1146 palabras/396 frases/132 lecciones/1452 ejercicios + 29 tareas puerta A1 + 38 puerta A2 + 34 puerta B1, tests 48/48 (pasada alumno 132 lecciones sin bloqueos). Explicaciones para estúpidos ≤240 caracteres también en B2. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-denso-30/"
+  ],
+  "changes": [
+    "site/lingo/content.mjs: B2 Unidad 33 reuniones de trabajo (4 lecciones, 128 familias nuevas, jefe-trampa, mapeo B2 First)",
+    "site/lingo/index.html + main.mjs: denso30",
+    "tests 48/48 (33 unidades, 132 lecciones, densidad B2)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "48/48 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-denso-29"
+  ],
+  "next": "Ciclo 31: B2 Unidad 34 (negociar en el trabajo); sin voz clon",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-17T18:06:36.000Z",
+  "previous": "61d2b2065783dfe18a4e49872855b506f6cfdd06d68cd053a6d16b656bc4f79c"
+}

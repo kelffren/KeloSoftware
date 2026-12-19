@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "task": "20261218-claude-academy-tutor-ia-02",
+  "seq": 1,
+  "time": "2026-12-18T07:31:52Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/claude/academy-tutor-ia-v2",
+  "base": "053e764fa2d7f90d323b2912e2b5f8e519d34e28",
+  "summary": "Integración nativa KELO AI Academy sobre main ACTUAL (053e764f). Sustituye a la tarea 20261218-claude-academy-tutor-ia-01 (PR #752, cerrado sin fusionar): aquella se construyó sobre la foto local de main 7b8498a, muy atrasada frente al main real (1684 commits y PR #752 ya existían), y quedó en conflicto. Los archivos núcleo del motor (sales-coach, agent-loop, tutor, tutor-ui) son byte-idénticos entre ambas bases, verificado por MD5 vía API; el resto se porta a mano. Alcance idéntico: ruta educativa /academy-api/tutor/* reutilizando freeChat, agente educativo acotado, tutor-ui conversacional directo, fallback a guía local. Orden del fundador 2026-12-18 con aprobación expresa de procesar el repo.",
+  "paths": [
+    "src/ai-gateway/academy-tutor.mjs",
+    "src/ai-gateway/sales-coach.mjs",
+    "src/ai-gateway/agent-loop.mjs",
+    "server.mjs",
+    "site/academy/tutor-ui.mjs",
+    "site/academy/style.css",
+    "tests/academy-tutor.test.mjs",
+    "tests/ai-stream-memory.test.mjs",
+    ".github/workflows/inbox-ci.yml",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node scripts/agent-ledger.mjs verify (línea base en main 053e764f)",
+      "result": "FAIL",
+      "evidence": "Falla preexistente ajena: 'Closure requires changes...' en 20261206-muse-academy-cinematic-english-05/0002, igual que en la base anterior. Los eventos de esta tarea se crean como JSON directos según el fallback documentado en docs/agent-ledger/README.md; no se modifican eventos ajenos."
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Portar la implementación ya probada en la tarea 01, re-ejecutar todas las pruebas sobre esta base y publicar PR nuevo."
+}

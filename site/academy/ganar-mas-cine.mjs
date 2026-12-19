@@ -270,6 +270,21 @@ export const LOCATIONS = Object.freeze({
 /** Nombre corto del personaje para el chip de cámara («MRS. JOHNSON» / «TÚ»). */
 export const shortWho = (who) => (who || '').split(',')[0].trim();
 
+/** Voz que suena cuando habla cada personaje (arreglo 2026-12-17, reporte del fundador:
+ *  «cuando habla el vendedor suena como la anciana»). El reproductor sabía quién hablaba
+ *  (SCRIPT: T = tú · O = el otro) pero el audio no: cada línea caía al mismo clip genérico
+ *  y TODAS las voces del curso eran de mujer. Claves que entiende ganar-mas-audio.mjs:
+ *  'hombre' (el protagonista, un vendedor joven, y los personajes masculinos),
+ *  'mujer' (personajes femeninos adultas) y 'mujer-mayor' (Mrs. Johnson, la señora mayor).
+ *  El mentor Kelffren NO pasa por aquí: su clave es 'kelffren' (la Voz 1 oficial). */
+export function speakerFor(ep, who) {
+  if (who !== 'O') return 'hombre';
+  const name = shortWho(ep?.who || '');
+  if (/mrs\.\s*johnson|señora|abuela/i.test(name)) return 'mujer-mayor';
+  if (/mrs\.|ms\.|miss|dueña|vendedora|enfermera|clienta|compañera|entrevistadora|\bana\b|\blee\b|ella|mujer/i.test(name)) return 'mujer';
+  return 'hombre';
+}
+
 /** Consejos y frases motivadoras de Kelffren (orden del fundador: «que se sienta que acompaña
  *  siempre al estudiante dando consejos, frases motivadoras y explicaciones; que la app se
  *  sienta viva, que hay alguien contigo»). Rotan por día y momento: nunca loro genérico. */

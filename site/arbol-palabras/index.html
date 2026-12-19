@@ -395,6 +395,7 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
 </div>
 <button id="pasar-oleada" type="button">Pasar &rsaquo;</button>
 <script src="../kelo-arbol-bus.js?v=3"></script>
+<script src="../kelo-academia-metrics.js" defer></script>
 <script src="../kelo-audio/words-data.js"></script>
 <script>
 'use strict';
@@ -1232,7 +1233,9 @@ function siguienteCercana(n){ /* vecina apagada oficial más útil; si no, la pr
   if(vs.length)return vs[0];
   const prox=(typeof proximaPalabra==='function')?proximaPalabra():null;
   return (prox&&prox.clave!==n.clave)?prox:null}
-function abreReto(n){if(!n)return;reto=n;registrarVista(reto.word,'Árbol');muestraFicha(reto);
+function abreReto(n){if(!n)return;reto=n;registrarVista(reto.word,'Árbol');
+  if(window.KeloAcademiaMetrics)KeloAcademiaMetrics.partidaIniciada('arbol');
+  muestraFicha(reto);
   $('#reto-titulo').textContent='Practicar · '+reto.word.toUpperCase()+(reto.oficial?'':' · raíz');
   $('#reto-pregunta').innerHTML=`¿Qué significa <strong>${reto.word.toUpperCase()}</strong>? `+
     `<button class="accion" id="reto-oir" type="button">🔊 Escuchar</button>`;
@@ -1244,6 +1247,7 @@ function abreReto(n){if(!n)return;reto=n;registrarVista(reto.word,'Árbol');mues
   for(const op of opciones){const b=document.createElement('button');b.className='opcion';b.textContent=op;
     b.onclick=()=>{if(b.disabled)return;
       if(op===reto.meaning){b.classList.add('bien');
+        if(window.KeloAcademiaMetrics)KeloAcademiaMetrics.partidaCompletada('arbol');
         for(const x of caja.children)x.disabled=true;
         comboSesion++;aciertosSesion++;comboSonido=comboSesion;pintaCombo(true);
         if(comboSesion>=3&&typeof suena==='function')setTimeout(()=>suena('combo'),300);

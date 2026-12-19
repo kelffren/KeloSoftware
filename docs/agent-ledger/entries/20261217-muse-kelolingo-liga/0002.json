@@ -1,0 +1,47 @@
+{
+  "task": "20261217-muse-kelolingo-liga",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-liga-20261217",
+  "base": "7b0349c59cafedfe1fbe2d2f648ca4c04a6d6c7c",
+  "summary": "Liga clasificación completa con recursos visuales propios KELO",
+  "paths": [
+    "site/lingo/engine.mjs",
+    "site/lingo/index.html",
+    "site/lingo/juice.css",
+    "site/lingo/league-art.mjs",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-liga/"
+  ],
+  "changes": [
+    "league-art.mjs nuevo: escudos Bronx-Harlem-Queens-Brooklyn-Manhattan, copa, medallas 1/2/3, avatares marco por puesto, cofre recompensa",
+    "render: leaguesHTML héroe+escalera+podio+tabla zonas+tu fila fija; podium con avatar/medalla",
+    "engine: filas con racha y practice declarado",
+    "juice.css: estilos liga/podio/avatar/zonas/panel interno",
+    "index/main cache liga-1",
+    "tests: candado liga+recursos"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "47/47 PASS"
+    },
+    {
+      "command": "capturas headless 390x844",
+      "result": "PASS",
+      "evidence": "liga clasificación y hoja recursos miradas"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 25 B1 Unidad 29 negociar sin pelear",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-17T07:51:21.000Z",
+  "previous": "699db259dbe03cca6d7820e119266e29351a19ec76a67cc740a75f6bd0b38e48"
+}

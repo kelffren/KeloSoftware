@@ -41,16 +41,21 @@ updStyle.textContent=`
 document.head.append(updStyle);
 const status=document.createElement('aside');status.setAttribute('role','status');status.id='keloRelease';status.hidden=true;document.body.append(status);
 let latest=null,phase='Comprobando',progress=null,dismissedUntil=0;
+// CAUSA RAÍZ del aviso que volvía solo (corregido 2026-12-18): esta tarjeta se pintaba
+// para CUALQUIER fase transitoria — un fetch fallido de version.json ponía la fase
+// «Sin conexión con versiones» y cada KELO_RETRY del service worker ponía
+// «Reintentando actualización»/«Esperando conexión» — y paint() mostraba la tarjeta
+// grande en todos esos casos; el × solo la callaba 10 minutos. Una fase de conexión
+// NO es una actualización lista: ahora la tarjeta existe únicamente para
+// «Lista para recargar» (ready confirmado por el SW). Todo lo demás es un punto
+// discreto (#keloConn) con reconexión automática silenciosa con backoff.
 const PHASE_TEXT={
- 'Descargando actualización':['Nueva versión de KELO','Descargando tu actualización…'],
- 'Verificando actualización':['Nueva versión de KELO','Verificando que todo llegó bien…'],
- 'Lista para recargar':['Tu KELO ya se actualizó','Toca el botón y entras con lo nuevo.'],
- 'Actualización pendiente':['Nueva versión de KELO','Preparando tu actualización…'],
- 'Reintentando actualización':['Un momento, brother','La conexión falló un instante. Reintentando solo…'],
- 'Esperando conexión':['Sin conexión','Cuando vuelva el internet, KELO se actualiza solo.'],
- 'Sin conexión con versiones':['Un momento, brother','No pude comprobar si hay versión nueva. Sigo intentando solo…']};
+ 'Lista para recargar':['Tu KELO ya se actualizó','Toca el botón y entras con lo nuevo.']};
+const dot=document.createElement('div');dot.id='keloConn';dot.setAttribute('role','status');dot.setAttribute('aria-label','Estado de conexión de actualizaciones');dot.hidden=true;dot.title='KELO se está reconectando solo';document.body.append(dot);
+const dotStyle=document.createElement('style');dotStyle.textContent='#keloConn{position:fixed;right:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:99999;width:11px;height:11px;border-radius:50%;background:#d9a83e;box-shadow:0 0 0 3px rgba(217,168,62,.25),0 2px 8px rgba(60,40,10,.35);pointer-events:none}#keloConn[hidden]{display:none}';document.head.append(dotStyle);
 function paint(){
- const show=PHASE_TEXT[phase]&&Date.now()>dismissedUntil;
+ const show=phase==='Lista para recargar'&&!!ready&&Date.now()>dismissedUntil;
+ dot.hidden=!(phase==='Reintentando actualización'||phase==='Esperando conexión');
  status.classList.toggle('kelo-upd-enter',!!show&&status.hidden);
  status.hidden=!show;if(!show)return;
  status.textContent='';
@@ -60,7 +65,7 @@ function paint(){
  const x=document.createElement('button');x.type='button';x.className='kelo-upd-x';x.textContent='×';x.setAttribute('aria-label','Cerrar aviso');
  x.onclick=()=>{dismissedUntil=Date.now()+10*60*1000;status.hidden=true};
  status.append(x,h,p);
- if(progress&&progress.total>0){
+ if(phase==='Lista para recargar'&&progress&&progress.total>0){
   const pct=Math.floor(100*progress.done/progress.total);
   const bar=document.createElement('div');bar.className='kelo-upd-bar';
   const fill=document.createElement('div');fill.className='kelo-upd-fill';fill.style.width=pct+'%';
@@ -71,6 +76,8 @@ function paint(){
  offerUpdate(status);
 }
 paint();
-async function releaseStatus(){try{const r=await fetch(new URL('version.json',root),{cache:'no-store'});if(!r.ok)throw Error('version');const v=await r.json();if(!/^[a-f0-9]{40}$/.test(v.commit))throw Error('version');latest=v.commit;phase=progress?'Descargando actualización':latest===build?'Al día':ready===latest?'Lista para recargar':'Actualización pendiente';}catch{phase='Sin conexión con versiones';}paint();}
-navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='KELO_PROGRESS'&&e.data.commit!==build){progress=e.data.total>0?e.data:null;latest=e.data.commit;phase=e.data.done===e.data.total?'Verificando actualización':'Descargando actualización';paint()}if(e.data?.type==='KELO_READY'){progress=null;latest=e.data.commit;phase=latest===build?'Al día':'Lista para recargar';paint()}if(e.data?.type==='KELO_RETRY'){progress=null;phase=navigator.onLine?'Reintentando actualización':'Esperando conexión';paint()}});
-releaseStatus();setInterval(releaseStatus,30000);window.addEventListener('focus',releaseStatus);
+let retryDelay=5000,retryTimer=0;
+function scheduleRetry(){clearTimeout(retryTimer);retryTimer=setTimeout(()=>{retryDelay=Math.min(retryDelay*2,60000);releaseStatus()},retryDelay)}
+async function releaseStatus(){try{const r=await fetch(new URL('version.json',root),{cache:'no-store'});if(!r.ok)throw Error('version');const v=await r.json();if(!/^[a-f0-9]{40}$/.test(v.commit))throw Error('version');latest=v.commit;retryDelay=5000;clearTimeout(retryTimer);phase=latest===build?'Al día':ready===latest?'Lista para recargar':'Actualización pendiente';}catch{phase=navigator.onLine?'Reintentando actualización':'Esperando conexión';scheduleRetry();}paint();}
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='KELO_PROGRESS'&&e.data.commit!==build){progress=e.data.total>0?e.data:null;latest=e.data.commit;phase='Descargando actualización';paint()}if(e.data?.type==='KELO_READY'){progress=null;latest=e.data.commit;phase=latest===build?'Al día':'Lista para recargar';paint()}if(e.data?.type==='KELO_RETRY'){progress=null;phase=navigator.onLine?'Reintentando actualización':'Esperando conexión';paint()}});
+releaseStatus();setInterval(()=>{if(phase!=='Reintentando actualización'&&phase!=='Esperando conexión')releaseStatus()},30000);window.addEventListener('focus',releaseStatus);window.addEventListener('online',()=>{retryDelay=5000;releaseStatus()});

@@ -4,10 +4,12 @@
 // el compañero Kelffren y los marcadores de marca en el render y el CSS.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, validateCourse, checkAnswer, normalizeAnswer, scoreSpeech, LEVELS, LEVEL_IDS, JARGON, densityStats, explanationText, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, examCoverage } from '../site/lingo/content.mjs';
+import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, B2_TYPES, validateCourse, checkAnswer, normalizeAnswer, scoreSpeech, scoreSpeakLong, LEVELS, LEVEL_IDS, JARGON, densityStats, measuredVocabulary, wordFamily, hoursStats, PODCAST_BANK, explanationText, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, examCoverage } from '../site/lingo/content.mjs';
 import * as E from '../site/lingo/engine.mjs';
 import { reactionFor, CLIPS, LINES, companionHTML, clipUrls, alphaFormat, isSafariOrIOS, enhanceCompanions } from '../site/lingo/companion.mjs';
 import * as R from '../site/lingo/render.mjs';
+import * as P from '../site/lingo/pressure.mjs';
+import * as A from '../site/lingo/league-art.mjs';
 
 let n = 0; const t = (name, fn) => { fn(); n++; console.log(`ok ${n} - ${name}`); };
 const memStorage = init => { const m = new Map(Object.entries(init || {})); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
@@ -17,13 +19,13 @@ const D = s => new Date(s);
 t('currículo válido: validateCourse sin problemas', () => {
   assert.deepEqual(validateCourse(), []);
 });
-t('27 unidades, 108 lecciones, 1188 ejercicios', () => {
-  assert.equal(COURSE.units.length, 27);
-  assert.equal(ALL_LESSONS.length, 108);
-  assert.equal(ALL_EXERCISES.length, 1188);
+t('34 unidades, 136 lecciones, 1534 ejercicios', () => {
+  assert.equal(COURSE.units.length, 34);
+  assert.equal(ALL_LESSONS.length, 136);
+  assert.equal(ALL_EXERCISES.length, 1534);
 });
 t('ruta densa A1-C1: nivel en cada lección, explicación simple, densidad visible', () => {
-  assert.deepEqual(LEVEL_IDS, ['A1','A2','B1','B2','C1']);
+  assert.deepEqual(LEVEL_IDS, ['A1','A2','B1','B2','C1','C2']);
   for (const l of ALL_LESSONS) {
     assert.ok(LEVEL_IDS.includes(l.level), `${l.id} sin nivel`);
     assert.ok(l.explica && l.explica.length <= 240, `${l.id} explicación larga`);
@@ -31,11 +33,12 @@ t('ruta densa A1-C1: nivel en cada lección, explicación simple, densidad visib
     assert.ok(explanationText(l).startsWith(`Nivel ${l.level}.`), `${l.id} texto de voz sin nivel`);
   }
   const d = densityStats();
-  assert.equal(d.lessons, 108); assert.ok(d.words >= 858 && d.phrases >= 324 && d.exercises === 1188);
+  assert.equal(d.lessons, 136); assert.ok(d.words >= 1338 && d.phrases >= 408 && d.exercises === 1534);
   assert.equal(d.byLevel.A2, 40, 'A2 sin sus diez unidades'); assert.equal(COURSE.units[19].level, 'A2');
-  assert.equal(d.byLevel.B1, 28, 'B1 sin sus siete primeras unidades'); assert.equal(COURSE.units[26].level, 'B1'); assert.equal(COURSE.units[26].id, 'u27');
+  assert.equal(d.byLevel.B1, 48, 'B1 sin sus doce unidades'); assert.equal(COURSE.units[31].level, 'B1'); assert.equal(COURSE.units[31].id, 'u32');
+  assert.equal(d.byLevel.B2, 8, 'B2 sin sus dos primeras unidades'); assert.equal(COURSE.units[32].level, 'B2'); assert.equal(COURSE.units[32].id, 'u33'); assert.equal(COURSE.units[33].level, 'B2'); assert.equal(COURSE.units[33].id, 'u34');
   const s = E.freshState(D('2026-12-15T10:00:00'));
-  assert.ok(R.homeHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('Tu ruta de A1 a C1'));
+  assert.ok(R.homeHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('Tu ruta de A1 a C2'));
   assert.ok(R.pathHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('kl-level'));
   const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
   assert.ok(main.includes('assets/voz/') && main.includes("lang: 'es-ES'"), 'voz clonada con respaldo en español');
@@ -45,7 +48,7 @@ t('los 10 tipos de ejercicio existen y aparecen en cada lección', () => {
   for (const l of ALL_LESSONS) {
     const types = new Set(l.exercises.map(e => e.type));
     for (const type of EXERCISE_TYPES) assert.ok(types.has(type), `${l.id} sin tipo ${type}`);
-    assert.equal(l.exercises.length, 11);
+    assert.equal(l.exercises.length, l.level === 'B2' ? (l.id.endsWith('l4') ? 20 : l.id.endsWith('l3') ? 15 : 14) : 11);
   }
 });
 t('cada ejercicio es resoluble con su propia respuesta correcta', () => {
@@ -60,6 +63,80 @@ t('cada ejercicio es resoluble con su propia respuesta correcta', () => {
     else if (ex.type === 'MATCH') assert.ok(checkAnswer(ex, ex.pairs.map(p => p.es)));
     else assert.ok(checkAnswer(ex, ex.answer), `${ex.id} no acepta su respuesta escrita`);
   }
+});
+t('reparación B2 (auditoría 2026-12-17): tipos reales en U33/U34, no solo texto', () => {
+  assert.deepEqual(B2_TYPES, ['OPEN_CLOZE', 'WORD_FORM', 'TRANSFORM', 'READ_LONG', 'WRITE_LONG', 'SPEAK_LONG']);
+  const b2 = ALL_LESSONS.filter(l => l.level === 'B2');
+  assert.equal(b2.length, 8);
+  for (const l of b2) {
+    const types = l.exercises.map(e => e.type);
+    for (const type of ['OPEN_CLOZE', 'WORD_FORM', 'TRANSFORM']) assert.equal(types.filter(x => x === type).length, 1, `${l.id} sin ${type} jugable`);
+    for (const e of l.exercises.filter(e => ['OPEN_CLOZE', 'WORD_FORM', 'TRANSFORM'].includes(e.type))) {
+      assert.ok(!e.options, `${e.id} hueco abierto CON opciones: no es B2 real`);
+      assert.ok(checkAnswer(e, e.answer), `${e.id} no acepta su respuesta escrita`);
+      assert.ok(!checkAnswer(e, 'palabra que no va'), `${e.id} acepta cualquier cosa`);
+    }
+  }
+  for (const uid of ['u33', 'u34']) {
+    const reads = ALL_EXERCISES.filter(e => e.type === 'READ_LONG' && e.lessonId.startsWith(uid));
+    assert.equal(reads.length, 5, `${uid} sin sus 5 decisiones de lectura larga`);
+    const wc = reads[0].passage.split(/\s+/).filter(Boolean).length;
+    assert.ok(wc >= 180 && wc <= 250, `${uid} lectura de ${wc} palabras fuera de 180-250`);
+    for (const e of reads) assert.ok(checkAnswer(e, e.options.findIndex(o => o.correct)), `${e.id} lectura no resoluble`);
+  }
+});
+t('reparación 2 B2 (auditoría 2026-12-17): Writing largo puntuado + Speaking 1 min en cada unidad B2', () => {
+  for (const uid of ['u33', 'u34']) {
+    const writes = ALL_EXERCISES.filter(e => e.type === 'WRITE_LONG' && e.lessonId.startsWith(uid));
+    assert.equal(writes.length, 1, `${uid} sin su Writing largo de unidad`);
+    const w = writes[0];
+    assert.equal(w.writeCheck.minWords, 140, `${w.id} sin writeCheck de 140 (el de las puertas)`);
+    const wc = w.answer.split(/\s+/).filter(Boolean).length;
+    assert.ok(wc >= 140 && wc <= 190, `${w.id} ejemplo de ${wc} palabras fuera de 140-190`);
+    assert.ok(checkAnswer(w, w.answer), `${w.id} no acepta su ejemplo completo`);
+    assert.ok(!checkAnswer(w, 'Dear team, the meeting was good and we talked about the agenda.'), `${w.id} acepta un texto corto`);
+    const missing = w.answer.replace(new RegExp(w.writeCheck.must[0], 'i'), 'thing');
+    assert.ok(!checkAnswer(w, missing), `${w.id} acepta un texto sin una palabra obligada`);
+    const speaks = ALL_EXERCISES.filter(e => e.type === 'SPEAK_LONG' && e.lessonId.startsWith(uid));
+    assert.equal(speaks.length, 1, `${uid} sin su Speaking de 1 minuto de unidad`);
+    const s = speaks[0];
+    assert.ok(s.photoA && s.photoB && s.photoA !== s.photoB, `${s.id} sin dos fotos distintas que comparar`);
+    assert.equal(s.speakCheck.seconds, 60, `${s.id} sin su minuto`);
+    assert.equal(s.frames.length, 5, `${s.id} sin sus 5 marcos`);
+    const swc = s.answer.split(/\s+/).filter(Boolean).length;
+    assert.ok(swc >= 90 && swc <= 140, `${s.id} guion de ${swc} palabras fuera de ~1 minuto`);
+    assert.equal(scoreSpeakLong(s, s.answer), 1, `${s.id} su ejemplo no cubre los 5 marcos`);
+    assert.ok(checkAnswer(s, s.answer), `${s.id} no acepta su ejemplo hablado`);
+    assert.ok(checkAnswer(s, true), `${s.id} la vía manual (sin micrófono) debe contar, como en SPEAK`);
+    assert.ok(!checkAnswer(s, 'hello good morning'), `${s.id} acepta hablar sin comparar fotos`);
+  }
+  const html = R.exerciseHTML(ALL_EXERCISES.find(e => e.type === 'SPEAK_LONG'), {});
+  assert.ok(html.includes('Foto A') && html.includes('Foto B') && html.includes('kl-frames'), 'SPEAK_LONG sin fotos ni marcos en pantalla');
+  const whtml = R.exerciseHTML(ALL_EXERCISES.find(e => e.type === 'WRITE_LONG'), {});
+  assert.ok(whtml.includes('write-input') && whtml.includes('140'), 'WRITE_LONG sin caja de texto largo ni mínimo visible');
+});
+t('reparación 3 B2 (auditoría 2026-12-17): vocabulario medido, densidad B2 y horas honestas', () => {
+  const mv = measuredVocabulary();
+  assert.equal(wordFamily('meetings'), 'meeting'); assert.equal(wordFamily('invitation'), 'invitation');
+  assert.ok(mv.families >= 1169 && mv.tokens >= 1266, `familias medidas ${mv.families} / tokens ${mv.tokens}`);
+  assert.equal(mv.newFamiliesByUnit.u33, 97, 'U33 familias nuevas medidas (no las +128 declaradas antes)');
+  assert.equal(mv.newFamiliesByUnit.u34, 104, 'U34 familias nuevas medidas (no las +128 declaradas antes)');
+  for (const l of ALL_LESSONS.filter(x => x.level === 'B2')) {
+    assert.ok(l.words.length >= 20, `${l.id} con ${l.words.length} entradas, plantilla B2 pide >=20`);
+    assert.ok(mv.newFamiliesByLesson[l.id] >= 20, `${l.id} con ${mv.newFamiliesByLesson[l.id]} familias nuevas medidas, plantilla pide >=20`);
+  }
+  const hs = hoursStats();
+  assert.equal(hs.gameHours, 27.2); assert.equal(hs.byLevel.B2.gameHours, 1.6);
+  assert.equal(PODCAST_BANK.uniqueMinutes, 912); assert.equal(PODCAST_BANK.exposureMinutes, 2736);
+  for (const lv of LEVELS) {
+    assert.equal(lv.hours, lv.gameHours, `LEVELS ${lv.id} horas disfrazadas de meta Cambridge`);
+    assert.equal(lv.gameHours, hs.byLevel[lv.id]?.gameHours || 0, `LEVELS ${lv.id} horas != horas reales medidas`);
+    assert.ok(lv.cambridgeHours > lv.gameHours, `LEVELS ${lv.id} sin meta Cambridge separada y mayor que el juego`);
+  }
+  const s = E.freshState(D('2026-12-15T10:00:00'));
+  const home = R.homeHTML(s, COURSE, D('2026-12-15T10:00:00'));
+  assert.ok(home.includes('Tus horas por nivel') && home.includes('Banco de podcast KELO') && home.includes('15.2 h únicas'), 'contador de horas por nivel sin banco podcast en Inicio');
+  assert.ok(home.includes('familias') && home.includes(String(mv.families)), 'Inicio sin familias medidas');
 });
 t('ORDER se resuelve reconstruyendo la frase desde los tokens', () => {
   for (const ex of ALL_EXERCISES.filter(e => e.type === 'ORDER')) {
@@ -291,7 +368,7 @@ t('fin de curso: ceremonia con certificado, resumen y siguiente paso', () => {
   assert.equal(E.courseComplete(COURSE, s), false);
   for (const l of ALL_LESSONS) s.lessonsDone[l.id] = { at: '2026-12-15', perfect: false };
   assert.equal(E.courseComplete(COURSE, s), true);
-  const sum = E.courseSummary(COURSE, s); assert.equal(sum.done, 108); assert.equal(sum.total, 108);
+  const sum = E.courseSummary(COURSE, s); assert.equal(sum.done, 136); assert.equal(sum.total, 136);
   const html = R.graduationHTML(s, COURSE, D('2026-12-15T10:00:00'));
   for (const k of ['Curso completado', 'certifica', '../television/', '../libro/', 'time-rush', 'word-rush', 'data-view="review"']) assert.ok(html.includes(k), `ceremonia sin ${k}`);
   const res = R.resultHTML(s, { lessonId: 'u6l4', practice: false, xp: 10, gems: 5, accuracy: 100, errors: [], perfect: true, unitJustCompleted: true, courseComplete: true }, D('2026-12-15T10:00:00'));
@@ -342,10 +419,10 @@ t('liga: cierre de semana asciende, desciende o mantiene y se celebra', () => {
   const s3 = E.freshState(mon); s3.leagueLevel = 2; E.settleLeague(s3, mon);
   const r3 = E.settleLeague(s3, nextMon); // sin jugar: no desciende
   assert.equal(r3.outcome, 'stay'); assert.equal(s3.leagueLevel, 2);
-  assert.ok(R.leaguesHTML(s, nextMon).includes('cierra el domingo'));
+  assert.ok(R.leaguesHTML(s, nextMon).includes('Liga semanal'));
 });
 
-t('pasada completa de alumno: 108 lecciones, corazones a cero, repaso, tienda, cofre, onboarding', () => {
+t('pasada completa de alumno: 136 lecciones, corazones a cero, repaso, tienda, cofre, onboarding', () => {
   const now = D('2026-12-15T10:00:00');
   const s = E.freshState(now);
   assert.ok(E.needsOnboarding(s));
@@ -370,7 +447,7 @@ t('pasada completa de alumno: 108 lecciones, corazones a cero, repaso, tienda, c
       assert.ok(!E.claimChest(s, unit.id).ok, 'cofre reclamable dos veces');
     }
   }
-  assert.equal(E.courseSummary(COURSE, s).done, 108);
+  assert.equal(E.courseSummary(COURSE, s).done, 136);
   assert.ok(R.graduationHTML(s, COURSE, now).includes('Curso completado'));
   // corazones a cero: no completa, pero hay salida y el error entra a repaso de mañana
   const s2 = E.freshState(now); E.completeOnboarding(s2, { goalMin: 10, course: COURSE, now });
@@ -477,7 +554,7 @@ t('puerta A1 simulado Cambridge: 29 tareas originales, nota por parte 8/10 y nin
 t('puerta A2 simulado estilo A2 Key: 38 tareas originales, nota por parte 8/10 y ninguna <6/10, cobertura previa', () => {
   const gate = LEVEL_GATES.find(g => g.level === 'A2'); assert.ok(gate, 'sin puerta A2');
   assert.deepEqual(gate.parts.map(p => [p.id, p.exercises.length]), [['reading_writing', 20], ['listening', 12], ['speaking', 6]]);
-  assert.equal(ALL_GATE_EXERCISES.length, 67);
+  assert.equal(ALL_GATE_EXERCISES.filter(e => e.level === 'A2').length, 38);
   const writeSamples = {
     'gate-a2-write-1': 'Dear teacher, I am sorry, but tomorrow my son will arrive late because he has a doctor appointment in the morning. He will come to school after the appointment. Thank you very much for your help.',
     'gate-a2-write-2': 'Yesterday I worked in the morning and then I cooked lunch for my family at home. Then we walked to the park and my children played with their friends for one hour. Finally, we went home, watched a movie together, and I slept early because I was very tired.',
@@ -505,6 +582,114 @@ t('puerta A2 simulado estilo A2 Key: 38 tareas originales, nota por parte 8/10 y
   assert.ok(path.includes('data-action="start-gate" data-level="A2"'), 'puerta A2 no se abre al cerrar A2');
   const res = R.resultHTML(s, { lessonId: 'gate-A2', practice: true, xp: 0, gems: 0, accuracy: 100, errors: [], perfect: true, gate: { level: 'A2', ...gateScore(gate, all) } }, D('2026-12-16T09:02:00'));
   assert.ok(res.includes('listo para presentarte') && !res.includes('apruebas seguro'), 'resultado puerta A2 sin frase honesta');
+});
+
+t('puerta B1 simulado estilo B1 Preliminary: 34 tareas originales, nota por parte 8/10 y ninguna <6/10, cobertura previa', () => {
+  const gate = LEVEL_GATES.find(g => g.level === 'B1'); assert.ok(gate, 'sin puerta B1');
+  assert.deepEqual(gate.parts.map(p => [p.id, p.exercises.length]), [['reading_writing', 18], ['listening', 12], ['speaking', 4]]);
+  assert.equal(ALL_GATE_EXERCISES.length, 101);
+  assert.equal(ALL_GATE_EXERCISES.filter(e => e.level === 'B1').length, 34);
+  for (const ex of gate.parts.flatMap(p => p.exercises)) {
+    assert.ok(ex.reviewUnit && ex.why, `${ex.id} sin repaso/explicación`);
+    assert.ok(/^u2[1-9]$|^u3[0-2]$/.test(ex.reviewUnit), `${ex.id} repaso fuera de B1: ${ex.reviewUnit}`);
+    if (ex.options) { assert.equal(ex.options.filter(o => o.correct).length, 1, ex.id); assert.ok(checkAnswer(ex, ex.options.findIndex(o => o.correct)), ex.id); }
+    else if (ex.writeCheck) {
+      assert.ok(checkAnswer(ex, ex.answer), `${ex.id} writing válido rechazado`);
+      assert.ok(!checkAnswer(ex, 'Hi, thank you.'), `${ex.id} writing corto aceptado`);
+      assert.ok(ex.answer.split(/\s+/).length >= 80, `${ex.id} modelo bajo 80 palabras`);
+    } else assert.ok(checkAnswer(ex, true), `${ex.id} SPEAK bloquea`);
+    assert.ok(R.exerciseHTML(ex, {}).length > 80, `render vacío ${ex.id}`);
+  }
+  const all = Object.fromEntries(gate.parts.flatMap(p => p.exercises).map(e => [e.id, true]));
+  assert.ok(gateScore(gate, all).pass, 'perfecto no aprueba');
+  const weakListen = { ...all }; for (const e of gate.parts[1].exercises.slice(0, 6)) weakListen[e.id] = false;
+  assert.ok(!gateScore(gate, weakListen).pass, 'parte bajo 6/10 aprueba');
+  const cov = examCoverage('B1');
+  for (const [task, c] of Object.entries(cov)) assert.ok(c.ok, `cobertura B1 ${task}: ${c.count} en ${c.units} unidades`);
+  const s = E.freshState(D('2026-12-17T11:02:00'));
+  assert.ok(R.pathHTML(s, COURSE, D('2026-12-17T11:02:00')).includes('Puerta B1'), 'Camino sin puerta B1');
+  for (const l of ALL_LESSONS) s.lessonsDone[l.id] = { at: 'x' };
+  const path = R.pathHTML(s, COURSE, D('2026-12-17T11:02:00'));
+  assert.ok(path.includes('data-action="start-gate" data-level="B1"'), 'puerta B1 no se abre al cerrar B1');
+  const res = R.resultHTML(s, { lessonId: 'gate-B1', practice: true, xp: 0, gems: 0, accuracy: 100, errors: [], perfect: true, gate: { level: 'B1', ...gateScore(gate, all) } }, D('2026-12-17T11:02:00'));
+  assert.ok(res.includes('listo para presentarte') && !res.includes('apruebas seguro'), 'resultado puerta B1 sin frase honesta');
+});
+
+t('presión 2026-12-17: reloj adaptativo despacito→apretón, idle acelera, colores', () => {
+  const sel = { type: 'SELECT' };
+  assert.equal(P.decisionSeconds(sel, 0, 11), 12, 'empieza con margen 12s');
+  assert.equal(P.decisionSeconds(sel, 10, 11), 5, 'se aprieta a 5s');
+  assert.ok(P.decisionSeconds(sel, 10, 11, { bonus: 2 }) === 7, 'bonus rápido +2s');
+  assert.ok(P.decisionSeconds({ type: 'MATCH' }, 0, 11) > P.decisionSeconds(sel, 0, 11), 'emparejar pide más');
+  assert.equal(P.idleSpeed(1000, 10000), 1, 'con margen no acelera');
+  assert.ok(P.idleSpeed(9000, 10000) > 1.8, 'sin tocar acelera sola');
+  assert.equal(P.pressureClass(0.9), ''); assert.equal(P.pressureClass(0.3), 'is-warn'); assert.equal(P.pressureClass(0.1), 'is-danger');
+  assert.equal(P.paceLabel(12), '🐢 Con calma'); assert.equal(P.paceLabel(4), '🔥 ¡Rápido!');
+});
+
+t('presión: corazones fuera de Unidad 1 y primera pasada; dentro al practicar', () => {
+  assert.equal(P.heartAtStake({ unitId: 'u1', firstPass: false }), false);
+  assert.equal(P.heartAtStake({ unitId: 'u5', firstPass: true }), false);
+  assert.equal(P.heartAtStake({ unitId: 'u5', firstPass: false }), true);
+  const s = E.freshState(D('2026-12-17T02:30:00')); const ex = ALL_LESSONS[20].exercises[0];
+  const r1 = E.recordAnswer(s, ex, false, { practice: false, heartLoss: false });
+  assert.equal(r1.heartLost, false); assert.equal(s.hearts, E.MAX_HEARTS, 'primera pasada no quita corazón');
+  const r2 = E.recordAnswer(s, ex, false, { practice: true, heartLoss: true });
+  assert.equal(r2.heartLost, true); assert.equal(s.hearts, E.MAX_HEARTS - 1, 'practicar sí quita corazón');
+});
+
+t('contador promedio + cofre: semilla honesta, entero dentro, mitad fuera, tiempos guardados', () => {
+  assert.equal(P.seedTargetSeconds(11), 180, '11 ejercicios ≈ 3:00 como el ejemplo');
+  assert.equal(P.targetSeconds({ exercises: Array(11) }, []).source, 'semilla');
+  assert.equal(P.targetSeconds({ exercises: Array(11) }, [100, 120, 140, 160, 200]).source, 'real');
+  assert.deepEqual(P.chestResult(142, 180), { within: true, base: 10, earned: 10, elapsed: 142, target: 180 });
+  assert.deepEqual(P.chestResult(214, 180), { within: false, base: 10, earned: 5, elapsed: 214, target: 180 });
+  const s = E.freshState(D('2026-12-17T02:30:00')); const lesson = ALL_LESSONS[20];
+  const gems0 = s.gems;
+  const res = E.completeLesson(s, lesson, { chest: P.chestResult(214, 180), elapsedSecs: 214, now: D('2026-12-17T02:30:00') });
+  assert.equal(res.gemsGained, 5); assert.equal(s.gems, gems0 + 5); assert.equal(res.chestClaimed, true);
+  assert.deepEqual(s.lessonTimes[lesson.id], [214], 'tiempo guardado para el promedio futuro');
+  const res2 = E.completeLesson(s, lesson, { practice: true, chest: P.chestResult(100, 180), elapsedSecs: 100, now: D('2026-12-17T03:30:00') });
+  assert.equal(res2.gemsGained, 0, 'cofre una vez al día por lección'); assert.equal(res2.chestClaimed, false);
+  const html = R.chestResultHTML({ ...P.chestResult(214, 180), claimed: true });
+  assert.ok(html.includes('<s>🪙 10</s>') && html.includes('🪙 5 gemas') && html.includes('Cofre a la mitad'), 'cofre mitad enseña lo que hubiera tocado');
+  assert.ok(R.averageHTML(180).includes('Objetivo') && !R.averageHTML(180).includes('90%'), 'sin inventar 90% de alumnos');
+  assert.ok(R.pressureHTML(12).includes('Con calma') && R.teachHTML(lesson).includes('sin reloj, sin corazones'));
+  const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
+  assert.ok(main.includes('doCheck(true)') && main.includes('idleSpeed') && main.includes('chestResult'), 'main sin cableado de presión');
+  const css = readFileSync(new URL('../site/lingo/kelolingo.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.kl-ring.is-danger') && css.includes('prefers-reduced-motion'), 'css presión/reduced-motion');
+  // número del reloj derecho: el rotate(-90deg) es solo del anillo SVG de la meta
+  assert.ok(css.includes('svg.kl-ring{width:76px;height:76px;transform:rotate(-90deg)') && css.includes('.kl-pressure .kl-ring{') && css.includes('.kl-pressure .kl-ring b{position:relative;z-index:1;font-size:23px;color:#1f1a14;transform:none}'), 'número del reloj torcido');
+});
+
+
+t('sin scroll jugando 2026-12-17: lección 100dvh, filas compactas, opciones visibles', () => {
+  const juice = readFileSync(new URL('../site/lingo/juice.css', import.meta.url), 'utf8');
+  assert.ok(juice.includes('html:has(.kl-lesson)') && juice.includes('100dvh') && juice.includes('overflow:hidden'), 'lección sin pantalla completa');
+  assert.ok(juice.includes('.kl-lesson .kl-avg{display:flex') && juice.includes('.kl-lesson .kl-ring{width:42px'), 'presión/promedio no compactos');
+  assert.ok(juice.includes('.kl-lesson .kl-options{flex:1 1 auto') && juice.includes('grid-auto-rows:1fr'), 'opciones no se reparten el alto');
+  assert.ok(juice.includes('@media (max-height:720px)'), 'sin ajuste alto corto 375x667');
+  assert.ok(!R.averageHTML(180).includes('Termina dentro'), 'nota promedio larga en pantalla de juego');
+});
+
+t('liga clasificación + recursos visuales 2026-12-17: escudo, copa, medallas, zonas, práctica declarada', () => {
+  for (const [i, n] of ['BRONX','HARLEM','QUEENS','BROOKLYN','MANHATTAN'].entries())
+    assert.ok(A.shieldSVG(i).includes('>' + n + '<'), 'escudo sin nombre completo ' + n);
+  assert.ok(!A.shieldSVG(4).includes('>MANH<') && A.shieldSVG(4).includes('textLength'), 'escudo Manhattan cortado');
+  assert.ok(A.trophySVG().includes('Copa') && A.medalSVG(1).includes('>1<') && A.chestRewardSVG().includes('Cofre'), 'copa/medalla/cofre');
+  assert.ok(A.avatarHTML('Ashley Harlem', 1).includes('AH') && A.avatarHTML('Tú', 5, true).includes('is-me'), 'avatares con marco');
+  const s = E.freshState(D('2026-12-17T12:00:00')); s.xpByWeek[E.weekKey(D('2026-12-17T12:00:00'))] = 120; s.streak = 6;
+  const html = R.leaguesHTML(s, D('2026-12-17T12:00:00'));
+  for (const x of ['Liga Bronx','Zona de ascenso','Zona de descenso','kl-podium','kl-ladder','Ascenso','+20 gemas','Rivales de práctica','TÚ','días']) assert.ok(html.includes(x), 'liga sin ' + x);
+  const table = E.leagueTable(s, D('2026-12-17T12:00:00'));
+  assert.ok(table.rows.filter(r => !r.me).every(r => r.practice && r.streak >= 1), 'rivales práctica con racha');
+  assert.equal(table.rows.find(r => r.me).streak, 6, 'tu racha real en la tabla');
+  const podium = R.podiumHTML(table.rows);
+  assert.ok(podium.includes('<small>de ') && !podium.includes('…'), 'podio con nombre cortado');
+  const juice2 = readFileSync(new URL('../site/lingo/juice.css', import.meta.url), 'utf8');
+  assert.ok(juice2.includes('.kl-podium-name{display:grid') && juice2.includes('text-overflow:clip'), 'podio CSS sigue con ellipsis');
+  assert.ok(html.includes('--kc-size:62px') && html.includes('kl-league-reward-row'), 'Kelffren héroe sin fila cofre separada');
 });
 
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);

@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261217-1829-devolver-producto",
+  "agent": "muse",
+  "branch": "seo/devolver-producto",
+  "seq": 1,
+  "time": "2026-12-17T18:32:04.424458-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: segunda pagina del frente resolver a tu favor - devolver un producto y recuperar el dinero",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

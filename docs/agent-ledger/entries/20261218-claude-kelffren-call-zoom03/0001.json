@@ -1,0 +1,47 @@
+{
+  "task": "20261218-claude-kelffren-call-zoom03",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "BLOCKED",
+  "branch": "agent/claude/kelffren-call-plan-01",
+  "base": "deac88996",
+  "summary": "Bloqueo de PUBLICACION de la videollamada Zoom (zoom02 FINISH local): las 4 vias de GitHub estan caidas hoy 2026-12-18 ~03:35 ET. La rama local queda lista (commits 02ee0f6c7, 5e43bc907, ae07e9024, 4bf4d633f, fec07412e). En cuanto reviva una credencial: push -> PR -> merge -> verificar keloacademy.com/academy y version.json/sw.js.",
+  "paths": [
+    "site/academy/kelffren-call-ui.mjs"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [
+    {
+      "command": "git push origin agent/claude/kelffren-call-plan-01",
+      "result": "FAIL",
+      "evidence": "fatal: could not read Username for 'https://github.com': No such device or address"
+    },
+    {
+      "command": "ssh -T git@github.com",
+      "result": "FAIL",
+      "evidence": "Permission denied (publickey)"
+    },
+    {
+      "command": "github_api.py GET /user (custom.github)",
+      "result": "FAIL",
+      "evidence": "HTTP 401 Bad credentials"
+    },
+    {
+      "command": "/opt/hatch/bin/github status",
+      "result": "FAIL",
+      "evidence": "auth_status not_connected"
+    }
+  ],
+  "blockers": [
+    "Credencial GitHub muerta en git HTTPS, SSH, API custom.github (401) y MCP oficial no conectado"
+  ],
+  "related": [
+    "20261218-claude-kelffren-call-zoom02/0002"
+  ],
+  "next": "Reintentar push/PR/merge cuando una credencial GitHub este viva; no rehacer codigo.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-18T08:33:01Z",
+  "previous": null
+}

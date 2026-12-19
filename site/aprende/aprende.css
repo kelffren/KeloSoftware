@@ -480,3 +480,143 @@ main h3{background:rgba(255,253,248,.75);border:1px solid rgba(201,162,39,.35);b
 a[href*="youtube.com/@keloenglish"],a[href*="youtu.be/"],a[href*="kick.com/keloenglish"]{animation:kelo-respira 3s ease-in-out infinite}
 a[href*="youtube.com/@keloenglish"]:hover,a[href*="youtu.be/"]:hover,a[href*="kick.com/keloenglish"]:hover,a[href*="youtube.com/@keloenglish"]:focus-visible,a[href*="youtu.be/"]:focus-visible,a[href*="kick.com/keloenglish"]:focus-visible{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){a[href*="youtube.com/@keloenglish"],a[href*="youtu.be/"],a[href*="kick.com/keloenglish"]{animation:none}}
+
+/* Pasada de diseno 29 (2026-12-17): tu burbuja del dialogo con
+   borde dorado y sombra suave para seguir la conversacion de un
+   vistazo, como las guias profesionales del nicho (FluentU,
+   Babbel); solo CSS. */
+.burbuja.yo{border-color:rgba(201,162,39,.55);box-shadow:0 4px 14px rgba(120,90,10,.10)}
+.burbuja.yo .quien{color:#8a6d14}
+@media(prefers-reduced-motion:reduce){.burbuja.yo{transition:none}}
+
+/* Pasada de diseno 30 (2026-12-17): titulo de seccion con linea
+   dorada corta bajo el h2, como las guias profesionales del
+   nicho (BBC Learning English, Babbel); solo CSS. */
+h2::after{content:"";display:block;width:56px;height:3px;margin-top:8px;border-radius:2px;background:#c9a227}
+@media(prefers-reduced-motion:reduce){h2::after{transition:none}}
+
+/* Pasada de diseno 31 (2026-12-17): numero de frase con anillo
+   dorado suave, como las guias profesionales del nicho
+   (SpanishDict, Busuu); solo CSS. */
+.frase .num{box-shadow:0 0 0 3px rgba(201,162,39,.20),0 3px 8px rgba(120,90,10,.14)}
+@media(prefers-reduced-motion:reduce){.frase .num{transition:none}}
+
+/* Pasada de diseno 32 (2026-12-17): pregunta frecuente con
+   respiro y titulo en tinta calida, como las guias
+   profesionales del nicho (BBC Learning English, Busuu);
+   solo CSS. */
+h3{margin-top:1.35em;color:#3d2f0a;letter-spacing:.01em}
+@media(prefers-reduced-motion:reduce){h3{transition:none}}
+
+/* Pasada de diseno 33 (2026-12-17): tarjeta de frase se
+   levanta suave al pasar/tocar, como las guias profesionales
+   del nicho (Babbel, FluentU); solo CSS. */
+.frase{transition:transform .18s ease,box-shadow .18s ease}
+.frase:hover,.frase:focus-within{transform:translateY(-2px);box-shadow:0 10px 24px rgba(61,47,10,.14)}
+@media(prefers-reduced-motion:reduce){.frase{transition:none}.frase:hover,.frase:focus-within{transform:none}}
+
+/* Pasada de diseno 34 (2026-12-17): burbuja del jefe con
+   filete dorado a la izquierda, como las guias profesionales
+   del nicho (Preply, SpanishDict); solo CSS. */
+.dialogo .burbuja:not(.yo){border-left:3px solid #c9a227;padding-left:14px}
+@media(prefers-reduced-motion:reduce){.dialogo .burbuja:not(.yo){transition:none}}
+
+/* Pasada de diseno 35 (2026-12-17): la primera tarjeta de frase
+   —la que abre la puerta de la lección— con marco dorado y
+   número relleno, jerarquía tipo SpanishDict/Babbel; solo CSS. */
+.tarjetas .frase:first-child{border:2px solid #c9a227;box-shadow:0 6px 18px rgba(201,162,39,.18)}
+.tarjetas .frase:first-child .num{background:#c9a227;color:#fff;border-color:#c9a227}
+@media(prefers-reduced-motion:reduce){.tarjetas .frase:first-child{transition:none}}
+
+/* Pasada de diseno 36 (2026-12-17): la respuesta directa gana
+   aire y jerarquía —más respiro arriba y regla dorada corta—
+   para que la respuesta que cita la IA se lea primero,
+   tipo guía profesional BBC/Babbel; solo CSS. */
+.respuesta{padding-top:1.15rem}
+.respuesta::before{content:"";display:block;width:3.2rem;height:3px;background:#c9a227;border-radius:2px;margin-bottom:.7rem}
+@media(prefers-reduced-motion:reduce){.respuesta{transition:none}}
+
+/* Pasada de diseno 37 (2026-12-18): la pronunciación de cada
+   frase va en pastilla cálida suave, como las guías de
+   pronunciación de SpanishDict/Babbel: se lee de un vistazo
+   sin pelear con la frase en inglés; solo CSS. */
+.pron{display:inline-block;background:#fdf3d7;border-radius:999px;padding:.08rem .5rem}
+@media(prefers-reduced-motion:reduce){.pron{transition:none}}
+
+/* Pasada de diseno 38 (2026-12-18): el nombre de quien habla
+   en el diálogo va en pastilla cálida suave, como las guías
+   de conversación de BBC Learning English/Babbel: se sabe
+   quién habla de un vistazo; solo CSS. */
+.burbuja .quien{display:inline-block;background:#fdf3d7;border-radius:999px;padding:.1rem .55rem}
+@media(prefers-reduced-motion:reduce){.burbuja .quien{transition:none}}
+
+/* Pasada de diseno 39 (2026-12-18): la frase en inglés de cada
+   tarjeta gana presencia tipográfica (un punto más, interlineado
+   cómodo), como las tarjetas de frase de SpanishDict/FluentU:
+   el inglés es lo que se viene a aprender y se lee primero;
+   solo CSS. */
+.frase .en{font-size:1.12rem;line-height:1.45}
+@media(prefers-reduced-motion:reduce){.frase .en{transition:none}}
+
+/* Pasada de diseno 40 (2026-12-18): la lista de la estrategia
+   se lee con aire —cada paso con su respiro e interlineado
+   cómodo—, como las guías paso a paso de BBC Learning
+   English/Preply: la estrategia es lo que se viene a guardar;
+   solo CSS. */
+h2+ol li{margin:.5rem 0;line-height:1.55}
+@media(prefers-reduced-motion:reduce){h2+ol li{transition:none}}
+
+/* Pasada de diseno 41 (2026-12-18): la traducción al español
+   de cada frase se lee en tinta cálida y con un punto más de
+   cuerpo, como las tarjetas bilingües de SpanishDict/Babbel:
+   primero el inglés, justo debajo su significado sin esfuerzo;
+   solo CSS. */
+.frase .es{display:block;margin-top:.15rem;line-height:1.5}
+@media(prefers-reduced-motion:reduce){.frase .es{transition:none}}
+
+/* Pasada de diseno 42 (2026-12-18): el bloque del error se
+   lee como aviso serio y guardable —filete dorado grueso a
+   la izquierda e interlineado cómodo—, como los avisos de
+   "mistake to avoid" de BBC Learning English/Preply: el error
+   es lo que más se recuerda de la lección; solo CSS. */
+.error{border-left:5px solid var(--dorado)}
+.error p{line-height:1.6}
+@media(prefers-reduced-motion:reduce){.error{transition:none}}
+
+/* Pasada de diseno 43 (2026-12-18): el dialogo en burbujas
+   se lee como una conversacion real —interlineado comodo
+   en cada mensaje—, como los dialogos de BBC Learning
+   English/Busuu: el dialogo es donde la frase se vuelve
+   uso real; solo CSS. */
+.burbuja p{line-height:1.6}
+@media(prefers-reduced-motion:reduce){.burbuja p{transition:none}}
+
+/* Pasada de diseno 44 (2026-12-18): los titulos de seccion
+   respiran como en las guias de BBC Learning English —
+   interlineado comodo y tracking apenas cerrado para que
+   un titulo largo en movil se lea de un vistazo—; solo CSS. */
+.aprende h2,.leccion h2{line-height:1.25;letter-spacing:-.01em}
+@media(prefers-reduced-motion:reduce){.aprende h2,.leccion h2{transition:none}}
+
+/* Pasada de diseno 45 (2026-12-19): las respuestas de las
+   preguntas frecuentes se leen con aire —interlineado comodo
+   en el parrafo que sigue a cada pregunta—, como las FAQ de
+   BBC Learning English/Babbel: la respuesta es lo que el
+   lector vino a guardar; solo CSS. */
+h3+p{line-height:1.6}
+@media(prefers-reduced-motion:reduce){h3+p{transition:none}}
+
+/* Pasada de diseno 46 (2026-12-19): la lista de lecciones
+   relacionadas se lee con aire —interlineado comodo en cada
+   enlace—, como los "sigue aprendiendo" de BBC Learning
+   English/Babbel: el siguiente paso se elige de un vistazo;
+   solo CSS. */
+.relacionadas li{line-height:1.6}
+@media(prefers-reduced-motion:reduce){.relacionadas li{transition:none}}
+
+/* Pasada de diseno 47 (2026-12-19): al saltar desde el indice
+   a una seccion, el titulo no queda pegado al borde superior
+   —margen de desplazamiento como en las guias de BBC Learning
+   English—; el lector aterriza justo en su seccion; solo CSS. */
+h2[id]{scroll-margin-top:5.5rem}
+@media(prefers-reduced-motion:reduce){h2[id]{transition:none}}

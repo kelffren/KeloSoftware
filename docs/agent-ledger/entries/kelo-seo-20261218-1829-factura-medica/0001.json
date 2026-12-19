@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261218-1829-factura-medica",
+  "agent": "muse",
+  "branch": "seo/factura-medica-ingles",
+  "seq": 1,
+  "time": "2026-12-18T18:31:59.987525-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - como negociar una factura medica en ingles",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

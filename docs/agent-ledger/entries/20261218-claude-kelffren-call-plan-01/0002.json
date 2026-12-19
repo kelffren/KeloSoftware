@@ -1,0 +1,51 @@
+{
+  "task": "20261218-claude-kelffren-call-plan-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/claude/kelffren-call-plan-01",
+  "base": "8dddbac04cacb6bf77eab82109c11cbd33079eb7",
+  "summary": "Llamada de Kelffren + Plan en 1 llamada implementados y probados en local (flujo completo jugado en viewport iPhone 390x844, 0 errores de consola). Base actualizada por rebase a main 19ee2c712 (PR #753) sin conflictos. Ledger verify del repo falla en main por evento ajeno 20261206-muse-academy-cinematic-english-05/0002 (FINISH sin tests), preexistente y ajeno a esta tarea.",
+  "paths": [
+    "site/academy/kelffren-call.mjs",
+    "site/academy/kelffren-call-ui.mjs",
+    "site/academy/kelffren-call.css",
+    "site/academy/tutor-ui.mjs",
+    "site/academy/app.mjs",
+    "site/academy/index.html",
+    "tests/academy-kelffren-call.test.mjs",
+    "docs/agent-ledger/entries/20261218-claude-kelffren-call-plan-01/"
+  ],
+  "changes": [
+    "kelffren-call.mjs: logica pura (disparadores fail-closed, prueba real de 5 preguntas de Ganar Mas, plan determinista, claves kelo.academy.plan-llamada.v1 y kelo.academy.llamada.v1, huecos WELCOME_VIDEO y VOICE1_*_AUDIO documentados)",
+    "kelffren-call-ui.mjs + css: llamada entrante, videollamada de bienvenida con subtitulos, bifurcacion prueba/de 0, 4 preguntas, plan, panel en Tutor con boton de llamada, rehacer y ajuste on/off",
+    "app.mjs/tutor-ui.mjs/index.html: disparo automatico max 1/dia y panel en la vista Tutor; Empezar ahora abre el dia real de Ganar Mas"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy-kelffren-call.test.mjs",
+      "result": "PASS",
+      "evidence": "7/7 tests: prueba real, puntuacion, plan, persistencia, fail-closed, regreso 20h"
+    },
+    {
+      "command": "node --test tests/academy.test.mjs tests/academy-flow.test.mjs tests/academy-explore.test.mjs tests/academy-my-courses.test.mjs",
+      "result": "PASS",
+      "evidence": "72 pass, 1 fail preexistente en main limpio (Cinematic comparte estado), verificado con stash"
+    },
+    {
+      "command": "CDP iPhone 390x844 flujo completo local",
+      "result": "PASS",
+      "evidence": "llamada->videollamada->de 0->4 preguntas->plan->Empezar ahora aterriza en Ganar Mas Dia 1 Paso 2; ruta prueba: 5 preguntas reales y resultado 3/5 dia 3; 0 errores de consola; capturas en ~/workspace/kelo-llamada-entrega/capturas/"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261218-claude-academy-tutor-ia-02/0001"
+  ],
+  "next": "Push de la rama y PR; merge y verificacion en produccion pendientes de credencial GitHub (API 401 al iniciar la tarea). Pendientes honestos: MP3 Voz 1 del saludo/pregunta y MP4 real de bienvenida del fundador, en rutas documentadas.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-18T08:15:42Z",
+  "previous": "81e3b3304d1a78e0bbd618214f106e350ea50485fc92d81de11d251dbd094a73"
+}

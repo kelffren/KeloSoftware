@@ -1,0 +1,31 @@
+{
+  "task": "20261217-muse-kelolingo-presion-promedio",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-presion-promedio",
+  "base": "71e643444bbeef303dd4e0f173ffcabc5b3faf5c",
+  "summary": "Muestra aprobada aplicada a producción: enseñar sin presión (oración usable HOY), cuenta atrás adaptativa por decisión (12s con calma → 5s rápido, idle acelera, dorado→naranja→rojo latiendo, tick Madera, reduced-motion), timeout -1 corazón solo fuera de Unidad 1 y primera pasada con correcta sonando/marcada en verde y rescate sin bloqueo, acierto rápido racha+bonus 2s, contador promedio tu tiempo vs objetivo semilla honesto (11 ejercicios=3:00, sin inventar 90% de alumnos; tiempos guardados en lessonTimes para percentil real), cofre final 10 gemas entero dentro del objetivo / 5 a la mitad enseñando el tachado, una vez al día por lección. Tests 45/45.",
+  "paths": [
+    "site/lingo/engine.mjs",
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "site/lingo/pressure.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-presion-promedio/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-denso-24"
+  ],
+  "next": "Ciclo 25 bucle denso: B1 Unidad 29; sin voz clon. Promedio real cuando haya tiempos de alumnos.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-17T07:28:56.000Z",
+  "previous": null
+}

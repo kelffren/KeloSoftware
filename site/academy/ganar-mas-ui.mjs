@@ -8,8 +8,8 @@
 import {el,button as btn,icon,artImage,celebrate} from './ui.mjs';
 import {COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
 import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeDay,personalizeText,routeStreak,readActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
-import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-1';
-import {sfx, setEffects, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=cine4';
+import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-2';
+import {sfx, setEffects, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=cine5';
 export {leaveCourseAudio};
 
 
@@ -535,7 +535,7 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue,entry='
   const explain=btn('Oír explicación',()=>{
     if(!voiceOn)return;
     stopPlayback();
-    courseVoice(data.say,{lang:'es',host:explainHost,onPlaying(active){
+    courseVoice(data.say,{lang:'es',speaker:'kelffren',host:explainHost,onPlaying(active){
       wave.classList.toggle('speaking',active);
       explain.textContent=active?'Repetir explicación':'Oír explicación';
     }});

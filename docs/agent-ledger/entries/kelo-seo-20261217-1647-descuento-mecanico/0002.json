@@ -1,0 +1,21 @@
+{
+  "task": "kelo-seo-20261217-1647-descuento-mecanico",
+  "agent": "muse",
+  "branch": "seo/descuento-mecanico",
+  "seq": 2,
+  "time": "2026-12-17T16:51:52.901969-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion descuento en el mecanico enlazada hub/blog/sitemap 119/llms/feed",
+  "changes": [
+    "site/aprende/como-pedir-un-descuento-en-el-mecanico-en-ingles/index.html",
+    "hub/blog/sitemap 119/llms/feed"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap 119; medir indexacion 14d, posicion 30d (E8)"
+}

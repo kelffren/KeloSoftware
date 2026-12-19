@@ -24,14 +24,165 @@ main>section:has(#remote){height:min(56dvh,600px)}.callbar{display:flex;justify-
 .kelo-note{font-size:11px;color:#8fa6bb;margin:8px 0 0;line-height:1.4}
 body.mini .kelo-interp,body.mini #keloSubs{display:none}
 body.mini .kelo-badge{display:none}
-</style><main><h1>KELO Meet</h1><p id="status" role="status">Pulsa entrar para activar tu cámara y micrófono.</p><section><div><video id="local" autoplay muted playsinline></video><p>Tú</p></div><div><video id="remote" autoplay playsinline></video><div id="waiting"><strong>Esperando al invitado</strong><p style="position:static;background:none">La cámara se mostrará al conectar</p></div><p>Invitado</p></div></section><p id="guardianNotice" style="font-size:12px;color:#b6c8dc;margin:6px 0" hidden>Al unirte, aceptas colaborar con una parte limitada de tu ancho de banda para distribuir el audio y vídeo de esta reunión cuando Guardian esté disponible. Actualmente la llamada es directa y no retransmite a terceros.</p><p id="metrics" aria-live="off"></p><div class="callbar"><button id="join">Entrar</button><button id="mic" disabled>Micrófono</button><button id="cam" disabled>Cámara</button><button id="flip" disabled>Cambiar cámara</button><button id="share" disabled>Pantalla</button><button id="pip" disabled aria-label="Ventana flotante del sistema">PiP</button><button id="end" disabled>Salir</button></div><div class="kelo-interp" id="keloInterp">
+
+/* ===== KELO Meet · rediseño FaceTime KELO (2026-12-18) =====
+   Mármol marfil, cristal esmerilado, dorado y verde oscuro.
+   Solo presentación: el motor de llamada y el intérprete no cambian. */
+:root{--km-ivory:#f6f0e2;--km-card:#fffdf6;--km-ink:#20302a;--km-green:#14532d;--km-gold:#c9a227;--km-muted:#6d7a6a}
+body{background:radial-gradient(1200px 600px at 85% -10%,#fdf8ec 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#efe6cf 0,transparent 55%),var(--km-ivory);color:var(--km-ink)}
+body.lobby h1{display:none}
+#status{color:var(--km-muted)}
+body.lobby #status{text-align:center}
+.km-hero{text-align:center;padding:26px 8px 6px}
+.km-hero .km-logo{font-size:13px;letter-spacing:3px;font-weight:800;color:var(--km-gold)}
+.km-hero h2{font-size:34px;letter-spacing:-1px;margin:6px 0 2px;color:var(--km-ink)}
+.km-hero .km-sub{font-size:19px;font-weight:700;color:var(--km-green);margin:0}
+.km-hero .km-tag{color:var(--km-muted);margin:6px 0 0;font-size:14px}
+.km-actions{display:grid;gap:10px;max-width:520px;margin:18px auto 0}
+.km-big{min-height:60px;border-radius:999px;font:700 17px system-ui;border:0;cursor:pointer;margin:0}
+#kmNewCall{background:var(--km-green);color:#fff;box-shadow:0 10px 24px #14532d33}
+#kmJoinLink{background:#fffdf6;color:var(--km-green);border:1.5px solid var(--km-gold)}
+main>section#kmRecent{background:var(--km-card);color:var(--km-ink)}
+.km-card{background:var(--km-card);border:1px solid #e5d9b8;border-radius:20px;padding:16px;max-width:640px;margin:14px auto;box-shadow:0 6px 20px #8a6d1f14}
+.km-card h3{margin:0 0 4px;font-size:15px;letter-spacing:.4px;color:var(--km-ink)}
+.km-card .km-hint{color:var(--km-muted);font-size:13px;margin:0 0 8px}
+body.lobby .kelo-interp{background:var(--km-card);border:1px solid #e5d9b8;color:var(--km-ink);box-shadow:0 6px 20px #8a6d1f14}
+body.lobby .kelo-interp .kelo-central{background:#e9e2cd;color:var(--km-ink)}
+body.lobby .kelo-interp .kelo-central[data-audio="translated"]{background:#16a34a;color:#04150a}
+body.lobby .kelo-row label{color:var(--km-muted)}
+body.lobby .kelo-row select{background:#fff;color:var(--km-ink);border:1px solid #d8c88f}
+body.lobby #keloChip{color:var(--km-green)}
+body.lobby label:has(#roomModeSel){display:none}
+#kmSwap{min-height:44px;border-radius:999px;border:1.5px solid var(--km-gold);background:#fffdf6;color:var(--km-green);font:700 14px system-ui;cursor:pointer;padding:0 14px}
+#kmRecentList{list-style:none;margin:6px 0 0;padding:0}
+#kmRecentList li{padding:8px 2px;border-top:1px solid #eee3c2;font-size:14px;color:var(--km-ink)}
+#kmRecentEmpty{color:var(--km-muted);font-size:13px}
+details.km-settings{max-width:640px;margin:14px auto}
+details.km-settings summary{cursor:pointer;font-weight:700;color:var(--km-green);padding:10px 4px}
+details.km-settings section{background:var(--km-card);border:1px solid #e5d9b8;border-radius:16px;padding:14px;margin-top:8px}
+details.km-settings input{background:#fff;color:var(--km-ink);border:1px solid #d8c88f}
+details.km-settings button{background:var(--km-green);border-color:var(--km-green)}
+details.km-settings a{color:var(--km-green)}
+body:not(.lobby) .km-lobby-only{display:none}
+body.embedded .km-lobby-only{display:none}
+main>section:has(#remote){background:#182420;border-color:#2c4238}
+video{background:#182420}
+section:has(#remote) p{background:#101812cc}
+.callbar #join{background:var(--km-green)}
+#guardianNotice{color:var(--km-muted)!important}
+body:not(.lobby) #metrics{color:var(--km-muted)}
+@media(prefers-reduced-motion:reduce){.km-big{transition:none}}
+
+/* ===== KELO Meet v2 · misma estructura que la referencia, más sofisticada (2026-12-18) =====
+   Mármol marfil con veta, dorado con gradiente, sombras en capas, springs suaves.
+   Solo presentación del lobby y hoja local de Agendar: motor e intérprete intactos. */
+:root{--km2-green:#0e3d23;--km2-green2:#185c36;--km2-gold:#c9a227;--km2-gold-d:#9a7b1c;--km2-line:#e9dcba}
+body{background:
+ radial-gradient(1000px 480px at 88% -8%,rgba(255,251,233,.95),rgba(255,251,233,0) 55%),
+ radial-gradient(760px 460px at -12% 106%,rgba(234,223,192,.6),rgba(234,223,192,0) 55%),
+ repeating-linear-gradient(115deg,rgba(0,0,0,0) 0 118px,rgba(160,132,60,.055) 118px 119px,rgba(0,0,0,0) 119px 264px),
+ repeating-linear-gradient(27deg,rgba(0,0,0,0) 0 208px,rgba(120,105,70,.045) 208px 209px,rgba(0,0,0,0) 209px 430px),
+ linear-gradient(165deg,#faf4e6,#f4edda 58%,#efe4c9)}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.009' numOctaves='4' seed='8'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='520' height='520' filter='url(%23m)'/%3E%3C/svg%3E")}
+main{position:relative;z-index:1}
+body.lobby main{padding-top:16px}
+/* Cabecera mínima */
+.km2-brand{font:800 21px system-ui;letter-spacing:-.3px;color:var(--km2-green);padding:2px 2px 0}
+.km2-brand span{color:var(--km-ink);font-weight:650}
+/* Héroe: anillos dorados + núcleo verde + insignias ES/EN */
+.km2-hero{text-align:center;padding:8px 0 0}
+.km2-orb{position:relative;width:218px;height:218px;margin:12px auto 2px}
+.km2-ring{position:absolute;border-radius:50%}
+.km2-ring.r3{inset:0;background:radial-gradient(circle,#f4e9c9 0,#ecdfba 70%,rgba(236,223,186,0) 100%);opacity:.55;animation:km2pulse 5.4s ease-in-out infinite}
+.km2-ring.r2{inset:17px;background:conic-gradient(from 215deg,#e8cf87,#c9a227,#f5e5ae,#a9851d,#e8cf87);box-shadow:0 14px 32px rgba(140,105,25,.28),inset 0 2px 5px rgba(255,255,255,.65),inset 0 -3px 6px rgba(120,88,10,.35)}
+.km2-ring.r2::after{content:'';position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 35% 26%,#f8eed2,#e8d7a6 78%)}
+.km2-ring.r1{inset:31px;background:radial-gradient(circle at 34% 28%,#fdf6da,#ecdcae 75%);box-shadow:inset 0 2px 6px rgba(255,255,255,.8),inset 0 -4px 8px rgba(150,118,40,.25)}
+.km2-core{position:absolute;inset:44px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#1e6039,#0d3820 72%);box-shadow:0 20px 38px rgba(13,53,32,.38),inset 0 2px 3px rgba(255,255,255,.35),inset 0 -12px 20px rgba(0,0,0,.35),0 0 0 3px rgba(201,162,39,.5);display:grid;place-items:center}
+.km2-core svg{width:62px;height:62px;fill:#fff;filter:drop-shadow(0 3px 7px rgba(0,0,0,.35))}
+.km2-badge{position:absolute;width:53px;height:53px;border-radius:50%;background:linear-gradient(180deg,#fffefa,#f5edd7);border:1.5px solid var(--km2-gold);color:#14532d;font:800 16px system-ui;letter-spacing:.4px;display:grid;place-items:center;box-shadow:0 12px 24px rgba(120,90,20,.30),inset 0 1px 0 #fff;z-index:2}
+.km2-badge.en{top:4px;right:0}
+.km2-badge.es{bottom:6px;left:-2px}
+@keyframes km2pulse{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.05);opacity:.78}}
+.km2-title{font-size:36px;font-weight:800;letter-spacing:-.9px;line-height:1.08;color:#1c2b22;margin:16px 0 5px}
+.km2-sub{font-size:16.5px;color:var(--km-muted);margin:0}
+/* Botón principal */
+.km2-primary{margin-top:24px;width:100%;min-height:65px;border:0;border-radius:20px;background:linear-gradient(180deg,var(--km2-green2),var(--km2-green));color:#fff;font:700 19px system-ui;letter-spacing:.1px;display:flex;align-items:center;justify-content:center;gap:11px;cursor:pointer;box-shadow:0 18px 34px rgba(13,53,32,.30),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.20);transition:transform .28s cubic-bezier(.34,1.4,.64,1),box-shadow .28s}
+.km2-primary:active{transform:translateY(2px) scale(.99);box-shadow:0 7px 16px rgba(13,53,32,.28),inset 0 1px 0 rgba(255,255,255,.2)}
+.km2-primary svg{width:25px;height:25px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.km2-primary.sm{min-height:54px;font-size:16.5px;margin-top:6px}
+/* Dúo Unirme / Agendar */
+.km2-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}
+.km2-cardbtn{background:linear-gradient(180deg,#fffefa,#fdf6e1);border:1px solid var(--km2-line);border-radius:22px;padding:19px 10px 17px;display:flex;flex-direction:column;align-items:center;gap:10px;font:700 17.5px system-ui;color:var(--km-ink);cursor:pointer;box-shadow:0 14px 28px rgba(122,94,28,.13),0 2px 6px rgba(122,94,28,.07),inset 0 1px 0 #fff;transition:transform .28s cubic-bezier(.34,1.4,.64,1),box-shadow .28s}
+.km2-cardbtn:active{transform:translateY(2px) scale(.98);box-shadow:0 6px 14px rgba(122,94,28,.14),inset 0 1px 0 #fff}
+.km2-cardbtn svg{width:26px;height:26px;fill:none;stroke:var(--km2-gold-d);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#kmJoinLink{color:var(--km-ink);border:1px solid var(--km2-line)}
+/* Tarjeta del intérprete (en el lobby) */
+body.lobby .kelo-interp{border-radius:24px;padding:18px;margin-top:14px;background:linear-gradient(180deg,#fffefa,#fdf8ea);border:1px solid var(--km2-line);box-shadow:0 16px 34px rgba(122,94,28,.13),0 3px 8px rgba(122,94,28,.06),inset 0 1px 0 #fff}
+body.lobby #interpToggle{display:none}
+.km2-interp-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.km2-interp-tt{display:flex;align-items:center;gap:11px;text-align:left}
+.km2-tgl{font:800 19px system-ui;color:var(--km2-gold-d);line-height:1}
+.km2-tgl small{font-size:12px;vertical-align:top}
+.km2-interp-tt h3{margin:0;font-size:18.5px;font-weight:800;letter-spacing:-.2px;color:var(--km-ink)}
+.km2-interp-tt p{margin:2px 0 0;font-size:13.5px;color:var(--km-muted)}
+.km2-switch{width:55px;height:32px;border-radius:999px;border:1px solid #d8cdab;background:linear-gradient(180deg,#eae3cc,#ddd3b4);position:relative;cursor:pointer;flex:none;padding:0;box-shadow:inset 0 2px 5px rgba(90,70,20,.20);transition:background .3s,border-color .3s}
+.km2-knob{position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#ffffff,#f3ecd8);box-shadow:0 2px 7px rgba(60,45,10,.38),inset 0 0 0 1px rgba(201,162,39,.4);transition:transform .34s cubic-bezier(.34,1.56,.64,1)}
+.km2-switch[aria-checked="true"]{background:linear-gradient(180deg,#1c6c3f,#0f4527);border-color:#0f4527}
+.km2-switch[aria-checked="true"] .km2-knob{transform:translateX(23px)}
+body.lobby .kelo-row{margin-top:15px;padding-top:15px;border-top:1px solid #efe3c0;display:flex;flex-wrap:nowrap;align-items:flex-end;gap:6px}
+body.lobby .kelo-row label{flex-direction:column;align-items:flex-start;gap:3px;font-size:12.5px;color:var(--km-muted);letter-spacing:.2px;margin:0}
+body.lobby .kelo-row label:has(#speakLangSel){order:1;flex:1}
+body.lobby .kelo-row label:has(#listenLangSel){order:3;flex:1;align-items:flex-end;text-align:right}
+body.lobby .kelo-row select{background:transparent;border:0;padding:2px 0;font:700 19px system-ui;color:var(--km-ink);max-width:100%}
+body.lobby #kmSwap{order:2;flex:none;width:42px;height:42px;min-height:42px;border-radius:50%;padding:0;font-size:19px;align-self:center;background:linear-gradient(180deg,#fffefa,#faf1da);box-shadow:0 6px 14px rgba(122,94,28,.16),inset 0 1px 0 #fff}
+body.lobby #keloChip{margin-top:12px;font-size:13px;color:#47614e;min-height:0}
+body.lobby .kelo-note{display:none}
+/* Recientes */
+main>section#kmRecent{background:transparent;border:0;box-shadow:none;padding:2px 2px 0;margin:22px auto 0}
+#kmRecent h3{font-size:22px;font-weight:800;letter-spacing:-.3px;color:var(--km-ink);margin:0}
+.km2-recent-empty{text-align:center;color:var(--km-muted);font-size:14.5px;padding:24px 10px 6px}
+.km2-recent-ic{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 11px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fdf6dc,#eee0b6);box-shadow:inset 0 1px 0 #fff,0 9px 19px rgba(122,94,28,.16)}
+.km2-recent-ic svg{width:24px;height:24px;fill:none;stroke:var(--km2-gold-d);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#kmRecentList li{background:linear-gradient(180deg,#fffefa,#fdf8ea);border:1px solid var(--km2-line);border-radius:16px;padding:12px 14px;margin-top:9px;box-shadow:0 8px 18px rgba(122,94,28,.09);font-size:14.5px}
+/* Configuración, discreta */
+details.km-settings{margin-top:10px}
+details.km-settings summary{text-align:center;font-size:13.5px;color:var(--km-muted)}
+/* Hoja de Agendar (solo local) */
+.km2-backdrop{position:fixed;inset:0;z-index:60;background:rgba(22,30,22,.46);backdrop-filter:blur(3px);display:grid;align-items:end}
+.km2-backdrop[hidden]{display:none}
+.km2-sheet{background:linear-gradient(180deg,#fffdf4,#faf3de);width:100%;max-width:520px;margin:0 auto;border-radius:26px 26px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -18px 46px rgba(20,30,20,.32);animation:km2up .4s cubic-bezier(.32,1.25,.64,1);color:var(--km-ink)}
+@keyframes km2up{from{transform:translateY(52px);opacity:.35}}
+.km2-sheet h3{margin:0;font-size:21px;font-weight:800;letter-spacing:-.3px}
+.km2-sheet-sub{margin:4px 0 14px;font-size:13.5px;color:var(--km-muted)}
+.km2-sheet label{display:block;font-size:12.5px;font-weight:650;color:var(--km-muted);letter-spacing:.3px;margin:0 0 11px}
+.km2-sheet input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:12px 13px;font:600 16px system-ui;color:var(--km-ink);background:#fff;border:1px solid #ddd0a4;border-radius:13px}
+.km2-sheet-actions{display:grid;gap:9px;margin-top:4px}
+.km2-ghostbtn{min-height:50px;border-radius:15px;border:1.5px solid var(--km2-gold);background:rgba(255,254,250,.7);color:var(--km2-green);font:700 15.5px system-ui;cursor:pointer;transition:transform .25s}
+.km2-ghostbtn:active{transform:translateY(1px) scale(.99)}
+.km2-saved{font-size:13.5px;line-height:1.45;color:#47614e;min-height:19px;margin:12px 0 0}
+#km2Appts{list-style:none;margin:8px 0 0;padding:0}
+#km2Appts li{font-size:14px;padding:8px 2px;border-top:1px solid #eee2bc}
+.km2-closebtn{display:block;margin:14px auto 0;background:none;border:0;font:700 15px system-ui;color:var(--km-muted);cursor:pointer;padding:8px 14px}
+@media(prefers-reduced-motion:reduce){.km2-ring.r3{animation:none}.km2-sheet{animation:none}.km2-primary,.km2-cardbtn,.km2-knob{transition:none}}
+</style>
+<main><div class="km2-brand km-lobby-only">KELO <span>Meet</span></div>
+<div class="km2-hero km-lobby-only">
+<div class="km2-orb" aria-hidden="true"><span class="km2-ring r3"></span><span class="km2-ring r2"></span><span class="km2-ring r1"></span><div class="km2-core"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg></div><span class="km2-badge es">ES</span><span class="km2-badge en">EN</span></div>
+<h2 class="km2-title">Habla sin fronteras.</h2>
+<p class="km2-sub">Cada persona habla en su idioma.</p>
+<button id="kmNewCall" class="km2-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10.5 21 7v10l-6-3.5"/></svg>Nueva videollamada</button>
+<div class="km2-duo"><button id="kmJoinLink" class="km2-cardbtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Unirme</button><button id="kmSchedule" class="km2-cardbtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Agendar</button></div>
+</div>
+<h1>KELO Meet</h1><p id="status" role="status">Pulsa entrar para activar tu cámara y micrófono.</p><section><div><video id="local" autoplay muted playsinline></video><p>Tú</p></div><div><video id="remote" autoplay playsinline></video><div id="waiting"><strong>Esperando al invitado</strong><p style="position:static;background:none">La cámara se mostrará al conectar</p></div><p>Invitado</p></div></section><p id="guardianNotice" style="font-size:12px;color:#b6c8dc;margin:6px 0" hidden>Al unirte, aceptas colaborar con una parte limitada de tu ancho de banda para distribuir el audio y vídeo de esta reunión cuando Guardian esté disponible. Actualmente la llamada es directa y no retransmite a terceros.</p><p id="metrics" aria-live="off"></p><div class="callbar"><button id="join">Entrar</button><button id="mic" disabled>Micrófono</button><button id="cam" disabled>Cámara</button><button id="flip" disabled>Cambiar cámara</button><button id="share" disabled>Pantalla</button><button id="pip" disabled aria-label="Ventana flotante del sistema">PiP</button><button id="end" disabled>Salir</button></div><div class="kelo-interp" id="keloInterp">
+<div class="km2-interp-head km-lobby-only"><div class="km2-interp-tt"><span class="km2-tgl" aria-hidden="true">文<small>A</small></span><div><h3>Intérprete KELO</h3><p>Traducción de voz</p></div></div><button id="km2InterpSwitch" class="km2-switch" type="button" role="switch" aria-checked="false" aria-label="Activar o desactivar el intérprete KELO"><span class="km2-knob"></span></button></div>
 <button id="interpToggle" class="kelo-central" type="button" data-audio="natural" aria-pressed="false" aria-label="Intérprete: cambiar entre voz natural y voz traducida">🎙️ VOZ NATURAL</button>
 <div class="kelo-row">
 <label>Modo de sala <select id="roomModeSel" aria-label="Modo de sala"><option value="natural">Natural</option><option value="english-only">English Only</option><option value="universal">Universal</option><option value="assisted">Assisted English</option></select></label>
 <label>Escucho en <select id="listenLangSel" aria-label="Idioma de escucha"><option value="en">Inglés</option><option value="es">Español</option></select></label>
-<label>Hablo en <select id="speakLangSel" aria-label="Idioma en el que hablo"><option value="es">Español</option><option value="en">Inglés</option></select></label>
+<label>Yo hablo <select id="speakLangSel" aria-label="Idioma en el que hablo"><option value="es">Español</option><option value="en">Inglés</option></select></label>
+<button id="kmSwap" type="button" aria-label="Intercambiar idiomas">⇄ Intercambiar</button>
 </div>
-<div id="keloChip" role="status">Intérprete sin activar · Sin descargas: los modelos solo se bajan si activas la voz traducida.</div>
+<div id="keloChip" role="status">Intérprete desactivado. Actívalo para escuchar la conversación traducida a tu idioma.</div>
 <div id="assistCard" hidden>
 <button id="assistBtn" type="button" aria-pressed="false" aria-label="Intérprete de Assisted English: mantén pulsado y habla en español">🆘 Intérprete — mantén pulsado y habla en español</button>
 <div id="assistSentence" hidden>
@@ -41,13 +192,15 @@ body.mini .kelo-badge{display:none}
 </div>
 <p class="kelo-note">En Assisted hablas inglés con tu voz; al pulsar el intérprete hablas español y tu frase sale en inglés para los demás. Sin mezclar audios: tu micrófono se corta mientras el intérprete está activo. Un toque rápido lo deja fijo; otro toque lo suelta.</p>
 </div>
-<p class="kelo-note">La voz traducida viaja como texto por el canal de datos de la llamada y se genera en el dispositivo de quien escucha. Transmitir el audio sintetizado (PCM) es Fase 3 y aún no está disponible.</p>
+<p class="kelo-note" id="kmPcmNote" hidden>La voz traducida viaja como texto por el canal de datos de la llamada y se genera en el dispositivo de quien escucha. Transmitir el audio sintetizado (PCM) es Fase 3 y aún no está disponible.</p>
 </div>
-<div id="keloSubs" aria-live="polite"></div>
+<div id="keloSubs" aria-live="polite"></div><section class="km-card km-lobby-only" id="kmRecent" aria-label="Llamadas recientes"><h3>Recientes</h3><div class="km2-recent-empty" id="kmRecentEmpty"><span class="km2-recent-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Tus conversaciones aparecerán aquí.</div><ul id="kmRecentList"></ul></section><details class="km-settings km-lobby-only" id="kmSettings"><summary>Configuración · Soy anfitrión</summary><div id="kmHostSlot"></div><p class="km-hint" style="color:var(--km-muted);font-size:12px">Crear una reunión requiere la clave de anfitrión. Los invitados nunca necesitan clave: entran con su enlace.</p></details>
+
+<div class="km2-backdrop km-lobby-only" id="km2SheetWrap" hidden><div class="km2-sheet" role="dialog" aria-modal="true" aria-labelledby="km2SheetTitle"><h3 id="km2SheetTitle">Agendar videollamada</h3><p class="km2-sheet-sub">La cita se guarda solo en este dispositivo. KELO no envía recordatorios automáticos.</p><label>Día<input type="date" id="km2Date"></label><label>Hora<input type="time" id="km2Time"></label><label>Nota (opcional)<input type="text" id="km2Note" maxlength="80" placeholder="Ej.: Clase con María"></label><div class="km2-sheet-actions"><button id="km2Save" class="km2-primary sm" type="button">Guardar cita</button><button id="km2Copy" class="km2-ghostbtn" type="button">Copiar invitación</button><button id="km2Ics" class="km2-ghostbtn" type="button">Añadir a mi calendario (.ics)</button></div><p class="km2-saved" id="km2Saved" role="status"></p><ul id="km2Appts"></ul><button id="km2Close" class="km2-closebtn" type="button">Cerrar</button></div></div>
 </main><script type="module">
 import {ModeStateMachine,SubtitleQueue,BadgeStore,AssistedCard,SeqCounter,ENGINE_STATES,buildModeMessage,buildInterventionMessage,encodeMessage,decodeMessage,modelDownloadNotice,resolveRoomMode,savePhrase} from './meet-interpreter.mjs';
 if(window.parent!==window)document.body.classList.add('embedded');const $=id=>document.getElementById(id), p=new URLSearchParams(location.hash.slice(1)), id=p.get('id'), key=p.get('key'), host=p.get('role')==='host';
-if(!id||!key){document.body.classList.add('lobby');const panel=document.createElement('section');panel.style.display='block';const label=document.createElement('label');label.textContent='Clave de administrador';const input=document.createElement('input');input.type='password';input.id='adminKey';label.htmlFor='adminKey';input.autocomplete='off';const button=document.createElement('button');button.textContent='Crear reunión privada';const result=document.createElement('div');panel.append(label,input,button,result);(document.getElementById('status')||document.querySelector('main h1')).after(panel);$('join').disabled=true;button.onclick=async()=>{button.disabled=true;try{const r=await fetch('https://kelo-software-inbox.onrender.com/meet-api/create',{method:'POST',headers:{Authorization:'Bearer '+input.value,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('No se pudo crear la sala ('+r.status+')');const room=await r.json();input.value='';result.replaceChildren();for(const role of ['host','guest']){const url=new URL(location.pathname,location.origin);url.hash=new URLSearchParams({id:room.id,key:room[role],role}).toString();const link=document.createElement('a');link.href=url.href;link.style.color='#a5d8ff';link.textContent=role==='host'?'Entrar como vendedor':'Abrir enlace del cliente';const copy=document.createElement('button');copy.textContent='Copiar enlace';copy.onclick=async()=>{try{await navigator.clipboard.writeText(url.href);copy.textContent='Copiado'}catch{result.append(document.createTextNode(url.href))}};const row=document.createElement('p');row.append(link,copy);result.append(row)}}catch(e){result.textContent=e.message}finally{button.disabled=false}};}else {history.replaceState(null,'',location.pathname);$('guardianNotice').hidden=false;$('join').textContent=host?'Iniciar videollamada':'Unirme a la videollamada';$('status').textContent=host?'Inicia la llamada cuando estés listo.':'Te han invitado a una videollamada privada. Pulsa unirme y permite cámara y micrófono.';}let statsTimer,connectedAt,screenTrack;let pc,stream,timer,cursor=0,pending=[],offered=false,closed=false,ready=false,facing='user';
+if(!id||!key){document.body.classList.add('lobby');const panel=document.createElement('section');panel.style.display='block';const label=document.createElement('label');label.textContent='Clave de anfitrión';const input=document.createElement('input');input.type='password';input.id='adminKey';label.htmlFor='adminKey';input.autocomplete='off';const button=document.createElement('button');button.textContent='Crear reunión privada';const result=document.createElement('div');panel.append(label,input,button,result);const kmSlot=document.getElementById('kmHostSlot');if(kmSlot){kmSlot.append(panel)}else{(document.getElementById('status')||document.querySelector('main h1')).after(panel);}$('join').disabled=true;button.onclick=async()=>{button.disabled=true;try{const r=await fetch('https://kelo-software-inbox.onrender.com/meet-api/create',{method:'POST',headers:{Authorization:'Bearer '+input.value,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('No se pudo crear la sala ('+r.status+')');const room=await r.json();input.value='';result.replaceChildren();for(const role of ['host','guest']){const url=new URL(location.pathname,location.origin);url.hash=new URLSearchParams({id:room.id,key:room[role],role}).toString();const link=document.createElement('a');link.href=url.href;link.style.color='#a5d8ff';link.textContent=role==='host'?'Entrar como vendedor':'Abrir enlace del cliente';const copy=document.createElement('button');copy.textContent='Copiar enlace';copy.onclick=async()=>{try{await navigator.clipboard.writeText(url.href);copy.textContent='Copiado'}catch{result.append(document.createTextNode(url.href))}};const row=document.createElement('p');row.append(link,copy);result.append(row)}}catch(e){result.textContent=e.message}finally{button.disabled=false}};}else {history.replaceState(null,'',location.pathname);$('guardianNotice').hidden=false;$('join').textContent=host?'Iniciar videollamada':'Unirme a la videollamada';$('status').textContent=host?'Inicia la llamada cuando estés listo.':'Te han invitado a una videollamada privada. Pulsa unirme y permite cámara y micrófono.';}let statsTimer,connectedAt,screenTrack;let pc,stream,timer,cursor=0,pending=[],offered=false,closed=false,ready=false,facing='user';
 const icons={mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>',cam:'<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/>',flip:'<path d="M20 7a9 9 0 0 0-15-2L2 8m0-6v6h6M4 17a9 9 0 0 0 15 2l3-3m0 6v-6h-6"/>',share:'<rect x="2" y="3" width="20" height="15" rx="2"/><path d="M12 18v4M8 22h8M12 14V7m-4 4 4-4 4 4"/>',end:'<path d="M3 15c-2-2 1-6 4-7 3-1 7-1 10 0 3 1 6 5 4 7l-4 1-2-4H9l-2 4z"/>'};function paint(b,label,pressed=false){const el=$(b);if(!el)return;el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[b]+'</svg>';el.title=label;el.setAttribute('aria-label',label);el.setAttribute('aria-pressed',String(pressed))}for(const [b,label] of Object.entries({mic:'Micrófono',cam:'Cámara',flip:'Cambiar cámara',share:'Compartir pantalla',end:'Colgar'}))paint(b,label);window.addEventListener('message',e=>{if(e.origin!=='https://kelffren.github.io'||e.source!==window.parent)return;if(e.data?.type==='kelo-meet-mini')document.body.classList.toggle('mini',e.data.value===true);if(e.data?.type==='kelo-meet-close')$('end').click()});const pipButton=$('pip');let activePip=null;pipButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="2"/><rect x="12" y="12" width="8" height="6" rx="1"/></svg>';pipButton.title='Ventana flotante del sistema';const pipTarget=()=>$('remote').videoWidth&&$('remote').srcObject?$('remote'):$('local');function supportsPip(v){return !!(v.videoWidth&&(v.webkitSupportsPresentationMode?.('picture-in-picture')||document.pictureInPictureEnabled&&v.requestPictureInPicture))}function syncPip(){pipButton.disabled=closed||!supportsPip(pipTarget());pipButton.setAttribute('aria-pressed',String(!!activePip&&(document.pictureInPictureElement===activePip||activePip.webkitPresentationMode==='picture-in-picture')))}for(const v of [$('local'),$('remote')])for(const e of ['loadedmetadata','playing','enterpictureinpicture','leavepictureinpicture','webkitpresentationmodechanged'])v.addEventListener(e,syncPip);pipButton.onclick=async()=>{const v=activePip&&(document.pictureInPictureElement===activePip||activePip.webkitPresentationMode==='picture-in-picture')?activePip:pipTarget();try{if(v.webkitPresentationMode==='picture-in-picture')v.webkitSetPresentationMode('inline');else if(document.pictureInPictureElement===v)await document.exitPictureInPicture();else if(v.webkitSupportsPresentationMode?.('picture-in-picture')){activePip=v;v.webkitSetPresentationMode('picture-in-picture')}else if(document.pictureInPictureEnabled&&v.requestPictureInPicture){activePip=v;await v.requestPictureInPicture()}else throw Error('No compatible')}catch{status('Ventana flotante no disponible en este navegador. La llamada continúa.')}finally{syncPip()}};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!closed){$('remote').play().catch(()=>{});syncPip()}});const status=t=>$('status').textContent=t;
 async function request(body){const r=await fetch('https://kelo-software-inbox.onrender.com/meet-api/'+encodeURIComponent(id)+'/signal'+(body?'':'?after='+cursor),{headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},...(body?{method:'POST',body:JSON.stringify(body)}:{})});if(!r.ok){const e=Error('Sala no disponible ('+r.status+')');e.status=r.status;throw e}return r.json()}
 const send=(type,data)=>request({type,data});
@@ -200,3 +353,140 @@ function keloWireDC(dc){keloDC=dc;dc.onopen=()=>keloBroadcastMode();dc.onmessage
 function keloAttachPC(pc,isHost){if(isHost)keloWireDC(pc.createDataChannel('kelo-interventions'));pc.ondatachannel=e=>{if(e.channel.label==='kelo-interventions')keloWireDC(e.channel)}}
 {const stage=document.querySelector('main>section:has(#remote)');if(stage)stage.append($('keloSubs'));}
 </script><script src="./kelo-micro.js?v=micro-1" defer></script><script src="./kelo-micro-p1b.js?v=p1b-2" defer></script><script src="./kelo-micro-p2.js?v=p2-2" defer></script></html>
+
+<script>
+/* KELO Meet · capa de experiencia del lobby (2026-12-18).
+   No toca el motor: solo navegación del lobby, recientes locales
+   e intercambio de idiomas usando los controles existentes. */
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var inRoom=new URLSearchParams(location.hash.slice(1)).get('id');
+  /* Recientes: se guardan solo en este dispositivo. */
+  var KEY='kelo-meet-recent-v1', list=[];
+  try{list=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){list=[]}
+  if(inRoom){
+    var role=new URLSearchParams(location.hash.slice(1)).get('role')==='host'?'Anfitrión':'Invitado';
+    var today=new Date().toDateString();
+    list=list.filter(function(r){return !(r.d===today&&r.role===role)});
+    list.unshift({t:Date.now(),d:today,role:role});
+    list=list.slice(0,5);
+    try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}
+  }
+  var ul=$('kmRecentList'), empty=$('kmRecentEmpty');
+  if(ul&&list.length){
+    if(empty)empty.hidden=true;
+    list.forEach(function(r){
+      var li=document.createElement('li');
+      var when=new Date(r.t).toLocaleString('es',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+      li.textContent='Videollamada · '+r.role+' · '+when;
+      ul.append(li);
+    });
+  }
+  var nc=$('kmNewCall');
+  if(nc)nc.addEventListener('click',function(){
+    var d=$('kmSettings'); if(d){d.open=true; d.scrollIntoView({behavior:'smooth',block:'center'});}
+    var k=$('adminKey'); if(k)setTimeout(function(){k.focus()},350);
+  });
+  var jl=$('kmJoinLink');
+  if(jl)jl.addEventListener('click',function(){
+    var v=window.prompt('Pega el enlace de la reunión que te compartieron');
+    if(!v)return;
+    try{
+      var u=new URL(v.trim());
+      var h=new URLSearchParams(u.hash.slice(1));
+      if(!h.get('id')||!h.get('key')){window.alert('Ese enlace no parece de una reunión KELO. Revisa que esté completo.');return}
+      location.href=location.pathname+u.hash;
+      location.reload();
+    }catch(e){window.alert('No pude leer ese enlace. Pégalo completo, tal como te llegó.')}
+  });
+  var sw=$('kmSwap');
+  if(sw)sw.addEventListener('click',function(){
+    var a=$('speakLangSel'), b=$('listenLangSel'); if(!a||!b)return;
+    var t=a.value; a.value=b.value; b.value=t;
+    a.dispatchEvent(new Event('change')); b.dispatchEvent(new Event('change'));
+  });
+})();
+</script>
+
+<script>
+/* KELO Meet v2 · capa visual del lobby (2026-12-18).
+   No toca el motor: el interruptor refleja y acciona el botón real del
+   intérprete; Agendar guarda solo en este dispositivo. */
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  /* Banderas en las opciones de idioma (el valor no cambia: es/en). */
+  ['speakLangSel','listenLangSel'].forEach(function(id){
+    var sel=$(id); if(!sel)return;
+    Array.prototype.forEach.call(sel.options,function(o){
+      if(o.value==='es'&&o.textContent.indexOf('🇪🇸')<0)o.textContent='🇪🇸 Español';
+      if(o.value==='en'&&o.textContent.indexOf('🇺🇸')<0)o.textContent='🇺🇸 Inglés';
+    });
+  });
+  /* El botón de intercambio queda como icono circular (su handler es el de v1). */
+  var sw=$('kmSwap'); if(sw)sw.textContent='⇄';
+  /* Interruptor del intérprete: proxy fiel del botón real del motor. */
+  var tgl=$('interpToggle'), swc=$('km2InterpSwitch');
+  function sync(){
+    if(!tgl||!swc)return;
+    var on=tgl.getAttribute('data-audio')==='translated'||tgl.getAttribute('aria-pressed')==='true';
+    swc.setAttribute('aria-checked',String(on));
+  }
+  if(tgl&&swc){
+    swc.addEventListener('click',function(){tgl.click();setTimeout(sync,80);});
+    if(window.MutationObserver)new MutationObserver(sync).observe(tgl,{attributes:true,attributeFilter:['data-audio','aria-pressed']});
+    sync();
+  }
+  /* Agendar: citas locales, invitación para copiar y archivo .ics real. */
+  var KEY='kelo-meet-schedule-v1', appts=[];
+  try{appts=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){appts=[]}
+  var wrap=$('km2SheetWrap'), openBtn=$('kmSchedule');
+  function fmt(a){return new Date(a.dt).toLocaleString('es',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
+  function renderAppts(){
+    var ul=$('km2Appts'); if(!ul)return; ul.textContent='';
+    appts.slice().sort(function(x,y){return x.dt-y.dt}).forEach(function(a){
+      var li=document.createElement('li'); li.textContent='📅 '+fmt(a)+(a.note?' · '+a.note:''); ul.append(li);
+    });
+  }
+  function current(){
+    var d=$('km2Date'), t=$('km2Time'); if(!d||!t||!d.value||!t.value)return null;
+    var dt=new Date(d.value+'T'+t.value); if(isNaN(dt))return null;
+    return {dt:dt.getTime(),note:($('km2Note').value||'').trim()};
+  }
+  function stamp(dt){var x=new Date(dt);function p(n){return String(n).padStart(2,'0')}return x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+'T'+p(x.getHours())+p(x.getMinutes())+'00'}
+  if(openBtn&&wrap)openBtn.addEventListener('click',function(){wrap.hidden=false;});
+  var closeBtn=$('km2Close'); if(closeBtn&&wrap)closeBtn.addEventListener('click',function(){wrap.hidden=true;});
+  if(wrap)wrap.addEventListener('click',function(e){if(e.target===wrap)wrap.hidden=true;});
+  var dIn=$('km2Date'), tIn=$('km2Time');
+  if(dIn&&!dIn.value)dIn.value=new Date().toISOString().slice(0,10);
+  if(tIn&&!tIn.value)tIn.value='18:00';
+  var save=$('km2Save');
+  if(save)save.addEventListener('click',function(){
+    var a=current(), out=$('km2Saved');
+    if(!a){out.textContent='Elige día y hora para guardar la cita.';return}
+    appts.push(a); appts=appts.slice(-8);
+    try{localStorage.setItem(KEY,JSON.stringify(appts))}catch(e){}
+    out.textContent='Cita guardada en este dispositivo: '+fmt(a)+'. Recuerda compartir la invitación: KELO no envía recordatorios.';
+    renderAppts();
+  });
+  var copy=$('km2Copy');
+  if(copy)copy.addEventListener('click',function(){
+    var a=current(), out=$('km2Saved');
+    if(!a){out.textContent='Elige día y hora antes de copiar la invitación.';return}
+    var txt='Te invito a una videollamada en KELO Meet el '+fmt(a)+'. Cada persona habla en su idioma: el intérprete KELO traduce la conversación. El enlace de la sala te lo comparto al crear la videollamada.';
+    function done(){out.textContent='Invitación copiada. Pégala donde quieras compartirla.'}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,function(){window.prompt('Copia la invitación:',txt)});
+    else window.prompt('Copia la invitación:',txt);
+  });
+  var ics=$('km2Ics');
+  if(ics)ics.addEventListener('click',function(){
+    var a=current(), out=$('km2Saved');
+    if(!a){out.textContent='Elige día y hora antes de crear el evento.';return}
+    var body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KELO Meet//ES','BEGIN:VEVENT','UID:kelo-meet-'+a.dt+'@kelo.local','DTSTART:'+stamp(a.dt),'DTEND:'+stamp(a.dt+30*60000),'SUMMARY:Videollamada KELO Meet'+(a.note?' · '+a.note.replace(/[\r\n,;]/g,' '):''),'DESCRIPTION:Cada persona habla en su idioma: el intérprete KELO traduce la conversación. El enlace de la sala se comparte al crear la videollamada.','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    var url=URL.createObjectURL(new Blob([body],{type:'text/calendar'}));
+    var l=document.createElement('a'); l.href=url; l.download='kelo-meet.ics'; document.body.append(l); l.click(); l.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},4000);
+    out.textContent='Evento creado: ábrelo para añadirlo a tu calendario.';
+  });
+  renderAppts();
+})();
+</script>

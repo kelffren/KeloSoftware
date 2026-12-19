@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261218-1229-ascenso-negado",
+  "agent": "muse",
+  "branch": "seo/ascenso-negado-ingles",
+  "seq": 2,
+  "time": "2026-12-18T12:32:53.401823-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion ascenso negado enlazada hub/blog/sitemap 126/llms/feed + diseno 41 (traduccion de frase legible)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-niegan-un-ascenso/index.html",
+    "hub/blog/sitemap 126/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap 126; medir indexacion 14d, posicion 30d (E8)"
+}

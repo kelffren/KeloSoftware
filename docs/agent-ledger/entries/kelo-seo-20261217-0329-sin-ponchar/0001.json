@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261217-0329-sin-ponchar",
+  "agent": "muse",
+  "branch": "seo/trabajar-sin-ponchar-diseno30",
+  "seq": 1,
+  "time": "2026-12-17T03:32:19.546159-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO E8: pagina trabajar sin ponchar + diseno 30 linea dorada h2",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

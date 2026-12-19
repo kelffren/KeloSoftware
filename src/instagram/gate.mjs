@@ -104,15 +104,19 @@ export const DEFAULT_REDIRECT_URI =
   'https://kelo-software-inbox.onrender.com/instagram/callback';
 
 /** Texto público base (compatibilidad); en vivo rota PUBLIC_REPLY_TEMPLATES. */
-export const PUBLIC_REPLY_TEXT = 'Brenda ya te lo mandé oye de donde eres tú?';
+export const PUBLIC_REPLY_TEXT = 'Brenda con cariño ya te dejé tu libro en los mensajes privados de Instagram, en el DM, donde se envían los mensajes directos, para encontrarlo ve a tu inicio, toca arriba a la derecha el avioncito de mensajes y busca @keloacademy, y si no aparece entra a Solicitudes. oye de donde eres tú?';
 
 /**
  * Biblioteca humanizada (src/instagram/mensajes.mjs, editable por el
  * fundador). Estos alias conservan los nombres históricos del motor:
  * gate = DM de bienvenida sin link, book = desbloqueo con link y
- * pregunta, public = respuesta pública corta + regalo + pregunta.
+ * pregunta, public = respuesta pública cariñosa que dice literal
+ * que el libro quedó en los mensajes privados de Instagram, en el
+ * DM, donde se envían los mensajes directos, y cómo encontrarlo
+ * (inicio → avioncito arriba a la derecha → @keloacademy →
+ * Solicitudes) + una pregunta fácil.
  * Tono: español hablado simple, como WhatsApp entre amigos
- * (orden del fundador 2026-12-11; ver mensajes.mjs).
+ * (órdenes del fundador 2026-12-11 y 2026-12-17; ver mensajes.mjs).
  * Placeholders: {saludo}, {nombre}, {nombreComa}, {holaNombre},
  * {conexion}, {pregunta}, {link} (solo desbloqueo).
  */
@@ -1449,7 +1453,7 @@ export function backfillSummaryText(summary) {
  * @param {import('express').Express} app
  * @param {{env?:object,fetchImpl?:Function,store?:object,log?:Function}} deps
  */
-export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, store, tokenStore, log = console, backfillTokenHash = BACKFILL_ONE_TIME_TOKEN_SHA256, backfillPaceMs = BACKFILL_DEFAULT_PACE_MS } = {}) {
+export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, store, tokenStore, log = console, backfillTokenHash = (typeof env?.INSTAGRAM_BACKFILL_TOKEN_SHA256 === 'string' && /^[0-9a-f]{64}$/i.test(env.INSTAGRAM_BACKFILL_TOKEN_SHA256.trim()) ? env.INSTAGRAM_BACKFILL_TOKEN_SHA256.trim().toLowerCase() : BACKFILL_ONE_TIME_TOKEN_SHA256), backfillPaceMs = BACKFILL_DEFAULT_PACE_MS } = {}) {
   const config = configFromEnv(env);
   const gateStore = store || createSupabaseGateStore({
     url: env.SUPABASE_URL || '', key: env.SUPABASE_SERVICE_KEY || '', fetchImpl, log,

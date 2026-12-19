@@ -199,3 +199,61 @@ button.ac-book:hover:not(:disabled){border:0}
   .knw-item{will-change:auto}
   .knw-viewport{-webkit-mask-image:none;mask-image:none}
 }
+/* ——— KELO Living Dock (nav-universo-v1) ———
+   Identidad KELO sobre la rueda existente, sin tocar su física:
+   mármol marfil esmerilado; los iconos inactivos se hunden en el mármol
+   (sombra interior, tono apagado) y el seleccionado emerge con profundidad
+   e iluminación dorada. El resorte ya vive en el motor de la rueda. */
+nav.bottom-nav.knw{
+  background:linear-gradient(180deg,rgba(253,250,243,.88),rgba(240,233,218,.92));
+  -webkit-backdrop-filter:saturate(1.3) blur(18px);
+  backdrop-filter:saturate(1.3) blur(18px);
+  border-top:1px solid rgba(176,141,46,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(176,141,46,.22), 0 -8px 24px rgba(84,64,20,.10);
+}
+.knw.is-dragging,.knw.is-moving{
+  -webkit-backdrop-filter:saturate(1.3) blur(18px);
+  backdrop-filter:saturate(1.3) blur(18px);
+  background:linear-gradient(180deg,rgba(253,250,243,.94),rgba(240,233,218,.96));
+}
+/* La cápsula de selección: placa dorada emergida. */
+.knw-lens{
+  background:linear-gradient(170deg,rgba(255,246,214,.95),rgba(238,214,140,.85));
+  box-shadow:
+    inset 0 0 0 1px rgba(176,141,46,.55),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -8px 14px rgba(176,141,46,.25),
+    0 8px 18px rgba(84,64,20,.22);
+}
+.knw-lens::after{background:radial-gradient(closest-side,rgba(176,141,46,.35),transparent)}
+@keyframes knw-gleam{
+  0%{background:rgba(238,214,140,.95);box-shadow:inset 0 0 0 1px rgba(176,141,46,.7),0 10px 22px rgba(84,64,20,.3)}
+  100%{background:linear-gradient(170deg,rgba(255,246,214,.95),rgba(238,214,140,.85));box-shadow:inset 0 0 0 1px rgba(176,141,46,.55),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -8px 14px rgba(176,141,46,.25),0 8px 18px rgba(84,64,20,.22)}
+}
+/* Inactivos: hundidos en el mármol. */
+nav.bottom-nav.knw .knw-item{color:rgba(96,84,62,.62)}
+.knw-item .knw-ico{
+  border-radius:12px;
+  padding:3px 7px;
+  box-shadow:inset 0 2px 5px rgba(84,64,20,.22), inset 0 -1px 0 rgba(255,255,255,.65);
+  background:rgba(120,100,55,.07);
+  transition:box-shadow .25s ease, background .25s ease;
+}
+.knw-item:hover:not(:disabled){color:rgba(84,64,20,.85)}
+.knw-item:active:not(:disabled){color:#57481a}
+/* Seleccionado: emerge, dorado, con luz. */
+.knw-item.is-center{color:#3d2f08;font-weight:700}
+.knw-item.is-center:hover:not(:disabled){color:#3d2f08}
+.knw-item.is-center .knw-ico{
+  color:#8a6d1f;
+  background:linear-gradient(170deg,#fff8e2,#f3df9e);
+  box-shadow:inset 0 1px 0 #fff, inset 0 -4px 8px rgba(176,141,46,.35), 0 6px 12px rgba(84,64,20,.28);
+  filter:drop-shadow(0 0 6px rgba(238,214,140,.8));
+}
+.knw-item.is-center .knw-label{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.knw-item:focus-visible{outline:2px solid #b08d2e;outline-offset:-3px}
+.knw-caption{
+  background:rgba(253,250,243,.96);
+  color:#57481a;
+  box-shadow:0 8px 24px rgba(84,64,20,.25), inset 0 0 0 1px rgba(176,141,46,.5);
+}

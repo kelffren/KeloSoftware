@@ -85,7 +85,7 @@ test('inicio: «Tu ruta» y cambio de curso sin recargar (las vistas se abren de
   const app=read('app.mjs'),explore=read('explore.mjs');
   assert.ok(app.includes('function goCourse(c)')&&app.includes('if(c.view)return show(c.view)'));
   assert.ok(app.includes("import {markVisit} from './flow.mjs'")&&app.includes('visit(FLOW_OF[name])'));
-  assert.ok(explore.includes("import {suggest} from './flow.mjs'")&&explore.includes("hmSection('Tu ruta'"));
+  assert.ok(explore.includes("import {suggest} from './flow.mjs'")&&explore.includes("el('h2','Tu ruta')")&&explore.includes('onWords')&&explore.includes('onLingo'),'la home 1:1 muestra «Tu ruta» como mapa de nodos y abre Word Rush/KeloLingo como vistas internas');
   assert.ok(!explore.includes("'Muy pronto'")&&explore.includes("tag:'DISPONIBLE'"),'Ciudadanía y KELO Call ya no figuran como «muy pronto»');
 });
 

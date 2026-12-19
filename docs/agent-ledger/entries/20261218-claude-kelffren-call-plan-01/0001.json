@@ -1,0 +1,30 @@
+{
+  "task": "20261218-claude-kelffren-call-plan-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/claude/kelffren-call-plan-01",
+  "base": "8dddbac04cacb6bf77eab82109c11cbd33079eb7",
+  "summary": "Aplicar a KELO los 2 mecanismos de Rozum: llamada entrante/videollamada de Kelffren (fundador) + plan en 1 llamada con bifurcacion prueba de nivel o empezar de 0. Autorizaciones: autorizacion general de worktrees KELO del fundador 2026-12-18 01:22 ET y autorizacion expresa repo kelffren/KeloSoftware chat Tutor 2026-12-18 01:52 ET.",
+  "paths": [
+    "site/academy/kelffren-call.mjs",
+    "site/academy/kelffren-call-ui.mjs",
+    "site/academy/kelffren-call.css",
+    "site/academy/tutor-ui.mjs",
+    "site/academy/app.mjs",
+    "site/academy/index.html",
+    "tests/academy-kelffren-call.test.mjs"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261218-claude-academy-tutor-ia-02/0001"
+  ],
+  "next": "Implementar logica pura + UI, tests, capturas iPhone, PR y merge si Pages lo permite.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-18T08:10:19Z",
+  "previous": null
+}

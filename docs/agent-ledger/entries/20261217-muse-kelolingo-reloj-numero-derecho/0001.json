@@ -1,0 +1,27 @@
+{
+  "task": "20261217-muse-kelolingo-reloj-numero-derecho",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-reloj-numero-derecho",
+  "base": "36319c68e7f3de8a547220cb295ef9614424ddef",
+  "summary": "Defecto visto en capturas de ejercicios 2026-12-17: el número dentro del anillo del reloj presión salía girado de lado (12/15/18 torcidos). Causa: la clase .kl-ring del anillo SVG de la meta lleva transform:rotate(-90deg) y se reutilizaba en el div del reloj. Arreglo sin tocar el mecanismo: rotate solo en svg.kl-ring, anillo del reloj acotado a .kl-pressure con transform:none en anillo y número, cache reloj-1. Tests 47/47 (+aserción número derecho), captura 390x844 mirada: número 10 derecho, sin scroll, opciones enteras. Sonidos Madera/login/Árbol intactos (diff solo site/lingo + tests).",
+  "paths": [
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-reloj-numero-derecho/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-denso-28"
+  ],
+  "next": "Ciclo 29: puerta B1 simulado + auditoría; sin voz clon",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-17T15:13:53.000Z",
+  "previous": null
+}

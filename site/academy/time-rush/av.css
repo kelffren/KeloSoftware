@@ -1,0 +1,101 @@
+/* KELO Time Rush · AV polish layer (a–h).
+   One token system for depth/light/radius, layered 2D cover, Fire Combo
+   stage lighting, immersive play mode and press micro-interactions.
+   Rules honored everywhere below: animations use transform/opacity only
+   (60 FPS target), touch targets ≥44px, particles stay pointer-events:none
+   (fx canvas already is), prefers-reduced-motion turns motion off, and the
+   feedback line keeps its reserved height so no notice covers a control. */
+
+:root{
+  --av-r-lg:20px; --av-r-md:16px; --av-r-sm:12px;
+  --av-edge:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.18);
+  --av-lift:0 6px 0 rgba(0,0,0,.28), 0 16px 34px rgba(0,0,0,.32);
+  --av-lift-soft:0 4px 0 rgba(0,0,0,.22), 0 10px 24px rgba(0,0,0,.25);
+  --av-press:.96;
+  --av-fire-glow:transparent;
+}
+/* Fire Combo stage lighting per EXISTING tier (game.mjs g.fire 0..5).
+   Glow lives on the stage + multiplier only; .tr-prompt text is outside the
+   stage and keeps --ink on --bg, so word contrast is intact even at level 5. */
+body[data-fire="0"]{--av-fire-glow:rgba(255,255,255,.10)}
+body[data-fire="1"]{--av-fire-glow:rgba(255,255,255,.22)}
+body[data-fire="2"]{--av-fire-glow:rgba(255,212,106,.38)}
+body[data-fire="3"]{--av-fire-glow:rgba(255,155,54,.48)}
+body[data-fire="4"]{--av-fire-glow:rgba(255,56,89,.52)}
+body[data-fire="5"]{--av-fire-glow:rgba(140,207,255,.55)}
+.tr-stage{box-shadow:0 0 44px -6px var(--av-fire-glow), inset 0 0 34px -18px var(--av-fire-glow);transition:box-shadow .45s ease}
+.tr-multi{filter:drop-shadow(0 0 18px var(--av-fire-glow))}
+
+/* ── (a) Unified physical depth + press animation on the main actions ── */
+.tr-go, .tr-answers button, .portada-card, .dk-btn{box-shadow:var(--av-edge), var(--av-lift-soft)}
+.tr-go{box-shadow:var(--av-edge), var(--av-lift)}
+button.av-press, a.av-press{transform:scale(var(--av-press)) translateY(2px)!important;filter:brightness(1.07)}
+.tr-go, .tr-answers button, .portada-card, .dk-btn, .tr-modebtn{transition:transform 90ms ease, box-shadow 90ms ease, filter 120ms ease}
+.portada-jugar #start{box-shadow:var(--av-edge), 0 8px 0 #7E0A1F, 0 18px 34px rgba(168,13,39,.30)}
+.portada-jugar #start.av-press{box-shadow:var(--av-edge), 0 3px 0 #7E0A1F, 0 8px 18px rgba(168,13,39,.25)}
+
+/* Own SVG iconography on the main UI: the listen prompt is text + this
+   speaker glyph (drawn, not an emoji font glyph). */
+.tr-prompt::before{content:"";display:none}
+#mode[data-av-listen="1"] + .tr-prompt{padding-top:2px}
+
+/* Stats as animated visual indicators: HUD numbers and end stats pop on change. */
+@keyframes avPop{0%{transform:scale(1)}35%{transform:scale(1.13)}100%{transform:scale(1)}}
+.av-pop{animation:avPop .28s cubic-bezier(.2,1.6,.4,1)}
+.tr-stats li{box-shadow:var(--av-edge);border-radius:var(--av-r-md)}
+.portada-bar i{transition:width .8s cubic-bezier(.2,1.2,.3,1)}
+
+/* Next goal: one quiet line under the real progress, never a modal. */
+.av-goal{margin:10px 0 0;font-size:14.5px;font-weight:600;color:#6B5B3E;text-align:left}
+.av-goal b{color:#B50A22;font-weight:850}
+body:not(.portada-on) .av-goal{display:none}
+
+/* Reserved notification zone: feedback keeps its slot; toasts float in the
+   header's own reserved strip and never over answers or JUGAR. */
+.tr-feedback{position:relative;z-index:3}
+.portada-toast{z-index:40}
+
+/* ── (b) Layered 2D cover ─────────────────────────────────────────────── */
+.av-layers{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.av-glow{position:absolute;inset:-20% -10%;background:
+  radial-gradient(38% 30% at 78% 22%, rgba(255,214,120,.5), transparent 70%),
+  radial-gradient(30% 26% at 16% 70%, rgba(200,16,46,.16), transparent 70%);
+  animation:avGlow 7s ease-in-out infinite alternate}
+@keyframes avGlow{from{opacity:.55;transform:translate3d(-1.5%,0,0)}to{opacity:1;transform:translate3d(1.5%,1%,0)}}
+/* Sobre el pecho/chaqueta del héroe, NUNCA sobre la cara (Guardián de la Cara). */
+.av-clock{position:absolute;bottom:30px;right:14px;width:64px;height:64px;filter:drop-shadow(0 6px 14px rgba(90,60,10,.35))}
+.av-clock-face{fill:rgba(255,253,248,.94);stroke:#C9A44C;stroke-width:3}
+.av-clock-ticks line{stroke:#171208;stroke-width:2.4;stroke-linecap:round}
+.av-hand{stroke-linecap:round;transform-origin:50px 50px}
+.av-hand-h{stroke:#171208;stroke-width:5;animation:avSpin 43200s linear infinite}
+.av-hand-m{stroke:#171208;stroke-width:3.4;animation:avSpin 3600s linear infinite}
+.av-hand-s{stroke:#B50A22;stroke-width:1.8;animation:avSpin 60s linear infinite}
+.av-clock-pin{fill:#B50A22}
+@keyframes avSpin{to{transform:rotate(360deg)}}
+.av-spark{position:absolute;width:7px;height:7px;border-radius:50%;background:#FFD46A;box-shadow:0 0 10px 2px rgba(255,212,106,.75);animation:avFloat 3.6s ease-in-out infinite alternate}
+.av-spark.s1{left:12%;top:30%}.av-spark.s2{left:64%;top:16%;animation-delay:-1.2s}.av-spark.s3{left:86%;top:58%;animation-delay:-2.3s}
+@keyframes avFloat{from{transform:translateY(4px);opacity:.5}to{transform:translateY(-6px);opacity:1}}
+
+/* ── (g) Immersive mode: while a game runs, general navigation and
+   secondary blocks leave; word / clock / score stay in stable places. ── */
+body.tr-immersive .tr-top{visibility:hidden;min-height:0;height:0;overflow:hidden}
+body.tr-immersive .tr{padding-top:calc(6px + env(safe-area-inset-top))}
+body.tr-immersive .tr-hud{margin-top:0}
+body.tr-immersive .tr-prompt{outline-offset:4px}
+body.tr-immersive .tr-feedback{margin-bottom:2px}
+
+/* ── (h) Per-bus volume sliders in the real prefs panel ───────────────── */
+.av-vols{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:4px}
+.av-vol{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
+.av-vol span{width:52px;text-align:left;font-weight:650}
+.av-vol input[type="range"]{flex:1;accent-color:#C8102E;height:44px}
+.portada-panel .av-vol{color:#3A3122}
+
+/* Answer buttons: correct/wrong illumination is instant and non-blocking. */
+.tr-answers button.ok{animation:avPop .3s cubic-bezier(.2,1.6,.4,1)}
+.tr-answers button.reading{box-shadow:0 0 0 3px var(--ok), 0 0 34px rgba(61,245,154,.65)}
+
+@media (prefers-reduced-motion: reduce){
+  .av-glow, .av-spark, .av-hand-h, .av-hand-m, .av-hand-s, .av-pop{animation:none!important}
+  .tr-stage{transition:none}
+}

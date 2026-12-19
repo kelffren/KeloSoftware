@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261217-0629-cierra-por-nieve",
+  "agent": "muse",
+  "branch": "seo/cierra-por-nieve-diseno31",
+  "seq": 1,
+  "time": "2026-12-17T06:31:32.876995-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO E8: pagina cierra por nieve + diseno 31 anillo dorado numero",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

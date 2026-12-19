@@ -8,11 +8,13 @@
 import { city, stamps, suggested, turn, choiceOrder, nextStop } from './city.mjs?v=city-1';
 import { MEMORY_ROUNDS } from './content.mjs?v=city-1';
 import { characterHTML, chestHTML, moodFor, artURL } from './cast.mjs';
+import { shieldSVG, trophySVG, medalSVG, avatarHTML, chestRewardSVG, LEAGUE_ART } from './league-art.mjs?v=liga-2';
 import * as E from './engine.mjs?v=city-1';
+import * as P from './pressure.mjs?v=presion-1';
 import { companionHTML, reactionFor } from './companion.mjs';
 import { icon } from './icons.mjs';
 import { offerCardHTML } from './offer.mjs';
-import { LEVELS, LEVEL_GATES, densityStats, ALL_EXAM_EXERCISES, ALL_GATE_EXERCISES } from './content.mjs?v=city-1';
+import { LEVELS, LEVEL_GATES, densityStats, hoursStats, ALL_EXAM_EXERCISES, ALL_GATE_EXERCISES } from './content.mjs?v=city-1';
 
 /** Insignia de nivel visible en ruta, inicio y lección (orden fundador: clasificar cada lección). */
 export const levelBadgeHTML = level => `<span class="kl-level" aria-label="Nivel ${esc(level || 'A1')}">${esc(level || 'A1')}</span>`;
@@ -20,9 +22,14 @@ export const levelBadgeHTML = level => `<span class="kl-level" aria-label="Nivel
 /** Tarjeta de densidad: ruta A1→C1 y lo que ya hay dentro, sin promesas garantizadas. */
 export function densityHTML(course, state) {
   const d = densityStats(course);
+  const hs = hoursStats(course);
   const done = Object.keys(state.lessonsDone || {}).length;
   const chips = LEVELS.map(l => `<span class="kl-route-chip${d.byLevel[l.id] ? ' is-live' : ''}"><b>${l.id}</b><small>${l.name}</small></span>`).join('<span class="kl-route-arrow" aria-hidden="true">→</span>');
-  return `<div class="kl-card kl-density"><h3>Tu ruta de A1 a C1</h3><div class="kl-route">${chips}</div><p class="kl-muted">Hoy dentro hay <b>${d.words} palabras</b>, <b>${d.phrases} frases</b> y <b>${d.lessons} lecciones</b> (${done} hechas por ti). Cada semana entra más. La ruta completa pide practicar fuerte cada día: la app, el directo y hablar en voz alta. Sin atajos mágicos, pero con camino claro.</p></div>`;
+  const hoursRows = LEVELS.filter(l => hs.byLevel[l.id] || l.cambridgeHours).map(l => {
+    const real = hs.byLevel[l.id]?.gameHours || 0;
+    return `<div class="kl-hours-row"><b>${l.id}</b><span>${real} h en el juego</span><span>meta con podcast, directo y hablar: ${l.cambridgeHours} h</span></div>`;
+  }).join('');
+  return `<div class="kl-card kl-density"><h3>Tu ruta de A1 a C2</h3><div class="kl-route">${chips}</div><p class="kl-muted">Hoy dentro hay <b>${d.words} palabras</b>, <b>${d.phrases} frases</b> y <b>${d.lessons} lecciones</b> (${done} hechas por ti). Vocabulario medido en el contenido, sin inflar: <b>${d.families} familias</b> y <b>${d.tokens} palabras distintas</b> que sí ves y practicas.</p><div class="kl-hours"><h4>Tus horas por nivel (contador honesto)</h4>${hoursRows}<p class="kl-muted">Llevas unas <b>${done * 12} min de juego</b> en lecciones hechas. Banco de podcast KELO: <b>${hs.bank.uniqueHours} h únicas</b> (${hs.bank.exposureHours} h con 3 repasos en días distintos) que se suman escuchando y respondiendo; escuchar sin responder cuenta la mitad. El juego solo no llega a la meta de Cambridge: la ruta completa es juego + podcast + directo + hablar cada día. Sin atajos mágicos, pero con camino claro.</p></div></div>`;
 }
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -77,12 +84,15 @@ export function starsHTML(accuracy) {
     `<span class="kl-star ${i < n ? 'is-on' : 'is-off'}" style="--delay:${i}">${icon('star')}</span>`).join('')}</div>`;
 }
 
-/** v5 · Podio visual de la liga (orden en pantalla: 2º, 1º, 3º). */
+/** Podio top-3 con avatar, medalla y fondo madera/oro (liga 2026-12-17). */
 export function podiumHTML(rows) {
   const top = (rows || []).slice(0, 3);
   if (top.length < 3) return '';
-  return `<div class="kl-podium" aria-hidden="true">${[top[1], top[0], top[2]].map(r =>
-    `<div class="kl-podium-col is-rank${r.rank}${r.me ? ' is-me' : ''}"><span class="kl-podium-name">${esc(r.name)}</span><span class="kl-podium-xp">${r.xp} XP</span><span class="kl-podium-step">${r.rank}</span></div>`).join('')}</div>`;
+  // Nombre en dos líneas limpias (nombre + de dónde), nunca cortado con «…».
+  const nameHTML = name => { const m = String(name).match(/^(\S+)\s+(.+)$/);
+    return m ? `<b>${esc(m[1])}</b><small>${esc(m[2])}</small>` : `<b>${esc(name)}</b>`; };
+  return `<div class="kl-podium">${[top[1], top[0], top[2]].map(r =>
+    `<div class="kl-podium-col is-rank${r.rank}${r.me ? ' is-me' : ''}">${r.rank === 1 ? trophySVG(46) : medalSVG(r.rank, 30)}${avatarHTML(r.name, r.rank, r.me)}<span class="kl-podium-name" title="${esc(r.name)}">${nameHTML(r.name)}</span><span class="kl-podium-xp">${r.xp} XP</span><span class="kl-podium-step">${r.rank}</span></div>`).join('')}</div>`;
 }
 
 /** Botón de silencio de efectos (usa state.muted, ya persistido). Pulsado = silenciado. */
@@ -254,8 +264,17 @@ export function onboardingHTML(ob, questions = [], now = new Date()) {
   } else {
     const g = E.GOAL_OPTIONS.find(x => x.min === ob.goalMin) || E.GOAL_OPTIONS[1];
     const start = ob.skipUnits > 0 ? `Empiezas en la <b>Unidad ${ob.skipUnits + 1}</b>: la prueba mostró que ya dominas lo anterior.` : 'Empiezas en la <b>Unidad 1</b>, paso a paso.';
-    inner = `<div class="kl-ob-guide">${characterHTML('kelito', { size: 140, mood: 'jump', enter: true })}</div><h1>¡Todo listo!</h1>
-      <div class="kl-card"><p><b>Tu meta:</b> ${g.count} aciertos al día.</p><p>${start}</p></div>
+    /* Resultado HONESTO de la prueba rápida (oleada 1, Misión Maestra, portado
+       a la estructura actual): la reacción y el texto salen de las respuestas
+       reales (ob.answers), nunca de una celebración fija de perfección. */
+    const total = (ob.answers || []).length;
+    const aciertos = (ob.answers || []).filter(Boolean).length;
+    const mood = !ob.placed ? 'idle' : (total > 0 && aciertos === total ? 'jump' : 'think');
+    const detalle = !ob.placed
+      ? '<p><b>Sin prueba:</b> empiezas desde cero, a tu ritmo. Perfecto también es un plan.</p>'
+      : `<p><b>Tu prueba rápida:</b> acertaste ${aciertos} de ${total}.</p>`;
+    inner = `<div class="kl-ob-guide">${characterHTML('kelito', { size: 140, mood, enter: true })}</div><h1>¡Todo listo!</h1>
+      <div class="kl-card"><p><b>Tu meta:</b> ${g.count} aciertos al día.</p>${detalle}<p>${start}</p></div>
       <div class="kl-actions"><button class="kl-btn kl-btn-gold kl-btn-hero" data-action="ob-finish">Ir a mi primera lección</button></div>`;
   }
   return `${auroraHTML()}<main class="kl-main kl-onboard"><section class="kl-screen kl-ob kl-ob-${ob.step}">${bar}${inner}</section></main>`;
@@ -327,6 +346,47 @@ export function pathHTML(state, course, now = new Date()) {
   return shell('path', state, `<section class="kl-screen">${companionHTML(reaction, { size: 'sm' })}${unitsHTML}${gateHTML}</section>`, now);
 }
 
+/** Presión 2026-12-17: enseñar primero sin reloj — una oración usable HOY. */
+export function teachHTML(lesson) {
+  const ph = lesson?.phrases?.[0]; if (!ph) return '';
+  return `<div class="kl-teach"><p class="kl-eyebrow">Primero aprende · sin reloj, sin corazones</p>
+    <p class="kl-teach-scene">${esc(lesson.scene || '')}. Hoy mismo puedes decir:</p>
+    <p class="kl-teach-phrase" lang="en">${esc(ph.en)}</p>
+    <p class="kl-muted">${esc(ph.es)}${ph.fon ? ` · <span class="kl-fon-inline">Se dice: ${esc(ph.fon)}</span>` : ''}</p>
+    <p class="kl-muted">${esc(lesson.explica || lesson.tip || '')} Después practicas con reloj: empieza despacito, con margen, y se aprieta solo.</p></div>`;
+}
+
+/** Contador promedio: tu tiempo contra el tiempo objetivo de la lección.
+ *  Objetivo semilla honesto hasta tener tiempos reales de alumnos. */
+export function averageHTML(targetSecs) {
+  return `<div class="kl-avg" data-role="avg"><div class="kl-avg-row">
+    <span>⏱️ Tú <b data-role="avg-you">0:00</b></span><span>Objetivo <b>${P.fmtClock(targetSecs)}</b></span></div>
+    <div class="kl-avg-track"><i data-role="avg-fill" style="width:0%"></i></div>
+    <p class="kl-avg-note" data-role="avg-note">🪙${P.CHEST_GEMS} entero</p></div>`;
+}
+
+/** Cuenta atrás por decisión: anillo + barra dorado→naranja→rojo latiendo.
+ *  main.mjs la actualiza por rAF sin repintar la pantalla. */
+export function pressureHTML(secs, { heartAtStake = true } = {}) {
+  return `<div class="kl-pressure" data-role="pressure">
+    <div class="kl-ring" data-role="ring"><b data-role="tnum">${secs}</b></div>
+    <div class="kl-pressure-side"><p class="kl-pace" data-role="pace">${P.paceLabel(secs)} <small>· toca y decide</small></p>
+    <div class="kl-tbar"><i data-role="tfill" style="width:100%"></i></div>
+    <p class="kl-pressure-hint" data-role="thint">${secs >= 10 ? 'Tienes margen. Piensa y toca.' : 'Si no tocas, la presión sube sola.'}${heartAtStake ? '' : ' Sin perder corazones en esta pasada.'}</p></div></div>`;
+}
+
+/** Cofre final en el resultado: entero o mitad enseñando lo que hubiera tocado. */
+export function chestResultHTML(chest) {
+  if (!chest) return '';
+  const half = !chest.within;
+  return `<div class="kl-card kl-lesson-chest${half ? ' is-half' : ''}">
+    <div class="kl-chest-emoji" aria-hidden="true">${half ? '🧰' : '🎁'}</div>
+    <h3>${half ? 'Cofre a la mitad' : '¡Cofre entero!'}</h3>
+    <p class="kl-chest-coins">${half ? `<s>🪙 ${chest.base}</s> → 🪙 ${chest.earned} gemas` : `🪙 ${chest.earned} gemas`}</p>
+    <p class="kl-muted">Tu tiempo: <b>${P.fmtClock(chest.elapsed)}</b> · Objetivo: <b>${P.fmtClock(chest.target)}</b><br>
+    ${half ? 'Te pasaste del objetivo: cofre a la mitad. Ves lo que te hubiera tocado entero; la próxima, más rápido y es tuyo completo.' : 'Terminaste dentro del objetivo: todo el cofre es tuyo. 🎉'}${chest.claimed === false ? '<br>El cofre de esta lección ya lo abriste hoy; mañana vuelve.' : ''}</p></div>`;
+}
+
 /** Cabecera de lección: salir, progreso y corazones. */
 export function lessonHeadHTML(state, percent, label = '') {
   const hearts = Array.from({ length: E.MAX_HEARTS }, (_, i) => `<span class="kl-heart ${i < state.hearts ? 'is-full' : 'is-empty'}">${icon(i < state.hearts ? 'heart' : 'heartEmpty')}</span>`).join('');
@@ -356,20 +416,24 @@ export function exerciseHTML(ex, ui = {}) {
     SELECT: 'Elige la respuesta', ASSIST: '¿Qué significa?', LISTEN_SELECT: 'Escucha y elige',
     LISTEN_WRITE: 'Escucha y escribe', TRANSLATE_WRITE: 'Traduce al inglés', MATCH: 'Empareja',
     FILL: 'Completa la frase', ORDER: 'Ordena la frase', TRUE_FALSE: '¿Verdadero o falso?', SPEAK: 'Ahora dilo tú',
+    OPEN_CLOZE: 'Completa sin opciones: escribe la palabra', WORD_FORM: 'Familia de palabra: escribe la forma que falta', TRANSFORM: 'Dilo de otra forma: escribe la frase', READ_LONG: 'Lee el texto y decide', WRITE_LONG: 'Escribe tu texto largo: 140 a 190 palabras', SPEAK_LONG: 'Habla un minuto: compara las dos fotos',
   }[ex.type] || 'Ejercicio')}</p>`;
   let body = '';
   if (ex.type === 'SELECT' || ex.type === 'ASSIST' || ex.type === 'FILL') {
     body = `<h2 class="kl-ex-q">${esc(question)}</h2>${ex.say && (ui.reveal || ex.type !== 'SELECT' && ex.type !== 'FILL') ? listenBtn() + fonLine(ex) : ''}
-      <div class="kl-options">${ex.options.map((o, i) => `<button class="kl-option ${ui.selected === i ? 'is-selected' : ''} ${ui.reveal ? (o.correct ? 'is-correct' : (ui.selected === i ? 'is-wrong' : '')) : ''}" data-action="pick" data-index="${i}" aria-pressed="${ui.selected === i}" ${ui.reveal ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">${'ABCD'[i] || ''}</span><span class="kl-opt-text">${esc(o.text)}</span>${ui.reveal && o.correct ? '<span class="kl-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' : ''}</button>`).join('')}</div>`;
+      <div class="kl-options">${ex.options.map((o, i) => `<button class="kl-option ${ui.selected === i ? 'is-selected' : ''} ${ui.apoyoIdx === i && !ui.reveal ? 'is-apoyo' : ''} ${ui.reveal ? (o.correct ? 'is-correct' : (ui.selected === i ? 'is-wrong' : '')) : ''}" data-action="pick" data-index="${i}" aria-pressed="${ui.selected === i}" ${ui.reveal || ui.apoyoIdx === i ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">${'ABCD'[i] || ''}</span><span class="kl-opt-text">${esc(o.text)}</span>${ui.reveal && o.correct ? '<span class="kl-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' : ''}</button>`).join('')}</div>`;
   } else if (ex.type === 'LISTEN_SELECT') {
     body = `<h2 class="kl-ex-q">${esc(question)}</h2>${controls}${fonLine(ex)}
-      <div class="kl-options">${ex.options.map((o, i) => `<button class="kl-option ${ui.selected === i ? 'is-selected' : ''} ${ui.reveal ? (o.correct ? 'is-correct' : (ui.selected === i ? 'is-wrong' : '')) : ''}" data-action="pick" data-index="${i}" aria-pressed="${ui.selected === i}" ${ui.reveal ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">${'ABCD'[i] || ''}</span><span class="kl-opt-text">${esc(o.text)}</span>${ui.reveal && o.correct ? '<span class="kl-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' : ''}</button>`).join('')}</div>`;
+      <div class="kl-options">${ex.options.map((o, i) => `<button class="kl-option ${ui.selected === i ? 'is-selected' : ''} ${ui.apoyoIdx === i && !ui.reveal ? 'is-apoyo' : ''} ${ui.reveal ? (o.correct ? 'is-correct' : (ui.selected === i ? 'is-wrong' : '')) : ''}" data-action="pick" data-index="${i}" aria-pressed="${ui.selected === i}" ${ui.reveal || ui.apoyoIdx === i ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">${'ABCD'[i] || ''}</span><span class="kl-opt-text">${esc(o.text)}</span>${ui.reveal && o.correct ? '<span class="kl-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' : ''}</button>`).join('')}</div>`;
   } else if (ex.writeCheck) {
     body = `<h2 class="kl-ex-q">${esc(ex.question)}</h2>
       <textarea class="kl-input" rows="6" lang="en" aria-label="Tu mensaje" data-role="write-input" ${ui.reveal ? 'readonly' : ''}>${esc(ui.typed || '')}</textarea>
       <small data-role="word-count">${(ui.typed || '').split(/\s+/).filter(Boolean).length} de ${ex.writeCheck.minWords} palabras mínimas</small>`;
-  } else if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE') {
-    body = `<h2 class="kl-ex-q">${esc(question)}</h2>${controls}${ex.hint && !written ? `<p class="kl-muted">Pista: significa «${esc(ex.hint)}»</p>` : ''}
+  } else if (ex.type === 'READ_LONG') {
+    body = `<div class="kl-reading"><p>${esc(ex.passage)}</p></div><h2 class="kl-ex-q">${esc(question)}</h2>
+      <div class="kl-options">${ex.options.map((o, i) => `<button class="kl-option ${ui.selected === i ? 'is-selected' : ''} ${ui.reveal ? (o.correct ? 'is-correct' : (ui.selected === i ? 'is-wrong' : '')) : ''}" data-action="pick" data-index="${i}" aria-pressed="${ui.selected === i}" ${ui.reveal ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">${'ABCD'[i] || ''}</span><span class="kl-opt-text">${esc(o.text)}</span></button>`).join('')}</div>`;
+  } else if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE' || ex.type === 'OPEN_CLOZE' || ex.type === 'WORD_FORM' || ex.type === 'TRANSFORM') {
+    body = `<h2 class="kl-ex-q">${esc(question)}</h2>${controls}${ex.hint && !written ? `<p class="kl-muted">Pista: significa «${esc(ex.hint)}»</p>` : ''}${ex.base ? `<p class="kl-muted">Palabra base: <b>${esc(ex.base)}</b></p>` : ''}
       <input class="kl-input" data-role="write-input" aria-label="Escribe tu respuesta en inglés" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí en inglés" value="${esc(ui.typed || '')}" ${ui.reveal ? 'disabled' : ''}>${ui.reveal ? fonLine(ex) : ''}`;
   } else if (ex.type === 'ORDER') {
     const chosen = ui.order || [];
@@ -389,6 +453,16 @@ export function exerciseHTML(ex, ui = {}) {
         <button class="kl-option ${ui.selected === true ? 'is-selected' : ''} ${ui.reveal ? (ex.answer === true ? 'is-correct' : (ui.selected === true ? 'is-wrong' : '')) : ''}" data-action="pick-tf" data-value="true" aria-pressed="${ui.selected === true}" ${ui.reveal ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">A</span><span class="kl-opt-text">Verdadero</span></button>
         <button class="kl-option ${ui.selected === false ? 'is-selected' : ''} ${ui.reveal ? (ex.answer === false ? 'is-correct' : (ui.selected === false ? 'is-wrong' : '')) : ''}" data-action="pick-tf" data-value="false" aria-pressed="${ui.selected === false}" ${ui.reveal ? 'disabled' : ''}><span class="kl-opt-letter" aria-hidden="true">B</span><span class="kl-opt-text">Falso</span></button>
       </div>`;
+  } else if (ex.type === 'SPEAK_LONG') {
+    body = `<h2 class="kl-ex-q">${esc(ex.question)}</h2>
+      <div class="kl-photos"><div class="kl-photo"><b>Foto A</b><p lang="en">${esc(ex.photoA)}</p></div><div class="kl-photo"><b>Foto B</b><p lang="en">${esc(ex.photoB)}</p></div></div>
+      <p class="kl-muted">Tu pareja simulada es Kelffren: escucha un minuto sin cortarte. Empieza cada parte con su marco:</p>
+      <div class="kl-frames">${(ex.frames || []).map(f => `<span class="kl-frame" lang="en">${esc(f)}</span>`).join('')}</div>
+      <div class="kl-speak-actions">
+        <button class="kl-btn kl-btn-primary kl-speak-mic${ui.listening ? ' is-listening' : ''}" data-action="speak-mic" ${ui.reveal ? 'disabled' : ''} aria-live="polite">${ui.listening ? 'Escuchándote… habla ahora' : 'Hablar con el micrófono'}</button>
+        <button class="kl-btn kl-speak-self${ui.spoke ? ' is-selected' : ''}" data-action="speak-self" ${ui.reveal ? 'disabled' : ''}>Ya hablé mi minuto</button>
+      </div>
+      ${ui.transcript ? `<p class="kl-speak-heard" role="status">Te escuché: «${esc(ui.transcript)}»${ui.spoke ? ' · ¡Eso es!' : ' · Casi: cubre los 5 marcos o marca que ya hablaste tu minuto, sin perder corazón.'}</p>` : '<p class="kl-muted">Sin micrófono o sin permiso no pasa nada: habla tu minuto en voz alta y marca el botón. Nunca te bloquea. Al comprobar ves un ejemplo completo.</p>'}`;
   } else if (ex.type === 'SPEAK') {
     body = `<h2 class="kl-ex-q">${esc(ex.question)}</h2>
       <p class="kl-speak-phrase" lang="en">${esc(ex.answer)}</p>${listenBtn()}${fonLine(ex)}
@@ -406,10 +480,10 @@ export function feedbackHTML(result, ex) {
   const reaction = reactionFor(result.combo >= 3 ? 'combo' : result.ok ? 'correct' : 'wrong', ex.id + result.ok);
   return `<div class="kl-feedback ${result.ok ? 'is-ok' : 'is-bad'}">
     ${characterHTML('kelito', { size: 84, mood: moodFor(result.combo >= 3 ? 'combo' : result.ok ? 'correct' : 'wrong'), enter: true })}
-    ${result.ok ? '<b>¡Correcto!</b>' : `<b>Casi.</b> <span>${ex.writeCheck ? 'Un ejemplo válido' : 'La respuesta correcta es'}: <strong class="kl-correct-answer"></strong></span>`}
+    ${result.ok ? '<b>¡Correcto!</b>' : result.timeout ? `<b>⏰ ¡Se acabó el tiempo!</b>${result.heartLost ? ' −1 corazón.' : ''} <span>Suena la respuesta buena, mírala en verde y sigue: no te bloqueas. La respuesta correcta es: <strong class="kl-correct-answer"></strong></span>` : `<b>Casi.</b> <span>${ex.writeCheck ? 'Un ejemplo válido' : 'La respuesta correcta es'}: <strong class="kl-correct-answer"></strong></span>`}
     ${!result.ok && ['good evening','good night'].includes(ex.say) ? '<small>Good evening al llegar. Good night al despedirte.</small>' : ''}
     ${!result.ok && ex.say === 'job' ? '<small>A job es un empleo. Con work dirías «I am looking for work».</small>' : ''}
-    ${ex.why ? `<p class="kl-muted">${esc(ex.why)}</p>` : ''}${result.combo >= 2 ? `<span class="kl-combo">${result.combo} seguidas</span>` : ''}
+    ${result.fast ? '<span class="kl-combo">⚡ Rápido: +2s en la siguiente</span>' : ''}${ex.why ? `<p class="kl-muted">${esc(ex.why)}</p>` : ''}${result.combo >= 2 ? `<span class="kl-combo">${result.combo} seguidas</span>` : ''}
     <button class="kl-btn ${result.ok ? 'kl-btn-primary' : 'kl-btn-danger'}" data-action="next">Continuar</button>
   </div>`;
 }
@@ -481,7 +555,7 @@ export function resultHTML(state, summary, now = new Date()) {
       <div class="kl-result-card is-acc"><span>Precisión</span><b class="kl-count" data-count-up="${summary.accuracy}" data-suffix="%">${summary.accuracy}%</b></div>
       <div class="kl-result-card is-gems"><span>Gemas KELO</span><b class="kl-count" data-count-up="${summary.gems}" data-prefix="+">+${summary.gems}</b></div>
     </div>
-    ${summary.courseComplete ? `<div class="kl-card kl-chest-card"><b>¡Terminaste todo el curso!</b><p class="kl-muted">Tu ceremonia y tu certificado te esperan.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="graduation">Ver mi ceremonia</button></div>` : ''}
+    ${chestResultHTML(summary.chest)}${summary.courseComplete ? `<div class="kl-card kl-chest-card"><b>¡Terminaste todo el curso!</b><p class="kl-muted">Tu ceremonia y tu certificado te esperan.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="graduation">Ver mi ceremonia</button></div>` : ''}
     ${summary.memory ? `<p>Progreso · ${Number(summary.memoryEnd)} de ${MEMORY_ROUNDS.length} palabras${summary.restored ? ' · +1 corazón' : ''}</p>` : ''}
     ${E.goalProgress(state).value >= E.goalProgress(state).target ? '<b class="kl-note">¡Meta diaria cumplida!</b>' : ''}
     <div class="kl-actions kl-continue">
@@ -541,24 +615,40 @@ export function leagueResultHTML(state) {
     <button class="kl-btn kl-btn-gold" data-action="league-ack">¡Vamos por esta semana!</button></div>`;
 }
 
-/** LIGA semanal local con compañeros KELO generados. */
+/** LIGA clasificación completa (2026-12-17): escudo, copa, podio, zonas
+ *  ascenso/descenso, cuánto falta, cierre semanal y recompensa. Rivales de
+ *  práctica declarados; tu XP/racha son reales de tu progreso local. */
 export function leaguesHTML(state, now = new Date()) {
   const table = E.leagueTable(state, now);
-  const reaction = reactionFor('league', table.week);
-  const rows = table.rows.map(r => `<li class="kl-league-row ${r.me ? 'is-me' : ''} ${r.rank <= 3 ? 'is-promo' : ''} ${r.rank >= 9 ? 'is-danger' : ''}">
-    <span class="kl-rank">${r.rank}</span><span class="kl-league-name">${esc(r.name)}</span><b>${r.xp} XP</b></li>`).join('');
-  const body = `<section class="kl-screen">
+  const me = table.rows.find(r => r.me);
+  const next = table.myRank > 1 ? table.rows[table.myRank - 2] : null;
+  const top3xp = table.rows[2] ? table.rows[2].xp + 1 : 0;
+  const close = new Date(now); close.setDate(close.getDate() + ((7 - close.getDay()) % 7)); close.setHours(23, 59, 59, 999);
+  const ms = Math.max(0, close - now), dd = Math.floor(ms / 864e5), hh = Math.floor(ms / 36e5) % 24;
+  const ladder = E.LEAGUES.map((l, i) => `<span class="kl-ladder-step${i === table.level ? ' is-now' : ''}${i < table.level ? ' is-done' : ''}" title="${esc(l)}">${shieldSVG(i, i === table.level ? 52 : 46)}<small>${LEAGUE_ART[i].name}</small></span>`).join('<span class="kl-ladder-arrow">›</span>');
+  const rowHTML = r => `<li class="kl-league-row ${r.me ? 'is-me' : ''} ${r.rank <= 3 ? 'is-promo' : ''} ${r.rank >= 9 ? 'is-danger' : ''}">
+    <span class="kl-rank">${medalSVG(r.rank, 26)}</span>${avatarHTML(r.name, r.rank, r.me)}
+    <span class="kl-league-name">${esc(r.name)}${r.me ? ' <b class="kl-you-tag">TÚ</b>' : ''}<small>${icon('flame')} ${r.streak || 0} días</small></span>
+    <b class="kl-league-xp">${r.xp}<small> XP</small></b></li>`;
+  const rows = table.rows.map((r, i) =>
+    (i === 0 ? '<li class="kl-zone kl-zone-up">⬆ Zona de ascenso · top 3 sube + cofre 20 gemas</li>' : '') +
+    (i === 3 ? '<li class="kl-zone">Te quedas en tu liga</li>' : '') +
+    (i === 8 ? '<li class="kl-zone kl-zone-down">⬇ Zona de descenso · 2 últimos bajan</li>' : '') + rowHTML(r)).join('');
+  const body = `<section class="kl-screen kl-league-screen">
     ${leagueResultHTML(state)}
-    ${companionHTML(reaction, { size: 'sm' })}
-    <div class="kl-card">
+    <div class="kl-league-hero">
+      <div class="kl-league-hero-art">${shieldSVG(table.level, 70)}<span class="kl-league-hero-cup">${trophySVG(34)}</span></div>
+      <div class="kl-league-hero-txt"><p class="kl-eyebrow">Liga semanal</p>
       <h1>${esc(table.league)}</h1>
-      <p class="kl-muted">Semana ${esc(table.week)} · Los 3 primeros suben de liga; los 2 últimos bajan. Tabla local de este teléfono: tus compañeros son alumnos KELO de práctica generados por la app.</p>
-      <p class="kl-note">Tu meta de la semana: <b>${table.rows[2] ? table.rows[2].xp + 1 : 0} XP</b> para entrar al top 3 (llevas ${table.rows.find(r => r.me)?.xp || 0}). La semana cierra el domingo: el lunes asciendes, desciendes o te quedas, y aquí lo celebramos.</p>
-      <p>Récord semanal · <b>${Math.max(0, ...Object.values(state.xpByWeek))} XP</b></p>
-      <p>${table.myRank === 1 ? '¡Vas en primer lugar!' : `Te faltan ${table.rows[table.myRank - 2].xp - table.rows[table.myRank - 1].xp + 1} XP para superar al siguiente rival.`}</p>
-      ${podiumHTML(table.rows)}
-      <ol class="kl-league">${rows}</ol>
+      <p class="kl-league-sub">Vas <b>#${table.myRank}</b> con <b>${me?.xp || 0} XP</b> · quedan <b>${dd}d ${hh}h</b></p>
+      <p class="kl-league-gap">${table.myRank === 1 ? '🏆 ¡Vas primero! Defiende la copa.' : `Te faltan <b>${next.xp - me.xp + 1} XP</b> para pasar a ${esc(next.name)}${table.myRank > 3 ? ` · <b>${Math.max(0, top3xp - me.xp)} XP</b> para el top 3` : ' · estás en zona de ascenso'}`}</p></div>
+      <div class="kl-league-reward">${characterHTML('kelito', { size: 62, mood: 'cheer' })}<span class="kl-league-reward-row">${chestRewardSVG(34)}<small>Ascenso<br><b>+20 gemas</b></small></span></div>
     </div>
+    <div class="kl-ladder" aria-label="Escalera de ligas Bronx a Manhattan">${ladder}</div>
+    ${podiumHTML(table.rows)}
+    <div class="kl-league-panel"><ol class="kl-league">${rows}</ol>
+      <div class="kl-league-mine">${rowHTML(me)}</div></div>
+    <p class="kl-note">Rivales de práctica del juego (declarado): tu XP y tu racha son reales. Récord semanal: <b>${Math.max(0, ...Object.values(state.xpByWeek))} XP</b>. El lunes asciendes, desciendes o te quedas, y aquí lo celebramos.</p>
   </section>`;
   return shell('leagues', state, body, now);
 }

@@ -1,0 +1,28 @@
+{
+  "task": "20261217-muse-kelolingo-denso-26",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-26-b1-u30",
+  "base": "77a617a6ee4c4c68fb85894610b870831bc389e6",
+  "summary": "Ciclo 26 del bucle A1-C1: B1 Unidad 30 salud con detalle (4 lecciones nivel B1 visible: cuenta qué sientes, tu seguro y tu bolsillo, hábitos que te cuidan y jefe-trampa cura milagrosa en redes -> pregunta a tu doctor primero; mapeo preparación invisible B1 Preliminary en content), examen de unidad 16 preguntas también en u30. Densidad 954 palabras/360 frases/120 lecciones/1320 ejercicios + 29 tareas puerta A1 + 38 tareas puerta A2. Tests 47/47, pasada alumno 120 lecciones sin bloqueos. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-denso-26/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-denso-25"
+  ],
+  "next": "Ciclo 27: B1 Unidad 31 (noticias y opinar con calma); sin voz clon",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-17T10:05:03.000Z",
+  "previous": null
+}

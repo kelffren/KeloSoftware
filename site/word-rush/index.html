@@ -6,6 +6,20 @@
 <title>KELO Word Rush — Juega y conquista las 721</title>
 <meta name="description" content="Las 721 palabras del NGSL-Spoken 1.2: hasta el 90% de las conversaciones en inglés, jugando en escenas de Nueva York. Sin gramática aburrida.">
 <!--
+  KELO Word Rush v6.8 (2026-12-18): TOQUE DEL MAESTRO — cada 2–4 ejercicios
+  (intervalo sorteado) puede aparecer una tarjeta con un AUDIO REAL del
+  fundador explicando algo breve. Solo audios suyos grabados (banco en
+  word-rush/maestro/manifest.json): prohibido clonar/sintetizar su voz y
+  prohibido sustituirlo por TTS. Banco vacío = función dormida, sesión
+  idéntica. El interludio pausa el reloj de sesión (t0 se desplaza al
+  cerrar y checkCap no cierra mientras la tarjeta está abierta), se puede
+  saltar con «Seguir» sin castigo y la sesión continúa donde iba. Rotación
+  barajada sin repetir hasta agotar el banco (clave propia
+  'kelo-wr-maestro-v1'; no toca 'kelo-word-rush' ni la ronda DE OÍDO).
+  KELO Word Rush v6.7 (2026-12-18): PORTADA 1:1 — el panel de inicio se reconstruye
+  como la referencia aprobada: mármol, 4 insignias, héroe en arco de Kelffren
+  saludando con burbuja, título dorado, misión con cofre 3D, progreso y Jugar 3D.
+  Solo cambia home() (clases p1-*); sesiones, guardado y demás pantallas intactos.
   KELO Word Rush v6.6 (2026-12-14): MÓVIL — JUGAR siempre visible sin scroll en la
   portada (héroe elástico + compactación en pantallas bajas, solo CSS acotado a
   #app:has(#play)); favicon y apple-touch-icon del avatar KELO.
@@ -229,8 +243,8 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .casi{text-align:center;font-size:17px;font-weight:800;color:#C2570B;margin:14px 0 0}
 .chest{font-size:72px;text-align:center;cursor:pointer;min-height:88px;display:flex;align-items:center;justify-content:center;animation:chestbob 1.6s ease-in-out infinite}
 @keyframes chestbob{50%{transform:translateY(-6px)}}
-.flyxp{position:fixed;font-weight:900;color:#1D7A4F;font-size:24px;pointer-events:none;z-index:60;animation:fly .9s ease-out forwards}
-@keyframes fly{to{transform:translateY(-80px) scale(1.2);opacity:0}}
+.flyxp{position:fixed;font-weight:900;color:#1D7A4F;font-size:22px;pointer-events:none;z-index:60;background:#fff;border:2px solid #2F9E6E;border-radius:999px;padding:4px 14px;box-shadow:0 6px 18px rgba(22,26,33,.18);white-space:nowrap;transform:translate(-50%,-100%);animation:fly .9s ease-out forwards}
+@keyframes fly{0%{opacity:1}60%{opacity:1}to{transform:translate(-50%,-100%) translateY(-56px) scale(1.08);opacity:0}}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50}
 .shakewrap{animation:shake .35s}
 .foot{color:#6E6752;font-size:12px;text-align:center;margin-top:26px;line-height:1.6}
@@ -387,7 +401,163 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .card.fit.resultcard .playdock>.btn{min-height:44px;padding:10px;margin:0}
 .card.fit.resultcard #prize .scene{flex:none;padding:10px 12px;margin:6px 0}
 .card.fit.resultcard #prize .btn{min-height:44px;padding:10px;margin-top:6px}
-</style></head><body>
+
+/* ===== v6.7 PORTADA 1:1 (clases p1-*, solo el panel de inicio) ===== */
+.wrap:has(#play) .chrome{display:none}
+.wrap:has(#play){background:#FAF6ED url("assets/img/marmol-fondo.webp") center/cover no-repeat}
+#app:has(#play) .p1{display:flex;flex-direction:column;height:100%;flex:1 1 auto;min-height:0;padding:2px 2px 0}
+.p1-badges{display:flex;gap:7px;flex:none}
+.p1-badge{flex:1;background:#fff;border:1px solid #EBD9A8;border-radius:999px;padding:7px 2px;font-size:13.5px;font-weight:800;color:#152A4E;box-shadow:0 3px 10px rgba(31,27,10,.08);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.p1-hero{flex:1 1 auto;min-height:168px;position:relative;width:min(74%,288px);margin:10px auto 0}
+.p1-arch{position:absolute;inset:0;border-radius:175px 175px 26px 26px;border:2px solid #E3C878;border-bottom-color:rgba(227,200,120,.22);overflow:hidden;box-shadow:0 14px 30px rgba(31,27,10,.13);background:#EFE3D2}
+.p1-arch::after{content:"";position:absolute;left:0;right:0;bottom:0;height:19%;background:linear-gradient(180deg,rgba(250,246,237,0),rgba(250,246,237,.55) 55%,rgba(250,246,237,1));pointer-events:none}
+.p1-hero-img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 30%;animation:p1Float 3.6s ease-in-out infinite}
+.p1-dots{position:absolute;top:2px;left:9%;width:6px;height:6px;border-radius:50%;background:#E9BE4F;z-index:3;pointer-events:none;box-shadow:-13px 11px 0 -1px #E9BE4F,-21px 25px 0 -1.6px #E9BE4F,-26px 41px 0 -2.2px #E9BE4F,-28px 59px 0 -2.6px #E9BE4F,-27px 78px 0 -3px #E9BE4F,-24px 97px 0 -3.4px #E9BE4F}
+.p1-dots::before{content:"";position:absolute;left:-13px;top:9px;width:4px;height:4px;border-radius:50%;background:#E9BE4F}
+.p1-dots::after{content:"";position:absolute;left:11px;top:10px;width:3.5px;height:3.5px;border-radius:50%;background:#E9BE4F}
+@keyframes p1Float{0%,100%{transform:translateY(2px) scale(1.03)}50%{transform:translateY(-2px) scale(1.03)}}
+.p1-bubble{position:absolute;top:6px;right:-45px;width:192px;background:#fff;border-radius:18px;padding:11px 14px;font-size:15px;font-weight:800;color:#152A4E;line-height:1.35;box-shadow:0 8px 20px rgba(31,27,10,.10);z-index:2;hyphens:none;-webkit-hyphens:none}
+.p1-bubble::after{content:"";position:absolute;bottom:-7px;left:28px;width:14px;height:14px;background:#fff;transform:rotate(45deg);box-shadow:3px 3px 6px rgba(31,27,10,.05)}
+.p1-spark{position:absolute;color:#E3B93E;z-index:3;line-height:1;pointer-events:none}
+.p1-spark.a{top:-2px;right:6px;font-size:17px}
+.p1-spark.b{top:44%;right:5px;font-size:12px}
+.p1-title{flex:none;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",-apple-system,sans-serif;font-weight:900;font-size:clamp(46px,13.5vw,58px);color:#152A4E;text-align:center;margin-top:8px;line-height:1.05;letter-spacing:-.01em}
+.p1-title span{background:linear-gradient(180deg,#FFCE3D 0%,#E79A0C 55%,#C47A04 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(146,94,0,.30))}
+.p1-sub{flex:none;font-size:min(16.5px,4.05vw);font-weight:600;color:#152A4E;text-align:center;margin:2px 0 0;white-space:nowrap}
+.wrap:has(#play) .aaa-daily{display:none}
+.p1 .deckwarn{flex:none}
+.p1-mission{flex:none;margin-top:10px;border-radius:26px;border:1.5px solid #E3C878;background:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.62)),url("assets/img/marmol-fondo.webp") center/cover;padding:13px 18px 11px;box-shadow:0 8px 20px rgba(31,27,10,.07);position:relative}
+.p1-kicker{font-size:11.5px;font-weight:800;letter-spacing:.14em;color:#B8860B}
+.p1-learn{font-size:29px;font-weight:800;color:#152A4E;margin-top:3px;line-height:1.15}
+.p1-zone{display:inline-block;margin-top:8px;background:#EAF2FD;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:800}
+.p1-reward{margin-top:11px;display:flex;align-items:center;gap:9px;position:relative}
+.p1-trophy{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#FFF3D6,#FBE7B2);display:grid;place-items:center;font-size:17px;box-shadow:0 3px 8px rgba(176,120,10,.22)}
+.p1-reward-txt{font-size:14.5px;font-weight:700;color:#152A4E;flex:1;min-width:0}
+.p1-chest{height:80px;width:auto;margin-left:auto;margin-top:-26px;flex:none}
+.p1-prog{flex:none;display:flex;justify-content:space-between;margin-top:9px;font-size:15.5px;font-weight:800;color:#152A4E}
+.p1-bar{flex:none;height:16px;background:#EFE7D2;border-radius:99px;margin-top:6px;overflow:hidden}
+.p1-bar i{display:block;height:100%;background:linear-gradient(180deg,#FFDE59,#F5A623);border-radius:99px;box-shadow:inset 0 2px 2px rgba(255,255,255,.65)}
+.p1-play{flex:none;margin-top:10px;width:100%;height:66px;border-radius:20px;border:0;background:linear-gradient(180deg,#6BD844 0%,#4CC22E 45%,#34A816 100%);box-shadow:inset 0 -7px 0 #22730D,inset 0 2px 2px rgba(255,255,255,.35),0 10px 22px rgba(24,90,10,.32);color:#fff;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",-apple-system,sans-serif;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;position:relative}
+.p1-play:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 #2E7D06,inset 0 2px 2px rgba(255,255,255,.35),0 5px 12px rgba(46,125,6,.30)}
+.p1-play-ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.p1-play-ic svg{display:block;margin-left:3px}
+.p1-nav{flex:none;display:flex;justify-content:space-between;padding:7px 30px 2px}
+.p1-navlink{background:none;border:0;font-size:17px;font-weight:800;color:#152A4E;min-height:44px;cursor:pointer;touch-action:manipulation;padding:6px 4px}
+@media (prefers-reduced-motion:reduce){.p1-hero-img{animation:none}}
+@media (max-height:760px){
+  .p1-hero{min-height:104px;margin-top:8px}
+  .p1-title{font-size:42px;margin-top:6px}
+  .p1-sub{font-size:15px}
+  .p1-mission{margin-top:10px;padding:11px 15px 10px}
+  .p1-learn{font-size:23px}
+  .p1-chest{height:54px;margin-top:-14px}
+  .p1-prog{margin-top:9px}
+  .p1-play{height:60px;margin-top:10px;font-size:23px}
+  .p1-play-ic{width:40px;height:40px}
+  .p1-nav{padding:4px 30px 0}
+  .p1-bubble{font-size:14px;padding:9px 12px}
+}
+/* ===== v6.8 EMBEBIDO / ALTURA CORTA (iframe de la Academy, ~530px):
+   el arco pasa a retrato (ancho atado al alto, no al panel) para que
+   Kelffren entre casi entero; burbuja a la derecha sin tapar la cara;
+   resto compacto para que el panel quepa sin scroll en el iframe. ===== */
+@media (max-height:680px){
+  .p1{padding-top:0}
+  .p1-badge{padding:5px 2px;font-size:12.5px}
+  .p1-hero{flex:1 1 auto;min-height:170px;max-height:252px;width:min(44%,164px);margin-top:6px}
+  .p1-hero-img{object-position:50% 25%}
+  .p1-bubble{width:146px;right:-62px;top:4px;font-size:13.5px;padding:9px 11px}
+  .p1-title{font-size:36px;margin-top:5px}
+  .p1-sub{font-size:14px;margin-top:1px}
+  .p1-mission{margin-top:8px;padding:10px 14px 8px}
+  .p1-learn{font-size:22px}
+  .p1-zone{margin-top:5px;padding:3px 10px;font-size:12.5px}
+  .p1-reward{margin-top:7px}
+  .p1-trophy{width:28px;height:28px;font-size:14px}
+  .p1-reward-txt{font-size:13.5px}
+  .p1-chest{height:44px;margin-top:-12px}
+  .p1-prog{margin-top:5px;font-size:13.5px}
+  .p1-bar{height:12px;margin-top:4px}
+  .p1-play{height:50px;margin-top:8px;font-size:22px}
+  .p1-play-ic{width:38px;height:38px}
+  .p1-nav{padding:3px 30px 0}
+  .p1-navlink{min-height:36px;font-size:15.5px;padding:4px}
+}
+@media (max-height:560px){
+  .p1-hero{min-height:160px}
+  .p1-mission{padding:9px 14px 7px}
+  .p1-play{margin-top:6px}
+  .p1-title{font-size:33px}
+  .p1-learn{font-size:20px}
+  .p1-play{height:47px}
+}
+
+/* ===== v6.8 TOQUE DEL MAESTRO: interludio con audio real del fundador.
+   Idioma visual de la portada 1:1: mármol con borde dorado sobre la
+   tarjeta .card.fit de siempre (cabe en el marco embebido). ===== */
+.card.fit.mt-card{background:linear-gradient(rgba(255,255,255,.66),rgba(255,255,255,.66)),url("assets/img/marmol-fondo.webp") center/cover;border:1.5px solid #E3C878}
+.mt-title{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",-apple-system,sans-serif;font-size:clamp(24px,6.4vw,30px);font-weight:900;color:#152A4E;line-height:1.12;margin-top:4px}
+.mt-tema{font-size:17px;font-weight:700;color:#3D3826;line-height:1.4;margin:8px 0 2px}
+.mt-player{display:flex;align-items:center;gap:14px;margin-top:14px}
+.mt-play{flex:0 0 68px;width:68px;height:68px;border-radius:50%;border:0;background:linear-gradient(180deg,#6BD844 0%,#4CC22E 45%,#34A816 100%);box-shadow:inset 0 -5px 0 #22730D,inset 0 2px 2px rgba(255,255,255,.35),0 8px 18px rgba(24,90,10,.30);color:#fff;font-size:26px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;padding:0}
+.mt-play:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 #22730D,inset 0 2px 2px rgba(255,255,255,.35),0 4px 10px rgba(24,90,10,.30)}
+.mt-track{flex:1;min-width:0}
+.mt-bar{height:14px;background:#EFE7D2;border-radius:99px;overflow:hidden}
+.mt-bar i{display:block;height:100%;width:0;background:linear-gradient(180deg,#FFDE59,#F5A623);border-radius:99px;box-shadow:inset 0 2px 2px rgba(255,255,255,.65);transition:width .2s linear}
+.mt-time{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#7A7462;margin-top:5px;font-variant-numeric:tabular-nums}
+.mt-note{font-size:13.5px;font-weight:600;color:#7A7462;margin-top:10px}
+/* ===== Ciclo 15: sesión jugable en alturas cortas (embebido en la shell de
+   Academy ~530-620px y teléfonos de pantalla baja). Causa raíz del corte:
+   body, #app:has(.card.fit) y .card.fit van en overflow:hidden, y la
+   tarjeta de intro era de alto natural (Ciclo 11: .scene flex:none y
+   overflow:visible) calibrada para 844px — en el iframe el .playdock
+   (Escuchar/Lento/A jugar) caía fuera de la tarjeta, cortado y sin scroll
+   que lo rescatara; y las opciones (.opt min-height:62px ×4) desbordaban
+   la tarjeta corta y la última quedaba fuera. Aquí la sesión CEDE sin
+   tocar el diseño en alto: la escena de la intro flexiona y scrollea por
+   dentro (sombra interior que avisa el scroll), chips y pasos compactos,
+   acciones siempre al pie, opciones con mínimo menor para caber enteras
+   y .build vuelve a flex + scroll interno. */
+@media (max-height:680px){
+  .card.fit.intro .scene{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:inset 0 -26px 20px -22px rgba(140,100,0,.55),inset 0 14px 14px -14px rgba(140,100,0,.35)}
+  .card.fit.intro .word{font-size:clamp(32px,9.5vw,42px)}
+  .card.fit.intro .mean{font-size:18px;margin:3px 0}
+  .card.fit.intro .purpose{flex:none;margin-top:8px;gap:5px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 93%,transparent);mask-image:linear-gradient(90deg,#000 93%,transparent)}
+  .card.fit.intro .purpose span{flex:none;padding:5px 9px;font-size:12px}
+  .card.fit.intro .scene{min-height:60px}
+  .card.fit.intro .steps{flex:none;margin-top:8px}
+  .card.fit.intro .steps span{padding:7px 4px;font-size:12px}
+  .card.fit .opt{min-height:50px;max-height:60px;padding:6px 12px}
+  .card.fit .opts{gap:6px}
+  .card.fit .opt-word{font-size:17px}
+  .card.fit .opt-phon{font-size:13px;margin-top:1px}
+  .card.fit .q{font-size:16px;margin:4px 0}
+  .card.fit .build{flex:1 1 auto;min-height:0;overflow:auto}
+  .card.fit .sesprog{margin-top:6px}
+  /* Resultado al abrir el cofre: el premio se inyecta DENTRO del .playdock
+     (flex:none) y lo empuja ~200px fuera de la tarjeta — Otra ronda/Mapa
+     inalcanzables. #prize queda con techo y scroll propio (sombra que lo
+     avisa) y la .scene principal absorbe el resto; sin premio el dock
+     queda fijo al pie como lo dejó el Ciclo 14. */
+  .card.fit.resultcard .bigscore{font-size:36px}
+  .card.fit.resultcard #prize{max-height:84px;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:inset 0 -22px 18px -20px rgba(140,100,0,.45)}
+}
+@media (max-height:560px){
+  .card.fit.intro .word{font-size:clamp(28px,8.5vw,36px)}
+  .card.fit.intro .scene{padding:10px;margin:6px 0;min-height:48px}
+  #app:has(.card.fit) .stage{margin:4px 0 6px}
+  #app:has(.card.fit) .stage .kelffren{width:46px;height:56px;flex:0 0 46px}
+  #app:has(.card.fit) .stage .bubble{font-size:13px;padding:7px 10px}
+  .card.fit .opt{min-height:42px;max-height:54px;padding:5px 10px}
+  .card.fit .optkey{flex-basis:32px;width:32px;height:32px;font-size:14px}
+  .card.fit .opt-word{font-size:16px}
+  .card.fit .hud{font-size:14px}
+  .card.fit .timer{margin-bottom:5px}
+  .card.fit .playdock .btn,.card.fit .audiorow .btn{min-height:40px}
+  .card.fit.resultcard #prize{max-height:76px}
+  .card.fit.resultcard .bigscore{font-size:34px}
+}
+</style><link rel="stylesheet" href="kelo-motion.css?v=aaa1"></head><body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="wrap">
 <div class="chrome">
@@ -509,7 +679,8 @@ const SESSION_SOFT=90, SESSION_HARD=120, SESSION_MAX_ANSWERS=20;
 function capReason(){ return ses&&(ses.answers||0)>=SESSION_MAX_ANSWERS?'respuestas':'tiempo'; }
 let capTimer=null;
 function sesElapsed(){ return ses&&ses.t0?(Date.now()-ses.t0)/1000:0; }
-function capReached(){ return !!ses&&(sesElapsed()>=SESSION_SOFT||(ses.answers||0)>=SESSION_MAX_ANSWERS); }
+function capReached(){ if(typeof MT!=='undefined'&&MT.open)return false; // Toque del Maestro abierto: sesión en pausa
+  return !!ses&&(sesElapsed()>=SESSION_SOFT||(ses.answers||0)>=SESSION_MAX_ANSWERS); }
 function countDailyRound(){ if(!ses||ses.counted)return; ses.counted=true;
   const dd=dailyToday(); dd.rounds++;
   if(dd.rounds>=DAILY_GOAL&&!dd.goalDone){ dd.goalDone=true; S.gems+=2;
@@ -523,6 +694,7 @@ function parkWord(slug){ if(!S.park||typeof S.park!=='object')S.park={};
   S.park[slug]=(k&&k.d===today)?{d:today,n:k.n+1}:{d:today,n:1};
   return parkedToday(slug); }
 function checkCap(){ if(!ses||ses.closed)return;
+  if(typeof MT!=='undefined'&&MT.open)return; // Toque del Maestro abierto: el reloj de sesión está en pausa
   if((ses.answers||0)>=SESSION_MAX_ANSWERS){ chest(true,'respuestas'); return; }
   if(sesElapsed()>=SESSION_HARD){ chest(true,'tiempo'); return; }
   if(sesElapsed()>=SESSION_SOFT&&!ses.capWarned){ ses.capWarned=true;
@@ -550,6 +722,11 @@ function hud(){
   document.getElementById('xplabel').textContent=DECK_OK?(shown+'/721 encendidas 🌳 · 🏆 '+S.done.length+' tuyas aquí'
     +(e&&e.masterizadas?' · 👑 '+e.masterizadas+' dominadas':'')+' · ⭐ '+S.xp+' XP · 💎 '+S.gems)
     :('⚠️ Mazo reducido: '+got+' / '+NW+' palabras · ⭐ '+S.xp+' XP');
+  // v6.7: las insignias de la portada 1:1 se mantienen vivas con hud().
+  const bStreak=document.getElementById('p1Streak'); if(bStreak)bStreak.textContent='🔥 '+S.streak+(S.streak===1?' día':' días');
+  const bTree=document.getElementById('p1Tree'); if(bTree)bTree.textContent='🌳 '+shown+'/'+NW;
+  const bXp=document.getElementById('p1Xp'); if(bXp)bXp.textContent='⭐ '+S.xp+' XP';
+  const bGems=document.getElementById('p1Gems'); if(bGems)bGems.textContent='💎 '+S.gems;
 }
 // ---- Presión adaptativa (regla del fundador, 2026-12-09 23:52 EST) ----
 // «Si respondes lento el temporizador va lento; si respondes rápido va un
@@ -749,7 +926,11 @@ function burst(x,y,n,big){ const cols=['#FFD43B','#2ee6a8','#ff8a3d','#a78bfa','
     fc.fillStyle=p.c; fc.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62); fc.restore(); }
   requestAnimationFrame(loopFx); })();
 function flyXP(txt,x,y){ const d=document.createElement('div'); d.className='flyxp'; d.textContent=txt;
-  d.style.left=(x-30)+'px'; d.style.top=(y-10)+'px'; document.body.appendChild(d);
+  // Nace ENCIMA del toque, como pastilla sólida legible — nunca desvanecido
+  // dentro de la tarjeta acertada (solape cazado por el fundador, 2026-12-18).
+  const cx=Math.min(Math.max(x||innerWidth/2,70),innerWidth-70);
+  const cy=Math.min(Math.max((y||innerHeight/2)-44,64),innerHeight-90);
+  d.style.left=cx+'px'; d.style.top=cy+'px'; document.body.appendChild(d);
   setTimeout(()=>d.remove(),920); }
 // ---- Kelffren ANIMADO: el fundador es el protagonista, VIVO (v7.0) ----
 // No es una foto moviéndose con CSS: son clips y pósters animados generados
@@ -983,6 +1164,26 @@ document.addEventListener('pointerdown',()=>{ kfWarm(['saludo','piensa','celebra
 // ---- Utilidades ----
 function shuffle(a){ return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); }
 function others(w,n){ return shuffle(W.filter(x=>x!==w)).slice(0,n||3); }
+// DE OÍDO (corrección 2026-12-18): distractores PARECIDOS en sonido/escritura,
+// no al azar. Misma idea que similarWords del motor learn (0,6 edición de la
+// palabra + 0,25 prefijo común + 0,15 fonética), sobre el formato array de W.
+// Si hay menos de n parecidas, completa con others() para no romper la ronda.
+function lev(a,b){ const m=a.length,n=b.length; if(!m)return n; if(!n)return m;
+  let prev=Array.from({length:n+1},(_,j)=>j),cur=new Array(n+1);
+  for(let i=1;i<=m;i++){ cur[0]=i; for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); [prev,cur]=[cur,prev]; }
+  return prev[n]; }
+function similarOthers(w,n){ n=n||3;
+  const wa=String(w[0]).toLowerCase(), scored=[];
+  for(const x of W){ if(x===w)continue; const wb=String(x[0]).toLowerCase(); if(!wb||wb===wa)continue;
+    const maxLen=Math.max(wa.length,wb.length); let prefix=0;
+    while(prefix<Math.min(wa.length,wb.length)&&wa[prefix]===wb[prefix])prefix++;
+    const edit=1-lev(wa,wb)/maxLen;
+    const phon=(w[1]&&x[1])?1-lev(String(w[1]).toLowerCase(),String(x[1]).toLowerCase())/Math.max(w[1].length,x[1].length):0;
+    const s=0.6*edit+0.25*(prefix/maxLen)+0.15*phon; if(s>0.25)scored.push({x,s}); }
+  scored.sort((a,b)=>b.s-a.s);
+  const chosen=shuffle(scored.slice(0,Math.max(n*3,n)).map(o=>o.x)).slice(0,n);
+  if(chosen.length<n)for(const x of others(w,n*2)){ if(chosen.length>=n)break; if(!chosen.includes(x))chosen.push(x); }
+  return chosen; }
 function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 // Bloque protagonista reutilizable: ESCRITURA correcta grande + fonética española debajo.
 function wordHead(w){ return '<div class="wordhead"><div class="word">'+w[0].toUpperCase()
@@ -1050,16 +1251,29 @@ function home(){
     daysAway:S.visit?Math.round((today0-new Date(S.visit).setHours(0,0,0,0))/dayMs):0,
     hour:new Date().getHours(), mastered:busDesc||S.done.length});
   S.visit=Date.now(); save();
-  app.innerHTML = '<div class="stage hero">'+daniel(kfPick('entrada'))
-    +'<div class="bubble">'+greet
-    +'<small>Sesión de 90 segundos · sin gramática, solo juego</small></div></div>'
-    +'<h1>Word <span>Rush</span></h1>'
-    +'<p class="sub">Las '+NW+' palabras que sí se usan en Nueva York.</p>'
+  const dd=dailyToday(), pct=Math.min(100,dd.rounds/DAILY_GOAL*100);
+  const zEmoji=nw?((ZONES.find(z=>z[1]===nw[3])||[])[0]||''):''; // emoji de la zona desde ZONES
+  app.innerHTML = '<div class="p1">'
+    +'<div class="p1-badges">'
+    +'<span class="p1-badge" id="p1Streak">🔥 '+S.streak+(S.streak===1?' día':' días')+'</span>'
+    +'<span class="p1-badge" id="p1Tree">🌳 '+encendidas()+'/'+NW+'</span>'
+    +'<span class="p1-badge" id="p1Xp">⭐ '+S.xp+' XP</span>'
+    +'<span class="p1-badge" id="p1Gems">💎 '+S.gems+'</span></div>'
+    +'<div class="p1-hero"><span class="p1-dots"></span><div class="p1-arch"><img class="p1-hero-img" src="assets/img/kelffren-saluda-hero.webp" alt=""></div>'
+    +'<div class="p1-bubble">'+greet+'</div>'
+    +'<span class="p1-spark a">✦</span><span class="p1-spark b">✦</span></div>'
+    +'<div class="p1-title">Word <span>Rush</span></div>'
+    +'<p class="p1-sub">Las '+NW+' palabras que sí se usan en Nueva York.</p>'
     +(DECK_OK?'':'<div class="deckwarn" role="alert">⚠️ No se pudo cargar el mazo de 721 palabras (revisa tu conexión). Por ahora solo hay '+NW+' palabras básicas.<br><button class="navlink" id="retryDeck">Reintentar</button></div>')
-    +(nw? '<div class="mission"><div class="kicker">'+(PROMISED?'MISIÓN DEL ÁRBOL 🌳':'MISIÓN DE HOY')+'</div><p>'+(PROMISED?'Enciende':'Aprende')+' «'+esc(nw[0].toUpperCase())+'» · '+esc(nw[1])+'.</p><p class="where">'+esc(WHERE[nw[3]]||'')+'</p><span class="zonechip" style="color:'+(ACCENT[nw[3]]||'#161A21')+'">'+esc(nw[3])+'</span>'+purposeChips(nw)+'</div>' : '')
-    +'<button class="btn gold" id="play">Jugar</button>'
-    +'<div class="navrow"><button class="navlink" id="goMap">🗺️ Mapa</button>'
-    +'<button class="navlink" id="goColl">🏆 Colección</button></div>';
+    +(nw? '<div class="p1-mission"><div class="p1-kicker">'+(PROMISED?'MISIÓN DEL ÁRBOL 🌳':'MISIÓN DE HOY')+'</div>'
+      +'<div class="p1-learn">'+(PROMISED?'Enciende':'Aprende')+' «'+esc(nw[0].toUpperCase())+'»</div>'
+      +'<span class="p1-zone" style="color:'+(ACCENT[nw[3]]||'#161A21')+'">'+zEmoji+' '+esc(nw[3])+'</span>'
+      +'<div class="p1-reward"><span class="p1-trophy">🏆</span><span class="p1-reward-txt">Ganas: «'+esc(nw[0].toUpperCase())+'» tuya + cofre</span><img class="p1-chest" src="assets/img/cofre-3d.webp" alt=""></div></div>' : '')
+    +'<div class="p1-prog"><span>Progreso de hoy</span><span>'+dd.rounds+' de '+DAILY_GOAL+'</span></div>'
+    +'<div class="p1-bar"><i style="width:'+pct+'%"></i></div>'
+    +'<button class="p1-play" id="play"><span class="p1-play-ic"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#3D9B0A"/></svg></span>Jugar</button>'
+    +'<div class="p1-nav"><button class="p1-navlink" id="goMap">🗺 Mapa</button><button class="p1-navlink" id="goColl">🏆 Colección</button></div>'
+    +'</div>';
   hud();
   document.getElementById('play').addEventListener('pointerdown',()=>{ sfxPop(); startSession(PROMISED||undefined); },{once:true});
   const rd=document.getElementById('retryDeck'); if(rd)rd.addEventListener('click',()=>location.reload());
@@ -1180,7 +1394,7 @@ function startSession(word){
 function hudGame(){
   return '<div class="hud"><button class="exitgame" id="exitGame" aria-label="Salir a Inicio">✕</button><span class="lives" aria-label="'+hearts+' vidas">'+'❤️'.repeat(hearts)+'🖤'.repeat(Math.max(0,3-hearts))+'</span>'
     +'<span class="combo'+(combo>=3?' hot':'')+'" id="combo" style="visibility:'+(combo>1?'visible':'hidden')+'">🔥 COMBO ×'+combo+'</span>'
-    +'<span>⭐ '+score+'</span></div>'
+    +'<span id="hudScore">⭐ '+score+'</span></div>'
     +'<div class="pacechip" id="paceChip">'+paceLabel()+'</div>'
     +'<div class="timer"><i id="tbar" style="width:100%"></i></div>';
 }
@@ -1202,9 +1416,79 @@ function startTimer(sec,onOut){
     if(timeLeft<=0){ clearInterval(timer); onOut(); }
   },50);
 }
+// ===== TOQUE DEL MAESTRO (v6.8, orden del fundador 2026-12-18) =====
+// Cada 2–4 ejercicios (intervalo sorteado tras cada aparición) la sesión se
+// detiene en una tarjeta con un AUDIO REAL del fundador explicando algo
+// breve. SOLO voz suya grabada: prohibido clonar/sintetizar y prohibido
+// sustituir por la Voz 1 TTS — sin audio suyo, la tarjeta no sale. Banco en
+// maestro/manifest.json; banco vacío = función dormida y sesión idéntica.
+// La tarjeta pausa el reloj de sesión (checkCap la respeta y al cerrarla
+// ses.t0 se desplaza lo que duró abierta), se salta con «Seguir» sin
+// castigo y la sesión continúa exactamente donde iba.
+const MT={items:[],ready:false,open:false,audio:null,openedAt:0};
+let mtJustClosed=false;
+const MT_ROT_KEY='kelo-wr-maestro-v1'; // rotación propia: NO toca 'kelo-word-rush'
+function mtDraw(){ return 2+Math.floor(Math.random()*3); } // 2, 3 o 4
+const MT_FORCE=(()=>{ try{ const v=parseInt(new URLSearchParams(location.search).get('mt'),10); return (v>=1&&v<=9)?v:0; }catch(e){ return 0; } })(); // ?mt=N solo para pruebas
+function mtLoad(){ fetch('maestro/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+  MT.items=(j&&Array.isArray(j.items))?j.items.filter(it=>it&&it.file):[];
+  MT.ready=true;
+}).catch(()=>{ MT.ready=true; MT.items=[]; }); }
+mtLoad();
+function mtNextItem(){ // rotación barajada sin repetir hasta agotar el banco
+  let st=null; try{ st=JSON.parse(localStorage.getItem(MT_ROT_KEY)||'null'); }catch(e){}
+  if(!st||!Array.isArray(st.order)||st.order.length!==MT.items.length||st.order.some(i=>i<0||i>=MT.items.length)) st={order:shuffle(MT.items.map((_,i)=>i)),idx:0};
+  if(st.idx>=st.order.length) st={order:shuffle(MT.items.map((_,i)=>i)),idx:0};
+  const it=MT.items[st.order[st.idx]]; st.idx++;
+  try{ localStorage.setItem(MT_ROT_KEY,JSON.stringify(st)); }catch(e){}
+  return it;
+}
+function mtMaybe(){ // true si mostró la tarjeta y la ronda queda en espera
+  if(mtJustClosed){ mtJustClosed=false; return false; }
+  if(!MT.ready||!MT.items.length) return false;
+  if(!ses||ses.closed||MT.open) return false;
+  if(qi<=0||qi>=queue.length) return false; // nunca antes de la 1ª tarjeta ni tras la última
+  ses.mtSince=(ses.mtSince||0)+1;
+  if(ses.mtNext==null) ses.mtNext=MT_FORCE||mtDraw();
+  if(ses.mtSince<ses.mtNext) return false;
+  ses.mtSince=0; ses.mtNext=MT_FORCE||mtDraw();
+  mtShow(mtNextItem());
+  return true;
+}
+function mtFmt(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function mtShow(item){
+  MT.open=true; MT.openedAt=Date.now(); clearInterval(timer);
+  const dur=item.duracion?Math.round(item.duracion):0;
+  app.innerHTML='<div class="stage mini">'+daniel(kfPick('escucha'))+'<div class="bubble">Para un segundo: esto te lo explico yo, con mi voz. 🎙️<small>Es un regalo entre ejercicios, sin presión.</small></div></div>'
+    +'<div class="card fit mt-card"><div class="kicker">🎙️ TOQUE DEL MAESTRO</div>'
+    +'<div class="mt-title">El maestro te lo explica</div>'
+    +'<p class="mt-tema">'+esc(String(item.tema||'Un consejo del maestro'))+'</p>'
+    +'<div class="mt-player"><button class="mt-play" id="mtPlay" aria-label="Escuchar al maestro">▶</button>'
+    +'<div class="mt-track"><div class="mt-bar"><i id="mtBar"></i></div>'
+    +'<div class="mt-time"><span id="mtCur">0:00</span><span>'+(dur?mtFmt(dur):'')+'</span></div></div></div>'
+    +'<p class="mt-note">Sin castigo: escúchalo entero o toca Seguir cuando quieras.</p>'
+    +'<div class="playdock"><button class="btn gold" id="mtGo">Seguir ▸</button></div></div>';
+  const a=new Audio('maestro/'+item.file); a.preload='auto'; MT.audio=a;
+  const playBtn=document.getElementById('mtPlay'), bar=document.getElementById('mtBar'), cur=document.getElementById('mtCur'), goBtn=document.getElementById('mtGo');
+  const setIcon=()=>{ playBtn.textContent=a.paused?'▶':'⏸'; };
+  playBtn.addEventListener('pointerdown',e=>{ e.preventDefault(); if(a.paused){ const pr=a.play(); if(pr&&pr.catch)pr.catch(()=>{}); } else a.pause(); setIcon(); });
+  a.addEventListener('play',setIcon); a.addEventListener('pause',setIcon);
+  a.addEventListener('timeupdate',()=>{ if(a.duration&&isFinite(a.duration))bar.style.width=(a.currentTime/a.duration*100)+'%'; cur.textContent=mtFmt(a.currentTime); });
+  a.addEventListener('ended',()=>{ setIcon(); bar.style.width='100%'; goBtn.classList.add('attn'); });
+  a.addEventListener('error',()=>{ cur.textContent='audio no disponible'; });
+  goBtn.addEventListener('pointerdown',()=>{ sfxPop(); mtClose(); },{once:true});
+}
+function mtClose(){
+  if(!MT.open)return; MT.open=false;
+  if(MT.audio){ try{ MT.audio.pause(); }catch(e){} MT.audio=null; }
+  if(ses&&ses.t0) ses.t0+=Date.now()-MT.openedAt; // lo escuchado no come el reloj de la sesión
+  mtJustClosed=true;
+  next();
+}
 function next(){
   clearInterval(timer); locked=false;
   if(qi>=queue.length){ chest(); return; }
+  if(mtMaybe())return; // Toque del Maestro: la ronda queda en espera hasta cerrar la tarjeta
   const r=queue[qi];
   if(ses&&qi===4&&!ses.midDone){ ses.midDone=true; // mitad de partida: una sola vez, con lo que va de verdad
     setTimeout(()=>{ if(!ses)return;
@@ -1272,6 +1556,7 @@ function answer(ok,why,x,y,timedOut,precounted){
     // factor: quien juega con más aire no gana más puntos por tiempo regalado.
     const pts=10*combo+Math.round((1-frac)*(PACE_BASE[cardKind]||10));
     score+=pts; S.xp+=pts; combo++;
+    const hs=document.getElementById('hudScore'); if(hs)hs.textContent='⭐ '+score; // el contador del HUD se mueve con el XP real (antes se quedaba en 0)
     sfxGood(combo);
     if(combo===3||combo===5||combo===8){ sfxComboUp();
       flyXP('🔥 COMBO ×'+combo,innerWidth/2,innerHeight*0.32); burst(innerWidth/2,innerHeight*0.32,42,true); }
@@ -1303,11 +1588,15 @@ function answer(ok,why,x,y,timedOut,precounted){
 function renderRound(r){
   const w=r.w, os=others(w,3); try{window.KeloArbolBus?.registrarVista(w[0],'Word Rush')}catch(e){}
   if(r.type==='listen'){
-    const opts=shuffle([w,...os]); const ok=opts.indexOf(w);
-    roundShell(kfPick('escucha'),'Escucha… ¿qué palabra oíste? 👂','Toca rápido, el combo paga más',
+    // DE OÍDO corregido (2026-12-18): opciones SOLO con la palabra escrita —
+    // sin fonética ni significado antes de responder (eso lo regalaba por
+    // lectura) — y distractores parecidos en sonido, no al azar.
+    const opts=shuffle([w,...similarOthers(w,3)]); const ok=opts.indexOf(w);
+    roundShell(kfPick('escucha'),'Escucha… ¿qué palabra oíste? 👂','La escritura aparece al responder',
       '<div class="kicker">👂 DE OÍDO</div>'
       +'<button class="btn green" id="hear">🔊 Escuchar</button>'
-      +optionsHTML(opts.map(o=>optLabel(o,true))));
+      +'<div class="q" style="text-align:center">¿Qué palabra oíste? La escritura aparece al responder.</div>'
+      +optionsHTML(opts.map(o=>'<span class="opt-word">'+esc(o[0])+'</span>')));
     setTimeout(()=>speakWord(w,false),200);
     document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,false);});
     bindOptions(opts,ok,'Era <b>'+w[0].toUpperCase()+'</b> · '+w[1]+' = '+w[2]+'.');
@@ -1514,5 +1803,5 @@ if(PROMISED&&!new URLSearchParams(location.search).has('prueba'))startSession(PR
 // visibilidad para pausarlo fuera de pantalla (en los renders siguientes lo
 // hace kfSet al crear cada video).
 kfMountScene();
-</script><script src="../prueba-45.js?v=1" data-juego="Word Rush" data-inicio="#play" data-inicio2="#go" data-completo="./" data-resultado="#xplabel"></script>
+</script><script src="kelo-sound.js?v=aaa1"></script><script src="kelo-aaa.js?v=aaa1"></script><script src="../prueba-45.js?v=1" data-juego="Word Rush" data-inicio="#play" data-inicio2="#go" data-completo="./" data-resultado="#xplabel"></script>
 </body></html>

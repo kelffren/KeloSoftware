@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261218-1229-ascenso-negado",
+  "agent": "muse",
+  "branch": "seo/ascenso-negado-ingles",
+  "seq": 1,
+  "time": "2026-12-18T12:32:53.401823-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si te niegan un ascenso",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

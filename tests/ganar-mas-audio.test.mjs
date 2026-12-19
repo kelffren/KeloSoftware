@@ -7,6 +7,7 @@ import { DAY_TEACH, explainPhrase } from '../site/academy/ganar-mas-explica.mjs'
 import { EPISODES } from '../site/academy/ganar-mas-cine.mjs';
 import { clipFor } from '../site/academy/ganar-mas-audio.mjs';
 import clips from '../site/academy/ganar-mas-clips.mjs';
+import clipsVoces from '../site/academy/ganar-mas-clips-voces.mjs';
 
 test('30 días: explicaciones, diálogos, modelos y piezas se resuelven durante el toque', () => {
   const check = (text, lang = 'en') => assert.ok(clipFor(text,lang), lang + ' ' + text);
@@ -39,4 +40,20 @@ test('cada ruta del índice existe y corresponde a un MP3', () => {
     assert.match(path,/\.mp3$/);
     assert.ok(statSync(new URL('../site/academy/' + path, import.meta.url)).size > 1000, path);
   }
+  for (const path of new Set(Object.values(clipsVoces))) {
+    assert.match(path,/\.mp3$/);
+    assert.ok(statSync(new URL('../site/academy/' + path, import.meta.url)).size > 1000, path);
+  }
+});
+
+test('voces por personaje: el vendedor no suena como la anciana y el mentor es la Voz 1 (2026-12-17)', () => {
+  const vendedor = clipFor('Hello! How can I help you today?', 'en', 'hombre');
+  const anciana = clipFor('I am looking for a gift.', 'en', 'mujer-mayor');
+  const mentor = clipFor('Congelo el momento. Esta frase significa:', 'es', 'kelffren');
+  assert.match(vendedor, /assets\/voces\/hombre-/);
+  assert.match(anciana, /assets\/voces\/mujer-mayor-/);
+  assert.match(mentor, /assets\/voces\/voz1-/);
+  assert.notEqual(vendedor, clipFor('Hello! How can I help you today?', 'en'));
+  // Sin personaje, el índice genérico de siempre (compatibilidad).
+  assert.equal(clipFor('Hello! How can I help you today?', 'en'), clips['en:Hello! How can I help you today?']);
 });

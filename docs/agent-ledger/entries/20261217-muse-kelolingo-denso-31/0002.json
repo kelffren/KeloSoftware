@@ -1,0 +1,38 @@
+{
+  "task": "20261217-muse-kelolingo-denso-31",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-denso-31-b2-u34",
+  "base": "91dca8f2fba5c34faa9fc78420f2a4c7ad19e4d1",
+  "summary": "Ciclo 31 del bucle A1-C2: B2 Unidad 34 negociar en el trabajo (4 lecciones nivel B2 visible, +128 familias nuevas = 32 por lección raíz+familia según exigencia B2 de la auditoría Cambridge, jefe-trampa oferta que suena grande pero sin horas seguras ni extras -> pide todo el paquete por escrito, suma el total real del año y decide mañana, mapeo preparación invisible B2 First en content: lectura larga de la oferta, Use of English 3 tipos, Speaking comparar 2 fotos 1 min, Writing correo de trato 140-190 en portafolio), examen de unidad 16 preguntas también en u34, densidad 1274 palabras/408 frases/136 lecciones/1496 ejercicios + 29 tareas puerta A1 + 38 puerta A2 + 34 puerta B1, tests 48/48 (pasada alumno 136 lecciones sin bloqueos). Explicaciones para estúpidos ≤240 caracteres también en B2. Voz: clon cancelado por el fundador 2026-12-16; sin encolar ni recoger audios, respaldo voz del teléfono.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261217-muse-kelolingo-denso-31/"
+  ],
+  "changes": [
+    "site/lingo/content.mjs: B2 Unidad 34 negociar en el trabajo (4 lecciones, 128 familias nuevas, jefe-trampa, mapeo B2 First)",
+    "site/lingo/index.html + main.mjs: denso31",
+    "tests 48/48 (34 unidades, 136 lecciones, densidad B2)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "48/48 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261217-muse-kelolingo-denso-30"
+  ],
+  "next": "Ciclo 32: B2 Unidad 35 (quejas formales); sin voz clon",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-17T20:07:04.000Z",
+  "previous": "906035ac564a7c9027c2a9ec721d0fda30f8e04d5f4f4f774b4bf61f0ff4a97a"
+}

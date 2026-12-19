@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261219-plantilla-meta",
+  "agent": "muse",
+  "branch": "seo/plantilla-in-vs-on-meta",
+  "seq": 1,
+  "time": "2026-12-19T07:29:10.525728-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Metadatos SEO/social para la plantilla IN vs ON por orden del fundador",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

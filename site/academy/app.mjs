@@ -1,7 +1,8 @@
 import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
-import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=flow-1';
+import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=home-1a1-1';
 import {myCoursesScreen} from './my-courses-ui.mjs';
+import {juegosScreen} from './juegos.mjs';
 import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
 import {markVisit} from './flow.mjs';
 import {readCourseMeta,writeCourseMeta} from './ganar-mas-model.mjs';
@@ -12,6 +13,7 @@ import {AI_SCENES} from '../shared/kelo-cinematic/src/engine.mjs';
 import {playSpeech,unlockAudio} from '../shared/kelo-visual/src/speech.js';
 import {mediaScreen} from './media-ui.mjs';
 import {tutorScreen} from './tutor-ui.mjs';
+import {maybeAutoCall} from './kelffren-call-ui.mjs';
 import {coursePercent,resumeLesson} from './learning-tools.mjs';
 import {practiceScreen,achievementScreen,reflectionPanel,authorScreen} from './tools-ui.mjs';
 import {original} from './original.mjs';
@@ -22,6 +24,9 @@ import {mountNavigationWheel} from './navigation-wheel.mjs?v=instant-1';
 const $=s=>document.querySelector(s), box=$('#content'), status=$('#status'), scroller=$('#scroll');
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
 const store=createStore(storage);
+const KELO_BUILD=document.querySelector('meta[name=kelo-build]')?.content||'';
+const gameSrc=(path,build=KELO_BUILD)=>build?path+(path.includes('?')?'&':'?')+'v='+encodeURIComponent(build):path;
+const refreshGameFrame=(frame,build)=>{if(!frame)return;if(build){try{const url=new URL(frame.src);url.searchParams.set('v',build);frame.src=url.href;return}catch{}}frame.src=frame.src};
 /* Pantallas pesadas de «Inglés para Ganar Más»: se bajan al entrar al curso, no al abrir la academia. */
 let gmTok=0,gmUiMod,gmPlayerMod;
 const gmUi=()=>gmUiMod?Promise.resolve(gmUiMod):import('./ganar-mas-ui.mjs?v=pulso1').then(m=>gmUiMod=m);
@@ -32,6 +37,7 @@ let courses=[], query='',category='',offset=0,active=null;
 const SECTIONS=[
   {id:'tutor',label:'IA',icon:'ia'},
   {id:'discover',label:'Clase',icon:'compass'},
+  {id:'juegos',label:'Juegos',icon:'play'},
   {id:'meet',label:'Llamadas',icon:'video'},
   {id:'mycourses',label:'Mis cursos',icon:'cap'},
   {id:'courses',label:'Cursos',icon:'presentation'},
@@ -42,6 +48,19 @@ const SECTIONS=[
   {id:'timerush',label:'TimeRush',icon:'clock-3'},
   {id:'wordrush',label:'WordRush',icon:'languages'},
 ];
+/* Navegación principal (Living Dock): solo grandes secciones. Los juegos ya
+   no ocupan hueco en la rueda: viven en la pestaña «Juegos» (juegos.mjs).
+   SECTIONS sigue siendo el registro completo de vistas enrutables, así las
+   URLs ?view=… y los ids antiguos (timerush, wordrush, lingo, tiktok, meet,
+   tutor, mycourses, library) siguen abriendo su pantalla como siempre. */
+const WHEEL_SECTIONS=[
+  {id:'discover',label:'Inicio',icon:'compass'},
+  {id:'juegos',label:'Juegos',icon:'play'},
+  {id:'courses',label:'Ruta',icon:'presentation'},
+  {id:'mine',label:'Perfil',icon:'user-round'},
+];
+/* A qué sección del dock pertenece cada vista al sincronizar la rueda. */
+const WHEEL_OF={discover:'discover',juegos:'juegos',courses:'courses',mycourses:'courses',library:'courses',mine:'mine',lingo:'juegos',tiktok:'juegos',timerush:'juegos',wordrush:'juegos',meet:'discover',tutor:'discover',review:'mine',achievements:'mine',author:'courses',media:'courses'};
 const requestedView=new URLSearchParams(location.search).get('view');
 let remembered='';
 try{remembered=sessionStorage.getItem('kelo.academy.view')||''}catch{remembered=''}
@@ -61,11 +80,11 @@ const nav=$('#nav'),menu=$('#menu'),meBtn=$('#me'),bell=$('#bell'),bellDot=el('s
 bell.append(icon('bell',24),bellDot);bellDot.hidden=true;
 let wheelSync=false;
 const wheel=mountNavigationWheel(nav,{
-  items:SECTIONS,
+  items:WHEEL_SECTIONS,
   renderIcon:item=>icon(item.icon,26),
-  initialId:view,
+  initialId:WHEEL_OF[view]||'discover',
   onSelect:id=>{if(id===view)return;sfx('kelo.sfx.tap');wheelSync=true;navigated=true;show(id);wheelSync=false},
-  onReselect:()=>{scroller.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},
+  onReselect:id=>{if(view!==id){show(id);return}scroller.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},
 });
 const menuHead=el('div',undefined,'menu-head'),menuTools=el('div',undefined,'menu-tools');
 menuTools.append(el('p','Herramientas','ac-sec-sub'));
@@ -101,7 +120,7 @@ function show(name){
  }
  if(view==='lingo')kept.delete('discover');
  courseReturn=null;if(FLOW_OF[name])visit(FLOW_OF[name]);
- view=name;active=null;closeMenu();try{if(SECTIONS.some(item=>item.id===name))sessionStorage.setItem('kelo.academy.view',name)}catch{}render();if(!wheelSync&&SECTIONS.some(item=>item.id===name))wheel.setActive(name,{animate:true,silent:true})}
+ view=name;active=null;closeMenu();try{if(SECTIONS.some(item=>item.id===name))sessionStorage.setItem('kelo.academy.view',name)}catch{}render();if(!wheelSync&&SECTIONS.some(item=>item.id===name))wheel.setActive(WHEEL_OF[name]||'discover',{animate:true,silent:true})}
 let disposeCinema;
 function clear(){
  gmTok++;
@@ -272,10 +291,16 @@ function ratePhrase(id,known){
  if(next)openPhrase(next);else show('review');
 }
 
-function coursesView(state){coursesScreen(box,{courses,state,openCourse,openGanarMas})}
+function coursesView(state){
+ coursesScreen(box,{courses,state,openCourse,openGanarMas});
+ /* El Árbol es infraestructura de progresión compartida: también se entra
+    desde Aprender, sin duplicar progreso (lee la misma clave de Word Rush). */
+ const row=goRow('Árbol de conocimiento','Progreso compartido entre todos los juegos',()=>{location.href='../arbol-palabras/'});
+ box.append(block('Progreso','Lo que enciendes jugando, crece aquí.',listRows([row])));
+}
 function library(){libraryScreen(box,{onOpen:openLibraryReader})}
 function openLibraryReader(book){
- clear();view='library';markNav();wheel.setActive('library',{animate:false,silent:true});
+ clear();view='library';markNav();wheel.setActive('courses',{animate:false,silent:true});
  scroller.classList.add('knw-fill');
  const wrap=el('div',undefined,'knw-reader');
  const back=btn(undefined,()=>show('library'),'back-btn');
@@ -285,18 +310,66 @@ function openLibraryReader(book){
  frame.onload=()=>{try{const bar=frame.contentDocument?.querySelector('nav');if(bar)bar.hidden=true}catch{/* la página sigue usable con su propia cabecera */}};
  wrap.append(back,frame);box.append(wrap);top();
 }
-function timeRush(){mountGame('timerush','./time-rush/','TimeRush')}
-function wordRush(){mountGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word')}
-function keloTok(){mountGame('tiktok','./tiktok/?v=tok-15','KELO TikTok',' is-tiktok')}
+function juegosView(){juegosScreen(box,{show,enterTimeRush})}
+/* Entrada a Time Rush desde la pestaña Juegos, con modo elegido.
+   Time Rush y Berserker son el MISMO juego: Berserker y el Coliseo viven
+   detrás de su puerta real («Retar a un amigo») en la portada del juego.
+   Sin tocar el interior del juego: cuando el iframe ya cargó (mismo origen),
+   pulsamos esa puerta y, para Berserker, su tarjeta dentro del Coliseo.
+   Si la puerta no aparece (versión cacheada, otro origen), el estudiante
+   queda en la portada de Time Rush y puede tocarla a mano. */
+let trModeTimer=0;
+function enterTimeRush(modo='rush'){
+ show('timerush');
+ if(modo!=='berserker'&&modo!=='coliseo')return;
+ const frame=games.get('timerush')?.querySelector('iframe');
+ if(!frame)return;
+ clearInterval(trModeTimer);
+ let tries=0;
+ trModeTimer=setInterval(()=>{
+  tries++;
+  if(view!=='timerush'||!box.contains(frame)||tries>30){clearInterval(trModeTimer);return}
+  try{
+   const doc=frame.contentDocument;if(!doc)return;
+   const berserkCard=doc.querySelector('[data-act="berserker"]');
+   if(berserkCard){clearInterval(trModeTimer);if(modo==='berserker')berserkCard.click();return}
+   if(doc.querySelector('.pvp-overlay')){if(modo==='coliseo')clearInterval(trModeTimer);return}
+   doc.querySelector('#portadaRetar')?.click();
+  }catch{clearInterval(trModeTimer)}
+ },350);
+}
+function timeRush(){mountGame('timerush',gameSrc('./time-rush/'),'TimeRush')}
+function wordRush(){mountGame('wordrush',gameSrc('../word-rush/'),'WordRush',' is-word')}
+function keloTok(){mountGame('tiktok',gameSrc('./tiktok/'),'KELO TikTok',' is-tiktok')}
 const games=new Map();
+let keloSwBuild='';
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
+ if(e.data?.type!=='KELO_READY'||!e.data.commit)return;
+ keloSwBuild=e.data.commit;
+ for(const wrap of games.values()){
+  if(wrap.dataset.keloBuild===e.data.commit)continue;
+  const frame=wrap.querySelector('iframe');
+  if(!frame)continue;
+  if(box.contains(wrap))wrap.dataset.keloStale='1';
+  else{refreshGameFrame(frame,e.data.commit);wrap.dataset.keloBuild=e.data.commit}
+ }
+});
 function mountGame(id,src,title,extra=''){
  scroller.classList.add('knw-fill');
  if(!games.has(id))preloadGame(id,src,title,extra);
- box.append(games.get(id));
+ const wrap=games.get(id);
+ if(wrap.dataset.keloStale){
+  const frame=wrap.querySelector('iframe');
+  refreshGameFrame(frame,keloSwBuild||KELO_BUILD);
+  delete wrap.dataset.keloStale;
+  wrap.dataset.keloBuild=keloSwBuild||document.querySelector('meta[name=kelo-build]')?.content||'';
+ }
+ box.append(wrap);
 }
 function preloadGame(id,src,title,extra=''){
  if(games.has(id))return;
  const wrap=el('div',undefined,'knw-game');
+ wrap.dataset.keloBuild=document.querySelector('meta[name=kelo-build]')?.content||'';
  const veil=el('div','Abriendo…','knw-veil');
  const frame=el('iframe',undefined,'knw-frame'+extra);
  frame.src=src;frame.title=title;frame.allow='autoplay; camera; microphone; encrypted-media; picture-in-picture';
@@ -324,6 +397,7 @@ function render(){
  if(view==='lingo'){scroller.classList.add('knw-fill');lingoScreen(box,storage);}
  else if(view==='tiktok')keloTok();
  else if(view==='discover')discover(state);
+ else if(view==='juegos')juegosView();
  else if(view==='mycourses')myCourses(state);
  else if(view==='courses')coursesView(state);
  else if(view==='library')library();
@@ -334,7 +408,7 @@ function render(){
  else if(view==='achievements')achievementScreen(box,state,courses);
  else if(view==='author')authorScreen(box,storage);
  else if(view==='media')mediaScreen(box,storage);
- else if(view==='tutor')tutorScreen(box,courses,state);
+ else if(view==='tutor')tutorScreen(box,courses,state,undefined,undefined,{onStartLesson:plan=>openGanarMasDay(plan.firstLesson.day),onOpenTutor:()=>show('tutor')});
  else review(state,stats);
  top();
  seal(view);
@@ -462,7 +536,9 @@ courses=validateCatalog(original);
 if(requestedView==='ganar-mas')openGanarMas();
 else render();
 lockTabs(false);
-const warm=()=>{preloadGame('timerush','./time-rush/','TimeRush','');preloadGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word');preloadGame('tiktok','./tiktok/?v=tok-15','KELO TikTok',' is-tiktok')};
+/* Llamada de Kelffren (Rozum): automatica max. 1/dia, solo si no hay plan de hoy y el ajuste lo permite. */
+try{maybeAutoCall({onStartLesson:plan=>openGanarMasDay(plan.firstLesson.day),onOpenTutor:()=>show('tutor')})}catch{/* sin almacenamiento: no se llama */}
+const warm=()=>{preloadGame('timerush',gameSrc('./time-rush/'),'TimeRush','');preloadGame('wordrush',gameSrc('../word-rush/'),'WordRush',' is-word');preloadGame('tiktok',gameSrc('./tiktok/'),'KELO TikTok',' is-tiktok')};
 if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:700});
 else setTimeout(warm,300);
 (async()=>{

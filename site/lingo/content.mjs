@@ -662,6 +662,326 @@ export const CURRICULUM = [
       [['suspicious message', 'mensaje raro que huele a trampa', 'sas-PÍ-shos MÉ-sach'], ['fake link', 'enlace falso para robarte la cuenta', 'FÉIK LINK'], ['do not click', 'no toques eso, ni por curiosidad', 'du NOT KLIK'], ['official app', 'aplicación verdadera de la empresa', 'o-FÍ-shal AP'], ['free phone offer', 'oferta de teléfono gratis, casi siempre trampa', 'FRI FÓUN Ó-fer'], ['check the sender', 'revisar quién te mandó el mensaje', 'CHEK da SÉN-der'], ['report the message', 'avisar que ese mensaje es una trampa', 'ri-PÓRT da MÉ-sach'], ['delete the message', 'borrar el mensaje sin tocar nada', 'di-LÍT da MÉ-sach']], 
       [['Do not click that fake link', 'No toques ese enlace falso', 'du NOT KLIK dat FÉIK LINK'], ['This suspicious message looks fake today', 'Este mensaje raro se ve falso hoy', 'dis sas-PÍ-shos MÉ-sach LUKS FÉIK tu-DÉI'], ['I will open the official app myself', 'Yo mismo abriré la aplicación oficial', 'ai UIL ÓU-pen di o-FÍ-shal AP mai-SÉLF']]),
   ], 'B1'),
+  // Unidad 28 · B1: trabajo en equipo y reuniones simples, preparación invisible:
+  // LISTEN = ideas y tareas dichas en una reunión corta (B1 Preliminary);
+  // SELECT/ASSIST = leer notas, listas de tareas y mensajes del equipo;
+  // ORDER = reunión en orden (saludo, idea, tarea, fecha, cierre);
+  // SPEAK = dar tu idea y pedir tu parte clara hablando sin pena;
+  // WRITE = mensaje corto con tu tarea y tu fecha de entrega.
+  // Jefe-trampa (u28l4): todos dicen sí pero nadie anota quién hace qué
+  // -> pide escribir cada parte con nombre y fecha antes de cerrar.
+  U('u28', 'Unidad 28 · Trabajo en equipo', 'Trabaja con otros, di tu idea en la reunión y deja cada tarea clara', [
+    L('u28l1', 'Tu equipo de trabajo', 'En el trabajo, empieza el turno con tu equipo',
+      'Trabajas solo y terminas cansado y tarde. Di we work as a team: cada quien hace una parte y el trabajo sale más rápido para todos.',
+      [['work as a team', 'trabajar en equipo, cada quien ayuda', 'UORK as a TIM'], ['teammate', 'compañero de equipo, trabaja contigo', 'TIM-meit'], ['share the work', 'repartir el trabajo entre todos', 'SHÉAR da UORK'], ['take turns', 'turnarse, hoy tú y mañana yo', 'TÉIK TERNS'], ['help each other', 'ayudarse unos a otros', 'JELP ich Á-der'], ['clear role', 'parte clara, sabes qué te toca hacer', 'KLÍAR RÓUL'], ['fair share', 'parte justa, ni más ni menos que otros', 'FÉAR SHÉAR'], ['finish together', 'terminar juntos, nadie se queda solo', 'FÍ-nish tu-GUÉ-der']],
+      [['We work as a team every day', 'Trabajamos en equipo cada día', 'ui UORK as a TIM ÉV-ri DÉI'], ['Let us share the work fairly today', 'Repartamos el trabajo justo hoy', 'let AS SHÉAR da UORK FÉAR-li tu-DÉI'], ['My teammate helps me when I am busy', 'Mi compañero me ayuda cuando estoy ocupado', 'mai TIM-meit JELPS mi uen ai am BÍ-si']]),
+    L('u28l2', 'Reunión corta sin miedo', 'Una reunión corta antes de abrir la tienda',
+      'En la reunión hablan rápido y te quedas callado. Di can I ask a question: preguntar claro es mejor que salir sin entender tu tarea.',
+      [['weekly meeting', 'reunión de cada semana con tu equipo', 'UÍK-li MÍ-ting'], ['meeting notes', 'notas de la reunión, lo que se dijo', 'MÍ-ting NÓUTS'], ['any questions', '¿alguna pregunta?, momento de preguntar', 'É-ni KUÉS-chons'], ['speak up', 'hablar, decir tu idea sin pena', 'SPIK AP'], ['listen first', 'escuchar primero, antes de responder', 'LÍ-sen FÉRST'], ['good point', 'buen punto, buena idea de otro', 'GUD PÓINT'], ['let us start', 'empecemos, vamos a comenzar ya', 'let AS START'], ['on the same page', 'todos entienden lo mismo, sin duda', 'on da SÉIM PÉICH']],
+      [['Can I ask a question please', '¿Puedo hacer una pregunta por favor?', 'kan ai ASK a KUÉS-chon PLIS'], ['That is a good point thank you', 'Ese es un buen punto, gracias', 'dat is a GUD PÓINT ZANK YU'], ['Let us start the weekly meeting now', 'Empecemos la reunión semanal ahora', 'let AS START da UÍK-li MÍ-ting NÁU']]),
+    L('u28l3', 'Tu idea y tu tarea', 'Con tu equipo, repartiendo el trabajo del día',
+      'Tienes una idea buena pero no sabes decirla. Di I have an idea: di tu idea corta, tu razón y qué parte puedes hacer tú.',
+      [['I have an idea', 'tengo una idea, quiero decirla', 'ai JAV an ai-DÍ-a'], ['my part is', 'mi parte es, esto me toca a mí', 'mai PART is'], ['your part is', 'tu parte es, esto te toca a ti', 'yor PART is'], ['action plan', 'plan de acción, pasos para hacerlo', 'ÁK-shon PLAN'], ['who does what', 'quién hace qué, cada tarea con nombre', 'JU DAS JUAT'], ['finish date', 'fecha para terminar, día de entrega', 'FÍ-nish DÉIT'], ['check in later', 'revisar después cómo va el trabajo', 'CHEK in LÉI-ter'], ['deliver on time', 'entregar a tiempo, sin llegar tarde', 'di-LÍ-ver on TÁIM']],
+      [['I have an idea for our team', 'Tengo una idea para nuestro equipo', 'ai JAV an ai-DÍ-a for ÁU-er TIM'], ['My part is ready for Friday', 'Mi parte está lista para el viernes', 'mai PART is RÉ-di for FRÁI-dei'], ['We will deliver on time together', 'Entregaremos a tiempo juntos', 'ui UIL di-LÍ-ver on TÁIM tu-GUÉ-der']]),
+    L('u28l4', 'Que quede por escrito', 'Al final de la reunión, todos dicen que sí',
+      'Todos dicen sí, pero nadie anota quién hace qué y luego te culpan a ti. Di let us write it down: nombre, tarea y fecha antes de cerrar.',
+      [['write it down', 'escribirlo, dejarlo anotado claro', 'RÁIT it DÁUN'], ['extra work', 'trabajo extra, más de tu parte justa', 'ÉX-tra UORK'], ['take credit', 'llevarse el crédito de tu idea', 'TÉIK KRÉ-dit'], ['not my fault', 'no es mi culpa, yo no lo hice', 'NOT mai FOLT'], ['clear agreement', 'acuerdo claro, todos saben su parte', 'KLÍAR a-GRÍ-ment'], ['say it clearly', 'decirlo claro, sin vueltas ni duda', 'SÉI it KLÍAR-li'], ['respect my time', 'respeta mi tiempo, no me cargues de más', 'ri-SPÉKT mai TÁIM'], ['in writing please', 'por escrito por favor, en papel o mensaje', 'in RÁI-ting PLIS']],
+      [['Let us write it down before we leave', 'Escribámoslo antes de irnos', 'let AS RÁIT it DÁUN bi-FOR ui LIV'], ['Please respect my time this week', 'Por favor respeta mi tiempo esta semana', 'PLIS ri-SPÉKT mai TÁIM dis UÍK'], ['I need a clear agreement in writing please', 'Necesito un acuerdo claro por escrito por favor', 'ai NID a KLÍAR a-GRÍ-ment in RÁI-ting PLIS']]),
+  ], 'B1'),
+  // Unidad 29 · B1: negociar sin pelear, preparación invisible:
+  // LISTEN = precios, ofertas y cambios de idea al final (B1 Preliminary);
+  // SELECT/ASSIST = leer precios, ofertas y mensajes de trabajo;
+  // ORDER = negociar en orden (precio, razón, oferta, acuerdo);
+  // SPEAK = pedir mejor precio o mejor pago hablando sin pelear;
+  // WRITE = mensaje corto con tu oferta y tu fecha para decidir.
+  // Jefe-trampa (u29l4): «hoy o lo pierdes» con cargo escondido
+  // -> precio por escrito, decide mañana y vete calmado sin pelear.
+  U('u29', 'Unidad 29 · Negociar sin pelear', 'Pide mejor precio y mejor pago con calma, sin gritar y sin perder', [
+    L('u29l1', 'Precio justo sin pelear', 'En una tienda, mirando una mesa para tu casa',
+      'La mesa te gusta, pero el precio te duele en el bolsillo. Di can you lower the price: pide un poco menos con calma y busca un punto justo para los dos.',
+      [['meet in the middle', 'quedar en el medio, mitad y mitad', 'MIT in da MÍ-dol'], ['fair price', 'precio justo, bueno para los dos', 'FÉAR PRÁIS'], ['best offer', 'tu mejor oferta, lo más que puedes dar', 'BEST Ó-fer'], ['lower the price', 'bajar el precio un poco', 'LÓU-er da PRÁIS'], ['too high for me', 'muy alto para mí, no me alcanza', 'TU JÁI for MI'], ['good deal', 'buen trato, ganas tú y gana el otro', 'GUD DIL'], ['final offer', 'oferta final, ya no puedes dar más', 'FÁI-nal Ó-fer'], ['split the difference', 'partir la diferencia entre los dos', 'SPLIT da DÍ-fe-rens']],
+      [['Can you lower the price a little?', '¿Puedes bajar el precio un poco?', 'kan yu LÓU-er da PRÁIS a LÍ-tol'], ['That is a fair price for both of us', 'Ese es un precio justo para los dos', 'dat is a FÉAR PRÁIS for BÓUZ ov AS'], ['Let us meet in the middle today', 'Quedemos en el medio hoy', 'let AS MIT in da MÍ-dol tu-DÉI']]),
+    L('u29l2', 'Descuento y entrega', 'Comprando una nevera para tu apartamento',
+      'La nevera cuesta mucho y llevarla a casa cuesta más. Di ask for a discount: pide descuento o entrega gratis antes de pagar, con una sonrisa.',
+      [['ask for a discount', 'pedir un descuento, pagar menos', 'ASK for a DÍS-kaunt'], ['free delivery', 'entrega gratis a tu casa', 'FRI di-LÍ-ve-ri'], ['included in the price', 'incluido en el precio, ya va dentro', 'in-KLÚ-ded in da PRÁIS'], ['pay half today', 'pagar la mitad hoy y el resto después', 'PÉI JAF tu-DÉI'], ['counter offer', 'tu oferta de vuelta, respondes con otro precio', 'KÁUN-ter Ó-fer'], ['trade something', 'cambiar una cosa por otra sin dinero', 'TRÉID SÁM-zing'], ['bulk discount', 'descuento por comprar mucho junto', 'BOLK DÍS-kaunt'], ['price match', 'igualar el precio de otra tienda', 'PRÁIS MACH']],
+      [['Can I ask for a discount today?', '¿Puedo pedir un descuento hoy?', 'kan ai ASK for a DÍS-kaunt tu-DÉI'], ['Free delivery would help my family a lot', 'La entrega gratis ayudaría mucho a mi familia', 'FRI di-LÍ-ve-ri UUD JELP mai FÁ-mi-li a LOT'], ['I can pay half today by card', 'Puedo pagar la mitad hoy con tarjeta', 'ai kan PÉI JAF tu-DÉI bai KARD']]),
+    L('u29l3', 'Pide mejor pago', 'Con tu jefe, después de un mes de buen trabajo',
+      'Trabajas bien y llegas temprano, pero tu pago sigue igual. Di I would like to raise my pay: pide con calma, con ejemplos de tu buen trabajo.',
+      [['raise my pay', 'subir mi pago, ganar un poco más', 'RÉIS mai PÉI'], ['more hours', 'más horas de trabajo cada semana', 'MOR ÁU-ers'], ['better schedule', 'mejor horario para tu vida y tu familia', 'BÉ-ter SKÉ-yul'], ['prove my value', 'mostrar tu valor con hechos, no con gritos', 'PRUV mai VÁ-liu'], ['calm voice', 'voz calmada, sin gritar ni pelear', 'KAM VÓIS'], ['win for both', 'ganan los dos, nadie pierde en el trato', 'UIN for BÓUZ'], ['respectful no', 'decir que no con respeto, sin pelear', 'ri-SPÉKT-ful NÓU'], ['shake hands on it', 'darse la mano y cerrar el trato', 'SHÉIK JANDS on IT']],
+      [['I would like to raise my pay soon', 'Quisiera subir mi pago pronto', 'ai UUD LÁIK tu RÉIS mai PÉI SUN'], ['I work hard and help every customer', 'Trabajo fuerte y ayudo a cada cliente', 'ai UORK JARD and JELP ÉV-ri KÁS-to-mer'], ['Can we find a win for both sides?', '¿Podemos hallar algo bueno para los dos?', 'kan ui FÁIND a UIN for BÓUZ SÁIDS']]),
+    L('u29l4', 'Hoy o lo pierdes', 'En una tienda, te apuran a decidir ya mismo',
+      'Te dicen hoy o lo pierdes y hay un cargo escondido en el papel. Di I will decide tomorrow: pide el precio por escrito y vete calmado, sin pelear.',
+      [['walk away calmly', 'irte calmado, sin pelear ni gritar', 'UOK a-UÉI KÁM-li'], ['take it or leave it', 'lo tomas o lo dejas, sin negociar nada', 'TÉIK it or LIV it'], ['hidden extra charge', 'cargo extra escondido que no te dijeron', 'JÍ-den ÉX-tra CHARCH'], ['written price quote', 'precio por escrito, en papel o mensaje', 'RÍ-ten PRÁIS KUÓUT'], ['decide tomorrow', 'decidir mañana con la cabeza fría', 'di-SÁID tu-MÓ-rou'], ['listen to the other side', 'escuchar al otro antes de responder', 'LÍ-sen tu di Á-der SÁID'], ['no hard feelings', 'sin rencor, seguimos bien aunque digas no', 'NÓU JARD FÍ-lings'], ['long term customer', 'cliente de mucho tiempo, de confianza', 'LONG TERM KÁS-to-mer']],
+      [['I can walk away calmly today', 'Puedo irme calmado hoy', 'ai kan UOK a-UÉI KÁM-li tu-DÉI'], ['Please give me a written price quote', 'Por favor dame el precio por escrito', 'PLIS GIV mi a RÍ-ten PRÁIS KUÓUT'], ['I will decide tomorrow with no hard feelings', 'Decidiré mañana sin rencor', 'ai UIL di-SÁID tu-MÓ-rou uiz NÓU JARD FÍ-lings']]),
+  ], 'B1'),
+  // Unidad 30 · B1: salud con detalle, preparación invisible:
+  // LISTEN = síntomas, costos y avisos de la clínica (B1 Preliminary);
+  // SELECT/ASSIST = leer etiquetas, costos de seguro y consejos de salud;
+  // ORDER = contar tu salud en orden (qué, desde cuándo, si va a peor);
+  // SPEAK = explicar síntomas, seguro y hábitos hablando con calma;
+  // WRITE = mensaje corto a la clínica con tu síntoma y tu pregunta.
+  // Jefe-trampa (u30l4): cura milagrosa en redes sin doctor ni receta
+  // -> pregunta a tu doctor primero, ninguna promesa vale tu salud.
+  U('u30', 'Unidad 30 · Salud con detalle', 'Cuenta qué sientes, entiende tu seguro y cuídate sin caer en curas falsas', [
+    L('u30l1', 'Cuenta qué sientes', 'En la clínica, contando desde cuándo te sientes mal',
+      'Te duele la barriga y respiras corto desde anoche. Di I feel worse today: di qué sientes, desde cuándo y si va a peor, en ese orden simple.',
+      [['short of breath', 'respirar corto, te falta el aire', 'SHORT ov BREZ'], ['high fever', 'fiebre alta, cuerpo muy caliente', 'JÁI FÍ-ver'], ['throw up', 'vomitar, devolver la comida', 'ZRÓU AP'], ['feel worse', 'sentirte peor que antes', 'FIL UORS'], ['get better', 'mejorar, sentirte mejor poco a poco', 'GET BÉ-ter'], ['breathing trouble', 'problema para respirar bien', 'BRÍ-ding TRÁ-bol'], ['stomach pain', 'dolor de barriga o estómago', 'STÁ-mak PÉIN'], ['pain gets worse', 'el dolor se pone peor', 'PÉIN GETS UORS']],
+      [['I feel worse today than yesterday', 'Me siento peor hoy que ayer', 'ai FIL UORS tu-DÉI dan YÉS-ter-dei'], ['My stomach pain started last night', 'Mi dolor de barriga empezó anoche', 'mai STÁ-mak PÉIN STÁR-ted LAST NÁIT'], ['Please check my breathing trouble now', 'Por favor revisa mi problema para respirar ahora', 'PLIS CHEK mai BRÍ-ding TRÁ-bol NÁU']]),
+    L('u30l2', 'Tu seguro y tu bolsillo', 'En la clínica, preguntando cuánto pagas hoy',
+      'La clínica acepta tu seguro, pero igual pagas algo hoy. Di is it covered by insurance: pregunta qué cubre y cuánto sale de tu bolsillo.',
+      [['health insurance', 'seguro de salud, ayuda a pagar la clínica', 'JELZ in-SHÚ-rans'], ['deductible', 'lo que pagas tú antes de que ayude el seguro', 'di-DÁK-ti-bol'], ['covered by insurance', 'cubierto por el seguro, lo paga el seguro', 'KÁ-verd bai in-SHÚ-rans'], ['out of pocket', 'de tu bolsillo, dinero tuyo directo', 'ÁUT ov PÓ-ket'], ['generic medicine', 'medicina igual pero más barata, sin marca', 'ye-NÉ-rik MÉ-di-sin'], ['pay at the visit', 'pagar en la visita, ese mismo día', 'PÉI at da VÍ-sit'], ['same day clinic', 'clínica que te atiende hoy mismo', 'SÉIM DÉI KLÍ-nik'], ['emergency room', 'sala de emergencias del hospital', 'i-MÉR-yen-si RUM']],
+      [['Is it covered by my insurance?', '¿Lo cubre mi seguro?', 'is it KÁ-verd bai mai in-SHÚ-rans'], ['How much do I pay today?', '¿Cuánto pago yo hoy?', 'JÁU MACH du ai PÉI tu-DÉI'], ['Generic medicine costs less money', 'La medicina genérica cuesta menos dinero', 'ye-NÉ-rik MÉ-di-sin KOSTS LES MÁ-ni']]),
+    L('u30l3', 'Hábitos que te cuidan', 'En casa, armando tu rutina de la semana',
+      'Dormir poco y comer apurado te pasa factura. Di I walk every day: agua, caminar y dormir bien son medicina gratis de todos los días.',
+      [['annual checkup', 'chequeo de cada año con tu doctor', 'Á-niu-al CHEK-ap'], ['vaccine', 'vacuna, te protege antes de enfermar', 'vak-SÍN'], ['blood sugar', 'azúcar en la sangre', 'BLAD SHÚ-gar'], ['healthy habits', 'hábitos sanos de todos los días', 'JÉL-zi JÁ-bits'], ['drink more water', 'tomar más agua cada día', 'DRINK MOR UÓ-ter'], ['walk every day', 'caminar todos los días un rato', 'UOK ÉV-ri DÉI'], ['sleep eight hours', 'dormir ocho horas cada noche', 'SLIP ÉIT ÁU-ers'], ['quit smoking', 'dejar de fumar para siempre', 'KUIT SMÓU-king']],
+      [['I walk every day after dinner', 'Camino todos los días después de cenar', 'ai UOK ÉV-ri DÉI ÁF-ter DÍ-ner'], ['My annual checkup is next week', 'Mi chequeo anual es la próxima semana', 'mai Á-niu-al CHEK-ap is NEXT UÍK'], ['Healthy habits help my blood sugar', 'Los hábitos sanos ayudan a mi azúcar en la sangre', 'JÉL-zi JÁ-bits JELP mai BLAD SHÚ-gar']]),
+    L('u30l4', 'Cura milagrosa en redes', 'En tu teléfono, un video promete curarte en tres días',
+      'Un video promete curarte en tres días sin doctor. Di I will ask my doctor first: ninguna cura milagrosa vale tu salud ni tu dinero.',
+      [['miracle cure', 'cura milagrosa, promesa demasiado buena', 'MÍ-ra-kol KIUR'], ['no prescription needed', 'sin receta, dicen que no hace falta doctor', 'NÓU pres-KRÍP-shon NÍ-ded'], ['natural remedy', 'remedio natural, de plantas o casa', 'NÁ-chu-ral RÉ-me-di'], ['ask your doctor first', 'pregunta a tu doctor primero', 'ASK yor DÓK-tor FÉRST'], ['second opinion', 'segunda opinión, otro doctor que revisa', 'SÉ-kond o-PÍ-nion'], ['treatment plan', 'plan de cuidado paso a paso', 'TRÍT-ment PLAN'], ['recover slowly', 'recuperarte despacio, sin apuro', 'ri-KÁ-ver SLÓU-li'], ['warning signs', 'señales de aviso de que algo va mal', 'UÓR-ning SÁINS']],
+      [['I will ask my doctor first', 'Preguntaré a mi doctor primero', 'ai UIL ASK mai DÓK-tor FÉRST'], ['A miracle cure sounds too easy', 'Una cura milagrosa suena demasiado fácil', 'a MÍ-ra-kol KIUR SÁUNDS TU Í-si'], ['Please explain my treatment plan clearly', 'Por favor explica mi plan de cuidado con claridad', 'PLIS ex-PLÉIN mai TRÍT-ment PLAN KLÍAR-li']]),
+  ], 'B1'),
+  // Unidad 31 · B1: noticias y opinar con calma, preparación invisible:
+  // LISTEN = titulares, clima y tráfico dichos rápido (B1 Preliminary);
+  // SELECT/ASSIST = leer titulares y separar hecho de opinión;
+  // ORDER = noticia en orden (qué pasó, dónde, fuente, qué sigue);
+  // SPEAK = opinar con razón y ejemplo sin pelear;
+  // WRITE = mensaje corto con tu opinión y tu razón.
+  // Jefe-trampa (u31l4): titular que grita con foto vieja como si fuera hoy
+  // -> revisa fecha y fuente antes de compartirlo o enojarte.
+  U('u31', 'Unidad 31 · Noticias con calma', 'Entiende qué pasó, separa hecho de opinión y opina sin pelear', [
+    L('u31l1', 'Qué pasó hoy', 'En el subway, todos miran la alerta del teléfono',
+      'Suena una alerta en tu teléfono y todos miran. Di what happened today: primero el titular, luego dónde fue y si te toca a ti hoy.',
+      [['breaking news', 'noticia de ahora mismo, acaba de pasar', 'BRÉI-king NIUS'], ['headline', 'titular, la línea grande de la noticia', 'JED-láin'], ['local news', 'noticias de tu barrio y tu ciudad', 'LÓU-kal NIUS'], ['weather report', 'aviso del clima de hoy y mañana', 'UÉ-der ri-PÓRT'], ['traffic update', 'aviso nuevo del tráfico en la calle', 'TRÁ-fik AP-déit'], ['news source', 'de dónde sale la noticia, quién la cuenta', 'NIUS SORS'], ['main point', 'la idea grande, lo más importante', 'MÉIN PÓINT'], ['update later', 'más datos después, todavía falta saber', 'AP-déit LÉI-ter']],
+      [['The breaking news is about our street', 'La noticia de ahora es de nuestra calle', 'da BRÉI-king NIUS is a-BÁUT ÁU-er STRIT'], ['The headline says the train is late', 'El titular dice que el tren va tarde', 'da JED-láin SES da TRÉIN is LÉIT'], ['Please check the traffic update before work', 'Por favor revisa el aviso del tráfico antes del trabajo', 'PLIS CHEK da TRÁ-fik AP-déit bi-FOR UORK']]),
+    L('u31l2', 'Hecho u opinión', 'En la barbería, un vecino cuenta lo que oyó',
+      'Un vecino dice que cerrarán tu calle, pero nadie sabe. Di is that a fact: un hecho se puede probar, una opinión es solo lo que alguien piensa.',
+      [['fact', 'hecho, algo que se puede probar', 'FAKT'], ['opinion', 'opinión, lo que una persona piensa', 'o-PÍ-nion'], ['evidence', 'prueba clara de que algo pasó', 'É-vi-dens'], ['witness', 'testigo, persona que lo vio con sus ojos', 'UÍT-nes'], ['according to', 'según, como dice esa persona o papel', 'a-KÓR-ding TU'], ['report says', 'el reporte dice, eso cuenta el papel', 'ri-PÓRT SES'], ['still unknown', 'todavía no se sabe, falta el dato', 'STIL an-NÓUN'], ['reliable source', 'fuente de confianza, casi siempre dice la verdad', 'ri-LÁI-a-bol SORS']],
+      [['Is that a fact or an opinion?', '¿Eso es un hecho o una opinión?', 'is DAT a FAKT or an o-PÍ-nion'], ['The witness saw everything last night', 'El testigo vio todo anoche', 'da UÍT-nes SO ÉV-ri-zing LAST NÁIT'], ['We need evidence before we decide', 'Necesitamos pruebas antes de decidir', 'ui NID É-vi-dens bi-FOR ui di-SÁID']]),
+    L('u31l3', 'Opina con calma', 'En la mesa, tu familia habla de la noticia',
+      'En la mesa, tu familia piensa distinto de la noticia. Di in my view: di tu idea con voz suave, tu razón y escucha al otro sin pelear.',
+      [['in my view', 'en mi opinión, como yo lo veo', 'in mai VIU'], ['I agree with you', 'estoy de acuerdo contigo', 'ai a-GRÍ uiz YU'], ['respect your view', 'respeto tu idea aunque piense distinto', 'ri-SPÉKT yor VIU'], ['both sides', 'los dos lados, las dos ideas', 'BÓUZ SÁIDS'], ['calm debate', 'hablar de ideas sin gritar ni pelear', 'KAM di-BÉIT'], ['change my mind', 'cambiar de idea al oír algo nuevo', 'CHÉINCH mai MÁIND'], ['soft voice', 'voz suave y calmada, sin gritos', 'SOFT VÓIS'], ['agree to disagree', 'quedar bien aunque piensen distinto', 'a-GRÍ tu dis-a-GRÍ']],
+      [['In my view, rent is too high here', 'En mi opinión, la renta está muy alta aquí', 'in mai VIU, RENT is TU JÁI JÍAR'], ['I respect your view very much', 'Respeto mucho tu idea', 'ai ri-SPÉKT yor VIU VÉ-ri MACH'], ['Let us listen to both sides calmly', 'Escuchemos los dos lados con calma', 'let AS LÍ-sen tu BÓUZ SÁIDS KÁM-li']]),
+    L('u31l4', 'Titular que grita', 'En tu teléfono, una foto vieja parece de hoy',
+      'Un titular grita con una foto vieja como si fuera de hoy. Di check the date: revisa fecha y fuente antes de compartirlo o enojarte.',
+      [['scary headline', 'titular que asusta para que toques rápido', 'SKÉ-ri JED-láin'], ['click bait', 'trampa para que toques, promete mucho y da poco', 'KLIK BÉIT'], ['old photo', 'foto vieja, no es de hoy', 'ÓULD FÓU-tou'], ['check the date', 'revisar la fecha antes de creer', 'CHEK da DÉIT'], ['read the full story', 'leer toda la historia, no solo el titular', 'RID da FUL STÓ-ri'], ['before you share', 'antes de compartirlo con otros', 'bi-FOR yu SHÉAR'], ['think before you post', 'pensar antes de publicarlo en redes', 'ZINK bi-FOR yu PÓUST'], ['fake news', 'noticia falsa, inventada para engañar', 'FÉIK NIUS']],
+      [['Check the date before you share it', 'Revisa la fecha antes de compartirlo', 'CHEK da DÉIT bi-FOR yu SHÉAR IT'], ['That old photo is not from today', 'Esa foto vieja no es de hoy', 'DAT ÓULD FÓU-tou is NOT from tu-DÉI'], ['I will read the full story first', 'Leeré toda la historia primero', 'ai UIL RID da FUL STÓ-ri FÉRST']]),
+  ], 'B1'),
+  // Unidad 32 · B1: habla de ti sin miedo, CIERRE B1, preparación invisible:
+  // LISTEN = preguntas sobre tu vida y tus planes (B1 Preliminary);
+  // SELECT/ASSIST = leer perfiles cortos y mensajes sobre metas;
+  // ORDER = tu historia en orden (de dónde, qué haces, qué sueñas);
+  // SPEAK = contar quién eres en un minuto hablando sin pena;
+  // WRITE = mensaje corto con tu historia, tu fuerza y tu meta.
+  // Jefe-trampa (u32l4): alguien se burla de tu acento para callarte
+  // -> habla igual, pide que te escuchen despacio, tu acento es tu historia.
+  U('u32', 'Unidad 32 · Habla de ti sin miedo', 'Cuenta tu historia, di lo que sabes hacer y tu sueño, sin pena por tu acento', [
+    L('u32l1', 'Tu historia en un minuto', 'En una clase, te toca presentarte frente a todos',
+      'Te preguntan quién eres y la mente se te queda en blanco. Di I grew up in: de dónde vienes, dónde vives hoy y una cosa que te da orgullo.',
+      [['grew up in', 'crecí en, ahí fue mi niñez', 'GRU AP IN'], ['hometown', 'tu pueblo o ciudad de origen', 'JÓUM-táun'], ['childhood', 'tu niñez, cuando eras pequeño', 'CHÁILD-jud'], ['moved here', 'me mudé aquí, llegué a vivir aquí', 'MUVD JÍAR'], ['proud of my roots', 'orgulloso de mis raíces y mi gente', 'PRÁUD ov mai RUTS'], ['my journey', 'mi camino, todo lo que he vivido', 'mai YÉR-ni'], ['back home', 'allá en mi tierra, donde nací', 'BAK JÓUM'], ['now I live in', 'ahora vivo en, mi casa de hoy', 'NÁU ai LIV IN']],
+      [['I grew up in a small town', 'Crecí en un pueblo pequeño', 'ai GRU AP in a SMOL TÁUN'], ['I moved here five years ago', 'Me mudé aquí hace cinco años', 'ai MUVD JÍAR FÁIV YÍARS a-GÓU'], ['I am proud of my roots', 'Estoy orgulloso de mis raíces', 'ai am PRÁUD ov mai RUTS']]),
+    L('u32l2', 'Lo que sabes hacer', 'Con un jefe nuevo, contando por qué eres bueno',
+      'Sabes trabajar bien, pero no sabes decirlo en inglés. Di I am good at: una cosa que haces bien, un ejemplo real y listo.',
+      [['good at fixing things', 'bueno arreglando cosas con las manos', 'GUD at FÍX-ing ZINGS'], ['hardworking', 'trabajador, no le huyes al trabajo', 'JARD-uór-king'], ['reliable worker', 'trabajador de confianza, siempre cumples', 'ri-LÁI-a-bol UÓR-ker'], ['ready to learn', 'listo para aprender cosas nuevas', 'RÉ-di tu LERN'], ['work with my hands', 'trabajar con mis manos, hacer y arreglar', 'UORK uiz mai JANDS'], ['solve problems fast', 'resolver problemas rápido y con calma', 'SOLV PRÓ-blems FAST'], ['people trust me', 'la gente confía en mí', 'PÍ-pol TRAST MI'], ['years of experience', 'años de experiencia haciendo ese trabajo', 'YÍARS ov ex-PÍ-riens']],
+      [['I am good at fixing things', 'Soy bueno arreglando cosas', 'ai am GUD at FÍX-ing ZINGS'], ['People trust me at work every day', 'La gente confía en mí en el trabajo cada día', 'PÍ-pol TRAST mi at UORK ÉV-ri DÉI'], ['I am ready to learn new skills', 'Estoy listo para aprender cosas nuevas', 'ai am RÉ-di tu LERN NIU SKILS']]),
+    L('u32l3', 'Tu sueño y tu plan', 'En la mesa, hablando de lo que quieres lograr',
+      'Sueñas con tu negocio, pero suena muy lejos. Di my dream is: tu sueño grande y un paso pequeño que harás esta misma semana.',
+      [['dream job', 'trabajo de tus sueños, el que quieres', 'DRIM YOB'], ['open my own business', 'abrir mi propio negocio, ser mi jefe', 'ÓU-pen mai ÓUN BÍS-nes'], ['in five years', 'en cinco años, mirando hacia adelante', 'in FÁIV YÍARS'], ['small step today', 'paso pequeño hoy, sin esperar mañana', 'SMOL STEP tu-DÉI'], ['study every night', 'estudiar cada noche un rato', 'STÁ-di ÉV-ri NÁIT'], ['help my family', 'ayudar a mi familia a salir adelante', 'JELP mai FÁ-mi-li'], ['never give up', 'nunca rendirte, seguir aunque cueste', 'NÉ-ver GIV AP'], ['future plans', 'planes para tu futuro, lo que viene', 'FIÚ-cher PLANS']],
+      [['My dream job is my own business', 'Mi trabajo soñado es mi propio negocio', 'mai DRIM YOB is mai ÓUN BÍS-nes'], ['I study every night after work', 'Estudio cada noche después del trabajo', 'ai STÁ-di ÉV-ri NÁIT ÁF-ter UORK'], ['In five years I will help my family more', 'En cinco años ayudaré más a mi familia', 'in FÁIV YÍARS ai UIL JELP mai FÁ-mi-li MOR']]),
+    L('u32l4', 'Tu acento es tu historia', 'Alguien se ríe de cómo suenas al hablar',
+      'Alguien se burla de tu acento y quieres callarte. Di I will speak anyway: tu acento cuenta tu historia y tu voz vale igual que todas.',
+      [['my accent', 'mi acento, cómo suena mi voz al hablar', 'mai ÁK-sent'], ['make fun of me', 'burlarse de mí, reírse de cómo hablo', 'MÉIK FAN ov MI'], ['speak anyway', 'hablar igual, aunque te dé pena', 'SPIK É-ni-uei'], ['still learning English', 'todavía aprendiendo inglés, paso a paso', 'STIL LÉR-ning ÍN-glish'], ['my voice matters', 'mi voz importa, lo que digo vale', 'mai VÓIS MÁ-ters'], ['say it slowly please', 'dilo despacio por favor, así entiendo', 'SÉI it SLÓU-li PLIS'], ['not ashamed', 'sin vergüenza, con la frente en alto', 'NOT a-SHÉIMD'], ['brave voice', 'voz valiente, hablas aunque tiemble', 'BRÉIV VÓIS']],
+      [['I will speak anyway today', 'Hablaré igual hoy', 'ai UIL SPIK É-ni-uei tu-DÉI'], ['I am still learning English every day', 'Todavía estoy aprendiendo inglés cada día', 'ai am STIL LÉR-ning ÍN-glish ÉV-ri DÉI'], ['My voice matters in this city', 'Mi voz importa en esta ciudad', 'mai VÓIS MÁ-ters in dis SÍ-ti']]),
+  ], 'B1'),
+  // Unidad 33 · B2: reuniones de trabajo, preparación invisible:
+  // LISTEN = agenda, avances y cambios de idea al final de la reunión (B2 First);
+  // SELECT/ASSIST/FILL = leer agenda, reporte largo y huecos de Use of English
+  // (hueco abierto, familia de palabra, decir lo mismo de otra forma: JUGABLES desde ciclo 32, tipos OPEN_CLOZE/WORD_FORM/TRANSFORM + READ_LONG);
+  // ORDER = decisión en orden (tema, opciones, voto, dueño, fecha);
+  // SPEAK = comparar 2 fotos 1 min (solo vs equipo) con razón y ejemplo;
+  // WRITE = resumen de reunión 140-190 palabras en el portafolio (examen de unidad).
+  // Densidad B2: familias NUEVAS MEDIDAS en el contenido por measuredVocabulary()
+  // (nada de raíz+familia sin practicar: lo que no se ve en palabras/frases no cuenta).
+  // Jefe-trampa (u33l4): reunión larga sin notas donde todos dicen sí callados
+  // -> cierra con decisión por escrito, dueño y fecha, y confirma por correo.
+  U('u33', 'Unidad 33 · Reuniones de trabajo', 'Abre la reunión, cuenta avances y atrasos, decide en equipo y cierra con todo por escrito', [
+    L('u33l1', 'Abre la reunión', 'Sala de reuniones, lunes 9:00 a. m.',
+      'En el trabajo te llaman a una reunión y no sabes ni el tema. Di please check the agenda: mira la lista de temas antes, lleva papel y di tu idea sin pena.',
+      [['agenda', 'la lista de temas de hoy', 'a-YÉN-da'], ['chair the meeting', 'llevar la reunión, dar la palabra', 'CHÉAR da MÍ-ting'], ['attend the meeting', 'ir a la reunión, estar ahí', 'a-TÉND da MÍ-ting'], ['note down key points', 'anotar los puntos clave en papel', 'NÓUT DÁUN KI PÓINTS'], ['voice your idea', 'decir tu idea en voz alta', 'VÓIS yor ai-DÍ-a'], ['turn to speak', 'tu turno de hablar', 'TERN tu SPIK'], ['meeting room', 'sala de reuniones', 'MÍ-ting RUM'], ['raise a question', 'hacer una pregunta en la reunión', 'RÉIS a KUÉS-chon'], ['participant', 'persona que está en la reunión', 'par-TÍ-si-pant'], ['meeting host', 'quien invita y abre la reunión', 'MÍ-ting JÓUST'], ['send an invitation', 'mandar la invitación a todos', 'SEND an in-vi-TÉI-shon'], ['schedule a meeting', 'poner día y hora a la reunión', 'SKÉ-yul a MÍ-ting'], ['reschedule the meeting', 'cambiar la reunión a otro día', 'ri-SKÉ-yul da MÍ-ting'], ['postpone the meeting', 'pasar la reunión para después', 'pous-PÓUN da MÍ-ting'], ['start on time', 'empezar a la hora exacta', 'START on TÁIM'], ['finish on time', 'terminar a la hora exacta', 'FÍ-nish on TÁIM'], ['break the ice', 'romper el hielo, empezar suave', 'BRÉIK di ÁIS'], ['welcome everyone', 'dar la bienvenida a todos', 'UÉL-kom ÉV-ri-uan'], ['main topic', 'el tema grande de hoy', 'MÉIN TÓ-pik'], ['side topic', 'tema chico, no es el grande', 'SÁID TÓ-pik'], ['question time', 'rato para preguntas al final', 'KUÉS-chon TÁIM'], ['raise your hand', 'levantar la mano para hablar', 'RÉIS yor JAND'], ['listen carefully', 'escuchar con atención, sin teléfono', 'LÍ-sen KÉAR-fu-li'], ['take turns talking', 'hablar por turnos, uno por vez', 'TÉIK TERNS TÓ-king'], ['wrap up the meeting', 'cerrar la reunión con lo acordado', 'RAP AP da MÍ-ting'], ['short summary', 'resumen corto de lo hablado', 'SHORT SÁ-ma-ri'], ['next meeting date', 'fecha de la próxima reunión', 'NEXT MÍ-ting DÉIT'], ['follow up later', 'dar seguimiento después', 'FÁ-lou AP LÉI-ter'], ['send the agenda', 'mandar la lista de temas antes', 'SEND di a-YÉN-da'], ['quiet participant', 'persona callada que escucha todo', 'KUÁI-et par-TÍ-si-pant'], ['loud voice', 'voz fuerte que se oye lejos', 'LÁUD VÓIS'], ['clear voice', 'voz clara que se entiende bien', 'KLÍAR VÓIS'], ['facilitator', 'la persona que ayuda a que la reunión fluya', 'fa-SÍ-li-tei-tor'], ['briefing', 'reunión corta para contar lo importante antes', 'BRÍ-fing'], ['attendance', 'quién vino y quién faltó, la lista de presentes', 'a-TÉN-dans'], ['punctual', 'que llega a la hora exacta, sin tardar', 'PÁNK-chu-al'], ['outline', 'el dibujo simple del plan, los puntos grandes', 'ÁUT-láin'], ['objective', 'la meta clara de la reunión de hoy', 'ob-YÉK-tiv'], ['timeframe', 'el rato o los días que tienes para terminar', 'TÁIM-fréim'], ['introductions', 'cuando cada uno dice su nombre y su trabajo', 'in-tro-DÁK-shons']],
+      [['Please check the agenda before we start', 'Por favor revisa la lista de temas antes de empezar', 'PLIS CHEK di a-YÉN-da bi-FOR ui START'], ['Welcome everyone, today we have three topics and one decision', 'Bienvenidos todos, hoy tenemos tres temas y una decisión', 'UÉL-kom ÉV-ri-uan, tu-DÉI ui JAV zri TÓ-piks and uan di-SÍ-shon'], ['Can you speak up a little, please?', '¿Puedes hablar un poco más fuerte, por favor?', 'kan yu SPIK AP a LÍ-tol, PLIS']]),
+    L('u33l2', 'Avances y atrasos', 'Tu jefe pregunta cómo va el proyecto',
+      'Tu jefe pregunta cómo va el trabajo y vas atrasado. Di we are behind schedule: di la verdad, cuánto falta y qué necesitas para terminar a tiempo.',
+      [['work progress', 'cuánto avanzó el trabajo', 'UORK PRÓ-gres'], ['deadline day', 'el día límite, ya no hay más', 'DÉD-láin DÉI'], ['behind schedule', 'atrasado, vas detrás del plan', 'bi-JÁIND SKÉ-yul'], ['on track', 'vas bien, como dice el plan', 'on TRAK'], ['big milestone', 'paso grande ya logrado', 'BIG MÁIL-stoun'], ['update everyone', 'contar las novedades a todos', 'ap-DÉIT ÉV-ri-uan'], ['solve the delay', 'arreglar el atraso con un plan', 'SOLV da di-LÉI'], ['extra help', 'ayuda extra, más manos', 'ÉX-tra JELP'], ['project plan', 'el plan del proyecto paso a paso', 'PRÓ-yekt PLAN'], ['weekly report', 'reporte de la semana para el jefe', 'UÍK-li ri-PÓRT'], ['status update', 'aviso de cómo va todo hoy', 'STÁ-tus ap-DÉIT'], ['halfway done', 'la mitad ya está hecha', 'JAF-uéi DAN'], ['almost done', 'casi terminado, falta poco', 'ÓL-moust DAN'], ['fully done', 'terminado del todo', 'FÚ-li DAN'], ['task list', 'lista de tareas por hacer', 'TASK LIST'], ['top priority', 'lo primero y más importante', 'TOP prai-Ó-ri-ti'], ['urgent task', 'tarea urgente, para ya', 'ÉR-yent TASK'], ['small problem', 'problema chico, se arregla fácil', 'SMOL PRÓ-blem'], ['big risk', 'riesgo grande, puede salir mal', 'BIG RISK'], ['need more time', 'necesitar más tiempo para terminar', 'NID MOR TÁIM'], ['need more hands', 'necesitar más personas ayudando', 'NID MOR JANDS'], ['new deadline', 'fecha límite nueva, ya cambiada', 'NIU DÉD-láin'], ['finish early', 'terminar antes de la fecha', 'FÍ-nish ÉR-li'], ['work overtime', 'trabajar horas extra pagadas', 'UORK ÓU-ver-táim'], ['catch up fast', 'ponerse al día rápido', 'KACH AP FAST'], ['slow down a bit', 'bajar el ritmo un poco', 'SLÓU DÁUN a BIT'], ['speed up safely', 'apurar el paso sin peligro', 'SPID AP SÉIF-li'], ['quality check', 'revisar que quedó bien hecho', 'KUÁ-li-ti CHEK'], ['final check', 'última revisión antes de entregar', 'FÁI-nal CHEK'], ['deliver without delay', 'entregar sin atraso ninguno', 'di-LÍ-ver ui-ZÁUT di-LÉI'], ['long report', 'reporte largo con todos los datos', 'LONG ri-PÓRT'], ['read the report', 'leer el reporte con calma', 'RID da ri-PÓRT'], ['bottleneck', 'el punto lento que atrasa todo el trabajo', 'BÓ-tol-nek'], ['forecast', 'lo que crees que va a pasar, con números de hoy', 'FÓR-kast'], ['quarterly', 'cada tres meses, cuatro veces al año', 'KUÓR-ter-li'], ['revenue', 'todo el dinero que entra por las ventas', 'RÉ-ve-niu'], ['shortage', 'cuando falta algo y no alcanza para todos', 'SHÓR-tich'], ['supplier', 'la empresa que te vende lo que necesitas', 'sa-PLÁI-er'], ['shipment', 'la mercancía que viaja hasta tu puerta', 'SHÍP-ment'], ['inventory', 'la lista de todo lo guardado, contado uno a uno', 'ÍN-ven-to-ri']],
+      [['We are behind schedule this week', 'Vamos atrasados esta semana', 'ui ar bi-JÁIND SKÉ-yul dis UÍK'], ['Our team finished half the work and needs two more days', 'Nuestro equipo terminó la mitad del trabajo y necesita dos días más', 'ÁU-er TIM FÍ-nisht JAF da UORK and NIDS TU MOR DÉIS'], ['Please update everyone before Friday noon', 'Por favor cuenta las novedades a todos antes del viernes al mediodía', 'PLIS ap-DÉIT ÉV-ri-uan bi-FOR FRÁI-dei NUN']]),
+    L('u33l3', 'Decide y reparte tareas', 'La reunión debe cerrar con un plan claro',
+      'Dos fotos: en una trabaja uno solo, en otra un equipo riendo. Di one picture shows: compara en voz alta qué ves en cada una, cuál te gusta más y por qué.',
+      [['compare options', 'comparar opciones antes de decidir', 'kom-PÉAR ÓP-shons'], ['vote for the plan', 'votar por el plan que te gusta', 'VÓUT for da PLAN'], ['agree on a plan', 'quedar todos en un mismo plan', 'a-GRÍ on a PLAN'], ['assign the task', 'dar la tarea a una persona', 'a-SÁIN da TASK'], ['person in charge', 'persona encargada de esa tarea', 'PÉR-son in CHARCH'], ['delivery date', 'día de entrega de la tarea', 'di-LÍ-ve-ri DÉIT'], ['first option', 'la primera opción de la lista', 'FÉRST ÓP-shon'], ['second option', 'la segunda opción de la lista', 'SÉ-kond ÓP-shon'], ['make a decision', 'tomar una decisión de una vez', 'MÉIK a di-SÍ-shon'], ['final decision', 'decisión final, ya no cambia', 'FÁI-nal di-SÍ-shon'], ['change the decision', 'cambiar la decisión ya tomada', 'CHÉINCH da di-SÍ-shon'], ['support the idea', 'apoyar la idea, estar a favor', 'sa-PÓRT di ai-DÍ-a'], ['against the idea', 'en contra de la idea', 'a-GUÉNST di ai-DÍ-a'], ['strong point', 'punto fuerte, lo bueno de la idea', 'STRONG PÓINT'], ['weak point', 'punto débil, lo flojo de la idea', 'UÍK PÓINT'], ['clear benefit', 'beneficio claro, lo que ganas', 'KLÍAR BÉ-ne-fit'], ['hidden drawback', 'lo malo escondido de la idea', 'JÍ-den DRÓ-bak'], ['cost of the plan', 'cuánto cuesta el plan en dinero', 'KOST ov da PLAN'], ['time it takes', 'cuánto tiempo toma hacerlo', 'TÁIM it TÉIKS'], ['choose the best one', 'elegir el mejor de todos', 'CHUS da BEST uan'], ['second plan ready', 'plan B listo por si falla', 'SÉ-kond PLAN RÉ-di'], ['try it first', 'probarlo primero en pequeño', 'TRÁI it FÉRST'], ['test the plan', 'poner el plan a prueba', 'TEST da PLAN'], ['measure the results', 'medir qué salió bien y qué no', 'MÉ-shur da ri-SÁLTS'], ['report back soon', 'contar el resultado pronto', 'ri-PÓRT BAK SUN'], ['keep the plan', 'seguir con el plan como está', 'KIP da PLAN'], ['drop the idea', 'dejar esa idea, no va más', 'DROP di ai-DÍ-a'], ['move forward now', 'seguir adelante ahora', 'MUV FÓR-uard NÁU'], ['clear next step', 'siguiente paso claro para todos', 'KLÍAR NEXT STEP'], ['team decision', 'decisión de todo el equipo', 'TIM di-SÍ-shon'], ['fair decision', 'decisión justa para todos', 'FÉAR di-SÍ-shon'], ['quick decision', 'decisión rápida, sin dar vueltas', 'KUÍK di-SÍ-shon'], ['consensus', 'cuando todos llegan al mismo acuerdo', 'kon-SÉN-sus'], ['assignment', 'la tarea que te toca a ti, con tu nombre', 'a-SÁIN-ment'], ['accountable', 'que responde por su tarea, sin esconderse', 'a-KÁUN-ta-bol'], ['compromise', 'ceder un poco cada uno para cerrar el trato', 'KÓM-pro-máis'], ['ballot', 'el papelito o voto secreto para decidir', 'BÁ-lot'], ['unanimous', 'todos de acuerdo, ni uno solo en contra', 'iu-NÁ-ni-mos'], ['delegation', 'repartir tareas a otros con confianza', 'de-le-GÉI-shon'], ['follow-through', 'terminar lo que empezaste, hasta el final', 'FÁ-lou-ZRU']],
+      [['Let us compare options before we vote', 'Comparemos opciones antes de votar', 'let AS kom-PÉAR ÓP-shons bi-FOR ui VÓUT'], ['One picture shows lone workers; another presents a cheerful team', 'Una foto muestra trabajadores solos; otra presenta un equipo alegre', 'uan PÍK-cher SHÓUS LÓUN UÓR-kers; a-NÁ-der pri-SÉNTS a CHÍAR-ful TIM'], ['I prefer the team photo because people help each other', 'Prefiero la foto del equipo porque la gente se ayuda', 'ai pri-FÉR da TIM FÓU-tou bi-KÓS PÍ-pol JELP ich Á-der']]),
+    L('u33l4', 'Sin notas no hay trato', 'La reunión termina y nadie anotó nada',
+      'Reunión larga, todos dicen sí, pero nadie anota nada. Di confirm by email: sin papel, cada quien recuerda otra cosa. Cierra con nombres, tareas y fechas.',
+      [['verbal promise', 'promesa solo de palabra, sin papel', 'VÉR-bal PRÓ-mis'], ['written decision', 'decisión por escrito, en papel', 'RÍ-ten di-SÍ-shon'], ['trust your memory', 'confiar solo en tu memoria', 'TRAST yor MÉ-mo-ri'], ['close the meeting', 'cerrar la reunión con lo acordado', 'KLÓUS da MÍ-ting'], ['confirm by email', 'confirmar por correo lo acordado', 'kon-FÉRM bai Í-meil'], ['task owner', 'dueño de la tarea, quien la hace', 'TASK ÓU-ner'], ['read it back', 'leerlo en voz alta para revisar', 'RID it BAK'], ['silent yes', 'decir sí callado, sin estar seguro', 'SÁI-lent YES'], ['notes from the meeting', 'notas que salieron de la reunión', 'NÓUTS from da MÍ-ting'], ['share the notes', 'compartir las notas con todos', 'SHÉAR da NÓUTS'], ['check the names', 'revisar los nombres de cada tarea', 'CHEK da NÉIMS'], ['check the dates', 'revisar las fechas una por una', 'CHEK da DÉITS'], ['each person and their task', 'cada persona y su tarea, claro', 'ICH PÉR-son and DÉAR TASK'], ['by when exactly', 'para cuándo exacto, qué día', 'bai JUEN ex-ÁKT-li'], ['email summary', 'resumen por correo para todos', 'Í-meil SÁ-ma-ri'], ['group chat note', 'nota en el chat del grupo', 'GRUP CHAT NÓUT'], ['shared folder', 'carpeta compartida del equipo', 'SHÉARD FÓUL-der'], ['save the file', 'guardar el archivo sin perderlo', 'SÉIV da FÁIL'], ['print the plan', 'imprimir el plan en papel', 'PRINT da PLAN'], ['sign the plan', 'firmar el plan ya acordado', 'SÁIN da PLAN'], ['approve the plan', 'aprobar el plan, decir que sí', 'a-PRUV da PLAN'], ['reject the plan', 'no aprobar el plan, decir que no', 'ri-YÉKT da PLAN'], ['pause the project', 'pausar el proyecto un rato', 'POS da PRÓ-yekt'], ['restart the work', 'volver a empezar el trabajo', 'ri-STÁRT da UORK'], ['clear any doubt', 'aclarar cualquier duda ahora', 'KLÍAR É-ni DÁUT'], ['ask once again', 'preguntar una vez más sin pena', 'ASK uans a-GUÉN'], ['repeat the plan', 'repetir el plan en voz alta', 'ri-PIT da PLAN'], ['loud and clear', 'fuerte y claro, se entiende todo', 'LÁUD and KLÍAR'], ['quiet agreement', 'acuerdo callado, nadie lo dijo', 'KUÁI-et a-GRÍ-ment'], ['real agreement', 'acuerdo de verdad, todos claros', 'RÍ-al a-GRÍ-ment'], ['fake agreement', 'acuerdo falso, dicen sí sin creer', 'FÉIK a-GRÍ-ment'], ['leave with a plan', 'salir con un plan claro en mano', 'LIV uiz a PLAN'], ['notebook', 'la libreta de papel donde anotas todo', 'NÓUT-buk'], ['highlighter', 'el marcador de color para señalar lo clave', 'JÁI-lái-ter'], ['recording', 'la grabación de la reunión para repasarla', 'ri-KÓR-ding'], ['documentation', 'todos los papeles que prueban lo acordado', 'do-kiu-men-TÉI-shon'], ['archive', 'el lugar ordenado donde guardas papeles viejos', 'ÁR-káiv'], ['transcript', 'todo lo hablado, escrito palabra por palabra', 'TRÁNS-kript'], ['filing', 'guardar cada papel en su carpeta correcta', 'FÁI-ling'], ['distribution', 'repartir copias o cosas entre todos', 'dis-tri-BIÚ-shon']],
+      [['Please confirm by email today', 'Por favor confirma por correo hoy', 'PLIS kon-FÉRM bai Í-meil tu-DÉI'], ['Verbal promises disappear fast, written decisions stay forever clear', 'Las promesas de palabra desaparecen rápido, las decisiones por escrito quedan claras para siempre', 'VÉR-bal PRÓ-mi-ses dis-a-PÍAR FAST, RÍ-ten di-SÍ-shons STÉI for-É-ver KLÍAR'], ['Close the meeting with names, tasks and dates', 'Cierra la reunión con nombres, tareas y fechas', 'KLÓUS da MÍ-ting uiz NÉIMS, TASKS and DÉITS']]),
+  ], 'B2'),
+  // Unidad 34 · B2: negociar en el trabajo, preparación invisible:
+  // LISTEN = oferta, contraoferta y cambio de idea al final (B2 First);
+  // SELECT/ASSIST/FILL = leer la oferta completa y huecos de Use of English
+  // (hueco abierto, familia de palabra, decir lo mismo de otra forma: JUGABLES desde ciclo 32, tipos OPEN_CLOZE/WORD_FORM/TRANSFORM + READ_LONG);
+  // ORDER = trato en orden (preparar, pedir, escuchar, cerrar por escrito);
+  // SPEAK = comparar 2 fotos 1 min (sueldo alto sin horas vs sueldo justo seguro);
+  // WRITE = correo de trato 140-190 palabras en el portafolio (examen de unidad).
+  // Densidad B2: familias NUEVAS MEDIDAS en el contenido por measuredVocabulary()
+  // (nada de raíz+familia sin practicar: lo que no se ve en palabras/frases no cuenta).
+  // Jefe-trampa (u34l4): oferta que suena grande pero sin horas seguras ni extras
+  // -> pide todo el paquete por escrito, suma el total real del año y decide mañana.
+  U('u34', 'Unidad 34 · Negociar en el trabajo', 'Prepara tu oferta, habla de dinero sin pena, aguanta el no y suma el total real antes de firmar', [
+    L('u34l1', 'Prepara tu oferta', 'Antes de la reunión, en tu cocina con papel y lápiz',
+      'Vas a pedir un mejor sueldo y te da pena. Di know your bottom line: decide antes tu mínimo, tu meta y qué das a cambio, así no aceptas cualquier cosa.',
+      [['negotiate a raise', 'negociar un aumento de sueldo', 'ni-GÓU-shi-eit a RÉIS'],
+        ['know your bottom line', 'saber tu mínimo, de ahí no bajas', 'NÓU yor BÓ-tom LÁIN'],
+        ['target salary', 'sueldo que buscas, tu meta', 'TÁR-get SÁ-la-ri'],
+        ['minimum acceptable', 'lo mínimo que puedes aceptar', 'MÍ-ni-mom ak-SÉP-ta-bol'],
+        ['trade something back', 'dar algo a cambio en el trato', 'TRÉID SÁM-zing BAK'],
+        ['prepare your case', 'preparar tus razones con datos', 'pri-PÉAR yor KÉIS'],
+        ['list your wins', 'hacer lista de tus logros', 'LIST yor UINS'],
+        ['bring proof', 'llevar pruebas de tu trabajo', 'BRING PRUF'],
+        ['market rate', 'lo que pagan en la calle por ese trabajo', 'MÁR-ket RÉIT'],
+        ['fair pay range', 'rango justo de pago, entre tanto y tanto', 'FÉAR PÉI RÉINCH'],
+        ['cost of living', 'lo que cuesta vivir aquí', 'KOST ov LÍ-ving'],
+        ['recent success', 'logro reciente, de hace poco', 'RÍ-sent sak-SÉS'],
+        ['extra duty', 'tarea extra fuera de tu puesto', 'ÉX-tra DIÚ-ti'],
+        ['cover for others', 'cubrir a otros cuando faltan', 'KÁ-ver for Á-ders'],
+        ['train new staff', 'enseñar a los nuevos del equipo', 'TRÉIN NIU STAF'],
+        ['save the company money', 'ahorrar dinero a la empresa', 'SÉIV da KÁM-pa-ni MÁ-ni'],
+        ['cut waste at work', 'cortar desperdicios en el trabajo', 'KAT UÉIST at UORK'],
+        ['happy clients', 'clientes contentos que vuelven', 'JÁ-pi KLÁI-ents'],
+        ['repeat customers', 'clientes que repiten y compran otra vez', 'ri-PIT KÁS-to-mers'],
+        ['on time record', 'historial de llegar siempre a tiempo', 'on TÁIM RÉ-kord'],
+        ['zero mistakes', 'cero errores en tu trabajo', 'SÍ-rou mis-TÉIKS'],
+        ['strong skills', 'habilidades fuertes que ya dominas', 'STRONG SKILS'],
+        ['rare skill', 'habilidad rara, pocos la tienen', 'RÉAR SKIL'],
+        ['years on this job', 'años en este mismo trabajo', 'YÍARS on dis YOB'],
+        ['busy season ahead', 'temporada de mucho trabajo que viene', 'BÍ-si SÍ-son a-JED'],
+        ['hiring is hard', 'contratar gente nueva cuesta mucho', 'JÁI-ring is JARD'],
+        ['replacement cost', 'lo que cuesta reemplazarte por otro', 'ri-PLÉIS-ment KOST'],
+        ['your leverage', 'tu fuerza en el trato, tu ventaja', 'yor LÉ-ve-rich'],
+        ['walk away point', 'punto donde te levantas y te vas', 'UOK a-UÉI PÓINT'],
+        ['stay calm and kind', 'quedarte calmado y amable siempre', 'STÉI KAM and KÁIND'],
+        ['write your numbers', 'escribir tus números en papel', 'RÁIT yor NÁM-bers'],
+        ['practice out loud', 'practicar en voz alta antes', 'PRÁK-tis ÁUT LÁUD'], ['counteroffer', 'tu respuesta con un precio o trato distinto', 'KÁUN-ter-ó-fer'], ['bargaining', 'hablar y ajustar el trato entre los dos', 'BÁR-ge-ning'], ['concession', 'lo que cedes tú para que el trato siga', 'kon-SÉ-shon'], ['clause', 'una parte chica del contrato, con su regla', 'KLOS'], ['pension', 'el dinero guardado para cuando dejas de trabajar', 'PÉN-shon'], ['deadlock', 'cuando nadie cede y el trato se tranca', 'DÉD-lok'], ['mediator', 'la persona de en medio que ayuda a acordar', 'MÍ-di-éi-tor'], ['goodwill', 'la buena voluntad de ayudar sin obligarte', 'GUD-uíl']],
+      [['Please know your bottom line before we start', 'Por favor conoce tu mínimo antes de empezar', 'PLIS NÓU yor BÓ-tom LÁIN bi-FOR ui START'],
+        ['Bring proof of your wins to the meeting', 'Lleva pruebas de tus logros a la reunión', 'BRING PRUF ov yor UINS tu da MÍ-ting'],
+        ['My target salary is fair for this city', 'Mi sueldo meta es justo para esta ciudad', 'mai TÁR-get SÁ-la-ri is FÉAR for dis SÍ-ti']]),
+    L('u34l2', 'Habla de dinero sin pena', 'En la oficina, frente a tu jefe',
+      'Hablar de dinero te da pena y bajas la voz. Di based on my results: habla de tu trabajo y tus números, no de tu pena. El dinero se habla claro y sin disculpas.',
+      [['talk about money', 'hablar de dinero sin pena', 'TOK a-BÁUT MÁ-ni'],
+        ['based on my results', 'según mis resultados, con datos', 'BÉIST on mai ri-SÁLTS'],
+        ['salary increase', 'aumento de sueldo, más pago', 'SÁ-la-ri in-KRÍS'],
+        ['percent raise', 'aumento en porcentaje, tanto por ciento', 'per-SÉNT RÉIS'],
+        ['hourly rate', 'pago por hora, tu tarifa', 'ÁU-er-li RÉIT'],
+        ['monthly pay', 'pago del mes completo', 'MÁNTH-li PÉI'],
+        ['yearly pay', 'pago de todo el año junto', 'YÍAR-li PÉI'],
+        ['pay review', 'revisión de tu pago con tu jefe', 'PÉI ri-VIÚ'],
+        ['performance review', 'revisión de cómo trabajaste', 'per-FÓR-mans ri-VIÚ'],
+        ['deserve a raise', 'merecer un aumento por tu trabajo', 'di-SÉRV a RÉIS'],
+        ['earned a raise', 'ganarte un aumento, ya lo hiciste', 'ERND a RÉIS'],
+        ['since last year', 'desde el año pasado hasta hoy', 'SINS LAST YÍAR'],
+        ['prices went up', 'los precios subieron en todo', 'PRÁI-ses UENT AP'],
+        ['rent went up', 'la renta subió este año', 'RENT UENT AP'],
+        ['bills went up', 'las cuentas subieron, pagas más', 'BILS UENT AP'],
+        ['support my family', 'mantener a mi familia con mi pago', 'sa-PÓRT mai FÁ-mi-li'],
+        ['value my work', 'valorar mi trabajo, saber lo que vale', 'VÁ-liu mai UORK'],
+        ['compare salaries', 'comparar sueldos del mismo puesto', 'kom-PÉAR SÁ-la-ris'],
+        ['same job more pay', 'mismo trabajo, más pago en otro lado', 'SÉIM YOB MOR PÉI'],
+        ['less than others', 'menos que los demás del equipo', 'LES dan Á-ders'],
+        ['equal pay', 'pago igual por trabajo igual', 'Í-kual PÉI'],
+        ['pay gap', 'diferencia de pago entre unos y otros', 'PÉI GAP'],
+        ['ask directly', 'preguntar directo, sin rodeos', 'ASK dai-RÉKT-li'],
+        ['no apologies needed', 'sin pedir perdón por preguntar', 'NÓU a-PÓ-lo-yis NÍ-ded'],
+        ['speak clearly', 'hablar claro, que se entienda', 'SPIK KLÍAR-li'],
+        ['look them in the eye', 'mirar a los ojos al hablar', 'LUK dem in di ÁI'],
+        ['pause and wait', 'hacer pausa y esperar respuesta', 'POS and UÉIT'],
+        ['let them answer', 'dejar que ellos respondan primero', 'LET dem ÁN-ser'],
+        ['do not rush', 'no apurarte al hablar de dinero', 'DU NOT RASH'],
+        ['avoid nervous laughter', 'evitar la risa nerviosa al pedir', 'a-VÓID NÉR-vos LÁF-ter'],
+        ['serious tone', 'tono serio y tranquilo', 'SÍ-ri-os TÓUN'],
+        ['professional tone', 'tono de trabajo, con respeto', 'pro-FÉ-sho-nal TÓUN'], ['bonus', 'un pago extra por buen trabajo', 'BÓU-nus'], ['payroll', 'la lista de pagos de todos los trabajadores', 'PÉI-roul'], ['workload', 'todo el trabajo que llevas encima', 'UÉRK-lóud'], ['underpaid', 'que te pagan menos de lo justo', 'án-der-PÉID'], ['overworked', 'con tanto trabajo que ya no puedes más', 'óu-ver-UÉRKT'], ['deduction', 'el dinero que te quitan del pago, como impuestos', 'di-DÁK-shon'], ['commission', 'un pago extra por cada venta que haces', 'ko-MÍ-shon'], ['severance', 'el pago al irte de un trabajo por cierre', 'SÉ-ve-rans']],
+      [['Based on my results, I deserve a raise this year', 'Según mis resultados, merezco un aumento este año', 'BÉIST on mai ri-SÁLTS, ai di-SÉRV a RÉIS dis YÍAR'],
+        ['Rent went up so bills feel heavier now', 'La renta subió y las cuentas pesan más ahora', 'RENT UENT AP SÓU BILS FIL JÉ-vi-er NÁU'],
+        ['Let them answer before you speak again', 'Deja que respondan antes de hablar otra vez', 'LET dem ÁN-ser bi-FOR yu SPIK a-GUÉN']]),
+    L('u34l3', 'Cuando dicen que no', 'Tu jefe dice que no hay dinero este mes',
+      'Tu jefe dice que no y quieres salir corriendo. Di what would it take: pregunta qué falta para el sí, pide fecha nueva y que quede por escrito.',
+      [['they said no', 'dijeron que no esta vez', 'DÉI SED NÓU'],
+        ['not this month', 'este mes no, quizá después', 'NOT dis MÁNTH'],
+        ['budget is frozen', 'el dinero está parado, no hay aumentos', 'BÁ-yet is FRÓU-sen'],
+        ['come back later', 'volver después a pedirlo', 'KAM BAK LÉI-ter'],
+        ['what would it take', 'qué haría falta para que sí', 'JUAT UUD it TÉIK'],
+        ['what is missing', 'qué falta para llegar al sí', 'JUAT is MÍ-sing'],
+        ['set a new date', 'poner una fecha nueva para hablar', 'SET a NIU DÉIT'],
+        ['put it in writing', 'ponerlo por escrito, en papel', 'PUT it in RÁI-ting'],
+        ['ask for reasons', 'pedir las razones del no', 'ASK for RÍ-sons'],
+        ['real reason', 'la razón de verdad, no la excusa', 'RÍ-al RÍ-son'],
+        ['excuse or truth', 'excusa o verdad, hay que saber', 'ex-KIÚS or TRUZ'],
+        ['stay polite', 'seguir amable aunque digan no', 'STÉI po-LÁIT'],
+        ['do not beg', 'no rogar, pedir con dignidad', 'DU NOT BEG'],
+        ['do not threaten', 'no amenazar, hablar con calma', 'DU NOT ZRÉ-ten'],
+        ['ask for training', 'pedir capacitación para crecer', 'ASK for TRÉI-ning'],
+        ['ask for more hours', 'pedir más horas de trabajo', 'ASK for MOR ÁU-ers'],
+        ['ask for a bonus', 'pedir un bono extra una vez', 'ASK for a BÓU-nos'],
+        ['one time bonus', 'bono de una sola vez', 'UAN TÁIM BÓU-nos'],
+        ['extra day off', 'un día libre extra como parte del trato', 'ÉX-tra DÉI OF'],
+        ['flexible schedule option', 'opción de horario flexible para tu vida', 'FLÉX-si-bol SKÉ-yul ÓP-shon'],
+        ['work from home day', 'un día de trabajo desde casa', 'UORK from JÓUM DÉI'],
+        ['new title', 'un puesto con nombre nuevo y mejor', 'NIU TÁI-tol'],
+        ['more responsibility', 'más responsabilidad y más respeto', 'MOR ri-spon-sa-BÍ-li-ti'],
+        ['clear goal to hit', 'meta clara que debes cumplir', 'KLÍAR GÓUL tu JIT'],
+        ['measurable goal', 'meta que se puede medir con números', 'MÉ-shu-ra-bol GÓUL'],
+        ['review in three months', 'revisarlo en tres meses, con fecha', 'ri-VIÚ in ZRI MÁNTHS'],
+        ['keep the door open', 'dejar la puerta abierta para después', 'KIP da DOR ÓU-pen'],
+        ['thank them anyway', 'dar las gracias de todos modos', 'ZANK dem É-ni-uei'],
+        ['learn from the no', 'aprender del no para la próxima', 'LERN from da NÓU'],
+        ['plan your next step', 'planear tu siguiente paso con calma', 'PLAN yor NEXT STEP'],
+        ['other offers exist', 'hay otras ofertas, no es el único trabajo', 'Á-der Ó-fers ex-ÍST'],
+        ['ask what changed', 'preguntar qué cambió desde antes', 'ASK JUAT CHÉINCHD'], ['handshake', 'apretón de manos al cerrar un trato', 'JÁND-shéik'], ['honesty', 'decir la verdad siempre, sin vueltas', 'Ó-nes-ti'], ['patience', 'esperar con calma, sin enojarte', 'PÉI-shens'], ['fairness', 'que el trato sea justo para los dos lados', 'FÉAR-nes'], ['courage', 'valor para decir lo que piensas con calma', 'KÁ-rich'], ['wisdom', 'saber elegir bien por tu experiencia', 'UÍS-dom'], ['body language', 'lo que dice tu cuerpo sin hablar', 'BÓ-di LÁN-guich'], ['trustworthy', 'persona en la que sí puedes confiar', 'TRÁST-uér-di']],
+      [['What would it take to get a yes in June?', '¿Qué haría falta para un sí en junio?', 'JUAT UUD it TÉIK tu GET a YES in YUN'],
+        ['Please put that promise in writing today', 'Por favor pon esa promesa por escrito hoy', 'PLIS PUT DAT PRÓ-mis in RÁI-ting tu-DÉI'],
+        ['Thank them anyway and keep the door open', 'Da las gracias de todos modos y deja la puerta abierta', 'ZANK dem É-ni-uei and KIP da DOR ÓU-pen']]),
+    L('u34l4', 'Oferta grande que esconde poco', 'Te ofrecen más sueldo pero sin horas seguras',
+      'Te ofrecen un sueldo que suena grande, pero sin horas seguras ni pago extra. Di show me the full package: pide todo por escrito y suma el total real del año.',
+      [['big offer sounds great', 'la oferta grande suena bonita', 'BIG Ó-fer SÁUNDS GRÉIT'],
+        ['show me the full package', 'muéstrame todo el paquete completo', 'SHÓU mi da FUL PÁ-kach'],
+        ['total pay per year', 'pago total de todo el año', 'TÓU-tal PÉI per YÍAR'],
+        ['guaranteed hours', 'horas seguras, escritas en el papel', 'ga-ran-TÍD ÁU-ers'],
+        ['no guaranteed hours', 'sin horas seguras, una semana sí y otra no', 'NÓU ga-ran-TÍD ÁU-ers'],
+        ['overtime pay rate', 'cuánto pagan cada hora extra', 'ÓU-ver-táim PÉI RÉIT'],
+        ['weekend pay', 'pago extra por fin de semana', 'UÍK-end PÉI'],
+        ['holiday pay', 'pago de días de fiesta trabajados', 'JÓ-li-dei PÉI'],
+        ['health coverage cost', 'lo que pagas tú por el seguro de salud', 'JELZ KÁ-ve-rich KOST'],
+        ['paid vacation days', 'días de vacaciones pagados al año', 'PÉID vei-KÉI-shon DÉIS'],
+        ['paid sick days', 'días de enfermedad pagados', 'PÉID SIK DÉIS'],
+        ['retirement plan', 'plan para tu retiro, dinero guardado', 'ri-TÁI-er-ment PLAN'],
+        ['sign on bonus', 'bono solo por firmar el contrato', 'SÁIN on BÓU-nos'],
+        ['bonus conditions', 'condiciones del bono, la letra chica', 'BÓU-nos kon-DÍ-shons'],
+        ['tiny letters trap', 'trampa de las letras chiquitas', 'TÁI-ni LÉ-ters TRAP'],
+        ['probation period', 'primeros meses a prueba, con menos pago', 'pro-BÉI-shon PÍ-ri-od'],
+        ['lower starting pay', 'pago más bajo al empezar', 'LÓU-er STÁR-ting PÉI'],
+        ['commission only', 'pago solo si vendes, nada seguro', 'ko-MÍ-shon ÓUN-li'],
+        ['tips not guaranteed', 'propinas sin garantía, un día sí y otro no', 'TIPS NOT ga-ran-TÍD'],
+        ['schedule changes weekly', 'el horario cambia cada semana', 'SKÉ-yul CHÉIN-yes UÍK-li'],
+        ['on call without pay', 'de guardia sin pago, esperando la llamada', 'on KOL ui-ZÁUT PÉI'],
+        ['unpaid training', 'capacitación sin pago, tu tiempo gratis', 'an-PÉID TRÉI-ning'],
+        ['pay for your uniform', 'pagar tú el uniforme de trabajo', 'PÉI for yor IÚ-ni-form'],
+        ['tool costs', 'costos de tus herramientas de trabajo', 'TUL KOSTS'],
+        ['travel costs unpaid', 'gastos de viaje sin pagar por la empresa', 'TRÁ-vel KOSTS an-PÉID'],
+        ['compare total to total', 'comparar total con total, año con año', 'kom-PÉAR TÓU-tal tu TÓU-tal'],
+        ['do the math first', 'hacer las cuentas primero, con calma', 'DU da MAZ FÉRST'],
+        ['sleep on it', 'dormirlo, decidir mañana con cabeza fría', 'SLIP on IT'],
+        ['never sign today', 'nunca firmar hoy mismo bajo presión', 'NÉ-ver SÁIN tu-DÉI'],
+        ['take the offer home', 'llevarte la oferta a casa para leerla', 'TÉIK di Ó-fer JÓUM'],
+        ['ask a trusted friend', 'preguntar a un amigo de confianza', 'ASK a TRÁS-ted FREND'],
+        ['real yearly total', 'total real del año, todo sumado', 'RÍ-al YÍAR-li TÓU-tal'], ['notary', 'la persona oficial que mira tu firma y pone su sello', 'NÓU-ta-ri'], ['initials', 'las primeras letras de tu nombre en cada página', 'i-NÍ-shols'], ['appendix', 'las páginas extra al final del contrato', 'a-PÉN-diks'], ['photocopy', 'la copia en papel de tu contrato firmado', 'FÓU-tou-kó-pi'], ['envelope', 'el sobre grande donde guardas tus papeles', 'ÉN-ve-lóup'], ['binder', 'la carpeta dura que guarda todo tu contrato', 'BÁIN-der'], ['calculator', 'la maquinita para sumar los números del trato', 'KÁL-kiu-léi-tor'], ['highlight', 'señalar con color la parte importante del papel', 'JÁI-láit']],
+      [['Please show me the full package in writing', 'Por favor muéstrame todo el paquete por escrito', 'PLIS SHÓU mi da FUL PÁ-kach in RÁI-ting'],
+        ['Do the math first and compare both totals carefully', 'Haz las cuentas primero y compara ambos totales con cuidado', 'DU da MAZ FÉRST and kom-PÉAR BÓUZ TÓU-tals KÉAR-fu-li'],
+        ['A big offer sounds great, but guaranteed hours matter more', 'Una oferta grande suena bien, pero las horas seguras importan más', 'a BIG Ó-fer SÁUNDS GRÉIT, bat ga-ran-TÍD ÁU-ers MÁ-ter MOR']])
+  ], 'B2'),
 ];
 
 
@@ -672,11 +992,16 @@ export const CURRICULUM = [
 // intensa (app + directo + hablar + leer). Sin promesas garantizadas.
 // ---------------------------------------------------------------------------
 export const LEVELS = [
-  { id: 'A1', name: 'Primeros pasos', units: 10, words: 500, phrases: 300, hours: 100, weeks: 'Semanas 1-4', gate: 'Examen de nivel: 40 preguntas de escuchar, leer, escribir y hablar. Pasas con 8 de cada 10 bien.' },
-  { id: 'A2', name: 'Ya me defiendo', units: 10, words: 1200, phrases: 700, hours: 200, weeks: 'Semanas 5-8', gate: 'Examen de nivel: 40 preguntas y una conversación corta de tu día. Pasas con 8 de cada 10 bien.' },
-  { id: 'B1', name: 'Hablo sin miedo', units: 12, words: 2500, phrases: 1400, hours: 400, weeks: 'Semanas 9-14', gate: 'Examen de nivel: 40 preguntas, un audio de tu trabajo y un texto corto. Pasas con 8 de cada 10 bien.' },
-  { id: 'B2', name: 'Trabajo en inglés', units: 12, words: 4500, phrases: 2400, hours: 600, weeks: 'Semanas 15-20', gate: 'Examen de nivel: 40 preguntas, entrevista de trabajo y defender tu idea hablando. Pasas con 8 de cada 10 bien.' },
-  { id: 'C1', name: 'Pienso en inglés', units: 12, words: 8000, phrases: 4000, hours: 800, weeks: 'Semanas 21-26', gate: 'Examen de nivel: 40 preguntas, explicar un tema difícil con palabras simples y escribir con orden. Pasas con 8 de cada 10 bien.' },
+  // hours/gameHours = horas REALES del juego hoy por nivel (lecciones x 12 min, medido en el contenido).
+  // cambridgeHours = meta guiada ACUMULADA del ecosistema completo (juego + podcast + directo + hablar),
+  // la oficial de Cambridge: NO es lo que trae el juego solo y la app lo dice así, sin disfrazarla.
+  // words/phrases = meta de vocabulario del nivel (Cambridge), no el conteo de hoy: el conteo real y medido vive en measuredVocabulary().
+  { id: 'A1', name: 'Primeros pasos', units: 10, words: 500, phrases: 300, hours: 8, gameHours: 8, cambridgeHours: 100, weeks: 'Semanas 1-4', gate: 'Examen de nivel: 40 preguntas de escuchar, leer, escribir y hablar. Pasas con 8 de cada 10 bien.' },
+  { id: 'A2', name: 'Ya me defiendo', units: 10, words: 1200, phrases: 700, hours: 8, gameHours: 8, cambridgeHours: 200, weeks: 'Semanas 5-8', gate: 'Examen de nivel: 40 preguntas y una conversación corta de tu día. Pasas con 8 de cada 10 bien.' },
+  { id: 'B1', name: 'Hablo sin miedo', units: 12, words: 2500, phrases: 1400, hours: 9.6, gameHours: 9.6, cambridgeHours: 400, weeks: 'Semanas 9-14', gate: 'Examen de nivel: 40 preguntas, un audio de tu trabajo y un texto corto. Pasas con 8 de cada 10 bien.' },
+  { id: 'B2', name: 'Trabajo en inglés', units: 12, words: 4500, phrases: 2400, hours: 1.6, gameHours: 1.6, cambridgeHours: 600, weeks: 'Semanas 15-20', gate: 'Examen de nivel: 40 preguntas, entrevista de trabajo y defender tu idea hablando. Pasas con 8 de cada 10 bien.' },
+  { id: 'C1', name: 'Pienso en inglés', units: 12, words: 8000, phrases: 4000, hours: 0, gameHours: 0, cambridgeHours: 800, weeks: 'Semanas 21-26', gate: 'Examen de nivel: 40 preguntas, explicar un tema difícil con palabras simples y escribir con orden. Pasas con 8 de cada 10 bien.' },
+  { id: 'C2', name: 'Hablo como maestro', units: 12, words: 8000, phrases: 5000, hours: 0, gameHours: 0, cambridgeHours: 1100, weeks: 'Semanas 27-34', gate: 'Examen de nivel estilo Proficiency: leer y usar el inglés, dos textos largos, escuchar y hablar defendiendo tu idea. Pasas con 8 de cada 10 bien. Todavía no jugable: no se vende hasta que exista.' },
 ];
 export const LEVEL_IDS = LEVELS.map(l => l.id);
 /** Palabras que nunca salen en una explicación KELO: si hace falta diccionario, se reescribe. */
@@ -687,6 +1012,8 @@ export const JARGON = ['sustantivo', 'adjetivo', 'adverbio', 'preposición', 'co
 // ---------------------------------------------------------------------------
 
 const TYPES = ['SELECT', 'ASSIST', 'LISTEN_SELECT', 'LISTEN_WRITE', 'TRANSLATE_WRITE', 'MATCH', 'FILL', 'ORDER', 'TRUE_FALSE', 'SPEAK'];
+export const B2_TYPES = ['OPEN_CLOZE', 'WORD_FORM', 'TRANSFORM', 'READ_LONG', 'WRITE_LONG', 'SPEAK_LONG'];
+const ALL_TYPES = [...TYPES, ...B2_TYPES];
 
 /** Opciones de opción múltiple: la correcta + 3 distractores deterministas. */
 function optionsFor(lesson, wordIdx, field, seedKey) {
@@ -729,12 +1056,669 @@ export function buildExercises(lesson) {
   return ex;
 }
 
+// Reparación 1 auditoría académica 2026-12-17: tipos B2 reales (hueco abierto sin opciones,
+// familia de palabra, transformación) en cada lección B2 de U33/U34 + 1 lectura larga jugable
+// (180-250 palabras, 5 decisiones) por unidad, en la lección de cierre. No es texto de mapeo:
+// son ejercicios jugables con checkAnswer y render propios.
+const B2_EXTRA = {
+ "u33l1": [
+  {
+   "id": "u33l1-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «Please check the _____ before we start»",
+   "answer": "agenda",
+   "accept": [
+    "agenda"
+   ],
+   "why": "Agenda es la lista de temas de la reunión. Sin mirar la lista, llegas sin saber de qué hablar."
+  },
+  {
+   "id": "u33l1-x13",
+   "type": "WORD_FORM",
+   "base": "invite",
+   "question": "Usa la familia de «invite» (invitar): «She sent an _____ to everyone on Friday»",
+   "answer": "invitation",
+   "accept": [
+    "invitation"
+   ],
+   "why": "De invite sale invitation: el papel o correo que invita a la reunión."
+  },
+  {
+   "id": "u33l1-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «It is time»: «Let's start the meeting now»",
+   "answer": "It is time to start the meeting",
+   "accept": [
+    "It is time to start the meeting",
+    "It is time to start the meeting now"
+   ],
+   "why": "Cambias las palabras, pero la idea es la misma: ya toca empezar."
+  }
+ ],
+ "u33l2": [
+  {
+   "id": "u33l2-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «We are behind _____ this week»",
+   "answer": "schedule",
+   "accept": [
+    "schedule"
+   ],
+   "why": "Behind schedule es ir atrasado contra el plan de fechas."
+  },
+  {
+   "id": "u33l2-x13",
+   "type": "WORD_FORM",
+   "base": "deliver",
+   "question": "Usa la familia de «deliver» (entregar): «The _____ date is Friday»",
+   "answer": "delivery",
+   "accept": [
+    "delivery"
+   ],
+   "why": "De deliver sale delivery: el día en que se entrega el trabajo."
+  },
+  {
+   "id": "u33l2-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «We need two more days so that»: «We need two more days to finish»",
+   "answer": "We need two more days so that we can finish",
+   "accept": [
+    "We need two more days so that we can finish",
+    "We need two more days so that we finish"
+   ],
+   "why": "Dices lo mismo con otras palabras: dos días más para poder terminar."
+  }
+ ],
+ "u33l3": [
+  {
+   "id": "u33l3-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «Let us compare _____ before we vote»",
+   "answer": "options",
+   "accept": [
+    "options"
+   ],
+   "why": "Options son las choices que comparas antes de votar."
+  },
+  {
+   "id": "u33l3-x13",
+   "type": "WORD_FORM",
+   "base": "decide",
+   "question": "Usa la familia de «decide» (decidir): «The final _____ was fair for everyone»",
+   "answer": "decision",
+   "accept": [
+    "decision"
+   ],
+   "why": "De decide sale decision: lo que el equipo ya eligió."
+  },
+  {
+   "id": "u33l3-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «In the team photo»: «People help each other in the team photo»",
+   "answer": "In the team photo, people help each other",
+   "accept": [
+    "In the team photo, people help each other",
+    "In the team photo people help each other"
+   ],
+   "why": "Mueves el lugar al frente y la idea queda igual."
+  }
+ ],
+ "u33l4": [
+  {
+   "id": "u33l4-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «Please confirm by _____ today»",
+   "answer": "email",
+   "accept": [
+    "email"
+   ],
+   "why": "Confirmar by email deja todo por escrito, no solo en la memoria."
+  },
+  {
+   "id": "u33l4-x13",
+   "type": "WORD_FORM",
+   "base": "agree",
+   "question": "Usa la familia de «agree» (estar de acuerdo): «A quiet _____ is not a real one»",
+   "answer": "agreement",
+   "accept": [
+    "agreement"
+   ],
+   "why": "De agree sale agreement: el trato al que llegaron todos."
+  },
+  {
+   "id": "u33l4-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «Names, tasks and dates are needed»: «Close the meeting with names, tasks and dates»",
+   "answer": "Names, tasks and dates are needed to close the meeting",
+   "accept": [
+    "Names, tasks and dates are needed to close the meeting"
+   ],
+   "why": "La misma idea con otra forma: sin nombres, tareas y fechas no hay cierre de verdad."
+  },
+  {
+   "id": "u33l4-r1",
+   "type": "READ_LONG",
+   "passage": "On Monday morning, the team at a small Bronx warehouse company sat down for its weekly meeting. Maria, the manager, opened the agenda on the big screen and welcomed everyone. The first topic was the new delivery plan. Carlos said the team was behind schedule because two trucks had broken down the week before. He showed a short report with clear numbers: half the work was done, and the team needed two more days and one extra driver to finish on time. Nobody spoke at first. Then Ana raised her hand and asked a simple question: who is in charge of calling the repair shop today? That question changed the meeting. The group compared two options. They could pay for a fast repair, or rent one truck for three days and fix their own trucks slowly. Renting was cheaper, but the fast repair gave them their trucks back for the busy weekend. They voted, and the fast repair won by one vote. Before closing, Maria read every decision out loud: names, tasks and dates. She asked each person to repeat their task, and she sent a short summary by email the same morning. Nobody left with doubts, because nothing stayed only in the air.",
+   "question": "¿Cuál es la idea grande del texto?",
+   "options": [
+    {
+     "text": "Carlos deja su trabajo en la empresa",
+     "correct": false
+    },
+    {
+     "text": "Un equipo decide con calma y deja todo por escrito",
+     "correct": true
+    },
+    {
+     "text": "El equipo compra dos camiones nuevos el lunes",
+     "correct": false
+    },
+    {
+     "text": "Maria cancela la reunión de la semana",
+     "correct": false
+    }
+   ],
+   "why": "El texto cuenta una reunión donde se decide y todo queda por escrito."
+  },
+  {
+   "id": "u33l4-r2",
+   "type": "READ_LONG",
+   "passage": "On Monday morning, the team at a small Bronx warehouse company sat down for its weekly meeting. Maria, the manager, opened the agenda on the big screen and welcomed everyone. The first topic was the new delivery plan. Carlos said the team was behind schedule because two trucks had broken down the week before. He showed a short report with clear numbers: half the work was done, and the team needed two more days and one extra driver to finish on time. Nobody spoke at first. Then Ana raised her hand and asked a simple question: who is in charge of calling the repair shop today? That question changed the meeting. The group compared two options. They could pay for a fast repair, or rent one truck for three days and fix their own trucks slowly. Renting was cheaper, but the fast repair gave them their trucks back for the busy weekend. They voted, and the fast repair won by one vote. Before closing, Maria read every decision out loud: names, tasks and dates. She asked each person to repeat their task, and she sent a short summary by email the same morning. Nobody left with doubts, because nothing stayed only in the air.",
+   "question": "¿Por qué va atrasado el equipo?",
+   "options": [
+    {
+     "text": "Porque el jefe no mandó la agenda",
+     "correct": false
+    },
+    {
+     "text": "Porque Ana llegó tarde el lunes",
+     "correct": false
+    },
+    {
+     "text": "Porque dos camiones se dañaron la semana pasada",
+     "correct": true
+    },
+    {
+     "text": "Porque nadie llegó a la reunión",
+     "correct": false
+    }
+   ],
+   "why": "El texto lo dice claro: dos camiones dañados."
+  },
+  {
+   "id": "u33l4-r3",
+   "type": "READ_LONG",
+   "passage": "On Monday morning, the team at a small Bronx warehouse company sat down for its weekly meeting. Maria, the manager, opened the agenda on the big screen and welcomed everyone. The first topic was the new delivery plan. Carlos said the team was behind schedule because two trucks had broken down the week before. He showed a short report with clear numbers: half the work was done, and the team needed two more days and one extra driver to finish on time. Nobody spoke at first. Then Ana raised her hand and asked a simple question: who is in charge of calling the repair shop today? That question changed the meeting. The group compared two options. They could pay for a fast repair, or rent one truck for three days and fix their own trucks slowly. Renting was cheaper, but the fast repair gave them their trucks back for the busy weekend. They voted, and the fast repair won by one vote. Before closing, Maria read every decision out loud: names, tasks and dates. She asked each person to repeat their task, and she sent a short summary by email the same morning. Nobody left with doubts, because nothing stayed only in the air.",
+   "question": "¿Qué opción ganó la votación?",
+   "options": [
+    {
+     "text": "Rent un camión por tres días",
+     "correct": false
+    },
+    {
+     "text": "No trabajar el fin de semana",
+     "correct": false
+    },
+    {
+     "text": "Esperar un mes sin hacer nada",
+     "correct": false
+    },
+    {
+     "text": "Arreglar rápido los camiones propios",
+     "correct": true
+    }
+   ],
+   "why": "La reparación rápida ganó por un voto."
+  },
+  {
+   "id": "u33l4-r4",
+   "type": "READ_LONG",
+   "passage": "On Monday morning, the team at a small Bronx warehouse company sat down for its weekly meeting. Maria, the manager, opened the agenda on the big screen and welcomed everyone. The first topic was the new delivery plan. Carlos said the team was behind schedule because two trucks had broken down the week before. He showed a short report with clear numbers: half the work was done, and the team needed two more days and one extra driver to finish on time. Nobody spoke at first. Then Ana raised her hand and asked a simple question: who is in charge of calling the repair shop today? That question changed the meeting. The group compared two options. They could pay for a fast repair, or rent one truck for three days and fix their own trucks slowly. Renting was cheaper, but the fast repair gave them their trucks back for the busy weekend. They voted, and the fast repair won by one vote. Before closing, Maria read every decision out loud: names, tasks and dates. She asked each person to repeat their task, and she sent a short summary by email the same morning. Nobody left with doubts, because nothing stayed only in the air.",
+   "question": "En el texto, «read every decision out loud» quiere decir…",
+   "options": [
+    {
+     "text": "leyó cada decisión en voz alta",
+     "correct": true
+    },
+    {
+     "text": "escribió cada decisión en secreto",
+     "correct": false
+    },
+    {
+     "text": "borró cada decisión de la pantalla",
+     "correct": false
+    },
+    {
+     "text": "mandó cada decisión a otro equipo",
+     "correct": false
+    }
+   ],
+   "why": "Out loud es en voz alta, para que todos oigan lo mismo."
+  },
+  {
+   "id": "u33l4-r5",
+   "type": "READ_LONG",
+   "passage": "On Monday morning, the team at a small Bronx warehouse company sat down for its weekly meeting. Maria, the manager, opened the agenda on the big screen and welcomed everyone. The first topic was the new delivery plan. Carlos said the team was behind schedule because two trucks had broken down the week before. He showed a short report with clear numbers: half the work was done, and the team needed two more days and one extra driver to finish on time. Nobody spoke at first. Then Ana raised her hand and asked a simple question: who is in charge of calling the repair shop today? That question changed the meeting. The group compared two options. They could pay for a fast repair, or rent one truck for three days and fix their own trucks slowly. Renting was cheaper, but the fast repair gave them their trucks back for the busy weekend. They voted, and the fast repair won by one vote. Before closing, Maria read every decision out loud: names, tasks and dates. She asked each person to repeat their task, and she sent a short summary by email the same morning. Nobody left with doubts, because nothing stayed only in the air.",
+   "question": "¿Qué hizo Maria antes de cerrar para que nadie saliera con dudas?",
+   "options": [
+    {
+     "text": "Pidió a todos que adivinaran su tarea",
+     "correct": false
+    },
+    {
+     "text": "Repitió nombres, tareas y fechas y mandó el resumen por correo",
+     "correct": true
+    },
+    {
+     "text": "Apagó la pantalla y se fue rápido",
+     "correct": false
+    },
+    {
+     "text": "Cambió la fecha de la próxima reunión",
+     "correct": false
+    }
+   ],
+   "why": "Esa es la lección de la unidad: sin papel, cada quien recuerda otra cosa."
+  }
+ ],
+ "u34l1": [
+  {
+   "id": "u34l1-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «Please know your bottom _____ before we start»",
+   "answer": "line",
+   "accept": [
+    "line"
+   ],
+   "why": "Bottom line es tu mínimo: de ahí no bajas en el trato."
+  },
+  {
+   "id": "u34l1-x13",
+   "type": "WORD_FORM",
+   "base": "prepare",
+   "question": "Usa la familia de «prepare» (preparar): «Good _____ helps you ask with calm»",
+   "answer": "preparation",
+   "accept": [
+    "preparation"
+   ],
+   "why": "De prepare sale preparation: llegar listo, con tus números en papel."
+  },
+  {
+   "id": "u34l1-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «You should»: «Bring proof of your wins to the meeting»",
+   "answer": "You should bring proof of your wins to the meeting",
+   "accept": [
+    "You should bring proof of your wins to the meeting",
+    "You should bring proof of your wins"
+   ],
+   "why": "You should es la forma suave de decir lo que toca hacer."
+  }
+ ],
+ "u34l2": [
+  {
+   "id": "u34l2-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «Based on my _____, I deserve a raise this year»",
+   "answer": "results",
+   "accept": [
+    "results"
+   ],
+   "why": "Results son tus números y logros: con eso pides, no con pena."
+  },
+  {
+   "id": "u34l2-x13",
+   "type": "WORD_FORM",
+   "base": "compare",
+   "question": "Usa la familia de «compare» (comparar): «A fair _____ of salaries helps your case»",
+   "answer": "comparison",
+   "accept": [
+    "comparison"
+   ],
+   "why": "De compare sale comparison: mirar dos sueldos lado a lado."
+  },
+  {
+   "id": "u34l2-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «This year»: «Rent went up this year»",
+   "answer": "This year, rent went up",
+   "accept": [
+    "This year, rent went up",
+    "This year rent went up"
+   ],
+   "why": "El tiempo va al frente y la idea no cambia."
+  }
+ ],
+ "u34l3": [
+  {
+   "id": "u34l3-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «What would it _____ to get a yes in June?»",
+   "answer": "take",
+   "accept": [
+    "take"
+   ],
+   "why": "What would it take pregunta qué falta para llegar al sí."
+  },
+  {
+   "id": "u34l3-x13",
+   "type": "WORD_FORM",
+   "base": "write",
+   "question": "Usa la familia de «write» (escribir): «Please put that promise in _____ today»",
+   "answer": "writing",
+   "accept": [
+    "writing"
+   ],
+   "why": "In writing es por escrito: la promesa queda en papel."
+  },
+  {
+   "id": "u34l3-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «You should»: «Thank them anyway and keep the door open»",
+   "answer": "You should thank them anyway and keep the door open",
+   "accept": [
+    "You should thank them anyway and keep the door open"
+   ],
+   "why": "Aunque digan no, das las gracias y dejas la puerta abierta."
+  }
+ ],
+ "u34l4": [
+  {
+   "id": "u34l4-x12",
+   "type": "OPEN_CLOZE",
+   "question": "Escribe la palabra que falta, sin opciones para tocar: «Please show me the full _____ in writing»",
+   "answer": "package",
+   "accept": [
+    "package"
+   ],
+   "why": "Full package es todo el trato junto: sueldo, horas, extras y letra chica."
+  },
+  {
+   "id": "u34l4-x13",
+   "type": "WORD_FORM",
+   "base": "guarantee",
+   "question": "Usa la familia de «guarantee» (asegurar): «His hours are not _____ in this offer»",
+   "answer": "guaranteed",
+   "accept": [
+    "guaranteed"
+   ],
+   "why": "De guarantee sale guaranteed: horas seguras de verdad, no de palabra."
+  },
+  {
+   "id": "u34l4-x14",
+   "type": "TRANSFORM",
+   "question": "Di lo mismo de otra forma. Empieza con «You should»: «Do the math first and compare both totals»",
+   "answer": "You should do the math first and compare both totals",
+   "accept": [
+    "You should do the math first and compare both totals",
+    "You should do the math first and compare both totals carefully"
+   ],
+   "why": "Antes de firmar: cuentas primero, comparas totales y decides con calma."
+  },
+  {
+   "id": "u34l4-r1",
+   "type": "READ_LONG",
+   "passage": "Luis works nights cleaning offices in Manhattan, and last week his boss offered him a new contract. The offer sounded great at first: two dollars more per hour and a new title on his badge. Luis smiled, but he did not sign. At home, he read the full package slowly with his wife. The new contract paid more per hour, but it did not guarantee his forty hours each week. Some weeks he might work only twenty hours, and weekend work paid the same as normal days. There was no holiday pay, and his paid vacation days dropped from ten to five. When Luis did the math for the whole year, the big offer was actually worth less money than his old contract. On Friday, he went back to his boss with his numbers on paper. He stayed calm and kind. He said he wanted the raise, but he also needed guaranteed hours and weekend pay in writing. His boss listened, checked the numbers, and asked for one week to think. A week later, the company offered the raise with thirty-five guaranteed hours and a new review in three months. Luis read it twice, took it home, and signed the next day with a clear head.",
+   "question": "¿Cuál es la idea grande del texto?",
+   "options": [
+    {
+     "text": "Luis ganó más dinero sin leer el contrato",
+     "correct": false
+    },
+    {
+     "text": "Una oferta que suena grande puede valer menos al sumar todo el año",
+     "correct": true
+    },
+    {
+     "text": "Luis firmó rápido porque el título era bonito",
+     "correct": false
+    },
+    {
+     "text": "El jefe de Luis le quitó el trabajo",
+     "correct": false
+    }
+   ],
+   "why": "Al sumar el año completo, la oferta grande valía menos."
+  },
+  {
+   "id": "u34l4-r2",
+   "type": "READ_LONG",
+   "passage": "Luis works nights cleaning offices in Manhattan, and last week his boss offered him a new contract. The offer sounded great at first: two dollars more per hour and a new title on his badge. Luis smiled, but he did not sign. At home, he read the full package slowly with his wife. The new contract paid more per hour, but it did not guarantee his forty hours each week. Some weeks he might work only twenty hours, and weekend work paid the same as normal days. There was no holiday pay, and his paid vacation days dropped from ten to five. When Luis did the math for the whole year, the big offer was actually worth less money than his old contract. On Friday, he went back to his boss with his numbers on paper. He stayed calm and kind. He said he wanted the raise, but he also needed guaranteed hours and weekend pay in writing. His boss listened, checked the numbers, and asked for one week to think. A week later, the company offered the raise with thirty-five guaranteed hours and a new review in three months. Luis read it twice, took it home, and signed the next day with a clear head.",
+   "question": "¿Por qué no firmó Luis el primer día?",
+   "options": [
+    {
+     "text": "Porque su esposa no estaba en casa",
+     "correct": false
+    },
+    {
+     "text": "Porque el jefe le pidió esperar un mes",
+     "correct": false
+    },
+    {
+     "text": "Porque quería leer todo el paquete con calma en casa",
+     "correct": true
+    },
+    {
+     "text": "Porque no sabía leer el contrato",
+     "correct": false
+    }
+   ],
+   "why": "Luis se llevó la oferta a casa y la leyó despacio: eso lo salvó."
+  },
+  {
+   "id": "u34l4-r3",
+   "type": "READ_LONG",
+   "passage": "Luis works nights cleaning offices in Manhattan, and last week his boss offered him a new contract. The offer sounded great at first: two dollars more per hour and a new title on his badge. Luis smiled, but he did not sign. At home, he read the full package slowly with his wife. The new contract paid more per hour, but it did not guarantee his forty hours each week. Some weeks he might work only twenty hours, and weekend work paid the same as normal days. There was no holiday pay, and his paid vacation days dropped from ten to five. When Luis did the math for the whole year, the big offer was actually worth less money than his old contract. On Friday, he went back to his boss with his numbers on paper. He stayed calm and kind. He said he wanted the raise, but he also needed guaranteed hours and weekend pay in writing. His boss listened, checked the numbers, and asked for one week to think. A week later, the company offered the raise with thirty-five guaranteed hours and a new review in three months. Luis read it twice, took it home, and signed the next day with a clear head.",
+   "question": "¿Qué problema escondía el contrato nuevo?",
+   "options": [
+    {
+     "text": "El sueldo por hora era más bajo",
+     "correct": false
+    },
+    {
+     "text": "El trabajo quedaba mucho más lejos",
+     "correct": false
+    },
+    {
+     "text": "Tenía que pagar su uniforme cada mes",
+     "correct": false
+    },
+    {
+     "text": "Más pago por hora, pero sin horas seguras y con menos vacaciones",
+     "correct": true
+    }
+   ],
+   "why": "Sin horas seguras, el total del año bajaba aunque la hora subiera."
+  },
+  {
+   "id": "u34l4-r4",
+   "type": "READ_LONG",
+   "passage": "Luis works nights cleaning offices in Manhattan, and last week his boss offered him a new contract. The offer sounded great at first: two dollars more per hour and a new title on his badge. Luis smiled, but he did not sign. At home, he read the full package slowly with his wife. The new contract paid more per hour, but it did not guarantee his forty hours each week. Some weeks he might work only twenty hours, and weekend work paid the same as normal days. There was no holiday pay, and his paid vacation days dropped from ten to five. When Luis did the math for the whole year, the big offer was actually worth less money than his old contract. On Friday, he went back to his boss with his numbers on paper. He stayed calm and kind. He said he wanted the raise, but he also needed guaranteed hours and weekend pay in writing. His boss listened, checked the numbers, and asked for one week to think. A week later, the company offered the raise with thirty-five guaranteed hours and a new review in three months. Luis read it twice, took it home, and signed the next day with a clear head.",
+   "question": "En el texto, «did the math» quiere decir…",
+   "options": [
+    {
+     "text": "hizo las cuentas con números",
+     "correct": true
+    },
+    {
+     "text": "firmó sin mirar los números",
+     "correct": false
+    },
+    {
+     "text": "pidió un préstamo en el banco",
+     "correct": false
+    },
+    {
+     "text": "contó los días de vacaciones",
+     "correct": false
+    }
+   ],
+   "why": "Did the math es sumar todo con calma antes de decidir."
+  },
+  {
+   "id": "u34l4-r5",
+   "type": "READ_LONG",
+   "passage": "Luis works nights cleaning offices in Manhattan, and last week his boss offered him a new contract. The offer sounded great at first: two dollars more per hour and a new title on his badge. Luis smiled, but he did not sign. At home, he read the full package slowly with his wife. The new contract paid more per hour, but it did not guarantee his forty hours each week. Some weeks he might work only twenty hours, and weekend work paid the same as normal days. There was no holiday pay, and his paid vacation days dropped from ten to five. When Luis did the math for the whole year, the big offer was actually worth less money than his old contract. On Friday, he went back to his boss with his numbers on paper. He stayed calm and kind. He said he wanted the raise, but he also needed guaranteed hours and weekend pay in writing. His boss listened, checked the numbers, and asked for one week to think. A week later, the company offered the raise with thirty-five guaranteed hours and a new review in three months. Luis read it twice, took it home, and signed the next day with a clear head.",
+   "question": "¿Cómo terminó la historia?",
+   "options": [
+    {
+     "text": "El jefe nunca volvió a hablar con Luis",
+     "correct": false
+    },
+    {
+     "text": "La empresa mejoró la oferta y Luis firmó al día siguiente de leerla",
+     "correct": true
+    },
+    {
+     "text": "Luis aceptó la primera oferta sin cambios",
+     "correct": false
+    },
+    {
+     "text": "Luis dejó el trabajo esa misma noche",
+     "correct": false
+    }
+   ],
+   "why": "Negociar con calma y con números le dio un trato mejor y seguro."
+  }
+ ]
+};
+
+// Reparación 2 auditoría académica 2026-12-17: Writing largo DENTRO de cada unidad B2
+// (1 texto de 140-190 palabras puntuado con el writeCheck de las puertas y guardado en
+// portafolio) + SPEAK de ~1 minuto comparando 2 fotos con la pareja simulada de las
+// puertas (Kelffren escucha, 5 marcos, sin parar). PLANTILLA OBLIGATORIA: toda unidad
+// B2 nueva nace con su WRITE_LONG y su SPEAK_LONG; validateCourse lo bloquea si falta.
+const B2_LONG = {
+ "u33l3": [
+  {
+   "id": "u33l3-x15",
+   "type": "SPEAK_LONG",
+   "question": "Habla un minuto comparando las dos fotos, como en el examen B2. Kelffren es tu pareja simulada: él escucha y no te corta. Usa los 5 marcos de abajo, en orden, sin parar: si falta una palabra, descríbela y sigue.",
+   "photoA": "Photo A: a small team sits around a table in an office. They look at one big screen with the agenda, and the manager points at the first topic.",
+   "photoB": "Photo B: two workers talk next to a delivery truck outside a warehouse. One holds a paper list, and the other points at the open truck door.",
+   "frames": [
+    "In the first photo, …",
+    "In the second photo, …",
+    "Both photos show …, but …",
+    "The big difference is …",
+    "I prefer the … photo because …"
+   ],
+   "mustSay": [
+    [
+     "first"
+    ],
+    [
+     "second"
+    ],
+    [
+     "both"
+    ],
+    [
+     "difference"
+    ],
+    [
+     "prefer"
+    ]
+   ],
+   "speakCheck": {
+    "seconds": 60
+   },
+   "answer": "In the first photo, a small team sits around a table and looks at a big screen with the agenda. The manager points at the first topic, and everybody listens with calm faces. In the second photo, two workers stand next to a delivery truck and talk about a paper list. Both photos show people at work, but the first group is planning, and the second group is doing the physical job. The big difference is the place and the moment: one team decides first, and the other team acts after. I prefer the first photo because a clear plan saves time, money, and stress for everyone later.",
+   "accept": [
+    "In the first photo, a small team sits around a table and looks at a big screen with the agenda. The manager points at the first topic, and everybody listens with calm faces. In the second photo, two workers stand next to a delivery truck and talk about a paper list. Both photos show people at work, but the first group is planning, and the second group is doing the physical job. The big difference is the place and the moment: one team decides first, and the other team acts after. I prefer the first photo because a clear plan saves time, money, and stress for everyone later."
+   ],
+   "why": "Un minuto comparando dos fotos: qué se ve en cada una, qué tienen igual, la diferencia grande y tu favorita con su razón."
+  }
+ ],
+ "u33l4": [
+  {
+   "id": "u33l4-x20",
+   "type": "WRITE_LONG",
+   "question": "Escribe el correo-resumen de la reunión para tu equipo, como en el examen B2: de 140 a 190 palabras. Cuenta en orden: 1) el problema, 2) las dos opciones, 3) la decisión, 4) quién hace qué y cuándo. Incluye las palabras agenda, decision y email. Tu texto queda guardado en tu portafolio.",
+   "answer": "Dear team, thank you for a clear and calm meeting this morning. First, our main problem is simple: we are behind schedule because two trucks broke down last week, and half of the delivery work is still waiting. We compared two options on the agenda. We can pay for a fast repair, or we can rent one truck for three days and fix our trucks slowly. Renting is cheaper, but the fast repair gives us our trucks back for the busy weekend. Our final decision is the fast repair, and we voted for it together. Carlos will call the repair shop today and ask for the total price in writing. Ana will call our customers and explain the new delivery dates with calm words. I will send this email summary today and check every task again on Friday morning. Please read your task, do it on time, and tell me early if you see a problem. Thank you all for your hard work and for helping each other every day.",
+   "accept": [
+    "Dear team, thank you for a clear and calm meeting this morning. First, our main problem is simple: we are behind schedule because two trucks broke down last week, and half of the delivery work is still waiting. We compared two options on the agenda. We can pay for a fast repair, or we can rent one truck for three days and fix our trucks slowly. Renting is cheaper, but the fast repair gives us our trucks back for the busy weekend. Our final decision is the fast repair, and we voted for it together. Carlos will call the repair shop today and ask for the total price in writing. Ana will call our customers and explain the new delivery dates with calm words. I will send this email summary today and check every task again on Friday morning. Please read your task, do it on time, and tell me early if you see a problem. Thank you all for your hard work and for helping each other every day."
+   ],
+   "writeCheck": {
+    "minWords": 140,
+    "must": [
+     "agenda",
+     "decision",
+     "email"
+    ]
+   },
+   "why": "Un resumen de verdad no es una frase: problema, opciones, decisión y tareas con nombre y fecha, en 140-190 palabras."
+  }
+ ],
+ "u34l3": [
+  {
+   "id": "u34l3-x15",
+   "type": "SPEAK_LONG",
+   "question": "Habla un minuto comparando las dos fotos, como en el examen B2. Kelffren es tu pareja simulada: él escucha y no te corta. Usa los 5 marcos de abajo, en orden, sin parar: si falta una palabra, descríbela y sigue.",
+   "photoA": "Photo A: a worker sits alone at a kitchen table at night, reading a contract slowly with a pen in his hand and his phone next to the paper.",
+   "photoB": "Photo B: the same worker shakes hands with his boss in a bright office. Both men smile, and the signed contract is on the desk between them.",
+   "frames": [
+    "In the first photo, …",
+    "In the second photo, …",
+    "Both photos show …, but …",
+    "The big difference is …",
+    "I prefer the … photo because …"
+   ],
+   "mustSay": [
+    [
+     "first"
+    ],
+    [
+     "second"
+    ],
+    [
+     "both"
+    ],
+    [
+     "difference"
+    ],
+    [
+     "prefer"
+    ]
+   ],
+   "speakCheck": {
+    "seconds": 60
+   },
+   "answer": "In the first photo, a worker sits alone at his kitchen table at night. He reads a contract slowly, pen in hand, because he wants to understand every line before he signs. In the second photo, the same worker shakes hands with his boss in a bright office, and the signed contract is on the desk. Both photos show the same man and the same contract, but the feelings are very different. The big difference is time and calm: first he thinks alone, and later he agrees with a clear head. I prefer the second photo because it shows the happy end of a fair deal for both sides.",
+   "accept": [
+    "In the first photo, a worker sits alone at his kitchen table at night. He reads a contract slowly, pen in hand, because he wants to understand every line before he signs. In the second photo, the same worker shakes hands with his boss in a bright office, and the signed contract is on the desk. Both photos show the same man and the same contract, but the feelings are very different. The big difference is time and calm: first he thinks alone, and later he agrees with a clear head. I prefer the second photo because it shows the happy end of a fair deal for both sides."
+   ],
+   "why": "Un minuto comparando dos fotos: el mismo hombre antes y después de negociar; la diferencia es pensar primero y firmar tranquilo."
+  }
+ ],
+ "u34l4": [
+  {
+   "id": "u34l4-x20",
+   "type": "WRITE_LONG",
+   "question": "Escribe tu correo al jefe para negociar la oferta, como en el examen B2: de 140 a 190 palabras. Cuenta en orden: 1) gracias por la oferta, 2) el problema del paquete completo, 3) tus tres pedidos claros, 4) tu cierre tranquilo. Incluye las palabras package, guaranteed y writing. Tu texto queda guardado en tu portafolio.",
+   "answer": "Dear Mr. Parker, thank you for the new offer and for thinking of me for this job. I am happy about the higher pay per hour, and I want to do this work well for a long time. Before I sign, I need to see the full package in writing, please. In the new contract, my hours are not guaranteed, and weekend work pays the same as normal days. My vacation days also go down from ten to five. When I did the math for the whole year, the new offer gives me less money than my old contract. I ask for three things: thirty-five guaranteed hours every week, extra pay for weekend work, and my ten vacation days in the contract. With those changes in writing, I can sign with a clear head and start on Monday with energy. I stay calm and I respect your time, but a good deal must be good for both sides. Thank you for reading my email and for your answer this week.",
+   "accept": [
+    "Dear Mr. Parker, thank you for the new offer and for thinking of me for this job. I am happy about the higher pay per hour, and I want to do this work well for a long time. Before I sign, I need to see the full package in writing, please. In the new contract, my hours are not guaranteed, and weekend work pays the same as normal days. My vacation days also go down from ten to five. When I did the math for the whole year, the new offer gives me less money than my old contract. I ask for three things: thirty-five guaranteed hours every week, extra pay for weekend work, and my ten vacation days in the contract. With those changes in writing, I can sign with a clear head and start on Monday with energy. I stay calm and I respect your time, but a good deal must be good for both sides. Thank you for reading my email and for your answer this week."
+   ],
+   "writeCheck": {
+    "minWords": 140,
+    "must": [
+     "package",
+     "guaranteed",
+     "writing"
+    ]
+   },
+   "why": "Negociar por escrito deja huella: gracias, problema con números, pedidos claros y cierre con calma, en 140-190 palabras."
+  }
+ ]
+};
+
 /** Curso completo ya construido: unidades → lecciones → ejercicios. */
 export const COURSE = {
   id: 'kelolingo-nyc', title: 'Inglés para vivir en Nueva York', lang: 'en-US',
   units: CURRICULUM.map(u => ({
     ...u,
-    lessons: u.lessons.map(l => ({ ...l, level: u.level, explica: l.tip, exercises: buildExercises(l) })),
+    lessons: u.lessons.map(l => ({ ...l, level: u.level, explica: l.tip, exercises: [...buildExercises(l), ...(B2_EXTRA[l.id] || []), ...(B2_LONG[l.id] || [])] })),
   })),
 };
 
@@ -742,6 +1726,65 @@ export const COURSE = {
  *  Ejemplo primero, regla en palabras de todos los días. Sin jerga, sea A1 o C1. */
 export function explanationText(lesson) {
   return `Nivel ${lesson.level || 'A1'}. ${lesson.title}. ${lesson.explica || lesson.tip} Ahora mira el ejemplo de la lección y dilo en voz alta, sin prisa. Tú puedes.`;
+}
+
+/** Familia medida de una palabra: su raíz simple (minúsculas, sin signos y sin
+ *  terminaciones -ing/-ed/-es/-s/-ies). Solo cuenta lo que el alumno VE y practica
+ *  en words/phrases: nada de «raíz+familia» declarada sin aparecer en el contenido. */
+export function wordFamily(token) {
+  let t = String(token || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z']/g, '').replace(/'s$/, '');
+  if (t.length > 4 && t.endsWith('ies')) t = t.slice(0, -3) + 'y';
+  else if (t.length > 5 && t.endsWith('ing')) t = t.slice(0, -3);
+  else if (t.length > 4 && t.endsWith('ed')) t = t.slice(0, -2);
+  else if (t.length > 4 && t.endsWith('es')) t = t.slice(0, -2);
+  else if (t.length > 3 && t.endsWith('s')) t = t.slice(0, -1);
+  return t;
+}
+
+/** Vocabulario MEDIDO en el contenido real (reparación 3 de la auditoría académica
+ *  2026-12-17): entradas únicas, tokens únicos, familias medidas y cuántas familias
+ *  NUEVAS trae cada unidad y cada lección (primera vez que se ven en todo el curso). */
+export function measuredVocabulary(course = COURSE) {
+  const families = new Set(), tokens = new Set(), entries = new Set();
+  const newFamiliesByUnit = {}, newFamiliesByLesson = {};
+  let entryCount = 0;
+  for (const u of course.units) {
+    let unitNew = 0;
+    for (const l of u.lessons) {
+      let lessonNew = 0;
+      for (const e of [...(l.words || []), ...(l.phrases || [])]) {
+        entryCount += 1; entries.add(e.en.toLowerCase());
+        for (const raw of e.en.toLowerCase().split(/\s+/)) {
+          const tk = raw.replace(/[^a-z']/g, ''); if (tk) tokens.add(tk);
+          const f = wordFamily(raw);
+          if (f && !families.has(f)) { families.add(f); lessonNew += 1; unitNew += 1; }
+        }
+      }
+      newFamiliesByLesson[l.id] = lessonNew;
+    }
+    newFamiliesByUnit[u.id] = unitNew;
+  }
+  return { entries: entries.size, entryCount, tokens: tokens.size, families: families.size, newFamiliesByUnit, newFamiliesByLesson };
+}
+
+/** Banco de horas de podcast (fuente: BANCO-HORAS-PODCAST.md, línea base verificada
+ *  2026-12-17: Rose 8,4 h + Alberson 4,5 h + Familia 1,3 h + Historias 1,0 h).
+ *  Escuchar sin responder cuenta mitad en la app; aquí el banco se muestra tal cual:
+ *  horas únicas y exposición con 3 repasos en días distintos. */
+export const PODCAST_BANK = { uniqueMinutes: 912, uniqueHours: 15.2, replays: 3, exposureMinutes: 2736, exposureHours: 45.6, source: 'BANCO-HORAS-PODCAST.md línea base 2026-12-17' };
+
+/** Horas por nivel, medidas y honestas: lo que trae el JUEGO por nivel (lecciones x 12 min),
+ *  el banco de podcast del ecosistema y la meta guiada acumulada de Cambridge por nivel. */
+export function hoursStats(course = COURSE) {
+  const byLevel = {};
+  let gameMinutes = 0;
+  for (const u of course.units) for (const l of u.lessons) {
+    const lv = l.level || u.level || 'A1';
+    byLevel[lv] = byLevel[lv] || { lessons: 0, gameMinutes: 0, gameHours: 0 };
+    byLevel[lv].lessons += 1; byLevel[lv].gameMinutes += 12; gameMinutes += 12;
+  }
+  for (const lv of Object.values(byLevel)) lv.gameHours = Math.round((lv.gameMinutes / 60) * 10) / 10;
+  return { byLevel, gameMinutes, gameHours: Math.round((gameMinutes / 60) * 10) / 10, bank: PODCAST_BANK, exposureMinutes: gameMinutes + PODCAST_BANK.exposureMinutes };
 }
 
 /** Densidad real del curso hoy: palabras y frases únicas, lecciones, ejercicios y minutos. */
@@ -755,7 +1798,11 @@ export function densityStats(course = COURSE) {
     for (const w of l.words) words.add(w.en.toLowerCase());
     for (const p of l.phrases) phrases.add(p.en.toLowerCase());
   }
-  return { words: words.size, phrases: phrases.size, lessons, exercises, byLevel, minutes: lessons * 12 };
+  const mv = measuredVocabulary(course); const hs = hoursStats(course);
+  return { words: words.size, phrases: phrases.size, lessons, exercises, byLevel, minutes: lessons * 12,
+    entries: mv.entries, tokens: mv.tokens, families: mv.families,
+    newFamiliesByUnit: mv.newFamiliesByUnit, newFamiliesByLesson: mv.newFamiliesByLesson,
+    gameHours: hs.gameHours, byLevelHours: hs.byLevel };
 }
 
 export const ALL_LESSONS = COURSE.units.flatMap(u => u.lessons.map(l => ({ ...l, unitId: u.id, unitTitle: u.title })));
@@ -771,6 +1818,12 @@ export const ALL_EXAM_EXERCISES = UNIT_EXAMS.flatMap(x => x.exercises);
 
 export const EXERCISE_TYPES = TYPES;
 
+/** Horas reales del juego en un nivel (lecciones x 12 min, en horas con 1 decimal). */
+function hsGameHours(course, levelId) {
+  let n = 0; for (const u of course.units) for (const l of u.lessons) if ((l.level || u.level) === levelId) n += 1;
+  return Math.round(((n * 12) / 60) * 10) / 10;
+}
+
 /** Valida el curso completo. Devuelve la lista de problemas (vacía = válido). */
 export function validateCourse(course = COURSE) {
   const problems = [], ids = new Set();
@@ -783,17 +1836,38 @@ export function validateCourse(course = COURSE) {
     for (const w of [...(l.words || []), ...(l.phrases || [])]) if (!w.en || !w.es || !w.fon) problems.push(`Lección ${l.id}: entrada sin en/es/fon`);
     for (const e of l.exercises) {
       if (ids.has(e.id)) problems.push(`Id repetido: ${e.id}`); ids.add(e.id);
-      if (!TYPES.includes(e.type)) problems.push(`${e.id}: tipo desconocido ${e.type}`);
+      if (!ALL_TYPES.includes(e.type)) problems.push(`${e.id}: tipo desconocido ${e.type}`);
       if (e.options) {
         const ok = e.options.filter(o => o.correct);
         if (ok.length !== 1) problems.push(`${e.id}: ${ok.length} respuestas correctas`);
         if (e.options.length < 3) problems.push(`${e.id}: menos de 3 opciones`);
       }
-      if (e.type === 'LISTEN_WRITE' || e.type === 'TRANSLATE_WRITE' || e.type === 'SPEAK') { if (!e.answer || !e.accept?.length) problems.push(`${e.id}: sin respuesta válida`); }
+      if (e.type === 'LISTEN_WRITE' || e.type === 'TRANSLATE_WRITE' || e.type === 'SPEAK' || e.type === 'OPEN_CLOZE' || e.type === 'WORD_FORM' || e.type === 'TRANSFORM') { if (!e.answer || !e.accept?.length) problems.push(`${e.id}: sin respuesta válida`); }
+      if (e.type === 'READ_LONG') { const wc = (e.passage || '').split(/\s+/).filter(Boolean).length; if (wc < 180 || wc > 250) problems.push(`${e.id}: lectura de ${wc} palabras, fuera de 180-250`); if (!e.passage || !e.question) problems.push(`${e.id}: READ_LONG sin texto o pregunta`); }
       if (e.type === 'ORDER') { if ([...e.tokens].sort().join(' ') !== e.answer.replace(/[?.!,]/g, '').split(' ').sort().join(' ')) problems.push(`${e.id}: tokens no coinciden con la respuesta`); }
       if (e.type === 'MATCH') { if (!e.pairs || e.pairs.length !== 4) problems.push(`${e.id}: MATCH sin 4 pares`); }
       if (e.type === 'TRUE_FALSE' && typeof e.answer !== 'boolean') problems.push(`${e.id}: TRUE_FALSE sin respuesta booleana`);
+      if (e.type === 'WRITE_LONG') { const wc = (e.answer || '').split(/\s+/).filter(Boolean).length; if (!e.writeCheck || e.writeCheck.minWords !== 140) problems.push(`${e.id}: WRITE_LONG sin writeCheck de 140`); if (wc < 140 || wc > 190) problems.push(`${e.id}: ejemplo de Writing de ${wc} palabras, fuera de 140-190`); const norm = normalizeAnswer(e.answer); for (const mst of (e.writeCheck?.must || [])) if (!norm.split(' ').includes(mst)) problems.push(`${e.id}: el ejemplo no incluye «${mst}»`); }
+      if (e.type === 'SPEAK_LONG') { const wc = (e.answer || '').split(/\s+/).filter(Boolean).length; if (!e.photoA || !e.photoB) problems.push(`${e.id}: SPEAK_LONG sin las 2 fotos`); if (!e.frames || e.frames.length < 5 || (e.mustSay || []).length !== e.frames.length) problems.push(`${e.id}: SPEAK_LONG sin sus 5 marcos`); if (e.speakCheck?.seconds !== 60) problems.push(`${e.id}: SPEAK_LONG sin su minuto`); if (wc < 90 || wc > 140) problems.push(`${e.id}: guion de Speaking de ${wc} palabras, fuera de ~1 minuto (90-140)`); }
       if (e.type === 'FILL' && !e.question.includes('_____')) problems.push(`${e.id}: FILL sin hueco _____`);
+    }
+  }
+  for (const u of course.units) {
+    if (u.lessons?.[0]?.level !== 'B2') continue;
+    const types = u.lessons.flatMap(l => l.exercises.map(e => e.type));
+    if (!types.includes('WRITE_LONG')) problems.push(`${u.id}: unidad B2 sin Writing largo (plantilla B2, reparación 2)`);
+    if (!types.includes('SPEAK_LONG')) problems.push(`${u.id}: unidad B2 sin Speaking de 1 minuto (plantilla B2, reparación 2)`);
+  }
+  { // Plantilla densidad B2 (reparación 3): >=20 entradas por lección y >=20 familias nuevas MEDIDAS por lección.
+    const mv = measuredVocabulary(course);
+    for (const u of course.units) for (const l of u.lessons) {
+      if (l.level !== 'B2') continue;
+      if ((l.words || []).length < 20) problems.push(`${l.id}: lección B2 con ${(l.words || []).length} entradas, plantilla pide >=20 (reparación 3)`);
+      if ((mv.newFamiliesByLesson[l.id] || 0) < 20) problems.push(`${l.id}: lección B2 con ${mv.newFamiliesByLesson[l.id] || 0} familias nuevas medidas, plantilla pide >=20 (reparación 3)`);
+    }
+    for (const lv of LEVELS) {
+      const real = hsGameHours(course, lv.id);
+      if (lv.gameHours !== real || lv.hours !== real) problems.push(`LEVELS ${lv.id}: horas declaradas ${lv.hours} != horas reales del juego ${real} (reparación 3)`);
     }
   }
   return problems;
@@ -808,15 +1882,26 @@ export function scoreSpeech(exercise, transcript) {
   return target.filter(w => heard.has(w)).length / target.length;
 }
 
+/** Cobertura de marcos del SPEAK_LONG (0-1): cuántos de los grupos de palabras
+ *  obligadas aparecen en lo que dijiste. Hablar un minuto no es repetir una
+ *  frase: es cubrir los 5 marcos comparando las dos fotos. */
+export function scoreSpeakLong(exercise, transcript) {
+  const groups = exercise?.mustSay || [];
+  if (!groups.length) return 0;
+  const heard = new Set(normalizeAnswer(transcript || '').split(' ').filter(Boolean));
+  if (!heard.size) return 0;
+  return groups.filter(g => g.some(w => heard.has(normalizeAnswer(w)))).length / groups.length;
+}
+
 /** Comprueba una respuesta según el tipo de ejercicio. Pura y reutilizable. */
 export function checkAnswer(exercise, given) {
   switch (exercise.type) {
-    case 'SELECT': case 'ASSIST': case 'LISTEN_SELECT': case 'FILL': {
+    case 'SELECT': case 'ASSIST': case 'LISTEN_SELECT': case 'FILL': case 'READ_LONG': {
       const opt = exercise.options?.[given];
       return !!opt?.correct;
     }
     case 'TRUE_FALSE': return given === exercise.answer;
-    case 'LISTEN_WRITE': case 'TRANSLATE_WRITE': {
+    case 'LISTEN_WRITE': case 'TRANSLATE_WRITE': case 'OPEN_CLOZE': case 'WORD_FORM': case 'TRANSFORM': case 'WRITE_LONG': {
       if (exercise.writeCheck) {
         const text = normalizeAnswer(given), words = text.split(' ').filter(Boolean);
         const wc = exercise.writeCheck;
@@ -827,6 +1912,7 @@ export function checkAnswer(exercise, given) {
     case 'ORDER': return normalizeAnswer((given || []).map(i => exercise.tokens[i]).join(' ')) === normalizeAnswer(exercise.answer.replace(/[?.!,]/g, ''));
     case 'MATCH': return Array.isArray(given) && given.length === exercise.pairs.length && given.every((es, i) => es === exercise.pairs[i].es);
     case 'SPEAK': return given === true || scoreSpeech(exercise, given) >= 0.6;
+    case 'SPEAK_LONG': return given === true || scoreSpeakLong(exercise, given) >= 0.5;
     default: return false;
   }
 }
@@ -842,7 +1928,7 @@ export function spokenAnswer(exercise) {
 
 // ---------------------------------------------------------------------------
 // Puerta de nivel: simulado estilo Cambridge (orden 2026-12-15 05:03/05:10).
-// Tareas ORIGINALES KELO (simulado-a1.json + puerta A2 ciclo 16), motor reutilizable por nivel:
+// Tareas ORIGINALES KELO (simulado-a1.json + puerta A2 ciclo 16 + puerta B1 ciclo 29), motor reutilizable por nivel:
 // partes con tiempo amable, nota por parte, aprobado 8/10 y ninguna parte
 // bajo 6/10, error con explicación simple y unidad que lo repara.
 // ---------------------------------------------------------------------------
@@ -2226,6 +3312,719 @@ export const LEVEL_GATES = [{
       "So, we go to the park on Sunday because it is near and free. See you there!"
      ],
      "reviewUnit": "u18",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    }
+   ]
+  }
+ ]
+}, {
+ "level": "B1",
+ "name": "Puerta B1 · Simulado estilo B1 Preliminary",
+ "note": "Tareas originales KELO, no es certificación oficial Cambridge. Leer 16 + escribir 2 textos de unas 100 palabras, escuchar 12 (se puede oír 2 veces) y hablar en 4 partes en pareja simulada con Kelffren. Pasas con 8 de cada 10 y ninguna parte bajo 6 de cada 10. Si pasas: estás listo para presentarte, nunca es promesa de aprobar el real.",
+ "parts": [
+  {
+   "id": "reading_writing",
+   "name": "Leer y escribir",
+   "minutes": 30,
+   "exercises": [
+    {
+     "id": "gate-b1-read-1",
+     "type": "SELECT",
+     "question": "Email from your boss: 'The meeting moved from Monday 9 to Tuesday 10. Please bring your hours list.' When is the meeting?",
+     "options": [
+      {
+       "text": "Monday 9",
+       "correct": false
+      },
+      {
+       "text": "Tuesday 10",
+       "correct": true
+      },
+      {
+       "text": "Tuesday 9",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u28",
+     "why": "Lee hasta el final: el cambio bueno viene después de la primera hora."
+    },
+    {
+     "id": "gate-b1-read-2",
+     "type": "SELECT",
+     "question": "Notice: 'Free repair this week. Visit and parts are not free.' What is free?",
+     "options": [
+      {
+       "text": "The visit",
+       "correct": false
+      },
+      {
+       "text": "The parts",
+       "correct": false
+      },
+      {
+       "text": "Only the repair work",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u22",
+     "why": "Letra pequeña: gratis una cosa no es gratis todo. Mira el total."
+    },
+    {
+     "id": "gate-b1-read-3",
+     "type": "SELECT",
+     "question": "Ana writes: 'I wanted the morning job, but the night job pays more, so I took the night job.' Why did Ana take the night job?",
+     "options": [
+      {
+       "text": "It is easier",
+       "correct": false
+      },
+      {
+       "text": "It pays more",
+       "correct": true
+      },
+      {
+       "text": "It is near home",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u21",
+     "why": "Busca la razón después de because o so: ahí vive la respuesta."
+    },
+    {
+     "id": "gate-b1-read-4",
+     "type": "SELECT",
+     "question": "Text: 'Do not share the code we sent you. We will never ask for it by phone.' A caller asks for your code. What do you do?",
+     "options": [
+      {
+       "text": "Give it fast",
+       "correct": false
+      },
+      {
+       "text": "Hang up and call the official number",
+       "correct": true
+      },
+      {
+       "text": "Send a photo of it",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u23",
+     "why": "Nunca compartas tu código secreto. Cuelga y llama tú al número oficial."
+    },
+    {
+     "id": "gate-b1-read-5",
+     "type": "SELECT",
+     "question": "Job post: 'Pay $200 first for your uniform and start tomorrow.' What is the safe answer?",
+     "options": [
+      {
+       "text": "Pay today",
+       "correct": false
+      },
+      {
+       "text": "Never pay first for a job",
+       "correct": true
+      },
+      {
+       "text": "Pay half now",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u24",
+     "why": "Un trabajo real te paga a ti. Nunca pagues primero para empezar."
+    },
+    {
+     "id": "gate-b1-read-6",
+     "type": "SELECT",
+     "question": "Story: 'Luis lost his keys at the park. A woman found them near the bench and gave them to the guard.' Where were the keys found?",
+     "options": [
+      {
+       "text": "In the car",
+       "correct": false
+      },
+      {
+       "text": "Near the bench",
+       "correct": true
+      },
+      {
+       "text": "At home",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u25",
+     "why": "Sigue la historia en orden: dónde pasó cada cosa."
+    },
+    {
+     "id": "gate-b1-read-7",
+     "type": "SELECT",
+     "question": "Offer: 'Zero interest today only! Final total with fees: $1,450 for a $900 phone.' What should you ask?",
+     "options": [
+      {
+       "text": "Only the monthly price",
+       "correct": false
+      },
+      {
+       "text": "The final total, and time to think",
+       "correct": true
+      },
+      {
+       "text": "Nothing, sign today",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u26",
+     "why": "Pide el total final y piénsalo sin presión. Hoy o nunca es trampa."
+    },
+    {
+     "id": "gate-b1-read-8",
+     "type": "SELECT",
+     "question": "Message: 'Your bank account is locked. Touch this link now!' What is safe?",
+     "options": [
+      {
+       "text": "Touch the link fast",
+       "correct": false
+      },
+      {
+       "text": "Open the official app yourself",
+       "correct": true
+      },
+      {
+       "text": "Reply with your password",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u27",
+     "why": "No toques enlaces que te apuran. Entra tú por la app oficial."
+    },
+    {
+     "id": "gate-b1-read-9",
+     "type": "SELECT",
+     "question": "Team note: 'We agreed: Maria orders food, Jose brings chairs, Ana calls guests on Friday.' Who calls the guests?",
+     "options": [
+      {
+       "text": "Maria",
+       "correct": false
+      },
+      {
+       "text": "Jose",
+       "correct": false
+      },
+      {
+       "text": "Ana",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u28",
+     "why": "Nombre, tarea y fecha por escrito: así nadie se confunde."
+    },
+    {
+     "id": "gate-b1-read-10",
+     "type": "SELECT",
+     "question": "Seller: 'Last one! Pay now or lose it. Extra fee $80 at the end.' What do you do?",
+     "options": [
+      {
+       "text": "Pay now, no questions",
+       "correct": false
+      },
+      {
+       "text": "Ask the price in writing and decide tomorrow",
+       "correct": true
+      },
+      {
+       "text": "Argue and shout",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u29",
+     "why": "Precio por escrito y decide mañana. Irte calmado también negocia."
+    },
+    {
+     "id": "gate-b1-read-11",
+     "type": "SELECT",
+     "question": "Post: 'This tea cures everything in one day! Doctors hate it!' What do you do first?",
+     "options": [
+      {
+       "text": "Buy ten boxes",
+       "correct": false
+      },
+      {
+       "text": "Ask your doctor first",
+       "correct": true
+      },
+      {
+       "text": "Stop your medicine",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u30",
+     "why": "Cura milagrosa en redes: pregunta a tu doctor primero."
+    },
+    {
+     "id": "gate-b1-read-12",
+     "type": "SELECT",
+     "question": "Headline with an old photo: 'City flooded today!' The photo is from 2019. What do you check before sharing?",
+     "options": [
+      {
+       "text": "Only the headline",
+       "correct": false
+      },
+      {
+       "text": "The date and the source",
+       "correct": true
+      },
+      {
+       "text": "The comments",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u31",
+     "why": "Revisa fecha y fuente antes de compartir o enojarte."
+    },
+    {
+     "id": "gate-b1-read-13",
+     "type": "SELECT",
+     "question": "Email: 'Thank you for the interview. Please send two references by Friday.' What must you send?",
+     "options": [
+      {
+       "text": "Money",
+       "correct": false
+      },
+      {
+       "text": "Two references",
+       "correct": true
+      },
+      {
+       "text": "Your password",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u24",
+     "why": "Lee el pedido exacto y la fecha. Eso es lo que te piden."
+    },
+    {
+     "id": "gate-b1-read-14",
+     "type": "SELECT",
+     "question": "Plan: 'I save $20 every week. In ten weeks I can buy the course without a card.' How much will he save?",
+     "options": [
+      {
+       "text": "$20",
+       "correct": false
+      },
+      {
+       "text": "$100",
+       "correct": false
+      },
+      {
+       "text": "$200",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u26",
+     "why": "Cuenta con calma: veinte por diez semanas son doscientos."
+    },
+    {
+     "id": "gate-b1-read-15",
+     "type": "SELECT",
+     "question": "Review: 'The food was good, but the music was so loud we could not talk.' What was the problem?",
+     "options": [
+      {
+       "text": "The food",
+       "correct": false
+      },
+      {
+       "text": "The loud music",
+       "correct": true
+      },
+      {
+       "text": "The price",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u21",
+     "why": "Opina con razón: lo bueno y lo malo, sin pelear."
+    },
+    {
+     "id": "gate-b1-read-16",
+     "type": "SELECT",
+     "question": "Note: 'Your accent is your story. Speak anyway, people understand more than you think.' What is the main idea?",
+     "options": [
+      {
+       "text": "Hide your accent",
+       "correct": false
+      },
+      {
+       "text": "Speak anyway with pride",
+       "correct": true
+      },
+      {
+       "text": "Never speak",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u32",
+     "why": "Habla igual: tu acento es tu historia, no tu vergüenza."
+    },
+    {
+     "id": "gate-b1-write-1",
+     "type": "TRANSLATE_WRITE",
+     "question": "Escribe un correo a tu jefe respondiendo 4 notas: 1) gracias por el turno nuevo, 2) aceptas trabajar el sábado, 3) preguntas la hora de entrada, 4) pides el horario por escrito. 80 palabras o más. Incluye las palabras thank, Saturday y schedule. Puedes empezar con «Dear boss, thank you…».",
+     "answer": "Dear boss, thank you very much for the new schedule and for thinking of me for this Saturday. I accept the Saturday shift and I will be ready to work with the team. Could you please tell me what time I should arrive in the morning? I want to arrive early and prepare everything before we open. Also, could you send me the full schedule in writing, please? That way I can plan my family time and I will not make mistakes. Thank you again for your help.",
+     "accept": [
+      "Dear boss, thank you very much for the new schedule and for thinking of me for this Saturday. I accept the Saturday shift and I will be ready to work with the team. Could you please tell me what time I should arrive in the morning? I want to arrive early and prepare everything before we open. Also, could you send me the full schedule in writing, please? That way I can plan my family time and I will not make mistakes. Thank you again for your help."
+     ],
+     "writeCheck": {
+      "minWords": 80,
+      "must": [
+       "thank",
+       "saturday",
+       "schedule"
+      ]
+     },
+     "reviewUnit": "u23",
+     "why": "Cubre las 4 notas en orden: gracias, aceptas el sábado, preguntas la hora y pides el horario por escrito."
+    },
+    {
+     "id": "gate-b1-write-2",
+     "type": "TRANSLATE_WRITE",
+     "question": "Escribe un artículo corto o historia: un día difícil en el trabajo y cómo lo resolviste. 80 palabras o más. Incluye las palabras because, then y finally. Puedes empezar con «Last month, I had a difficult day…».",
+     "answer": "Last month, I had a very difficult day at work because two people were sick and many customers arrived at the same time. At first, I felt nervous, but then I made a simple plan with my team. Maria helped the customers, Jose prepared the orders, and I answered the phone and cleaned the tables. We worked slowly and helped each other, and nobody shouted. Finally, the day ended well and my boss thanked us. I learned that a calm plan and a good team can solve almost any problem.",
+     "accept": [
+      "Last month, I had a very difficult day at work because two people were sick and many customers arrived at the same time. At first, I felt nervous, but then I made a simple plan with my team. Maria helped the customers, Jose prepared the orders, and I answered the phone and cleaned the tables. We worked slowly and helped each other, and nobody shouted. Finally, the day ended well and my boss thanked us. I learned that a calm plan and a good team can solve almost any problem."
+     ],
+     "writeCheck": {
+      "minWords": 80,
+      "must": [
+       "because",
+       "then",
+       "finally"
+      ]
+     },
+     "reviewUnit": "u25",
+     "why": "Historia en orden: problema, qué hiciste después y cómo terminó. Ochenta palabras o más."
+    }
+   ]
+  },
+  {
+   "id": "listening",
+   "name": "Escuchar",
+   "minutes": 15,
+   "exercises": [
+    {
+     "id": "gate-b1-listen-1",
+     "type": "LISTEN_SELECT",
+     "question": "What time does the class start now?",
+     "say": "The class was at six, but the teacher changed it. Now we start at seven thirty.",
+     "options": [
+      {
+       "text": "6:00",
+       "correct": false
+      },
+      {
+       "text": "7:30",
+       "correct": true
+      },
+      {
+       "text": "8:30",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u28",
+     "why": "Escucha hasta el final: cambian de idea y la última hora manda."
+    },
+    {
+     "id": "gate-b1-listen-2",
+     "type": "LISTEN_SELECT",
+     "question": "How much is the final total?",
+     "say": "The phone is nine hundred dollars, and with fees the final total is one thousand four hundred fifty.",
+     "options": [
+      {
+       "text": "$900",
+       "correct": false
+      },
+      {
+       "text": "$1,450",
+       "correct": true
+      },
+      {
+       "text": "$80",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u26",
+     "why": "El total final con cargos es el precio de verdad."
+    },
+    {
+     "id": "gate-b1-listen-3",
+     "type": "LISTEN_SELECT",
+     "question": "What does the woman decide?",
+     "say": "I wanted the beach, but it is far and expensive today. Let's go to the park with the children.",
+     "options": [
+      {
+       "text": "The beach",
+       "correct": false
+      },
+      {
+       "text": "The park",
+       "correct": true
+      },
+      {
+       "text": "Stay home",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u21",
+     "why": "Cambian de idea al final: escucha la última decisión."
+    },
+    {
+     "id": "gate-b1-listen-4",
+     "type": "LISTEN_SELECT",
+     "question": "Why is the man late?",
+     "say": "Sorry, the train stopped for twenty minutes because of the rain, so I arrived late.",
+     "options": [
+      {
+       "text": "He slept late",
+       "correct": false
+      },
+      {
+       "text": "The train stopped",
+       "correct": true
+      },
+      {
+       "text": "Traffic",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u22",
+     "why": "Busca la razón: because te dice el porqué."
+    },
+    {
+     "id": "gate-b1-listen-5",
+     "type": "LISTEN_SELECT",
+     "question": "What must you never share?",
+     "say": "This is your bank. Never share the secret code we send to your phone, not even with us.",
+     "options": [
+      {
+       "text": "Your name",
+       "correct": false
+      },
+      {
+       "text": "Your secret code",
+       "correct": true
+      },
+      {
+       "text": "Your address",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u23",
+     "why": "Tu código secreto no se comparte con nadie."
+    },
+    {
+     "id": "gate-b1-listen-6",
+     "type": "LISTEN_SELECT",
+     "question": "When is the interview?",
+     "say": "Your interview is not on Monday. Please come on Wednesday at ten in the morning.",
+     "options": [
+      {
+       "text": "Monday 10",
+       "correct": false
+      },
+      {
+       "text": "Wednesday 10",
+       "correct": true
+      },
+      {
+       "text": "Wednesday 9",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u24",
+     "why": "La primera fecha es la trampa; la segunda es la buena."
+    },
+    {
+     "id": "gate-b1-listen-7",
+     "type": "LISTEN_SELECT",
+     "question": "How did the story end?",
+     "say": "He lost his wallet on the bus, but the driver found it and called him that night.",
+     "options": [
+      {
+       "text": "He never found it",
+       "correct": false
+      },
+      {
+       "text": "The driver found it",
+       "correct": true
+      },
+      {
+       "text": "He bought a new one",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u25",
+     "why": "El final de la historia guarda la respuesta."
+    },
+    {
+     "id": "gate-b1-listen-8",
+     "type": "LISTEN_SELECT",
+     "question": "What does the message ask you to do?",
+     "say": "Your account is locked. Touch the link now and write your password.",
+     "options": [
+      {
+       "text": "Touch the link",
+       "correct": false
+      },
+      {
+       "text": "Write your password",
+       "correct": false
+      },
+      {
+       "text": "It is a trap: do not touch it",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u27",
+     "why": "Mensaje que te apura a tocar un enlace: trampa. Entra por la app oficial."
+    },
+    {
+     "id": "gate-b1-listen-9",
+     "type": "LISTEN_SELECT",
+     "question": "Who brings the chairs?",
+     "say": "Maria orders the food, Jose brings the chairs, and Ana calls the guests.",
+     "options": [
+      {
+       "text": "Maria",
+       "correct": false
+      },
+      {
+       "text": "Jose",
+       "correct": true
+      },
+      {
+       "text": "Ana",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u28",
+     "why": "Nombre con tarea: escucha quién hace qué."
+    },
+    {
+     "id": "gate-b1-listen-10",
+     "type": "LISTEN_SELECT",
+     "question": "What does the buyer ask for?",
+     "say": "That price sounds good, but please put the final price in writing. I will decide tomorrow.",
+     "options": [
+      {
+       "text": "A discount today",
+       "correct": false
+      },
+      {
+       "text": "The price in writing",
+       "correct": true
+      },
+      {
+       "text": "Free delivery",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u29",
+     "why": "Precio por escrito y decide mañana, sin pelear."
+    },
+    {
+     "id": "gate-b1-listen-11",
+     "type": "LISTEN_SELECT",
+     "question": "What does the doctor say?",
+     "say": "This tea is not medicine. Please ask me before you stop your real medicine.",
+     "options": [
+      {
+       "text": "Stop your medicine",
+       "correct": false
+      },
+      {
+       "text": "Drink more tea",
+       "correct": false
+      },
+      {
+       "text": "Ask before stopping medicine",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u30",
+     "why": "Nunca pares tu medicina por un video. Pregunta a tu doctor."
+    },
+    {
+     "id": "gate-b1-listen-12",
+     "type": "LISTEN_SELECT",
+     "question": "Is the photo from today?",
+     "say": "The headline says today, but the photo is old, from two thousand nineteen.",
+     "options": [
+      {
+       "text": "Yes, today",
+       "correct": false
+      },
+      {
+       "text": "No, it is from 2019",
+       "correct": true
+      },
+      {
+       "text": "Nobody knows",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u31",
+     "why": "Foto vieja con titular de hoy: revisa fecha y fuente."
+    }
+   ]
+  },
+  {
+   "id": "speaking",
+   "name": "Hablar en pareja simulada",
+   "minutes": 12,
+   "exercises": [
+    {
+     "id": "gate-b1-speak-1",
+     "type": "SPEAK",
+     "question": "Parte 1 · Entrevista: Tell me about yourself and your work. What are you good at? Marco: respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "I am from my country and I live in New York. I work hard and I am good with people because I listen and I help. For example, at my job customers ask for me by name.",
+     "answer": "I am from my country and I live in New York. I work hard and I am good with people because I listen and I help. For example, at my job customers ask for me by name.",
+     "accept": [
+      "I am from my country and I live in New York. I work hard and I am good with people because I listen and I help. For example, at my job customers ask for me by name."
+     ],
+     "reviewUnit": "u32",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-b1-speak-2",
+     "type": "SPEAK",
+     "question": "Parte 2 · Describe la foto de tu trabajo por un minuto: In the photo, a man is working with his team. What do you see? How do you feel at work? Marco: respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "In the photo, I see a man working with his team in a busy kitchen. They look tired but happy because they help each other. At my work I feel the same: busy, but proud.",
+     "answer": "In the photo, I see a man working with his team in a busy kitchen. They look tired but happy because they help each other. At my work I feel the same: busy, but proud.",
+     "accept": [
+      "In the photo, I see a man working with his team in a busy kitchen. They look tired but happy because they help each other. At my work I feel the same: busy, but proud."
+     ],
+     "reviewUnit": "u28",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-b1-speak-3",
+     "type": "SPEAK",
+     "question": "Parte 3 · Decidan en pareja con Kelffren: a class on Saturday or Sunday? Talk about price and time, and decide together. Marco: respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "Saturday is cheaper, but I work on Saturday morning. Sunday is better for my family because we are free. How about Sunday at ten? We can decide together.",
+     "answer": "Saturday is cheaper, but I work on Saturday morning. Sunday is better for my family because we are free. How about Sunday at ten? We can decide together.",
+     "accept": [
+      "Saturday is cheaper, but I work on Saturday morning. Sunday is better for my family because we are free. How about Sunday at ten? We can decide together."
+     ],
+     "reviewUnit": "u29",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-b1-speak-4",
+     "type": "SPEAK",
+     "question": "Parte 4 · Conversación: Do you think learning English as an adult is hard? Why? Give an example from your life. Marco: respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "I think it is hard at first, but it is possible because we practice every day. For example, now I can talk with my boss and help my children at school.",
+     "answer": "I think it is hard at first, but it is possible because we practice every day. For example, now I can talk with my boss and help my children at school.",
+     "accept": [
+      "I think it is hard at first, but it is possible because we practice every day. For example, now I can talk with my boss and help my children at school."
+     ],
+     "reviewUnit": "u32",
      "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
     }
    ]

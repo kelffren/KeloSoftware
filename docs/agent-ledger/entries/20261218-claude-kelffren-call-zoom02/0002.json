@@ -1,0 +1,50 @@
+{
+  "task": "20261218-claude-kelffren-call-zoom02",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/claude/kelffren-call-plan-01",
+  "base": "deac88996",
+  "summary": "Capa de videollamada nivel Zoom entregada sobre el flujo existente: UI Zoom completa, K oficial en entrante y en curso, sonidos WebAudio, animaciones, subtitulos bajo el mosaico (cara libre). Rebase sobre main deac88996.",
+  "paths": [
+    "site/academy/kelffren-call.mjs",
+    "site/academy/kelffren-call-ui.mjs",
+    "site/academy/kelffren-call.css",
+    "site/academy/kelffren-call-sound.mjs",
+    "site/academy/index.html",
+    "tests/academy-kelffren-call.test.mjs"
+  ],
+  "changes": [
+    "kelffren-call-sound.mjs nuevo: 5 efectos WebAudio locales (ring/connect/click/hangup/chime), volumen bajo, solo tras gesto",
+    "UI: barra superior K+titulo+Segura+reloj, mosaico con etiqueta Kelffren KELO Academy, anillo verde hablando sincronizado con subtitulos por lineas bajo el mosaico, PiP Tu, controles Silencio/Video/Participantes/Chat/Reacciones/Colgar con confirmacion suave y avance guardado",
+    "Entrante: sube con animacion, K oficial arriba, botones redondos Aceptar/Ahora no",
+    "CSS Zoom oscuro profesional 100dvh sin scroll; cache-bust call-2 en index.html"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy-kelffren-call.test.mjs",
+      "result": "PASS",
+      "evidence": "11/11 (7 previos + 4 nuevos: K, sonidos, capa Zoom, subtitulos)"
+    },
+    {
+      "command": "node --test suites academy (flow/explore/my-courses/academy/icons/landing/cinematic)",
+      "result": "PASS",
+      "evidence": "86 PASS / 2 FAIL identicos en main limpio (preexistentes, sin regresion)"
+    },
+    {
+      "command": "Flujo CDP iPhone 390x844 en local",
+      "result": "PASS",
+      "evidence": "entrante->aceptar->videollamada (hablando+reloj)->de 0->preguntas->plan; 0 errores de consola; capturas en ~/workspace/kelo-llamada-entrega/capturas-v2/ miradas"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261218-claude-kelffren-call-plan-01/0002"
+  ],
+  "next": "Push, PR, merge y verificacion en https://keloacademy.com/academy/ con commit de merge.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-18T08:32:40Z",
+  "previous": "61346f49c43eb82119b8027c9574ce32bc6d7983e65d6008339e0f2eff065f0a"
+}
