@@ -485,3 +485,60 @@ body:has(.gm30-player) #content{max-width:540px;margin:auto}
    transform:none!important;filter:brightness(.9);box-shadow:none!important
  }
 }
+
+/* Paso 7 · práctica guiada. El fondo y los controles del resto de la ruta se conservan. */
+.gm-study .gm-practice{gap:13px;padding:14px}
+.gm-practice [hidden]{display:none!important}
+.gm-practice-banner{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;
+  justify-content:center;gap:6px;aspect-ratio:3;border-radius:17px;background:#132950
+}
+.gm-practice-banner img{position:absolute;top:0;left:0;width:100%;height:auto;z-index:-1;pointer-events:none}
+.gm-practice-ear .gm-practice-banner img{top:-200%}
+.gm-study .gm-practice-banner .gm30-kicker{color:#ffdd92;margin-left:5%;font-size:clamp(10px,2.7vw,12px)}
+.gm-study .gm-practice-banner .gm30-title{color:#fff;width:54%;margin-left:5%;font-size:clamp(20px,5.9vw,27px);line-height:1.08;text-wrap:balance}
+.gm-study .gm-practice .gm30-sub{font-size:16px;color:#354968;text-align:center;line-height:1.35;font-weight:600}
+.gm-practice-prompt{display:grid;gap:12px}
+.gm-practice .gm30-built{
+  display:block;margin:0;min-height:76px;align-content:center;text-align:center;
+  color:#173665;font-weight:800;line-height:1.65;font-size:20px;background:#ecf5ff;
+  border:2px solid #c2dffc;border-radius:18px;padding:13px 10px;overflow-wrap:anywhere
+}
+.gm-gap-slot{
+  display:inline-block;min-width:52px;border-radius:11px;line-height:1.55;padding:0 10px;
+  border:2px dashed #508bce;color:#1c60a8;background:#fff
+}
+.gm-gap-slot.filled{border:2px solid #6acb9e;background:#cefae4;color:#116644}
+.gm-practice-tools{display:flex;justify-content:space-between;gap:7px;align-items:center}
+.gm-practice .gm-rhythm,.gm-order-count{margin:0;padding:0;border:0;background:none;color:#526580;line-height:1.25;font-size:13px;font-weight:700;gap:6px}
+.gm-practice .gm-rhythm-note{color:#a2173b}
+.gm-practice-hint{background:#eaf3ff;color:#225689;min-height:44px;min-width:86px;max-width:60%;font-size:14px;line-height:1.25;padding:8px 12px;border:1px solid #cee1fa;box-shadow:0 3px #bdd4f0;font-weight:750;border-radius:14px}
+.gm-practice-hint:disabled{opacity:1;box-shadow:none;background:#f2f5f9;color:#51617a}
+.gm-study .gm-practice .gm30-option{font-size:17px;line-height:1.3;min-height:55px}
+.gm-study .gm-practice .gm30-option::before{background:#e4effe;color:#235a95;font-weight:800}
+.gm-study .gm-practice .gm30-option.right::before{background:#0e895f;color:white}
+.gm-study .gm-practice .gm30-option.wrong::before{background:#be2d48;color:white}
+.gm-practice .gm30-feedback{margin:0;display:grid;gap:8px;padding:12px 14px;font-weight:700;line-height:1.4}
+.gm-practice .gm30-feedback.ok .gm30-cta{background:#11805a;border-color:#08764e;box-shadow:0 4px #075c42,inset 0 2px #ffffff36}
+.gm-practice .gm30-built.gm-order-tray,.gm-practice .gm30-chips{display:flex;flex-wrap:wrap;gap:10px 7px;justify-content:center;align-items:center;margin:0}
+.gm-practice .gm30-built.gm-order-tray{min-height:118px;padding:10px 8px 13px;align-content:center}
+.gm-practice .gm-order-empty{color:#426899;font-size:15px;font-weight:650}
+.gm-practice .gm30-built.solved{color:#126343;background:#e3faef;border-color:#89dbb5}
+.gm-practice :is(.gm30-built-word,.gm30-chip-word){
+  display:inline-flex;justify-content:center;align-items:center;padding:7px 13px;margin:0;max-width:100%;min-height:45px;min-width:45px;
+  border-radius:14px;border:2px solid #d7e0ed;box-shadow:0 4px #c5d1e2;background:#fff;color:#162f51;
+  font:750 17px/1.25 system-ui;overflow-wrap:anywhere
+}
+.gm-practice .gm30-chip-word:disabled{color:transparent;background:#e6ecf4;box-shadow:inset 0 3px #d5dfeb;border-color:#e6ecf4;opacity:1}
+.gm-practice .gm30-built-word{color:#17497d;border-color:#8fbff1;box-shadow:0 3px #71a9e2}
+.gm-practice .gm30-built-word.misplaced{background:#fff0ed;color:#9b2441;border-color:#f1899a;box-shadow:0 3px #d65e76}
+.gm-order-tip{margin:6px 0 0;text-align:center;font-size:13px;color:#546581}
+@media(max-width:360px){
+ .gm-study .gm-practice{padding:10px;gap:10px}
+ .gm-practice :is(.gm30-chip-word,.gm30-built-word){padding:6px 9px;font-size:16px}
+ .gm-practice .gm-rhythm,.gm-order-count{font-size:12px}
+ .gm-practice .gm30-built{font-size:18px}
+ .gm-study .gm-practice .gm30-option{font-size:16px}
+}
+.gm-practice-joke summary { cursor:pointer; padding:12px 0 4px; font-size:14px }
+.gm-practice-joke .gm-humor { color:#63414a; background:white; font-size:14px }
