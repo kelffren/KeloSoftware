@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261219-1829-paquete-no-llega",
+  "agent": "muse",
+  "branch": "seo/paquete-no-llega",
+  "seq": 1,
+  "time": "2026-12-19T18:32:29.372651-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si tu paquete no llega",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
