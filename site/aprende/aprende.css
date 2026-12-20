@@ -657,3 +657,11 @@ h1,h2{text-wrap:balance}
    solo CSS. */
 .cta small{line-height:1.5}
 @media(prefers-reduced-motion:reduce){.cta small{transition:none}}
+
+/* Pasada de diseno 53 (2026-12-20): los chips de la
+   cabecera de la leccion se leen con aire
+   —interlineado comodo—, como las etiquetas de
+   BBC Learning English: orientan sin apretar;
+   solo CSS. */
+.chips .chip{line-height:1.4}
+@media(prefers-reduced-motion:reduce){.chips .chip{transition:none}}
