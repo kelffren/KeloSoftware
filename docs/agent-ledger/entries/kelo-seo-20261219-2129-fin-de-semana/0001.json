@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261219-2129-fin-de-semana",
+  "agent": "muse",
+  "branch": "seo/fin-de-semana-trabajo",
+  "seq": 1,
+  "time": "2026-12-19T21:32:39.188292-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si te piden trabajar el fin de semana",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
