@@ -1,0 +1,69 @@
+{
+  "task": "20261220-codex-rpg-atenas-81ab",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/rpg-atenas-81ab",
+  "base": "e64d5f7b14e39db1a3f6303add1a01093c6ef45d",
+  "summary": "Conectar KELO RPG con el árbol y los modos del blueprint en Atenas.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/pvp.mjs",
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "site/lingo/rpg-chest.mjs",
+    "site/rpg/batalla.css",
+    "site/rpg/batalla.mjs",
+    "site/rpg/boss-ui.mjs",
+    "site/rpg/coop-ui.mjs",
+    "site/rpg/index.html",
+    "site/rpg/market.mjs",
+    "site/rpg/orden.mjs",
+    "site/rpg/progreso.mjs",
+    "site/rpg/rpg.mjs",
+    "site/rpg/society.mjs",
+    "site/rpg/visual.mjs",
+    "site/rpg/world.mjs",
+    "src/rpg/boss.mjs",
+    "src/rpg/config.mjs",
+    "tests/lingo.test.mjs",
+    "tests/rpg-arbol.test.mjs",
+    "tests/rpg-fase2.test.mjs",
+    "docs/agent-ledger/entries/20261220-codex-rpg-atenas-81ab/"
+  ],
+  "changes": [
+    "27b0900d en PR #796. Batalla de Atenas y enlaces de las 721 palabras verificados en local."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/rpg*.test.mjs tests/arbol.test.mjs tests/pvp*.test.mjs tests/lingo.test.mjs",
+      "result": "PASS",
+      "evidence": "275 pruebas correctas, 0 fallos"
+    },
+    {
+      "command": "Playwright local con mountRpg y mountPvp",
+      "result": "PASS",
+      "evidence": "Chromium y WebKit. 721 fichas por rango verificadas en la suite, enlace help en navegador, capítulo 34, cuatro variantes de equipo, tres mazmorras y Coliseo con bot."
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify y check e64d5f7b",
+      "result": "FAIL",
+      "evidence": "Entrada preexistente 20261206-muse-academy-cinematic-english-05/0002 no cumple requisitos de cierre"
+    }
+  ],
+  "blockers": [
+    "Ledger histórico inválido en main"
+  ],
+  "related": [],
+  "next": "Resolver el registro histórico en main, revisar PR #796 y validar con jugadores remotos.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-20T16:14:53.479Z",
+  "previous": "531f205465dc6f16d5049d45c7f1fce3c8dc1d7a20868d7fc46ed21556c9a5be"
+}

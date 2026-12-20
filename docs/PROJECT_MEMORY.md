@@ -1,4 +1,9 @@
 # Memoria operativa KELO Software
+## 2026-12-20 UTC · Codex · KELO RPG y Árbol de Palabras
+- 27b0900d, PR #796 en borrador. Atenas abre Batalla con accesos a los motores de Time Rush, jefes, práctica, equipos, mazmorras y guerra de clanes. Los 34 capítulos tienen jefe y acceso desde el cierre de unidad. Se reutilizan seis familias de ilustraciones.
+- El Árbol y Maestría enlazan la misma ficha por rango. Los puntos visuales son locales y la producción, el nivel económico del árbol y el botín siguen en el servidor. Sin migraciones.
+- 275 pruebas correctas. Chromium y WebKit locales a 320 y 390 px. Se probaron las cuatro salas de equipo, las tres mazmorras, dos aciertos con puntos locales, la palabra help, el capítulo 34, práctica y Coliseo contra un bot. Falta validar entre dispositivos, persistencia remota y balance. Sin despliegue.
+- El verificador del registro rechaza una entrada histórica de Muse en main. Revisar ese bloqueo antes de integrar. La ampliación a 3000 palabras, las ventas en corto y la invocación mundial siguen en diseño según el documento maestro.
 ## 2026-12-20 UTC · Codex · Publicación #791
 - 4dc7a6b0. Dock con cinco columnas iguales, medido en 320, 390 y 430 px. Publicación solicitada con Time Rush y alta RPG. Persisten las incidencias anteriores del catálogo y el registro.
 ## 2026-12-20 UTC · Codex · Dock y juegos
