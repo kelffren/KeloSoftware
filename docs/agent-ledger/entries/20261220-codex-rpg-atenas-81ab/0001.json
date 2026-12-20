@@ -1,0 +1,29 @@
+{
+  "task": "20261220-codex-rpg-atenas-81ab",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/rpg-atenas-81ab",
+  "base": "e64d5f7b14e39db1a3f6303add1a01093c6ef45d",
+  "summary": "Conectar KELO RPG con el árbol y los modos del blueprint en Atenas.",
+  "paths": [
+    "site/rpg/",
+    "site/arbol-palabras/",
+    "site/kelo-arbol-bus.js",
+    "site/lingo/",
+    "site/academy/",
+    "src/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-20T16:00:57.806Z",
+  "previous": null
+}

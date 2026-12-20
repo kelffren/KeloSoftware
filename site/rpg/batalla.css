@@ -1,0 +1,27 @@
+.arena-hub { padding: 4px 2px 24px; }
+.arena-hub h2 { font: 700 18px/1.3 Cinzel, Georgia, serif; margin: 24px 0 10px; color: #ffe8ac; }
+.arena-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 10px; }
+.arena-grid .arena-mode,.arena-tree {
+  display: flex; flex-direction: column; text-align: left; min-width: 0;
+  overflow: hidden; text-decoration: none; font: 600 16px/1.25 system-ui,sans-serif;
+  border: 1px solid #bd9550; border-radius: 16px; padding: 0 0 12px;
+  color: #fff3d6; background: linear-gradient(140deg,#214377,#102246 78%);
+  box-shadow: inset 0 1px #fff3,0 3px #64421c,0 6px 12px #02091555;
+  cursor: pointer; touch-action: manipulation;
+}
+.arena-mode strong,.arena-mode small { display: block; padding: 11px 10px 0; overflow-wrap: anywhere; }
+.arena-mode small { padding-top: 4px; font-size: 13px; font-weight: 500; color:#d2e3ff; }
+.arena-mode .arena-art {
+  width:100%; aspect-ratio: 2.72;
+  background: url(../academy/assets/arena.webp) center var(--row)/100% 410% no-repeat;
+  border-bottom:1px solid #cca85e;
+}
+.arena-tree {
+  flex-direction:row; justify-content:space-between; align-items:center; gap:6px;
+  margin:16px 0; padding:14px 12px; background:linear-gradient(120deg,#11554b,#103438);
+  font-size:14px;
+}
+.arena-tree b { white-space:nowrap; color:#b7ffda; }
+.arena-mode:active,.arena-tree:active { transform: translateY(3px); filter:brightness(1.2); }
+.arena-mode:focus-visible,.arena-tree:focus-visible { outline:3px solid #fff; }
+@media(min-width:700px){.arena-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}

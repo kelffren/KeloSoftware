@@ -1,3 +1,4 @@
+import { seen, resolved } from './progreso.mjs';
 // KELO RPG · Fase 5A · Sociedad: clan, realeza y clasificaciones (cliente)
 // ===========================================================================
 // Clan con chat privado, rangos, tesoro, cinco reliquias (rubí/zafiro/
@@ -374,6 +375,7 @@ export async function screenClan(ctx) {
       const out = await act('/rpg-api/expedition/start', { gem: b.dataset.exp });
       if (out?.expedition) {
         expedition = out.expedition;
+        seen(expedition.exercise);
         speakEN(expedition.exercise.speak);
         paint();
       }
@@ -386,6 +388,7 @@ export async function screenClan(ctx) {
         { id: expedition.id, answer: value });
       if (!out) return;
       const r = out.result;
+      resolved(expedition.exercise, r);
       expedition = null;
       paint();
       toast(r.correct

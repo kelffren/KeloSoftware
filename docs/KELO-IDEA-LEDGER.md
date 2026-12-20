@@ -175,3 +175,7 @@ El alumno puede abrir los retos desde Repaso sin esperar tareas vencidas. Se con
 
 ## 2026-12-20 UTC · Codex · Alineación del dock
 - Igualar los cinco destinos y eliminar el relleno heredado para alinear iconos y textos. Verificado sin recortes en tres anchos móviles antes de publicar #791.
+
+## 2026-12-20 UTC · Codex · De la palabra al duelo
+- Implementado en 27b0900d, PR #796. El alumno puede retar al jefe al terminar una unidad y volver del Árbol a la ficha exacta de inglés. Hipótesis de valor indirecto para Academy al aumentar la práctica voluntaria y el retorno al curso. Sin venta de poder.
+- Medir el porcentaje de unidades completadas seguidas de una batalla, los retornos a Maestría y la retención a siete días. Sin resultados comerciales todavía. Costes de consultas de salas y arte reutilizado. Riesgo de confundir puntos locales y progreso persistente. Validar entre dispositivos y con jugadores reales antes del lanzamiento.

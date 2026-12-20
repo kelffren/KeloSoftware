@@ -73,7 +73,14 @@ test('catálogo de jefes: uno por unidad de KeloLingo', () => {
   assert.equal(bosses.length, CURRICULUM.length);
   for (const b of bosses) {
     assert.ok(b.name && b.icon && b.hp > 0);
-    assert.ok(CURRICULUM.some((u) => u.id === b.unitId));
+    const unit = CURRICULUM.find(u => u.id === b.unitId);
+    const player = profile();
+    startBoss(player, b.unitId, CURRICULUM, { rng: seeded(), now: NOW });
+    bossNextExercise(player, CURRICULUM, { rng: seeded(), now: NOW });
+    const { exercise } = bossPublic(player);
+    assert.ok(exercise.prompt);
+    assert.equal(exercise.answer, undefined);
+    assert.ok(JSON.stringify(unit.lessons).includes(player.boss.pending.reteach.en), b.unitId);
   }
 });
 

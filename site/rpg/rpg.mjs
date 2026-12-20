@@ -6,12 +6,13 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
+import { battleHub, treeLink } from './batalla.mjs';
 import { screenTablero } from './board.mjs?v=visual20';
-import { screenJefes } from './boss-ui.mjs?v=arbol1';
-import { screenEquipo } from './coop-ui.mjs?v=visual20';
-import { screenMercado } from './market.mjs?v=visual20';
-import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual20';
-import { screenMundo } from './world.mjs?v=visual20';
+import { screenJefes } from './boss-ui.mjs?v=arena1';
+import { screenEquipo } from './coop-ui.mjs?v=arena1';
+import { screenMercado } from './market.mjs?v=arena1';
+import { screenClan, screenCorona, screenTops } from './society.mjs?v=arena1';
+import { screenMundo } from './world.mjs?v=arena1';
 import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual20';
 import { resolveApiBase } from '../academy/time-rush/api-base.mjs?v=lote1';
 window.__keloIcons={icon,chestSVG,skylineSVG};
@@ -32,7 +33,7 @@ let config = null;
 let tab = params.get('tab') || 'personaje';
 let forgeItemId = null;
 let forgeStoneKey = '';
-let masteryWord = null;   // ficha abierta en Zona de Maestría
+let masteryWord = tab === 'maestria' ? window.KeloArbolBus?.rango?.(params.get('palabra') || '') || null : null;   // ficha abierta en Zona de Maestría
 let exercise = null;      // ejercicio en curso
 let exerciseBusy = false;
 
@@ -204,7 +205,7 @@ function screenPersonaje() {
           alt="Kelffren, tu personaje, en guardia sobre el mosaico de Atenas, aura ${esc(s.rankName)}">
       </div>
       <nav class="kf-hotbar" aria-label="Acciones rápidas">
-        ${[['jefes','habilidad-espada','1','Pelear contra un jefe'],
+        ${[['batalla','habilidad-espada','1','Elegir batalla'],
            ['mundo','habilidad-escudo','2','Defender tu territorio en el mapa'],
            ['maestria','habilidad-rayo','3','Aprender: Zona de Maestría'],
            ['clan','habilidad-cura','4','Ayudar a tu clan']]
@@ -375,6 +376,7 @@ function screenTienda() {
 async function screenMaestria() {
   if (masteryWord) return screenPalabra();
   screen.innerHTML = `<section class="rpg-card"><h2>${icon('book')} Zona de Maestría</h2>
+    ${treeLink()}
     <p class="rpg-hint">Domina palabras en escenas de tu día. Empieza por la destacada.</p>
     <details class="k-how"><summary>¿Cómo funciona la maestría?</summary><p class="rpg-hint">Elige UNA de las 721 palabras. La dificultad se adapta a ti: si aciertas sube la exigencia, si fallas baja un escalón y te la re-enseñamos antes de preguntar otra vez.</p></details>
     <input class="rpg-input" id="wordSearch" type="search" placeholder="Busca: work, trabajo…" autocomplete="off">
@@ -410,6 +412,7 @@ async function screenPalabra() {
   try{window.KeloArbolBus?.registrarVista(word.word,'KELO RPG')}catch(e){} // 🌳 verla la descubre
   screen.innerHTML = `<section class="rpg-card">
     <button type="button" class="k-back-link" data-action="back-words">‹ Las 721 palabras</button>
+    ${treeLink(word.word)}
     <h2 class="k-word-hero" style="margin:10px 0 0">${esc(word.word)}</h2>
     <p class="rpg-hint">${esc(word.phonetic)} · <b>${esc(word.meaning)}</b> · zona ${esc(word.zone)} · #${word.rank} de 721</p>
     <p class="rpg-prompt">«${esc(word.phrase)}»<br><small class="k-warm-small">${esc(word.phraseEs)}</small></p>
@@ -425,7 +428,7 @@ async function screenPalabra() {
       <b>${Math.min(100, progress.points)}/100</b></div>
     <p class="rpg-hint">Desbloquea <b>${esc(progress.attributeName)}</b> nivel ${progress.unlockLevel}/4${progress.nextUnlockAt ? ` · próximo desbloqueo a los ${progress.nextUnlockAt} puntos` : ' · ¡desbloqueo completo!'}</p>
     <div class="k-flow-row">
-      <button type="button" class="rpg-btn secondary" data-action="sell-word" data-rank="${word.rank}">${icon('market')} Vender en el mercado</button>
+      <button type="button" class="rpg-btn secondary" data-action="sell-word" data-rank="${word.rank}">${icon('market')} Mercado y niveles del Árbol</button>
       <button type="button" class="rpg-btn secondary" data-action="donate-word">${icon('banner')} Donar a mi clan</button>
     </div>
     <div id="exerciseZone">
@@ -491,7 +494,8 @@ const SCREENS = {
   personaje: screenPersonaje, mochila: screenMochila, forja: screenForja,
   tienda: screenTienda, maestria: screenMaestria,
   tablero: () => screenTablero(ctx),
-  jefes: () => screenJefes(ctx),
+  batalla: () => { screen.innerHTML = battleHub(); },
+  jefes: opts => screenJefes(ctx, opts),
   equipo: () => screenEquipo(ctx),
   mercado: () => screenMercado(ctx),
   clan: () => screenClan(ctx),
@@ -500,13 +504,13 @@ const SCREENS = {
   mundo: () => screenMundo(ctx),
 };
 
-async function paint() {
+async function paint(opts = {}) {
   tabsEl.hidden = !profile;
   document.body.classList.toggle('k-crear', !profile);
   window.dispatchEvent(new CustomEvent('kelo:screen', { detail: { tab, profile } }));
   tabsEl.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   if (!profile) return screenCrear();
-  await (SCREENS[tab] || screenPersonaje)();
+  await (SCREENS[tab] || screenPersonaje)(opts);
 }
 
 function screenCrear() {
@@ -571,8 +575,8 @@ document.addEventListener('click', async (e) => {
       }
       token = data.token;
       localStorage.setItem(TOKEN_KEY, token);
-      toast('¡Personaje creado! Kit común equipado y 100 de oro para empezar.');
       await paint();
+      if (tab === 'personaje') toast('¡Personaje creado! Kit común equipado y 100 de oro para empezar.');
     } else if (action === 'inspect') {
       const item = profile.items.find((i) => i.id === btn.dataset.item);
       const current = profile.items.find((i) => i.id === profile.equipped[item.slot]);
@@ -675,7 +679,7 @@ window.__keloRpg = {
   get tab() { return tab; },
   api,
   toast,
-  goTab: async (next) => { tab = next; masteryWord = null; await paint(); },
+  goTab: async (next, opts) => { tab = next; masteryWord = null; await paint(opts); },
   goWord: async (rank) => { tab = 'maestria'; masteryWord = Number(rank); await paint(); },
 };
 

@@ -30,6 +30,12 @@
   <header class="tr-top">
     <a class="tr-back" href="../?view=discover" aria-label="Volver a KELO Academy"><span class="tr-back-chev" aria-hidden="true">‹</span><span class="tr-back-portada">KELO Academy</span><span class="tr-back-clasico">Academy</span></a>
     <script>
+      if(new URLSearchParams(location.search).get('desde')==='rpg'){
+        const back=document.querySelector('.tr-back');
+        back.href='../../rpg/?tab=batalla';
+        back.setAttribute('aria-label','Volver a Batalla');
+        back.querySelectorAll('span:not(.tr-back-chev)').forEach(el=>el.textContent='Batalla');
+      }
       // The link can be tapped while modules and media are still loading.
       document.querySelector('.tr-back').addEventListener('click',event=>{
         const host=window.frameElement;
@@ -229,7 +235,7 @@
 <script src="../../kelo-arbol-bus.js?v=1"></script>
 <script type="module" src="./game.mjs?v=arbol1"></script>
 <script type="module" src="./av.mjs?v=av1"></script>
-<script type="module" src="./pvp.mjs?v=lote1"></script>
+<script type="module" src="./pvp.mjs?v=arena1"></script>
 <script src="../../prueba-45.js?v=1" data-juego="Time Rush" data-inicio="#start" data-parar="#stop" data-completo="./" data-resultado="#score"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 // GUÍA RÁPIDA (60 segundos)
 // ----------------------------------------------------------------------------
 // Este archivo es el motor de los jefes de capítulo de KeloLingo (uno por
-// unidad, u1..u6) y de los eventos QTE individuales (esquivar, bloquear,
+// unidad del currículo) y de los eventos QTE individuales (esquivar, bloquear,
 // contraatacar, resucitar, ejecutar). No sabe de HTTP ni de DOM: recibe el
 // perfil (objeto JSON) y el CURRICULUM de la unidad, muta profile.boss y
 // devuelve vistas públicas; quien lo guarda es http.mjs/store. Todos los
@@ -37,7 +37,8 @@
 import { RPG_CONFIG as C } from './config.mjs';
 import { RpgError, coliseoMods, rollChestReward, masteryExercise, weightedPick } from './engine.mjs';
 
-export const BOSS_UNITS = ['u1', 'u2', 'u3', 'u4', 'u5', 'u6'];
+import { CURRICULUM } from '../../site/lingo/content.mjs';
+export const BOSS_UNITS = Object.freeze(CURRICULUM.map(unit => unit.id));
 
 // Defaults defensivos: si config.mjs aún no trae boss/qte, el motor funciona
 // con los números del Blueprint. Cuando config los trae, manda config.
@@ -97,7 +98,7 @@ function bossInfo(unitId) {
   return {
     name: info.name || `Jefe del capítulo ${n}`,
     icon: info.icon || '👹',
-    desc: info.desc || 'Demuestra lo aprendido en esta unidad para derrotarlo.',
+    desc: info.desc || CURRICULUM[n - 1]?.title || 'Demuestra lo aprendido en esta unidad para derrotarlo.',
   };
 }
 

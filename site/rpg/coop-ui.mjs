@@ -1,3 +1,4 @@
+import { seen, resolved } from './progreso.mjs';
 // KELO RPG · Fase 3 · Equipo y mazmorras (cliente)
 // ============================================================================
 // Batallas 2v2/3v3 (normal en igualdad o Coliseo con atributos) y
@@ -238,6 +239,7 @@ export async function screenEquipo(ctx) {
           },
         });
         exercise = data.chosen;
+        seen(exercise.exercise);
         state = data.state;
       } else if (kind === 'answer' || kind === 'answer-free') {
         const value = kind === 'answer' ? btn.dataset.value
@@ -247,6 +249,7 @@ export async function screenEquipo(ctx) {
           method: 'POST', body: { code: state.code, answer: value },
         });
         const r = data.result;
+        resolved(exercise.exercise, r);
         toast(r.correct ? '✅ ¡Acierto! Efecto aplicado.' : `💪 Casi: era «${r.answer}». ${r.reteach ? `${r.reteach.word} = ${r.reteach.meaning}.` : ''}`);
         exercise = null;
         state = data.state;

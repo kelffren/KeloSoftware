@@ -1,3 +1,4 @@
+import { seen, resolved } from './progreso.mjs';
 // KELO RPG · Fase 2 · Jefes de capítulo + QTE (cliente)
 // ============================================================================
 // Seis jefes (uno por unidad) que se vencen respondiendo en inglés. El jefe
@@ -63,7 +64,7 @@ function readable(value) {
     || value.name || value.label || value.effect || '';
 }
 
-export async function screenJefes(ctx) {
+export async function screenJefes(ctx, { training = false } = {}) {
   const { screen, api, toast } = ctx;
   const esc = typeof ctx.esc === 'function' ? ctx.esc : escFallback;
   const speakEN = typeof ctx.speakEN === 'function' ? ctx.speakEN : () => {};
@@ -78,6 +79,8 @@ export async function screenJefes(ctx) {
 
   let dead = false;
   let bosses = [];
+  let savedBattle = null;
+  const chapter = new URLSearchParams(location.search).get('unidad');
   let state = null;          // bossPublic en curso (o terminado)
   let busy = false;          // una respuesta en vuelo: nada de doble toque
   let showingFeedback = false;
@@ -165,7 +168,7 @@ export async function screenJefes(ctx) {
   }
 
   function exerciseHtml(exercise, act, { listen = true } = {}) {
-    if (exercise) try{window.KeloArbolBus?.registrarVista(exercise.speak||'','KELO RPG')}catch(e){} // 🌳 verla la descubre
+    seen(exercise);
     if (!exercise) return '<p class="rpg-hint">Preparando el siguiente reto…</p>';
     return `<div class="f2-exercise">
       ${exercise.kind ? `<p class="rpg-hint">${esc(exercise.kind)}</p>` : ''}
@@ -217,7 +220,7 @@ export async function screenJefes(ctx) {
       <section class="rpg-card f2-boss-card">
         ${bossArt(b)}
         <div class="f2-boss-body">
-          <h3>${esc(b.name || 'Jefe')}</h3>
+          <h3>${i + 1} · ${esc(b.name || 'Jefe')}</h3>
           ${b.desc ? `<p class="rpg-hint" style="margin:2px 0 0">${esc(b.desc)}</p>` : ''}
           <div class="k-boss-meta">
             <span class="k-pill danger"><img class="k-ic-img" src="./assets/r8/ui/iconos/piedra-vida.webp" alt=""> ${num(b.hp)} de vida</span>
@@ -231,6 +234,7 @@ export async function screenJefes(ctx) {
     }).join('');
     root.innerHTML = `
       <section class="rpg-card k-boss-head">
+        ${savedBattle ? `<button type="button" class="rpg-btn" data-act="resume">Continuar contra ${esc(savedBattle.boss.name)}</button>` : ''}
         <h2>${icon('boss')} Jefes de capítulo</h2>
         <p class="rpg-hint">Cada acierto en inglés le quita vida al jefe.</p>
         <div class="k-head-row"><details class="k-how"><summary>¿Cómo se pelea?</summary><p class="rpg-hint">Un jefe guarda cada unidad. De vez en cuando ataca sin avisar y toca esquivar respondiendo rápido.</p></details>
@@ -483,6 +487,13 @@ export async function screenJefes(ctx) {
     return btn;
   }
 
+  // Only handle a victory on a new server response, never on a reload.
+  function recordVictory(data) {
+    if (pickState(data)?.finished === 'victoria') {
+      window.KeloArbolBus?.desbloquearSiguientes(2, 'KELO RPG', 'victoria contra jefe');
+    }
+  }
+
   async function afterAnswer(data) {
     const next = await ensureState(data);
     if (!alive()) return;
@@ -491,7 +502,6 @@ export async function screenJefes(ctx) {
       : num(data?.damageToPlayer) > 0 ? 'lunge' : '';
     paintBattle(data, animate);
     if (state?.finished) {
-      if (state.finished === 'victoria' && !state.__arbolVictoria) { state.__arbolVictoria = 1; try{window.KeloArbolBus?.desbloquearSiguientes(2,'KELO RPG','victoria contra jefe')}catch(e){} } // 🌳 vencer enciende 2 palabras útiles
       clearTimers();
       try { await ctx.refreshProfile?.(); } catch { /* el oro se refresca al volver */ }
       return;
@@ -514,8 +524,9 @@ export async function screenJefes(ctx) {
     lockOptions(btn);
     try {
       const data = await api(path, { method: 'POST', body: { answer } });
+      recordVictory(data);
+      resolved(path.includes('/telegraph/') ? state?.telegraph?.exercise : state?.exercise, data, answer);
       if (!alive()) return;
-      try{const ex=state?.exercise||state?.telegraph?.exercise;const txt=(data?.reteach&&data.reteach.word)||(ex&&(ex.speak||ex.prompt))||'';data?.correct?window.KeloArbolBus?.registrarAcierto(txt,'KELO RPG',15):window.KeloArbolBus?.registrarFallo(txt,'KELO RPG')}catch(e){} // 🌳 batalla +15
       if (btn) btn.classList.add(data?.correct ? 'ok' : 'bad');
       paintHit(data);
       await sleep(reducedMotion ? 150 : 650); // que se vea el golpe
@@ -538,6 +549,8 @@ export async function screenJefes(ctx) {
     lockOptions(btn);
     try {
       const data = await api('/rpg-api/boss/qte/answer', { method: 'POST', body: { answer } });
+      recordVictory(data);
+      resolved(state.qte, data, answer);
       if (!alive()) return;
       if (btn) btn.classList.add(data?.correct ? 'ok' : 'bad');
       await sleep(reducedMotion ? 150 : 550);
@@ -571,6 +584,7 @@ export async function screenJefes(ctx) {
       const data = await api('/rpg-api/qte/answer', {
         method: 'POST', body: { id: practice.id, answer },
       });
+      resolved(practice.qte, data, answer);
       if (!alive()) return;
       if (btn) btn.classList.add(data?.correct ? 'ok' : 'bad');
       await sleep(reducedMotion ? 150 : 550);
@@ -631,8 +645,18 @@ export async function screenJefes(ctx) {
       if (!alive()) return;
       bosses = Array.isArray(data?.bosses) ? data.bosses : [];
       state = data?.state || null;
-      if (!forceList && state && (inBattle() || state.finished)) paintBattle();
-      else paintList();
+      if (!forceList && state && (inBattle() || state.finished)) {
+        paintBattle();
+        return;
+      }
+      savedBattle = inBattle() ? state : null;
+      state = null;
+      paintList();
+      const i = bosses.findIndex(b => b.unitId === chapter);
+      if (i >= 0) {
+        const card = root.querySelectorAll('.f2-boss-card')[i];
+        root.querySelector('.k-boss-head')?.after(card);
+      }
     } catch (err) {
       if (!alive()) return;
       root.innerHTML = `<section class="rpg-card">
@@ -664,15 +688,19 @@ export async function screenJefes(ctx) {
     try {
       if (act === 'speak') {
         speakEN(btn.dataset.text);
+      } else if (act === 'resume') {
+        await loadList();
       } else if (act === 'start') {
         const boss = bosses[idx];
         if (boss) await startBoss(boss.unitId);
       } else if (act === 'retry-boss') {
         if (state?.unitId !== undefined) await startBoss(state.unitId);
       } else if (act === 'next-boss') {
+        const previous = state?.unitId;
         clearTimers(); practice = null; closeQte(); state = null;
         await loadList({ forceList: true });
-        const next = bosses.find((b) => !b.won) || bosses[0];
+        const index = bosses.findIndex(b => b.unitId === previous);
+        const next = bosses[index + 1] || bosses.find(b => !b.won);
         if (next) await startBoss(next.unitId);
       } else if (act === 'back') {
         clearTimers();
@@ -735,6 +763,7 @@ export async function screenJefes(ctx) {
     }
   });
 
-  await loadList();
+  await loadList({ forceList: training || Boolean(chapter) });
+  if (training && alive() && bosses.length) await startPractice();
   return cleanup;
 }
