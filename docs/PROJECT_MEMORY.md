@@ -1,4 +1,9 @@
 # Memoria operativa KELO Software
+## 2026-12-20 UTC · Codex · Integración RPG y ruta de Academy
+- PR #796 integrada en main con c0ba69b5. La URL pública /rpg/ responde HTTP 200 y carga batalla.css. La API pública /rpg-api/config respondió 200 con persistent=false. En la consulta de solo lectura del esquema público de KeloSoftware no figuraban tablas kelo_rpg_*. No hubo cambios de base de datos.
+- Riesgo de pérdida al reiniciar. Verificar primero el proyecto de Render y respaldar el estado activo. Revisar las cuatro migraciones RPG del 11 de diciembre y el acceso de servicio. server.mjs conecta carga y guardado de perfiles. El mercado, la sociedad y el mundo siguen en memoria en src/rpg/http.mjs y requieren integración y pruebas de reinicio aparte.
+- PR #797, f2e3499a, pendiente de publicación. Inicio y Ruta usan el paso guardado, se puede deslizar entre semanas y los días 29 y 30 permanecen en la cuarta. Se conserva el almacenamiento existente. La siguiente meta y el editor de presentación reemplazan bloques repetidos.
+- 162 pruebas de curso correctas. tests/ganar-mas-ruta.py y tests/ganar-mas-audio.py pasaron en Chromium y WebKit locales. Comprobados el botón por encima del dock, las cuatro semanas y el cierre. Falta probar en iPhone físico. El registro histórico de Muse sigue bloqueando verify y check.
 ## 2026-12-20 UTC · Codex · KELO RPG y Árbol de Palabras
 - 27b0900d, PR #796 en borrador. Atenas abre Batalla con accesos a los motores de Time Rush, jefes, práctica, equipos, mazmorras y guerra de clanes. Los 34 capítulos tienen jefe y acceso desde el cierre de unidad. Se reutilizan seis familias de ilustraciones.
 - El Árbol y Maestría enlazan la misma ficha por rango. Los puntos visuales son locales y la producción, el nivel económico del árbol y el botín siguen en el servidor. Sin migraciones.

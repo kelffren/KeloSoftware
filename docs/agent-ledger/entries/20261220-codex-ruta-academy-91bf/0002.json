@@ -1,0 +1,32 @@
+{
+  "task": "20261220-codex-ruta-academy-91bf",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/ruta-academy-91bf",
+  "base": "c0ba69b5a587cb28984f50bb88e39e8a44a668b0",
+  "summary": "Inicio y Ruta de Inglés para la vida real tras integrar #796.",
+  "paths": [
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "site/academy/ruta.css",
+    "tests/ganar-mas-30.test.mjs",
+    "tests/ganar-mas-port-espacio.test.mjs",
+    "tests/ganar-mas-ruta.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261220-codex-ruta-academy-91bf/"
+  ],
+  "changes": [
+    "Integración #796 en c0ba69b5. Portada, reanudación y semanas deslizables de Academy. Pruebas en Chromium y WebKit."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Documentar resultados y riesgo de persistencia del RPG.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-20T17:04:55.339Z",
+  "previous": "61d3e8223e1f4e112dad326317261dbe0f3566ccda584ba2d76f3a3d7fd540cb"
+}
