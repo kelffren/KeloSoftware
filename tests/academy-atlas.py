@@ -23,7 +23,7 @@ with sync_playwright() as pw:
         # Deslizar sobre otra pestaña no debe disparar también su pulsación.
         dock = page.locator("#nav").bounding_box()
         y = dock["y"] + 30
-        for dx, target in [(-88, "mycourses"), (88, "courses"), (18, "courses")]:
+        for dx, target in [(-width*.4, "discover"), (width*.4, "mine"), (0, "courses")]:
             page.mouse.move(width/2, y)
             page.mouse.down()
             page.mouse.move(width/2 + dx, y, steps=6)

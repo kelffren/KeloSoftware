@@ -83,7 +83,7 @@ test('contraste WCAG AA de los pares del sistema (calculado, no a ojo)', () => {
 
 test('cache-bust practica7 en index y app (el iPhone no sirve la interfaz vieja)', () => {
   assert.ok(index.includes('ganar-mas-premium.css?v=dentro-1'));
-  assert.ok(index.includes('app.mjs?v=atlas2'));
+  assert.ok(index.includes('app.mjs?v=atlas3'));
   assert.ok(app.includes('ganar-mas-ui.mjs?v=atlas1'));
   assert.ok(app.includes('ganar-mas-player.mjs?v=practica7'));
 });

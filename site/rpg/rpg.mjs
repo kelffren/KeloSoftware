@@ -510,57 +510,31 @@ async function paint() {
 }
 
 function screenCrear() {
-  // REGISTRO FIEL ronda 2 (visual22, correcciones del auditor sobre visual21): placa
-  // mármol/oro KELO RPG, escena NYC en guerra al atardecer con Kelffren en
-  // guardia vs esqueleto de capa roja, escudo PvP entre placas Equipo
-  // (león) y Clanes (corona) y panel de mármol crema. Arte generado en
-  // assets/registro; texto real HTML. Flujo intacto: nombre +
-  // data-action="create" -> plaza de Atenas. Equipo/Clanes/PvP sin
-  // personaje explican y llevan al nombre (sin callejón). «Inicia sesión»:
-  // no existe login de cuenta RPG/academia (la identidad es el token de
-  // este dispositivo; site/registro es vendedores Business OS), así que
-  // explica eso con honestidad en vez de fingir un login.
   const savedName = localStorage.getItem('kelo-pvp-name') || '';
-  const reg = './assets/registro/';
   document.body.classList.add('k-crear');
-  screen.innerHTML = `<section class="kr" aria-label="Crea tu personaje KELO RPG">
-    <div class="kr-scene">
-      <img class="kr-scene-img" src="${reg}escena-nyc-guerra.webp" alt=""
-        aria-hidden="true" fetchpriority="high">
-      <a class="kr-back" href="../academy/time-rush/" aria-label="Volver a Time Rush">
-        <img src="${reg}boton-volver.webp" alt=""></a>
-      <div class="kr-placa" aria-hidden="true">
-        <img src="${reg}placa-kelo-rpg.webp" alt="">
-        <span class="kr-placa-k">K</span><span class="kr-placa-txt">KELO RPG</span>
-      </div>
+  screen.innerHTML = `<section class="hero-maker" aria-label="Crea tu personaje KELO RPG">
+    <header><a href="../academy/time-rush/" aria-label="Volver a Time Rush">‹</a> KELO RPG</header>
+    <div class="maker-art"><strong>Tu aventura<br>empieza aquí</strong></div>
+    <div class="maker-form">
+      <h1>Crea tu personaje</h1>
+      <p>Aprende inglés para ganar equipo y subir de nivel.</p>
+      <label for="heroName">Nombre del héroe</label>
+      <input id="heroName" maxlength="24" autocomplete="off" enterkeyhint="done"
+        placeholder="Elige un nombre" value="${esc(savedName)}">
+      <button type="button" data-action="create">Crear mi personaje</button>
+      <p class="maker-legal">Al crear tu personaje aceptas los <a href="../academy/legal/terminos.html">Términos</a> y la <a href="../academy/legal/privacidad.html">Privacidad</a>. <a href="../academy/legal/creditos.html">Créditos</a></p>
     </div>
-    <div class="kr-franja">
-      <img class="kr-band" src="${reg}franja-marmol.webp" alt="" aria-hidden="true">
-      <button type="button" class="kr-side equipo" data-action="registro-info" data-info="equipo"
-        aria-label="Equipo: se gana jugando, crea tu personaje primero">
-        <img src="${reg}icono-equipo.webp" alt=""><span>Equipo</span></button>
-      <button type="button" class="kr-pvp" data-action="registro-info" data-info="pvp"
-        aria-label="PvP: se abre con tu personaje">
-        <img src="${reg}escudo-pvp.webp" alt=""><span>P<span class="v">v</span>P</span></button>
-      <button type="button" class="kr-side clanes" data-action="registro-info" data-info="clanes"
-        aria-label="Clanes: te esperan en la plaza, crea tu personaje primero">
-        <img src="${reg}icono-clanes.webp" alt=""><span>Clanes</span></button>
+    <div class="maker-perks">
+      ${[['equipo','Equipo','icono-equipo'],['pvp','PvP','escudo-pvp'],['clanes','Clanes','icono-clanes']].map(([id,title,img])=>
+        `<button data-action="registro-info" data-info="${id}" aria-pressed="false"><img src="./assets/registro/${img}.webp" alt="">${title}</button>`).join('')}
     </div>
-    <div class="kr-panel">
-      <h1 class="kr-title">Crea tu personaje</h1>
-      <p class="kr-sub"><img src="${reg}libro-oro.webp" alt="">Aprende inglés jugando</p>
-      <div class="kr-field">
-        <img src="${reg}pluma-oro.webp" alt="" aria-hidden="true"><i aria-hidden="true"></i>
-        <input id="heroName" maxlength="24" autocomplete="off"
-          placeholder="Nombre de tu personaje" aria-label="Nombre de tu personaje"
-          value="${esc(savedName)}">
-      </div>
-      <button type="button" class="kr-cta" data-action="create">Crear mi personaje</button>
-      <p class="kr-login">¿Ya tienes cuenta?
-        <button type="button" data-action="registro-info" data-info="login">Inicia sesión</button></p>
-      <p class="kr-legal">Al crear tu personaje aceptas los <a href="../academy/legal/terminos.html">Términos</a> y la <a href="../academy/legal/privacidad.html">Privacidad</a> · <a href="../academy/legal/creditos.html">Créditos</a></p>
-    </div>
+    <p class="maker-tip" role="status">Toca un icono para descubrir cómo jugar.</p>
+    <button class="maker-access" data-action="registro-info" data-info="login">¿Ya tienes personaje?</button>
   </section>`;
+  const input = document.getElementById('heroName');
+  input.addEventListener('keydown',event=>{
+    if(event.key==='Enter'&&!event.isComposing)input.blur();
+  });
 }
 document.addEventListener('click', async (e) => {
   const tabBtn = e.target.closest('[data-tab]');
@@ -576,11 +550,25 @@ document.addEventListener('click', async (e) => {
         pvp: 'El PvP se abre con tu personaje: pon tu nombre y créalo.',
         login: 'Sin contraseña: tu personaje vive en este dispositivo y entra solo. ¿Teléfono nuevo? Crea tu personaje con tu nombre.',
       };
-      toast(msgs[btn.dataset.info] || msgs.pvp);
-      document.getElementById('heroName')?.focus({ preventScroll: true });
+      const tip = screen.querySelector('.maker-tip');
+      tip.textContent = msgs[btn.dataset.info] || msgs.pvp;
+      for(const perk of screen.querySelectorAll('.maker-perks button')){
+        perk.setAttribute('aria-pressed',String(perk===btn));
+      }
+      tip.scrollIntoView({block:'nearest'});
     } else if (action === 'create') {
       const name = document.getElementById('heroName').value.trim() || 'Jugador KELO';
-      const data = await api('/rpg-api/profile', { method: 'POST', body: { name } });
+      if(btn.disabled)return;
+      btn.disabled=true;
+      btn.textContent='Creando personaje…';
+      let data;
+      try {
+        await ensureConfig();
+        data = await api('/rpg-api/profile', { method: 'POST', body: { name } });
+      } finally {
+        btn.disabled=false;
+        btn.textContent='Crear mi personaje';
+      }
       token = data.token;
       localStorage.setItem(TOKEN_KEY, token);
       toast('¡Personaje creado! Kit común equipado y 100 de oro para empezar.');
@@ -715,7 +703,26 @@ function pantallaSinServidor(motivo) {
   </section>`;
   document.getElementById('kfReintentar').addEventListener('click', () => arranque());
 }
+// El formulario nuevo no necesita datos remotos para editar el nombre.
+let loadingConfig;
+function ensureConfig() {
+  if(config)return Promise.resolve(config);
+  if(!loadingConfig){
+    loadingConfig=api('/rpg-api/config').then(result=>config=result)
+      .finally(()=>{loadingConfig=null});
+  }
+  return loadingConfig;
+}
 async function arranque() {
+  if(!token){
+    await paint();
+    ensureConfig().catch(()=>{
+      // Al pulsar Crear se reintenta sin borrar el nombre ni simular un perfil.
+      const tip=screen.querySelector('.maker-tip');
+      if(tip)tip.textContent='Sin conexión. Al crear tu personaje, volveremos a intentarlo.';
+    });
+    return;
+  }
   let ultimoError = null;
   for (let intento = 1; intento <= 3; intento++) {
     pantallaDespertando(intento);

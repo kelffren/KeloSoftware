@@ -1,0 +1,37 @@
+{
+  "task": "20261220-codex-academy-dock-7dc2",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/academy-dock-7dc2",
+  "base": "e7e3ca17705c69b3ae8ac5081806a8c48e47855b",
+  "summary": "Seleccionar al soltar en el dock y renovar los modos de Time Rush y creación RPG.",
+  "paths": [
+    "site/academy/app.mjs",
+    "site/academy/assets/arena.webp",
+    "site/academy/atlas.css",
+    "site/academy/index.html",
+    "site/academy/navigation-wheel.mjs",
+    "site/academy/time-rush/arena-academy.css",
+    "site/academy/time-rush/index.html",
+    "site/rpg/heroe.css",
+    "site/rpg/index.html",
+    "site/rpg/rpg.mjs",
+    "tests/academy-arena.py",
+    "tests/academy-atlas.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261220-codex-academy-dock-7dc2/"
+  ],
+  "changes": [
+    "Selección al soltar, cuatro ilustraciones, modos Time Rush, creador RPG y validación de reintento."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Registrar verificación y revisión del borrador.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-20T04:30:56.412Z",
+  "previous": "24197b28f04cb608e1bb78d6002be143befef418a668bf3cf2e76dbe0fe73188"
+}

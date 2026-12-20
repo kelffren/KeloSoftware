@@ -20,7 +20,7 @@ import {practiceScreen,achievementScreen,reflectionPanel,authorScreen} from './t
 import {original} from './original.mjs';
 import {validateCatalog,searchCourses,createStore,courseProgress,lessonKey,recordAnswer,learningStats,reviewPhrase,duePhrases} from './engine.mjs';
 import {el,button as btn,icon,avatar,badge,courseCard,courseCover,continueHero,emptyState,illustrationElement,sheen,progressBar,progressRing,segmentedControl,segmentedProgress,staggerIn,statChip,toneForSeed} from './ui.mjs';
-import {mountNavigationWheel} from './navigation-wheel.mjs?v=atlas2';
+import {mountNavigationWheel} from './navigation-wheel.mjs?v=atlas3';
 
 const $=s=>document.querySelector(s), box=$('#content'), status=$('#status'), scroller=$('#scroll');
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}

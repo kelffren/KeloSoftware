@@ -1,0 +1,119 @@
+/* Las cuatro escenas comparten una lámina con el creador de personaje. */
+body.portada-on,body.portada-on #app,body.portada-on .tr-top,.pvp-overlay.in-coliseo,.pvp-overlay.in-berserker{background:#f2f7fd;color:#142e54;font-family:system-ui,sans-serif}
+body.portada-on #app{overflow-y:auto}
+body.portada-on .tr-top{background:white;border-bottom:1px solid #dce6f4;padding:6px 12px;flex:none}
+body.portada-on .tr-back{color:#173660;font-weight:850}
+#portada{background:none;width:100%;max-width:510px;align-self:center;flex:none;padding:12px 14px 25px}
+#portada .portada-hero{min-height:0;aspect-ratio:2.65;flex:none;margin-top:52px;border-radius:20px;background:url(../assets/arena.webp) center .4%/100% 410%;overflow:visible}
+#portada .av-layers,#portada .portada-underline,#portada .portada-lede{display:none}
+#portada .portada-pills{inset:-51px 0 auto}
+#portada :is(.tr-modebtn,.tr-best){background:white;border:1px solid #d8e5f5;color:#194474;border-radius:14px;min-height:39px;box-shadow:0 2px #d6e1ef;font-size:14px}
+#portada .portada-title{left:5%;top:50%;transform:translateY(-50%)}
+#portada .portada-title span{font:italic 950 clamp(30px,9vw,48px)/.96 system-ui;letter-spacing:-.055em;color:white;transform:none;margin:0}
+#portada .portada-rush{color:#84e5ff}
+#portada .portada-jugar{padding:0;margin:13px 0 0}
+#portada #start,#end #again{border:0;border-radius:17px;background:#1264d8;box-shadow:0 5px #06449e;color:white;font:850 21px system-ui;min-height:54px}
+#portada #start img{width:21px;height:21px}
+#portada #start .portada-jugar-secs{font-size:19px}
+#portada .portada-cards{padding:20px 0 0;gap:11px}
+#portada .portada-card,#portada .portada-progreso{background:white;border:1px solid #d7e3f1;box-shadow:0 4px #d8e3f1;border-radius:19px;color:#173760}
+#portada .portada-card{min-height:0;height:auto;gap:6px;padding:12px 4px;font:800 clamp(13px,3.8vw,17px) system-ui}
+#portada .portada-card img{height:clamp(55px,16vw,78px)}
+#portada .portada-progreso{margin:17px 0;padding:13px 15px}
+#portada .portada-prog-head h2{font:850 17px system-ui}
+#portada .portada-bar{background:#e4eefb;border:0}
+#portada .portada-bar>*{background:#008970}
+#portada .portada-progreso :is(p,span,a){color:#435d7c}
+#portada .portada-tabbar{position:static;background:white;box-shadow:0 3px #d6e2ef;border-radius:17px;border:0;padding:8px 0}
+#portada .portada-tabbar>*{color:#235991}
+#portada :is(#start,.portada-card):active,.in-coliseo .col-card:active{translate:0 3px;box-shadow:none}
+body:not(.mode-dark) #game .tr-hud{background:#fff;box-shadow:0 3px #d6e2f2;color:#183b66}
+body:not(.mode-dark) #game .tr-stage{background:#e5f2ff;border:1px solid #c1ddfa;color:#143d73}
+body:not(.mode-dark) #game .tr-mode{color:#105fbd}
+body:not(.mode-dark) #prompt{color:#16355f}
+body:not(.mode-dark) #answers{gap:13px}
+body:not(.mode-dark) #answers button:not(.ok,.bad){color:#1c3b62;background:#fff!important;border:2px solid #d4dfed;box-shadow:0 4px #cad7e7;text-shadow:none}
+body:not(.mode-dark) #answers button:before{display:none}
+body:not(.mode-dark) #answers button:not(.ok,.bad):active{background:#e2f2ff;border-color:#69bafa}
+#game #stop{color:#42668a;font-weight:750}
+#game .tr-buddy{max-width:22%;max-height:72%;top:6px}
+#game .tr-buddyline{top:54%;height:fit-content;max-width:68%;margin-left:7%;font-size:12px;pointer-events:none}
+#game .tr-hype{max-width:60%;margin-inline:auto}
+#end .tr-stats{gap:8px}
+/* Selector del Coliseo */
+.in-coliseo .col-root{padding:0 14px 22px;min-height:0}
+.in-coliseo .col-topbar{position:relative;inset:auto;padding:8px 12px}
+.in-coliseo .col-brand{background:none;color:#19375e;font:900 16px system-ui;min-width:0;width:auto;padding:0}
+.in-coliseo .col-brand b{font:900 16px system-ui;color:#19375e}
+.in-coliseo :is(.col-brand,.col-brand b,.col-iconbtn,.col-card,.col-retar)::before{content:none}
+.in-coliseo .col-brand img,.in-coliseo .col-hero-img,.in-coliseo .col-vs,.in-coliseo .col-laurel,.in-coliseo .col-card-art,.in-coliseo .col-card-play{display:none}
+.in-coliseo .col-topbtns{gap:6px}
+.in-coliseo .col-iconbtn{border-radius:14px;background:white;border:1px solid #d5e0ee;box-shadow:0 3px #d5e0ee;width:41px;height:41px}
+.in-coliseo .col-hero{background:url(../assets/arena.webp) center 33.5%/100% 410%;aspect-ratio:2.65;height:auto;border-radius:20px}
+.in-coliseo .col-titlewrap{padding:14px 0 0;text-align:left}
+.in-coliseo .col-title{font:850 26px/1.12 system-ui;letter-spacing:-.04em;color:#132e50;justify-content:flex-start}
+.in-coliseo .col-subtitle{font:550 15px system-ui;color:#435e7e}
+.in-coliseo .col-modes{padding:14px 0 3px;gap:15px}
+.in-coliseo .col-card{margin:0;border-radius:18px;border:none;box-shadow:0 4px #cedbea;padding:0 15px;aspect-ratio:3.12;height:auto;min-height:92px;background:linear-gradient(90deg,#091e46ec,transparent 74%),url(../assets/arena.webp) center 1%/100% 460%;color:white;clip-path:none;filter:none;text-align:left}
+.in-coliseo .col-card-berserk{background-position:center,center 66%}
+.in-coliseo .col-card-body{display:flex;flex-direction:column;align-items:start;gap:3px}
+.in-coliseo .col-card-body b{font:900 clamp(18px,5.6vw,24px)/1.08 system-ui;letter-spacing:-.03em;color:white}
+.in-coliseo .col-card-time{font:800 14px system-ui;color:#b3e8ff}
+.in-coliseo .col-card-body small{font:650 13px/1.18 system-ui;width:52%;color:white}
+.in-coliseo .col-retar{margin:14px 0 8px;width:100%;background:#1465d5;color:#fff;min-height:47px;border-radius:15px;box-shadow:0 4px #0a4ba6;clip-path:none;filter:none;font:800 16px system-ui}
+.in-coliseo .col-retar span{color:white;font:800 16px system-ui}
+.in-coliseo .col-retar img{filter:brightness(0) invert(1)}
+/* Combate */
+body .pvp-overlay.in-berserker .pvp-card.arena-griega{background:#f1f6fd;color:#153457;border:0;box-shadow:none;font-family:system-ui;margin:0;padding:8px;gap:5px}
+body .pvp-overlay.in-berserker .arena-griega .pvp-fusion-stage{height:clamp(72px,16dvh,155px)}
+body .pvp-overlay.in-berserker .arena-griega .pvp-fusion-stage .pvp-arena{border:0;border-radius:15px}
+body .pvp-overlay.in-berserker .arena-griega .pvp-fusion-stage .pvp-arena.kind-battle .pvp-fighter-body{height:clamp(55px,13dvh,130px);width:clamp(55px,13dvh,130px)}
+.in-berserker .arena-griega .bk-cd{padding:3px 1px;background:#fff;border:1px solid #cadaf0;box-shadow:0 2px #c7d9ed;border-radius:12px}
+.in-berserker .arena-griega .bk-cd>img{width:32px;height:32px}
+.in-berserker .arena-griega .bk-cd .ag-god{font:750 10px system-ui;color:#1b3a62}
+.in-berserker .arena-griega .bk-fusion .bk-card:not(.bk-selected,.bk-wrong,.bk-hit,.bk-matched,.bk-miss){background:#fff;border:1.5px solid #bbd3ee;color:#173760;box-shadow:0 3px #b0c9e5;border-radius:12px;font-family:system-ui;text-shadow:none}
+.in-berserker .arena-griega .bk-fusion .bk-grid{gap:7px}
+.in-berserker .arena-griega .bk-mark img{width:21px;height:21px}
+.in-berserker .arena-griega .bk-fusion .bk-card:has(.bk-mark){padding-left:26px}
+.in-berserker .arena-griega .bk-fusion .bk-berserk-btn{background:#c93755;box-shadow:0 3px #91213b;border:0;border-radius:14px;font-family:system-ui}
+.in-berserker .arena-griega .bk-stance-btn{min-height:41px;border-radius:14px}
+.in-berserker .arena-griega .bk-roundbanner{font:850 19px system-ui;background:#112955;border:0;border-radius:15px}
+.in-coliseo :is(.col-brand,.col-brand b,.col-iconbtn,.col-card,.col-retar)::after{content:none}
+.in-coliseo .col-brand{filter:none;box-shadow:none}
+.in-coliseo .col-links{gap:10px;padding-inline:0}
+.in-coliseo .col-link{font:750 14px system-ui;color:#24578c;min-height:44px;text-decoration:none}
+.in-coliseo .col-links-sep{background:#ccdaeb}
+.in-coliseo .col-gratis{font:600 13px system-ui;color:#466488;justify-content:center}
+#portada .portada-tab-on{background:#e2f1ff;border-radius:14px}
+#portada .portada-tab-on img{filter:grayscale(1)}
+#portada .portada-progreso strong{color:#1267bc}
+.in-berserker .arena-griega .bk-fusion .bk-card.bk-selected{background:#d4edff;color:#064e9f;border:2px solid #2185ed;box-shadow:0 3px #1366ba}
+.in-berserker .arena-griega .bk-fusion .bk-card{font-size:clamp(13px,3.65vw,17px);padding-block:2px;line-height:1.1}
+.in-berserker .arena-griega :is(.ag-plate,.ag-center,.pvp-react,.pvp-btn,.bk-stance-btn){border:1px solid #c7d8eb;border-radius:13px;background:white;box-shadow:0 3px #c9d9ec;font-family:system-ui;color:#143764}
+.in-berserker .arena-griega .bk-stance-btn.is-on{background:#135fc6;color:#fff;outline:none;box-shadow:0 3px #0a438b}
+.in-berserker .arena-griega .bk-stance-btn.is-on :is(b,small){color:white}
+.in-berserker .arena-griega .ag-plate:before,.in-berserker .arena-griega .ag-plate:after{display:none}
+.in-berserker .arena-griega .bk-fusion .bk-explain{font:600 12px/1.14 system-ui;color:#234561}
+@media(max-height:690px){
+ body .pvp-overlay.in-berserker .arena-griega .pvp-fusion-stage{height:70px}
+ body .pvp-overlay.in-berserker .arena-griega .pvp-fusion-stage .pvp-arena.kind-battle .pvp-fighter-body{height:60px;width:60px}
+ .in-berserker .arena-griega .bk-cd>img{height:21px;width:21px}
+ .in-berserker .arena-griega .bk-stance-btn small{display:none}
+ .in-berserker .arena-griega .bk-game.bk-fusion{gap:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .in-coliseo .col-card,#portada .portada-card{transition:translate .1s,box-shadow .1s}
+}
+body .in-berserker .arena-griega .bk-fusion .bk-stance-btn[data-bk-stance].is-on{background:#135fc6;color:#fff;outline:none;box-shadow:0 3px #0a438b}
+body .in-berserker .arena-griega .bk-stance-btn:not(.is-on) small{color:#315a84}
+.in-berserker .arena-griega .bk-stance-btn b{font:800 clamp(10px,3vw,14px) system-ui;letter-spacing:0;white-space:normal}
+.in-berserker .arena-griega [data-bk-stance=charge]:before{inset:-3px;padding:3px;border-radius:16px}
+.in-berserker .arena-griega .bk-fusion .bk-berserk-btn{white-space:normal;line-height:1.1;font-size:clamp(10px,3vw,14px);padding-inline:4px}
+.in-berserker .arena-griega .bk-fusion .bk-grid{grid-auto-columns:minmax(0,1fr)}
+.in-berserker .arena-griega .bk-fusion .bk-pairs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.in-berserker .arena-griega .bk-fusion .bk-card{min-width:0;overflow-wrap:anywhere}
+#game .tr-stage:has(.tr-buddyline:not([hidden])) .tr-hype{visibility:hidden}
+@media(max-height:600px){
+ body .pvp-overlay.in-berserker .pvp-card.arena-griega{min-height:582px}
+ body .pvp-overlay.in-berserker .pvp-shell{overflow-y:auto}
+}
