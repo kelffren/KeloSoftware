@@ -1,4 +1,6 @@
 # Memoria operativa KELO Software
+## 2026-12-20 UTC · Codex · Publicación #791
+- 4dc7a6b0. Dock con cinco columnas iguales, medido en 320, 390 y 430 px. Publicación solicitada con Time Rush y alta RPG. Persisten las incidencias anteriores del catálogo y el registro.
 ## 2026-12-20 UTC · Codex · Dock y juegos
 - #791, 89b1bd5f. Selección por posición al soltar, renovación de Time Rush, Coliseo, Berserker y creación RPG. WebKit y Chromium con alta simulada. Pendientes ajenos al cambio en catálogo de jefes y registro histórico. Borrador.
 ## 2026-12-20 UTC · Codex · Publicación solicitada de Academy

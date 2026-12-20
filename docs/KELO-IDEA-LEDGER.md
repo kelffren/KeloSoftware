@@ -172,3 +172,6 @@ El alumno puede abrir los retos desde Repaso sin esperar tareas vencidas. Se con
 
 ## 2026-12-20 UTC · Codex · Selección del dock y modos de juego
 - Alumnos en móvil pueden recorrer varias pestañas con un solo arrastre. El creador permite escribir durante la conexión y conserva el nombre tras un error de red. PR #791. Evaluar cancelaciones y reintentos al crear un personaje después de publicar.
+
+## 2026-12-20 UTC · Codex · Alineación del dock
+- Igualar los cinco destinos y eliminar el relleno heredado para alinear iconos y textos. Verificado sin recortes en tres anchos móviles antes de publicar #791.
