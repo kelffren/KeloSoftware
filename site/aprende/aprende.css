@@ -691,3 +691,11 @@ h1,h2{text-wrap:balance}
    toque las letras; solo CSS. */
 .relacionadas a{text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){.relacionadas a{transition:none}}
+
+/* Pasada de diseno 57 (2026-12-20): el pie de pagina
+   (footer) se lee con aire —interlineado comodo—,
+   como los pies de guia de BBC Learning English:
+   cierra la leccion sin apretar los enlaces;
+   solo CSS. */
+footer{line-height:1.6}
+@media(prefers-reduced-motion:reduce){footer{transition:none}}
