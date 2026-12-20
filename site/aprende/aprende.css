@@ -707,3 +707,11 @@ footer{line-height:1.6}
    apretar contra el titulo; solo CSS. */
 .kicker{line-height:1.4}
 @media(prefers-reduced-motion:reduce){.kicker{transition:none}}
+
+/* Pasada de diseno 59 (2026-12-20): el parrafo de
+   apertura (.intro) respira con interlineado comodo
+   1.65, como las intros de guia de BBC Learning
+   English: se lee de un vistazo en el telefono
+   antes de llegar a las tarjetas; solo CSS. */
+.intro{line-height:1.65}
+@media(prefers-reduced-motion:reduce){.intro{transition:none}}
