@@ -665,3 +665,12 @@ h1,h2{text-wrap:balance}
    solo CSS. */
 .chips .chip{line-height:1.4}
 @media(prefers-reduced-motion:reduce){.chips .chip{transition:none}}
+
+/* Pasada de diseno 54 (2026-12-20): el nombre de
+   quien habla en el dialogo (.burbuja .quien) se
+   lee con aire —interlineado comodo—, como las
+   etiquetas de hablante de FluentU/Busuu: se
+   distingue quien dice cada frase sin apretar;
+   solo CSS. */
+.burbuja .quien{line-height:1.4}
+@media(prefers-reduced-motion:reduce){.burbuja .quien{transition:none}}
