@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261220-1829-reembolso",
+  "agent": "muse",
+  "branch": "seo/pedir-reembolso",
+  "seq": 1,
+  "time": "2026-12-20T18:32:03.495060-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - como pedir un reembolso en ingles",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
