@@ -169,3 +169,6 @@ El alumno puede abrir los retos desde Repaso sin esperar tareas vencidas. Se con
 
 ## 2026-12-20 UTC · Codex · Dock táctil de Academy
 - Se mantienen cinco destinos visibles para alumnos en móvil. Un deslizamiento horizontal avanza una sección y un toque abre el destino elegido. Revisar tras el despliegue la facilidad para retomar una clase.
+
+## 2026-12-20 UTC · Codex · Selección del dock y modos de juego
+- Alumnos en móvil pueden recorrer varias pestañas con un solo arrastre. El creador permite escribir durante la conexión y conserva el nombre tras un error de red. PR #791. Evaluar cancelaciones y reintentos al crear un personaje después de publicar.

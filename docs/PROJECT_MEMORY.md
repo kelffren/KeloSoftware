@@ -1,4 +1,6 @@
 # Memoria operativa KELO Software
+## 2026-12-20 UTC · Codex · Dock y juegos
+- #791, 89b1bd5f. Selección por posición al soltar, renovación de Time Rush, Coliseo, Berserker y creación RPG. WebKit y Chromium con alta simulada. Pendientes ajenos al cambio en catálogo de jefes y registro histórico. Borrador.
 ## 2026-12-20 UTC · Codex · Publicación solicitada de Academy
 - #789, dfccadd9. Juegos, Ruta, Mis cursos y barra fija con gestos. Se integran controles de sonido, voz y ayudas del borrador #772 en el diseño nuevo. Pruebas móviles y 90 pruebas de Node correctas. Registro histórico pendiente.
 ## 2026-12-20 UTC · Codex · Navegación de Academy
