@@ -75,7 +75,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
   const hint = document.createElement('p');
   hint.className = 'sr-only';
   hint.id = 'knw-hint';
-  hint.textContent = fixed ? 'Toca una sección, desliza horizontalmente o usa las flechas.' : 'Desliza a los lados o usa las flechas. La sección del centro es la que se abre. La rueda no tiene fin.';
+  hint.textContent = fixed ? 'Toca una sección, arrastra hasta otra sección y suelta o usa las flechas.' : 'Desliza a los lados o usa las flechas. La sección del centro es la que se abre. La rueda no tiene fin.';
   const live = document.createElement('p');
   live.className = 'sr-only';
   live.setAttribute('aria-live', 'polite');
@@ -322,17 +322,22 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     animateTo(closestPosition(position, nextIndex, list.length), reason);
   }
 
-  // En la barra fija, un gesto avanza una sola pestaña sin mover los botones.
+  // En la barra fija, el dedo señala el destino. Solo se navega al soltar.
   let swipe = null;
   let suppressClick = false;
-  function swipeDirection(event) {
-    const dx = event.clientX - swipe.x;
-    const dy = event.clientY - swipe.y;
-    if (Math.abs(dx) < 30 || Math.abs(dx) < Math.abs(dy)*1.5) return 0;
-    return dx < 0 ? 1 : -1;
+  function pointedTab(event) {
+    const dx = Math.abs(event.clientX - swipe.x);
+    const dy = Math.abs(event.clientY - swipe.y);
+    if (dx < 9 || dy > dx) return -1;
+    return buttons.findIndex(button => {
+      const rect = button.getBoundingClientRect();
+      return event.clientX >= rect.left && event.clientX < rect.right &&
+        event.clientY >= rect.top - 12 && event.clientY <= rect.bottom + 12;
+    });
   }
   function clearSwipe() {
     swipe = null;
+    root.classList.remove('knw-selecting');
     buttons.forEach(b => b.classList.remove('knw-next'));
   }
   function onPointerDown(event) {
@@ -372,9 +377,9 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
 
   function onPointerMove(event) {
     if (fixed && swipe?.id === event.pointerId) {
-      const direction = swipeDirection(event);
-      const next = mod(Math.round(position)+direction,list.length);
-      buttons.forEach((b,i)=>b.classList.toggle('knw-next',!!direction && i===next));
+      const next = pointedTab(event);
+      root.classList.toggle('knw-selecting', next >= 0);
+      buttons.forEach((button,i)=>button.classList.toggle('knw-next',i===next));
       return;
     }
     if (mode !== 'drag' || event.pointerId !== pointerId || locked) return;
@@ -395,10 +400,10 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
 
   function onPointerUp(event) {
     if (fixed && swipe?.id === event.pointerId) {
-      const direction = swipeDirection(event);
-      suppressClick = Math.hypot(event.clientX-swipe.x,event.clientY-swipe.y)>12;
+      const next = pointedTab(event);
+      suppressClick = next >= 0 || Math.hypot(event.clientX-swipe.x,event.clientY-swipe.y)>12;
       clearSwipe();
-      if (direction) step(direction,'swipe');
+      if (next >= 0) animateTo(next,'swipe');
       return;
     }
     if (mode !== 'drag' || event.pointerId !== pointerId) return;

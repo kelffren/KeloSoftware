@@ -1,0 +1,33 @@
+body.k-crear:has(.hero-maker),body.k-crear:has(.hero-maker) #app{background:#f3f7fd}
+body.k-crear #screen:has(.hero-maker){overflow:auto;overscroll-behavior:contain}
+.hero-maker{max-width:510px;margin:auto;padding:10px 15px calc(20px + env(safe-area-inset-bottom));font:500 15px/1.4 system-ui;color:#152c51}
+.hero-maker *{box-sizing:border-box;letter-spacing:normal;text-shadow:none}
+.hero-maker header{display:flex;align-items:center;gap:12px;margin-bottom:12px;font:900 17px system-ui;letter-spacing:.055em}
+.hero-maker header a{display:grid;place-items:center;width:42px;height:42px;color:#305483;text-decoration:none;background:white;border:1px solid #d7e4f4;border-radius:14px;font:700 32px/1 system-ui;box-shadow:0 3px #dce5f2;padding-bottom:5px}
+.maker-art{border-radius:21px;background:url(../academy/assets/arena.webp) center 99.6%/100% 407%;aspect-ratio:2.62;display:flex;align-items:center;padding-left:5%;color:#fff}
+.maker-art strong{font:850 clamp(19px,5.5vw,29px)/1.07 system-ui;letter-spacing:-.04em;text-shadow:0 2px 8px #091339}
+.maker-form,.maker-perks button{background:#fff;border:1px solid #dbe4f1;border-radius:22px;box-shadow:0 4px #d9e3ef}
+.maker-form{padding:17px;margin:14px 0 17px}
+.maker-form h1{font:850 clamp(24px,7vw,31px)/1.1 system-ui;margin:0;letter-spacing:-.04em;color:#152c51}
+.maker-form p,.maker-tip{margin:6px 0 14px;color:#4c6385}
+.maker-form label{display:block;font-weight:750;font-size:14px}
+.maker-form input{width:100%;border:2px solid #ccdced;background:#f6faff;padding:12px;border-radius:14px;font:650 17px system-ui;color:#152c51;margin:6px 0 13px}
+.maker-form input:focus{outline:3px solid #e4dfff;border-color:#7552d6}
+.hero-maker button{cursor:pointer;font:800 15px system-ui;touch-action:manipulation}
+.maker-form button{width:100%;color:white;background:#7140d0;border-radius:15px;padding:14px 4px;box-shadow:0 4px #462088;border:0;font-size:17px}
+.maker-form button:disabled{opacity:.68}
+.maker-form .maker-legal{font-size:12px;text-align:center;margin:15px 0 0}
+.maker-legal a,.maker-access{color:#5a36ac}
+.maker-perks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.maker-perks button{color:#203a60;border-radius:17px;display:grid;justify-items:center;gap:4px;padding:9px 0}
+.maker-perks img{height:45px;width:66px;object-fit:contain}
+.maker-perks [aria-pressed=true]{background:#f0ebff;border-color:#9879ef;box-shadow:0 4px #997ce5;color:#542cac}
+.maker-tip{text-align:center;font-size:14px;margin:15px 0 0}
+.maker-access{display:block;margin:0 auto;border:0;background:transparent;min-height:44px}
+.hero-maker button:active{transform:translateY(3px);box-shadow:none}
+body:has(.hero-maker) .rpg-legal-foot{background:#f3f7fd}
+body:has(.hero-maker) .rpg-legal-foot a{color:#51678a}
+@media(prefers-reduced-motion:no-preference){
+ .maker-perks [aria-pressed=true] img{transform:scale(1.1) rotate(-6deg);transition:transform .18s}
+}
+body:has(.hero-maker) .rpg-legal-foot{display:none}

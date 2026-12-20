@@ -152,3 +152,6 @@ body #nav.bottom-nav.knw .knw-item.knw-next{background:#edf6ff;color:#075bb7;bor
 .at-profile .ap-effects{border:1px solid #cfdded;background:white;color:#15385f;box-shadow:0 3px #d6e1ef;border-radius:16px;display:flex;width:100%;gap:9px;align-items:center;padding:12px;margin-top:14px;font:700 15px system-ui}
 .ap-effects strong{margin-left:auto;color:#496080}
 .ap-effects[aria-checked=true] strong{color:#008265}
+body #nav.bottom-nav.knw.knw-selecting .knw-item:not(.knw-next){color:#536985;background:none;border-color:transparent;box-shadow:none}
+body #nav.bottom-nav.knw.knw-selecting .knw-next{background:#d6ecff;color:#065bc2;box-shadow:0 3px #66adf5;border-color:#72b9ff}
+@media(prefers-reduced-motion:no-preference){#nav .knw-next .knw-ico{scale:1.15}}
