@@ -1,4 +1,6 @@
 # Memoria operativa KELO Software
+## 2026-12-20 UTC · Codex · Juegos de Academy
+- #789, 1dba8a8c, en borrador. Seis tarjetas ilustradas con filtros y sonidos. Verificados menú, progreso compartido y ocho accesos en Chromium 390 y WebKit 320. La validación del registro global falla en la entrada histórica 20261206-muse-academy-cinematic-english-05/0002.
 ## 2026-12-19 UTC · Codex · Sonidos de Kelo Lecciones en WebKit
 - #775 se publicó en 5b884e6c. La prueba en el dominio detectó peticiones de efectos interrumpidas al abrir la guía desde el reto mixto. #776, 79577417, incluye solo las muestras necesarias en madera.mjs y conserva el reproductor de Academy. La prueba local en WebKit pasó.
 ## 2026-12-19 UTC · Codex · Kelo Lecciones desde Instagram

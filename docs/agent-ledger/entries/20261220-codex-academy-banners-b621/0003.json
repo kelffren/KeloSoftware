@@ -1,0 +1,51 @@
+{
+  "task": "20261220-codex-academy-banners-b621",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/academy-banners-b621",
+  "base": "3bf6eaec9e12ceb087ecebbf8eba4cb4ab6c313b",
+  "summary": "Ilustrar cada tarjeta de Juegos y añadir Kelo Lecciones en Academy.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/assets/juegos-portadas.webp",
+    "site/academy/index.html",
+    "site/academy/juegos.css",
+    "site/academy/juegos.mjs",
+    "tests/academy-juegos.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261220-codex-academy-banners-b621/"
+  ],
+  "changes": [
+    "1dba8a8c. Tarjetas probadas. PR #789 en revisión."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas-ui.test.mjs tests/navigation-wheel.test.mjs",
+      "result": "PASS",
+      "evidence": "14 pruebas"
+    },
+    {
+      "command": "JUEGOS_URL=http://localhost:3000/juegos/academy/?view=juegos python tests/academy-juegos.py",
+      "result": "PASS",
+      "evidence": "Chromium 390 y WebKit 320"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Cierre histórico no válido en main"
+    }
+  ],
+  "blockers": [
+    "Entrada previa 20261206-muse-academy-cinematic-english-05/0002"
+  ],
+  "related": [],
+  "next": "Revisión en iPhone. Resolver registro histórico por separado.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-20T00:32:35.780Z",
+  "previous": "f8a9175a47891e24c3639dfc6b20a648d8a1f9fc213dfaa9c6b12b7c202b5bf1"
+}
