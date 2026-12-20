@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261220-0329-cubrir-turno",
+  "agent": "muse",
+  "branch": "seo/cubrir-turno-companero",
+  "seq": 1,
+  "time": "2026-12-20T03:33:13.290887-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si te piden cubrir el turno de un companero",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
