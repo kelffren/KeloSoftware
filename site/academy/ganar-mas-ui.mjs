@@ -1,6 +1,6 @@
 // «Inglés para Ganar Más» screens: the single course card for Explorar and the PREMIUM course screen (rediseño 2026-12-10).
 // La portada antigua (cerdito/audífonos, «Empezar gratis») se borró el 2026-12-14 por orden del fundador:
-// hero con anillo de progreso y «Día X de 30», panel de presión «Ya deberías saber», la RUTA DE 30 DÍAS jugable
+// portada con progreso del episodio, próxima meta y ruta de 30 días jugable
 // (ganar-mas-days.mjs + ganar-mas-player.mjs), repasos SRS vencidos, documentación de la metodología, panel del
 // ecosistema (curso serio vs apps de práctica). Los módulos «Profundiza» salieron de Curso (orden 2026-12-12).
 // El progreso clásico viene de ganar-mas-model.mjs (solo LEE el estado histórico); el de la ruta 30 vive en su
@@ -62,10 +62,17 @@ function audioStatus(page){
   page.append(note);
   return note;
 }
-function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap,openMenu}){
+// mejora 8/50 enganche · un único punto de reanudación en Inicio y Ruta.
+function savedStep(storage,day){
+  try{
+    const v=JSON.parse(storage.getItem('kelo-ganar-mas-resume-v1'));
+    return v?.day===day&&Number.isInteger(v.step)&&v.step>0&&v.step<9?v.step:0;
+  }catch{return 0}
+}
+function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resumeStep}){
   warmEffects();
   audioStatus(page);
-  const day=Math.min(Math.max(cur,1),30), week=Math.ceil(day/7), dayCur=DAYS[day-1];
+  const day=Math.min(Math.max(cur,1),30), week=Math.min(4,Math.ceil(day/7)), dayCur=DAYS[day-1];
   const top=el('header',undefined,'gme-top');
   const menu=btn(undefined,()=>openMenu('menu'),'gme-menu');
   menu.setAttribute('aria-label','Menú del curso');menu.setAttribute('aria-haspopup','dialog');menu.innerHTML=GME_SVG.menu;
@@ -74,39 +81,61 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap,op
   const avImg=el('img');avImg.src='./assets/ganar-mas-espacio/kelffren-avatar.webp';avImg.alt='Kelffren, tu mentor';avatar.append(avImg);
   top.append(menu,brand,avatar);page.append(top);
   const hero=el('section',undefined,'gme-hero');hero.setAttribute('aria-label','Tu día en el curso');
-  const heroImg=el('img');heroImg.src='./assets/ganar-mas-espacio/hero-atenea.webp';heroImg.alt='Estatua de mármol de Atenea junto a columnas corintias, con el Empire State y Nueva York en hora dorada, fundidos en el mármol marfil';
   const heroText=el('div',undefined,'gme-hero-text');
-  heroText.append(el('p','Día '+(cur>30?30:day)+' de 30  ·  '+(cur>30?'B1 funcional':GME_WEEKS[week-1][1]),'gme-eyebrow'));
-  const h1=el('h1');h1.innerHTML='Inglés para<br>la vida real';heroText.append(h1,el('p',cur>30?'Temporada completa':'Semana '+week+' · '+GME_WEEKS[week-1][0]));
-  try{const streak=routeStreak(localStorage);const veteran=readActivity(localStorage).length>0;heroText.append(el('p',streak>0?'🔥 '+streak+(streak===1?' día seguido':' días seguidos')+' · tu racha sigue viva':veteran?'Tu historia sigue ahí: hoy sumas un día más, sin presión':'Hoy sumas tu primer día seguido, sin presión','gme-eyebrow'));}catch{} /* ciclo 26: racha rota no es tu primer día */
-  hero.append(heroImg,el('div',undefined,'gme-hero-shade'),el('div',undefined,'gme-hero-fade'),heroText);page.append(hero);
+  const streak=routeStreak(storage);
+  const kicker=cur>30?'Curso completado':'Día '+day+' de 30 · '+GME_WEEKS[week-1][1];
+  const h1=el('h1');h1.innerHTML='Inglés para<br>la vida real';
+  heroText.append(el('p',kicker,'gme-eyebrow'),h1,el('p',streak>0?streak+(streak===1?' día seguido':' días seguidos'):'Semana '+week+' · '+GME_WEEKS[week-1][0]));
+  hero.append(heroText);page.append(hero);
+  let refreshPhrase;
   if(cur<=30){
     const ep=el('section',undefined,'gme-episode');ep.setAttribute('aria-label','Tu conversación de hoy');
     const epImg=el('img');epImg.src='./assets/ganar-mas-espacio/thumb-dia-'+day+'.webp';epImg.alt='Escena de tu episodio de hoy, día '+day+' del curso'; /* ciclo 27: miniatura propia del día, la misma del mapa (armonía) */
     const epText=el('div',undefined,'gme-episode-text');
-    epText.append(el('p','EPISODIO '+String(day).padStart(2,'0'),'gme-ep-kicker'),el('h2',GME_TITLES[day-1]),el('p',day===1?'Hoy atiendes a tu primer cliente en inglés.':dayCur.hook.split('. ')[0]+'.','gme-ep-hook'));
-    /* mejora 8/50 enganche: continuar donde ibas en un toque desde la portada, con tu punto exacto */
-    let resumeStep=0;try{const v=JSON.parse(localStorage.getItem('kelo-ganar-mas-resume-v1')||'null');if(v&&v.day===day&&Number.isInteger(v.step)&&v.step>0&&v.step<9)resumeStep=v.step}catch{}
-    const start=btn(undefined,()=>onOpenDay?.(day,resumeStep?'resume':'day'),'gme-start'+(resumeStep?' gme-resume':''));start.innerHTML=GME_SVG.play;
-    start.append(el('span',resumeStep?'Seguir donde ibas · paso '+(resumeStep+1)+' de 10':'Empezar lección'));
-    if(resumeStep)epText.append(el('p','Saliste a mitad y tu punto exacto te espera. Un toque y sigues.','gme-ep-hook'));
-    epText.append(start);ep.append(epImg,el('div',undefined,'gme-episode-shade'),epText);page.append(ep);
+    epText.append(el('p','Episodio '+String(day).padStart(2,'0')+(resumeStep?' · En curso':''),'gme-ep-kicker'),el('h2',GME_TITLES[day-1]));
+    if(day===1&&!resumeStep)epText.append(el('p','Hoy atiendes a tu primer cliente en inglés.','path-hook'));
+    if(resumeStep){
+      const steps=el('div',undefined,'path-steps');
+      steps.setAttribute('aria-label','Paso '+(resumeStep+1)+' de 10');
+      for(let i=0;i<10;i++)steps.append(el('span',undefined,i<resumeStep?'done':i===resumeStep?'here':''));
+      epText.append(steps);
+    }
+    const start=btn(undefined,()=>onOpenDay?.(day,resumeStep?'resume':'day'),'gme-start'+(resumeStep?' gme-resume':''));
+    start.innerHTML=GME_SVG.play;
+    if(resumeStep)start.setAttribute('aria-label','Seguir donde ibas · paso '+(resumeStep+1)+' de 10');
+    start.append(el('span',resumeStep?'Continuar · Paso '+(resumeStep+1)+' de 10':'Empezar lección'));
+    ep.append(epImg,epText,start);page.append(ep);
     const phrase=day===1?['How can I help you today?','¿En qué puedo ayudarle hoy?']:dayCur.phrases[0];
     const ph=el('section',undefined,'gme-phrase');ph.setAttribute('aria-label','Frase del día');
-    const phText=el('div');phText.append(el('p','Frase del día','gme-eyebrow'),el('p',phrase[0],'gme-phrase-en'+(phrase[0].length>27?' long':'')),el('p',phrase[1],'gme-phrase-es'));
-    phText.children[1].lang='en';
-    const speak=btn(undefined,()=>gmeSpeak(phrase[0]),'gme-speak');speak.setAttribute('aria-label','Escuchar la frase del día en inglés: '+phrase[0]);speak.innerHTML=GME_SVG.volume;
-    ph.append(phText,speak);page.append(ph);
+    const english=el('p',undefined,'gme-phrase-en');english.lang='en';
+    const translation=el('p',undefined,'gme-phrase-es');
+    const phText=el('div');phText.append(el('p','Frase del día','gme-eyebrow'),english,translation);
+    const speak=btn(undefined,()=>gmeSpeak(english.textContent),'gme-speak');
+    speak.innerHTML=GME_SVG.volume;
+    refreshPhrase=profile=>{
+      english.textContent=personalizeText(phrase[0],profile);
+      translation.textContent=personalizeText(phrase[1],profile);
+      speak.setAttribute('aria-label','Escuchar la frase del día en inglés: '+english.textContent);
+    };
+    refreshPhrase(readPlan(storage).profile);
+    const reveal=btn('Ver traducción',()=>{
+      translation.hidden=!translation.hidden;
+      reveal.textContent=translation.hidden?'Ver traducción':'Ocultar traducción';
+      reveal.setAttribute('aria-expanded',String(!translation.hidden));
+    },'path-reveal');
+    translation.hidden=true;reveal.setAttribute('aria-expanded','false');
+    phText.append(reveal);ph.append(speak,phText);page.append(ph);
   }
   const ruta=el('section',undefined,'gme-route');ruta.id='gme-ruta';ruta.setAttribute('aria-label','Tu ruta');
   const rHead=el('div',undefined,'gme-route-head');rHead.append(el('h2','Tu ruta'));
-  const verMapa=btn(undefined,()=>onShowMap?onShowMap():scrollToId('gme-ruta-completa'));verMapa.append(el('span','Ver mapa'));verMapa.insertAdjacentHTML('beforeend',GME_SVG.chev);rHead.append(verMapa);
+  const verMapa=btn(undefined,onShowMap);verMapa.setAttribute('aria-label','Ver Tu ruta completa');verMapa.append(el('span','Ver mapa'));verMapa.insertAdjacentHTML('beforeend',GME_SVG.chev);rHead.append(verMapa);
   const row=el('div',undefined,'gme-route-row');
   const lockNote=el('p','','gme-week-sub');lockNote.setAttribute('role','status');lockNote.hidden=true; /* ciclo 33: tocar un candado explica, no calla */
   const startDay=Math.min(Math.max(1,day-2),25);
   for(let d=startDay;d<startDay+6;d++){
     const isDone=d<cur,isNext=d===cur&&cur<=30;
-    const node=btn(undefined,()=>{if(d<=cur)onOpenDay?.(d,'day');else{sfx('locked');lockNote.hidden=false;lockNote.textContent='El Día '+d+' se abre al terminar el Día '+cur+' de hoy. Sin saltos: una conversación por día y la historia se entiende.'}},'gme-node'+(isDone||isNext?' on':''));
+    const node=btn(undefined,()=>{if(d<=cur)onOpenDay?.(d,isNext&&resumeStep?'resume':'day');else{sfx('locked');lockNote.hidden=false;lockNote.textContent='El Día '+d+' se abre al terminar el Día '+(d-1)+'.';lockNote.scrollIntoView({block:'nearest'})}},'gme-node'+(isDone||isNext?' on':''));
+    if(isDone)node.classList.add('completed');
     if(d>cur)node.setAttribute('aria-disabled','true');node.setAttribute('aria-label','Día '+d+': '+GME_TITLES[d-1]+(isDone?' (completado)':isNext?' (hoy)':' (bloqueado)'));
     if(isDone&&!isNext)node.innerHTML=GME_SVG.check;else node.textContent=String(d);
     row.append(node);
@@ -116,6 +145,7 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap,op
   const onHome=()=>{sfx('tab');document.querySelector('#scroll')?.scrollTo(0,0)};
   page.append(gmeTabbar({map:false,onHome,onRoute:onShowMap,openMenu,due:due.length}));
   top.id='gme-top';
+  return refreshPhrase;
 }
 
 /* Mapa «Tu ruta» calcado del espacio (MapView): hero columnas+puente NY, tabs de semana,
@@ -204,7 +234,7 @@ function courseMenu(page,{type,day,due,onOpenDay,storage,showMap,onBack,showMeth
   });
   page.append(dialog);dialog.showModal();
 }
-function gmeMap({cur,plan30d,due,onBack,onOpenDay,openMenu}){
+function gmeMap({cur,plan30d,resumeStep,due,onBack,onOpenDay,openMenu}){
   const wrap=el('div',undefined,'gme-map');
   wrap.addEventListener('error',event=>{
     const img=event.target;
@@ -220,18 +250,17 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,openMenu}){
   const avImg=el('img');avImg.src='./assets/ganar-mas-espacio/kelffren-avatar.webp';avImg.alt='Kelffren, tu mentor';avatar.append(avImg);
   top.append(back,brand,avatar);wrap.append(top);
   const hero=el('section',undefined,'gme-map-hero');
-  const heroImg=el('img');heroImg.src='./assets/ganar-mas-espacio/hero-mapa.webp';heroImg.alt='Columnas corintias con el puente de Brooklyn y Manhattan al amanecer, fundidos en el mármol marfil';
   const heroText=el('div',undefined,'gme-map-hero-text');
-  heroText.append(el('p','30 conversaciones','gme-eyebrow'),el('h1','Tu ruta'),el('p','Día '+Math.min(Math.max(cur,1),30)+' de 30'));
-  hero.append(heroImg,el('div',undefined,'gme-hero-shade'),heroText);wrap.append(hero);
-  /* mejora 36/50 enganche: mapa Tu ruta — camino iluminado en oro hasta tu día, resto en penumbra */
-  {const goldDone=Object.values(plan30d.days).filter(x=>x?.done).length;
-   const gold=el('section',undefined,'gm-gold-path');gold.setAttribute('aria-label','Tu camino en oro: '+goldDone+' de 30 días iluminados');
-   const track=el('div',undefined,'gm-gold-track');const fill=el('span',undefined,'gm-gold-fill');
-   fill.style.width=Math.round(goldDone/30*100)+'%';track.append(fill);
-   gold.append(el('p','Tu camino en oro · '+goldDone+' de 30','gm-gold-title'),track,
-     el('p',goldDone>=30?'Toda la ruta brilla: la iluminaste tú.':'Completa el episodio de hoy para abrir el siguiente.','gm-gold-txt'));
-   wrap.append(gold);}
+  // mejora 36/50 enganche · la barra cuenta días aprobados, no días transcurridos.
+  const goldDone=DAYS.filter(d=>plan30d.days[d.n]?.done).length;
+  heroText.append(el('p','30 conversaciones','gme-eyebrow'),el('h1','Tu ruta'),el('p',goldDone+' de 30 completadas'));
+  const track=el('progress',undefined,'path-meter');track.max=30;track.value=goldDone;
+  track.setAttribute('aria-label','Tu camino en oro');
+  heroText.append(track);hero.append(heroText);wrap.append(hero);
+  const today=btn(undefined,()=>onOpenDay?.(Math.min(cur,30),cur<=30&&resumeStep?'resume':'day'),'path-today');
+  today.innerHTML=GME_SVG.play;
+  today.append(el('span',cur>30?'Repasar la conversación final':(resumeStep?'Continuar':'Empezar')+' el día '+cur));
+  wrap.append(today);
   let week=Math.min(4,Math.ceil(Math.min(Math.max(cur,1),30)/7));
   const lockNote=el('p','','gme-week-sub');lockNote.setAttribute('role','status');lockNote.hidden=true; /* ciclo 33 */
   const tabs=el('div',undefined,'gme-week-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Semanas del curso');
@@ -248,7 +277,7 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,openMenu}){
       const done=!!plan30d.days[d]?.done,isNext=d===cur&&cur<=30,locked=!done&&!isNext,isClosing=d===to;
       const title=isClosing?(week===1?'Tu primera conversación':week===2?'HITO 2 · Hablar con tu jefe sin miedo':week===3?'HITO 3 · Contar tu historia':'HITO FINAL · Tu conversación de 10 minutos'):(week===1?GME_WEEK1_TITLES[d]:GME_TITLES[d-1]);
       const li=el('li');
-      const row=btn(undefined,()=>{if(!locked)onOpenDay?.(d,'day');else{sfx('locked');lockNote.hidden=false;lockNote.textContent='El Día '+d+' se abre al terminar el Día '+cur+' de hoy. Sin saltos: una conversación por día y la historia se entiende.';lockNote.scrollIntoView({behavior:'smooth',block:'center'})}},'gme-tl-row' /* ciclo 42: aviso de candado visible donde tocas, no arriba fuera de pantalla */+(isClosing?' closing':''));
+      const row=btn(undefined,()=>{if(!locked)onOpenDay?.(d,isNext&&resumeStep?'resume':'day');else{sfx('locked');lockNote.hidden=false;lockNote.textContent='El Día '+d+' se abre al terminar el Día '+(d-1)+'.';li.append(lockNote);lockNote.scrollIntoView({block:'nearest'})}},'gme-tl-row' /* ciclo 42: aviso de candado visible donde tocas, no arriba fuera de pantalla */+(isClosing?' closing':''));
       row.classList.add(done?'gm-gold-done':isNext?'gm-gold-now':'gm-dim'); /* mejora 36/50 enganche: oro hasta tu día, penumbra después */
       if(locked)row.setAttribute('aria-disabled','true');
       row.setAttribute('aria-label','Día '+d+': '+title+(done?' (completado, repasar)':isNext?' (hoy)':' (bloqueado)'));
@@ -271,6 +300,22 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,openMenu}){
     body.append(list);if(week===4){const bonusHead=el('div',undefined,'gme-week-head');bonusHead.append(el('h2','Bonus empleo'));const a=el('a',undefined,'gme-tl-card');a.href='https://youtu.be/s68h5QU5NtI';a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Ver en YouTube: Si te aprendes estas 10 frases, en 30 días pasas tu entrevista en inglés (no digas "I need job")');const img=el('img');img.src='https://i.ytimg.com/vi/s68h5QU5NtI/hqdefault.jpg';img.alt='';img.loading='lazy';const texts=el('span',undefined,'gme-tl-texts');texts.append(el('strong','Si te aprendes estas 10 frases, en 30 días pasas tu entrevista en inglés (no digas "I need job")'),el('span','Video en YouTube · Bonus empleo'));a.append(img,texts,el('span','▶','gme-tl-state'));body.append(bonusHead,a);const bonusDineroHead=el('div',undefined,'gme-week-head');bonusDineroHead.append(el('h2','Bonus dinero'));const dineroA=el('a',undefined,'gme-tl-card');dineroA.href='https://youtu.be/PdROZfI3LIQ';dineroA.target='_blank';dineroA.rel='noopener';dineroA.setAttribute('aria-label','Ver en YouTube: 10 frases y en un mes abres tu cuenta de banco en inglés sin pagar de más');const dineroImg=el('img');dineroImg.src='https://i.ytimg.com/vi/PdROZfI3LIQ/hqdefault.jpg';dineroImg.alt='';dineroImg.loading='lazy';const dineroTexts=el('span',undefined,'gme-tl-texts');dineroTexts.append(el('strong','10 frases y en un mes abres tu cuenta de banco en inglés sin pagar de más'),el('span','Video en YouTube · Bonus dinero'));dineroA.append(dineroImg,dineroTexts,el('span','▶','gme-tl-state'));body.append(bonusDineroHead,dineroA);const bonusFamiliaHead=el('div',undefined,'gme-week-head');bonusFamiliaHead.append(el('h2','Bonus familia'));const familiaA=el('a',undefined,'gme-tl-card');familiaA.href='https://youtu.be/aq0VvJhqDaY';familiaA.target='_blank';familiaA.rel='noopener';familiaA.setAttribute('aria-label','Ver en YouTube: 10 frases y en un mes hablas inglés en la escuela de tu hijo (no digas "my son is in problem")');const familiaImg=el('img');familiaImg.src='https://i.ytimg.com/vi/aq0VvJhqDaY/hqdefault.jpg';familiaImg.alt='';familiaImg.loading='lazy';const familiaTexts=el('span',undefined,'gme-tl-texts');familiaTexts.append(el('strong','10 frases y en un mes hablas inglés en la escuela de tu hijo (no digas "my son is in problem")'),el('span','Video en YouTube · Bonus familia'));familiaA.append(familiaImg,familiaTexts,el('span','▶','gme-tl-state'));body.append(bonusFamiliaHead,familiaA);}
   };
   for(let wk=1;wk<=4;wk++){const t=btn(undefined,()=>{sfx('tab');lockNote.hidden=true;week=wk;paint()},'gme-week-tab');t.setAttribute('role','tab');t.append(el('span','Semana '+wk),el('span',undefined,'gme-week-bar'));tabs.append(t)}
+  tabs.addEventListener('keydown',event=>{
+    const jump=event.key==='ArrowLeft'?-1:event.key==='ArrowRight'?1:0;
+    if(!jump)return;
+    event.preventDefault();
+    const tab=tabs.children[(week-1+jump+4)%4];tab.focus();tab.click();
+  });
+  let origin;
+  body.addEventListener('touchstart',e=>{origin=e.touches.length===1?e.touches[0]:null},{passive:true});
+  body.addEventListener('touchend',e=>{
+    if(!origin||e.touches.length)return;
+    const dx=e.changedTouches[0].clientX-origin.clientX,dy=e.changedTouches[0].clientY-origin.clientY;
+    origin=null;
+    if(Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(dy))return;
+    const tab=tabs.children[week-1+(dx<0?1:-1)];
+    if(tab){tab.click();tabs.scrollIntoView({block:'nearest'})}
+  },{passive:true});
   wrap.append(tabs,lockNote,body);
   const onRoute=()=>{sfx('tab');document.querySelector('#scroll')?.scrollTo(0,0)};
   wrap.append(gmeTabbar({map:true,onHome:onBack,onRoute,openMenu,due}));
@@ -627,52 +672,53 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue,entry='
 
 }
 
-/** Course screen (premium): hero + presión + ruta 30 días jugable + SRS + metodología + ecosistema. Sin módulos: fuera por orden del fundador 2026-12-12. */
+/** Course screen (premium): hero + próxima meta + ruta 30 días jugable + SRS + metodología + ecosistema. Sin módulos: fuera por orden del fundador 2026-12-12. */
 /* Orden fundador 2026-12-16 01:17 ET: mejoras DENTRO de la lección sí; fuera del curso (álbum, liga, duelo, bolsillo, memoria, cofre, insignias, árbol, recordatorio, frase del día en portada) NO. Home limpia y legible. */
 export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOpenDay}){
   const meta=readCourseMeta(storage),today=planDay(meta.startedAt);
   const plan30d=readPlan(storage), cur=currentDay(plan30d);
-  const doneDays=Object.values(plan30d.days).filter(x=>x?.done).length;
   const due=dueCards(plan30d,Math.min(cur,30));
   const page=el('div',undefined,'gm-course gm-espacio');box.append(page);wireCourseButtons(page);
   const scrollToId=(id,openIt)=>{const n=page.querySelector('#'+id);if(!n)return;if(openIt&&n.tagName==='DETAILS')n.open=true;n.scrollIntoView({behavior:'smooth',block:'start'})};
+  const resumeStep=savedStep(storage,cur);
+  page.classList.add('path-course');
   let mapEl=null;
   const hideMap=()=>{sfx('clickNav');mapEl?.remove();mapEl=null;[...page.children].forEach(c=>c.style.display='');document.querySelector('#scroll')?.scrollTo(0,0)};
   const showMap=()=>{if(mapEl)return;stopCourseVoice();sfx('tab');[...page.children].forEach(c=>c.style.display='none');
-    mapEl=gmeMap({cur,plan30d,due:due.length,onBack:hideMap,onOpenDay,openMenu});page.append(mapEl);
+    mapEl=gmeMap({cur,plan30d,resumeStep,due:due.length,onBack:hideMap,onOpenDay,openMenu});page.append(mapEl);
     document.querySelector('#scroll')?.scrollTo(0,0)};
   function openMenu(type){
     const showMethod=()=>{if(mapEl)hideMap();scrollToId('gme-metodo',true)};
     courseMenu(page,{type,day:Math.min(cur,30),due,onOpenDay,storage,showMap,onBack,showMethod});
   }
-  gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap:showMap,openMenu});
+  const refreshPhrase=gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap:showMap,openMenu,storage,resumeStep});
 
-  /* ——— PRESIÓN: ya deberías saber + atraso ——— */
-  const pressure=el('section',undefined,'gm-pressure');pressure.setAttribute('aria-label','Lo que ya deberías saber');
-  pressure.append(el('h2','Ya deberías saber…','ac-h2'));
-  if(cur===1)pressure.append(el('p','Hoy empiezas de cero y hoy ya hablas: tu primera conversación sale en esta primera sesión. Sin prisa falsa y sin pausa: un día, una conversación.','ac-sub'));
-  else{
-    const know=shouldKnow(Math.min(cur,30));
-    pressure.append(el('p',(cur>30?'Ruta completada: ya son tuyas ':'Vas por el día '+cur+': ya son tuyas ') // ciclo 39: graduado no va por el día 31
-      +know.phrases+' frases y '+know.conversations.length+' conversaciones completas. El curso lo comprueba hablando, sin apuntes, antes de dejarte avanzar.','ac-sub'));
-    const ul=el('ul',undefined,'gm-know-list');
-    for(const t of know.conversations.slice(-4))ul.append(el('li','✓ '+t));
-    pressure.append(ul);
-    const lastMile=[7,14,21,30].filter(m=>m<cur).pop();
-    if(lastMile)pressure.append(el('p','Hito superado · día '+lastMile+': '+MILESTONES[lastMile],'gm-mile-line'));
-  }
-  if(meta.startedAt!=null&&today>cur&&cur<=30)pressure.append(el('p','Tu ruta te espera en el día '+cur+', sin deuda: hoy una conversación y sigues, a tu ritmo. Lo que ya hablaste sigue siendo tuyo.','gm-late')) // ciclo 20: atraso sin culpa, enganche sano;
+  const pressure=el('section',undefined,'gm-pressure path-goal');
   const nextMile=[7,14,21,30].find(m=>m>=cur);
-  if(nextMile)pressure.append(el('p','Próximo hito · día '+nextMile+': '+MILESTONES[nextMile],'gm-mile-next'));
-  page.append(pressure);
-
+  const know=shouldKnow(cur); // El graduado no va por el día 31.
+  const goal=el('div');
+  goal.append(el('p',nextMile?'Próxima meta · Día '+nextMile:'Curso completado','gme-eyebrow'),
+    el('h2',nextMile?MILESTONES[nextMile]:'30 conversaciones en inglés','ac-h2'));
+  if(know.days)goal.append(el('p',know.phrases+' frases en '+know.days+(know.days===1?' conversación':' conversaciones'),'ac-sub'));
+  const details=el('details',undefined,'path-recap');
+  details.append(el('summary','Mi avance'));
+  const streak=routeStreak(storage), veteran=readActivity(storage).length>0;
+  const recap=cur>30?'Ruta completada: ya son tuyas las 30 conversaciones.':
+    streak?streak+(streak===1?' día':' días')+' de práctica, tu racha sigue viva.':
+    veteran?'Tu historia sigue ahí: hoy sumas un día más, sin presión.':'Empieza a tu ritmo, sin presión.';
+  details.append(el('p',recap));
+  if(meta.startedAt!=null&&today>cur&&cur<=30)details.append(el('p','Vuelves sin deuda: hoy una conversación y sigues a tu ritmo.'));
+  for(const name of know.conversations.slice(-4))details.append(el('p','✓ '+name));
+  pressure.append(goal,details);page.append(pressure);
   /* ——— PERSONALIZACIÓN: la ruta habla de ti (nombre y país reales en tus frases) ——— */
   const prof=el('section',undefined,'gm-pressure gm-profile');prof.setAttribute('aria-label','Personaliza tu ruta');
   const paintProfile=()=>{
-    prof.replaceChildren(el('h2','Tu ruta habla de ti','ac-h2'));
     const cur2=readPlan(storage).profile;
-    if(cur2?.name)prof.append(el('p','Tus frases de presentación ya dicen: «My name is '+cur2.name+'. I am from '+(cur2.country||'')+'». Así se practica: con tu vida, no con la de otro.','ac-sub'));
-    else prof.append(el('p','Dinos tu nombre y tu país y las frases de presentación e historia del curso dirán tu nombre y tu país, no los de un personaje.','ac-sub'));
+    const editor=el('details');
+    const summary=el('summary',cur2?.name?'Editar mi presentación':'Personalizar mis frases');
+    summary.prepend(gameIcon(6));editor.append(summary);
+    const intro=el('p',cur2?.name?'My name is '+cur2.name+'. I am from '+cur2.country+'.':'Usa tu nombre y tu país en los diálogos.','ac-sub');
+    prof.replaceChildren(intro,editor);
     const form=el('div',undefined,'gm-profile-form');
     const inName=el('input',undefined,'gm-input');inName.type='text';inName.placeholder='Tu nombre (ej.: María)';inName.value=cur2?.name||'';inName.setAttribute('aria-label','Tu nombre');
     const inCountry=el('input',undefined,'gm-input');inCountry.type='text';inCountry.placeholder='Tu país, en inglés (ej.: Mexico)';inCountry.value=cur2?.country||'';inCountry.setAttribute('aria-label','Tu país en inglés');
@@ -682,19 +728,23 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
       const name=inName.value.trim(),country=inCountry.value.trim(),countryEs=inCountryEs.value.trim();
       if(!name){profNote.hidden=false;profNote.textContent='Escribe tu nombre para guardar: tus frases dirán tu nombre, no el de un personaje.';inName.focus();return}
       if(!country||!countryEs){profNote.hidden=false;profNote.textContent='Escribe tu país en inglés y en español: no te pondremos un país que no es el tuyo.';(country?inCountryEs:inCountry).focus();return}
-      const p2=readPlan(storage);writePlan(storage,{...p2,profile:{name,country,countryEs}});
+      const p2=readPlan(storage);
+      if(!writePlan(storage,{...p2,profile:{name,country,countryEs}})){
+        profNote.hidden=false;profNote.textContent='No se pudo guardar en este navegador.';return;
+      }
+      refreshPhrase?.({name,country,countryEs});
       paintProfile();
+      prof.querySelector('summary').focus({preventScroll:true});
     },'gm-ghost');save.append(icon('done',16),el('span',cur2?.name?'Actualizar mis datos':'Guardar y hacerla mía'));
-    form.append(inName,inCountry,inCountryEs,save,profNote);prof.append(form);
+    form.append(inName,inCountry,inCountryEs,save,profNote);editor.append(form);
+    if(cur2?.name){
+      intro.lang='en';
+      const hear=btn('Escuchar mi presentación',()=>gmeSpeak(intro.textContent),'path-reveal');
+      intro.after(hear);
+    }
   };
   paintProfile();page.append(prof);
 
-  /* ——— TU RUTA: la pestaña Curso abre el mapa exacto; aquí queda su entrada visible,
-     sin la lista vieja de episodios por actos que el fundador rechazó en sus capturas. ——— */
-  const ruta=el('section',undefined,'gm-ruta gme-route-entry');ruta.id='gme-ruta-completa';ruta.setAttribute('aria-label','Tu ruta de 30 conversaciones');
-  ruta.append(el('h2','Tu ruta · 30 conversaciones','ac-h2'),el('p','Semana a semana, con miniaturas, candados y tu conversación de cierre. Toca un día para entrar a su episodio.','ac-sub'));
-  const verRuta=btn(undefined,showMap,'gme-start gme-route-open');verRuta.append(el('span','Ver Tu ruta'));verRuta.insertAdjacentHTML('beforeend',GME_SVG.chev);
-  ruta.append(verRuta);page.append(ruta);
   if(due.length){
     const srs=el('section',undefined,'gm-srs');srs.id='gme-repaso';srs.setAttribute('aria-label','Repaso espaciado de hoy');
     srs.append(el('h2','Repaso de hoy','ac-h2'),el('p','Tu memoria olvida en curva: estas frases vuelven justo antes de que las pierdas (días +1, +3, +7 y +14). Repásalas en voz alta.','ac-sub'));

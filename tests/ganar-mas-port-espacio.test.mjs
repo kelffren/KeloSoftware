@@ -11,10 +11,12 @@ test('home del espacio: textos exactos de la foto', () => {
     assert.ok(ui.includes(s), s);
 });
 test('assets del espacio copiados y referenciados', () => {
-  for (const a of ['hero-atenea.webp','hero-mapa.webp','kelffren-avatar.webp']) {
-    assert.ok(existsSync(new URL('../site/academy/assets/ganar-mas-espacio/'+a, import.meta.url)), a);
-    assert.ok(ui.includes(a)||ui.includes('escena-semana-'), a);
-  }
+  const route = readFileSync(new URL('../site/academy/ruta.css', import.meta.url), 'utf8');
+  assert.ok(route.includes('url(assets/atlas.webp)'));
+  assert.ok(existsSync(new URL('../site/academy/assets/atlas.webp', import.meta.url)));
+  assert.ok(ui.includes('kelffren-avatar.webp'));
+  for (let d = 1; d <= 30; d++)
+    assert.ok(existsSync(new URL('../site/academy/assets/ganar-mas-espacio/thumb-dia-'+d+'.webp', import.meta.url)));
 });
 test('una sola barra Inicio/Ruta/Repaso/Método y shell global oculto', () => {
   assert.match(css, /body:has\(\.gm-espacio\) \.top,body:has\(\.gm-espacio\) #nav\{display:none\}/);

@@ -209,7 +209,7 @@ test('pago rápido en el gancho (ciclo 9 bucle curso): frase de hoy audible ante
 test('racha visible sin culpa (ciclo 10 bucle curso): se muestra en Tu ruta', async () => {
   const { readFileSync } = await import('node:fs');
   const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
-  assert.ok(ui.includes('routeStreak(localStorage)'), 'la racha registrada se lee en la ruta');
+  assert.ok(ui.includes('routeStreak(storage)'), 'la racha registrada se lee en la ruta');
   assert.ok(ui.includes('tu racha sigue viva'), 'mensaje sin culpa');
   assert.ok(ui.includes('sin presión'), 'sin racha no hay castigo');
 });
@@ -280,7 +280,7 @@ test('racha rota no es tu primer día (ciclo 26 bucle curso)', async () => {
   const { readFileSync } = await import('node:fs');
   const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
   assert.ok(ui.includes('Tu historia sigue ahí: hoy sumas un día más, sin presión'), 'veterano sin mensaje falso ni culpa');
-  assert.ok(ui.includes('readActivity(localStorage).length>0'), 'distingue nuevo de veterano por su historia');
+  assert.ok(ui.includes('readActivity(storage).length>0'), 'distingue nuevo de veterano por su historia');
 });
 
 test('episodio de hoy con miniatura propia del día (ciclo 27 bucle curso): armonía home = mapa', async () => {
@@ -402,7 +402,7 @@ test('aviso de candado visible donde tocas en el mapa (ciclo 42 bucle curso)', a
   const { readFileSync } = await import('node:fs');
   const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
   assert.ok(ui.includes('aviso de candado visible donde tocas'), 'marcador ciclo 42');
-  assert.ok(ui.includes("lockNote.scrollIntoView({behavior:'smooth',block:'center'})"), 'el aviso baja hasta tus ojos al tocar el candado');
+  assert.ok(ui.includes("li.append(lockNote);lockNote.scrollIntoView({block:'nearest'})"), 'el aviso baja hasta tus ojos al tocar el candado');
 });
 
 test('paso 2: si la grabadora falla, el micrófono se apaga (ciclo 43 bucle curso)', async () => {
