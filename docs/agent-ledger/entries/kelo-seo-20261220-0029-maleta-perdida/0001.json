@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261220-0029-maleta-perdida",
+  "agent": "muse",
+  "branch": "seo/maleta-perdida-aerolinea",
+  "seq": 1,
+  "time": "2026-12-20T00:32:00-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si la aerolinea pierde tu maleta",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
