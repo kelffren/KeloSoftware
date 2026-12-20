@@ -1,0 +1,66 @@
+{
+  "task": "20261220-codex-academy-banners-b621",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/academy-banners-b621",
+  "base": "3bf6eaec9e12ceb087ecebbf8eba4cb4ab6c313b",
+  "summary": "Ilustrar cada tarjeta de Juegos y añadir Kelo Lecciones en Academy.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/assets/atlas.webp",
+    "site/academy/assets/juegos-portadas.webp",
+    "site/academy/atlas.css",
+    "site/academy/explore.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "site/academy/juegos.css",
+    "site/academy/juegos.mjs",
+    "site/academy/my-courses-ui.mjs",
+    "site/academy/navigation-wheel.mjs",
+    "tests/academy-atlas.py",
+    "tests/academy-flow.test.mjs",
+    "tests/academy-icons.test.mjs",
+    "tests/academy-juegos.py",
+    "tests/academy.test.mjs",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261220-codex-academy-banners-b621/"
+  ],
+  "changes": [
+    "dfccadd9. Publicación autorizada de Academy. Verificado dock y rutas."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/{ganar-mas-ui,navigation-wheel,academy-explore,academy-my-courses,academy-flow,academy-icons,academy}.test.mjs",
+      "result": "PASS",
+      "evidence": "90 pruebas"
+    },
+    {
+      "command": "python tests/academy-atlas.py y tests/academy-juegos.py",
+      "result": "PASS",
+      "evidence": "WebKit y Chromium. Gestos, enlaces y navegación."
+    },
+    {
+      "command": "python /tmp/dockreal.py",
+      "result": "PASS",
+      "evidence": "Eventos touch en Chromium, audio, traducción, ajustes y barra"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify y check eef5f056",
+      "result": "FAIL",
+      "evidence": "Registro histórico inválido en main 20261206-muse-academy-cinematic-english-05/0002"
+    }
+  ],
+  "blockers": [
+    "Registro histórico inválido en main 20261206-muse-academy-cinematic-english-05/0002"
+  ],
+  "related": [],
+  "next": "Verificar despliegue de Pages. Validación global pendiente por registro anterior.",
+  "version": 1,
+  "seq": 8,
+  "time": "2026-12-20T03:17:34.408Z",
+  "previous": "e62dfb05619b45b1b465ba2f5b15ad9d7d7d976cbdc7218802fdd2107a43834a"
+}

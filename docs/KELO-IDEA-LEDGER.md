@@ -166,3 +166,6 @@ El alumno puede abrir los retos desde Repaso sin esperar tareas vencidas. Se con
 
 ## 2026-12-20 UTC · Codex · Ruta y Mis cursos
 - Para alumnos que vuelven desde el móvil, cinco accesos fijos y búsqueda por módulo o lección. Se conservan el mapa de 30 días y el temario de 20 lecciones evaluables más dos vídeos. Propuesto en #789. Evaluar el tiempo hasta reanudar la clase y las aperturas del temario después de publicar.
+
+## 2026-12-20 UTC · Codex · Dock táctil de Academy
+- Se mantienen cinco destinos visibles para alumnos en móvil. Un deslizamiento horizontal avanza una sección y un toque abre el destino elegido. Revisar tras el despliegue la facilidad para retomar una clase.

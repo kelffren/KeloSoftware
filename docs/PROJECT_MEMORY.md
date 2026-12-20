@@ -1,4 +1,6 @@
 # Memoria operativa KELO Software
+## 2026-12-20 UTC · Codex · Publicación solicitada de Academy
+- #789, dfccadd9. Juegos, Ruta, Mis cursos y barra fija con gestos. Se integran controles de sonido, voz y ayudas del borrador #772 en el diseño nuevo. Pruebas móviles y 90 pruebas de Node correctas. Registro histórico pendiente.
 ## 2026-12-20 UTC · Codex · Navegación de Academy
 - #789 ampliado en 05c547ed. Accesos fijos, siete módulos, portada de Inicio, Ruta, Mis cursos y Perfil. 33 pruebas de Node correctas y navegación en WebKit 320 y Chromium 390. Registro histórico pendiente. Borrador sin publicar en main.
 ## 2026-12-20 UTC · Codex · Juegos de Academy
