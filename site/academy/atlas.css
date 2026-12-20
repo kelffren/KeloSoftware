@@ -1,12 +1,12 @@
 /* Academy · Navegación permanente y biblioteca ilustrada */
 body #nav.bottom-nav.knw{background:#fff;border-top:1px solid #dce5f1;padding:6px 5px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 22px #1936710a;touch-action:pan-y pinch-zoom}
-#nav.knw .knw-viewport{display:grid;grid-template-columns:1fr 1fr 1fr 1.22fr 1fr;height:58px;max-width:600px;mask:none;perspective:none}
+#nav.knw .knw-viewport{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:58px;max-width:600px;mask:none;perspective:none}
 #nav .knw-lens,#nav .knw-caption,#nav:before,#nav:after{display:none}
 body #nav.bottom-nav.knw .knw-item{position:static;margin:0;width:100%;min-width:0;gap:3px;padding:3px 0;font:750 clamp(10px,3vw,13px)/1.2 system-ui;color:#536985;border:1.5px solid transparent;transition:background .15s,color .15s}
 body #nav.bottom-nav.knw .knw-item.is-center{background:#e4f2ff;color:#065cbd;border-color:#83c5ff;box-shadow:0 2px #59a6ee}
 body #nav.bottom-nav.knw .knw-ico,body #nav.bottom-nav.knw .knw-label{background:none;box-shadow:none;color:inherit;font:inherit;transform:none;opacity:1;filter:none;letter-spacing:-.025em}
-body #nav.bottom-nav.knw .knw-ico{width:27px;height:27px;border:0}
-#nav .knw-ico svg{width:24px;height:24px}
+body #nav.bottom-nav.knw .knw-ico{display:grid;place-items:center;width:26px;height:26px;padding:0;margin:0;border:0}
+#nav .knw-ico svg{display:block;margin:0;width:24px;height:24px}
 body #nav.bottom-nav.knw .knw-item:active{translate:0 2px;box-shadow:none}
 body:has(:is(.at-route,.at-profile,.mc-page,.jg-page,.hm1)) {background:#f3f7fc}
 body:has(:is(.at-route,.at-profile,.mc-page,.jg-page,.hm1)) .shell{background:transparent}
