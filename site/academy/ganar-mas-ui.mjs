@@ -205,7 +205,14 @@ function courseMenu(page,{type,day,due,onOpenDay,storage,showMap,onBack,showMeth
   page.append(dialog);dialog.showModal();
 }
 function gmeMap({cur,plan30d,due,onBack,onOpenDay,openMenu}){
-  const wrap=el('div',undefined,'gme-map');wrap.setAttribute('aria-label','Tu ruta de 30 conversaciones');
+  const wrap=el('div',undefined,'gme-map');
+  wrap.addEventListener('error',event=>{
+    const img=event.target;
+    if(img.matches?.('a.gme-tl-card img')&&img.src.startsWith('https://i.ytimg.com/')){
+      img.src='./assets/ganar-mas-espacio/thumb-dia-1.webp';
+    }
+  },true);
+  wrap.setAttribute('aria-label','Tu ruta de 30 conversaciones');
   const top=el('header',undefined,'gme-top');
   const back=btn(undefined,onBack,'gme-menu');back.setAttribute('aria-label','Volver al curso');back.innerHTML=GME_SVG.chevLeft;
   const brand=el('p',undefined,'gme-brand');brand.innerHTML=GME_SVG.temple;brand.append(el('span','KELO ACADEMY'));

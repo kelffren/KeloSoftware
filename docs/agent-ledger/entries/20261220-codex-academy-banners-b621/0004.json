@@ -1,0 +1,33 @@
+{
+  "task": "20261220-codex-academy-banners-b621",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/academy-banners-b621",
+  "base": "3bf6eaec9e12ceb087ecebbf8eba4cb4ab6c313b",
+  "summary": "Ilustrar cada tarjeta de Juegos y añadir Kelo Lecciones en Academy.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/assets/juegos-portadas.webp",
+    "site/academy/index.html",
+    "site/academy/juegos.css",
+    "site/academy/juegos.mjs",
+    "tests/academy-juegos.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261220-codex-academy-banners-b621/"
+  ],
+  "changes": [
+    "Ampliación solicitada por el usuario en la misma propuesta. Barra inferior, Ruta, Mis cursos, Mi aprendizaje e Inicio."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Unificar navegación y portadas, comprobar en móvil.",
+  "version": 1,
+  "seq": 4,
+  "time": "2026-12-20T02:51:03.944Z",
+  "previous": "e15b84926d81044480f1e731c16ef8b18eda96c761f97a710b2544d6b6927a7c"
+}

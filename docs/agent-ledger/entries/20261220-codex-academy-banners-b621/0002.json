@@ -1,0 +1,31 @@
+{
+  "task": "20261220-codex-academy-banners-b621",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/academy-banners-b621",
+  "base": "3bf6eaec9e12ceb087ecebbf8eba4cb4ab6c313b",
+  "summary": "Ilustrar cada tarjeta de Juegos y añadir Kelo Lecciones en Academy.",
+  "paths": [
+    "site/academy/app.mjs",
+    "site/academy/assets/juegos-portadas.webp",
+    "site/academy/index.html",
+    "site/academy/juegos.css",
+    "site/academy/juegos.mjs",
+    "tests/academy-juegos.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261220-codex-academy-banners-b621/"
+  ],
+  "changes": [
+    "Seis ilustraciones originales, tarjetas, respuesta sonora y filtros. Menú operativo al entrar por enlace directo."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Verificación de vistas móviles y enlaces.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-20T00:32:08.769Z",
+  "previous": "39296d6b6e64919c3259d7c868c42361580bd15e164c40cfc147a12ef9306b20"
+}

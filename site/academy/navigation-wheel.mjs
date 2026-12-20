@@ -56,7 +56,7 @@ const mod = (value, count) => ((value % count) + count) % count;
  * }} options
  */
 export function mountNavigationWheel(root, { items, renderIcon, initialId, onSelect, onReselect,
-  sideDeg = SIDE_DEG, hideAfter = HIDE_AFTER, radius = 210, slotDivisor = 3, minSlot = 88,
+  fixed = false, sideDeg = SIDE_DEG, hideAfter = HIDE_AFTER, radius = 210, slotDivisor = 3, minSlot = 88,
   maxVelocity = 7, coastDecay = 3.4, snapMs = 320, coastMin = 0.75 } = {}) {
   if (!root) throw new Error('KELO Navigation Wheel necesita un elemento nav');
   const list = Array.isArray(items) ? items.filter(item => item && item.id) : [];
@@ -75,7 +75,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
   const hint = document.createElement('p');
   hint.className = 'sr-only';
   hint.id = 'knw-hint';
-  hint.textContent = 'Desliza a los lados o usa las flechas. La sección del centro es la que se abre. La rueda no tiene fin.';
+  hint.textContent = fixed ? 'Toca una sección, desliza horizontalmente o usa las flechas.' : 'Desliza a los lados o usa las flechas. La sección del centro es la que se abre. La rueda no tiene fin.';
   const live = document.createElement('p');
   live.className = 'sr-only';
   live.setAttribute('aria-live', 'polite');
@@ -157,6 +157,18 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
 
   function paintMotion() {
     const count = list.length;
+    if (fixed) {
+      const active = mod(Math.round(position),count);
+      buttons.forEach((button,index)=>{
+        const current = index === active;
+        button.tabIndex = current ? 0 : -1;
+        button.classList.toggle('is-center',current);
+        button.setAttribute('aria-selected',String(current));
+        if(current)button.setAttribute('aria-current','page');
+        else button.removeAttribute('aria-current');
+      });
+      return;
+    }
     const dragging = mode === 'drag' || mode === 'coast';
     for (let index = 0; index < buttons.length; index++) {
       const button = buttons[index];
@@ -292,7 +304,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
 
   function animateTo(next, reason) {
     pendingReason = reason;
-    if (reduced || Math.abs(next - position) < 0.001) {
+    if (fixed || reduced || Math.abs(next - position) < 0.001) {
       position = next;
       velocity = 0;
       mode = 'idle';
@@ -310,8 +322,29 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     animateTo(closestPosition(position, nextIndex, list.length), reason);
   }
 
+  // En la barra fija, un gesto avanza una sola pestaña sin mover los botones.
+  let swipe = null;
+  let suppressClick = false;
+  function swipeDirection(event) {
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    if (Math.abs(dx) < 30 || Math.abs(dx) < Math.abs(dy)*1.5) return 0;
+    return dx < 0 ? 1 : -1;
+  }
+  function clearSwipe() {
+    swipe = null;
+    buttons.forEach(b => b.classList.remove('knw-next'));
+  }
   function onPointerDown(event) {
     if (locked || event.button > 0) return;
+    if (fixed) {
+      if (!event.isPrimary) return;
+      suppressClick = false;
+      swipe = {id:event.pointerId,x:event.clientX,y:event.clientY};
+      const target = event.target.closest('.knw-item') || root;
+      target.setPointerCapture?.(event.pointerId);
+      return;
+    }
     pointerId = event.pointerId;
     downItem = event.target?.closest?.('.knw-item') || null;
     root.setPointerCapture?.(pointerId);
@@ -338,6 +371,12 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
   }
 
   function onPointerMove(event) {
+    if (fixed && swipe?.id === event.pointerId) {
+      const direction = swipeDirection(event);
+      const next = mod(Math.round(position)+direction,list.length);
+      buttons.forEach((b,i)=>b.classList.toggle('knw-next',!!direction && i===next));
+      return;
+    }
     if (mode !== 'drag' || event.pointerId !== pointerId || locked) return;
     const dx = event.clientX - lastX;
     const dt = Math.max(8, event.timeStamp - lastTime);
@@ -355,6 +394,13 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
   }
 
   function onPointerUp(event) {
+    if (fixed && swipe?.id === event.pointerId) {
+      const direction = swipeDirection(event);
+      suppressClick = Math.hypot(event.clientX-swipe.x,event.clientY-swipe.y)>12;
+      clearSwipe();
+      if (direction) step(direction,'swipe');
+      return;
+    }
     if (mode !== 'drag' || event.pointerId !== pointerId) return;
     if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; }
     pointerId = null;
@@ -373,7 +419,8 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     startLoop();
   }
 
-  function onPointerCancel() {
+  function onPointerCancel(event) {
+    if (fixed && swipe?.id === event?.pointerId) clearSwipe();
     if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; }
     if (mode !== 'drag') return;
     pointerId = null;
@@ -387,6 +434,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     else if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1, 'key'); }
     else if (event.key === 'Home') { event.preventDefault(); animateTo(closestPosition(position, 0, list.length), 'key'); }
     else if (event.key === 'End') { event.preventDefault(); animateTo(closestPosition(position, list.length - 1, list.length), 'key'); }
+    if(fixed && ['ArrowRight','ArrowLeft','Home','End'].includes(event.key)) buttons[mod(Math.round(position),list.length)].focus();
   }
 
   function onWheel(event) {
@@ -403,12 +451,18 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     step(dominant > 0 ? 1 : -1, 'wheel');
   }
 
+  function activateTab(event){
+    if (suppressClick && event.detail) { suppressClick=false; return; }
+    const target = event.target.closest('[data-knw-item]');
+    if (!locked && target) animateTo(Number(target.dataset.index),'tap');
+  }
+  if(fixed)root.addEventListener('click',activateTab);
   root.addEventListener('pointerdown', onPointerDown);
   root.addEventListener('pointermove', onPointerMove, { passive: false });
   root.addEventListener('pointerup', onPointerUp);
   root.addEventListener('pointercancel', onPointerCancel);
   root.addEventListener('keydown', onKeyDown);
-  root.addEventListener('wheel', onWheel, { passive: false });
+  if(!fixed)root.addEventListener('wheel', onWheel, { passive: false });
   root.addEventListener('lostpointercapture', onPointerCancel);
   root.style.setProperty('--knw-slot', `${slot}px`);
   paint();
@@ -444,6 +498,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     getActive: () => selectedId,
     lock(on) {
       locked = !!on;
+      if (locked && fixed) clearSwipe();
       root.classList.toggle('knw-locked', locked);
       root.setAttribute('aria-disabled', locked ? 'true' : 'false');
       for (const button of buttons) button.disabled = locked;
@@ -455,6 +510,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
       if (dragFrame) cancelAnimationFrame(dragFrame);
       resize.disconnect();
       reducedQuery?.removeEventListener?.('change', onMotion);
+      root.removeEventListener('click',activateTab);
       root.removeEventListener('pointerdown', onPointerDown);
       root.removeEventListener('pointermove', onPointerMove);
       root.removeEventListener('pointerup', onPointerUp);

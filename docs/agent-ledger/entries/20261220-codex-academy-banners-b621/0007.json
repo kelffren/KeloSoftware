@@ -1,0 +1,41 @@
+{
+  "task": "20261220-codex-academy-banners-b621",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/academy-banners-b621",
+  "base": "3bf6eaec9e12ceb087ecebbf8eba4cb4ab6c313b",
+  "summary": "Ilustrar cada tarjeta de Juegos y añadir Kelo Lecciones en Academy.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/assets/atlas.webp",
+    "site/academy/assets/juegos-portadas.webp",
+    "site/academy/atlas.css",
+    "site/academy/explore.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "site/academy/juegos.css",
+    "site/academy/juegos.mjs",
+    "site/academy/my-courses-ui.mjs",
+    "site/academy/navigation-wheel.mjs",
+    "tests/academy-atlas.py",
+    "tests/academy-flow.test.mjs",
+    "tests/academy-juegos.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261220-codex-academy-banners-b621/"
+  ],
+  "changes": [
+    "Usuario solicita publicar la propuesta completa y habilitar deslizamiento lateral del dock."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar gestos y publicar en main.",
+  "version": 1,
+  "seq": 7,
+  "time": "2026-12-20T03:15:14.561Z",
+  "previous": "f629b291acccaf81590cf93b91ebeda1958a6f07e0e104f75e3d4a3964cb10b1"
+}

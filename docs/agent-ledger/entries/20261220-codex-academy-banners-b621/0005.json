@@ -1,0 +1,41 @@
+{
+  "task": "20261220-codex-academy-banners-b621",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/academy-banners-b621",
+  "base": "3bf6eaec9e12ceb087ecebbf8eba4cb4ab6c313b",
+  "summary": "Ilustrar cada tarjeta de Juegos y añadir Kelo Lecciones en Academy.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/assets/atlas.webp",
+    "site/academy/assets/juegos-portadas.webp",
+    "site/academy/atlas.css",
+    "site/academy/explore.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "site/academy/juegos.css",
+    "site/academy/juegos.mjs",
+    "site/academy/my-courses-ui.mjs",
+    "site/academy/navigation-wheel.mjs",
+    "tests/academy-atlas.py",
+    "tests/academy-flow.test.mjs",
+    "tests/academy-juegos.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261220-codex-academy-banners-b621/"
+  ],
+  "changes": [
+    "Dock fijo con cinco destinos, cuatro nuevas portadas, temario navegable, progreso y mapa. Ajustes de ancho en WebKit."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Validar navegación, controles y recursos de las lecciones.",
+  "version": 1,
+  "seq": 5,
+  "time": "2026-12-20T02:57:12.698Z",
+  "previous": "9d186963968ab5c5dfca390e6945f9f7ab857782ad90b3a77c5cb292a0ff8c51"
+}

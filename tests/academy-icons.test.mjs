@@ -50,11 +50,12 @@ test('Every Academy entry resolves to one shared manifest, favicon and touch ico
   }
 });
 
-test('Brand and launcher shortcuts use the portrait, keeping the account button separate', () => {
+test('Academy keeps its wordmark separate from the account and uses the current launcher icons', () => {
   const home = read('index.html');
-  assert.match(home, /class="brand"><img[^>]+src="\.\/icons\/avatar-192.png"[^>]+alt=""/);
+  assert.match(home, /<strong class="hm-brand">KELO ACADEMY<\/strong>/);
+  assert.match(read('../index.html'), /data-id="academy"[^>]*><span class="tile"><img src="\.\/dashboard\/assets\/icon-academy-v7\.webp"/);
   assert.match(home, /<button[^>]+id="me"[^>]+aria-label="Perfil y herramientas"/);
-  for (const path of ['../index.html', '../kelo-phone.js', '../../modules/virtual-office/src/PhoneHome.tsx']) {
+  for (const path of ['../kelo-phone.js', '../../modules/virtual-office/src/PhoneHome.tsx']) {
     assert.ok(read(path).includes('academy/icons/avatar-192.png'), path);
   }
   assert.equal(JSON.parse(read('../manifest.webmanifest')).name, 'KELO Business OS');
