@@ -2,7 +2,7 @@ import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
 import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=home-1a1-1';
 import {myCoursesScreen} from './my-courses-ui.mjs';
-import {juegosScreen} from './juegos.mjs';
+import {juegosScreen} from './juegos.mjs?v=aventura1';
 import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
 import {markVisit} from './flow.mjs';
 import {readCourseMeta,writeCourseMeta} from './ganar-mas-model.mjs';
@@ -98,13 +98,15 @@ const callCopy=el('span',undefined,'menu-copy');callCopy.append(el('strong','KEL
 callLink.append(icon('messages-square',18),callCopy);menuTools.append(callLink);
 menu.append(menuHead,el('p','Modo invitado · tu progreso se guarda solo en este navegador; no guardes datos privados. Sin cuenta ni pago.','menu-note'),menuTools);
 if(window.parent===window){const a=el('a','Volver a KELO','menu-back');a.href='../';menu.append(a)}else document.documentElement.classList.add('embedded');
-function openMenu(){menu.hidden=false;meBtn.setAttribute('aria-expanded','true');menu.classList.remove('kelo-motion-pop-in');requestAnimationFrame(()=>menu.classList.add('kelo-motion-pop-in'))}
-function closeMenu(){if(menu.hidden)return;menu.hidden=true;meBtn.setAttribute('aria-expanded','false')}
-meBtn.onclick=e=>{e.stopPropagation();menu.hidden?openMenu():closeMenu()};
+function openMenu(){menu.hidden=false;menuButton.setAttribute('aria-expanded','true');meBtn.setAttribute('aria-expanded','true');menu.classList.remove('kelo-motion-pop-in');requestAnimationFrame(()=>menu.classList.add('kelo-motion-pop-in'))}
+function closeMenu(){if(menu.hidden)return;menu.hidden=true;menuButton.setAttribute('aria-expanded','false');meBtn.setAttribute('aria-expanded','false')}
+const menuButton=$('.hm-menu-btn');
+menuButton.dataset.wired='1';
+menuButton.onclick=meBtn.onclick=e=>{e.stopPropagation();menu.hidden?openMenu():closeMenu()};
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!meBtn.contains(e.target))closeMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();meBtn.focus()}});
 bell.onclick=()=>show('review');
-const lockTabs=on=>{wheel.lock(on);for(const b of [meBtn,bell])b.disabled=on};
+const lockTabs=on=>{wheel.lock(on);for(const b of [meBtn,bell,menuButton])b.disabled=on};
 let navigated=false;
 
 function persist(s){for(const key of ['courses','mine','discover'])kept.delete(key);if(!store.save(s))status.textContent='No se pudo guardar el progreso; seguirá disponible durante esta sesión.'}

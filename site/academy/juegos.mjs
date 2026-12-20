@@ -14,6 +14,8 @@
 // (localStorage 'kelo-word-rush' para Word Rush y el Árbol, 'kelo-rpg-rank'
 // para el RPG). Esta vista no escribe ni renombra ninguna clave.
 
+import {sfx} from './ganar-mas-audio.mjs?v=madera6';
+import {isMuted} from './sfx.mjs';
 import {el, button as btn, icon, progressBar} from './ui.mjs';
 
 /** Palabras encendidas en Word Rush (done[] de su clave). 0 si aún no hay partida. */
@@ -29,19 +31,39 @@ function rangoRpg(){
   try{return localStorage.getItem('kelo-rpg-rank')||''}catch{return ''}
 }
 
-/** Tarjeta base de la biblioteca: portada, título, descripción, progreso y acciones. */
-function tarjeta({icono, titulo, descripcion, progreso, acciones, nota}){
+// Fila de la lámina, categoría y color de cada juego.
+const covers={
+  rush:[0,'Velocidad','#135fd2','#084291'],
+  word:[1,'Vocabulario','#007e63','#065649'],
+  rpg:[2,'Aventura','#7940cd','#512094'],
+  lingo:[3,'Conversación','#c63954','#95223a'],
+  arbol:[4,'Progreso','#08798a','#045766'],
+  lecciones:[5,'Inglés diario','#3455be','#203b91'],
+};
+
+function tarjeta({id,titulo,descripcion,progreso,acciones,nota}){
+  const [index,category,color,edge]=covers[id];
   const card=el('article',undefined,'jg-card');
-  const head=el('div',undefined,'jg-head');
-  const arte=el('span',undefined,'jg-arte');arte.append(icon(icono,30));
-  const copy=el('div',undefined,'jg-copy');
-  copy.append(el('h3',titulo,'jg-title'),el('p',descripcion,'jg-desc'));
-  head.append(arte,copy);
-  card.append(head);
+  card.dataset.game=id;
+  card.style.setProperty('--row',index*20+'%');
+  card.style.setProperty('--accent',color);
+  card.style.setProperty('--edge',edge);
+  const banner=el('div',undefined,'jg-banner');
+  const title=el('h2',titulo,'jg-title');
+  title.id='game-'+id;
+  card.setAttribute('aria-labelledby',title.id);
+  banner.append(el('span',category,'jg-category'),title);
+  card.append(banner,el('p',descripcion,'jg-desc'));
   if(progreso)card.append(progreso);
   if(nota)card.append(el('p',nota,'jg-note'));
   const row=el('div',undefined,'jg-actions');
-  for(const a of acciones)row.append(a);
+  for(const action of acciones){
+    if(action.matches('button')){
+      action.setAttribute('aria-label',action.textContent+' · '+titulo);
+      action.append(icon('t-chevronRight',19));
+    }
+    row.append(action);
+  }
   card.append(row);
   return card;
 }
@@ -54,7 +76,8 @@ function barraProgreso(valor,total,etiqueta){
 }
 
 export function juegosScreen(box,{show,enterTimeRush}){
-  box.append(el('h1','Juegos','ac-title'),el('p','Todos tus videojuegos en un solo lugar. Cada uno suma al mismo progreso.','ac-lead'));
+  const page=el('div',undefined,'jg-page');
+  page.append(el('h1','Juegos','jg-heading'));
   const grid=el('div',undefined,'jg-grid');
 
   // TIME RUSH — un solo juego con tres modos. El selector de modo vive aquí:
@@ -63,23 +86,23 @@ export function juegosScreen(box,{show,enterTimeRush}){
   const modos=el('div',undefined,'jg-modes');
   modos.setAttribute('role','group');
   modos.setAttribute('aria-label','Modos de Time Rush');
-  for(const [modo,etiqueta] of [['rush','⏱️ Time Rush'],['berserker','🔥 Berserker'],['coliseo','⚔️ Coliseo · PvP']]){
+  for(const [modo,etiqueta,simbolo] of [['rush','Jugar Time Rush','play'],['berserker','Berserker','flame'],['coliseo','Coliseo · PvP','shield-check']]){
     const b=btn(etiqueta,()=>enterTimeRush(modo),'jg-mode');
     b.dataset.modo=modo;
+    b.prepend(icon(simbolo,18));
     modos.append(b);
   }
   grid.append(tarjeta({
-    icono:'clock-3',titulo:'Time Rush',
-    descripcion:'Velocidad y reconocimiento mental. Un solo juego, tres modos.',
-    nota:'Elige un modo para entrar:',
+    id:'rush',titulo:'Time Rush',
+    descripcion:'Reconoce las palabras antes de que se agote el tiempo.',
     acciones:[modos],
   }));
 
   // WORD RUSH — juego independiente de adquisición de palabras.
   const encendidas=palabrasEncendidas();
   grid.append(tarjeta({
-    icono:'languages',titulo:'Word Rush',
-    descripcion:'Descubre, aprende y conquista las 721 palabras esenciales del inglés.',
+    id:'word',titulo:'Word Rush',
+    descripcion:'Domina 721 palabras esenciales en inglés.',
     progreso:barraProgreso(encendidas,721,encendidas+' de 721 palabras encendidas'),
     acciones:[btn('Jugar',()=>show('wordrush'),'primary')],
   }));
@@ -87,28 +110,49 @@ export function juegosScreen(box,{show,enterTimeRush}){
   // KELO RPG — juego independiente; vive en su propia página (../rpg/).
   const rango=rangoRpg();
   grid.append(tarjeta({
-    icono:'shield-check',titulo:'KELO RPG',
-    descripcion:'Tu personaje, tu poder, tu aventura. El inglés que aprendes se vuelve poder.',
-    nota:rango?('Tu rango: '+rango):'Personaje · Equipamiento · Coliseo · Clanes · PvP',
+    id:'rpg',titulo:'KELO RPG',
+    descripcion:'Mejora tu equipo y reta a otros jugadores en el Coliseo.',
+    nota:rango?('Tu rango: '+rango):null,
     acciones:[btn('Entrar al RPG',()=>{location.href='../rpg/'},'primary')],
   }));
 
   // KELO LINGO — conversación por niveles, dentro de la carcasa.
   grid.append(tarjeta({
-    icono:'messages-square',titulo:'KeloLingo',
-    descripcion:'Convierte tus palabras en conversaciones reales, paso a paso.',
+    id:'lingo',titulo:'KeloLingo',
+    descripcion:'Practica inglés con conversaciones de la vida diaria.',
     acciones:[btn('Jugar',()=>show('lingo'),'primary')],
   }));
 
   // ÁRBOL DE CONOCIMIENTO — no es un juego: es la infraestructura de
   // progresión compartida. Se marca como tal y muestra el mismo contador.
   grid.append(tarjeta({
-    icono:'t-book',titulo:'Árbol de conocimiento',
-    descripcion:'El progreso compartido entre todos los juegos: cada palabra que enciendes crece aquí.',
+    id:'arbol',titulo:'Árbol de conocimiento',
+    descripcion:'Descubre cuánto ha crecido tu vocabulario.',
     progreso:barraProgreso(encendidas,721,encendidas+' de 721 palabras en el árbol'),
-    nota:'Progreso compartido · También está en Aprender.',
     acciones:[btn('Ver el Árbol',()=>{location.href='../arbol-palabras/'},'primary')],
   }));
 
-  box.append(grid);
+  grid.append(tarjeta({
+    id:'lecciones',titulo:'Kelo Lecciones',
+    descripcion:'Resuelve seis retos cortos con Kelffren.',
+    acciones:[btn('Ver lecciones',()=>{location.href='../aprende/kelo-lecciones/'},'primary')],
+  }));
+
+  const filters=el('div',undefined,'jg-filters');
+  filters.setAttribute('role','group');
+  filters.setAttribute('aria-label','Filtrar juegos');
+  for(const [label,ids] of [['Todos',null],['Practicar',['word','lingo','arbol','lecciones']],['Competir',['rush','rpg']]]){
+    const tab=btn(label,()=>{
+      for(const b of filters.children)b.setAttribute('aria-pressed',String(b===tab));
+      for(const game of grid.children)game.hidden=!!ids&&!ids.includes(game.dataset.game);
+    },'jg-filter');
+    tab.setAttribute('aria-pressed',String(!ids));
+    filters.append(tab);
+  }
+  page.addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if(button&&!isMuted())sfx(button.matches('.jg-filter')?'tab':'select');
+  },true);
+  page.append(filters,grid);
+  box.append(page);
 }
