@@ -13,7 +13,7 @@ const DESTS = [
   { id: 'aprender', label: 'Aprender', ic: 'learn', tabs: [
     ['maestria', 'Maestría', 'book'], ['tablero', 'Tablero', 'constellation']] },
   { id: 'pelear', label: 'Batalla', ic: 'swords', tabs: [
-    ['jefes', 'Jefes', 'boss'], ['equipo', 'Equipo', 'team'],
+    ['batalla', 'Modos', 'swords'], ['jefes', 'Jefes', 'boss'], ['equipo', 'Equipo', 'team'],
     ['coliseo', 'Coliseo', 'arena'], ['mundo', 'Mundo', 'map']] },
   { id: 'clan', label: 'Clan', ic: 'banner', tabs: [
     ['clan', 'Clan', 'banner'], ['reliquias', 'Reliquias', 'sword'],
@@ -21,10 +21,10 @@ const DESTS = [
   { id: 'mercado', label: 'Mercado', ic: 'market', tabs: [['mercado', 'Mercado', 'market']] },
 ];
 const PLACE = { personaje: 'heroe', mochila: 'heroe', forja: 'heroe', tienda: 'heroe',
-  maestria: 'aprender', tablero: 'aprender', jefes: 'pelear', equipo: 'pelear',
+  maestria: 'aprender', tablero: 'aprender', batalla: 'pelear', jefes: 'pelear', equipo: 'pelear',
   mercado: 'mercado', clan: 'clan', corona: 'corona', tops: 'corona', mundo: 'mundo' };
 const tabDest = (tab) => DESTS.find((d) => d.tabs.some(([t]) => t === tab)) || DESTS[0];
-const lastTab = { heroe: 'personaje', aprender: 'maestria', pelear: 'jefes', mercado: 'mercado', clan: 'clan' };
+const lastTab = { heroe: 'personaje', aprender: 'maestria', pelear: 'batalla', mercado: 'mercado', clan: 'clan' };
 
 // Emoji-icono (servidor/cliente) -> icono propio. El emblema que elige el
 // jugador se conserva dentro de su escudo (ver protectEmblems).
@@ -57,7 +57,7 @@ function currentTab() {
     || new URLSearchParams(location.search).get('tab') || 'personaje';
 }
 function goTab(tab) {
-  if (tab === 'coliseo') { location.href = '../academy/time-rush/?coliseo=1'; return; }
+  if (tab === 'coliseo') { location.href = '../academy/time-rush/?coliseo=1&desde=rpg'; return; }
   if (tab === 'reliquias' || tab === 'expediciones') {
     const target = tab === 'reliquias' ? 'reliquias' : 'Expediciones';
     const scroll = () => {
@@ -102,7 +102,7 @@ const SECTION_ART = {
   personaje: 'r7/ui/iconos/nav-heroe', mochila: 'r7/ui/iconos/mochila', forja: 'r7/ui/iconos/forja',
   tienda: 'r8/ui/iconos/llave', corona: 'r8/objetos/corona-5-puntas', tops: 'r7/ui/iconos/trofeo',
   maestria: 'r8/ui/iconos/nav-aprender', tablero: 'r7/ui/iconos/especial-rayo',
-  jefes: 'r8/ui/iconos/nav-pelear', equipo: 'r7/ui/iconos/accion-proteger',
+  batalla: 'fiel/icono-batalla', jefes: 'r8/ui/iconos/nav-pelear', equipo: 'r7/ui/iconos/accion-proteger',
   coliseo: 'r7/ui/iconos/accion-atacar', mundo: 'r8/mapa/medallon-propio-escudo',
   mercado: 'r8/ui/iconos/nav-mercado', clan: 'r8/ui/iconos/nav-clan',
   reliquias: 'r7/objetos/reliquia-espada-monumento', expediciones: 'r8/ui/iconos/recurso-esmeralda',
@@ -179,7 +179,7 @@ nav.addEventListener('click', (e) => {
   const dest = DESTS.find((d) => d.id === b.dataset.dest);
   // Fiel: tocar un destino lleva a su pantalla principal (Personaje = la
   // plaza de Atenas); tocarlo ya estando en ella abre su hoja de secciones.
-  const HOME_TAB = { heroe: 'personaje', aprender: 'maestria', pelear: 'jefes',
+  const HOME_TAB = { heroe: 'personaje', aprender: 'maestria', pelear: 'batalla',
     clan: 'clan', mercado: 'mercado' };
   if (dest && currentTab() === HOME_TAB[dest.id] && !$('#tabs')?.hidden) openPlaceMenu(dest);
   else goTab(HOME_TAB[b.dataset.dest] || lastTab[b.dataset.dest]);
@@ -711,9 +711,18 @@ async function loadAgg(force = false) {
 // ---------- Navegación conectada (destino + scroll/click al llegar) ----------
 async function goDest(tab, opts = {}) {
   closeSheets();
+  if (tab === 'coliseo') return goTab(tab);
+  if (tab === 'reliquias' || tab === 'expediciones') {
+    opts = { scrollText: tab };
+    tab = 'clan';
+  }
   travelRibbon(tab);
-  if (window.__keloRpg?.goTab) await window.__keloRpg.goTab(tab);
+  if (window.__keloRpg?.goTab) await window.__keloRpg.goTab(tab, opts);
   else goTab(tab);
+  if (!opts.selector && !opts.scrollText) {
+    window.scrollTo(0, 0);
+    return true;
+  }
   const find = () => {
     if (opts.selector) { const el = $(opts.selector); if (el) return el; }
     if (opts.scrollText) return $$('#screen h2, #screen h3')
@@ -739,6 +748,7 @@ async function sellWord(rank) {
   try { sessionStorage.setItem('kelo-open-market-rank', String(rank)); } catch { /* sin guardado */ }
   if (window.__keloRpg?.goTab) await window.__keloRpg.goTab('mercado');
   for (let i = 0; i < 16; i++) {
+    if ($('#f4Word')) return true;
     const row = $(`#screen [data-open="${rank}"]`);
     if (row) { row.click(); return true; }
     await new Promise((r) => setTimeout(r, 220));
@@ -1112,7 +1122,7 @@ document.addEventListener('click', (e) => {
   const sell = e.target.closest('[data-ksell]');
   if (sell) { sellWord(Number(sell.dataset.ksell)); return; }
   const go = e.target.closest('[data-kgo]');
-  if (go) goDest(go.dataset.kgo, { scrollText: go.dataset.kscroll,
+  if (go) goDest(go.dataset.kgo, { training: go.dataset.training === '1', scrollText: go.dataset.kscroll,
     selector: go.dataset.kselector, click: go.dataset.kclick === '1' });
 });
 
@@ -1148,6 +1158,8 @@ function flowBanner(msg) {
 window.addEventListener('kelo:toast', (e) => { flowBanner(e.detail?.msg || ''); loadAgg(true); });
 window.addEventListener('kelo:produced', () => loadAgg(true));
 window.addEventListener('kelo:screen', () => {
+  document.querySelector('.k-flow-banner')?.remove();
+  document.querySelector('.rpg-toast')?.remove();
   // rpg.mjs emite antes de marcar la pestaña activa: repintar en el
   // siguiente frame para que el HUD fiel de la plaza no se quede pegado.
   requestAnimationFrame(() => paintHud());

@@ -8,13 +8,13 @@ import { COURSE, ALL_LESSONS, ALL_EXERCISES, MEMORY_ROUNDS, validateCourse, chec
 
 const mem = (init = {}) => { const m = new Map(Object.entries(init)); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), m }; };
 
-test('currículo v3: 6 unidades, 24 lecciones, 240 ejercicios resolubles y sin problemas de validación', () => {
+test('currículo v3: 34 unidades, 136 lecciones, 1534 ejercicios resolubles y sin problemas de validación', () => {
   assert.deepEqual(validateCourse(COURSE), []);
-  assert.equal(COURSE.units.length, 6);
-  assert.equal(ALL_LESSONS.length, 24);
-  assert.equal(ALL_EXERCISES.length, 240);
+  assert.equal(COURSE.units.length, 34);
+  assert.equal(ALL_LESSONS.length, 136);
+  assert.equal(ALL_EXERCISES.length, 1534);
   assert.equal(MEMORY_ROUNDS.length, 89);
-  assert.equal(new Set(ALL_EXERCISES.map(e => e.id)).size, 240, 'ids únicos');
+  assert.equal(new Set(ALL_EXERCISES.map(e => e.id)).size, ALL_EXERCISES.length, 'ids únicos');
 });
 
 test('la primera lección está activa y las demás bloqueadas; terminarla desbloquea la siguiente', () => {

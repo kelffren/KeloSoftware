@@ -1,3 +1,4 @@
+import { seen, resolved } from './progreso.mjs';
 // KELO World · Fase 5B · mapa, guerra de clanes y diplomacia (cliente)
 // ============================================================================
 // Mundo compartido: rejilla de territorios con dueño/vida/producción/daño
@@ -367,6 +368,7 @@ export async function screenMundo(ctx) {
     if (out?.battle) {
       battle = out.battle;
       feedback = '';
+      seen(battle.exercise);
       speakEN(battle.exercise.speak);
       paint();
     }
@@ -381,6 +383,7 @@ export async function screenMundo(ctx) {
       });
       data = out;
       const r = out.result;
+      resolved(battle.exercise, r);
       speakEN(r.answer);
       feedback = r.correct
         ? `<div class="rpg-feedback ok">✅ ¡Eso es! ${r.mode === 'attack'

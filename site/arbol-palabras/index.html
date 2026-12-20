@@ -118,6 +118,8 @@ body.nordico #confirmar{background:linear-gradient(180deg,#2b1214,#1a0b0e);color
  box-shadow:0 4px 14px rgba(209,143,10,.5),inset 0 1px 0 #fffbe9}
 #practicar:active{transform:scale(.96)}
 #practicar.descubrir{font-size:13.5px;padding:12px 13px}
+#f-pie{flex-wrap:wrap}
+#f-rpg{color:inherit;font-weight:800;line-height:44px;padding:0 10px;border:1px solid currentColor;border-radius:12px;text-decoration:none}
 #f-jugar{display:none;align-items:center;min-height:44px;padding:9px 12px;border-radius:11px;text-decoration:none;
  border:1.5px solid #c99b3f;color:#6b4a1e;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:13.5px;white-space:nowrap}
 #ficha.apagado #f-jugar{display:flex}
@@ -335,7 +337,7 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   </div>
   <div id="f-dominio-fila"><span id="f-dom-label">DOMINIO</span><span id="f-dominio">68<small>&nbsp;%</small></span><span id="f-falta"></span></div>
   <div id="barra-zona"><div id="barra"><i></i></div></div>
-  <div id="f-pie"><span id="f-detalle"></span><a id="f-jugar" href="../word-rush/">▶ Word Rush</a><button id="practicar">Practicar</button></div>
+  <div id="f-pie"><span id="f-detalle"></span><a id="f-rpg" hidden>KELO RPG</a><a id="f-jugar" href="../word-rush/">▶ Word Rush</a><button id="practicar">Practicar</button></div>
 </section>
 <div class="hoja" id="hoja-reto" role="dialog" aria-modal="true" aria-labelledby="reto-titulo">
   <div class="caja">
@@ -394,7 +396,7 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   <button class="c-seguir" id="c-seguir" type="button">¡A por la siguiente! ▶</button>
 </div>
 <button id="pasar-oleada" type="button">Pasar &rsaquo;</button>
-<script src="../kelo-arbol-bus.js?v=3"></script>
+<script src="../kelo-arbol-bus.js?v=4"></script>
 <script src="../kelo-academia-metrics.js" defer></script>
 <script src="../kelo-audio/words-data.js"></script>
 <script>
@@ -1150,6 +1152,9 @@ function muestraFicha(n){seleccionada=n;
     :n.nv>=9?`${n.pts.toLocaleString('es')} pts · nivel máximo ✦`
     :`${n.pts.toLocaleString('es')} pts · faltan ${(UMBRALES[n.nv+1]-n.pts).toLocaleString('es')} para N${n.nv+1}`;
   $('#f-detalle').textContent=apagado?`Conexiones ${enc}/${vs.length}`:`Aciertos ${n.a}/${n.a+n.i} · Conexiones ${enc}/${vs.length}`;
+  const rpg=$('#f-rpg');
+  rpg.hidden=!window.KeloArbolBus?.rango?.(n.word);
+  rpg.href='../rpg/?tab=maestria&palabra='+encodeURIComponent(n.word);
   const fj=$('#f-jugar');fj.href='../word-rush/?palabra='+encodeURIComponent(n.word.toUpperCase());
   fj.textContent='▶ '+n.word.toUpperCase()+' en Word Rush';
   const btn=$('#practicar');
@@ -1604,7 +1609,13 @@ const avisoNuevas=()=>{if(!nuevasVisita.length)return;
     `${raiz.map(n=>n.word.toUpperCase()).join(', ')} sostiene${raiz.length>1?'n':''} tu árbol. Tus oficiales siguen en ${enc}/721 encendidas.`,raiz);
   suena('encender');nuevasVisita.slice(0,40).forEach(n=>chispas(n,16))};
 const paramsArranque=new URLSearchParams(location.search);
-if(NORD){fuegoPrepara();
+const destinoRpg=nodos[indice.get((paramsArranque.get('palabra')||'').toLowerCase())];
+if(destinoRpg){
+  if(NORD)fuegoPrepara();
+  muestraFicha(destinoRpg);
+  vuelaA(destinoRpg.x,destinoRpg.y,Math.min(W/900,H/1050));
+}
+else if(NORD){fuegoPrepara();
   if(reducidoMov){const f=encuadreFuego();cam.x=f.x;cam.y=f.y;cam.z=f.z}else iniciaIntro();
   if(nuevasVisita.length)setTimeout(avisoNuevas,1500)}
 else if(paramsArranque.get('ignicion')==='1'||paramsArranque.get('ceremonia')==='1'){

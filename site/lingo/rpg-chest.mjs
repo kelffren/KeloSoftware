@@ -103,6 +103,8 @@ function showChest(challenge, onDone, sounds) {
           challengeId: challenge.id, answer: btn.dataset.opt,
         });
         if (!btn.isConnected) return;
+        if (data.opened) window.KeloArbolBus?.registrarAcierto(data.teach.word, 'KELO RPG');
+        else if (data.teach) window.KeloArbolBus?.registrarFallo(data.teach.word, 'KELO RPG');
         if (data.opened) sounds?.correct?.(0); else sounds?.wrong?.();
         setTimeout(() => { if (overlay.isConnected) speakEN(challenge.speak); }, 480);
         if (data.opened) {

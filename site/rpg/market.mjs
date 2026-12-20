@@ -12,6 +12,8 @@
 
 import { icon } from './icons.mjs?v=visual20';
 
+import { treeLink } from './batalla.mjs';
+
 export async function screenMercado(ctx) {
   const { screen, api, esc, speakEN, toast, goWord } = ctx;
   const root = document.createElement('div');
@@ -34,7 +36,7 @@ export async function screenMercado(ctx) {
     const pending = Number(sessionStorage.getItem('kelo-open-market-rank') || 0);
     if (pending) {
       sessionStorage.removeItem('kelo-open-market-rank');
-      openWord(pending).catch(() => {});
+      await openWord(pending).catch(e => toast(e.message));
     }
   }
 
@@ -86,6 +88,7 @@ export async function screenMercado(ctx) {
     return `
     <section class="rpg-card k-tablon" id="f4Word">
       <h2>📈 «${esc(view.word)}» <small>${esc(view.meaning)} · ${esc(view.zone)}</small></h2>
+      ${treeLink(view.word)}
       <div class="f4-quote">
         <div><b>${fmt(q.lastPrice)}</b><small>último precio</small></div>
         <div><b>${fmt(q.referencePrice)}</b><small>referencia</small></div>

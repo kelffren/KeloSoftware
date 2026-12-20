@@ -231,6 +231,7 @@
     registrarVista: registrarVista, registrarAcierto: registrarAcierto,
     registrarFallo: registrarFallo, desbloquear: desbloquear,
     desbloquearSiguientes: desbloquearSiguientes, celebrar: celebrar,
-    estado: estado, estadoHoy: estadoHoy, siguiente: siguiente, nivelDe: nivelDe, UMBRALES: UMBRALES.slice()
+    estado: estado, estadoHoy: estadoHoy, siguiente: siguiente,
+    rango: function (word) { return OFICIALES.indexOf(String(word).trim().toLowerCase()) + 1; }, nivelDe: nivelDe, UMBRALES: UMBRALES.slice()
   };
 })();

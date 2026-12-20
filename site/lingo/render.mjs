@@ -566,7 +566,8 @@ export function resultHTML(state, summary, now = new Date()) {
       ${summary.memory ? '<button class="kl-btn kl-btn-gold" data-action="start-memory">Otra ronda</button>' : summary.nextLesson ? `<button class="kl-btn kl-btn-gold" data-action="start-lesson" data-lesson="${esc(summary.nextLesson.id)}">Siguiente · ${esc(summary.nextLesson.title)}</button>` : ''}
       <button class="kl-btn kl-btn-ghost" data-action="go" data-view="home">Guardar y salir</button>
     </div>
-    ${summary.unitJustCompleted ? `<div class="kl-card kl-chest-card"><b>¡Unidad completa!</b><p class="kl-muted">Tu cofre te espera en el Camino.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="path">Ir por mi cofre</button></div>` : ''}
+    ${summary.unitJustCompleted ? `<div class="kl-card kl-chest-card"><b>¡Unidad completa!</b><p class="kl-muted">Tu cofre te espera en el Camino.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="path">Ir por mi cofre</button>
+      ${summary.unitId ? `<a class="kl-btn" href="../rpg/?tab=jefes&amp;unidad=${encodeURIComponent(summary.unitId)}">Retar al jefe del capítulo</a>` : ''}</div>` : ''}
     ${summary.missionGems ? `<p class="kl-note">Incluye ${summary.missionGems} gemas de misiones ya abonadas.</p>` : ''}
     ${summary.tomorrow ? `<div class="kl-card kl-come-back"><h3>Tu reto de mañana</h3>
       <p>${esc(summary.tomorrow)}</p>

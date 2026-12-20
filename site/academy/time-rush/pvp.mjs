@@ -1507,6 +1507,11 @@ function renderCombat(view) {
         const r = await api(`/pvp-api/rooms/${S.roomId}/combat-action`, {
           method: 'POST', token: S.playerToken, body: action,
         });
+        if (!r.deduplicated && r.correctText) {
+          const english = r.correctText.split('=')[0].trim();
+          if (r.correct) window.KeloArbolBus?.registrarAcierto(english, 'Time Rush PvP', 15);
+          else window.KeloArbolBus?.registrarFallo(english, 'Time Rush PvP');
+        }
         if (r.view && S.view) { S.view.combat = r.view; updateHud(S.view); }
         if (r.state && r.state !== 'playing') poll();
         return { ...r, view: r.view };
@@ -1989,6 +1994,8 @@ async function answer(optionIndex, qIndex, btn) { try{if(S.currentQ&&S.currentQ.
       if (r.comboBonus || r.fireUp || r.supernova) sndCombo(); else sndHit(r.combo); // pitch por racha
       vibrate(30);
     } else {
+      const english = S.currentQ?.mode === 1 ? correctText : S.currentQ?.prompt;
+      if (english) window.KeloArbolBus?.registrarFallo(english, 'Time Rush PvP');
       pushFeed('❌', `Fallaste: la correcta era «${correctText}»`);
       if (fb) { fb.textContent = 'Casi… la correcta está en verde. ¡La próxima es tuya!'; fb.className = 'pvp-feedback bad'; }
       sndWrong();
@@ -3244,9 +3251,15 @@ function init() {
       .catch(() => { const el = $('[data-combat-lab]'); if (el) el.textContent = 'No se pudo cargar el contenido del Lab.'; });
     return;
   }
-  if (new URLSearchParams(location.search).get('coliseo') === '1') {
-    S.modeChoice = 'coliseo';
+  const launch = new URLSearchParams(location.search);
+  const mode = launch.get('coliseo') === '1' ? 'coliseo' : launch.get('modo');
+  if (['battle', 'race', 'combat', 'coliseo'].includes(mode)) {
+    S.modeChoice = mode;
     screenHostForm();
+    const classic = $('#pvpClassic');
+    classic.open = true;
+    S.overlay.querySelectorAll('[aria-controls="pvpClassic"]').forEach(button => button.setAttribute('aria-expanded', 'true'));
+    requestAnimationFrame(() => classic.querySelector('input:checked')?.closest('label')?.scrollIntoView({ block: 'center' }));
     return;
   }
   const duel = new URLSearchParams(location.search).get('duel');

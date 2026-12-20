@@ -9,7 +9,7 @@
 import * as City from './city.mjs?v=city-1';
 import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, scoreSpeakLong, explanationText } from './content.mjs?v=denso34';
 import * as E from './engine.mjs?v=city-1';
-import * as R from './render.mjs?v=voz35';
+import * as R from './render.mjs?v=arena1';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio, stopVoice } from './audio.mjs?v=voice-1';
 import { icon } from './icons.mjs';
@@ -17,7 +17,7 @@ import { createSounds } from './sounds.mjs?v=pack-12';
 import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xpTicks } from './fx.mjs?v=pack-12';
 import { placementQuestions, placementResult } from './onboarding.mjs';
 import { track as trackEvent } from './offer.mjs';
-import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=pack-12'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
+import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=arena1'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
 import * as P from './pressure.mjs?v=presion-3'; // Presión + contador promedio (2026-12-17)
 
 const root = document.getElementById('app');
@@ -608,6 +608,7 @@ function finishSession(outOfHearts = false) {
   const accuracy = Math.round(100 * s.correctFirst / total);
   show(R.resultHTML(state, {
     lessonId: s.lessonId || (s.gate ? 'gate-' + s.gate : s.exam ? 'exam' : s.memory ? 'memory' : 'review'), practice: s.practice, memory: !!s.memory, exam: !!s.exam, xp: s.xp, gems,
+    unitId: lessonById.get(s.lessonId)?.unit?.id,
     accuracy, errors: s.errors, gate: s.gate ? { level: s.gate, ...gateScore(LEVEL_GATES.find(g => g.level === s.gate), s.gateResults || {}) } : null, perfect: s.errors.length === 0, unitJustCompleted, courseComplete: E.courseComplete(COURSE, state),
     memoryEnd: s.offset + s.queue.length, memorySize: s.queue.length, restored: s.restored,
     nextLesson: next?.lesson, tomorrow, chest, nextMission: E.dailyMissions(state).find(m => !m.done), missionGems,

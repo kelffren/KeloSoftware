@@ -21,13 +21,14 @@ const SCREENS = {
   tienda: ['Tienda', 'Piedras y tesoros', 'r8/ui/iconos/llave', 'personaje'],
   maestria: ['Aprender', 'Zona de Maestría · tus 721 palabras', 'fiel/icono-aprender', 'personaje'],
   tablero: ['Tablero de destino', 'El mapa de tus palabras', 'r7/ui/iconos/especial-rayo', 'maestria'],
-  jefes: ['Batalla', 'Jefes de capítulo', 'fiel/icono-batalla', 'personaje'],
-  equipo: ['Equipo', 'Mazmorras cooperativas', 'fiel/icono-clan', 'jefes'],
+  batalla: ['Batalla', 'Elige tu modo', 'fiel/icono-batalla', 'personaje'],
+  jefes: ['Jefes', 'Un desafío por capítulo', 'fiel/icono-batalla', 'batalla'],
+  equipo: ['Equipo', 'Mazmorras cooperativas', 'fiel/icono-clan', 'batalla'],
   mercado: ['Mercado', 'Compra y vende palabras', 'fiel/icono-mercado', 'personaje'],
   clan: ['Clan', 'Tu casa, reliquias y expediciones', 'fiel/icono-clan', 'personaje'],
   corona: ['Corona', 'Realeza KELO', 'r8/objetos/corona-5-puntas', 'personaje'],
   tops: ['Tops', 'Los mejores del reino', 'orden/icono-trofeo', 'personaje'],
-  mundo: ['KELO World', 'Mapa, territorios y diplomacia', 'r7/ui/iconos/mapa', 'jefes'],
+  mundo: ['KELO World', 'Mapa, territorios y diplomacia', 'r7/ui/iconos/mapa', 'batalla'],
 };
 const NAMES = { personaje: 'la plaza', ...Object.fromEntries(
   Object.entries(SCREENS).map(([k, v]) => [k, v[0]])) };
