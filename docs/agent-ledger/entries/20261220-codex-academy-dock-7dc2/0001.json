@@ -1,0 +1,25 @@
+{
+  "task": "20261220-codex-academy-dock-7dc2",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/academy-dock-7dc2",
+  "base": "e7e3ca17705c69b3ae8ac5081806a8c48e47855b",
+  "summary": "Seleccionar al soltar en el dock y renovar los modos de Time Rush y creación RPG.",
+  "paths": [
+    "site/academy/",
+    "site/rpg/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-20T04:23:51.993Z",
+  "previous": null
+}
