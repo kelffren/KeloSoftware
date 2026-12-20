@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261220-1529-negociar-carro",
+  "agent": "muse",
+  "branch": "seo/negociar-carro-usado",
+  "seq": 2,
+  "time": "2026-12-20T15:33:09.929207-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion negociar carro usado enlazada hub/blog/sitemap/llms/feed + diseno 58 (kicker con interlineado comodo)",
+  "changes": [
+    "site/aprende/como-negociar-el-precio-de-un-carro-usado-en-ingles/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}

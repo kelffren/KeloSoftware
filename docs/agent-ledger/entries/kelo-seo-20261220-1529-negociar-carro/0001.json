@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261220-1529-negociar-carro",
+  "agent": "muse",
+  "branch": "seo/negociar-carro-usado",
+  "seq": 1,
+  "time": "2026-12-20T15:33:09.929207-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - como negociar el precio de un carro usado en ingles",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

@@ -699,3 +699,11 @@ h1,h2{text-wrap:balance}
    solo CSS. */
 footer{line-height:1.6}
 @media(prefers-reduced-motion:reduce){footer{transition:none}}
+
+/* Pasada de diseno 58 (2026-12-20): la etiqueta
+   superior de la leccion (.kicker) se lee con aire
+   —interlineado comodo—, como las cabeceras de guia
+   de BBC Learning English: anuncia el tema sin
+   apretar contra el titulo; solo CSS. */
+.kicker{line-height:1.4}
+@media(prefers-reduced-motion:reduce){.kicker{transition:none}}
