@@ -1,0 +1,59 @@
+{
+  "task": "20261220-codex-academy-banners-b621",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/academy-banners-b621",
+  "base": "3bf6eaec9e12ceb087ecebbf8eba4cb4ab6c313b",
+  "summary": "Ilustrar cada tarjeta de Juegos y añadir Kelo Lecciones en Academy.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/assets/atlas.webp",
+    "site/academy/assets/juegos-portadas.webp",
+    "site/academy/atlas.css",
+    "site/academy/explore.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "site/academy/juegos.css",
+    "site/academy/juegos.mjs",
+    "site/academy/my-courses-ui.mjs",
+    "site/academy/navigation-wheel.mjs",
+    "tests/academy-atlas.py",
+    "tests/academy-flow.test.mjs",
+    "tests/academy-juegos.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261220-codex-academy-banners-b621/"
+  ],
+  "changes": [
+    "05c547ed. Ampliación de #789 probada en dos motores."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/{ganar-mas-ui,navigation-wheel,academy-explore,academy-my-courses,academy-flow}.test.mjs",
+      "result": "PASS",
+      "evidence": "33 pruebas"
+    },
+    {
+      "command": "ACADEMY_URL=http://localhost:3000/juegos/academy/ python tests/academy-atlas.py",
+      "result": "PASS",
+      "evidence": "WebKit 320 y Chromium 390. Cinco pestañas, temario, búsqueda y destinos."
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Registro histórico inválido en main 20261206-muse-academy-cinematic-english-05/0002"
+    }
+  ],
+  "blockers": [
+    "Registro histórico inválido en main 20261206-muse-academy-cinematic-english-05/0002"
+  ],
+  "related": [],
+  "next": "Revisión visual del borrador. Resolver por separado la entrada histórica.",
+  "version": 1,
+  "seq": 6,
+  "time": "2026-12-20T02:57:50.163Z",
+  "previous": "d7adaf46712bc43f0d93e0f6f936169cbc6fdaf038a4e3f618f4d9a979ac02df"
+}

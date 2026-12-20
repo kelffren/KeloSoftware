@@ -1,4 +1,6 @@
 # Memoria operativa KELO Software
+## 2026-12-20 UTC · Codex · Navegación de Academy
+- #789 ampliado en 05c547ed. Accesos fijos, siete módulos, portada de Inicio, Ruta, Mis cursos y Perfil. 33 pruebas de Node correctas y navegación en WebKit 320 y Chromium 390. Registro histórico pendiente. Borrador sin publicar en main.
 ## 2026-12-20 UTC · Codex · Juegos de Academy
 - #789, 1dba8a8c, en borrador. Seis tarjetas ilustradas con filtros y sonidos. Verificados menú, progreso compartido y ocho accesos en Chromium 390 y WebKit 320. La validación del registro global falla en la entrada histórica 20261206-muse-academy-cinematic-english-05/0002.
 ## 2026-12-19 UTC · Codex · Sonidos de Kelo Lecciones en WebKit

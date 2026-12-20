@@ -163,3 +163,6 @@ El alumno puede abrir los retos desde Repaso sin esperar tareas vencidas. Se con
 ## 2026-12-20 UTC · Codex · Portadas para Juegos de Academy
 - Quien abre Juegos en móvil puede reconocer cada actividad por su ilustración y elegir entre practicar y competir. El PR #789 incorpora seis portadas, incluida Kelo Lecciones, y conserva las tres entradas de Time Rush.
 - Para evaluar después de publicar, comparar la proporción de visitas a Juegos que inician una partida y el tiempo hasta elegir. Sin mediciones nuevas ni resultados de retención atribuidos.
+
+## 2026-12-20 UTC · Codex · Ruta y Mis cursos
+- Para alumnos que vuelven desde el móvil, cinco accesos fijos y búsqueda por módulo o lección. Se conservan el mapa de 30 días y el temario de 20 lecciones evaluables más dos vídeos. Propuesto en #789. Evaluar el tiempo hasta reanudar la clase y las aperturas del temario después de publicar.
