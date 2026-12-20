@@ -1,0 +1,39 @@
+{
+  "task": "20261220-codex-academy-dock-7dc2",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/academy-dock-7dc2",
+  "base": "e7e3ca17705c69b3ae8ac5081806a8c48e47855b",
+  "summary": "Seleccionar al soltar en el dock y renovar los modos de Time Rush y creación RPG.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/assets/arena.webp",
+    "site/academy/atlas.css",
+    "site/academy/index.html",
+    "site/academy/navigation-wheel.mjs",
+    "site/academy/time-rush/arena-academy.css",
+    "site/academy/time-rush/index.html",
+    "site/rpg/heroe.css",
+    "site/rpg/index.html",
+    "site/rpg/rpg.mjs",
+    "tests/academy-arena.py",
+    "tests/academy-atlas.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261220-codex-academy-dock-7dc2/"
+  ],
+  "changes": [
+    "El usuario pide centrar los iconos y publicar la propuesta #791."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Medir alineación, probar y publicar.",
+  "version": 1,
+  "seq": 4,
+  "time": "2026-12-20T06:43:56.784Z",
+  "previous": "61f81f04510b396438c623c0e9476b6f8c36b86f67430db30ce2adcf66217a20"
+}
