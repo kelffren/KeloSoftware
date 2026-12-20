@@ -674,3 +674,11 @@ h1,h2{text-wrap:balance}
    solo CSS. */
 .burbuja .quien{line-height:1.4}
 @media(prefers-reduced-motion:reduce){.burbuja .quien{transition:none}}
+
+/* Pasada de diseno 55 (2026-12-20): la linea de autor
+   y lectura (.meta) se lee con aire —interlineado
+   comodo—, como las cabeceras de guia de BBC Learning
+   English: orienta quien habla y cuanto dura sin
+   apretar; solo CSS. */
+.meta{line-height:1.5}
+@media(prefers-reduced-motion:reduce){.meta{transition:none}}
