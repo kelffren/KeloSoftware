@@ -20,6 +20,15 @@ with sync_playwright() as pw:
             page.locator(selector).wait_for()
             assert button.get_attribute("aria-selected") == "true"
             assert page.locator("#scroll").evaluate("s=>s.scrollWidth<=s.clientWidth"), tab
+        # Deslizar sobre otra pestaña no debe disparar también su pulsación.
+        dock = page.locator("#nav").bounding_box()
+        y = dock["y"] + 30
+        for dx, target in [(-88, "mycourses"), (88, "courses"), (18, "courses")]:
+            page.mouse.move(width/2, y)
+            page.mouse.down()
+            page.mouse.move(width/2 + dx, y, steps=6)
+            page.mouse.up()
+            page.locator(f'[data-knw-item="{target}"][aria-selected=true]').wait_for()
         page.locator(".at-outline > summary").tap()
         assert page.locator(".at-outline details").count() == 7
         assert page.locator(".at-outline li :is(button,a)").count() == 22

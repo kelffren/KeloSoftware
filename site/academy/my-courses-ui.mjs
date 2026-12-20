@@ -36,7 +36,6 @@ import {
 } from './my-courses.mjs';
 import { nextItem as ganarMasNextItem } from './ganar-mas-model.mjs';
 import { resumeLesson, activityStreak, calendarDay } from './learning-tools.mjs';
-import { sfx } from './sfx.mjs';
 
 const FILTERS = Object.freeze([
   ['all', 'Todos'],
@@ -93,7 +92,7 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
   const count = el('p', undefined, 'sr-only'); count.setAttribute('role', 'status'); page.append(count);
 
   const buzz = () => { try { navigator.vibrate?.(10); } catch { /* sin háptica disponible */ } };
-  const openRow = row => { sfx('kelo.sfx.tap'); buzz(); (row.course.id === PAID_COURSE.id ? openGanarMas : () => openCourse(row.course))(); };
+  const openRow = row => { buzz(); (row.course.id === PAID_COURSE.id ? openGanarMas : () => openCourse(row.course))(); };
   const read = () => readEnrollments(storage);
   const save = items => writeEnrollments(storage, items);
 
@@ -257,7 +256,7 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
       stack.replaceChildren();
       if (!rows.length) {
         const acts = el('div', undefined, 'mc-actions mc-explore-row');
-        acts.append(btn('Inicio', () => { sfx('kelo.sfx.tap'); onExplore(); }, 'ac-link'), btn('Explorar cursos', () => { sfx('kelo.sfx.tap'); onCourses(); }, 'ac-link'));
+        acts.append(btn('Inicio', () => { onExplore(); }, 'ac-link'), btn('Explorar cursos', () => { onCourses(); }, 'ac-link'));
         stack.append(acts);
       } else if (many && ui.filter !== 'all' || many && q) {
         if (!filtered.length) {

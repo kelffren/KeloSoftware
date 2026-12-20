@@ -1,7 +1,8 @@
+import {sfx as cue,stopCourseVoice,setEffects} from './ganar-mas-audio.mjs?v=madera6';
 import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
-import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=atlas1';
-import {myCoursesScreen} from './my-courses-ui.mjs?v=atlas1';
+import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=atlas2';
+import {myCoursesScreen} from './my-courses-ui.mjs?v=atlas2';
 import {juegosScreen} from './juegos.mjs?v=aventura1';
 import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
 import {markVisit} from './flow.mjs';
@@ -19,7 +20,7 @@ import {practiceScreen,achievementScreen,reflectionPanel,authorScreen} from './t
 import {original} from './original.mjs';
 import {validateCatalog,searchCourses,createStore,courseProgress,lessonKey,recordAnswer,learningStats,reviewPhrase,duePhrases} from './engine.mjs';
 import {el,button as btn,icon,avatar,badge,courseCard,courseCover,continueHero,emptyState,illustrationElement,sheen,progressBar,progressRing,segmentedControl,segmentedProgress,staggerIn,statChip,toneForSeed} from './ui.mjs';
-import {mountNavigationWheel} from './navigation-wheel.mjs?v=atlas1';
+import {mountNavigationWheel} from './navigation-wheel.mjs?v=atlas2';
 
 const $=s=>document.querySelector(s), box=$('#content'), status=$('#status'), scroller=$('#scroll');
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
@@ -79,12 +80,21 @@ const TOOLS=[
 ];
 const nav=$('#nav'),menu=$('#menu'),meBtn=$('#me'),bell=$('#bell'),bellDot=el('span',undefined,'bell-dot');
 bell.append(icon('bell',24),bellDot);bellDot.hidden=true;
+function menuSound(name) {
+ if (!isMuted(storage)) cue(name);
+}
+document.addEventListener('click',event=>{
+ const target=event.target.closest?.('button,a,summary');
+ if(!target || target.disabled)return;
+ if(target.matches('.hm1-cta,.hm1-node,.at-btn,.at-art[href],.mc-page button:not(.mc-iconbtn),.at-outline li :is(a,button)'))menuSound('select');
+ else if(target.matches('.hm1-stat,.at-outline summary,.mc-iconbtn,.hm-menu-btn,#me,#bell,.menu-item'))menuSound('press');
+},true);
 let wheelSync=false;
 const wheel=mountNavigationWheel(nav,{
   fixed:true,items:WHEEL_SECTIONS,
   renderIcon:item=>icon(item.icon,26),
   initialId:WHEEL_OF[view]||'discover',
-  onSelect:id=>{if(id===view)return;sfx('kelo.sfx.tap');wheelSync=true;navigated=true;show(id);wheelSync=false},
+  onSelect:id=>{if(id===view)return;menuSound('tab');wheelSync=true;navigated=true;show(id);wheelSync=false},
   onReselect:id=>{if(view!==id){show(id);return}scroller.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},
 });
 const menuHead=el('div',undefined,'menu-head'),menuTools=el('div',undefined,'menu-tools');
@@ -127,6 +137,7 @@ function show(name){
  view=name;active=null;closeMenu();try{if(SECTIONS.some(item=>item.id===name))sessionStorage.setItem('kelo.academy.view',name)}catch{}render();if(!wheelSync&&SECTIONS.some(item=>item.id===name))wheel.setActive(WHEEL_OF[name]||'discover',{animate:true,silent:true})}
 let disposeCinema;
 function clear(){
+ if(box.querySelector('.hm1-phrase.is-speaking'))stopCourseVoice('home');
  gmTok++;
  if(box.querySelector('.gm-course,.gm30-player'))gmUiMod?.leaveCourseAudio();
  const keptNode=box.querySelector(':scope > .ac-keep');
@@ -244,6 +255,23 @@ function renderProfile(box,state,stats){
   infoRow('Rutas',stats.completed+' completas'),
  ]);
  facts.classList.add('at-facts');box.append(facts,btn('Mis cursos',()=>show('mycourses'),'at-btn'));
+ const effects=btn(undefined,()=>{
+   const enabled=effects.getAttribute('aria-checked')!=='true';
+   try{storage.setItem('kelo-ganar-mas-cine-sound',enabled?'on':'off')}catch{}
+   setEffects(enabled);
+   paintEffects(enabled);
+   if(enabled)menuSound('release');
+ },'ap-effects');
+ effects.setAttribute('role','switch');
+ effects.setAttribute('aria-label','Efectos de sonido');
+ function paintEffects(enabled){
+   effects.setAttribute('aria-checked',String(enabled));
+   effects.replaceChildren(icon('volume-2',20),el('span','Efectos de sonido'),el('strong',enabled?'Sí':'No'));
+ }
+ let enabled=true;
+ try{enabled=storage.getItem('kelo-ganar-mas-cine-sound')!=='off'}catch{}
+ paintEffects(enabled);
+ box.append(effects);
  const practice=el('div');mountVisualPractice(practice,storage);
  box.append(block('Práctica','Una imagen. Tres palabras.',practice));
  if(due)box.append(block('Hoy',due+(due===1?' repaso pendiente':' repasos pendientes'),listRows([goRow('Abrir repaso','Frases y lecciones que tocan',()=>show('review'))])));

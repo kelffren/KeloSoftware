@@ -1,5 +1,5 @@
 /* Academy · Navegación permanente y biblioteca ilustrada */
-body #nav.bottom-nav.knw{background:#fff;border-top:1px solid #dce5f1;padding:6px 5px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 22px #1936710a;touch-action:manipulation}
+body #nav.bottom-nav.knw{background:#fff;border-top:1px solid #dce5f1;padding:6px 5px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 22px #1936710a;touch-action:pan-y pinch-zoom}
 #nav.knw .knw-viewport{display:grid;grid-template-columns:1fr 1fr 1fr 1.22fr 1fr;height:58px;max-width:600px;mask:none;perspective:none}
 #nav .knw-lens,#nav .knw-caption,#nav:before,#nav:after{display:none}
 body #nav.bottom-nav.knw .knw-item{position:static;margin:0;width:100%;min-width:0;gap:3px;padding:3px 0;font:750 clamp(10px,3vw,13px)/1.2 system-ui;color:#536985;border:1.5px solid transparent;transition:background .15s,color .15s}
@@ -144,3 +144,11 @@ body .top :is(.hm-menu-btn,#bell){color:#27578c;border:none;background:#edf5ff;b
 .mc-page .mc-explore-row .ac-link{flex:auto;padding:9px;min-height:44px}
 .mc-page .mc-actions .primary{color:#fff;background:#1464d3;border-radius:14px;box-shadow:0 3px #0849a3}
 .mc-page .mc-badge.is-rec{border:none;box-shadow:none}
+body #nav.bottom-nav.knw .knw-item.knw-next{background:#edf6ff;color:#075bb7;border-color:#aed8ff}
+.hm1 .hm1-stats{padding-block:2px}
+.hm1 .hm1-stat{background:none;border:0;border-radius:12px;min-height:42px;box-shadow:none;cursor:pointer;justify-content:center;min-width:0}
+.hm1 .hm1-stat[aria-expanded=true],.hm1 .hm1-phrase.is-speaking{background:#d4ebff}
+.hm1 .ap-stat-help,.hm1 .ap-meaning{background:#e1efff;color:#164374;margin:8px 0 0;padding:12px;border-radius:13px;font:650 14px/1.4 system-ui}
+.at-profile .ap-effects{border:1px solid #cfdded;background:white;color:#15385f;box-shadow:0 3px #d6e1ef;border-radius:16px;display:flex;width:100%;gap:9px;align-items:center;padding:12px;margin-top:14px;font:700 15px system-ui}
+.ap-effects strong{margin-left:auto;color:#496080}
+.ap-effects[aria-checked=true] strong{color:#008265}
