@@ -682,3 +682,12 @@ h1,h2{text-wrap:balance}
    apretar; solo CSS. */
 .meta{line-height:1.5}
 @media(prefers-reduced-motion:reduce){.meta{transition:none}}
+
+/* Pasada de diseno 56 (2026-12-20): los enlaces de
+   las lecciones relacionadas se subrayan con aire
+   —desplazamiento del subrayado—, como los enlaces
+   de seguir aprendiendo de BBC Learning English:
+   el siguiente paso se lee sin que el subrayado
+   toque las letras; solo CSS. */
+.relacionadas a{text-underline-offset:3px}
+@media(prefers-reduced-motion:reduce){.relacionadas a{transition:none}}
