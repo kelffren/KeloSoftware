@@ -179,3 +179,7 @@ El alumno puede abrir los retos desde Repaso sin esperar tareas vencidas. Se con
 ## 2026-12-20 UTC · Codex · De la palabra al duelo
 - Implementado en 27b0900d, PR #796. El alumno puede retar al jefe al terminar una unidad y volver del Árbol a la ficha exacta de inglés. Hipótesis de valor indirecto para Academy al aumentar la práctica voluntaria y el retorno al curso. Sin venta de poder.
 - Medir el porcentaje de unidades completadas seguidas de una batalla, los retornos a Maestría y la retención a siete días. Sin resultados comerciales todavía. Costes de consultas de salas y arte reutilizado. Riesgo de confundir puntos locales y progreso persistente. Validar entre dispositivos y con jugadores reales antes del lanzamiento.
+
+## 2026-12-20 UTC · Academy · Volver al episodio
+- Codex, PR #797, f2e3499a. El alumno de Inglés para la vida real puede continuar desde Inicio y Ruta, explorar las semanas por gesto y personalizar su presentación. Hipótesis de valor indirecto por retención. Medir retornos al paso pendiente, episodios completados y continuidad al día siete. Sin medición comercial todavía.
+- Se reutilizan ilustraciones y audio disponibles. Coste de mantenimiento de pantallas móviles. Riesgo de tapar la acción principal en ventanas pequeñas, cubierto por prueba a 320 y 390 px. El RPG de #796 requiere persistencia antes de prometer progreso duradero.

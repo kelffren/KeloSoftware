@@ -1,0 +1,57 @@
+{
+  "task": "20261220-codex-ruta-academy-91bf",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/ruta-academy-91bf",
+  "base": "c0ba69b5a587cb28984f50bb88e39e8a44a668b0",
+  "summary": "Inicio y Ruta de Inglés para la vida real tras integrar #796.",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "site/academy/ruta.css",
+    "tests/ganar-mas-30.test.mjs",
+    "tests/ganar-mas-port-espacio.test.mjs",
+    "tests/ganar-mas-ruta.py",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/agent-ledger/entries/20261220-codex-ruta-academy-91bf/"
+  ],
+  "changes": [
+    "Integrada #796. PR #797 con Inicio y Ruta de Academy en f2e3499a."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas*.test.mjs",
+      "result": "PASS",
+      "evidence": "162 correctas, 0 fallos"
+    },
+    {
+      "command": "python tests/ganar-mas-ruta.py y tests/ganar-mas-audio.py con Chromium y WebKit",
+      "result": "PASS",
+      "evidence": "Reanudación del paso 3, semanas, días 29 y 30, curso completado, voz y efectos"
+    },
+    {
+      "command": "GET /rpg/",
+      "result": "PASS",
+      "evidence": "HTTP 200 con batalla.css tras integrar c0ba69b5"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify y check c0ba69b5",
+      "result": "FAIL",
+      "evidence": "Cierre anterior 20261206-muse-academy-cinematic-english-05/0002"
+    }
+  ],
+  "blockers": [
+    "Ledger histórico inválido en main"
+  ],
+  "related": [],
+  "next": "Revisar PR #797, registro histórico y persistencia de RPG por separado.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-20T17:05:19.449Z",
+  "previous": "b35b1816351027973cd79862e0f9b6790087874055224a71a04bfce390892c91"
+}
