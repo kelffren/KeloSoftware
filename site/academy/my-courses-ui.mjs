@@ -84,7 +84,7 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
   const catalog = [...courses, PAID_COURSE];
   const page = el('div', undefined, 'ac-explore mc-page');
   box.append(page);
-  page.append(el('h1', 'Mis cursos', 'ac-title'), el('p', 'Hoy estás un paso más cerca de tu objetivo.', 'ac-lead mc-lead'));
+  page.append(el('h1', 'Mis cursos', 'ac-title'), el('p', 'Elige un curso para continuar.', 'ac-lead mc-lead'));
 
   const heroSlot = el('div'); page.append(heroSlot);
   const stripSlot = el('div'); page.append(stripSlot);
@@ -101,7 +101,8 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
     const { course, progress, status } = row;
     const paid = (course.access || 'free') === 'paid';
     const card = el('article', undefined, 'mc-hero');
-    card.append(courseCoverElement(course, 'hero'));
+    if(course.id===PAID_COURSE.id)card.append(el('div',undefined,'at-art at-mountain'));
+    else card.append(courseCoverElement(course, 'hero'));
     const body = el('div', undefined, 'mc-hero-body');
     const owned = !!row.entry;
     const eyebrow = !owned ? 'Recomendado para ti' : status === 'completed' ? 'Adquirido · Curso completado' : status === 'in-progress' ? 'Adquirido · Sigue donde ibas' : 'Adquirido · Tu próximo objetivo';
@@ -190,7 +191,7 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
       const progress = progressFor(gmCourse, state);
       const gmRow = { course: gmCourse, entry: null, progress, status: progress.completed ? 'completed' : progress.started ? 'in-progress' : 'not-started' };
       heroSlot.append(heroCard(gmRow));
-      heroSlot.append(el('p', 'Todavía no tienes cursos añadidos. Empieza por este: es la ruta principal de la academia.', 'mc-empty-note'));
+      heroSlot.append(el('p', 'Cuando empieces un curso, podrás retomarlo aquí.', 'mc-empty-note'));
     }
 
     // Tira compacta de progreso: solo cifras reales y solo si hay algo que contar.
@@ -256,7 +257,7 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
       stack.replaceChildren();
       if (!rows.length) {
         const acts = el('div', undefined, 'mc-actions mc-explore-row');
-        acts.append(btn('Explorar cursos', () => { sfx('kelo.sfx.tap'); onExplore(); }, 'ac-link'), btn('Ver todos los cursos', () => { sfx('kelo.sfx.tap'); onCourses(); }, 'ac-link'));
+        acts.append(btn('Inicio', () => { sfx('kelo.sfx.tap'); onExplore(); }, 'ac-link'), btn('Explorar cursos', () => { sfx('kelo.sfx.tap'); onCourses(); }, 'ac-link'));
         stack.append(acts);
       } else if (many && ui.filter !== 'all' || many && q) {
         if (!filtered.length) {
