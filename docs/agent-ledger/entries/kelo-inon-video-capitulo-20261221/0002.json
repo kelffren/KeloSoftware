@@ -1,0 +1,21 @@
+{
+  "task": "kelo-inon-video-capitulo-20261221",
+  "agent": "muse",
+  "branch": "leccion/inon-video-capitulo-dibujado",
+  "seq": 2,
+  "time": "2026-12-21T00:11:27.907380-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Hueco de video de INON ahora embebe el capitulo dibujado de YouTube (16:9); caja CSS ajustada al formato horizontal; cache-bust juego.mjs v11",
+  "changes": [
+    "site/aprende/kelo-lecciones/juego.mjs",
+    "site/aprende/kelo-lecciones/estilo.css",
+    "site/aprende/in-vs-on-en-ingles/index.html"
+  ],
+  "tests": [
+    "node --check juego.mjs OK",
+    "CSS comentarios y llaves balanceados",
+    "diff solo hueco de video, plantilla intacta"
+  ],
+  "next": "Verificar en vivo: pagina 200 y modulo con el embed nuevo"
+}
