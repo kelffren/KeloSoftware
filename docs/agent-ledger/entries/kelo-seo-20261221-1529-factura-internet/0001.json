@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261221-1529-factura-internet",
+  "agent": "muse",
+  "branch": "seo/factura-internet",
+  "seq": 1,
+  "time": "2026-12-21T15:32:40.382035-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si te cobran de mas en la factura de internet",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
