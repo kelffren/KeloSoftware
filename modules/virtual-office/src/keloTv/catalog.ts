@@ -1,3 +1,4 @@
+import { GENERATED_CHANNELS } from './generated';
 export type TvChannel = {
   id: string;
   name: string;
@@ -25,6 +26,7 @@ export const TV_CHANNELS: TvChannel[] = [
   { id: "ve-telesur", name: "teleSUR", country: "VE", countryName: "Venezuela", category: "Noticias", url: "https://mblesmain01.telesur.ultrabase.net/mbliveMain/hd/playlist.m3u8", source: "telesur.net" },
   { id: "ar-fueguina", name: "TV Pública Fueguina", country: "AR", countryName: "Argentina", category: "Canales regionales", url: "https://nd106.republicaservers.com/hls/c8094/index.m3u8", source: "republicaservers.com" },
   { id: "fr-info", name: "franceinfo", country: "FR", countryName: "Francia", category: "Noticias", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/france_info/live.livx/playlist.m3u8", source: "franceinfo.fr" },
+  ...GENERATED_CHANNELS,
 ];
 
 export const TV_COUNTRIES = [...new Map(TV_CHANNELS.map(channel => [channel.country, channel.countryName])).entries()].map(([code, name]) => ({ code, name }));
