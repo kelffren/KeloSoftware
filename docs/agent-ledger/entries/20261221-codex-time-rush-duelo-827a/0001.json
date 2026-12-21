@@ -1,0 +1,24 @@
+{
+  "task": "20261221-codex-time-rush-duelo-827a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/time-rush-duelo-827a",
+  "base": "428e5511996fd8878d2cd82ac2a921248c370ac6",
+  "summary": "Time Rush combate, sonido, ventaja y contraataque sin superposición",
+  "paths": [
+    "site/academy/time-rush/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-21T02:42:33.524Z",
+  "previous": null
+}
