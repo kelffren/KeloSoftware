@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261221-1229-turno-no-puedes",
+  "agent": "muse",
+  "branch": "seo/turno-no-puedes",
+  "seq": 1,
+  "time": "2026-12-21T12:32:34.689516-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si te ponen un turno que no puedes trabajar",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

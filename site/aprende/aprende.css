@@ -749,3 +749,21 @@ footer{line-height:1.6}
    titulo del juego; solo CSS. */
 .juego .sello{line-height:1.4}
 @media(prefers-reduced-motion:reduce){.juego .sello{transition:none}}
+
+/* Pasada de diseno 64 (2026-12-21): la linea de
+   meta de la leccion (.meta: autor, fecha y tiempo
+   de lectura) respira con interlineado comodo 1.5,
+   como las cabeceras de guia de BBC Learning
+   English: da confianza sin apretar contra el
+   titulo; solo CSS. */
+.meta{line-height:1.5}
+@media(prefers-reduced-motion:reduce){.meta{transition:none}}
+
+/* Pasada de diseno 65 (2026-12-21): la descripcion
+   de cada prueba (.juego .que) se lee con
+   interlineado comodo 1.5, como las descripciones
+   de actividad de BBC Learning English: explica
+   el juego de 45 segundos sin apretar contra su
+   titulo; solo CSS. */
+.juego .que{line-height:1.5}
+@media(prefers-reduced-motion:reduce){.juego .que{transition:none}}
