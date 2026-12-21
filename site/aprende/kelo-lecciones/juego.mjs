@@ -498,7 +498,7 @@ function start(){
     },icon('circle-help',18),'Mostrar pista');
     if(kind==='gap')bank.append(clue);
     card.append(banner,prompt,scene,note,bank,fb,actions);
-    app.replaceChildren(header(),el('div','row',el('h1','',lesson.title),counter),bars,cambridgeBar(false),intro,...(!mixed&&lesson.explain?[explainSection()]:[]),...(lesson.slug==='in-vs-on-en-ingles'?[lessonVideo()]:[]),card,footer(current));
+    app.replaceChildren(header(),el('div','row',el('h1','',lesson.title),counter),...(lesson.slug==='in-vs-on-en-ingles'?[lessonVideo()]:[]),bars,cambridgeBar(false),intro,...(!mixed&&lesson.explain?[explainSection()]:[]),card,footer(current));
     if(temporary)app.append(el('small','note','No se pudo guardar en este navegador.'));
     watchCard();startClock();window.scrollTo(0,0);
   }
