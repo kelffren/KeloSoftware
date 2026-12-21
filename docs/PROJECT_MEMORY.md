@@ -1,4 +1,7 @@
 # Memoria operativa KELO Software
+## 2026-12-21 UTC · Codex · Time Rush en el ring
+- PR #803, 7de08524. La ventaja y los impactos dependen de la vida en PvP y práctica. El contraataque aparece en la barra superior. La música usa Five Armies de Kevin MacLeod con crédito CC BY 4.0. Sin cambios en el servidor.
+- 300 pruebas Node correctas, sala local con dos jugadores y pruebas móviles en Chromium y WebKit. Pendiente la prueba histórica de navegador con esperas de lectura y altura Dark, validación del registro global y publicación.
 ## 2026-12-21 UTC · Codex · Respuesta táctil de Inicio
 - PR #798, ba6ff565. Relieve de marfil, acciones de 44 px y animación al pulsar. Sin cambios en datos ni permisos. Probado en la vista demo aislada de Inicio con Chromium y WebKit. Validación global pendiente por el registro histórico 20261206-muse-academy-cinematic-english-05/0002.
 ## 2026-12-21 UTC · Codex · Oficina del Árbol de Palabras
