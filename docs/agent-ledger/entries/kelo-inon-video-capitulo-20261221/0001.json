@@ -1,0 +1,13 @@
+{
+  "task": "kelo-inon-video-capitulo-20261221",
+  "agent": "muse",
+  "branch": "leccion/inon-video-capitulo-dibujado",
+  "seq": 1,
+  "time": "2026-12-21T00:11:27.907380-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Leccion INON: sustituir el video del hueco (reel IG EL TREN SE VA) por el capitulo de YouTube WpLOQ_1VaKk, orden fundador 2026-12-21 00:07 ET",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

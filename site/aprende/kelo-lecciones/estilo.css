@@ -96,22 +96,13 @@ dialog input{width:100%;padding:10px}
 .cb-text b{color:#172f54}
 @media(max-width:355px){.cb-hours{font-size:22px}.cb-label{font-size:10px}}
 
-/* Video de la lección: embed vertical 9:16 en la paleta de la plantilla */
-.video-leccion{background:white;border:1px solid #e5dfd6;border-radius:21px;box-shadow:0 6px 16px #54310d09;padding:13px 15px;margin-bottom:10px}
-.vl-label{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#195999;margin-bottom:10px}
-/* Recorte del embed de Instagram: el iframe mide 1000px de alto (más que su
-   contenido, ~640px: nunca aparece su scroll interno) y la ventana .vl-wrap
-   termina justo al final del video. Altura = cabecera IG fija (54px) + video
-   4:5 (125% del ancho). Medido sobre el embed real a 340/358/375px de ancho.
-   Fuera quedan: «View more on Instagram», acciones, likes y comentarios.
-   Reel actual: «EL TREN SE VA» de @keloacademy (DhCLxUQh9uH, propio).
-   Re-medido 2026-12-19: el embed de IG mete todo reel en la misma caja de
-   video 4:5 (el 9:16 va pillarbox dentro, con su play centrado), cabecera
-   54px y «View more» a +13px del final del video: la fórmula no cambia. */
-.vl-box{container-type:inline-size;max-width:340px;margin:0 auto}
-.vl-wrap{border-radius:15px;overflow:hidden;background:#142853;aspect-ratio:340/479}
-@supports (width:1cqw){.vl-wrap{aspect-ratio:auto;height:calc(54px + 125cqw)}}
-.vl-frame{display:block;width:100%;height:1000px;border:0;background:white}
+/* Video de la lección: desde 2026-12-21 el hueco lleva el capítulo de
+   YouTube «IN vs ON: la prueba de 1 segundo que nunca falla» (WpLOQ_1VaKk),
+   horizontal 16:9, en sustitución del reel de Instagram «EL TREN SE VA»
+   (antes embed vertical recortado). */
+.vl-box{container-type:inline-size;max-width:640px;margin:0 auto}
+.vl-wrap{border-radius:15px;overflow:hidden;background:#142853;aspect-ratio:16/9}
+.vl-frame{display:block;width:100%;height:100%;border:0;background:#142853}
 
 /* Aviso del juego pegado al video (orden del fundador 2026-12-19: «no se
    entiende que hay un juego abajo»): franja verde bajo el video + botón

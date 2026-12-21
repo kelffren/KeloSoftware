@@ -302,10 +302,10 @@ function start(){
   }
   function lessonVideo(){
     const frame=el('iframe','vl-frame');
-    frame.src='https://www.instagram.com/reel/DhCLxUQh9uH/embed';
-    frame.title='Video de la lección · EL TREN SE VA (KELO Academy)';
+    frame.src='https://www.youtube-nocookie.com/embed/WpLOQ_1VaKk';
+    frame.title='Video de la lección · IN vs ON: la prueba de 1 segundo que nunca falla (KELO Academy)';
     frame.loading='lazy';
-    frame.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');
+    frame.setAttribute('allow','accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share');
     frame.setAttribute('allowfullscreen','');
     // Aviso pegado al video: que se entienda que abajo está el juego (orden del fundador 2026-12-19).
     const note=button('vl-game-note','Ir al juego de esta lección',goGame,
