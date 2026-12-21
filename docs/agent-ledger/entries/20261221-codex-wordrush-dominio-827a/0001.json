@@ -1,0 +1,24 @@
+{
+  "task": "20261221-codex-wordrush-dominio-827a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/wordrush-dominio-827a",
+  "base": "c6fd868bec51c94d03d4abac3fc6a2504fb0f216",
+  "summary": "Aprendizaje interactivo por etapas y recuerdo en Word Rush",
+  "paths": [
+    "site/word-rush/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y verificar en móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-21T03:10:15.168Z",
+  "previous": null
+}

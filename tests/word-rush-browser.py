@@ -50,7 +50,7 @@ with sync_playwright() as p:
     # 0) carga normal sin errores y con el mazo completo
     pg, errs = page()
     check('carga normal sin errores JS', errs == [], errs)
-    check('mazo completo 721', pg.evaluate('W.length') == 721 and '/ 721' in pg.inner_text('#xplabel'))
+    check('mazo completo 721', pg.evaluate('W.length') == 721 and '/721' in pg.inner_text('#xplabel').replace(' ', ''))
     check('sin aviso de mazo ni de guardado', pg.locator('.deckwarn').count() == 0 and pg.locator('#savenote').is_hidden())
 
     # 1) 0 corazones no conquista ni suma racha; terminar con corazones sí
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     check('0 corazones: palabra NO conquistada', focus not in st['done'], st['done'])
     check('0 corazones: racha NO suma', st['streak'] == 0 and st.get('last', '') == '', st)
     check('0 corazones: texto explica que no es tuya', 'todavía no es tuya' in pg.inner_text('.scene'))
-    pg.evaluate("hearts=3; focus=W[nextWord()]; chest()")
+    pg.evaluate("startSession(); chest()")
     st = pg.evaluate("JSON.parse(localStorage.getItem('kelo-word-rush'))")
     check('con corazones: palabra conquistada y racha 1', len(st['done']) == 1 and st['streak'] == 1, st)
 

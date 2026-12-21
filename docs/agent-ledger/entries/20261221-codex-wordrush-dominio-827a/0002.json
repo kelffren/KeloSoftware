@@ -1,0 +1,29 @@
+{
+  "task": "20261221-codex-wordrush-dominio-827a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/wordrush-dominio-827a",
+  "base": "c6fd868bec51c94d03d4abac3fc6a2504fb0f216",
+  "summary": "Aprendizaje interactivo por etapas y recuerdo en Word Rush",
+  "paths": [
+    "site/word-rush/dominio.css",
+    "site/word-rush/dominio.js",
+    "site/word-rush/index.html",
+    "tests/word-rush-browser.py",
+    "tests/word-rush-dominio.py",
+    "docs/agent-ledger/entries/20261221-codex-wordrush-dominio-827a/"
+  ],
+  "changes": [
+    "Taller por piezas, frase con deshacer, recuperación antes del jefe, deletreo y repaso espaciado local"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Repetir pruebas en ambos motores y documentar",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-21T03:18:37.313Z",
+  "previous": "41844b2b9d46d5db65945ab3e928bdc8dd66827ef714699ca493a7e577b50a1b"
+}
