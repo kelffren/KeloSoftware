@@ -204,3 +204,6 @@ PR #803. Probar si ofrecer una invitación al terminar la práctica aumenta el p
 
 ## 2026-12-21 UTC · Codex · Mentor contextual
 [PR #812](https://github.com/kelffren/KeloSoftware/pull/812) · 987c1ceb. Implementado en rama. Dar una pista sobre el contenido y explicar el distractor elegido podría mejorar la comprensión en el curso y el retorno a la ruta. Medir aciertos al reintento y en la recuperación del día siguiente. Sin servicios de pago nuevos. La voz depende del dispositivo para las frases sin grabar. Revisar pronunciación en teléfonos reales.
+
+## 2026-12-21 UTC · Codex · Minutos de Academy · #815 · b3d288a4
+Implementado y probado. Hipótesis: cinco sesiones de 15 minutos favorecen el regreso y el canje da valor al juego. KPI: lecciones completadas, regreso a 7 días y solicitudes acreditadas. Ingreso por minutos y pases manuales. Coste: sincronización y conciliación. Riesgos: gemas locales, saldo invitado y acceso offline. Próximo paso: revisar límites y abandono antes de ajustar precios.

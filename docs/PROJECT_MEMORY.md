@@ -1,4 +1,8 @@
 # Memoria operativa KELO Software
+## 2026-12-21 UTC · Codex · Tiempo de estudio
+- PR #815, b3d288a4. Migración academy_minutes aplicada. En Ventas → Tiempo Academy configurar instrucciones y precios antes de promover ventas. Solo acreditar tras verificar pago externo con referencia única. Sin renovación automática.
+- Gratis 15 min/día con tope de 75 por semana de Nueva York. Canje diario local de 20 gemas por 5 min. Los pases se acumulan en bloques de 24 h. El saldo de invitado depende del navegador. Sin conexión no se factura. Control del cliente, no DRM. KELO Call directo conserva modo aislado, desde Academy se mide.
+- Pasaron 281 pruebas, móvil con API simulada y SQL con rollback. Registro histórico de diciembre impide validar el ledger. Siguiente paso medir retención y calibrar.
 ## 2026-12-21 UTC · Codex · Explicaciones por ejercicio
 - PR #812, 987c1ceb. Sustituido el mensaje único de Comprueba por 90 guiones, más 30 pistas de decisión y orientación según cada reto. El error compara la opción con la frase. La voz recurre al dispositivo cuando faltan clips. No hay grabaciones nuevas.
 - 163 pruebas y paso 5 del día 1 en Chromium y WebKit. Chromium sin voz mostró el aviso sin cubrir respuestas. Pendiente revisión y resolver por separado la incidencia histórica del registro.

@@ -1,0 +1,34 @@
+dialog.study-panel{margin:auto;padding:0;border:0;border-radius:24px;width:min(94vw,490px);max-height:88dvh;background:#f4f8fe;color:#142f55;font:500 15px/1.4 system-ui;box-shadow:0 20px 60px #02193959;text-align:left;overscroll-behavior:contain}
+dialog.study-panel::backdrop{background:#03152fb3;backdrop-filter:blur(5px)}
+.study-panel header{position:sticky;top:0;z-index:2;background:white;display:flex;justify-content:space-between;align-items:center;padding:10px 17px;font-size:19px;border-bottom:1px solid #dae4ef}
+.study-panel section{display:grid;gap:12px;padding:16px}
+.study-panel button,.study-panel input,.study-panel textarea{cursor:pointer;font:700 15px system-ui;padding:10px;border:1px solid #c5d6e9;background:white;color:#143561;border-radius:14px;min-width:42px;min-height:43px;box-sizing:border-box}
+.study-panel button{box-shadow:0 3px #ccdaec}
+.study-panel button:active{transform:translateY(2px);box-shadow:none}
+.study-panel button:disabled{opacity:.55;cursor:default}
+.study-panel button.st-main{background:#1563d2;box-shadow:0 4px #0b4396;color:white;border:none}
+.study-panel .st-banner{background:linear-gradient(125deg,#112c5a,#1555ac);color:white;padding:15px;border-radius:18px;display:grid;gap:7px;font-weight:700}
+.study-panel .st-banner strong{font-size:22px}
+.study-panel .st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.study-panel .st-grid button{display:grid;gap:4px}
+.study-panel .st-grid button b{color:#0a805d}
+.study-panel .st-grid button:last-child:nth-child(odd){grid-column:span 2}
+.study-panel p,.study-panel h3{margin:0;color:inherit;overflow-wrap:anywhere}
+.study-panel small{font-size:13px;overflow-wrap:anywhere}
+.study-panel .st-notice:not(:empty){position:sticky;z-index:1;top:66px;padding:12px 18px;background:#fff1ca;color:#693b04}
+.study-panel input,.study-panel textarea{display:block;width:100%;margin-top:4px;cursor:text;font-weight:500}
+.study-panel label{font-size:13px;font-weight:700}
+.study-panel article{background:white;border-radius:15px;padding:14px;display:grid;gap:10px;overflow-wrap:anywhere}
+.study-panel progress,.st-clock progress{width:100%;height:7px;appearance:none;border:0;background:#dce9ff;border-radius:8px;overflow:hidden;accent-color:#24c591}
+.study-panel progress::-webkit-progress-bar,.st-clock progress::-webkit-progress-bar{background:#dce9ff}
+.study-panel progress::-webkit-progress-value,.st-clock progress::-webkit-progress-value{background:#20c490;border-radius:8px}
+button.st-clock{flex:none;display:flex;justify-content:center;gap:13px;align-items:center;background:#fff;border:0;border-bottom:1px solid #dde7f3;color:#17355f;min-height:43px;font:750 12px/1.3 system-ui;padding:5px 10px;width:100%;box-sizing:border-box;cursor:pointer;z-index:4}
+.st-clock span{display:grid;gap:3px;flex:1;max-width:215px;text-align:left}
+.st-clock b{color:#105dcb;font-size:20px}
+button.st-clock.st-floating{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));right:8px;border-radius:16px;width:auto;padding:7px 11px;box-shadow:0 3px 15px #03152f33;z-index:18}
+.st-floating span+span{display:none}
+button.st-clock[hidden]{display:none!important}
+.study-panel button[hidden]{display:none!important}
+dialog.study-panel section{grid-template-columns:minmax(0,1fr)}
+.study-panel section>*{min-width:0}
+dialog.study-panel .st-banner small{color:#e2efff}

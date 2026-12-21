@@ -26,6 +26,9 @@ try { if (new URLSearchParams(location.search).get('embed') === '1') document.do
 const storage = (() => { try { const s = localStorage; s.getItem('x'); return s; } catch { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; } })();
 
 let state = E.loadState(storage);
+const refreshStudyGems=()=>{ state.gems=E.loadState(storage).gems; };
+window.addEventListener('kelo-study-gems',refreshStudyGems);
+window.addEventListener('storage',event=>{if(event.key===E.STORAGE_KEY)refreshStudyGems()});
 let persistent = E.saveState(storage, state);
 const save = () => { persistent = E.saveState(storage, state) && persistent; };
 const sounds = createSounds(window, { muted: () => state.muted === true });
