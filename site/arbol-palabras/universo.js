@@ -45,6 +45,70 @@ window.universo = (() => {
     c.beginPath();c.moveTo(p.x-r*4,p.y);c.lineTo(p.x+r*4,p.y);
     c.moveTo(p.x,p.y-r*4);c.lineTo(p.x,p.y+r*4);c.stroke();
   }
+  // El impulso sale de la estrella más próxima al centro de la galaxia.
+  // Se conecta por capas con las vecinas visibles, sin comparar todo el mazo.
+  let neurons=[],synapses=[],epoch=0;
+  function network(points,rand){
+    if(!points.length)return;
+    const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+    const origin={x:width*(zone?.x??.5),y:height*(zone?.y??.5)};
+    points.sort((a,b)=>distance(a,origin)-distance(b,origin));
+    const root=points[0];
+    for(const [i,p] of points.entries()){
+      p.delay=180+distance(p,root)/Math.hypot(width,height)*900;
+      neurons.push(p);
+      const near=points.slice(0,i).sort((a,b)=>distance(p,a)-distance(p,b)).slice(0,3);
+      for(const a of near){
+        const dx=p.x-a.x,dy=p.y-a.y;
+        const bend=(rand()-.5)*.6;
+        const mx=(p.x+a.x)/2+dy*bend,my=(p.y+a.y)/2-dx*bend;
+        synapses.push({a,p,mx,my});
+        for(let j=-2;j<=2;j++){
+          base.strokeStyle=a.color;base.globalAlpha=j===0?.52:.16;
+          base.lineWidth=j===0?1.2:.65;
+          base.beginPath();base.moveTo(a.x,a.y);
+          base.quadraticCurveTo(mx+dy*j*.085,my-dx*j*.085,p.x,p.y);base.stroke();
+        }
+      }
+      glow(base,p.x,p.y,46,p.color,.37);
+      // Dendritas cortas con terminales luminosos.
+      for(let k=0;k<10;k++){
+        const angle=rand()*Math.PI*2,r=13+rand()*34;
+        const x=p.x+Math.cos(angle)*r,y=p.y+Math.sin(angle)*r;
+        base.beginPath();base.moveTo(p.x,p.y);
+        base.quadraticCurveTo((x+p.x)/2+rand()*17-8,(y+p.y)/2+rand()*17-8,x,y);
+        base.strokeStyle=p.color;base.globalAlpha=.55;base.lineWidth=.7;base.stroke();
+        glow(base,x,y,2.8,p.color,.88);
+      }
+    }
+  }
+  function propagate(time){
+    const elapsed=time-epoch;
+    for(const {a,p,mx,my} of synapses){
+      const duration=Math.max(165,p.delay-a.delay);
+      const t=(elapsed-a.delay)%3100;
+      if(t<0||t>duration+110)continue;
+      const u=Math.min(1,t/duration),v=1-u;
+      const x=v*v*a.x+2*v*u*mx+u*u*p.x,y=v*v*a.y+2*v*u*my+u*u*p.y;
+      ctx.globalAlpha=.95*Math.min(1,(duration+110-t)/110);
+      ctx.strokeStyle=p.color;ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(v*a.x+u*mx,v*a.y+u*my,x,y);ctx.stroke();
+      shine(ctx,{x,y,color:p.color},1.8);
+    }
+    for(const p of neurons){
+      const t=(elapsed-p.delay)%3100;
+      if(t<0||t>480)continue;
+      const fade=1-t/480;
+      glow(ctx,p.x,p.y,46,p.color,fade*.65);
+      ctx.strokeStyle=p.color;ctx.lineWidth=1.5;ctx.globalAlpha=fade*.8;
+      ctx.beginPath();ctx.arc(p.x,p.y,4+t*.08,0,Math.PI*2);ctx.stroke();
+    }
+  }
+  // Mismo silencio persistente del árbol. Cortar la cola al iniciar otra acción.
+  function sound(key){
+    for(const name of ['sinapsis','cosmos','regreso','paso'])sfxCache[name]?.pause();
+    if(key)suena(key);
+  }
   function paint(){
     cancelAnimationFrame(frame);
     width=sky.clientWidth;height=sky.clientHeight;
@@ -57,7 +121,7 @@ window.universo = (() => {
     let seed=482;
     const rand=()=>((seed=seed*16807%2147483647)/2147483647);
     const size=Math.min(width,height);
-    paths=[];stars=[];
+    paths=[];stars=[];neurons=[];synapses=[];epoch=performance.now();
     for(let j=0;j<420;j++){
       base.globalAlpha=rand()*.65;base.fillStyle='#a3d7ff';
       const r=rand()*1.4;base.fillRect(rand()*width,rand()*height,r,r);
@@ -96,7 +160,8 @@ window.universo = (() => {
       }
       return nodes;
     });
-    clusters.forEach((group,i)=>{
+    if(!overview)network(clusters.flat(),rand);
+    else clusters.forEach((group,i)=>{
       for(let k=0;k<(overview?32:3);k++){
         const other=clusters[(i+1+Math.floor(rand()*(clusters.length-1)))%clusters.length];
         thread(group[k%group.length],other[Math.floor(rand()*other.length)],(rand()-.5)*.46,
@@ -117,6 +182,7 @@ window.universo = (() => {
       const x=v*v*a.x+2*u*v*mx+u*u*b.x,y=v*v*a.y+2*u*v*my+u*u*b.y;
       glow(ctx,x,y,4,a.color,.92);
     }
+    if(!reduced())propagate(t);
     stars.forEach((p,i)=>shine(ctx,p,2.1+Math.sin(t*.002+i*31)*.88));
   }
   const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -145,6 +211,10 @@ window.universo = (() => {
       const button=document.createElement('button');
       button.className=overview?'galaxia':'astro';
       button.style.cssText='left:'+item.x*100+'%;top:'+item.y*100+'%;--star:'+item.color+';--i:'+i;
+      if(!overview){
+        const d=Math.hypot((item.x-(zone?.x??.5))*sky.clientWidth,(item.y-(zone?.y??.5))*sky.clientHeight);
+        button.style.setProperty('--delay',Math.round(135+800*d/Math.hypot(sky.clientWidth,sky.clientHeight))+'ms');
+      }
       if(overview)button.style.top='calc('+item.y*100+'% + '+Math.min(27,height*.045)+'px)';
       else if(item.word.length>9)button.style.fontSize='13px';
       const label=document.createElement('strong'),info=document.createElement('small');
@@ -160,7 +230,7 @@ window.universo = (() => {
     paint();
   }
   function enter(g){
-    suena('tocar');zone=g;page=0;
+    sound('sinapsis');zone=g;page=0;
     canvas.style.transformOrigin=g.x*100+'% '+g.y*100+'%';
     if(!reduced()){
       const previous=atlas.cloneNode();
@@ -175,18 +245,19 @@ window.universo = (() => {
   }
   function retreat(){
     if(!zone&&!search.value){dialog.close();return}
-    search.value='';zone=null;page=0;suena('tocar');render();
+    search.value='';zone=null;page=0;sound('regreso');render();
   }
   function turn(direction){
     const b=direction<0?nav.firstElementChild:nav.lastElementChild;
-    if(!b.disabled){page+=direction;suena('tocar');render()}
+    if(!b.disabled){page+=direction;sound('paso');render()}
   }
   nav.firstElementChild.onclick=()=>turn(-1);
   nav.lastElementChild.onclick=()=>turn(1);
   back.onclick=retreat;find('#u-salir').onclick=()=>dialog.close();
   search.oninput=()=>{page=0;render()};
   dialog.oncancel=e=>{e.preventDefault();retreat()};
-  dialog.onclose=()=>{cancelAnimationFrame(frame);layer.replaceChildren();pointers.clear()};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)sound(null)});
+  dialog.onclose=()=>{sound(null);cancelAnimationFrame(frame);layer.replaceChildren();pointers.clear()};
   new ResizeObserver(()=>{if(dialog.open)render()}).observe(sky);
   const pointers=new Map();
   let distance,start,block=false;
@@ -230,6 +301,6 @@ window.universo = (() => {
   return {open(){
     if(dialog.open||!groups.length)return;
     if(cam.z<=.27||animCam?.z1<=.26)enfoca(seleccionada);
-    zone=null;page=0;search.value='';suena('tocar');dialog.showModal();render();back.focus();
+    zone=null;page=0;search.value='';sound('cosmos');dialog.showModal();render();back.focus();
   },get visible(){return dialog.open}};
 })();

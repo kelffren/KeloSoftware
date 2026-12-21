@@ -19,6 +19,7 @@ with sync_playwright() as pw:
         assert page.evaluate("""[...document.querySelectorAll('.galaxia')].every(b=>{
             const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&b.scrollWidth<=b.clientWidth+1})""")
         page.locator('.galaxia').first.tap()
+        page.wait_for_function("sfxCache.sinapsis && sfxCache.sinapsis.currentTime > 0")
         first = page.inner_text('.astro strong >> nth=0')
         page.tap('#u-pagina button:last-child')
         assert first!=page.inner_text('.astro strong >> nth=0')
@@ -29,9 +30,12 @@ with sync_playwright() as pw:
         assert not page.is_visible('#universo')
         page.tap('#entrenar')
         assert page.is_visible('#hoja-reto')
+        page.evaluate("localStorage.setItem(SONIDO_CLAVE,'no')")
         page.reload()
         page.dispatch_event('#mapa','wheel',{'deltaY':3200})
         assert page.is_visible('#universo')
+        page.locator('.galaxia').first.tap()
+        assert page.evaluate("!sonidoOn && !sfxCache.sinapsis && !sfxCache.cosmos")
         page.tap('#u-salir')
         assert not page.is_visible('#universo')
         # Ampliación sólo en la respuesta de prueba. No modifica el mazo del usuario.
