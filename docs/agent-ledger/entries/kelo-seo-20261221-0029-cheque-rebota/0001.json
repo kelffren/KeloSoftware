@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261221-0029-cheque-rebota",
+  "agent": "muse",
+  "branch": "seo/cheque-rebota",
+  "seq": 1,
+  "time": "2026-12-21T00:36:11.137942-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si tu cheque del trabajo rebota",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
