@@ -198,3 +198,6 @@ PR #803. Probar si ofrecer una invitación al terminar la práctica aumenta el p
 
 ## 2026-12-21 UTC · Codex · Universo del Árbol
 [PR #810](https://github.com/kelffren/KeloSoftware/pull/810) · 3dfcf582. Implementado en rama. Explorar seis galaxias y regresar a la práctica gratuita puede favorecer el descubrimiento de vocabulario y el retorno a Academy. Medir la proporción de visitas que acaban en práctica antes de extender el catálogo. Sin servicios ni cobros nuevos. Riesgo de carga gráfica móvil mitigado con fondo en caché y movimiento reducido. Prueba sintética con 3.000 entradas, catálogo real de 721.
+
+## 2026-12-21 UTC · Codex · Pulsos del Universo
+[PR #811](https://github.com/kelffren/KeloSoftware/pull/811) · 9c565122. Implementado y probado. El recorrido gratuito usa audio de KELO sin servicios de pago para orientar la atención hacia las palabras al entrar en cada tema. Medir la proporción de entradas que llevan a una práctica. El posible cansancio visual o auditivo se mitiga respetando silencio y movimiento reducido.

@@ -1,0 +1,60 @@
+{
+  "task": "20261221-codex-sinapsis-34cc",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/sinapsis-34cc",
+  "base": "c51ca1b3e2397dfa112a3f31d5842b848b796b35",
+  "summary": "Pulsos y sonido de entrada a las galaxias del Árbol",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/arbol-palabras/arbol.css",
+    "site/arbol-palabras/index.html",
+    "site/arbol-palabras/sinapsis.m4a",
+    "site/arbol-palabras/sinapsis.ogg",
+    "site/arbol-palabras/universo.js",
+    "tests/arbol-universo-browser.py",
+    "docs/agent-ledger/entries/20261221-codex-sinapsis-34cc/"
+  ],
+  "changes": [
+    "PR #811 · 9c565122 · onda de activación y audio de las galaxias"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/arbol.test.mjs",
+      "result": "PASS",
+      "evidence": "96 ok"
+    },
+    {
+      "command": "python tests/arbol-universo-browser.py",
+      "result": "PASS",
+      "evidence": "Chromium y WebKit con sonido y silencio, 721 y 3000 simuladas"
+    },
+    {
+      "command": "KELO_TEST_URL=http://127.0.0.1:8898 python tests/arbol-oficina-browser.py",
+      "result": "PASS",
+      "evidence": "Chromium y WebKit"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "20261206-muse-academy-cinematic-english-05/0002"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs check c51ca1b3",
+      "result": "FAIL",
+      "evidence": "Misma entrada histórica"
+    }
+  ],
+  "blockers": [
+    "Ledger histórico inválido en main"
+  ],
+  "related": [],
+  "next": "Verificar producción y resolver registro histórico por separado",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-21T13:18:36.981Z",
+  "previous": "2961bcbacb8fff5deefa87308bde31c3351595b5b47a9ae6e82e0b6eb029beba"
+}
