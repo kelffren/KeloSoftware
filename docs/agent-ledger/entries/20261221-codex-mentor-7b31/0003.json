@@ -1,0 +1,59 @@
+{
+  "task": "20261221-codex-mentor-7b31",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/mentor-7b31",
+  "base": "f14bb6eace09393da6c8584fbef4f15602b5e618",
+  "summary": "Explicaciones según el ejercicio en el curso de inglés",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-cine.mjs",
+    "site/academy/ganar-mas-pistas.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ritmo.css",
+    "site/academy/index.html",
+    "tests/ganar-mas-30.test.mjs",
+    "tests/ganar-mas-cine.test.mjs",
+    "tests/ganar-mas-mentor.py",
+    "tests/ganar-mas-pistas.test.mjs",
+    "docs/agent-ledger/entries/20261221-codex-mentor-7b31/"
+  ],
+  "changes": [
+    "PR #812 · 987c1ceb · pistas y correcciones contextuales"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas*.test.mjs",
+      "result": "PASS",
+      "evidence": "163 ok"
+    },
+    {
+      "command": "python tests/ganar-mas-mentor.py",
+      "result": "PASS",
+      "evidence": "Chromium y WebKit, texto, repetición y respuesta"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "20261206-muse-academy-cinematic-english-05/0002"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs check f14bb6ea",
+      "result": "FAIL",
+      "evidence": "Misma entrada histórica"
+    }
+  ],
+  "blockers": [
+    "Ledger histórico inválido en main"
+  ],
+  "related": [],
+  "next": "Revisar el PR y resolver registro histórico por separado",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-21T13:36:04.371Z",
+  "previous": "57f40c93812edb07260f11218ddf4f0dfcfa421fd79dece6d6ee6b67a739a056"
+}
