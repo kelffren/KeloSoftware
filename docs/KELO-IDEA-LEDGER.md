@@ -192,3 +192,6 @@ PR #798, ba6ff565. Hipótesis de menos toques repetidos al abrir herramientas. M
 
 ## 2026-12-21 UTC · Codex · Del entrenamiento al duelo
 PR #803. Probar si ofrecer una invitación al terminar la práctica aumenta el porcentaje de jugadores que completan un duelo con otra persona. El indicador de ventaja y los impactos viven fuera de las palabras. Coste de 1,4 MB bajo demanda y decodificación local de música. Verificar mezcla en iPhone físico y revisar tiempo de carga con red móvil.
+
+## 2026-12-21 UTC · Codex · Word Rush y recuerdo diferido
+[PR #804](https://github.com/kelffren/KeloSoftware/pull/804) · 41c90a65 · implementado en rama. La edición gratuita reutiliza el mazo y audio propios. El jugador escucha, arma, usa y recupera una palabra, con otro intento programado en el navegador. Hipótesis de valor indirecto para Academy: practicar con recuperación puede facilitar el regreso voluntario. Medir aciertos sin error al volver y porcentaje de repasos completados al día siguiente antes de ampliar. Sin compras, tarifas ni servicios nuevos. Depende de almacenamiento local y audio. Borrar el navegador pierde la agenda y una ronda no demuestra retención a largo plazo.

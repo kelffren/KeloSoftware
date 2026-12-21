@@ -1,0 +1,64 @@
+{
+  "task": "20261221-codex-wordrush-dominio-827a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/wordrush-dominio-827a",
+  "base": "c6fd868bec51c94d03d4abac3fc6a2504fb0f216",
+  "summary": "Aprendizaje interactivo por etapas y recuerdo en Word Rush",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/word-rush/dominio.css",
+    "site/word-rush/dominio.js",
+    "site/word-rush/index.html",
+    "tests/word-rush-browser.py",
+    "tests/word-rush-dominio.py",
+    "docs/agent-ledger/entries/20261221-codex-wordrush-dominio-827a/"
+  ],
+  "changes": [
+    "PR #804 · 41c90a65 · taller y repaso probados en Chromium y WebKit"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/wordrush.test.mjs",
+      "result": "PASS",
+      "evidence": "59 checks"
+    },
+    {
+      "command": "python tests/word-rush-browser.py",
+      "result": "PASS",
+      "evidence": "46 PASS, TODO OK"
+    },
+    {
+      "command": "python tests/word-rush-dominio.py",
+      "result": "PASS",
+      "evidence": "Chromium, 721 palabras y sesión completa"
+    },
+    {
+      "command": "ENGINE=webkit python tests/word-rush-dominio.py",
+      "result": "PASS",
+      "evidence": "WebKit, 721 palabras y sesión completa"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Entrada histórica 20261206-muse-academy-cinematic-english-05/0002"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs check c6fd868b",
+      "result": "FAIL",
+      "evidence": "Misma entrada histórica"
+    }
+  ],
+  "blockers": [
+    "Ledger histórico inválido en main"
+  ],
+  "related": [],
+  "next": "Resolver entrada histórica en main y revisar PR #804",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-21T03:19:47.072Z",
+  "previous": "845dba145e5c8bc4869b946df624f33001655f237408027653d7ba6cf073317b"
+}
