@@ -294,7 +294,7 @@ body.nordico .opcion{background:linear-gradient(180deg,#18293f,#0d1828);border-c
 body.nordico .opcion.bien{color:#3a2604;background:linear-gradient(180deg,#ffe9a8,#f5c33c);border-color:#f0a818}
 body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
 </style>
-<link rel="stylesheet" href="arbol.css?v=universo1">
+<link rel="stylesheet" href="arbol.css?v=sinapsis1">
 </head>
 <body>
 <div id="mapa"><canvas id="lienzo" aria-label="Mapa del Árbol de Palabras. Arrastra para moverte, pellizca para acercar, toca una palabra para ver su maestría."></canvas><div id="ramas"></div></div>
@@ -1493,7 +1493,9 @@ function pintaMision(){const t=totales(),clave=t.enc+'|'+t.pts;
 /* cada acción del mapa suena con la familia oficial (verificable por red):
    tocar nodo clickNav · acierto correct_0..4 según combo · combo streak ·
    error suave wrong · encender coin · nivel levelUp · misión finish+dailyStreak */
-const SFX={encender:'../lingo/assets/sfx/coin.ogg',acierto:'../lingo/assets/sfx/correct_0.ogg',
+// sinapsis combina modalOpen y star_1, star_2 y star_3 de la biblioteca KELO.
+const SFX={sinapsis:'sinapsis.ogg',cosmos:'../lingo/assets/sfx/modalOpen.ogg',
+ regreso:'../lingo/assets/sfx/modalClose.ogg',paso:'../lingo/assets/sfx/select.ogg',encender:'../lingo/assets/sfx/coin.ogg',acierto:'../lingo/assets/sfx/correct_0.ogg',
  acierto1:'../lingo/assets/sfx/correct_1.ogg',acierto2:'../lingo/assets/sfx/correct_2.ogg',
  acierto3:'../lingo/assets/sfx/correct_3.ogg',acierto4:'../lingo/assets/sfx/correct_4.ogg',
  combo:'../lingo/assets/sfx/streak.ogg',error:'../lingo/assets/sfx/wrong.ogg',
@@ -1625,7 +1627,7 @@ addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#oficina').open)return;
   $('#ceremonia').classList.remove('ver')});
 const rotulos=new Map();
 </script>
-<script src="universo.js"></script>
+<script src="universo.js?v=sinapsis1"></script>
 <script src="oficina.js?v=universo1"></script>
 <script>
 /* --- arranque --- */

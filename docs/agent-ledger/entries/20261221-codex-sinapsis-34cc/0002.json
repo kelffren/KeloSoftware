@@ -1,0 +1,30 @@
+{
+  "task": "20261221-codex-sinapsis-34cc",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/sinapsis-34cc",
+  "base": "c51ca1b3e2397dfa112a3f31d5842b848b796b35",
+  "summary": "Pulsos y sonido de entrada a las galaxias del Árbol",
+  "paths": [
+    "site/arbol-palabras/arbol.css",
+    "site/arbol-palabras/index.html",
+    "site/arbol-palabras/sinapsis.m4a",
+    "site/arbol-palabras/sinapsis.ogg",
+    "site/arbol-palabras/universo.js",
+    "tests/arbol-universo-browser.py",
+    "docs/agent-ledger/entries/20261221-codex-sinapsis-34cc/"
+  ],
+  "changes": [
+    "Red ramificada con impulso, mezcla de cuatro efectos KELO, navegación y silencio verificados"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Publicar y verificar en producción",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-21T13:18:09.202Z",
+  "previous": "f6c660de6b97aa894689c38db0cb2bdc4ff8313877b03d765bb5043e096bb7b5"
+}

@@ -157,3 +157,11 @@ body .hoja.hoja .opcion{margin:11px 0}
 #u-nodos .astro{width:30%;max-width:142px}
 @media(max-width:354px){#u-nodos .astro{width:43%}}
 @media(max-height:480px){#u-nodos .galaxia small{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ #u-nodos .astro{animation:sinapsis .55s var(--delay) both}
+ @keyframes sinapsis{
+   0%{opacity:.72;box-shadow:0 0 0 transparent}
+   32%{opacity:1;box-shadow:0 0 19px var(--star),inset 0 0 12px var(--star);border-color:white}
+   100%{opacity:1}
+ }
+}

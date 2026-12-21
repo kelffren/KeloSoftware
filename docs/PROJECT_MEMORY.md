@@ -1,4 +1,7 @@
 # Memoria operativa KELO Software
+## 2026-12-21 UTC · Codex · Pulsos del Universo
+- Universo #810 en main c51ca1b3 verificado en Kelo Academy. PR #811, 9c565122 añade una onda luminosa entre palabras y audio de entrada, regreso y cambio de página. Mezcla de modalOpen y star_1 a star_3 de KELO.
+- 96 pruebas del árbol y recorridos de universo y oficina en Chromium y WebKit con reproducción y silencio persistente. Pendiente contrastar archivos en producción y resolver por separado la incidencia histórica de validación del registro.
 ## 2026-12-21 UTC · Codex · Universo de palabras
 - PR #810, 3dfcf582. Ampliación del Árbol para recorrer el vocabulario por temas al alejar la cámara. La selección regresa a la ficha existente sin cambiar el mazo o Word Rush.
 - 96 pruebas del árbol y recorrido móvil de universo y oficina en Chromium y WebKit. Se abrió la última ficha de 3.000 simuladas. Pendientes la revisión y el error histórico 20261206-muse-academy-cinematic-english-05/0002 en el registro.
