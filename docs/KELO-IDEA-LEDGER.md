@@ -186,3 +186,6 @@ El alumno puede abrir los retos desde Repaso sin esperar tareas vencidas. Se con
 
 ## 2026-12-21 UTC · Codex · Volver al árbol desde un trofeo
 PR #798 · e898ac0b. La oficina muestra qué palabras están cerca del próximo nivel y permite volver al mapa con un toque. Hipótesis pendiente de validar con el porcentaje de visitas a la oficina que terminan en práctica. Coste de dos imágenes locales y mantenimiento de interfaz. El progreso depende del navegador y se pierde al borrar sus datos. Pendiente revisión.
+
+## 2026-12-21 UTC · Codex · Botones de Inicio
+PR #798, ba6ff565. Hipótesis de menos toques repetidos al abrir herramientas. Medir segundos toques en el mismo botón antes de abrir el módulo. Coste local de CSS y animación sin dependencias. Respetar movimiento reducido y edición.

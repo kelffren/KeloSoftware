@@ -1,4 +1,6 @@
 # Memoria operativa KELO Software
+## 2026-12-21 UTC · Codex · Respuesta táctil de Inicio
+- PR #798, ba6ff565. Relieve de marfil, acciones de 44 px y animación al pulsar. Sin cambios en datos ni permisos. Probado en la vista demo aislada de Inicio con Chromium y WebKit. Validación global pendiente por el registro histórico 20261206-muse-academy-cinematic-english-05/0002.
 ## 2026-12-21 UTC · Codex · Oficina del Árbol de Palabras
 - PR #798, e898ac0b. Mapa con botones, práctica móvil y seis trofeos derivados del progreso oficial. Los saludos de raíz y la muestra quedan fuera de los premios.
 - Pasaron 96 comprobaciones del árbol, 3 del RPG y el recorrido móvil Chromium y WebKit. Pendientes la revisión y la publicación. La validación global falla en el registro histórico 20261206-muse-academy-cinematic-english-05/0002.

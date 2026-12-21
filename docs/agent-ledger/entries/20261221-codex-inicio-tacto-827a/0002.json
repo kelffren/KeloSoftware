@@ -1,0 +1,57 @@
+{
+  "task": "20261221-codex-inicio-tacto-827a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/arbol-oficina-827a",
+  "base": "36be9e4afb8a81a6c80e48605b1dbc1236805208",
+  "summary": "Interacción de Inicio conservando la estética y publicación con el Árbol en PR #798",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/dashboard/dashboard.css",
+    "site/dashboard/dashboard.js",
+    "site/index.html",
+    "docs/agent-ledger/entries/20261221-codex-inicio-tacto-827a/"
+  ],
+  "changes": [
+    "ba6ff565 Inicio en la PR #798. Pruebas funcionales superadas."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/dashboard-real.test.mjs tests/rpg-arbol.test.mjs",
+      "result": "PASS",
+      "evidence": "12 pass"
+    },
+    {
+      "command": "python /tmp/homeverify.py",
+      "result": "PASS",
+      "evidence": "Vista demo aislada Chromium 320 y WebKit 390, una acción y una animación por toque"
+    },
+    {
+      "command": "python tests/arbol-oficina-browser.py",
+      "result": "PASS",
+      "evidence": "Chromium y WebKit OK"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "20261206-muse-academy-cinematic-english-05/0002"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs check 36be9e4a",
+      "result": "FAIL",
+      "evidence": "20261206-muse-academy-cinematic-english-05/0002"
+    }
+  ],
+  "blockers": [
+    "Ledger histórico inválido en main"
+  ],
+  "related": [],
+  "next": "Verificar despliegue de main y reparar el registro histórico en su ámbito",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-21T02:09:04.734Z",
+  "previous": "b4d7a155110503ee692e04fd1a3529b66ea41ce1283d73fec82aa47fb35786ea"
+}
