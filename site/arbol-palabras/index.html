@@ -294,7 +294,7 @@ body.nordico .opcion{background:linear-gradient(180deg,#18293f,#0d1828);border-c
 body.nordico .opcion.bien{color:#3a2604;background:linear-gradient(180deg,#ffe9a8,#f5c33c);border-color:#f0a818}
 body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
 </style>
-<link rel="stylesheet" href="arbol.css">
+<link rel="stylesheet" href="arbol.css?v=universo1">
 </head>
 <body>
 <div id="mapa"><canvas id="lienzo" aria-label="Mapa del Árbol de Palabras. Arrastra para moverte, pellizca para acercar, toca una palabra para ver su maestría."></canvas><div id="ramas"></div></div>
@@ -327,7 +327,7 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   <button class="accion" id="compartir">Compartir</button>
   <button class="accion" id="opciones">Opciones</button>
 </div>
-<div id="zoom"><button aria-label="Acercar">+</button><button aria-label="Alejar">−</button></div>
+<div id="zoom"><button aria-label="Acercar">+</button><button aria-label="Alejar">−</button><button id="cosmos" aria-label="Universo de palabras" title="Universo de palabras">✧</button></div>
 <nav id="muelle" aria-label="Árbol de palabras">
   <button id="centrar"><i></i>Árbol</button>
   <button id="entrenar"><i></i>Practicar</button>
@@ -978,7 +978,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){fuego.ocul
 /* --- dibujo --- */
 let t0=performance.now();
 function dibuja(ahora){if(document.hidden){enPausa=true;return}
-  requestAnimationFrame(dibuja);ahoraF=ahora;
+  requestAnimationFrame(dibuja);if(window.universo?.visible){t0=ahora;return}ahoraF=ahora;
   const dt=Math.min(50,ahora-t0);t0=ahora;
   if(animCam){animCam.t+=dt/(animCam.d||750);const t=Math.min(1,animCam.t),e=animCam.suave?t*t*(3-2*t):1-Math.pow(1-t,3);
     cam.x=animCam.x0+(animCam.x1-animCam.x0)*e;cam.y=animCam.y0+(animCam.y1-animCam.y0)*e;
@@ -1380,6 +1380,7 @@ $('#mapa').addEventListener('pointermove',e=>{if(!punteros.has(e.pointerId))retu
     if(dist0>0)cam.z=Math.max(.07,Math.min(2.4,z0*d/dist0));movido=99}});
 function suelta(e){const eraTap=punteros.size===1&&inicio&&movido<9&&Date.now()-inicio.t<400;
   punteros.delete(e.pointerId);
+  if(!punteros.size&&movido>=99&&cam.z<=.18){window.universo?.open();return}
   if(eraTap&&inicio.n){elige(inicio.n);return}
   if(eraTap){const wx=(e.clientX-W/2)/cam.z+cam.x,wy=(e.clientY-H/2)/cam.z+cam.y;
     if(Math.hypot(wx-MED.x,wy-MED.y)<MED.r+14){const pr=progresoTotal();
@@ -1393,7 +1394,7 @@ function suelta(e){const eraTap=punteros.size===1&&inicio&&movido<9&&Date.now()-
 $('#mapa').addEventListener('pointerup',suelta);
 $('#mapa').addEventListener('pointercancel',e=>punteros.delete(e.pointerId));
 $('#mapa').addEventListener('wheel',e=>{e.preventDefault();animCam=null;
-  cam.z=Math.max(.07,Math.min(2.4,cam.z*Math.exp(-e.deltaY*.0012)))},{passive:false});
+  cam.z=Math.max(.07,Math.min(2.4,cam.z*Math.exp(-e.deltaY*.0012)));if(cam.z<=.18&&e.deltaY>0)window.universo?.open()},{passive:false});
 /* --- compartir: «que se pueda pasar» a quien quieras --- */
 function textoCompartir(){const pr=progresoTotal();
   return `Mi Árbol de Palabras: ${pr.enc}/721 encendidas · ${pr.pts.toLocaleString('es')} pts · ${pr.n9} en Nivel 9 🌳`}
@@ -1624,7 +1625,8 @@ addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#oficina').open)return;
   $('#ceremonia').classList.remove('ver')});
 const rotulos=new Map();
 </script>
-<script src="oficina.js"></script>
+<script src="universo.js"></script>
+<script src="oficina.js?v=universo1"></script>
 <script>
 /* --- arranque --- */
 carga();pintaMision();

@@ -1,0 +1,59 @@
+{
+  "task": "20261221-codex-universo-49bc",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/universo-49bc",
+  "base": "edb808bca2076aba0e50c014dcb81d256468abaa",
+  "summary": "Universo del Árbol y Word Rush",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/arbol-palabras/arbol.css",
+    "site/arbol-palabras/index.html",
+    "site/arbol-palabras/oficina.js",
+    "site/arbol-palabras/universo.js",
+    "tests/arbol-universo-browser.py",
+    "docs/agent-ledger/entries/20261221-codex-universo-49bc/"
+  ],
+  "changes": [
+    "PR #810, 3dfcf582. Universo integrado con ficha y práctica en rama"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/arbol.test.mjs",
+      "result": "PASS",
+      "evidence": "96 ok"
+    },
+    {
+      "command": "python tests/arbol-universo-browser.py",
+      "result": "PASS",
+      "evidence": "Chromium y WebKit 721 y 3000 simuladas"
+    },
+    {
+      "command": "KELO_TEST_URL=http://127.0.0.1:8898 python tests/arbol-oficina-browser.py",
+      "result": "PASS",
+      "evidence": "Chromium y WebKit"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "20261206-muse-academy-cinematic-english-05/0002"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs check edb808bc",
+      "result": "FAIL",
+      "evidence": "Misma entrada histórica"
+    }
+  ],
+  "blockers": [
+    "Ledger histórico inválido en main"
+  ],
+  "related": [],
+  "next": "Revisar PR y resolver registro histórico en main",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-21T12:52:41.386Z",
+  "previous": "e5d4d974ce089c485c1e5f676e38601179336bcefc47baf9707c4a9aa49ebe24"
+}

@@ -195,3 +195,6 @@ PR #803. Probar si ofrecer una invitación al terminar la práctica aumenta el p
 
 ## 2026-12-21 UTC · Codex · Word Rush y recuerdo diferido
 [PR #804](https://github.com/kelffren/KeloSoftware/pull/804) · 41c90a65 · implementado en rama. La edición gratuita reutiliza el mazo y audio propios. El jugador escucha, arma, usa y recupera una palabra, con otro intento programado en el navegador. Hipótesis de valor indirecto para Academy: practicar con recuperación puede facilitar el regreso voluntario. Medir aciertos sin error al volver y porcentaje de repasos completados al día siguiente antes de ampliar. Sin compras, tarifas ni servicios nuevos. Depende de almacenamiento local y audio. Borrar el navegador pierde la agenda y una ronda no demuestra retención a largo plazo.
+
+## 2026-12-21 UTC · Codex · Universo del Árbol
+[PR #810](https://github.com/kelffren/KeloSoftware/pull/810) · 3dfcf582. Implementado en rama. Explorar seis galaxias y regresar a la práctica gratuita puede favorecer el descubrimiento de vocabulario y el retorno a Academy. Medir la proporción de visitas que acaban en práctica antes de extender el catálogo. Sin servicios ni cobros nuevos. Riesgo de carga gráfica móvil mitigado con fondo en caché y movimiento reducido. Prueba sintética con 3.000 entradas, catálogo real de 721.
