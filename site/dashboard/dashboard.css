@@ -224,3 +224,59 @@ body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) #homeView>.kdash
 .kdash .correos-pill[aria-expanded="true"] .correos-chev{transform:translateY(20%) rotate(-135deg)}
 .kdash .kelo-panel[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.kdash .correos-chev{transition:none}}
+
+/* Inicio · relieve de marfil y respuesta al pulsar. El editor conserva su arrastre. */
+.kdash :is(.sec-link,.bell,.kd,.entrar,.pill){
+  min-height:44px;
+  min-width:44px;
+  touch-action:manipulation;
+}
+.kdash .sec-link{
+  padding:0 14px;
+  background:linear-gradient(#fffdf9,#f8efe1);
+  border:1px solid #ddcdb7;
+  border-radius:16px;
+  color:#174786;
+  font:650 clamp(13px,3.2vw,16px) system-ui,sans-serif;
+  box-shadow:0 3px #dac7ac,0 5px 10px #67430f12;
+}
+.kdash .sec-link[aria-pressed=true],.kdash .entrar{
+  background:linear-gradient(#2676ff,#0a54dc);
+  border:1px solid #4384ff;
+  box-shadow:inset 0 1px #ffffff69,0 4px #073f9c,0 7px 16px #105dec35;
+  color:white;
+}
+.kdash .entrar{border-radius:14px;font-size:clamp(14px,3vw,18px)}
+.kdash .tools:not(.is-editing) .tool .tile{
+  background:linear-gradient(158deg,#fffdf8 3%,#fbf4e8 56%,#efe2ce);
+  border:1px solid #e3d4bc;
+  box-shadow:inset 0 2px 2px #fff,0 4px #dac6a8,0 7px 12px #79532621;
+}
+.kdash :is(button,a):focus-visible{outline:3px solid #1264d9;outline-offset:4px}
+.kdash .tools:not(.is-editing) .tool:active .tile,.kdash .sec-link:active{
+  box-shadow:inset 0 2px 5px #83551d21,0 1px #c9b595;
+  background:#f6ebd9;
+}
+.kdash .entrar:active{box-shadow:0 1px #073f9c;background:#094fc5}
+@media(prefers-reduced-motion:no-preference){
+  .kdash :is(.entrar,.sec-link,.pill,.rose-card),.kdash .tools:not(.is-editing) .tile{
+    transition:translate .18s cubic-bezier(.2,.85,.34,1.5),box-shadow .16s ease;
+  }
+  .kdash :is(.entrar,.sec-link,.pill,.rose-card):active,.kdash .tools:not(.is-editing) .tool:active .tile{
+    translate:0 3px;
+    transition-duration:55ms;
+  }
+  .kdash .entrar img{transition:translate .2s ease}
+  .kdash .entrar:is(:active,:focus-visible) img{translate:4px 0}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .kdash .tools:not(.is-editing) .tool:hover:not(:active) .tile,
+  .kdash :is(.entrar,.sec-link,.pill):hover:not(:active){translate:0 -2px}
+}
+@media(prefers-reduced-motion:reduce){
+  .kdash .tools.is-editing .tool .tile{animation:none}
+  .kdash button:active{transform:none}
+}
+/* Reservar el alto del botón sin cortar el borde inferior en teléfonos estrechos. */
+.kdash .oficina{min-height:156px}
+.kdash .tools .tool{text-decoration:none}

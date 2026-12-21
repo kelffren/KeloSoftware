@@ -491,6 +491,18 @@ if (typeof document !== 'undefined') {
     const params = new URLSearchParams(location.search);
     const demo = params.get('demo') === '1';
     wireActions(root, demo);
+    // Confirmar el toque sin retrasar la apertura ni interferir con el desplazamiento.
+    root.addEventListener('click', event => {
+      const control = event.target.closest('.tool, .entrar, .bell, .rose-card, .pill, .sec-link');
+      if (!control || control.closest('.is-editing') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const icon = control.querySelector('.tile img, .chat-ic, img') || control;
+      if (!icon.animate) return;
+      icon.animate([
+        { scale: '0.93' },
+        { scale: '1.065', offset: 0.46 },
+        { scale: '1' }
+      ], { duration: 280, easing: 'ease-out' });
+    }, true);
     montarDesplegableCorreos(root);
     if (demo) startDemo(params);
     else {
