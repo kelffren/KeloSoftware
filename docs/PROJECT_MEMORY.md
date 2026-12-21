@@ -1,4 +1,7 @@
 # Memoria operativa KELO Software
+## 2026-12-21 UTC · Codex · Universo de palabras
+- PR #810, 3dfcf582. Ampliación del Árbol para recorrer el vocabulario por temas al alejar la cámara. La selección regresa a la ficha existente sin cambiar el mazo o Word Rush.
+- 96 pruebas del árbol y recorrido móvil de universo y oficina en Chromium y WebKit. Se abrió la última ficha de 3.000 simuladas. Pendientes la revisión y el error histórico 20261206-muse-academy-cinematic-english-05/0002 en el registro.
 ## 2026-12-21 UTC · Codex · Word Rush
 - Rama de [PR #804](https://github.com/kelffren/KeloSoftware/pull/804), 41c90a65. Taller de escritura y prueba de memoria para ejercitar la palabra más allá de reconocerla. Los errores regresan antes del jefe. Las fichas repetidas se pueden intercambiar y deshacer. Agenda local de repaso a 1, 3 y 7 días.
 - Pasaron 59 comprobaciones estáticas, 46 de navegador y una ronda táctil de relationship en Chromium y WebKit con fallo, recuperación, límite de respuestas y repaso. Se verificó la recomposición de 721 palabras. El registro histórico de 20261206-muse-academy-cinematic-english-05/0002 bloquea verify y check. Pendiente resolver ese registro y revisar el PR antes de integrar.
