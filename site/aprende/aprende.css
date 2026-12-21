@@ -715,3 +715,11 @@ footer{line-height:1.6}
    antes de llegar a las tarjetas; solo CSS. */
 .intro{line-height:1.65}
 @media(prefers-reduced-motion:reduce){.intro{transition:none}}
+
+/* Pasada de diseno 60 (2026-12-20): las burbujas
+   del dialogo (.dialogo .burbuja) respiran con
+   interlineado comodo 1.55, como los dialogos de
+   guia de BBC Learning English: la conversacion
+   se sigue sin esfuerzo en el telefono; solo CSS. */
+.dialogo .burbuja{line-height:1.55}
+@media(prefers-reduced-motion:reduce){.dialogo .burbuja{transition:none}}
