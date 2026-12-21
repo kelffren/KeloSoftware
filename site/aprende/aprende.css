@@ -776,3 +776,12 @@ footer{line-height:1.6}
    propia y no quedan pegados al texto; solo CSS. */
 .frase .acciones{margin-top:.65rem}
 @media(prefers-reduced-motion:reduce){.frase .acciones{transition:none}}
+
+/* Pasada de diseno 67 (2026-12-21): el titulo de
+   cada prueba jugable (.juego h3) se lee con
+   interlineado comodo 1.35, como los titulos de
+   tarjeta de BBC Learning English: un titulo en
+   dos lineas ya no se aprieta contra si mismo;
+   solo CSS. */
+.juego h3{line-height:1.35}
+@media(prefers-reduced-motion:reduce){.juego h3{transition:none}}
