@@ -1,0 +1,25 @@
+{
+  "task": "20261221-codex-universo-49bc",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/universo-49bc",
+  "base": "edb808bca2076aba0e50c014dcb81d256468abaa",
+  "summary": "Universo del Árbol y Word Rush",
+  "paths": [
+    "site/arbol-palabras/",
+    "site/word-rush/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Conectar vista de galaxias y probar navegación",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-21T12:47:06.217Z",
+  "previous": null
+}
