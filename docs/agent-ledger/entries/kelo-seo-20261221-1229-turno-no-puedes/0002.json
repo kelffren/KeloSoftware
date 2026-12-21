@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261221-1229-turno-no-puedes",
+  "agent": "muse",
+  "branch": "seo/turno-no-puedes",
+  "seq": 2,
+  "time": "2026-12-21T12:32:34.689516-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion turno fuera de tu disponibilidad enlazada hub/blog/sitemap/llms/feed + diseno 65 (descripcion de cada prueba con interlineado comodo)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-ponen-un-turno-que-no-puedes-trabajar/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}
