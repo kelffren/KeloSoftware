@@ -1,0 +1,29 @@
+{
+  "task": "20261221-codex-minutos-118a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/minutos-118a",
+  "base": "ff35394c6c419ffa5f775675eb68f0e560d1ee23",
+  "summary": "Tiempo de Academy, saldo, canje y control en CRM",
+  "paths": [
+    "site/academy/",
+    "site/dashboard/",
+    "site/app.js",
+    "site/index.html",
+    "site/core/",
+    "supabase/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Conectar contador, pases y aprobaciones",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-21T18:55:51.494Z",
+  "previous": null
+}
