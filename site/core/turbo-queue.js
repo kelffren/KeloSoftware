@@ -59,7 +59,8 @@ export function clearUncertain() {
 export async function noteUncertain({ scope, key, reason } = {}) {
   if (!scope || !key) return null;
   const rows = store().read();
-  if (rows.some(row => row.id === String(key) && row.scope === scope)) return rows.find(row => row.id === String(key));
+  const existing = rows.find(row => row.id === String(key) && row.scope === String(scope));
+  if (existing) return existing;
   const row = { id: String(key), scope: String(scope), reason: redact(reason), at: Date.now(), state: 'needs_reconcile' };
   rows.push(row);
   store().write(rows.slice(-50));
@@ -78,7 +79,8 @@ export function createOperationQueue({ now = Date.now, random = Math.random } = 
   return {
     enqueue(job) {
       if (!job?.id || !job.scope) throw Error('Operación incompleta');
-      if (rows.some(row => row.id === job.id)) return rows.find(row => row.id === job.id);
+      const existing = rows.find(row => row.id === String(job.id) && row.scope === String(job.scope));
+      if (existing) return existing;
       const row = {
         id: String(job.id),
         scope: String(job.scope),
@@ -98,7 +100,14 @@ export function createOperationQueue({ now = Date.now, random = Math.random } = 
       }
     },
     async pump(run, { online = true } = {}) {
-      if (running || !online) return;
+      if (running) return;
+      const time = now();
+      for (const row of rows) {
+        if (row.state === 'pending' && row.expiresAt && row.expiresAt <= time) {
+          row.state = row.attempts ? 'needs_reconcile' : 'cancelled';
+        }
+      }
+      if (!online) return;
       running = true;
       try {
         const next = rows
