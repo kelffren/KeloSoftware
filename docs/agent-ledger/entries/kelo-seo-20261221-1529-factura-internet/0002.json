@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261221-1529-factura-internet",
+  "agent": "muse",
+  "branch": "seo/factura-internet",
+  "seq": 2,
+  "time": "2026-12-21T15:32:40.382035-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion factura de internet cobrada de mas enlazada hub/blog/sitemap/llms/feed + diseno 66 (pie de tarjeta de frase con aire propio)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-cobran-de-mas-en-la-factura-de-internet/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}

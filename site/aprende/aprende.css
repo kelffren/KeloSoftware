@@ -767,3 +767,12 @@ footer{line-height:1.6}
    titulo; solo CSS. */
 .juego .que{line-height:1.5}
 @media(prefers-reduced-motion:reduce){.juego .que{transition:none}}
+
+/* Pasada de diseno 66 (2026-12-21): el pie de cada
+   tarjeta de frase (.frase .acciones) se separa de
+   la traduccion con aire propio (margen superior),
+   como las tarjetas de frase de SpanishDict: los
+   botones Escuchar/Copiar se leen como una fila
+   propia y no quedan pegados al texto; solo CSS. */
+.frase .acciones{margin-top:.65rem}
+@media(prefers-reduced-motion:reduce){.frase .acciones{transition:none}}
