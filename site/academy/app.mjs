@@ -104,10 +104,10 @@ for(const [value,label,iconName,sub] of TOOLS){
   const copy=el('span',undefined,'menu-copy');copy.append(el('strong',label),el('span',sub));
   b.append(icon(iconName,18),copy);menuTools.append(b);
 }
-const callLink=el('a',undefined,'menu-item');callLink.href='./conversation/?from=academy';
+const callLink=el('a',undefined,'menu-item');callLink.href='./?view=call';
 const callCopy=el('span',undefined,'menu-copy');callCopy.append(el('strong','KELO Call'),el('span','Conversación, en prueba'));
 callLink.append(icon('messages-square',18),callCopy);menuTools.append(callLink);
-menu.append(menuHead,el('p','Modo invitado · tu progreso se guarda solo en este navegador; no guardes datos privados. Sin cuenta ni pago.','menu-note'),menuTools);
+menu.append(menuHead,el('p','Tu progreso se guarda en este navegador. Consulta tus minutos gratis y pases en la barra de tiempo.','menu-note'),menuTools);
 if(window.parent===window){const a=el('a','Volver a KELO','menu-back');a.href='../';menu.append(a)}else document.documentElement.classList.add('embedded');
 function openMenu(){menu.hidden=false;menuButton.setAttribute('aria-expanded','true');meBtn.setAttribute('aria-expanded','true');menu.classList.remove('kelo-motion-pop-in');requestAnimationFrame(()=>menu.classList.add('kelo-motion-pop-in'))}
 function closeMenu(){if(menu.hidden)return;menu.hidden=true;menuButton.setAttribute('aria-expanded','false');meBtn.setAttribute('aria-expanded','false')}
@@ -137,6 +137,7 @@ function show(name){
  view=name;active=null;closeMenu();try{if(SECTIONS.some(item=>item.id===name))sessionStorage.setItem('kelo.academy.view',name)}catch{}render();if(!wheelSync&&SECTIONS.some(item=>item.id===name))wheel.setActive(WHEEL_OF[name]||'discover',{animate:true,silent:true})}
 let disposeCinema;
 function clear(){
+ delete box.dataset.studying;
  if(box.querySelector('.hm1-phrase.is-speaking'))stopCourseVoice('home');
  gmTok++;
  if(box.querySelector('.gm-course,.gm30-player'))gmUiMod?.leaveCourseAudio();
@@ -217,7 +218,7 @@ function card(c){
 }
 function cards(list){const grid=el('div',undefined,'grid');for(const c of list)grid.append(card(c));return grid}
 
-function goCourse(c){if(c.id==='ganar')return openGanarMas();if(c.view)return show(c.view);visit(c.id);location.href=c.href}
+function goCourse(c){if(c.id==='call'){clear();mountGame('call',c.href,'KELO Call');return}if(c.id==='ganar')return openGanarMas();if(c.view)return show(c.view);visit(c.id);location.href=c.href}
 function discover(state){discoverScreen(box,{state,storage,goCourse,openGanarMas,onCourses:()=>show('courses'),onLibrary:()=>show('library'),onMine:()=>show('mycourses'),onTok:()=>show('tiktok'),onLingo:()=>show('lingo'),onWords:()=>show('wordrush')})}
 /* «Mis cursos»: inscripciones del estudiante (my-courses.mjs). Añadir/quitar nunca borra progreso. */
 const myEnrollments=()=>readEnrollments(storage);
@@ -228,7 +229,7 @@ function myCourses(state){myCoursesScreen(box,{storage,state,courses,openCourse,
 function openGanarMas(){const meta=readCourseMeta(storage);kept.delete('discover');kept.delete('courses');if(meta.startedAt==null){writeCourseMeta(storage,{...meta,introSeen:true,startedAt:Date.now()});enrollCourse(PAID_COURSE.id,'free')}clear();view='discover';markNav();wheel.setActive('discover',{animate:true,silent:true});visit('ganar');const t=gmTok;gmUi().then(m=>{if(t!==gmTok)return;m.ganarMasScreen(box,{state:store.get(),storage,courses,openLesson,onBack:()=>show('discover'),onOpenDay:openGanarMasDay});top()})}
 /* Un día de la ruta seria de 30 días (ganar-mas-player.mjs). El dispose del reproductor vive en disposeCinema:
  * clear() lo apaga (micrófono, temporizadores y reconocimiento) al salir, como con el cine. */
-function openGanarMasDay(dayN,mode='day'){clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});
+function openGanarMasDay(dayN,mode='day'){clear();box.dataset.studying='true';view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});
  /* Todos los días: primero la pantalla Paso 2 pro (muestra Día 2 aprobada 2026-12-15, extendida a 2–30); «Seguir la lección» entra al reproductor real. */
  visit('ganar');const t=gmTok;
  Promise.all([gmUi(),gmPlayer()]).then(([ui,pl])=>{if(t!==gmTok)return;
@@ -426,6 +427,7 @@ function preloadGame(id,src,title,extra=''){
 function render(){
  const state=store.get(), stats=learningStats(state,courses);paintMe(stats);markNav();
  clear();
+ if(['lingo','tutor','media'].includes(view))box.dataset.studying='true';
  if(KEEP.has(view)&&showKept(view))return;
  if(view==='lingo'){scroller.classList.add('knw-fill');lingoScreen(box,storage);}
  else if(view==='tiktok')keloTok();
@@ -523,7 +525,7 @@ function renderText(body,parent){
 function openLesson(c,l,dir,reading=false){
  captureList();
  enrollCourse(c.id,'started');
- clear();const k=lessonKey(c,l);persist({...store.get(),last:k});active=k;
+ clear();box.dataset.studying="true";const k=lessonKey(c,l);persist({...store.get(),last:k});active=k;
  box.append(back('Temario',()=>openCourse(c)));
  const pilot=c.id==='ai-basics'&&l.id==='lesson-7';
  if(pilot&&!reading){
@@ -566,7 +568,8 @@ function openLesson(c,l,dir,reading=false){
 
 /* Primera pintura al momento, con el material de este archivo. El catálogo grande llega después y solo refresca la pantalla de cursos. */
 courses=validateCatalog(original);
-if(requestedView==='ganar-mas')openGanarMas();
+if(requestedView==='call')mountGame('call','./conversation/?from=academy','KELO Call');
+else if(requestedView==='ganar-mas')openGanarMas();
 else render();
 lockTabs(false);
 /* Llamada de Kelffren (Rozum): automatica max. 1/dia, solo si no hay plan de hoy y el ajuste lo permite. */

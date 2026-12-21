@@ -339,7 +339,7 @@ export function coursesScreen(box,{courses,state,openLesson,openGanarMas}){
   more.append(el('h2','Más para practicar'));
   const links=[
     ['Ciudadanía','128 preguntas','./ciudadania/','at-liberty'],
-    ['KELO Call','Simula una llamada','./conversation/?from=academy','at-call'],
+    ['KELO Call','Simula una llamada','./?view=call','at-call'],
     ['Árbol de conocimiento','Tu vocabulario','../arbol-palabras/','at-tree']
   ].map(([title,sub,href,style])=>{
     const a=el('a',undefined,'at-art '+style);a.href=href;
