@@ -740,3 +740,12 @@ footer{line-height:1.6}
    el titulo; solo CSS. */
 .migas{line-height:1.5}
 @media(prefers-reduced-motion:reduce){.migas{transition:none}}
+
+/* Pasada de diseno 63 (2026-12-21): la etiqueta de
+   sello de cada juego (.juego .sello) se lee con
+   interlineado comodo 1.4, como las etiquetas de
+   actividad de BBC Learning English: anuncia la
+   prueba de 45 segundos sin apretar contra el
+   titulo del juego; solo CSS. */
+.juego .sello{line-height:1.4}
+@media(prefers-reduced-motion:reduce){.juego .sello{transition:none}}
