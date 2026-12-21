@@ -723,3 +723,12 @@ footer{line-height:1.6}
    se sigue sin esfuerzo en el telefono; solo CSS. */
 .dialogo .burbuja{line-height:1.55}
 @media(prefers-reduced-motion:reduce){.dialogo .burbuja{transition:none}}
+
+/* Pasada de diseno 61 (2026-12-21): la respuesta
+   directa (.respuesta) respira con interlineado
+   comodo 1.65, como los resumenes de guia de
+   BBC Learning English: es el parrafo que Google
+   y la IA citan, y ahora se lee de un vistazo
+   en el telefono; solo CSS. */
+.respuesta{line-height:1.65}
+@media(prefers-reduced-motion:reduce){.respuesta{transition:none}}
