@@ -1,0 +1,24 @@
+{
+  "task": "20261221-codex-mentor-7b31",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/mentor-7b31",
+  "base": "f14bb6eace09393da6c8584fbef4f15602b5e618",
+  "summary": "Explicaciones según el ejercicio en el curso de inglés",
+  "paths": [
+    "site/academy/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Revisar guiones y voz del mentor",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-21T13:28:51.736Z",
+  "previous": null
+}
