@@ -294,13 +294,14 @@ body.nordico .opcion{background:linear-gradient(180deg,#18293f,#0d1828);border-c
 body.nordico .opcion.bien{color:#3a2604;background:linear-gradient(180deg,#ffe9a8,#f5c33c);border-color:#f0a818}
 body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
 </style>
+<link rel="stylesheet" href="arbol.css">
 </head>
 <body>
-<canvas id="lienzo" aria-label="Mapa del Árbol de Palabras. Arrastra para moverte, pellizca para acercar, toca una palabra para ver su maestría."></canvas>
+<div id="mapa"><canvas id="lienzo" aria-label="Mapa del Árbol de Palabras. Arrastra para moverte, pellizca para acercar, toca una palabra para ver su maestría."></canvas><div id="ramas"></div></div>
 <div class="greca arriba"></div><div class="greca abajo"></div>
 <header id="placa">
   <a class="boton-piedra" href="../academy/" aria-label="Volver a KELO Academy">‹</a>
-  <h1>ÁRBOL DE PALABRAS</h1>
+  <h1>Árbol de palabras</h1>
   <button class="boton-piedra" id="brujula" aria-label="Brújula: volver a la raíz del árbol">✦</button>
 </header>
 <div id="contador">Cargando tu árbol…</div>
@@ -326,8 +327,28 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
   <button class="accion" id="compartir">Compartir</button>
   <button class="accion" id="opciones">Opciones</button>
 </div>
+<div id="zoom"><button aria-label="Acercar">+</button><button aria-label="Alejar">−</button></div>
+<nav id="muelle" aria-label="Árbol de palabras">
+  <button id="centrar"><i></i>Árbol</button>
+  <button id="entrenar"><i></i>Practicar</button>
+  <button id="premios"><i></i>Trofeos</button>
+</nav>
+<dialog id="oficina" aria-labelledby="sala">
+  <div class="cabina"><button aria-label="Volver al árbol" id="volver">‹</button><h2 id="sala">Mi oficina</h2></div>
+  <div class="panorama"></div>
+  <div id="totales"></div>
+  <div class="coleccion">
+    <h3>Mis trofeos</h3>
+    <div id="vitrina"></div>
+    <p id="meta" aria-live="polite"></p>
+    <h3>Maestría</h3>
+    <div id="grupos"><button id="cerca">Por subir</button><button id="maestras">Dominadas</button></div>
+    <div id="lista"></div>
+    <div id="novedades"></div>
+  </div>
+</dialog>
 <section id="ficha" aria-live="polite">
-  <div class="f-top">
+  <button id="ampliar" aria-expanded="false">Detalles</button><div class="f-top">
     <div id="f-medallon" aria-hidden="true"><span id="f-med-letra">G</span><span id="f-med-nivel">7</span></div>
     <div class="datos">
       <div id="f-palabra-fila"><span id="f-palabra">GOOD</span><button id="altavoz" aria-label="Escuchar la palabra en inglés">🔊</button></div>
@@ -341,11 +362,11 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
 </section>
 <div class="hoja" id="hoja-reto" role="dialog" aria-modal="true" aria-labelledby="reto-titulo">
   <div class="caja">
-    <h2 id="reto-titulo">Practicar</h2>
+    <h2 id="reto-titulo" lang="en" tabindex="-1">Practicar</h2>
     <div id="reto-combo" aria-live="polite"></div>
     <p id="reto-pregunta"></p>
     <div id="reto-opciones"></div>
-    <p id="reto-explica"></p>
+    <p id="reto-explica" aria-live="polite"></p>
     <button id="reto-siguiente" type="button" style="display:none"></button>
     <button class="cerrar" id="reto-cerrar">Volver al árbol</button>
   </div>
@@ -375,8 +396,8 @@ body.nordico #pasar-oleada{background:rgba(6,12,22,.9);border-color:#e0a83a}
 <div class="hoja" id="hoja-buscar" role="dialog" aria-modal="true" aria-labelledby="buscar-titulo">
   <div class="caja">
     <h2 id="buscar-titulo">Buscar en tu árbol</h2>
-    <p id="zonas-resumen"></p>
-    <div id="zonas"></div>
+    <details><summary>Explorar por zonas</summary><p id="zonas-resumen"></p>
+    <div id="zonas"></div></details>
     <input id="buscar-input" type="search" placeholder="Escribe una palabra en inglés o español…" aria-label="Buscar palabra">
     <div id="buscar-filtros">
       <button type="button" data-f="todas" class="bfiltro activa">Todas</button>
@@ -481,7 +502,7 @@ function ajusta(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight
   lienzo.width=W*DPR;lienzo.height=H*DPR;lienzo.style.width=W+'px';lienzo.style.height=H+'px'}
 addEventListener('resize',ajusta);ajusta();
 function aPantalla(n){return[(n.x-cam.x)*cam.z+W/2,(n.y-cam.y)*cam.z+H/2]}
-function vuelaA(x,y,z){animCam={x0:cam.x,y0:cam.y,z0:cam.z,x1:x,y1:y,z1:z,t:0}}
+function vuelaA(x,y,z){if(reducidoMov){animCam=null;Object.assign(cam,{x,y,z});return}animCam={x0:cam.x,y0:cam.y,z0:cam.z,x1:x,y1:y,z1:z,t:0}}
 function vistaRaiz(){vuelaA(0,-40,Math.min(W/1280,H/1420))}
 function vistaCompleta(){vuelaA(0,0,Math.min(W,H)/3950)}
 cam.z=Math.min(W/1280,H/1420);
@@ -1043,6 +1064,13 @@ function dibuja(ahora){if(document.hidden){enPausa=true;return}
       ctx.beginPath();ctx.arc(x,y,3.8,0,6.284);ctx.fill()}}
   if(NORD)dibujaFuego(ahora,visible);
   /* nodos */
+  pintaRamas();
+  if(cam.z>.26){
+    for(const n of nodos)if(visible(n)&&!rotulos.has(n)){
+      ctx.fillStyle=vivo(n)?'#faba44':'#759bb3';
+      ctx.beginPath();ctx.arc(n.x,n.y,4/cam.z,0,Math.PI*2);ctx.fill()
+    }
+  }else{
   const verTexto=cam.z>0.16,alfaTexto=Math.max(0,Math.min(1,(cam.z-.16)/.14));
   for(const n of nodos){if(!visible(n))continue;const r=n.r,on=vivo(n);
     if(on&&cam.z>0.11){const halo=ctx.createRadialGradient(n.x,n.y,r*.4,n.x,n.y,r*2.05);
@@ -1094,6 +1122,7 @@ function dibuja(ahora){if(document.hidden){enPausa=true;return}
       ctx.fillText(String(n.nv),bx,by+1)}
     ctx.globalAlpha=1}
   dibujaMedallon(ahora);
+  }
   dibujaIgniciones(ahora);
   if(NORD)dibujaFuegoSobre(ahora,dt,visible);
   /* chispas y ondas */
@@ -1118,7 +1147,7 @@ function dibuja(ahora){if(document.hidden){enPausa=true;return}
 /* --- ficha --- */
 let seleccionada=null;
 function contador(){const t=progresoTotal();
-  $('#contador').textContent=`🌳 ${t.enc}/721 encendidas · ${t.n9} en Nivel 9 · ${t.pts.toLocaleString('es')} pts`;
+  $('#contador').textContent=`${t.enc}/721 palabras  ·  ${t.n9} ${t.n9===1?'dominada':'dominadas'}  ·  ${t.pts.toLocaleString('es')} pts`;
   $('#ejemplo').classList.toggle('ver',esMuestra);
   if(typeof pintaMision==='function')pintaMision()}
 /* panel premium: la barra se llena con corriente dorada y el % cuenta */
@@ -1139,7 +1168,7 @@ function animaDominio(n){const destino=n.p,desde=panelMostrado.clave===n.clave?p
 function muestraFicha(n){seleccionada=n;
   const ficha=$('#ficha'),apagado=n.p<=0;
   ficha.classList.toggle('apagado',apagado);
-  $('#f-palabra').textContent=n.word.toUpperCase();
+  $('#f-palabra').textContent=n.word;
   $('#f-med-letra').textContent=apagado?'🔒':n.word[0].toUpperCase();
   $('#f-med-nivel').textContent=n.nv;
   $('#f-significado').innerHTML=(n.meaning?n.meaning[0].toUpperCase()+n.meaning.slice(1):'')+
@@ -1241,8 +1270,8 @@ function siguienteCercana(n){ /* vecina apagada oficial más útil; si no, la pr
 function abreReto(n){if(!n)return;reto=n;registrarVista(reto.word,'Árbol');
   if(window.KeloAcademiaMetrics)KeloAcademiaMetrics.partidaIniciada('arbol');
   muestraFicha(reto);
-  $('#reto-titulo').textContent='Practicar · '+reto.word.toUpperCase()+(reto.oficial?'':' · raíz');
-  $('#reto-pregunta').innerHTML=`¿Qué significa <strong>${reto.word.toUpperCase()}</strong>? `+
+  $('#reto-titulo').textContent=reto.word;
+  $('#reto-pregunta').innerHTML=`¿Qué significa? `+
     `<button class="accion" id="reto-oir" type="button">🔊 Escuchar</button>`;
   $('#reto-explica').textContent='';$('#reto-siguiente').style.display='none';pintaCombo(false);
   const malas=[];while(malas.length<3){const c=OFICIALES[Math.random()*OFICIALES.length|0];
@@ -1251,7 +1280,7 @@ function abreReto(n){if(!n)return;reto=n;registrarVista(reto.word,'Árbol');
   const caja=$('#reto-opciones');caja.replaceChildren();
   for(const op of opciones){const b=document.createElement('button');b.className='opcion';b.textContent=op;
     b.onclick=()=>{if(b.disabled)return;
-      if(op===reto.meaning){b.classList.add('bien');
+      if(op===reto.meaning){b.classList.add('bien');lluviaEstrellas(b,document.body);
         if(window.KeloAcademiaMetrics)KeloAcademiaMetrics.partidaCompletada('arbol');
         for(const x of caja.children)x.disabled=true;
         comboSesion++;aciertosSesion++;comboSonido=comboSesion;pintaCombo(true);
@@ -1266,7 +1295,7 @@ function abreReto(n){if(!n)return;reto=n;registrarVista(reto.word,'Árbol');
           `${reto.word.toUpperCase()} = «${reto.meaning}». Nivel ${reto.nv} · ${reto.pts.toLocaleString('es')} pts`+
           (reto.oficial?` · ${enc}/721 encendidas.`:' · raíz de saludos.');
         const sig=$('#reto-siguiente');
-        if(siguienteReto){sig.textContent=`▶ Una más: ${siguienteReto.word.toUpperCase()} está al lado`;
+        if(siguienteReto){sig.textContent=`Una más: ${siguienteReto.word} →`;
           sig.style.display='block';sig.focus&&sig.focus()}
         else{sig.textContent='🌳 ¡721/721! Ver mi árbol';sig.style.display='block'}
         if(pendienteIgnicion){const pi=pendienteIgnicion;pendienteIgnicion=null;
@@ -1276,13 +1305,13 @@ function abreReto(n){if(!n)return;reto=n;registrarVista(reto.word,'Árbol');
         $('#reto-explica').textContent=
           `Casi. ${reto.word.toUpperCase()} significa «${reto.meaning}» y se dice «${reto.phonetic}». Escúchala y elige otra vez.`}};
     caja.append(b)}
-  $('#hoja-reto').classList.add('abierta');
+  $('#hoja-reto').classList.add('abierta');$('#hoja-reto .caja').scrollTop=0;$('#reto-titulo').focus({preventScroll:true});
   const oir=$('#reto-oir');if(oir)oir.onclick=()=>escucha(reto)}
 $('#practicar').onclick=()=>{if(seleccionada)abreReto(seleccionada)};
-$('#reto-siguiente').onclick=()=>{if(siguienteReto){vuelaA(siguienteReto.x,siguienteReto.y,Math.max(cam.z,Math.min(W/700,H/900)));
+$('#reto-siguiente').onclick=()=>{if(siguienteReto){enfoca(siguienteReto);
     abreReto(siguienteReto)}else{$('#hoja-reto').classList.remove('abierta');vistaCompleta()}};
 $('#reto-cerrar').onclick=()=>{$('#hoja-reto').classList.remove('abierta');
-  if(reto){vuelaA(reto.x,reto.y,Math.max(cam.z,Math.min(W/700,H/900)));ignicion(reto,'pulso')}};
+  if(reto){enfoca(reto);ignicion(reto,'pulso')}};
 window.KeloArbol.practica=()=>({combo:comboSesion,aciertos:aciertosSesion,actual:reto?reto.word:null,
   siguiente:siguienteReto?siguienteReto.word:null});
 /* --- opciones --- */
@@ -1333,15 +1362,15 @@ pintaRespaldo();
 $('#brujula').onclick=()=>{vistaRaiz();if(typeof suena==='function')suena('tocar')};
 $('#vista-completa').onclick=()=>{vistaCompleta();avisa('Tu territorio completo: 721 palabras');if(typeof suena==='function')suena('tocar')};
 $('#ultima').onclick=()=>{const n=nodos[indice.get(ultima)]||nodos[0];
-  vuelaA(n.x,n.y,Math.min(W/900,H/1050));muestraFicha(n)};
+  enfoca(n);muestraFicha(n)};
 /* --- arrastrar, pellizcar, tocar --- */
 const punteros=new Map();let inicio=null,dist0=0,z0=1,movido=0;
-lienzo.addEventListener('pointerdown',e=>{lienzo.setPointerCapture(e.pointerId);
+$('#mapa').addEventListener('pointerdown',e=>{$('#mapa').setPointerCapture(e.pointerId);
   punteros.set(e.pointerId,{x:e.clientX,y:e.clientY});animCam=null;
-  if(punteros.size===1){inicio={x:e.clientX,y:e.clientY,t:Date.now()};movido=0}
+  if(punteros.size===1){inicio={n:e.target.nodo,x:e.clientX,y:e.clientY,t:Date.now()};movido=0}
   if(punteros.size===2){const p=[...punteros.values()];
     dist0=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);z0=cam.z}});
-lienzo.addEventListener('pointermove',e=>{if(!punteros.has(e.pointerId))return;
+$('#mapa').addEventListener('pointermove',e=>{if(!punteros.has(e.pointerId))return;
   const antes=punteros.get(e.pointerId);
   punteros.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(punteros.size===1){const dx=e.clientX-antes.x,dy=e.clientY-antes.y;
@@ -1351,6 +1380,7 @@ lienzo.addEventListener('pointermove',e=>{if(!punteros.has(e.pointerId))return;
     if(dist0>0)cam.z=Math.max(.07,Math.min(2.4,z0*d/dist0));movido=99}});
 function suelta(e){const eraTap=punteros.size===1&&inicio&&movido<9&&Date.now()-inicio.t<400;
   punteros.delete(e.pointerId);
+  if(eraTap&&inicio.n){elige(inicio.n);return}
   if(eraTap){const wx=(e.clientX-W/2)/cam.z+cam.x,wy=(e.clientY-H/2)/cam.z+cam.y;
     if(Math.hypot(wx-MED.x,wy-MED.y)<MED.r+14){const pr=progresoTotal();
       avisa(`🌳 Tu progreso: ${pr.enc}/721 encendidas · ${pr.pts.toLocaleString('es')} pts · ${pr.n9} en Nivel 9`);
@@ -1358,11 +1388,11 @@ function suelta(e){const eraTap=punteros.size===1&&inicio&&movido<9&&Date.now()-
     let mejor=null,bd=1e12;
     for(const n of nodos){const dx=n.x-wx,dy=n.y-wy,d=dx*dx+dy*dy;
       if(d<bd){bd=d;mejor=n}}
-    if(mejor&&bd<Math.pow(Math.max(mejor.r+16,42/cam.z),2)){muestraFicha(mejor);if(typeof suena==='function')suena('tocar');
+    if(mejor&&bd<Math.pow(Math.max(mejor.r+16,42/cam.z),2)){muestraFicha(mejor);enfoca(mejor);if(typeof suena==='function')suena('tocar');
       if(mejor.p>0)ignicion(mejor,'pulso')}}}
-lienzo.addEventListener('pointerup',suelta);
-lienzo.addEventListener('pointercancel',e=>punteros.delete(e.pointerId));
-lienzo.addEventListener('wheel',e=>{e.preventDefault();animCam=null;
+$('#mapa').addEventListener('pointerup',suelta);
+$('#mapa').addEventListener('pointercancel',e=>punteros.delete(e.pointerId));
+$('#mapa').addEventListener('wheel',e=>{e.preventDefault();animCam=null;
   cam.z=Math.max(.07,Math.min(2.4,cam.z*Math.exp(-e.deltaY*.0012)))},{passive:false});
 /* --- compartir: «que se pueda pasar» a quien quieras --- */
 function textoCompartir(){const pr=progresoTotal();
@@ -1391,10 +1421,10 @@ function oleada(lista,conCamara){if(reducidoMov||!lista.length)return;
     const espera=conCamara?idx*1650:idx*130;
     fin=Math.max(fin,espera+(DUR_IGN[tipo]||1200));
     oleadaTimers.push(setTimeout(()=>{
-      if(conCamara)vuelaA(n.x,n.y,Math.min(W/900,H/1050));
+      if(conCamara)enfoca(n);
       ignicion(n,tipo)},espera))});
   oleadaTimers.push(setTimeout(finOleada,fin+500))}
-lienzo.addEventListener('pointerdown',()=>{if(oleadaTimers.length)pasarOleada()});
+$('#mapa').addEventListener('pointerdown',()=>{if(oleadaTimers.length)pasarOleada()});
 window.KeloArbol.compartir=compartir;
 window.KeloArbol.progreso=progresoTotal;
 window.KeloArbol.ignicion=(palabra,tipo)=>{const i=indice.get(String(palabra).toLowerCase());
@@ -1472,30 +1502,30 @@ const SONIDO_CLAVE='kelo-arbol-sonido';let sonidoOn=true,audioListo=false;const 
 try{sonidoOn=localStorage.getItem(SONIDO_CLAVE)!=='no'}catch(e){}
 addEventListener('pointerdown',()=>{audioListo=true},{once:true});
 function suena(tipo){if(!sonidoOn||!audioListo||!SFX[tipo])return;
-  try{const au=sfxCache[tipo]||(sfxCache[tipo]=new Audio(SFX[tipo]));
+  try{const au=sfxCache[tipo]||(sfxCache[tipo]=new Audio(document.createElement('audio').canPlayType('audio/ogg; codecs=vorbis')?SFX[tipo]:SFX[tipo].replace('.ogg','.m4a')));
     au.currentTime=0;au.volume=tipo==='tocar'?.5:.9;au.play().catch(()=>{})}catch(e){}}
 function pintaSonido(){$('#op-sonido').textContent=sonidoOn?'Sonido: sí 🔊':'Sonido: no 🔇'}
 $('#op-sonido').onclick=()=>{sonidoOn=!sonidoOn;audioListo=true;
   try{localStorage.setItem(SONIDO_CLAVE,sonidoOn?'si':'no')}catch(e){}pintaSonido();suena('tocar')};
 pintaSonido();
 /* ceremonia: jugo visual al subir de nivel / completar misión */
-let ceremoniaTimer=null;
+
 function ceremonia(titulo,detalle,chips){const kf=$('#m-kelffren');
   if(kf){kf.classList.remove('pose-celebra');void kf.offsetWidth;kf.classList.add('pose-celebra')}$('#c-titulo').textContent=titulo;$('#c-detalle').textContent=detalle;
   const caja=$('#c-chips');caja.replaceChildren();
   const lista=chips||[];
   lista.slice(0,12).forEach(n=>{const b=document.createElement('button');b.type='button';b.className='c-chip';
     b.textContent=n.word.toUpperCase();b.onclick=()=>{$('#ceremonia').classList.remove('ver');
-      muestraFicha(n);vuelaA(n.x,n.y,Math.min(W/900,H/1050));ignicion(n,'pulso');suena('tocar')};caja.append(b)});
+      muestraFicha(n);enfoca(n);ignicion(n,'pulso');suena('tocar')};caja.append(b)});
   if(lista.length>12){const mas=document.createElement('button');mas.type='button';mas.className='c-chip c-mas';
     mas.textContent='+'+(lista.length-12)+' más';mas.setAttribute('aria-label','Ver las '+(lista.length-12)+' palabras restantes en Buscar');
     mas.onclick=()=>{$('#ceremonia').classList.remove('ver');filtroBuscar='encendidas';
       document.querySelectorAll('.bfiltro').forEach(x=>x.classList.toggle('activa',x.dataset.f==='encendidas'));
       pintaZonas();pintaResultados();$('#hoja-buscar').classList.add('abierta');suena('tocar')};caja.append(mas)}
-  $('#ceremonia').classList.add('ver');clearTimeout(ceremoniaTimer);
-  ceremoniaTimer=setTimeout(()=>$('#ceremonia').classList.remove('ver'),5200)}
+  $('#ceremonia').classList.add('ver');
+  $('#premios').classList.add('nuevo');if(!$('.hoja.abierta'))avisa(titulo)}
 $('#c-seguir').onclick=()=>{$('#ceremonia').classList.remove('ver');suena('tocar');
-  if(misionNodo){muestraFicha(misionNodo);vuelaA(misionNodo.x,misionNodo.y,Math.min(W/900,H/1050))}};
+  if(misionNodo){muestraFicha(misionNodo);enfoca(misionNodo)}};
 window.KeloArbol.suena=suena;window.KeloArbol.ceremonia=ceremonia;window.KeloArbol.sfx=()=>Object.assign({},SFX);
 /* casi-logro: el motor. Palabra más cerca de subir + próximo hito de encendidas */
 const HITOS=[1,5,10,25,50,75,100,150,200,300,400,500,600,721];
@@ -1513,7 +1543,7 @@ function pintaCasi(){const casi=casiNivel();casiNodo=casi?casi.n:null;
     :hito-enc===1?(hito===1?'¡Enciende tu primera palabra!':`¡Te falta 1 palabra para ${hito} encendidas!`)
     :`Te faltan ${hito-enc} palabras para ${hito} encendidas (${enc}/721)`}
 $('#m-casi').onclick=()=>{if(!casiNodo)return;suena('tocar');muestraFicha(casiNodo);
-  vuelaA(casiNodo.x,casiNodo.y,Math.min(W/900,H/1050));ignicion(casiNodo,'pulso')};
+  enfoca(casiNodo);ignicion(casiNodo,'pulso')};
 /* misión del día + racha (clave NUEVA; kelo-arbol-v1 intacto):
    enciende 3 palabras nuevas hoy o suma +40 pts, lo que llegue antes. */
 const MISION_CLAVE='kelo-arbol-mision-v1';
@@ -1553,7 +1583,7 @@ window.KeloArbol.misionHoy=()=>{const g=cargaMisionDia(),h=hoyCruzado();return{d
 (function(){const kf=$('#m-kelffren');if(kf)kf.classList.add('pose-'+(new Date().getDate()%3))})();
 const pintaMisionBase=pintaMision;pintaMision=function(){pintaMisionBase();pintaCasi();pintaHoy()};
 $('#m-aqui').onclick=()=>{if(!misionNodo)return;muestraFicha(misionNodo);
-  vuelaA(misionNodo.x,misionNodo.y,Math.min(W/900,H/1050));abreReto(misionNodo)};
+  enfoca(misionNodo);abreReto(misionNodo)};
 window.KeloArbol.proxima=()=>misionNodo?misionNodo.word:null;
 
 /* buscar + zonas con propósito: qué zona te falta y dónde se juega */
@@ -1579,7 +1609,7 @@ function pintaResultados(){const q=$('#buscar-input').value.trim().toLowerCase()
     b.innerHTML=`<span class="b-pal">${n.word.toUpperCase()}</span><span class="b-sig">${n.meaning||''}</span>`+
       `<span class="b-est">${n.oficial?'':'raíz · '}${n.p?`Nv ${n.nv} · ${n.pts.toLocaleString('es')} pts`:'🔒 apagada'}</span>`;
     b.onclick=()=>{$('#hoja-buscar').classList.remove('abierta');muestraFicha(n);
-      vuelaA(n.x,n.y,Math.min(W/900,H/1050));if(n.p>0)ignicion(n,'pulso');suena('tocar')};
+      enfoca(n);if(n.p>0)ignicion(n,'pulso');suena('tocar')};
     caja.append(b)});
   if(lista.length>30)caja.insertAdjacentHTML('beforeend',`<p>…y ${lista.length-30} más: escribe para afinar.</p>`)}
 $('#buscar').onclick=()=>{pintaZonas();pintaResultados();$('#hoja-buscar').classList.add('abierta');
@@ -1589,9 +1619,13 @@ $('#buscar-input').addEventListener('input',pintaResultados);
 document.querySelectorAll('.bfiltro').forEach(b=>b.onclick=()=>{filtroBuscar=b.dataset.f;
   document.querySelectorAll('.bfiltro').forEach(x=>x.classList.toggle('activa',x===b));pintaResultados();suena('tocar')});
 window.KeloArbol.bandas=bandas;
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#oficina').open)return;
   document.querySelectorAll('.hoja.abierta').forEach(h=>h.classList.remove('abierta'));
   $('#ceremonia').classList.remove('ver')});
+const rotulos=new Map();
+</script>
+<script src="oficina.js"></script>
+<script>
 /* --- arranque --- */
 carga();pintaMision();
 muestraFicha((nodos[indice.get(ultima)]&&nodos[indice.get(ultima)].p>0)?nodos[indice.get(ultima)]:(misionNodo||nodos[indice.get('hello')]));
@@ -1613,10 +1647,10 @@ const destinoRpg=nodos[indice.get((paramsArranque.get('palabra')||'').toLowerCas
 if(destinoRpg){
   if(NORD)fuegoPrepara();
   muestraFicha(destinoRpg);
-  vuelaA(destinoRpg.x,destinoRpg.y,Math.min(W/900,H/1050));
+  enfoca(destinoRpg);
 }
 else if(NORD){fuegoPrepara();
-  if(reducidoMov){const f=encuadreFuego();cam.x=f.x;cam.y=f.y;cam.z=f.z}else iniciaIntro();
+  enfoca(seleccionada);
   if(nuevasVisita.length)setTimeout(avisoNuevas,1500)}
 else if(paramsArranque.get('ignicion')==='1'||paramsArranque.get('ceremonia')==='1'){
   vuelaA(0,-140,Math.min(W/820,H/1080));

@@ -1,0 +1,30 @@
+{
+  "task": "20261220-codex-arbol-oficina-827a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/arbol-oficina-827a",
+  "base": "4adf84706749202a5f65df341443ebad28a39672",
+  "summary": "Árbol de Palabras, navegación, práctica y trofeos",
+  "paths": [
+    "site/arbol-palabras/arbol.css",
+    "site/arbol-palabras/botones.webp",
+    "site/arbol-palabras/index.html",
+    "site/arbol-palabras/oficina.js",
+    "site/arbol-palabras/oficina.webp",
+    "tests/arbol-oficina-browser.py",
+    "docs/agent-ledger/entries/20261220-codex-arbol-oficina-827a/"
+  ],
+  "changes": [
+    "Botones de palabras y menú ilustrado, práctica y oficina de trofeos con maestría real. Chromium y WebKit móviles verificados."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Registrar pruebas y revisar PR #798",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-21T01:58:36.813Z",
+  "previous": "f619bda737b3152c95e23cbcac41778fbcff0d017f0a2d8bd19e2aac78a001b4"
+}

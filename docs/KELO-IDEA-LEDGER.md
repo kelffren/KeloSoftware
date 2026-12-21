@@ -183,3 +183,9 @@ El alumno puede abrir los retos desde Repaso sin esperar tareas vencidas. Se con
 ## 2026-12-20 UTC · Academy · Volver al episodio
 - Codex, PR #797, f2e3499a. El alumno de Inglés para la vida real puede continuar desde Inicio y Ruta, explorar las semanas por gesto y personalizar su presentación. Hipótesis de valor indirecto por retención. Medir retornos al paso pendiente, episodios completados y continuidad al día siete. Sin medición comercial todavía.
 - Se reutilizan ilustraciones y audio disponibles. Coste de mantenimiento de pantallas móviles. Riesgo de tapar la acción principal en ventanas pequeñas, cubierto por prueba a 320 y 390 px. El RPG de #796 requiere persistencia antes de prometer progreso duradero.
+
+## 2026-12-21 UTC · Codex · Volver al árbol desde un trofeo
+PR #798 · e898ac0b. La oficina muestra qué palabras están cerca del próximo nivel y permite volver al mapa con un toque. Hipótesis pendiente de validar con el porcentaje de visitas a la oficina que terminan en práctica. Coste de dos imágenes locales y mantenimiento de interfaz. El progreso depende del navegador y se pierde al borrar sus datos. Pendiente revisión.
+
+## 2026-12-21 UTC · Codex · Botones de Inicio
+PR #798, ba6ff565. Hipótesis de menos toques repetidos al abrir herramientas. Medir segundos toques en el mismo botón antes de abrir el módulo. Coste local de CSS y animación sin dependencias. Respetar movimiento reducido y edición.
