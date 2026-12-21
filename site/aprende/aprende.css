@@ -732,3 +732,11 @@ footer{line-height:1.6}
    en el telefono; solo CSS. */
 .respuesta{line-height:1.65}
 @media(prefers-reduced-motion:reduce){.respuesta{transition:none}}
+
+/* Pasada de diseno 62 (2026-12-21): las migas de
+   navegacion (.migas) se leen con interlineado
+   comodo 1.5, como las rutas de guia de BBC
+   Learning English: orientan sin apretar contra
+   el titulo; solo CSS. */
+.migas{line-height:1.5}
+@media(prefers-reduced-motion:reduce){.migas{transition:none}}
