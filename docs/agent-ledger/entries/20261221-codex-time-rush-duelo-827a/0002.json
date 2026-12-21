@@ -1,0 +1,35 @@
+{
+  "task": "20261221-codex-time-rush-duelo-827a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/time-rush-duelo-827a",
+  "base": "428e5511996fd8878d2cd82ac2a921248c370ac6",
+  "summary": "Time Rush combate, sonido, ventaja y contraataque sin superposición",
+  "paths": [
+    "site/academy/time-rush/audio.mjs",
+    "site/academy/time-rush/berserker.mjs",
+    "site/academy/time-rush/duel.css",
+    "site/academy/time-rush/duel.mjs",
+    "site/academy/time-rush/fx.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/sfx/five-armies.mp3",
+    "tests/academy-arena.py",
+    "tests/time-rush-duel-browser.py",
+    "docs/agent-ledger/entries/20261221-codex-time-rush-duelo-827a/"
+  ],
+  "changes": [
+    "Animación por HP, música de combate y acceso PvP privado, restauración de avisos y progreso. Pruebas de sala con dos clientes."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Registrar pruebas finales y revisar cambios",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-21T02:55:10.815Z",
+  "previous": "080e6322cd47ccda11fde28e9a32080dd3cd4d703d41c8431170c49718799224"
+}

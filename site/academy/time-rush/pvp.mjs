@@ -1,3 +1,4 @@
+import { bindFightAudio, duckFight, fightAudio, paintDuel } from './duel.mjs';
 // KELO Time Rush · PvP cliente (duelo 1 contra 1, sin registro)
 // ============================================================================
 // GUÍA RÁPIDA
@@ -219,7 +220,8 @@ const SFX_EXT = (() => { try { return new Audio().canPlayType('audio/ogg; codecs
 const sfxBufs = {};
 function sfxLoad(name) {
   if (!sfxBufs[name]) {
-    sfxBufs[name] = fetch(SFX_BASE + name + '.' + SFX_EXT + SFX_V)
+    const url = ['jab','impacto'].includes(name) ? './sfx/' + name + '.mp3' : SFX_BASE + name + '.' + SFX_EXT + SFX_V;
+    sfxBufs[name] = fetch(url)
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then((b) => { audioCtx ??= new (window.AudioContext || window.webkitAudioContext)(); return audioCtx.decodeAudioData(b); })
       .catch(() => null);
@@ -241,7 +243,7 @@ function sfxFile(name, vol = 0.6) {
 }
 // Precarga al primer toque: después cada efecto suena al instante.
 addEventListener('pointerdown', () => {
-  ['tap','correct_0','correct_1','correct_2','correct_3','correct_4','wrong','streak','finish','heartLost','unlock','xp']
+  ['jab','impacto','tap','correct_0','correct_1','correct_2','correct_3','correct_4','wrong','streak','finish','heartLost','unlock','xp']
     .forEach(sfxLoad);
 }, { once: true });
 const sndCorrect = () => sfxFile('correct_0', 0.8);
@@ -674,6 +676,7 @@ let pvpVoices = [];
 function pvpRefreshVoices() { try { const v = speechSynthesis.getVoices(); if (v.length) pvpVoices = v; } catch { /* sin voces: se sigue jugando */ } }
 try { pvpRefreshVoices(); speechSynthesis.addEventListener?.('voiceschanged', pvpRefreshVoices); } catch { /* idem */ }
 function speak(text, lang = 'en-US') {
+  duckFight();
   try {
     pvpRefreshVoices();
     const say = () => {
@@ -720,6 +723,7 @@ function readCorrectAloud(correctIndex) {
     const r = resolveReading(item, q.mode, libraryManifest);
     if (r.url) {
       const clip = new Audio(r.url);
+      duckFight();
       clip.play().catch(() => speak(r.text, r.lang === 'en' ? 'en-US' : 'es-US'));
     } else {
       speak(r.text, r.lang === 'en' ? 'en-US' : 'es-US');
@@ -785,6 +789,7 @@ function openOverlay() {
 }
 
 function closeOverlay() {
+  fightAudio(false, S.muted);
   if (S.berserkerHandle) { S.berserkerHandle.destroy(); S.berserkerHandle = null; }
   stopLoops();
   stopBlink();
@@ -817,7 +822,7 @@ function shell(inner, { coliseo = false } = {}) {
     ? `<div class="col-topbar">
       <span class="col-brand"><img src="./coliseo/placa-k.png" alt="" aria-hidden="true"><b>KELO RPG</b><span class="pvp-livedot" data-conn></span></span>
       <span class="col-topbtns">
-        <button type="button" class="col-iconbtn${S.muted ? ' is-muted' : ''}" data-act="mute" aria-label="${S.muted ? 'Activar sonidos' : 'Silenciar efectos'}" aria-pressed="${S.muted}"><img src="./coliseo/iconos/icono-altavoz.png" alt="" aria-hidden="true"></button>
+        <button type="button" class="col-iconbtn${S.muted ? ' is-muted' : ''}" data-act="mute" aria-label="${S.muted ? 'Activar sonidos' : 'Silenciar sonidos'}" aria-pressed="${S.muted}"><img src="./coliseo/iconos/icono-altavoz.png" alt="" aria-hidden="true"></button>
         <button type="button" class="col-iconbtn" data-act="settings" aria-label="Ajustes de experiencia" aria-expanded="false"><img src="./coliseo/iconos/icono-engranaje.png" alt="" aria-hidden="true"></button>
         <button type="button" class="col-iconbtn" data-act="close" aria-label="Cerrar"><img src="./coliseo/iconos/icono-x.png" alt="" aria-hidden="true"></button>
       </span>
@@ -826,7 +831,7 @@ function shell(inner, { coliseo = false } = {}) {
       <span class="pvp-brand">KELO <b>TIME RUSH</b> · PvP <span class="pvp-livedot" data-conn></span></span>
       <span>
         <button type="button" class="pvp-iconbtn" data-act="settings" aria-label="Ajustes de experiencia">⚙️</button>
-        <button type="button" class="pvp-iconbtn" data-act="mute" aria-label="${S.muted ? 'Activar sonidos' : 'Silenciar efectos'}">${S.muted ? '🔇' : '🔊'}</button>
+        <button type="button" class="pvp-iconbtn" data-act="mute" aria-label="${S.muted ? 'Activar sonidos' : 'Silenciar sonidos'}">${S.muted ? '🔇' : '🔊'}</button>
         <button type="button" class="pvp-iconbtn" data-act="close" aria-label="Cerrar">✕</button>
       </span>
     </div>`;
@@ -859,6 +864,9 @@ function show(html, screen, focusSel, opts) {
   }
   S.overlay.classList.toggle('in-berserker', screen === 'berserker');
   S.screen = screen;
+  delete S.overlay.dataset.edge;
+  S.overlay.classList.remove('duel-critical');
+  fightAudio(screen === 'battle' || screen === 'berserker', S.muted);
   // La batalla vive en una columna de 100dvh SIN scroll (ver pvp.css,
   // bloque «ARMONIZACIÓN»): el resto de pantallas sigue con scroll normal.
   // La fusión Berserker también es batalla a pantalla completa (orden
@@ -928,24 +936,24 @@ function screenHostForm() {
     </div>
     ${openSeries}${targetLine}
     <div class="col-modes" role="group" aria-label="Elige tu modo">
-      <button type="button" class="col-card col-card-rush" data-act="parejas" aria-label="TIME RUSH, 60 segundos. Une parejas y activa poderes.">
+      <button type="button" class="col-card col-card-rush" data-act="parejas" aria-label="TIME RUSH, práctica contra IA, 60 segundos. Une parejas y activa poderes.">
         <img class="col-card-art" src="./coliseo/reloj-alado.png" alt="" aria-hidden="true">
         <span class="col-card-body"><b>TIME RUSH</b>
         <span class="col-card-time">60 s</span>
-        <small>Une parejas y activa poderes.</small></span>
+        <small>Práctica · Une parejas y activa poderes.</small></span>
         <img class="col-card-play" src="./coliseo/iconos/icono-play.png" alt="" aria-hidden="true">
       </button>
-      <button type="button" class="col-card col-card-berserk" data-act="berserker" aria-label="BERSERKER, 90 segundos. 6 rondas, 6 retos distintos.">
+      <button type="button" class="col-card col-card-berserk" data-act="berserker" aria-label="BERSERKER, práctica contra IA, 90 segundos. 6 rondas, 6 retos distintos.">
         <img class="col-card-art" src="./coliseo/casco-berserker.png" alt="" aria-hidden="true">
         <span class="col-card-body"><b>BERSERKER</b>
         <span class="col-card-time">90 s</span>
-        <small>6 rondas, 6 retos distintos.</small></span>
+        <small>Práctica · 6 rondas, 6 retos distintos.</small></span>
         <img class="col-card-play" src="./coliseo/iconos/icono-play.png" alt="" aria-hidden="true">
       </button>
     </div>
     <button type="button" class="col-retar" data-act="coliseo-retar" aria-expanded="false" aria-controls="pvpClassic">
       <img src="./coliseo/iconos/icono-personas.png" alt="" aria-hidden="true">
-      <span>Retar a un amigo</span><span class="col-retar-chev" aria-hidden="true">›</span>
+      <span>Retar a un amigo · PvP 1 vs. 1</span><span class="col-retar-chev" aria-hidden="true">›</span>
     </button>
     <div class="col-links">
       <button type="button" class="col-link" data-act="coliseo-clasicos" aria-expanded="false" aria-controls="pvpClassic">Modos clásicos</button>
@@ -1474,7 +1482,8 @@ function screenBattle(view) {
       <div class="pvp-reactions" role="group" aria-label="Reacciones rápidas">
         ${['😤', '🔥', '👏', '😅'].map((e) => `<button type="button" class="pvp-react" data-act="react" data-emoji="${e}" aria-label="Reaccionar ${e}">${e}</button>`).join('')}
       </div>
-      <button type="button" class="pvp-btn ghost" data-act="leave">Abandonar partida</button>
+      <button type="button" class="duel-mute" data-act="mute" aria-label="${S.muted ? 'Activar sonidos' : 'Silenciar sonidos'}">${S.muted ? '🔇' : '🔊'}</button>
+      <button type="button" class="pvp-btn ghost" data-act="leave" aria-label="Abandonar partida">Salir</button>
     </div>
   </div>`, 'battle');
   S.feed = [];
@@ -1538,6 +1547,8 @@ function renderCombat(view) {
 function combatEventFx(ev, mine) {
   try {
     if (ev.type === 'COMBAT_HIT' || ev.type === 'COMBAT_CRITICAL' || ev.type === 'COMBAT_FINISHER') {
+      const heavy = ev.type !== 'COMBAT_HIT' || ev.damage >= 55;
+      sfxFile(heavy ? 'impacto' : 'jab', heavy ? .85 : .62);
       if (mine) { directorDo('myCorrect', { combo: ev.combo, points: ev.damage }); sndHit(ev.combo); pulseAvatar('rival'); }
       else { directorDo('rivalCorrect', { points: ev.damage }); sndThreat(); shakeMine(); flashVignette('hit'); }
       if (ev.impactType === 'clash') warEvent(mine ? '⚡ ¡CHOQUE GANADO! Bonus de daño' : '⚡ El rival ganó el Choque', mine ? 'good' : 'warn');
@@ -1631,6 +1642,7 @@ function updateHud(view) {
   // la escenografía tug-of-war de siempre.
   const myHp = view.combat ? view.combat.you.hp : Math.max(0, Math.round(1000 + diff / 2));
   const rivalHp = view.combat ? view.combat.rival.hp : Math.max(0, Math.round(1000 - diff / 2));
+  if (view.mode !== 'race') paintDuel(S.overlay, myHp, rivalHp, calmMode());
   set('[data-my-hp]', (el) => { el.textContent = `❤️ ${myHp}`; });
   set('[data-rival-hp]', (el) => { el.textContent = `${rivalHp} ❤️`; });
   // LA BARRA ÉPICA (fundador: «eso representa la batalla»): un haz de
@@ -2796,7 +2808,7 @@ function screenBerserker(mode = 'rounds') {
     <div class="pvp-stage pvp-fusion-stage" data-stage></div>
     <div class="pvp-fusion-names"><span class="ag-plate">${esc(myName).toUpperCase()}</span>
       <span class="ag-center"><b data-fusion-clock class="pvp-fusion-clock">${mode === 'pairs' ? '60' : '20'}</b><span class="ag-round" data-fusion-round>${mode === 'pairs' ? 'PAREJAS INFINITAS' : 'PAREJAS'}</span></span>
-      <span class="ag-plate rival">LA VECINA</span></div>
+      <span class="ag-plate rival" title="La Vecina · práctica contra IA">IA · VECINA</span></div>
     <div class="pvp-fusion-hud">
       <div class="pvp-hp" aria-hidden="true">
         <span class="pvp-hp-num"><img class="ag-heart" src="./arena/heart.jpg" alt="" aria-hidden="true"><b data-fusion-myhp>1000</b></span>
@@ -2816,6 +2828,7 @@ function screenBerserker(mode = 'rounds') {
       <div class="pvp-reactions" role="group" aria-label="Reacciones rápidas">
         ${['😤', '🔥', '👏', '😅'].map((e) => `<button type="button" class="pvp-react" data-act="fusion-react" data-emoji="${e}" aria-label="Reaccionar ${e}">${e}</button>`).join('')}
       </div>
+      <button type="button" class="duel-mute" data-act="mute" aria-label="${S.muted ? 'Activar sonidos' : 'Silenciar sonidos'}">${S.muted ? '🔇' : '🔊'}</button>
       <button type="button" class="pvp-btn ghost" data-act="fusion-exit">Salir</button>
     </div>
   </div>`, 'berserker');
@@ -2827,6 +2840,13 @@ function screenBerserker(mode = 'rounds') {
     const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
     const width = (sel, pct) => { const el = $(sel);
       if (el) el.style.width = `${Math.max(0, Math.min(100, pct))}%`; };
+    fightAudio(!st.finished, S.muted);
+    if (st.finished) {
+      const label = $('.duel-lead');
+      if (label) label.textContent = st.winner === 'player' ? 'Victoria' : 'Fin';
+      S.overlay.classList.remove('duel-critical');
+    } else paintDuel(S.overlay, st.playerHp, st.rivalHp, calmMode());
+    $('[data-fusion-charge]')?.classList.toggle('counter', st.ahora && !st.finished);
     set('[data-fusion-myhp]', String(st.playerHp));
     set('[data-fusion-rivalhp]', String(st.rivalHp));
     const total = Math.max(1, st.playerHp + st.rivalHp);
@@ -2849,7 +2869,7 @@ function screenBerserker(mode = 'rounds') {
     if (bar) bar.style.background =
       `hsl(${Math.round(48 - st.chargeProgress * 48)} 95% 48%)`;
     set('[data-fusion-charge-state]', st.finished ? ''
-      : charging ? '¡CARGANDO!' : st.rivalState === 'exposed' ? 'EXPUESTO'
+      : st.ahora ? 'CONTRA ×1,4' : charging ? '¡CARGANDO!' : st.rivalState === 'exposed' ? 'EXPUESTO'
         : st.berserk.rivalActive ? '🩸 ¡BERSERKER!' : st.rivalGuard > 0 ? 'CUBIERTO' : '');
     const card = $('[data-fusion-card]');
     if (card) {
@@ -2864,6 +2884,7 @@ function screenBerserker(mode = 'rounds') {
         directorDo('myCorrect', { combo: 1, points: lastRivalHp - st.rivalHp });
         lastReactAt = now;
       } else if (st.playerHp < lastMyHp) {
+        sfxFile('impacto', .52);
         directorDo('rivalCorrect', { points: lastMyHp - st.playerHp });
         lastReactAt = now;
       }
@@ -2902,7 +2923,7 @@ function screenBerserker(mode = 'rounds') {
   };
   Promise.all([
     fetch('./combat-content.json?v=combat21').then((r) => r.json()),
-    import('./berserker.mjs?v=arbol1'),
+    import('./berserker.mjs?v=duel1'),
   ]).then(([data, mod]) => {
     const host = $('[data-berserker]');
     if (!host) return;
@@ -2914,6 +2935,7 @@ function screenBerserker(mode = 'rounds') {
       mode,
       fusion: true,
       onState: paintFusion,
+      onVoice: duckFight,
       onExit: () => screenHostForm(),
     });
   }).catch(() => {
@@ -2932,20 +2954,29 @@ async function onClick(event) {
   try {
     if (act === 'mute') {
       S.muted = !S.muted;
+      fightAudio(S.screen === 'battle' || (S.screen === 'berserker' && !S.berserkerHandle?.view().finished), S.muted);
+      for (const toggle of S.overlay.querySelectorAll('[data-act="mute"]')) {
+        if (!toggle.querySelector('img')) toggle.textContent = S.muted ? '🔇' : '🔊';
+        toggle.setAttribute('aria-label', S.muted ? 'Activar sonidos' : 'Silenciar sonidos');
+      }
       localStorage.setItem(MUTE_KEY, S.muted ? '1' : '0');
       // En la barra Coliseo el botón lleva un icono generado: se marca
       // el estado con clase/aria sin destruir la imagen.
       if (btn.querySelector('img')) {
         btn.classList.toggle('is-muted', S.muted);
         btn.setAttribute('aria-pressed', String(S.muted));
-      } else btn.textContent = S.muted ? '🔇' : '🔊';
-      btn.setAttribute('aria-label', S.muted ? 'Activar sonidos' : 'Silenciar efectos');
+      }
+      btn.setAttribute('aria-label', S.muted ? 'Activar sonidos' : 'Silenciar sonidos');
     } else if (act === 'settings') {
       const panel = $('[data-settings]');
       if (panel) {
         panel.hidden = !panel.hidden;
         btn.setAttribute('aria-expanded', String(!panel.hidden));
       }
+    } else if (act === 'duel-friend') {
+      S.modeChoice = 'combat';
+      screenHostForm();
+      $('[data-act="coliseo-retar"]')?.click();
     } else if (act === 'coliseo-retar' || act === 'coliseo-clasicos') {
       // Ambos despliegan el MISMO formulario clásico (sin duplicar
       // handlers ni ids); se diferencian en destino y foco: «Retar»
@@ -2958,6 +2989,10 @@ async function onClick(event) {
         S.overlay.querySelectorAll('[data-act="coliseo-retar"],[data-act="coliseo-clasicos"]')
           .forEach((b) => b.setAttribute('aria-expanded', String(open)));
         if (open) {
+          if (act === 'coliseo-retar' && S.modeChoice === 'battle') {
+            const combat = classic.querySelector('input[value="combat"]');
+            if (combat && !combat.disabled) { combat.checked = true; S.modeChoice = 'combat'; }
+          }
           const dest = act === 'coliseo-retar' ? $('#pvpName') : classic.querySelector('summary');
           dest?.scrollIntoView({ behavior: 'smooth', block: act === 'coliseo-retar' ? 'center' : 'start' });
           if (act === 'coliseo-retar') setTimeout(() => $('#pvpName')?.focus({ preventScroll: true }), 350);
@@ -3194,13 +3229,18 @@ function onKeydown(e) {
 }
 
 function init() {
+  bindFightAudio();
   // Portada: la tarjeta «Retar a un amigo» abre el Coliseo; sin botón suelto.
   const retarCard = document.querySelector('#portadaRetar');
-  if (retarCard) retarCard.addEventListener('click', screenHostForm);
+  if (retarCard) retarCard.addEventListener('click', () => {
+    S.modeChoice = 'combat';
+    screenHostForm();
+    $('[data-act="coliseo-retar"]')?.click();
+  });
   const batallaBtn = document.querySelector('#portadaBatalla');
   if (batallaBtn) batallaBtn.addEventListener('click', screenHostForm);
   const startBtn = document.querySelector('#start');
-  if (!retarCard && startBtn && !document.querySelector('.pvp-challenge-btn')) {
+  if (!retarCard && !batallaBtn && startBtn && !document.querySelector('.pvp-challenge-btn')) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'pvp-challenge-btn';

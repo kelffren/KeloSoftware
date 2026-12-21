@@ -35,7 +35,7 @@ const ABILITIES = {
   berserker: { icon: '🩸', name: 'Berserker', cls: 'berserker', god: 'ARES', img: './arena/ares.jpg', sym: './arena/sym-berserker.jpg', cdMax: 3 },
 };
 
-export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale = 1, fusion = false, onState = null, startRound = null, mode = 'rounds' } = {}) {
+export function mountBerserker(root, { corpus, isSoundEnabled, onVoice, onExit, timeScale = 1, fusion = false, onState = null, startRound = null, mode = 'rounds' } = {}) {
   const index = buildSpeakIndex(corpus);
   const words = (corpus.words ?? []).filter((w) => w.en && w.es && w.audio
     && w.en.trim().toLowerCase() !== w.es.trim().toLowerCase()
@@ -87,6 +87,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
   // --- Sonido: voz inglesa del toque + tonos de impacto/carga/ventana -----
   function speak(text, lang) {
     if (!soundOn() || !text) return;
+    onVoice?.();
     const en = resolveSpeakText(index, text, lang) ?? text;
     const clip = index.enToClip.get(en.trim().toLowerCase());
     if (clip) {
@@ -628,8 +629,6 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', String(on));
     });
-    const ahoraEl = root.querySelector('[data-bk-ahora]');
-    if (ahoraEl) ahoraEl.hidden = !ahoraActive(match) || match.finished;
     const game = root.querySelector('.bk-game');
     if (game) game.classList.toggle('bk-ahora-on',
       ahoraActive(match) && !match.finished);
@@ -680,7 +679,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
   function pairsHtml() {
     return `<div class="bk-grid bk-pairs">${pairBoard.map((c) => {
       const ab = c.lang === 'en' ? ABILITIES[c.type] ?? null : null;
-      return `<button type="button" class="bk-card${ab ? ` bk-ability-${ab.cls}` : ''}${selected?.uid === c.uid ? ' bk-selected' : ''}"
+      return `<button type="button" class="bk-card${ab && c.text.length >= 7 ? ' bk-long' : ''}${ab ? ` bk-ability-${ab.cls}` : ''}${selected?.uid === c.uid ? ' bk-selected' : ''}"
         data-uid="${esc(c.uid)}" data-pair="${esc(c.pair)}"${ab ? ` data-type="${c.type}"` : ''} data-lang="${c.lang}"
         aria-label="${esc(c.text)}${ab ? ` · habilidad ${ab.name}` : ''}">
         ${ab ? `<span class="bk-mark" aria-hidden="true"><img src="${ab.sym}" alt=""></span>` : ''}${esc(c.text)}
@@ -803,20 +802,21 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
     const v = strategyView(match.battle, Date.now());
     return `<div class="bk-result">
       <p class="bk-result-face">${won ? '🏆' : '💥'}</p>
-      <h3>${won ? (mode === 'pairs' ? '¡KO! Ganaste Time Rush' : '¡KO! Ganaste el Modo Berserker') : 'Te tumbaron. La revancha te espera'}</h3>
+      <h3>${won ? (match.finishReason === 'ko' ? '¡Victoria por KO!' : '¡Ganaste el duelo!') : 'La revancha te espera'}</h3>
       <p>Tú ${Math.ceil(match.battle.player.hp)} HP · Rival ${Math.ceil(match.battle.rival.hp)} HP
         · ${match.finishReason === 'ko' ? 'por K.O.' : match.finishReason === 'sudden-death' ? 'en muerte súbita' : 'por tiempo'}</p>
       <p class="bk-round-dmg">${match.rounds.map((r, i) =>
         `${r.icon} −${match.damageByRound[i]}`).join(' · ')}</p>
       ${v.decisive.length ? `<p>🎬 Golpes decisivos: ${v.decisive.map((d) => `−${d.damage}`).join(', ')}</p>` : ''}
       <button type="button" class="bk-btn" data-bk-rematch>↻ Revancha</button>
+      ${fusion ? '<button type="button" class="bk-btn" data-act="duel-friend">Retar a un amigo · PvP</button>' : ''}
       <button type="button" class="bk-btn bk-btn-ghost" data-bk-exit>Salir</button>
     </div>`;
   }
 
   function render() {
     root.innerHTML = `<div class="bk-game${fusion ? ' bk-fusion' : ''}">
-      <div class="bk-roundbanner" data-bk-roundbanner hidden></div>
+      ${fusion ? '' : '<div class="bk-roundbanner" data-bk-roundbanner hidden></div>'}
       ${fusion ? '' : `<div class="bk-top">
         <div class="bk-fighter bk-me">
           <span class="bk-face" aria-hidden="true">🥊</span>
@@ -857,7 +857,6 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
           aria-label="Golpe fuerte: usa tu fuerza guardada"><img class="ag-btn-ico" src="./arena/fist.jpg" alt="" aria-hidden="true"><span class="ag-btn-txt"><b>GOLPE FUERTE</b><small>usa tu fuerza guardada</small></span></button>
         <button type="button" class="bk-stance-btn" data-bk-stance="charge"
           aria-label="Cargar fuerza: golpe débil, ganas +1; si fallas la pierdes"><img class="ag-btn-ico" src="./arena/bolt.jpg" alt="" aria-hidden="true"><span class="ag-btn-txt"><b>CARGAR FUERZA</b><small>golpe débil · ganas +1</small></span></button>
-        <b class="bk-ahora" data-bk-ahora hidden>⚡ ¡AHORA! ¡CONTRAATACA!</b>
       </div>
       <button type="button" class="bk-berserk-btn" data-bk-berserk-btn
         aria-label="Modo Berserker: 6 segundos pegando el doble y recibiendo el doble">
@@ -1211,7 +1210,6 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
         startPairs(); needRender = true;
       }
       if (ev.kind === 'ahora') {
-        explain = '⚡ ¡AHORA! Está expuesto: acierta YA y contraatacas ×1,4';
         tone(1180, 0.12, 'sine', 0.16, 1560);
       }
       if (ev.kind === 'rival-heal') explain = `❤️ El rival se curó +${ev.healed}.`;
