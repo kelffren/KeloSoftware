@@ -1,0 +1,85 @@
+/* Feedback stays in the ring and at the edges. Tiles never move on impact. */
+.pvp-overlay.in-battle[data-edge]{--edge:#31577c;--light:#c8e3ff}
+.pvp-overlay.in-battle[data-edge=me]{--edge:#0752ae;--light:#63ebff}
+.pvp-overlay.in-battle[data-edge=rival]{--edge:#a62c25;--light:#ff9563}
+.pvp-overlay.in-battle[data-edge]:not([data-edge=tie])::after{
+  content:"";position:fixed;inset:0;z-index:8;pointer-events:none;
+  box-shadow:inset 0 0 18px -5px var(--edge),inset 0 0 6px var(--light);
+  opacity:.6;transition:box-shadow .3s;
+}
+.pvp-overlay.in-battle.duel-critical[data-edge]:not([data-edge=tie])::after{
+  box-shadow:inset 0 0 28px -6px var(--edge),inset 0 0 10px var(--light);
+}
+.in-battle[data-edge] .pvp-stage{isolation:isolate;overflow:hidden;border-radius:15px}
+.duel-lead{position:absolute;top:3px;left:50%;transform:translateX(-50%);z-index:6;
+  background:var(--edge);border:1px solid var(--light);border-radius:12px;
+  font:800 10px/1.2 system-ui;letter-spacing:.035em;text-transform:uppercase;color:white;
+  padding:2px 8px;box-shadow:0 2px 6px #06183540;pointer-events:none}
+.duel-ray{position:absolute;top:51%;height:3px;width:13px;border-radius:5px;z-index:9;
+  box-shadow:0 0 7px #fff8cd;transform-origin:left;pointer-events:none}
+.in-berserker .bk-game.bk-ahora-on{box-shadow:none}
+.in-berserker .pvp-fusion-charge.counter b{color:#974408;font:900 12px system-ui}
+.in-berserker .pvp-fusion-charge.counter .track{background:#ffe89d}
+.in-berserker .arena-griega .ag-plate.rival{color:#9a2630;background:#fff3f1;border-color:#ffc7c0}
+.in-berserker .arena-griega .ag-plate:not(.rival){color:#064ab0;background:#ecf6ff;border-color:#a0d0ff}
+.in-battle .duel-mute{width:44px;height:40px;display:grid;place-items:center;border-radius:14px;
+  border:1px solid #adc5df;background:white;color:#164574;box-shadow:0 3px #bdd0e8;font-size:18px;flex:none}
+@media(prefers-reduced-motion:no-preference){
+  .pvp-overlay.in-battle.duel-critical[data-edge]:not(.exp-calm)::after{animation:duel-edge 1.15s ease-in-out infinite alternate}
+  .in-battle:not(.exp-calm) .bk-card:active,.in-battle:not(.exp-calm) .bk-stance-btn:active{scale:.96}
+}
+@keyframes duel-edge{from{opacity:.38}to{opacity:.85}}
+@media(max-width:420px){
+  .pvp-overlay.in-battle .pvp-battlecard .pvp-battlefoot{gap:4px}
+  .pvp-overlay.in-battle .pvp-battlefoot .pvp-reactions{gap:3px;flex:1;min-width:0}
+  .pvp-overlay.in-battle .pvp-battlefoot .pvp-react{width:clamp(34px,10vw,42px);min-width:0;padding:0}
+}
+/* Same ring for the server match. Keep names and health on a solid plate. */
+.in-battle:not(.in-berserker) .pvp-arena.kind-battle:not(.race){
+  background:linear-gradient(0deg,#101c38a8,transparent 50%),url('./arena/arena-griega.jpg') center/cover;
+  box-shadow:inset 0 -10px 30px #11244569;border:1px solid #ab8960;
+}
+.in-battle:not(.in-berserker) .pvp-arena.kind-battle:not(.race) .pvp-fighter-plate{
+  background:#fffef9;color:#112445;border-radius:14px;box-shadow:0 3px 7px #0e182944;
+}
+.in-battle .pvp-arena.kind-battle:not(.race) .pvp-fighter-bubble{display:none}
+.in-battle .cb-grid .cb-card{box-shadow:0 3px #c0d2ec}
+.in-battle .cb-grid .cb-card.cb-selected{background:#155fc8;color:white;box-shadow:0 3px #0d397f}
+.in-battle .cb-grid .cb-card:active{box-shadow:none}
+.in-battle[data-edge=me] [data-my-score]{color:#095abe}
+.in-battle[data-edge=rival] [data-rival-score]{color:#bb282e}
+.in-battle .pvp-arena.calm .pvp-fighter-body{animation:none}
+@media(max-height:690px){
+  body .pvp-overlay.in-berserker .arena-griega .pvp-fusion-stage .pvp-arena.kind-battle .pvp-fighter-body{height:54px}
+}
+/* Keep the ability timer on the top edge of the board, outside word faces. */
+.in-berserker .arena-griega .bk-fusion .bk-window{
+  top:-2px;left:0;right:0;padding:0;min-height:0;height:5px;
+  pointer-events:none;animation:none;border:0;
+}
+.in-berserker .bk-window span{display:none}
+.in-berserker .bk-window .bk-windowbar{height:5px}
+.in-berserker .arena-griega .bk-fusion .bk-pairs .bk-card[data-type]{
+  display:flex;justify-content:center;align-items:center;gap:4px;padding:1px 3px;
+}
+.in-berserker .bk-pairs .bk-card .bk-mark{position:static;transform:none;flex:none}
+.in-berserker .arena-griega .bk-pairs .bk-mark img{width:18px;height:18px}
+.in-berserker .arena-griega .bk-fusion .bk-pairs .bk-card.bk-long{
+  flex-direction:column;gap:1px;font-size:clamp(12px,3.4vw,15px)
+}
+.in-berserker .arena-griega .bk-pairs .bk-long .bk-mark img{width:15px;height:15px}
+.portada .rl-modos,.rl-modos{margin:14px auto 12px;width:calc(100% - 28px);gap:8px}
+.rl-modos .rl-modo{min-height:76px;border-radius:18px;gap:5px;font:800 clamp(11px,3.4vw,15px) system-ui;
+  color:#133b72;background:white;border:1px solid #c6dbf4;box-shadow:0 4px #b9d0ea}
+.rl-modos .rl-modo-pvp{background:#145fd1;color:white;border-color:#347ae0;box-shadow:0 4px #083e99}
+.rl-modo img,.rl-modo .duel-tree{width:38px;height:38px;object-fit:contain;display:block}
+.rl-modo .duel-tree{background:url('../../arbol-palabras/botones.webp') 0 0/200% 200%}
+.rl-modos .rl-modo:active{translate:0 3px;box-shadow:none}
+#portadaRetar{width:100%;margin-top:12px;background:#e1efff;color:#10488c;font:750 15px system-ui;
+  min-height:44px;border:1px solid #c4dcf5;box-shadow:0 3px #b6cde6;border-radius:14px}
+#portadaRetar:active{translate:0 2px;box-shadow:none}
+.in-berserker .arena-griega .ag-plate.rival{font-size:clamp(9px,2.8vw,14px);padding-inline:2px}
+.arena-griega .bk-game:has(.bk-result) :is(.bk-cooldowns,.bk-explain){display:none}
+.arena-griega .bk-fusion .bk-result{overflow-y:auto;justify-content:safe center}
+.arena-griega .bk-result .bk-btn{flex:none;min-height:44px;width:min(95%,315px);border-radius:15px;box-shadow:0 4px #cbd9ed}
+.arena-griega .bk-result [data-act=duel-friend]{background:#115dc5;color:white;box-shadow:0 4px #0b438f}

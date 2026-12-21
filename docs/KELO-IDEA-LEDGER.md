@@ -189,3 +189,6 @@ PR #798 · e898ac0b. La oficina muestra qué palabras están cerca del próximo 
 
 ## 2026-12-21 UTC · Codex · Botones de Inicio
 PR #798, ba6ff565. Hipótesis de menos toques repetidos al abrir herramientas. Medir segundos toques en el mismo botón antes de abrir el módulo. Coste local de CSS y animación sin dependencias. Respetar movimiento reducido y edición.
+
+## 2026-12-21 UTC · Codex · Del entrenamiento al duelo
+PR #803. Probar si ofrecer una invitación al terminar la práctica aumenta el porcentaje de jugadores que completan un duelo con otra persona. El indicador de ventaja y los impactos viven fuera de las palabras. Coste de 1,4 MB bajo demanda y decodificación local de música. Verificar mezcla en iPhone físico y revisar tiempo de carga con red móvil.

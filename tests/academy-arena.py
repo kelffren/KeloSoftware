@@ -26,7 +26,7 @@ with sync_playwright() as pw:
         assert names == ['Ada'] and page.locator('#heroName').input_value() == 'Ada'
         for mode in ['berserker', 'parejas']:
             page.goto(base+'academy/time-rush/', wait_until='domcontentloaded')
-            page.locator('#portadaRetar').tap()
+            page.locator('#portadaBatalla').tap()
             page.locator('[data-act='+mode+']').first.tap()
             page.locator('.bk-card').first.wait_for()
             page.wait_for_timeout(2000)

@@ -1,0 +1,71 @@
+{
+  "task": "20261221-codex-time-rush-duelo-827a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/time-rush-duelo-827a",
+  "base": "428e5511996fd8878d2cd82ac2a921248c370ac6",
+  "summary": "Time Rush combate, sonido, ventaja y contraataque sin superposición",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/time-rush/audio.mjs",
+    "site/academy/time-rush/berserker.mjs",
+    "site/academy/time-rush/duel.css",
+    "site/academy/time-rush/duel.mjs",
+    "site/academy/time-rush/fx.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/sfx/five-armies.mp3",
+    "tests/academy-arena.py",
+    "tests/time-rush-duel-browser.py",
+    "docs/agent-ledger/entries/20261221-codex-time-rush-duelo-827a/"
+  ],
+  "changes": [
+    "PR #803, 7de08524. Combate PvP probado con dos clientes. Sin publicar en main."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/pvp-*.test.mjs tests/time-rush*.test.mjs tests/timerush.test.mjs",
+      "result": "PASS",
+      "evidence": "300 correctas"
+    },
+    {
+      "command": "python tests/time-rush-duel-browser.py",
+      "result": "PASS",
+      "evidence": "Dos jugadores locales, golpe, ventaja y música"
+    },
+    {
+      "command": "python tests/academy-arena.py",
+      "result": "PASS",
+      "evidence": "WebKit 320, Chromium 390"
+    },
+    {
+      "command": "python tests/time-rush-browser.py",
+      "result": "FAIL",
+      "evidence": "Espera fija menor que la lectura. Copia con espera ajustada alcanza desbordamiento en Dark."
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "20261206-muse-academy-cinematic-english-05/0002"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs check 428e5511",
+      "result": "FAIL",
+      "evidence": "20261206-muse-academy-cinematic-english-05/0002"
+    }
+  ],
+  "blockers": [
+    "Ledger histórico inválido en main",
+    "Prueba de navegador histórica con espera de 350 ms inferior a la lectura activa y altura Dark pendiente."
+  ],
+  "related": [],
+  "next": "Revisar esperas y altura de Dark en prueba histórica y resolver el registro ajeno en origen.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-21T02:55:49.213Z",
+  "previous": "7216a8f0eb63b377842a42e59df617ff8a4e2561e30dd4a48c1560d8bf972a9e"
+}
