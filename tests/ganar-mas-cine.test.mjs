@@ -32,7 +32,7 @@ test('consejos motivadores rotan sin loro genérico', () => {
   for (const kind of ['animo', 'acierto', 'fallo', 'reloj']) assert.ok(TIPS[kind].length >= 2, kind);
   assert.notEqual(tipFor('animo', 1), tipFor('animo', 2));
   assert.match(player, /cheer\('acierto'\)/);
-  assert.match(player, /cheer\('fallo'\)/);
+  assert.match(player, /cheer\('fallo', contrast\)/);
 });
 
 test('escenario envolvente persistente: barras, cámara, figuras, subtítulos, ambiente', () => {
@@ -120,7 +120,8 @@ test('Kelffren acompaña en cada pantalla: mapa, portada y todos los pasos del e
   }
   assert.match(player, /narratorControls\(narrator/);     // controles en el episodio
   assert.match(player, /defaultExplain/);                 // explicación por paso
-  assert.match(player, /Congelo el momento\. Esta frase significa/); // deconstrucción hablada
+  assert.match(player, /pistaDia\(d.n, qi\)/);
+  assert.match(player, /focusBlock\.note/); // deconstrucción hablada
   const voz = readFileSync(new URL('../site/academy/ganar-mas-voz.mjs', import.meta.url), 'utf8');
   assert.match(voz, /Silenciar explicación/);
   assert.match(voz, /Repetir explicación/);

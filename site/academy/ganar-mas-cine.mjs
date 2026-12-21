@@ -30,7 +30,7 @@ export const STEP_SCENE = Object.freeze({
   frases: { face: 'escucha', line: 'Escucha la escena completa. Todavía no te pregunto nada.' },
   piezas: { face: 'explica', line: 'Congelo el momento. Desarmamos la frase pieza por pieza, tú y yo.' },
   plantilla: { face: 'senala', line: 'Esta plantilla es tu llave: con ella armas frases que nunca has dicho.' },
-  comprueba: { face: 'piensa', line: 'Sin reloj y sin castigo. Solo quiero ver que lo reconoces.' },
+  comprueba: { face: 'piensa', line: 'Compara quién habla, qué hace y a quién se dirige.' },
   habla: { face: 'anima', line: 'Ahora tu voz. La escena es tuya: dilo en voz alta.' },
   practica: { face: 'concentrado', line: 'Practica con mi ayuda. Todavía estás a tiempo de mirar las piezas.' },
   decide: { face: 'apura', line: 'La escena sigue y no espera. Decide como en la vida real.' },

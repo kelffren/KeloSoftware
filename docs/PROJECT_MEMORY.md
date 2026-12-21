@@ -1,4 +1,7 @@
 # Memoria operativa KELO Software
+## 2026-12-21 UTC · Codex · Explicaciones por ejercicio
+- PR #812, 987c1ceb. Sustituido el mensaje único de Comprueba por 90 guiones, más 30 pistas de decisión y orientación según cada reto. El error compara la opción con la frase. La voz recurre al dispositivo cuando faltan clips. No hay grabaciones nuevas.
+- 163 pruebas y paso 5 del día 1 en Chromium y WebKit. Chromium sin voz mostró el aviso sin cubrir respuestas. Pendiente revisión y resolver por separado la incidencia histórica del registro.
 ## 2026-12-21 UTC · Codex · Pulsos del Universo
 - Universo #810 en main c51ca1b3 verificado en Kelo Academy. PR #811, 9c565122 añade una onda luminosa entre palabras y audio de entrada, regreso y cambio de página. Mezcla de modalOpen y star_1 a star_3 de KELO.
 - 96 pruebas del árbol y recorridos de universo y oficina en Chromium y WebKit con reproducción y silencio persistente. Pendiente contrastar archivos en producción y resolver por separado la incidencia histórica de validación del registro.

@@ -201,3 +201,6 @@ PR #803. Probar si ofrecer una invitación al terminar la práctica aumenta el p
 
 ## 2026-12-21 UTC · Codex · Pulsos del Universo
 [PR #811](https://github.com/kelffren/KeloSoftware/pull/811) · 9c565122. Implementado y probado. El recorrido gratuito usa audio de KELO sin servicios de pago para orientar la atención hacia las palabras al entrar en cada tema. Medir la proporción de entradas que llevan a una práctica. El posible cansancio visual o auditivo se mitiga respetando silencio y movimiento reducido.
+
+## 2026-12-21 UTC · Codex · Mentor contextual
+[PR #812](https://github.com/kelffren/KeloSoftware/pull/812) · 987c1ceb. Implementado en rama. Dar una pista sobre el contenido y explicar el distractor elegido podría mejorar la comprensión en el curso y el retorno a la ruta. Medir aciertos al reintento y en la recuperación del día siguiente. Sin servicios de pago nuevos. La voz depende del dispositivo para las frases sin grabar. Revisar pronunciación en teléfonos reales.
