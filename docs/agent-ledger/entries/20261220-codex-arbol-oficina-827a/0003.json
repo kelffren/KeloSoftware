@@ -1,0 +1,60 @@
+{
+  "task": "20261220-codex-arbol-oficina-827a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/arbol-oficina-827a",
+  "base": "4adf84706749202a5f65df341443ebad28a39672",
+  "summary": "Árbol de Palabras, navegación, práctica y trofeos",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/arbol-palabras/arbol.css",
+    "site/arbol-palabras/botones.webp",
+    "site/arbol-palabras/index.html",
+    "site/arbol-palabras/oficina.js",
+    "site/arbol-palabras/oficina.webp",
+    "tests/arbol-oficina-browser.py",
+    "docs/agent-ledger/entries/20261220-codex-arbol-oficina-827a/"
+  ],
+  "changes": [
+    "e898ac0b PR #798 con oficina, mapa y práctica. Pruebas funcionales superadas."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/arbol.test.mjs",
+      "result": "PASS",
+      "evidence": "96 ok, 0 fail"
+    },
+    {
+      "command": "node --test tests/rpg-arbol.test.mjs",
+      "result": "PASS",
+      "evidence": "3 pass, 0 fail"
+    },
+    {
+      "command": "python tests/arbol-oficina-browser.py",
+      "result": "PASS",
+      "evidence": "Chromium 320 y WebKit 390 OK"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "20261206-muse-academy-cinematic-english-05/0002"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs check 4adf8470",
+      "result": "FAIL",
+      "evidence": "20261206-muse-academy-cinematic-english-05/0002"
+    }
+  ],
+  "blockers": [
+    "Ledger histórico inválido en main"
+  ],
+  "related": [],
+  "next": "Revisar PR y resolver el registro histórico en su tarea de origen",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-21T01:59:14.680Z",
+  "previous": "6c79f869e6d96396649474b2d93c4e671c7fc9f27dd01a8e1fb8a7d5f4c8aa98"
+}

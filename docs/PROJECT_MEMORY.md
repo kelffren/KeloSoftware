@@ -1,4 +1,7 @@
 # Memoria operativa KELO Software
+## 2026-12-21 UTC · Codex · Oficina del Árbol de Palabras
+- PR #798, e898ac0b. Mapa con botones, práctica móvil y seis trofeos derivados del progreso oficial. Los saludos de raíz y la muestra quedan fuera de los premios.
+- Pasaron 96 comprobaciones del árbol, 3 del RPG y el recorrido móvil Chromium y WebKit. Pendientes la revisión y la publicación. La validación global falla en el registro histórico 20261206-muse-academy-cinematic-english-05/0002.
 ## 2026-12-20 UTC · Codex · Integración RPG y ruta de Academy
 - PR #796 integrada en main con c0ba69b5. La URL pública /rpg/ responde HTTP 200 y carga batalla.css. La API pública /rpg-api/config respondió 200 con persistent=false. En la consulta de solo lectura del esquema público de KeloSoftware no figuraban tablas kelo_rpg_*. No hubo cambios de base de datos.
 - Riesgo de pérdida al reiniciar. Verificar primero el proyecto de Render y respaldar el estado activo. Revisar las cuatro migraciones RPG del 11 de diciembre y el acceso de servicio. server.mjs conecta carga y guardado de perfiles. El mercado, la sociedad y el mundo siguen en memoria en src/rpg/http.mjs y requieren integración y pruebas de reinicio aparte.
