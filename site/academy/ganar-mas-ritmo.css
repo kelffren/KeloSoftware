@@ -542,3 +542,10 @@ body:has(.gm30-player) #content{max-width:540px;margin:auto}
 }
 .gm-practice-joke summary { cursor:pointer; padding:12px 0 4px; font-size:14px }
 .gm-practice-joke .gm-humor { color:#63414a; background:white; font-size:14px }
+
+/* Si el dispositivo no puede leer una pista, las opciones siguen despejadas. */
+.gm30-player .gm-audio-status.gm-voice-note{
+  position:static;transform:none;max-width:100%;width:auto;animation:none;
+  font:600 13px/1.35 system-ui;padding:8px 12px;pointer-events:none;
+}
+.gm30-player .gm-kf .gm-react-badge{width:max-content;word-break:normal;overflow-wrap:normal}

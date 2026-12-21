@@ -564,7 +564,7 @@ test('mejora 9/50: cuenta atrás suave con latido visual sin castigo (enganche)'
   const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
   assert.ok(player.includes('mejora 9/50 enganche'), 'marcador mejora 9');
-  assert.ok(player.includes('sin castigo: si se acaba, te explico y sigues'), 'sin castigo dicho en pantalla');
+  assert.ok(player.includes('Si se acaba el tiempo, verás la respuesta explicada y podrás seguir.'), 'sin castigo dicho en pantalla');
   assert.ok(player.includes("classList.toggle('is-heartbeat'"), 'latido en los últimos segundos');
   assert.ok(css.includes('@keyframes gm-heartbeat'), 'animación de latido');
 });
