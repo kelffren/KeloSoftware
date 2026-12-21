@@ -116,3 +116,44 @@ body .hoja.hoja .opcion{margin:11px 0}
 }
 @keyframes onda{from{opacity:.9}to{opacity:0;transform:scale(1.35)}}
 @keyframes reflejo{from{translate:-110%}to{translate:110%}}
+
+#zoom #cosmos{font-size:22px;color:#86ffe2;border-color:#56c9c4;background:radial-gradient(circle,#186168,#0a1c35)}
+#universo{position:fixed;inset:0;margin:auto;border:0;padding:calc(12px + env(safe-area-inset-top)) 0 calc(12px + env(safe-area-inset-bottom));width:100%;max-width:none;height:100%;max-height:none;box-sizing:border-box;background:radial-gradient(ellipse,#0a1d23,#030911 72%);color:white;font:500 15px/1.25 system-ui;text-align:center;overflow:hidden}
+#universo[open]{display:flex;flex-direction:column;align-items:center}
+#universo::backdrop{background:#030911}
+#universo header,#universo footer{width:min(94%,580px);flex:none}
+#universo header,#u-pagina{display:flex;align-items:center;justify-content:space-between}
+#universo header small{font:750 10px system-ui;color:#88eadb;letter-spacing:2px}
+#universo h2{margin:3px auto;font:800 clamp(20px,6vw,28px)/1.1 system-ui;color:#fff;letter-spacing:-.6px}
+#universo button,#universo input{appearance:none;font:inherit;color:#fff;background:#102132;border:1px solid #345068;min-width:44px;min-height:44px;border-radius:18px;touch-action:manipulation;cursor:pointer;padding:0}
+#universo button{font:500 27px/1 system-ui}
+#universo button:active{filter:brightness(1.7)}
+#universo :focus-visible{outline:2px solid white;outline-offset:2px}
+#u-total{color:#c4d8ed;font-size:14px;margin-top:7px}
+#u-espacio{flex:1;min-height:0;width:min(100%,630px);position:relative;touch-action:none;user-select:none;isolation:isolate}
+#universo canvas,#u-nodos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#u-nodos button{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);font:700 15px system-ui;padding:6px 10px;border-radius:16px;border-color:var(--star);background:#04111edf;box-shadow:0 0 20px #0006,inset 0 0 13px #ffffff0c;max-width:32%;overflow-wrap:anywhere}
+#u-nodos small{display:block;color:var(--star);font:600 11px system-ui}
+#u-nodos .astro{padding:7px 6px;min-width:66px;font-size:16px}
+#u-pagina{height:48px;color:#d1e6f7;font-weight:600}
+#u-pagina.single{justify-content:center}
+#u-pagina.single button{display:none}
+#u-pagina button:disabled{opacity:.3}
+#universo input{width:100%;margin-top:6px;padding:0 15px;font-size:16px;cursor:text;user-select:text}
+#universo input::placeholder{color:#9db5cf}
+@media(prefers-reduced-motion:no-preference){
+ #u-nodos button{animation:stellar-in .38s calc(22ms * var(--i)) both}
+ #universo[open] #u-espacio{animation:cosmic-in .65s both}
+ @keyframes stellar-in{from{opacity:0;transform:translate(-50%,-50%) scale(.55)}}
+ @keyframes cosmic-in{from{opacity:0;transform:scale(1.65)}}
+}
+@media(max-height:480px){
+ #universo header small,#u-total{display:none}
+ #universo footer{display:flex;gap:8px;align-items:center}
+ #universo input,#u-pagina{width:50%;font-size:13px}
+ #u-nodos button{font-size:13px;min-height:39px;padding:4px 8px}
+}
+#u-nodos .galaxia{width:clamp(84px,24vw,104px);max-width:none;padding:5px 2px;border-radius:13px;box-shadow:0 4px 12px #0007;white-space:nowrap}
+#u-nodos .astro{width:30%;max-width:142px}
+@media(max-width:354px){#u-nodos .astro{width:43%}}
+@media(max-height:480px){#u-nodos .galaxia small{display:none}}

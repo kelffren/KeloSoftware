@@ -135,6 +135,9 @@ $('#premios').onclick=()=>{
 };
 $('#zoom').onclick=e=>{
   if(e.target.tagName!=='BUTTON')return;
+  if(e.target.id==='cosmos'||(e.target.getAttribute('aria-label')==='Alejar'&&(animCam?.z1??cam.z)<=.26)){
+    window.universo?.open();return;
+  }
   const factor=e.target===$('#zoom').firstElementChild?1.4:1/1.4;
   const z=Math.max(.07,Math.min(2.4,cam.z*factor));
   vuelaA(cam.x,cam.y+Math.min(64,H*.09)*(1/z-1/cam.z),z);
