@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "task": "20261222-muse-ig-sin-carino-rotacion-01",
+  "seq": 2,
+  "time": "2026-12-22T13:54:17.000Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "936654946592285e798050aaeed272f27b5d210b5aac4bf1738a379d984b9d74",
+  "branch": "agent/muse/ig-sin-carino-rotacion-20261222",
+  "base": "68cce28bcba2cae823a22b6a6fadd55f552027b9",
+  "summary": "Parche aplicado: sin «con cariño» en ningun texto saliente de la secuencia; cierre publico en rotacion ordenada de 3 preguntas oficiales; elegirPregunta/PREGUNTAS intactos para desbloqueo y continuidad.",
+  "paths": [
+    "docs/INSTAGRAM-100-GATE.md",
+    "src/instagram/gate.mjs",
+    "src/instagram/mensajes.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/agent-ledger/entries/20261222-muse-ig-sin-carino-rotacion-01/"
+  ],
+  "changes": [
+    "mensajes.mjs: PREGUNTAS_CIERRE (rotacion de 3 en orden, contador propio en crearRotador), APERTURAS_CARINOSAS->APERTURAS_AMABLES neutras, CONFIRMACIONES_REGALO a un solo texto sin adornos, RESPUESTAS_PUBLICAS usa PREGUNTAS_CIERRE, rellenar pregunta por defecto = primera oficial, bienvenida DM sin el sufijo «con cariño», ENTREGAS_REGALO sin cariño/corazon, comentarios actualizados.",
+    "gate.mjs: PUBLIC_REPLY_TEXT = ejemplo nuevo sin «con cariño» y cierre «¿De dónde nos estás viendo?».",
+    "tests: test de la orden renombrado e invertido (ningun texto con cariño|corazon), +asercion de rotacion 1-2-3-1 en respuestas seguidas, apertura medida fuera de la pregunta de cierre (excepcion 2026-12-22), y el bloque que exigia nivel como categoria mas frecuente en publicas sustituido por la rotacion (la ponderada de nivel queda para desbloqueo/continuidad).",
+    "docs/INSTAGRAM-100-GATE.md: secuencia documentada sin «con cariño», tono calido-profesional y rotacion de 3."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/instagram-100-gate.test.mjs",
+      "result": "79/84 PASS; los 5 fallos son los preexistentes de backfill, identicos en main sin tocar (verificado contra 68cce28b: tambien 79/84)",
+      "evidence": "corrida local con los archivos del parche y corrida de control con main original"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261217-muse-instagram-dm-libro-01/0002"
+  ],
+  "next": "Merge a main, deploy automatico de Render (kelo-software-inbox) y verificacion en vivo: health + simulacion con las 3 preguntas en orden."
+}

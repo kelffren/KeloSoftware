@@ -35,7 +35,7 @@
  *   amigo que sabe inglés, no un robot que distribuye enlaces. La
  *   biblioteca editable vive en src/instagram/mensajes.mjs (≥100
  *   respuestas públicas, 50 DM de bienvenida, 56 preguntas, 70
- *   continuaciones). Pública = cariño con nombre si se conoce +
+ *   continuaciones). Pública = amable con nombre si se conoce (sin «con cariño», orden 2026-12-22) +
  *   confirmación del regalo solo si el DM salió + UNA pregunta fácil.
  *   DM de gate cálido con botones y sin link; desbloqueo con regalo +
  *   pregunta de conexión (el regalo no depende de responder). Frases
@@ -118,13 +118,15 @@ export const DEFAULT_REDIRECT_URI =
   'https://kelo-software-inbox.onrender.com/instagram/callback';
 
 /** Texto público base (compatibilidad); en vivo rota PUBLIC_REPLY_TEMPLATES. */
-export const PUBLIC_REPLY_TEXT = 'Brenda con cariño ya te dejé tu libro en los mensajes privados de Instagram, en el DM, donde se envían los mensajes directos, para encontrarlo ve a tu inicio, toca arriba a la derecha el avioncito de mensajes y busca @keloacademy, y si no aparece entra a Solicitudes. oye de donde eres tú?';
+export const PUBLIC_REPLY_TEXT = 'Brenda ya te dejé tu libro en los mensajes privados de Instagram, en el DM, donde se envían los mensajes directos, para encontrarlo ve a tu inicio, toca arriba a la derecha el avioncito de mensajes y busca @keloacademy, y si no aparece entra a Solicitudes. ¿De dónde nos estás viendo?';
 
 /**
  * Biblioteca humanizada (src/instagram/mensajes.mjs, editable por el
  * fundador). Estos alias conservan los nombres históricos del motor:
  * gate = DM de bienvenida sin link, book = desbloqueo con link y
- * pregunta, public = respuesta pública cariñosa que dice literal
+ * pregunta, public = respuesta pública cálida y profesional
+ * (sin «con cariño», orden 2026-12-22) + pregunta de cierre en
+ * rotación de 3, que dice literal
  * que el libro quedó en los mensajes privados de Instagram, en el
  * DM, donde se envían los mensajes directos, y cómo encontrarlo
  * (inicio → avioncito arriba a la derecha → @keloacademy →

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "task": "20261222-muse-ig-sin-carino-rotacion-01",
+  "seq": 1,
+  "time": "2026-12-22T13:54:17.000Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/ig-sin-carino-rotacion-20261222",
+  "base": "68cce28bcba2cae823a22b6a6fadd55f552027b9",
+  "summary": "Orden del fundador 2026-12-22 08:40-08:45 ET: quitar «con cariño»/«de corazón» de todos los textos de la secuencia Instagram del libro gratis y dejar la pregunta de cierre publica en rotacion ordenada de 3: ¿De dónde nos estás viendo? / ¿De qué país eres? / ¿Cuánto tiempo llevas aprendiendo inglés?",
+  "paths": [
+    "docs/INSTAGRAM-100-GATE.md",
+    "src/instagram/gate.mjs",
+    "src/instagram/mensajes.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/agent-ledger/entries/20261222-muse-ig-sin-carino-rotacion-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261217-muse-instagram-dm-libro-01/0002"
+  ],
+  "next": "Aplicar parche de ~/workspace/kelo-ig-cambio-20261222/APLICAR.md, tests, PR, merge, deploy Render y verificacion en vivo."
+}
