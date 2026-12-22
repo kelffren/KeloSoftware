@@ -785,3 +785,12 @@ footer{line-height:1.6}
    solo CSS. */
 .juego h3{line-height:1.35}
 @media(prefers-reduced-motion:reduce){.juego h3{transition:none}}
+
+/* Pasada de diseno 68 (2026-12-21): el texto de
+   cada tarjeta del ecosistema (.eco-card span)
+   respira con interlineado comodo 1.55, como las
+   tarjetas de recurso de BBC Learning English:
+   la promesa de cada destino KELO se lee de un
+   vistazo en el telefono sin apretar; solo CSS. */
+.eco-card span{line-height:1.55}
+@media(prefers-reduced-motion:reduce){.eco-card span{transition:none}}
