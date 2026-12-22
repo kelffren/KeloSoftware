@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261221-2129-factura-de-luz",
+  "agent": "muse",
+  "branch": "seo/factura-de-luz-plan-pagos",
+  "seq": 1,
+  "time": "2026-12-21T21:34:03.230081-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si no puedes pagar tu factura de luz (plan de pagos/HEAP NY)",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
