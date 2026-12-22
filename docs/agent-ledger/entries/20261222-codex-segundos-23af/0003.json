@@ -1,0 +1,52 @@
+{
+  "task": "20261222-codex-segundos-23af",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "BLOCKED",
+  "branch": "codex/segundos-23af",
+  "base": "69655313ccd0c31385fbf0a6c614839aa60e3a8c",
+  "summary": "Barras de tiempo activo por segundo",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/study-clock.mjs",
+    "site/core/study-time.css",
+    "tests/study-time-browser.py",
+    "docs/agent-ledger/entries/20261222-codex-segundos-23af/"
+  ],
+  "changes": [
+    "PR #819 e129bccc probado. Fallo histórico del ledger."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy*.test.mjs",
+      "result": "PASS",
+      "evidence": "110 pruebas"
+    },
+    {
+      "command": "python tests/study-time-browser.py",
+      "result": "PASS",
+      "evidence": "Chromium móvil con API simulada"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "20261206-muse-academy-cinematic-english-05/0002"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs check 69655313",
+      "result": "FAIL",
+      "evidence": "Misma entrada histórica"
+    }
+  ],
+  "blockers": [
+    "Ledger histórico inválido en main"
+  ],
+  "related": [],
+  "next": "Revisión de PR y corrección independiente del registro histórico",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-22T03:57:03.429Z",
+  "previous": "b3e6c189b3fe6ec13d88f6655ac3cde87af3cedd7d126da6a8592e2fb4e4d8ac"
+}

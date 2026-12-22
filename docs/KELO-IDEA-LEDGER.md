@@ -207,3 +207,6 @@ PR #803. Probar si ofrecer una invitación al terminar la práctica aumenta el p
 
 ## 2026-12-21 UTC · Codex · Minutos de Academy · #815 · b3d288a4
 Implementado y probado. Hipótesis: cinco sesiones de 15 minutos favorecen el regreso y el canje da valor al juego. KPI: lecciones completadas, regreso a 7 días y solicitudes acreditadas. Ingreso por minutos y pases manuales. Coste: sincronización y conciliación. Riesgos: gemas locales, saldo invitado y acceso offline. Próximo paso: revisar límites y abandono antes de ajustar precios.
+
+## 2026-12-22 UTC · Codex · #819 · e129bccc
+Barras por segundo. Hipótesis de mejor comprensión del saldo. Revisar consultas sobre minutos consumidos. Sin coste de red adicional ni cambios de precio. Riesgo de distracción mitigado con movimiento reducido.

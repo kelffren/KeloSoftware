@@ -1,4 +1,6 @@
 # Memoria operativa KELO Software
+## 2026-12-22 UTC · Codex · Barras de tiempo · #819 · e129bccc
+En site/academy/study-clock.mjs, paint actualiza drawMeter con segundos disponibles. site/core/study-time.css interpola la escala sin cambiar el cobro. Para probar, servir site en 127.0.0.1:8872 y ejecutar python tests/study-time-browser.py. Si no baja, comprobar actividad, pausa de tienda, pase y rol de administrador. Pasaron Chromium móvil con API simulada y 110 pruebas de Academy.
 ## 2026-12-21 UTC · Codex · Tiempo de estudio
 - PR #815, b3d288a4. Migración academy_minutes aplicada. En Ventas → Tiempo Academy configurar instrucciones y precios antes de promover ventas. Solo acreditar tras verificar pago externo con referencia única. Sin renovación automática.
 - Gratis 15 min/día con tope de 75 por semana de Nueva York. Canje diario local de 20 gemas por 5 min. Los pases se acumulan en bloques de 24 h. El saldo de invitado depende del navegador. Sin conexión no se factura. Control del cliente, no DRM. KELO Call directo conserva modo aislado, desde Academy se mide.
