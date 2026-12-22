@@ -840,3 +840,13 @@ footer{line-height:1.6}
    de leer la burbuja; solo CSS. */
 .burbuja .quien{letter-spacing:.04em}
 @media(prefers-reduced-motion:reduce){.burbuja .quien{transition:none}}
+
+/* Pasada de diseno 74 (2026-12-22): la traduccion
+   al espanol de cada tarjeta (.frase .es) gana un
+   tracking apenas abierto (.005em), en espejo de
+   la frase en ingles de la pasada 71: la linea que
+   el lector compara palabra por palabra se lee
+   con un respiro mas en pantallas pequenas; solo
+   CSS. */
+.frase .es{letter-spacing:.005em}
+@media(prefers-reduced-motion:reduce){.frase .es{transition:none}}
