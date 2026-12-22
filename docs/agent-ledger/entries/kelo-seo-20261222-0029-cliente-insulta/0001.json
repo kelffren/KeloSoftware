@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261222-0029-cliente-insulta",
+  "agent": "muse",
+  "branch": "seo/cliente-insulta-limite",
+  "seq": 1,
+  "time": "2026-12-22T00:33:22.973748-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si un cliente te insulta en el trabajo (limite, gerente, amenaza por escrito)",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
