@@ -1,0 +1,24 @@
+{
+  "task": "20261222-codex-escena-a914",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "codex/escena-a914",
+  "base": "df9c649c83c06b248f74f6562710b3bf7b697537",
+  "summary": "Decide en escena, práctica con respuesta y repetición",
+  "paths": [
+    "site/academy/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Jugar, rediseñar y probar",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-22T04:15:19.358Z",
+  "previous": null
+}
