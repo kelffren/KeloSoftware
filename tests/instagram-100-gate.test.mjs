@@ -1223,7 +1223,7 @@ import {
   TOTAL_CONTINUACIONES, contieneFraseProhibida, contieneFraseFolleto,
   contieneFraseProfesional, REACCIONES_PAIS, MOTIVOS, OFICIOS, DIFICULTADES,
   NIVELES, CIERRES_CONVERSACION, RESPUESTAS_ROBOT, RESPUESTAS_GENERALES,
-  PLANTILLAS_PUBLICAS, crearRotador, continuidad, PREGUNTAS_DEBILES,
+  PLANTILLAS_PUBLICAS, PREGUNTAS_CIERRE, crearRotador, continuidad, PREGUNTAS_DEBILES,
   esPreguntaDebil, PESO_POR_CATEGORIA, PREGUNTAS_PONDERADAS,
   estadoInicial, rellenar, simular, MAX_TURNOS_CONTINUIDAD,
 } from '../src/instagram/mensajes.mjs';
@@ -1274,12 +1274,12 @@ test('humanizar: pública con nombre, libro y una sola pregunta; gate sin link, 
   }
 });
 
-test('libro gratis: pública cariñosa, dice literal el DM y cómo encontrarlo (orden 2026-12-17)', () => {
+test('libro gratis: pública sin «con cariño», dice literal el DM y cómo encontrarlo (órdenes 2026-12-17 y 2026-12-22)', () => {
   for (const plantilla of PLANTILLAS_PUBLICAS) {
     const texto = rellenar(plantilla, { nombre: 'Brenda', pregunta: 'oye de donde eres tú?' });
     assert.ok(texto.includes('mensajes privados de Instagram'), texto);
     assert.ok(texto.includes('en el DM, donde se envían los mensajes directos'), texto);
-    assert.match(texto, /cariño|corazón/, texto);
+    assert.ok(!/cariño|corazón/i.test(texto), texto);
     assert.match(texto, /avioncito/, texto);
     assert.match(texto, /arriba a la derecha/, texto);
     assert.match(texto, /@keloacademy/, texto);
@@ -1293,8 +1293,19 @@ test('libro gratis: pública cariñosa, dice literal el DM y cómo encontrarlo (
   }
   for (const plantilla of MENSAJES_DESBLOQUEO_DM) {
     const texto = rellenar(plantilla, { nombre: 'Brenda', link: DEFAULT_BOOK_LINK });
-    assert.match(texto, /cariño|corazón/, texto);
+    assert.ok(!/cariño|corazón/i.test(texto), texto);
     assert.match(texto, /en este DM|en el DM|mensajes privados de Instagram/, texto);
+  }
+  // Rotación de cierre en orden (orden del fundador, 2026-12-22):
+  // tres respuestas públicas seguidas de un mismo rotador cierran
+  // 1 → 2 → 3 y la cuarta repite la primera.
+  const rotadorCierre = crearRotador();
+  const cierres = [0, 1, 2, 3].map((i) =>
+    rotadorCierre.respuestaPublica({ nombre: 'Brenda', mediaId: 'cierre-' + i, personaId: 'pc' + i, seed: 'sc' + i }));
+  assert.deepEqual(cierres.map((r) => r.pregunta), [...PREGUNTAS_CIERRE, PREGUNTAS_CIERRE[0]]);
+  for (const [i, r] of cierres.entries()) {
+    assert.ok(r.texto.endsWith(PREGUNTAS_CIERRE[i % PREGUNTAS_CIERRE.length]), r.texto);
+    assert.ok(!/cariño|corazón/i.test(r.texto), r.texto);
   }
 });
 
@@ -1437,9 +1448,15 @@ test('tono hablado: emoji casi nunca, claras y sin signos de apertura', () => {
     'públicas con emoji máx ~15%: ' + Math.round(conEmoji * 100) + '%');
   const promedio = publicas.reduce((a, t) => a + t.length, 0) / publicas.length;
   assert.ok(promedio <= 340, 'pública media ≤340 caracteres (explica cómo encontrar el DM): ' + Math.round(promedio));
-  const conApertura = publicas.filter((t) => /[¡¿]/.test(t)).length / publicas.length;
+  // Excepción 2026-12-22: la pública cierra siempre con una de las 3
+  // preguntas oficiales, que sí llevan «¿»; la regla de no-apertura se
+  // mide en el resto del texto, fuera de la pregunta de cierre.
+  const conApertura = publicas.filter((t) => /[¡¿]/.test(t.replace(/¿[^¿]*$/, ''))).length / publicas.length;
   assert.ok(conApertura <= 0.1,
-    'mayoría sin signos de apertura: ' + Math.round(conApertura * 100) + '%');
+    'mayoría sin signos de apertura fuera del cierre: ' + Math.round(conApertura * 100) + '%');
+  for (const t of publicas) {
+    assert.ok(PREGUNTAS_CIERRE.some((p) => t.endsWith(p)), t);
+  }
   const dms = MENSAJES_BIENVENIDA_DM.map((t) =>
     rellenar(t, { nombre: 'Brenda', conexion: 'oye eso de querer aprender esta bien' }));
   const sinEmojiDm = dms.filter((t) => !emoji.test(t)).length / dms.length;
@@ -1475,15 +1492,16 @@ test('preguntas obvias: ninguna débil y la de nivel es la que más sale', () =>
   const deNivel = PREGUNTAS_PONDERADAS.filter((i) => PREGUNTAS[i].categoria === 'nivel').length;
   assert.ok(deNivel / PREGUNTAS_PONDERADAS.length >= 0.4,
     'nivel en rotación: ' + Math.round(100 * deNivel / PREGUNTAS_PONDERADAS.length) + '%');
-  // En públicas seguidas de personas distintas, nivel es la categoría más frecuente.
+  // Orden 2026-12-22: en públicas ya no manda la ponderada de nivel;
+  // el cierre rota en orden entre las 3 preguntas oficiales (la
+  // ponderada de nivel queda para desbloqueo y continuidad).
   const rotador = crearRotador();
-  const conteo = {};
+  const preguntasCierre = [];
   for (let i = 0; i < 60; i++) {
     const r = rotador.respuestaPublica({ nombre: 'Ana', mediaId: 'post-' + i, personaId: 'pp' + i, seed: 'semilla-' + i });
-    conteo[r.categoria] = (conteo[r.categoria] || 0) + 1;
+    preguntasCierre.push(r.pregunta);
   }
-  const mayor = Object.entries(conteo).sort((a, b) => b[1] - a[1])[0];
-  assert.equal(mayor[0], 'nivel', JSON.stringify(conteo));
+  assert.deepEqual(preguntasCierre.slice(0, 6), [...PREGUNTAS_CIERRE, ...PREGUNTAS_CIERRE]);
 });
 
 test('preguntas obvias: continuidad por respuesta típica, avanzado incluido', () => {

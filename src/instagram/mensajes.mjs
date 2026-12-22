@@ -22,8 +22,9 @@
  * Guía rápida (60 segundos):
  * - Este archivo es SOLO texto y reglas de conversación. Para cambiar
  *   el tono, edita las listas; la lógica de envío vive en gate.mjs.
- * - Respuesta pública (orden del fundador, 2026-12-17): cariñosa y
- *   literal, siempre dice que se lo dejé en los mensajes privados de
+ * - Respuesta pública (orden del fundador, 2026-12-17; tono corregido
+ *   2026-12-22: cálida pero profesional, sin «con cariño»): literal,
+ *   siempre dice que se lo dejé en los mensajes privados de
  *   Instagram, en el DM, donde se envían los mensajes directos, y
  *   explica cómo encontrarlo (inicio → icono de mensajes/avioncito
  *   arriba a la derecha → buscar @keloacademy → Solicitudes si no
@@ -305,6 +306,18 @@ export const PREGUNTAS_PONDERADAS = PREGUNTAS
 export const DONDE_ESTA_EL_LIBRO =
   'te dejé tu libro en los mensajes privados de Instagram, en el DM, donde se envían los mensajes directos';
 
+/** Preguntas de cierre de la respuesta pública: rotación de 3 en orden
+ * (orden del fundador, 2026-12-22). Una por respuesta, alternando:
+ * 1 → 2 → 3 → 1… Sin «con cariño» en ningún texto de la secuencia. */
+export const PREGUNTAS_CIERRE = [
+  '¿De dónde nos estás viendo?',
+  '¿De qué país eres?',
+  '¿Cuánto tiempo llevas aprendiendo inglés?',
+];
+
+/** Categoría de cada pregunta de cierre (compatibilidad del rotador). */
+export const CATEGORIAS_CIERRE = ['pais', 'pais', 'tiempo'];
+
 /**
  * Cómo encontrar el DM, explicado simple paso a paso. Si la persona
  * no seguía la cuenta, el mensaje puede caer en Solicitudes.
@@ -318,31 +331,32 @@ export const COMO_ENCONTRAR_EL_DM = [
   'para encontrarlo toca el avioncito de mensajes arriba a la derecha en tu inicio y busca @keloacademy, y si no aparece entra a Solicitudes',
 ];
 
-/** Aperturas cariñosas, habladas como un amigo que quiere ayudar. */
-export const APERTURAS_CARINOSAS = [
-  '{nombre}con cariño',
-  'oye {nombre}con cariño',
-  'mira {nombre}de corazón',
-  'listo {nombre}con cariño',
-  'claro {nombre}con cariño',
-  'con gusto {nombre}de corazón',
-  'de verdad {nombre}con cariño',
-  'para ti {nombre}con cariño',
-  'vamos {nombre}con cariño',
-  'eso {nombre}de corazón',
-  'ahí va {nombre}con cariño',
-  'quiero ayudarte {nombre}con cariño',
+/** Aperturas amables, habladas como un amigo que quiere ayudar
+ * (cálidas pero profesionales: sin «con cariño», orden 2026-12-22). */
+export const APERTURAS_AMABLES = [
+  '{nombre}',
+  'oye {nombre}',
+  'mira {nombre}',
+  'listo {nombre}',
+  'claro {nombre}',
+  'con gusto {nombre}',
+  'de verdad {nombre}',
+  'para ti {nombre}',
+  'vamos {nombre}',
+  'eso {nombre}',
+  'ahí va {nombre}',
+  'quiero ayudarte {nombre}',
 ];
 
 /**
- * Moldes de respuesta pública (72 = 12 aperturas cariñosas × 6 formas
+ * Moldes de respuesta pública (72 = 12 aperturas amables × 6 formas
  * de explicar cómo encontrar el DM). TODOS dicen literal dónde quedó:
  * mensajes privados de Instagram, en el DM, donde se envían los
  * mensajes directos, y cómo encontrarlo. {nombre} = «Brenda » o nada;
  * {pregunta} la pone el rotador. La confirmación va solo si el DM
  * salió (lo garantiza gate.mjs: la pública sale después del DM).
  */
-export const PLANTILLAS_PUBLICAS = APERTURAS_CARINOSAS.flatMap((apertura) =>
+export const PLANTILLAS_PUBLICAS = APERTURAS_AMABLES.flatMap((apertura) =>
   COMO_ENCONTRAR_EL_DM.map((como) =>
     `${apertura} ya ${DONDE_ESTA_EL_LIBRO}, ${como}. {pregunta}`));
 
@@ -358,8 +372,7 @@ export const APERTURAS_PUBLICAS = [
 
 /** Confirmaciones cortas del libro (solo si el DM salió). */
 export const CONFIRMACIONES_REGALO = [
-  'con cariño ya te dejé tu libro en los mensajes privados de Instagram, en el DM, donde se envían los mensajes directos',
-  'de corazón ya te dejé tu libro en los mensajes privados de Instagram, en el DM, donde se envían los mensajes directos',
+  'ya te dejé tu libro en los mensajes privados de Instagram, en el DM, donde se envían los mensajes directos',
 ];
 
 /**
@@ -368,7 +381,7 @@ export const CONFIRMACIONES_REGALO = [
  */
 export const RESPUESTAS_PUBLICAS = Array.from({ length: 144 }, (_, i) => {
   const molde = PLANTILLAS_PUBLICAS[i % PLANTILLAS_PUBLICAS.length];
-  const pregunta = PREGUNTAS[PREGUNTAS_PONDERADAS[(i * 7) % PREGUNTAS_PONDERADAS.length]].texto;
+  const pregunta = PREGUNTAS_CIERRE[i % PREGUNTAS_CIERRE.length];
   return molde.replace('{pregunta}', pregunta);
 });
 
@@ -377,7 +390,8 @@ export const RESPUESTAS_PUBLICAS = Array.from({ length: 144 }, (_, i) => {
  * es una línea corta desde una señal clara (oficio/país/tema/tono) o
  * genérica; a veces no va, como escribe la gente. Sin link nunca: el
  * link sale solo en el desbloqueo, tras confirmar que sigue. Todos
- * cierran cariñosos y claros (orden 2026-12-17): el libro se deja
+ * cierran cálidos pero profesionales y claros (órdenes 2026-12-17 y
+ * 2026-12-22: sin «con cariño»): el libro se deja
  * aquí mismo, en este DM, donde se envían los mensajes directos.
  */
 export const MENSAJES_BIENVENIDA_DM = [
@@ -432,7 +446,7 @@ export const MENSAJES_BIENVENIDA_DM = [
   'oye {nombre}mira ya casi sigue la cuenta y toca ya te sigo y te mando el libro',
   '{conexion} oye {nombre}sigue la cuenta toca ya te sigo y te paso tu libro',
 ].map((texto) =>
-  `${texto}, con cariño aquí mismo en este DM, donde se envían los mensajes directos, te dejo tu libro`);
+  `${texto}, aquí mismo en este DM, donde se envían los mensajes directos, te dejo tu libro`);
 
 /** Aperturas DM cortas (compatibilidad / edición rápida). */
 export const APERTURAS_DM = [
@@ -470,16 +484,17 @@ export const CELEBRACIONES_DESBLOQUEO = [
   '{nombre}oye listo',
 ];
 
-/** Entrega del libro, cariñosa y clara: aquí mismo en este DM. {link} solo aquí, nunca en gate. */
+/** Entrega del libro, cálida pero profesional y clara (sin «con cariño»,
+ * orden 2026-12-22): aquí mismo en este DM. {link} solo aquí, nunca en gate. */
 export const ENTREGAS_REGALO = [
-  'con cariño aquí mismo en este DM, donde se envían los mensajes directos, te dejo tu libro {link} entra deja tu nombre y correo y lo bajas del grupo',
-  'de corazón aquí en este DM te dejo tu libro {link} deja tu nombre y correo y entras al grupo y de ahí lo bajas',
-  'con cariño este es tu libro y te lo dejo aquí mismo en el DM {link} entra deja tus datos y lo bajas del grupo',
-  'mi gente con cariño aquí en tus mensajes privados de Instagram te dejo el libro {link} deja nombre y correo y en el grupo lo bajas',
-  'con todo mi cariño te lo dejo aquí mismo en este DM {link} entra deja tu nombre y correo y bajas el libro del grupo',
-  'de corazón aquí mismo en el DM, donde se envían los mensajes directos, va tu libro {link} ábrelo deja tus datos y entra al grupo',
-  'con cariño aquí te dejo tu libro en este DM {link} deja tu nombre y correo y lo descargas del grupo',
-  'quiero ayudarte de verdad, con cariño aquí en este DM te dejo tu libro {link} entra deja tus datos y en el grupo está para bajarlo',
+  'aquí mismo en este DM, donde se envían los mensajes directos, te dejo tu libro {link} entra deja tu nombre y correo y lo bajas del grupo',
+  'aquí en este DM te dejo tu libro {link} deja tu nombre y correo y entras al grupo y de ahí lo bajas',
+  'este es tu libro y te lo dejo aquí mismo en el DM {link} entra deja tus datos y lo bajas del grupo',
+  'mi gente aquí en tus mensajes privados de Instagram te dejo el libro {link} deja nombre y correo y en el grupo lo bajas',
+  'te lo dejo aquí mismo en este DM {link} entra deja tu nombre y correo y bajas el libro del grupo',
+  'aquí mismo en el DM, donde se envían los mensajes directos, va tu libro {link} ábrelo deja tus datos y entra al grupo',
+  'aquí te dejo tu libro en este DM {link} deja tu nombre y correo y lo descargas del grupo',
+  'quiero ayudarte de verdad, aquí en este DM te dejo tu libro {link} entra deja tus datos y en el grupo está para bajarlo',
 ];
 
 /** DM de desbloqueo completos (48): listo + libro con link + pregunta. */
@@ -699,7 +714,7 @@ export function rellenar(plantilla, { nombre = '', conexion = '', link = '', pre
     .replaceAll('{saludo}', limpio ? `oye ${limpio} ` : 'oye ')
     .replaceAll('{conexion}', conexion ? conexion.trim() : '')
     .replaceAll('{link}', link)
-    .replaceAll('{pregunta}', pregunta || 'oye de donde eres tú?')
+    .replaceAll('{pregunta}', pregunta || '¿De dónde nos estás viendo?')
     .replace(/[ \t]+/g, ' ')
     .replace(/ +\n/g, '\n')
     .replace(/\n +/g, '\n')
@@ -720,6 +735,7 @@ export function rellenar(plantilla, { nombre = '', conexion = '', link = '', pre
  * (límite honesto).
  */
 export function crearRotador() {
+  let indiceCierre = 0; // rotación de cierre en orden: 1 → 2 → 3 → 1…
   const moldesPorMedia = new Map(); // mediaId -> Set de índices de molde
   const preguntasPorPersona = new Map(); // personaId -> Set de índices
   const preguntasPorMedia = new Map(); // mediaId -> Set de índices
@@ -757,12 +773,14 @@ export function crearRotador() {
       const molde = elegirIndice(seed + ':molde', PLANTILLAS_PUBLICAS.length, usados);
       usados.add(molde);
       moldesPorMedia.set(claveMedia, usados);
-      const preguntasUsadas = preguntasPorMedia.get(claveMedia) || new Set();
-      const pregunta = this.elegirPregunta(personaId || seed, seed + ':pregunta', preguntasUsadas);
-      preguntasUsadas.add(pregunta.indice);
-      preguntasPorMedia.set(claveMedia, preguntasUsadas);
-      const texto = rellenar(PLANTILLAS_PUBLICAS[molde], { nombre, pregunta: pregunta.texto });
-      return { texto, pregunta: pregunta.texto, categoria: pregunta.categoria, molde };
+      // Orden del fundador 2026-12-22: la pregunta de cierre de la
+      // pública sale de la rotación de 3 en orden, no de elegirPregunta
+      // (que queda intacta para el DM de desbloqueo y la continuidad).
+      const preguntaTexto = PREGUNTAS_CIERRE[indiceCierre % PREGUNTAS_CIERRE.length];
+      const categoria = CATEGORIAS_CIERRE[indiceCierre % CATEGORIAS_CIERRE.length];
+      indiceCierre += 1;
+      const texto = rellenar(PLANTILLAS_PUBLICAS[molde], { nombre, pregunta: preguntaTexto });
+      return { texto, pregunta: preguntaTexto, categoria, molde };
     },
   };
 }

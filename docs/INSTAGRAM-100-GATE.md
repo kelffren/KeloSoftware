@@ -2,7 +2,7 @@
 
 **Qué es:** nuestro propio ManyChat, gratis, con la API oficial de Meta.
 Alguien comenta **100** (o «cien») en un reel de @keloacademy → respuesta
-pública cariñosa y literal («con cariño ya te dejé tu libro en los mensajes privados de Instagram, en el DM, donde se envían los mensajes directos» + cómo encontrarlo: inicio → avioncito de mensajes arriba a la derecha → buscar @keloacademy → Solicitudes si no aparece + una pregunta fácil) → DM con botones **Ver perfil** y
+pública cálida pero profesional y literal («ya te dejé tu libro en los mensajes privados de Instagram, en el DM, donde se envían los mensajes directos» + cómo encontrarlo: inicio → avioncito de mensajes arriba a la derecha → buscar @keloacademy → Solicitudes si no aparece + una pregunta de cierre en rotación ordenada de 3: «¿De dónde nos estás viendo?» / «¿De qué país eres?» / «¿Cuánto tiempo llevas aprendiendo inglés?») → DM con botones **Ver perfil** y
 **Ya te sigo 👍** → al tocar «Ya te sigo» se verifica con Meta si sigue la
 cuenta → **solo si sigue** recibe el link de *El código del inglés*; si no
 sigue, se repite el mensaje de seguir, sin link.
@@ -25,7 +25,7 @@ verificado, prueba del fundador OK: «ya sirve»). Sin env vars responde
 ## Comunicación humanizada (orden del fundador, 2026-12-11)
 
 KELO no es una empresa ni un robot que distribuye enlaces: es el amigo
-que sabe inglés, explica con cariño y celebra tus avances. El objetivo
+que sabe inglés, explica claro y celebra tus avances. El objetivo
 no es solo entregar el libro; es iniciar conversaciones, conocer a los
 futuros alumnos y construir comunidad y pertenencia.
 
@@ -42,9 +42,13 @@ amigos. Nada profesional, nada de academia, nada de marketing:
   «un poquito» para que todos entiendan. Sin caricatura.
 - **Emoji casi nunca** en públicas (test: máx ~15 % con emoji), en DM
   solo de vez en cuando.
-- Respuesta pública mayoritaria sin signos de apertura, con test.
+- Respuesta pública mayoritaria sin signos de apertura, con test
+  (excepción 2026-12-22: la pregunta de cierre oficial sí lleva «¿»;
+  el test la mide fuera de esa pregunta).
   Desde la orden del fundador 2026-12-17 ya no es cortita: es
-  cariñosa, dice literal que el libro quedó en los mensajes privados
+  cálida pero profesional (corrección 2026-12-22: sin «con cariño»
+  en ningún texto de la secuencia), dice literal que el libro quedó
+  en los mensajes privados
   de Instagram, en el DM, donde se envían los mensajes directos, y
   explica cómo encontrarlo (inicio → icono de mensajes/avioncito
   arriba a la derecha → buscar @keloacademy → Solicitudes si no
@@ -83,24 +87,26 @@ determinista.
   enviado es el de empezar, que el de avanzados se lo apartamos (sin
   inventar link) y pregunta qué quiere mejorar.
 - **Respuesta pública:** confirmación del libro **solo si el DM
-  salió**, cariñosa y literal (orden 2026-12-17), + **una** pregunta
-  sencilla. Ejemplo: «Brenda con cariño ya te dejé tu libro en los mensajes
+  salió**, cálida pero profesional y literal (órdenes 2026-12-17 y
+  2026-12-22: sin «con cariño»), + **una** pregunta de cierre en
+  rotación ordenada de 3: «¿De dónde nos estás viendo?», «¿De qué
+  país eres?», «¿Cuánto tiempo llevas aprendiendo inglés?» (1 → 2 →
+  3 → 1…). Ejemplo: «Brenda ya te dejé tu libro en los mensajes
   privados de Instagram, en el DM, donde se envían los mensajes
-  directos, para encontrarlo ve a tu inicio de Instagram, toca arriba
-  a la derecha el icono de mensajes, el avioncito, y busca
-  @keloacademy, y si no te aparece entra a Solicitudes y ahí estoy
-  yo. oye de donde eres tú?».
+  directos, para encontrarlo ve a tu inicio, toca arriba a la derecha
+  el avioncito de mensajes y busca @keloacademy, y si no aparece
+  entra a Solicitudes. ¿De dónde nos estás viendo?».
 - **Frases robóticas prohibidas** en todo texto saliente («Gracias por
   comentar», «Todo listo para desbloquearlo», «Te hemos enviado
   información», «Gracias por tu interés» y equivalentes), con test
   que falla si reaparecen. Decir «DM» y «mensajes directos» dejó de
   estar prohibido el 2026-12-17: ahora es obligatorio y literal.
-- **DM de bienvenida (gate):** hablado simple y cariñoso, cerrando
-  «con cariño aquí mismo en este DM, donde se envían los mensajes
-  directos, te dejo tu libro», con botones **Ver perfil** / **Ya te
-  sigo 👍**. Nunca lleva el link.
-- **DM de desbloqueo:** cariñoso y claro, «con cariño aquí mismo en
-  este DM, donde se envían los mensajes directos, te dejo tu libro
+- **DM de bienvenida (gate):** hablado simple y amable, cerrando
+  «aquí mismo en este DM, donde se envían los mensajes directos, te
+  dejo tu libro», con botones **Ver perfil** / **Ya te sigo 👍**.
+  Nunca lleva el link.
+- **DM de desbloqueo:** amable y claro, «aquí mismo en este DM,
+  donde se envían los mensajes directos, te dejo tu libro
   [link] entra deja tu nombre y correo y lo bajas del grupo…». El
   libro **no** depende de que responda.
 - **Rotación inteligente:** no se repite el mismo molde dentro de una
