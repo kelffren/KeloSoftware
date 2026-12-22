@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261222-0629-llegar-temprano",
+  "agent": "muse",
+  "branch": "seo/llegar-mas-temprano-trabajo",
+  "seq": 1,
+  "time": "2026-12-22T06:32:43.005499-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si te piden llegar mas temprano al trabajo",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
