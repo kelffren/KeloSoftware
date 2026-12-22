@@ -812,3 +812,12 @@ footer{line-height:1.6}
    se pega a los bordes; solo CSS. */
 .frase .num{line-height:1.35}
 @media(prefers-reduced-motion:reduce){.frase .num{transition:none}}
+
+/* Pasada de diseno 71 (2026-12-22): la frase en
+   ingles de cada tarjeta (.frase .en) gana un
+   tracking apenas abierto (.005em), como las
+   frases de ejemplo de BBC Learning English: la
+   frase que hay que decir en voz alta se separa
+   a la vista sin cambiar su tamano; solo CSS. */
+.frase .en{letter-spacing:.005em}
+@media(prefers-reduced-motion:reduce){.frase .en{transition:none}}
