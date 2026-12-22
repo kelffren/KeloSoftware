@@ -4,7 +4,7 @@ import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
 import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=atlas2-escena2';
 import {myCoursesScreen} from './my-courses-ui.mjs?v=atlas2';
-import {juegosScreen} from './juegos.mjs?v=aventura2';
+import {juegosScreen} from './juegos.mjs?v=pares1';
 import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
 import {markVisit} from './flow.mjs';
 import {readCourseMeta,writeCourseMeta} from './ganar-mas-model.mjs';

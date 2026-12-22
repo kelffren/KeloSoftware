@@ -341,3 +341,6 @@ La aventura de `site/lingo/city.mjs` gestiona seis bifurcaciones y el final. `re
 La ruta /academy/?view=ganar-mas carga bajo demanda ganar-mas-ui y ganar-mas-player. Ambos y ganar-mas-voz usan ganar-mas-audio.mjs para arbitrar turnos de voz, pausar al grabar y utilizar el pack de efectos KELO. El índice ganar-mas-clips.mjs referencia MP3 compartidos o assets/voz-30. La carpeta incluye notas de procedencia. El sitio de KeloLingo conserva su propia reproducción.
 
 - Academy #687 · `site/academy/ganar-mas-turnos.mjs` genera los pares de opciones a partir de los bloques, ejemplos y voz. `ganar-mas-player.mjs` gestiona cada ronda. `ganar-mas-audio.mjs` gestiona el sonido de los botones y las grabaciones Madera compartidas.
+
+### 2026-12-22 · Pares y Tutor
+Academy → Juegos → Pares y Tutor (`/academy/pares/`). Tutor guiado de cinco temas con voz del navegador, pares, desafío por turnos en un dispositivo, divisiones, historial y gemas locales (`kelo.pares.v3`). No hay cargos ni sincronización de XP con la cuenta. Prueba móvil desde Juegos y persistencia tras recarga.

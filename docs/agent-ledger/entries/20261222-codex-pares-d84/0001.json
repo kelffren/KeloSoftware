@@ -1,0 +1,23 @@
+{
+  "task": "20261222-codex-pares-d84",
+  "type": "START",
+  "base": "2b731eea2f6f45c24151d530b88835fe142fbfc5",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "codex/pares-tutor-d84",
+  "summary": "Publicar KELO Pares y Tutor desde Juegos",
+  "paths": [
+    "site/academy/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Validar experiencia móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-22T18:02:23.422Z",
+  "previous": null
+}
