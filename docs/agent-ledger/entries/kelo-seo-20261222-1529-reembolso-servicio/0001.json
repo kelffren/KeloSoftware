@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261222-1529-reembolso-servicio",
+  "agent": "muse",
+  "branch": "seo/reembolso-servicio-nunca-recibido",
+  "seq": 1,
+  "time": "2026-12-22T15:32:51.029517-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - como pedir un reembolso en ingles por un servicio que nunca recibiste",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
