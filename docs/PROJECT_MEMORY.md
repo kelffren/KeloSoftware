@@ -1,4 +1,7 @@
 # Memoria operativa KELO Software
+## 2026-12-22 UTC · Codex · Inglés en acción
+- PR #820, 3d6ef7d3. Decide en dos turnos, tiempo opcional, examen claro y 30 misiones desde cinco pestañas con 150 retos, pistas, voz, insignias y repaso. Guía en site/academy/assets/misiones/README.md.
+- Avance local aparte del XP oficial. Sin cambios de tarifa ni facturación. Pasaron las 276 pruebas y el recorrido de 150 retos en dos motores con saldo simulado. FFmpeg decodificó 789 MP3. Sigue la incidencia histórica del ledger.
 ## 2026-12-22 UTC · Codex · Barras de tiempo · #819 · e129bccc
 En site/academy/study-clock.mjs, paint actualiza drawMeter con segundos disponibles. site/core/study-time.css interpola la escala sin cambiar el cobro. Para probar, servir site en 127.0.0.1:8872 y ejecutar python tests/study-time-browser.py. Si no baja, comprobar actividad, pausa de tienda, pase y rol de administrador. Pasaron Chromium móvil con API simulada y 110 pruebas de Academy.
 ## 2026-12-21 UTC · Codex · Tiempo de estudio
