@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261222-1829-firmar-advertencia",
+  "agent": "muse",
+  "branch": "seo/firmar-advertencia-write-up",
+  "seq": 2,
+  "time": "2026-12-22T18:32:46.109053-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion firmar advertencia enlazada hub/blog/sitemap/llms/feed + diseno 75 (.burbuja p em en su propia linea)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-piden-firmar-una-advertencia-en-el-trabajo/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}
