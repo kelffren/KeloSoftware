@@ -1,9 +1,10 @@
-import {sfx as cue,stopCourseVoice,setEffects} from './ganar-mas-audio.mjs?v=madera6';
+import {sfx as cue,stopCourseVoice,setEffects} from './ganar-mas-audio.mjs?v=madera7';
+import {missionEntry,mountMissions} from './misiones.mjs';
 import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
-import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=atlas2';
+import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=atlas2-escena2';
 import {myCoursesScreen} from './my-courses-ui.mjs?v=atlas2';
-import {juegosScreen} from './juegos.mjs?v=aventura1';
+import {juegosScreen} from './juegos.mjs?v=aventura2';
 import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
 import {markVisit} from './flow.mjs';
 import {readCourseMeta,writeCourseMeta} from './ganar-mas-model.mjs';
@@ -30,8 +31,8 @@ const gameSrc=(path,build=KELO_BUILD)=>build?path+(path.includes('?')?'&':'?')+'
 const refreshGameFrame=(frame,build)=>{if(!frame)return;if(build){try{const url=new URL(frame.src);url.searchParams.set('v',build);frame.src=url.href;return}catch{}}frame.src=frame.src};
 /* Pantallas pesadas de «Inglés para Ganar Más»: se bajan al entrar al curso, no al abrir la academia. */
 let gmTok=0,gmUiMod,gmPlayerMod;
-const gmUi=()=>gmUiMod?Promise.resolve(gmUiMod):import('./ganar-mas-ui.mjs?v=ruta2').then(m=>gmUiMod=m);
-const gmPlayer=()=>gmPlayerMod?Promise.resolve(gmPlayerMod):import('./ganar-mas-player.mjs?v=practica7-mentor1').then(m=>gmPlayerMod=m);
+const gmUi=()=>gmUiMod?Promise.resolve(gmUiMod):import('./ganar-mas-ui.mjs?v=ruta2-escena2').then(m=>gmUiMod=m);
+const gmPlayer=()=>gmPlayerMod?Promise.resolve(gmPlayerMod):import('./ganar-mas-player.mjs?v=practica7-escena2').then(m=>gmPlayerMod=m);
 const FLOW_OF={lingo:'lingo',wordrush:'wordrush',tiktok:'tiktok',timerush:'timerush',library:'biblioteca'};
 const visit=id=>{try{markVisit(storage,id)}catch{/* sin almacenamiento */}};
 let courses=[], query='',category='',offset=0,active=null;
@@ -445,6 +446,14 @@ function render(){
  else if(view==='media')mediaScreen(box,storage);
  else if(view==='tutor')tutorScreen(box,courses,state,undefined,undefined,{onStartLesson:plan=>openGanarMasDay(plan.firstLesson.day),onOpenTutor:()=>show('tutor')});
  else review(state,stats);
+ if(['discover','courses','juegos','mycourses','mine'].includes(view)){
+  missionEntry(box,view,storage,initial=>{
+   const origin=view;
+   clear();
+   for(const name of ['discover','mine','courses'])kept.delete(name);
+   disposeCinema=mountMissions(box,{storage,initial,exit:()=>show(origin)});
+  });
+ }
  top();
  seal(view);
 }
@@ -573,7 +582,7 @@ else if(requestedView==='ganar-mas')openGanarMas();
 else render();
 lockTabs(false);
 /* Llamada de Kelffren (Rozum): automatica max. 1/dia, solo si no hay plan de hoy y el ajuste lo permite. */
-try{maybeAutoCall({canOpen:()=>!document.querySelector('.gm-course,.gm30-player'),onStartLesson:plan=>openGanarMasDay(plan.firstLesson.day),onOpenTutor:()=>show('tutor')})}catch{/* sin almacenamiento: no se llama */}
+try{maybeAutoCall({canOpen:()=>!document.querySelector('.gm-course,.gm30-player,.km'),onStartLesson:plan=>openGanarMasDay(plan.firstLesson.day),onOpenTutor:()=>show('tutor')})}catch{/* sin almacenamiento: no se llama */}
 const warm=()=>{preloadGame('timerush',gameSrc('./time-rush/'),'TimeRush','');preloadGame('wordrush',gameSrc('../word-rush/'),'WordRush',' is-word');preloadGame('tiktok',gameSrc('./tiktok/'),'KELO TikTok',' is-tiktok')};
 if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:700});
 else setTimeout(warm,300);

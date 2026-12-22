@@ -549,3 +549,56 @@ body:has(.gm30-player) #content{max-width:540px;margin:auto}
   font:600 13px/1.35 system-ui;padding:8px 12px;pointer-events:none;
 }
 .gm30-player .gm-kf .gm-react-badge{width:max-content;word-break:normal;overflow-wrap:normal}
+
+/* Decide y examen comparten la portada del día, con el consejo a un toque. */
+.gm30-player.gm-challenge{gap:8px;padding-top:4px;font-family:system-ui,sans-serif}
+.gm-challenge .gm-livebar{height:6px;margin:0;background:#dae6f6;overflow:hidden}
+.gm-challenge .gm-livebar-fill{background:#1776ed}
+.gm-challenge .gm30-clock{display:none}
+.gm-challenge .gm30-head{align-items:center;justify-content:space-between}
+.gm-challenge .gm30-head>*{font-size:13px}
+.gm-challenge .gm30-head .gm30-chip{background:none;color:#23436a}
+.gm-challenge .gm30-head .gm30-xp{background:#ffefc3;color:#774014}
+.gm-challenge .gm-combo{font:750 12px system-ui;color:#106447;background:#d3f7e9;margin:0 auto;padding:4px 10px;box-shadow:none}
+.gm-challenge .gm-guide summary{padding:14px 104px 14px 12px;font-size:13px}
+.gm-challenge .gm-guide summary:before{border-color:#1263ce}
+.gm-challenge .gm-study-tools .gm-narrator-controls{top:1px}
+.gm-challenge .gm-guide{background:#ffffffc9}
+.gm-challenge .gm-audio-status:not(:empty){font:600 12px/1.3 system-ui;background:#e6f2ff;color:#245280;box-shadow:none;border:0;padding:6px;margin:0}
+.gm-challenge .gm30-body .gm30-card{gap:10px;padding:12px 13px 16px;border-radius:23px;box-shadow:0 4px 0 #dce4ed}
+.gm-scene-cover{position:relative;display:flex;flex-direction:column;isolation:isolate;justify-content:center;gap:4px;border-radius:16px;overflow:hidden;min-height:clamp(88px,16dvh,145px);padding:10px 15px;background:#102849;color:white}
+.gm-scene-cover img,.gm-scene-cover:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:-2}
+.gm-scene-cover:after{content:'';z-index:-1;background:linear-gradient(90deg,#061e46f7,#0b2e61ca 38%,#10274300 84%)}
+.gm-challenge .gm-scene-cover .gm30-kicker{color:#a9e5ff;font:850 11px/1.3 system-ui;letter-spacing:1px;margin:0;text-align:left}
+.gm-scene-cover strong{font:850 23px/1.06 system-ui;letter-spacing:-.6px;width:68%;color:white}
+.gm-challenge .gm30-card .gm30-title{font:800 21px/1.18 system-ui;color:#112e52;letter-spacing:-.5px;margin:2px 0 0;text-align:left}
+.gm-turn-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;font:650 14px/1.3 system-ui;color:#40597a}
+.gm-turn-tools button,.gm-challenge .gm-reply-audio{display:flex;align-items:center;gap:5px;min-height:40px;flex:none;background:#e6f2ff;color:#0b58ad;padding:8px 12px;font:750 13px system-ui;border:0;border-radius:13px;cursor:pointer}
+.gm-challenge .gm30-time{color:#ae2846}
+.gm-challenge .gm30-timer{background:#e3edfa}
+.gm-challenge .gm30-timer span{background:#1271ec}
+.gm-challenge .gm30-timer.is-heartbeat span{background:#e44956}
+.gm-challenge .gm30-options{gap:10px;margin:0}
+.gm-challenge .gm30-card .gm30-options .gm30-option{min-height:52px;font:700 16px/1.22 system-ui;letter-spacing:-.2px;padding:10px 9px 10px 52px}
+.gm-challenge .gm30-option:before{left:10px;width:30px;height:30px}
+.gm-challenge .gm30-card [hidden]{display:none!important}
+.gm-challenge .gm30-card .gm30-feedback{margin:0;font:600 15px/1.35 system-ui;padding:12px;gap:9px}
+.gm-challenge[data-step="7"] .gm30-feedback{display:grid;grid-template-columns:1fr auto;align-items:center}
+.gm-challenge .gm30-feedback p,.gm-challenge .gm30-feedback .gm30-cta{grid-column:1/-1;margin:0}
+.gm-challenge .gm30-feedback .gm30-cta{background:#1264d5;color:white;box-shadow:0 4px #0a439b;border:0;min-height:46px}
+.gm-challenge .gm30-feedback.ok .gm30-cta{background:#098461;box-shadow:0 4px #056449}
+.gm-challenge .gm30-feedback .gm-skip{background:none;color:#624353;box-shadow:none;font-size:14px}
+@media(prefers-reduced-motion:no-preference){
+ .gm-challenge .gm-scene-cover img{animation:gm-establish .6s ease-out}
+ .gm-challenge .gm30-feedback,.gm-challenge .gm30-option{animation:gm-deal .25s backwards}
+ .gm-challenge .gm30-option:nth-child(2){animation-delay:60ms}
+ .gm-challenge .gm30-option:nth-child(3){animation-delay:120ms}
+}
+.gm-challenge .gm-livebar-label{display:none}
+.gm-challenge .gm30-body .gm30-card:has(.gm30-feedback:not([hidden])) .gm-scene-cover{display:none}
+.gm-challenge .gm-scene-cover img{width:76%;left:24%;object-position:50% 35%}
+.gm-challenge .gm-scene-cover:after{background:linear-gradient(90deg,#061e46,#0b2e61ed 26%,transparent 70%)}
+.gm-challenge .gm30-card .gm30-title{font-size:20px}
+.gm-challenge .gm-scene-cover{min-height:clamp(76px,14dvh,142px)}
+.gm-challenge .gm30-body .gm30-card{gap:8px}
+.gm-challenge .gm30-card .gm30-options .gm30-option{min-height:49px}

@@ -293,8 +293,8 @@ test('episodio de hoy con miniatura propia del día (ciclo 27 bucle curso): armo
 test('decide: el reloj espera a que leas (ciclo 28 bucle curso)', async () => {
   const { readFileSync } = await import('node:fs');
   const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
-  assert.ok(player.includes('Ya leí la pregunta · empieza el reloj'), 'puerta de lectura antes del reloj');
-  assert.ok(player.includes('byIndex.forEach(b => { b.disabled = true; });'), 'opciones bloqueadas hasta empezar: no se responde sin reloj');
+  assert.ok(player.includes("'Activar reloj · '"), 'puerta de lectura antes del reloj');
+  assert.ok(!player.slice(player.indexOf('function stepDecide('),player.indexOf('function stepVoice(')).includes('byIndex.forEach(b => { b.disabled = true; });'), 'también se puede practicar sin reloj');
   assert.ok(player.includes('const startClock = () =>'), 'el temporizador nace con tu toque, no al pintar');
 });
 
@@ -654,7 +654,7 @@ test('mejora 18/50: Decide con consecuencia visible en el personaje (enganche)',
   const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
   assert.ok(player.includes('mejora 18/50 enganche'), 'marcador mejora 18');
   assert.ok(player.includes("stage.dataset.conseq = ok ? 'ok' : 'fail'"), 'consecuencia en el escenario');
-  assert.ok(player.includes('tu frase movió la escena'), 'letrero de consecuencia');
+  assert.ok(player.includes('¡Conversación completa!') && player.includes('stepDecide(true)'), 'réplica interactiva y cierre de conversación');
   assert.ok(css.includes('@keyframes gm-char-cheer') && css.includes('@keyframes gm-char-shrink'), 'personaje salta o se encoge');
 });
 

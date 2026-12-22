@@ -1,4 +1,4 @@
-import {courseVoice,stopCourseVoice} from './ganar-mas-audio.mjs?v=madera6';
+import {courseVoice,stopCourseVoice} from './ganar-mas-audio.mjs?v=madera7';
 // «Explorar» screen of KELO Academy, built to the iPhone mockup (t55u): title, search pill with filters, «Continúa
 // aprendiendo» card (since t66u: the single «Inglés para Ganar Más» card), category chips and a 2–4 column course grid with 3D art. Data: real catalog + real local progress.
 import {el,button as btn,icon} from './ui.mjs';
