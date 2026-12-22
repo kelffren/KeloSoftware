@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261222-1229-interpretar",
+  "agent": "muse",
+  "branch": "seo/interpretar-en-el-trabajo",
+  "seq": 1,
+  "time": "2026-12-22T12:33:48.727022-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si te piden interpretar en el trabajo (rol bilingue, pago bilingue, limites)",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
