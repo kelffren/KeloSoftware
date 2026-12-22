@@ -29,7 +29,8 @@ function start(){
   const now=()=>Date.now()+clockOffset;
   const unlimited=()=>state && Date.parse(state.until)>now();
   const balance=()=>remaining(state,Math.floor(pending));
-  const fmt=s=>Math.ceil(Math.max(0,s)/60);
+  // Minutos acumulados y segundos, incluso para semanas de más de una hora.
+  const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   const seconds=s=>Math.floor(s/60)+' min '+String(Math.floor(s%60)).padStart(2,'0')+' s';
   const request=(action,data={})=>rpc(action,{...data,key},token);
   const practicing=()=>!root||root.dataset.studying==='true'||!!root.querySelector('.gm30-player,.gme-pairs,.reader,.knw-reader,.kl-embed,.knw-game,.knw-frame');
@@ -48,26 +49,48 @@ function start(){
     try{if(frameElement && !frameElement.getClientRects().length)return false}catch{}
     return true;
   }
+  // Mantén la misma pista entre ticks para interpolar incluso fracciones de píxel.
   function meter(title,left,max){
-    const percent=Math.max(0,Math.min(100,Math.ceil(100*left/max)));
-    const line=node('span',title+' '+fmt(left)+' min · '+percent+'%');
-    const p=node('progress');p.max=max;p.value=left;p.setAttribute('aria-label',title+' disponible');
-    line.append(p);return line;
+    const line=node('span',null,'st-meter');
+    const track=node('i',null,'st-track');
+    track.setAttribute('role','progressbar');
+    track.setAttribute('aria-label',title+' disponible');
+    track.append(node('i'));
+    line.append(document.createTextNode(''),track);
+    drawMeter(line,title,left,max);
+    return line;
+  }
+  function drawMeter(line,title,left,max){
+    const ratio=Math.min(1,Math.max(0,left/max));
+    const percent=(ratio*100).toFixed(2).replace('.',',')+'%';
+    const track=line.lastChild;
+    line.firstChild.data=title+' '+fmt(left)+' · '+percent;
+    track.setAttribute('aria-valuemax',max);
+    track.setAttribute('aria-valuenow',left);
+    track.setAttribute('aria-valuetext',seconds(left)+' · '+percent);
+    track.firstChild.style.transform='scaleX('+ratio+')';
   }
   function paint(){
     if(!state){bar.hidden=false;bar.textContent='Consultar tiempo de estudio';return}
     const {day,week,available}=balance();
     const c=state.config;
-    const stamp=[fmt(day),fmt(week),Math.ceil(day*100/(60*c.daily)),Math.ceil(week*100/(60*c.weekly)),fmt(available),offline,unlimited()].join('-');
+    const stamp=[day,week,c.daily,c.weekly,available,offline,unlimited(),state.until].join('-');
     if(bar.dataset.stamp===stamp)return;
     bar.dataset.stamp=stamp;
     bar.hidden=false;
-    bar.replaceChildren();
-    if(offline)bar.append(node('span','Sin conexión · Reintentar'));
-    else if(unlimited())bar.append(node('span','∞ Pase activo · '+new Date(state.until).toLocaleDateString('es')));
-    else if(!day||!week)bar.append(node('span',available?'Saldo extra · '+fmt(available)+' min':'Tiempo gratis agotado'));
-    else bar.append(meter('Hoy',day,c.daily*60),meter('Semana',week,c.weekly*60));
-    bar.append(node('b','＋'));
+    if(!offline&&!unlimited()&&day&&week){
+      if(bar.firstElementChild?.classList.contains('st-meter')){
+        drawMeter(bar.children[0],'Hoy',day,c.daily*60);
+        drawMeter(bar.children[1],'Semana',week,c.weekly*60);
+      }else{
+        bar.replaceChildren(meter('Hoy',day,c.daily*60),meter('Semana',week,c.weekly*60),node('b','＋'));
+      }
+      return;
+    }
+    const message=offline?'Sin conexión · Reintentar':
+      unlimited()?'∞ Pase activo · '+new Date(state.until).toLocaleDateString('es'):
+      available?'Saldo extra · '+fmt(available):'Tiempo gratis agotado';
+    bar.replaceChildren(node('span',message),node('b','＋'));
   }
   function update(next){
     state=next;offline=false;clockOffset=Date.parse(state.now)-Date.now();

@@ -17,6 +17,9 @@ def respond(route):
     req=route.request.post_data_json
     action,data=req['action'],req['data']
     events.append(action)
+    if action=='tick':
+        state['today']+=data['seconds']
+        state['week']+=data['seconds']
     if action=='order':
         state.update(order=dict(status='pending',sku=data['sku'],cents=data['cents'],id='demo'))
     if action=='cancel':
@@ -47,6 +50,28 @@ with sync_playwright() as pw:
     panel.get_by_text('Canjear 20').tap()
     expect(panel).to_contain_text('20 min 00 s')
     assert 'tick' not in events
+    # Mismo elemento durante la animación y al recibir el primer tick del servidor.
+    meters=p.locator('.st-clock [role=progressbar]')
+    day=meters.first.element_handle()
+    week=meters.last.element_handle()
+    assert day.get_attribute('aria-valuenow')=='900'
+    p.evaluate("document.querySelector('#content').dataset.studying='true'")
+    panel.get_by_text('Continuar').tap()
+    p.wait_for_function("document.querySelector('.st-clock .st-track').ariaValueNow < 900")
+    p.wait_for_timeout(250)
+    assert 0 < 900-int(day.get_attribute('aria-valuenow')) < 4
+    assert int(week.get_attribute('aria-valuenow'))==int(day.get_attribute('aria-valuenow'))+3600
+    assert '14:' in p.locator('.st-clock').inner_text()
+    assert day.evaluate("el=>el.firstChild.getBoundingClientRect().width < el.getBoundingClientRect().width")
+    p.wait_for_timeout(10500)
+    assert 'tick' in events and int(day.get_attribute('aria-valuenow'))<=890
+    p.screenshot(path='/tmp/seconds.png')
+    p.tap('.st-clock')
+    p.wait_for_timeout(500)
+    paused=day.get_attribute('aria-valuenow')
+    p.wait_for_timeout(1300)
+    assert paused==day.get_attribute('aria-valuenow')
+    events.clear()
     state.update(today=900,week=900,reward=0)
     p.evaluate("document.querySelector('#content').dataset.studying='true'")
     panel.get_by_text('Continuar').tap()

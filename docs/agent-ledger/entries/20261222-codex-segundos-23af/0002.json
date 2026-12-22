@@ -1,0 +1,27 @@
+{
+  "task": "20261222-codex-segundos-23af",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "codex/segundos-23af",
+  "base": "69655313ccd0c31385fbf0a6c614839aa60e3a8c",
+  "summary": "Barras de tiempo activo por segundo",
+  "paths": [
+    "site/academy/study-clock.mjs",
+    "site/core/study-time.css",
+    "tests/study-time-browser.py",
+    "docs/agent-ledger/entries/20261222-codex-segundos-23af/"
+  ],
+  "changes": [
+    "Conserva las pistas, actualiza minutos y segundos y anima el porcentaje con movimiento reducido opcional."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Registrar pruebas y abrir PR",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-22T03:56:42.316Z",
+  "previous": "ed43717d56fc19ba932806018392a6b1baf4f1b8877d90881a79e92023b27484"
+}
