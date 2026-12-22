@@ -831,3 +831,12 @@ footer{line-height:1.6}
    primera y se lee sin esfuerzo; solo CSS. */
 .frase .pron{line-height:1.5}
 @media(prefers-reduced-motion:reduce){.frase .pron{transition:none}}
+
+/* Pasada de diseno 73 (2026-12-22): el nombre de
+   quien habla en el dialogo (.burbuja .quien) gana
+   un tracking apenas abierto (.04em), como las
+   etiquetas de hablante de BBC Learning English:
+   TU y TU JEFE se distinguen de un vistazo antes
+   de leer la burbuja; solo CSS. */
+.burbuja .quien{letter-spacing:.04em}
+@media(prefers-reduced-motion:reduce){.burbuja .quien{transition:none}}
