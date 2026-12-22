@@ -794,3 +794,12 @@ footer{line-height:1.6}
    vistazo en el telefono sin apretar; solo CSS. */
 .eco-card span{line-height:1.55}
 @media(prefers-reduced-motion:reduce){.eco-card span{transition:none}}
+
+/* Pasada de diseno 69 (2026-12-22): el titulo de
+   cada tarjeta del ecosistema (.eco-card b) se lee
+   con interlineado comodo 1.35, como los titulos de
+   tarjeta de BBC Learning English: un destino KELO
+   en dos lineas ya no se aprieta contra si mismo;
+   solo CSS. */
+.eco-card b{line-height:1.35}
+@media(prefers-reduced-motion:reduce){.eco-card b{transition:none}}
