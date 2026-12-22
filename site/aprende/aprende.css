@@ -803,3 +803,12 @@ footer{line-height:1.6}
    solo CSS. */
 .eco-card b{line-height:1.35}
 @media(prefers-reduced-motion:reduce){.eco-card b{transition:none}}
+
+/* Pasada de diseno 70 (2026-12-22): el numero de
+   cada tarjeta de frase (.frase .num) se lee con
+   interlineado comodo 1.35, como los numeros de
+   paso de BBC Learning English: el digito queda
+   centrado a la vista dentro de su circulo y no
+   se pega a los bordes; solo CSS. */
+.frase .num{line-height:1.35}
+@media(prefers-reduced-motion:reduce){.frase .num{transition:none}}
