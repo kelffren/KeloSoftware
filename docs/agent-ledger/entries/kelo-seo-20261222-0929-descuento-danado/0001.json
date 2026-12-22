@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261222-0929-descuento-danado",
+  "agent": "muse",
+  "branch": "seo/descuento-producto-danado",
+  "seq": 1,
+  "time": "2026-12-22T09:32:00-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - como pedir un descuento en ingles por un producto danado",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
