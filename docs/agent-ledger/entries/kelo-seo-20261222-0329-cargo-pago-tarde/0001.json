@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261222-0329-cargo-pago-tarde",
+  "agent": "muse",
+  "branch": "seo/cargo-pago-tarde-cortesia",
+  "seq": 1,
+  "time": "2026-12-22T03:35:31.159118-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - como pedir en ingles que te quiten un cargo por pago tarde (late fee, cortesia unica)",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
