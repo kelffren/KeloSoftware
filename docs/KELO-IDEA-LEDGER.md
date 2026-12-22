@@ -210,3 +210,6 @@ Implementado y probado. Hipótesis: cinco sesiones de 15 minutos favorecen el re
 
 ## 2026-12-22 UTC · Codex · #819 · e129bccc
 Barras por segundo. Hipótesis de mejor comprensión del saldo. Revisar consultas sobre minutos consumidos. Sin coste de red adicional ni cambios de precio. Riesgo de distracción mitigado con movimiento reducido.
+
+## 2026-12-22 UTC · Codex · #820 · 3d6ef7d3
+Inglés en acción. Hipótesis: poder continuar la conversación, revisar errores y recuperar la sesión aumenta el valor percibido. Medir finalización de la segunda intervención y regreso a siete días. Riesgos: progreso local, pronunciación sintética y repetición. Audio bajo demanda sin servicio de pago. Falta validación con alumnos antes de decidir cambios de precio.

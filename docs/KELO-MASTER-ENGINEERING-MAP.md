@@ -172,6 +172,10 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 ## KELO Agent Ledger (2026-12-05 UTC)
 - `docs/agent-ledger/README.md` (protocolo obligatorio), `docs/agent-ledger/entries/<task>/NNNN.json` (eventos append-only por tarea, SHA-256), `scripts/agent-ledger.mjs` (`append`, `verify`, `status`, `checkDiff`), `tests/agent-ledger.test.mjs`, `.github/workflows/agent-ledger.yml` (PR/push main). Trazabilidad multiagente, independiente del motor de usuario. No servicio nuevo; protección obligatoria del check depende de configuración del propietario.
 
+## Academy · Inglés en acción
+
+[Guía de misiones](../site/academy/assets/misiones/README.md). Desde las cinco pestañas, `site/academy/app.mjs` monta `misiones.mjs` y sus 150 retos. En la lección de 30 días, `ganar-mas-player.mjs` usa `ganar-mas-dialogo.mjs` para el segundo turno de Decide. El progreso de misiones vive en el navegador.
+
 ## KELO Academy — fase fundacional (2026-12-05 UTC)
 - `site/academy/index.html`, `style.css`, `app.mjs`: ruta interna independiente e iframe local en ambos teléfonos; navegación, catálogo, lector, evaluación, apuntes, marcador, progreso y repaso. `engine.mjs` lógica pura común, `original.mjs` 4 rutas breves en español, `imported.json` 3 rutas adaptadas con 8 lecturas MIT en inglés y evaluaciones KELO; `importer.mjs` adaptación de snapshots revisados, sin ejecución de código. `modules/academy/capabilities.mjs` y `capability-impl.mjs` registradas en Guardian (3 capacidades). `tests/academy.test.mjs` verifica catálogo, permisos de contenido declarados, evaluación, estado y accesos. Guest local, no sincronización/autenticación real. Ver [fase y evidencias](KELO-ACADEMY.md).
 - Accesos: `site/index.html` menú Herramientas e Inicio, `site/kelo-phone.js` registro academy, `modules/virtual-office/src/PhoneHome.tsx` y `App.tsx` ventana flotante local.

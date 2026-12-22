@@ -18,14 +18,15 @@
 // ObjectURL local y las métricas se calculan con WebAudio en el propio equipo.
 // Los clips del curso comparten reproductor con Paso 2 y con el narrador.
 import { wordTurns, exampleTurns, voiceTurns } from './ganar-mas-turnos.mjs?v=pulso1';
-import { courseVoice, stopCourseVoice, prepareMic, warmEffects, setEffects, sfx, wireCourseButtons } from './ganar-mas-audio.mjs?v=madera6';
+import { courseVoice, stopCourseVoice, prepareMic, warmEffects, setEffects, sfx, wireCourseButtons } from './ganar-mas-audio.mjs?v=madera7';
 import { el, button as btn, icon, celebrate, countUp } from './ui.mjs';
 import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, recordRouteActivity, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=escena-premium-1';
+import { replicas } from './ganar-mas-dialogo.mjs';
 import { pistaDia, pistaDecision, pistaExamen } from './ganar-mas-pistas.mjs';
 import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=escena-premium-1';
 import { EPISODES, THEMES, STEP_SCENE, KELFFREN, SCRIPT, LOCATIONS, shortWho, actOf, characterArt, protagonistArt, setArt, speakerFor } from './ganar-mas-cine.mjs?v=escena-premium-2';
 import { createKelffrenScene } from '../assets/kelffren-escena/scene-player.mjs';
-import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=madera6';
+import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=madera7';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -525,7 +526,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     clearDirector?.();clearDirector = null;
     pauseForObject = null;
     root.dataset.step = String(stepIdx);
-    const study = !isReview && stepIdx >= IX.phrases && stepIdx <= IX.scaffold;
+    const challenge = !isReview && (stepIdx === IX.decide || stepIdx === IX.exam);
+    const study = !isReview && stepIdx >= IX.phrases && stepIdx <= IX.exam;
+    root.classList.toggle('gm-challenge', challenge);
+    dayChip.textContent = challenge ? 'Paso ' + (stepIdx + 1) + ' de ' + STEP_NAMES.length : 'Día ' + d.n + ' de 30';
+    guide.querySelector('summary').textContent = challenge ? 'Pista de Kelffren' : 'Explicación';
     root.classList.toggle('gm-study', study);
     guide.hidden = !study || stepIdx === IX.phrases;
     guide.open = false;
@@ -560,7 +565,14 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     react(stepIdx === 0 ? 'saluda' : scene.face === 'celebra' ? 'celebra' : scene.face === 'piensa' || scene.face === 'concentrado' || scene.face === 'determinado' ? 'piensa' : 'idle');
     const label = el('p', kicker, 'gm30-kicker');
     const heading = el('h2', title, 'gm30-title');
-    if (study && stepIdx === IX.scaffold) {
+    if (challenge) {
+      const banner = el('header', undefined, 'gm-scene-cover');
+      const img = el('img');
+      img.src = './assets/ganar-mas-espacio/thumb-dia-' + d.n + '.webp';
+      img.alt = '';
+      banner.append(img, label, el('strong', d.place));
+      card.append(banner, heading);
+    } else if (study && stepIdx === IX.scaffold) {
       card.classList.add('gm-practice');
       const banner = el('header', undefined, 'gm-practice-banner');
       const art = el('img');
@@ -1291,59 +1303,97 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     speakLine(target[0], 1);
   }
 
-  /* ——— Paso 8 · DECIDE (recién ahora, contra el reloj: todo ya fue explicado y practicado) ——— */
-  function stepDecide() {
-    const card = shell(IX.decide, 'Decide rápido · la escena sigue', d.decision.q, pistaDecision(d.n));
+  /* Decide. Dos intercambios por episodio. Solo el primer turno cronometrado
+   * ajusta el ritmo. El segundo usa frases del alumno y permite ensayar de nuevo. */
+  function stepDecide(second = false, retry = false) {
+    const [line, hint, target] = replicas[d.n - 1];
+    const alternatives = shuffledIdx(d.phrases.length).filter(i => i !== target).slice(0, 2);
+    const q = second ? {
+      q: line, options: [target, ...alternatives].map(i => d.phrases[i][0]),
+      correct: 0, why: d.phrases[target][1],
+    } : d.decision;
+    const card = shell(IX.decide, second ? 'Tu réplica · 2 de 2' : 'En escena · 1 de 2', q.q,
+      second ? [['en', line, speakerFor(ep,'O')], ['es', hint]] : pistaDecision(d.n));
     const total = adaptiveSeconds(15, plan.pace);
-    let left = total, answered = false;
-    const barWrap = el('div', undefined, 'gm30-timer'); const barFill = el('span'); barWrap.append(barFill);
+    let left = total, answered = false, timer = null;
+    const barWrap = el('div', undefined, 'gm30-timer');
+    const barFill = el('span'); barWrap.append(barFill); barWrap.hidden = true;
     const timeLabel = el('span', total + ' s', 'gm30-time');
-    card.append(barWrap, timeLabel, el('p', 'Si se acaba el tiempo, verás la respuesta explicada y podrás seguir.', 'gm-decide-calm')); stageClock.hidden = false; /* mejora 9/50 enganche: latido visual sin castigo en Decide */ stageClock.textContent = total + ' s'; setSpeaker('otro');
+    const tools = el('div', undefined, 'gm-turn-tools');
     const opts = el('div', undefined, 'gm30-options');
     const fb = el('div', undefined, 'gm30-feedback'); fb.setAttribute('role', 'status'); fb.hidden = true;
     const byIndex = [];
     const finish = (idx, timedOut) => {
-      if (answered) return; answered = true;
-      timers.forEach(clearInterval);
-      const ok = idx === d.decision.correct;
-      const fast = ok && left >= total / 2;
-      plan.pace = nextPace(plan.pace, fast); writePlan(storage, plan);
-      fb.hidden = false;
-      fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
-      fb.textContent = (timedOut ? '¡Tiempo! ' : ok ? '¡Eso es! ' : 'Casi. ') + (ok ? ep.ok : ep.fail) + ' ' + d.decision.why + (ok ? '' : ' La respuesta era: «' + d.decision.options[d.decision.correct] + '»');
-      /* mejora 18/50 enganche: la consecuencia se ve en el personaje, no solo se lee:
-       * salta de alegría o se encoge con duda, y un letrero de escena lo dice en grande. */
+      if (answered) return;
+      answered = true;
+      const ok = idx === q.correct;
+      if (timer !== null) {
+        clearInterval(timer); timers.delete(timer);
+        plan.pace = nextPace(plan.pace, ok && left >= total / 2); writePlan(storage, plan);
+      }
+      barWrap.hidden = tools.hidden = true;
+      guide.open = false;
+      // mejora 18/50 enganche. La consecuencia conduce al turno de réplica.
       stage.dataset.conseq = ok ? 'ok' : 'fail';
       charFig.classList.remove('gm-conseq--ok', 'gm-conseq--fail'); void charFig.offsetWidth;
       charFig.classList.add(ok ? 'gm-conseq--ok' : 'gm-conseq--fail');
-      const conseq = el('p', (ok ? '✓ ' : '… ') + shortWho(ep.who) + (ok ? ' sonríe: tu frase movió la escena.' : ' se queda esperando: la escena pide otra frase.'), 'gm-conseq ' + (ok ? 'is-ok' : 'is-fail'));
-      conseq.setAttribute('role', 'status');
-      fb.prepend(conseq);
-      if (!ok) sessionFails++;
-      sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong'); react(ok ? 'celebra' : 'piensa'); if (ok) sparkleBurst(); else resetCombo(); buzz(ok ? 18 : 30);
-      setSpeaker('otro'); showSubs(d.decision.options[d.decision.correct], ok ? ep.ok : ep.fail); narrator.explain([['es', d.decision.why]]);
-      stageClock.hidden = true;
-      byIndex.forEach((b, i) => { b.disabled = true; if (i === d.decision.correct) b.classList.add('right'); else if (i === idx) b.classList.add('wrong'); });
-      fb.append(cta('Entendido · seguir al examen', () => stepExam())); // ciclos 13+21: la explicación espera tu toque, aciertes o no
+      if (!ok) { sessionFails++; resetCombo(); } else sparkleBurst();
+      sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong'); react(ok ? 'celebra' : 'piensa'); buzz(ok ? 18 : 30);
+      byIndex.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.correct) b.classList.add('right');
+        else if (i === idx) b.classList.add('wrong');
+        else b.hidden = true;
+      });
+      const model = q.options[q.correct];
+      const spanish = !second && [9,21].includes(d.n);
+      const replay = btn('Escuchar', () => {
+        narrator.cancel();
+        if (spanish) narrator.explain([['es', model]]);
+        else speakLine(model, 0.86);
+      }, 'gm-reply-audio');
+      replay.prepend(icon('volume-2', 17));
+      fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
+      const verdict = timedOut ? 'Se acabó el tiempo' : !ok ? 'Prueba esta respuesta' :
+        second ? '¡Conversación completa!' : '¡Bien hecho!';
+      fb.append(el('strong', verdict), replay, el('p', q.why));
+      narrator.explain([['es', q.why]]);
+      if (!ok) fb.append(cta('Volver a intentarlo', () => stepDecide(second, true)));
+      // ciclos 13+21. El alumno decide cuándo pasar al siguiente turno.
+      if (second) fb.append(cta('Entendido · seguir al examen', () => stepExam()));
+      else fb.append(cta(ok ? 'Escuchar la respuesta' : 'Seguir la conversación', () => stepDecide(true)));
+      fb.lastChild.classList.toggle('gm-skip', !ok);
+      root.closest('#scroll')?.scrollTo(0,0);
     };
-    for (const i of shuffledIdx(d.decision.options.length)) {
-      const b = btn(d.decision.options[i], () => finish(i, false), 'gm30-option');
-      byIndex[i] = b;
-      opts.append(b);
+    for (const i of shuffledIdx(q.options.length)) {
+      const b = btn(q.options[i], () => finish(i, false), 'gm30-option');
+      byIndex[i] = b; opts.append(b);
     }
-    card.append(opts, fb);
-    /* ciclo 28: el reloj espera a que leas la pregunta y las opciones; opciones bloqueadas
-     * hasta tu toque, así no se responde sin reloj ni se pierden segundos leyendo. */
-    byIndex.forEach(b => { b.disabled = true; });
-    const gate = cta('Ya leí la pregunta · empieza el reloj (' + total + ' s)', () => { gate.remove(); byIndex.forEach(b => { b.disabled = false; }); startClock(); });
-    card.append(gate);
-    const startClock = () => { const iv = every(() => {
-      left = Math.max(0, left - 0.25);
-      barFill.style.width = (left / total * 100) + '%';
-      timeLabel.textContent = Math.ceil(left) + ' s'; stageClock.textContent = Math.ceil(left) + ' s'; stageClock.classList.toggle('urgent', left <= 5); barWrap.classList.toggle('is-heartbeat', left <= 5 && left > 0); timeLabel.classList.toggle('is-heartbeat', left <= 5 && left > 0);
-      if (left <= 0) finish(-1, true);
-    }, 250);
-    timers.add(iv); };
+    // Mejora del reloj (mejora 9/50 enganche). El reloj es opcional. Pausa cuando no se puede responder.
+    const startClock = () => {
+      if (answered || timer !== null) return;
+      guide.open = false;
+      tools.replaceChildren(el('strong','Contrarreloj'), timeLabel);
+      barWrap.hidden = false;
+      timer = every(() => {
+        if (document.hidden || guide.open || document.querySelector('dialog[open]')) return;
+        left = Math.max(0, left - 0.25);
+        barFill.style.width = (left / total * 100) + '%';
+        timeLabel.textContent = Math.ceil(left) + ' s';
+        barWrap.classList.toggle('is-heartbeat', left <= 5 && left > 0);
+        if (left <= 0) finish(-1, true);
+      }, 250);
+    };
+    if (second) {
+      const listen = btn('Oír', () => { narrator.cancel(); speakPhrase(line, 0.9, false, speakerFor(ep,'O')); }, 'gm-reply-audio');
+      listen.prepend(icon('volume-2', 17));
+      tools.append(el('span', hint), listen);
+    } else {
+      const gate = btn('Activar reloj · ' + total + ' s', startClock, 'gm-gate');
+      gate.title = 'Si se acaba el tiempo, verás la respuesta explicada y podrás seguir.';
+      tools.append(el('strong', retry ? 'Otro intento' : 'Elige tu frase'), gate);
+    }
+    card.append(tools, barWrap, opts, fb);
   }
 
   /* ——— Paso 6 · HABLA GUIADA (voz alta obligatoria, 100% local; sistema PR #222 intacto) ——— */
@@ -1653,7 +1703,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     let qi = Math.min(examQi, QS.length - 1);
     const ask = () => {
       const q = QS[qi];
-      const card = shell(IX.exam, 'Examen · sin apuntes · pregunta ' + (qi + 1) + ' de ' + QS.length, q.q, pistaExamen(d.n, qi, q.q));
+      const card = shell(IX.exam, 'Examen · pregunta ' + (qi + 1) + ' de ' + QS.length, q.q, pistaExamen(d.n, qi, q.q));
 
       const opts = el('div', undefined, 'gm30-options');
       const fb = el('div', undefined, 'gm30-feedback'); fb.setAttribute('role', 'status'); fb.hidden = true;
@@ -1666,7 +1716,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
           fb.textContent = (ok ? 'Correcto. ' : 'Todavía no. ') + q.why; cheer(ok ? 'acierto' : 'fallo', [['es', q.why]]);
           sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong');
-          byIndex.forEach((x, j) => { x.disabled = true; if (j === q.correct) x.classList.add('right'); else if (j === i) x.classList.add('wrong'); });
+          byIndex.forEach((x, j) => { x.disabled = true; x.hidden = j !== q.correct && j !== i; if (j === q.correct) x.classList.add('right'); else if (j === i) x.classList.add('wrong'); });
+          guide.open = false; root.closest('#scroll')?.scrollTo(0,0);
           if (ok) { qi++; examQi = qi; fb.append(cta(qi >= QS.length ? 'Entendido · ver mi resultado' : 'Entendido · siguiente pregunta', () => qi >= QS.length ? completeDay(false) : ask())); } // ciclo 18: la explicación del examen espera tu toque, sin auto-avance
           else {
             examFails[qi] = (examFails[qi] || 0) + 1;

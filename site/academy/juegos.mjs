@@ -14,7 +14,7 @@
 // (localStorage 'kelo-word-rush' para Word Rush y el Árbol, 'kelo-rpg-rank'
 // para el RPG). Esta vista no escribe ni renombra ninguna clave.
 
-import {sfx} from './ganar-mas-audio.mjs?v=madera6';
+import {sfx} from './ganar-mas-audio.mjs?v=madera7';
 import {isMuted} from './sfx.mjs';
 import {el, button as btn, icon, progressBar} from './ui.mjs';
 
@@ -141,7 +141,7 @@ export function juegosScreen(box,{show,enterTimeRush}){
   const filters=el('div',undefined,'jg-filters');
   filters.setAttribute('role','group');
   filters.setAttribute('aria-label','Filtrar juegos');
-  for(const [label,ids] of [['Todos',null],['Practicar',['word','lingo','arbol','lecciones']],['Competir',['rush','rpg']]]){
+  for(const [label,ids] of [['Todos',null],['Practicar',['word','lingo','arbol','lecciones','misiones']],['Competir',['rush','rpg']]]){
     const tab=btn(label,()=>{
       for(const b of filters.children)b.setAttribute('aria-pressed',String(b===tab));
       for(const game of grid.children)game.hidden=!!ids&&!ids.includes(game.dataset.game);

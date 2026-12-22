@@ -1,3 +1,4 @@
+import missionClips from './misiones-clips.mjs';
 // El curso carga solo el índice. Cada MP3 se solicita al tocar, sin esperar otra petición.
 import { getSpeechUrl } from '../shared/kelo-visual/src/speech.js';
 import clips from './ganar-mas-clips.mjs?v=1';
@@ -72,7 +73,7 @@ export const clipFor = (text, lang = 'en', speaker) => {
     const own = clipsVoces[lang + '@' + speaker + ':' + key];
     if (own) return own;
   }
-  return clips[lang + ':' + key];
+  return clips[lang + ':' + key] || missionClips[lang + ':' + key];
 };
 export function stopCourseVoice(owner) {
   if (owner && current?.owner !== owner) return;
