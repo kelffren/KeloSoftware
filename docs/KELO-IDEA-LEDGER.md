@@ -213,3 +213,6 @@ Barras por segundo. Hipótesis de mejor comprensión del saldo. Revisar consulta
 
 ## 2026-12-22 UTC · Codex · #820 · 3d6ef7d3
 Inglés en acción. Hipótesis: poder continuar la conversación, revisar errores y recuperar la sesión aumenta el valor percibido. Medir finalización de la segunda intervención y regreso a siete días. Riesgos: progreso local, pronunciación sintética y repetición. Audio bajo demanda sin servicio de pago. Falta validación con alumnos antes de decidir cambios de precio.
+
+### 2026-12-22 · Pares y Tutor
+Academy → Juegos → Pares y Tutor (`/academy/pares/`). Tutor guiado de cinco temas con voz del navegador, pares, desafío por turnos en un dispositivo, divisiones, historial y gemas locales (`kelo.pares.v3`). No hay cargos ni sincronización de XP con la cuenta. Prueba móvil desde Juegos y persistencia tras recarga.

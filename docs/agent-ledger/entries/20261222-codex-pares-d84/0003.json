@@ -1,0 +1,38 @@
+{
+  "task": "20261222-codex-pares-d84",
+  "type": "BLOCKED",
+  "base": "2b731eea2f6f45c24151d530b88835fe142fbfc5",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "codex/pares-tutor-d84",
+  "summary": "Publicar KELO Pares y Tutor desde Juegos",
+  "paths": [
+    "site/academy/",
+    "docs/"
+  ],
+  "changes": [
+    "Ruta /academy/pares/ y acceso desde Juegos. Progreso local."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Playwright móvil",
+      "result": "PASS",
+      "evidence": "Tutor, tienda, pares, progreso y navegación"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify y check 2b731eea2f6f45c24151d530b88835fe142fbfc5",
+      "result": "FAIL",
+      "evidence": "Registro preexistente 20261206-muse-academy-cinematic-english-05/0002"
+    }
+  ],
+  "blockers": [
+    "Validación global histórica del registro"
+  ],
+  "related": [],
+  "next": "Comprobar Pages en producción",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-22T18:03:19.231Z",
+  "previous": "f2786f51b4115fdfad32c91af9153a06dee5b971932112ef4ce2ec7795fe9cc4"
+}

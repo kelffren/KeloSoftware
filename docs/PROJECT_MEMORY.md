@@ -481,3 +481,6 @@ Integración de la unidad 12 de main c42212c5 en 4adaf320 y prueba de recorrido 
 - Próximo paso: merge y verificación en vivo en https://kelffren.github.io/KeloSoftware/academy/ (captura pública + sello de generación).
 
 - Verificación en vivo (2026-12-18 11:26 UTC): PR #757 fusionado (merge a6b276ff); https://keloacademy.com/academy/ sirve explore.mjs, home-muestra.css, app.mjs y kelolingo-nodo.webp byte-idénticos al commit (sha256), index con cache-bust home-1a1-1. Ledger FINISH en 20261218-muse-academy-home-1a1/0002.json.
+
+### 2026-12-22 · Pares y Tutor
+Academy → Juegos → Pares y Tutor (`/academy/pares/`). Tutor guiado de cinco temas con voz del navegador, pares, desafío por turnos en un dispositivo, divisiones, historial y gemas locales (`kelo.pares.v3`). No hay cargos ni sincronización de XP con la cuenta. Prueba móvil desde Juegos y persistencia tras recarga.

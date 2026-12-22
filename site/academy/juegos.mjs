@@ -34,6 +34,7 @@ function rangoRpg(){
 // Fila de la lámina, categoría y color de cada juego.
 const covers={
   rush:[0,'Velocidad','#135fd2','#084291'],
+  pares:[1,'Práctica guiada','#155ac2','#0b3985'],
   word:[1,'Vocabulario','#007e63','#065649'],
   rpg:[2,'Aventura','#7940cd','#512094'],
   lingo:[3,'Conversación','#c63954','#95223a'],
@@ -101,6 +102,12 @@ export function juegosScreen(box,{show,enterTimeRush}){
   // WORD RUSH — juego independiente de adquisición de palabras.
   const encendidas=palabrasEncendidas();
   grid.append(tarjeta({
+    id:'pares',titulo:'Pares y Tutor',
+    descripcion:'Une palabras, escucha ejemplos y desbloquea temas con gemas. Progreso local en este navegador.',
+    acciones:[btn('Practicar',()=>{location.href='./pares/'},'primary')],
+  }));
+
+  grid.append(tarjeta({
     id:'word',titulo:'Word Rush',
     descripcion:'Domina 721 palabras esenciales en inglés.',
     progreso:barraProgreso(encendidas,721,encendidas+' de 721 palabras encendidas'),
@@ -141,7 +148,7 @@ export function juegosScreen(box,{show,enterTimeRush}){
   const filters=el('div',undefined,'jg-filters');
   filters.setAttribute('role','group');
   filters.setAttribute('aria-label','Filtrar juegos');
-  for(const [label,ids] of [['Todos',null],['Practicar',['word','lingo','arbol','lecciones','misiones']],['Competir',['rush','rpg']]]){
+  for(const [label,ids] of [['Todos',null],['Practicar',['pares','word','lingo','arbol','lecciones','misiones']],['Competir',['rush','rpg']]]){
     const tab=btn(label,()=>{
       for(const b of filters.children)b.setAttribute('aria-pressed',String(b===tab));
       for(const game of grid.children)game.hidden=!!ids&&!ids.includes(game.dataset.game);
