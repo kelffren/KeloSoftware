@@ -850,3 +850,13 @@ footer{line-height:1.6}
    CSS. */
 .frase .es{letter-spacing:.005em}
 @media(prefers-reduced-motion:reduce){.frase .es{transition:none}}
+
+/* Pasada de diseno 75 (2026-12-22): la traduccion
+   dentro de cada burbuja de dialogo (.burbuja p em)
+   pasa a su propia linea con un respiro arriba,
+   como las transcripciones con traduccion de BBC
+   Learning English: primero se lee la frase en
+   ingles y debajo, separada, su significado; la
+   burbuja se escanea de un vistazo; solo CSS. */
+.burbuja p em{display:block;margin-top:4px;font-size:.94em}
+@media(prefers-reduced-motion:reduce){.burbuja p em{transition:none}}
