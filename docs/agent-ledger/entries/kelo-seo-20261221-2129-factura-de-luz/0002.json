@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261221-2129-factura-de-luz",
+  "agent": "muse",
+  "branch": "seo/factura-de-luz-plan-pagos",
+  "seq": 2,
+  "time": "2026-12-21T21:34:03.230081-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion factura de luz enlazada hub/blog/sitemap/llms/feed + diseno 68 (texto de tarjetas del ecosistema con interlineado comodo)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-no-puedes-pagar-tu-factura-de-luz/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}
