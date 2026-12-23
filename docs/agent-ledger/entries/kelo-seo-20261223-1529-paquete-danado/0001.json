@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261223-1529-paquete-danado",
+  "agent": "muse",
+  "branch": "seo/paquete-danado",
+  "seq": 1,
+  "time": "2026-12-23T15:32:27.337612-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si tu paquete llega danado",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

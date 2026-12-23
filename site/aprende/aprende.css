@@ -908,3 +908,12 @@ h3{text-wrap:balance}
    como en las apps profesionales (Duolingo,
    Babbel); solo CSS, sin tocar estados. */
 a,button,.btn,.frase{-webkit-tap-highlight-color:transparent}
+
+/* Pasada de diseno 81 (2026-12-23): el texto que
+   el lector selecciona en la leccion se pinta en
+   dorado KELO sobre tinta oscura, como el
+   resaltado de las apps de lectura profesionales
+   (Babbel, Busuu): copiar una frase para guardarla
+   se siente parte de la marca y no del navegador;
+   solo CSS, sin tocar ningun estado. */
+::selection{background:#f2b035;color:#191204}
