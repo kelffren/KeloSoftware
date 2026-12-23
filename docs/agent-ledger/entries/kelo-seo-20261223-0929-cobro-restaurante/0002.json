@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261223-0929-cobro-restaurante",
+  "agent": "muse",
+  "branch": "seo/cobro-restaurante",
+  "seq": 2,
+  "time": "2026-12-23T09:33:38.487908-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion cobro de mas en restaurante enlazada hub/blog/sitemap/llms/feed + diseno 79 (h3 text-wrap balance)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-cobran-de-mas-en-un-restaurante/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}
