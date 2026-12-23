@@ -510,6 +510,46 @@ por DM **la lección completa de ese video**, tras el mismo follow gate.
   workspace): crear su página desde la plantilla publicada, elegir su
   código, añadir la fila y desplegar.
 
+## Directos (live_comments, 2026-12-22)
+
+Quien comente «100» / «cien» (o un código por video, p. ej. `INON`)
+**durante un directo** de @keloacademy recibe el mismo flujo que en un
+reel, con una sola diferencia de canal:
+
+- Meta entrega los comentarios del directo por el campo webhook
+  `live_comments` (mismo shape que `comments`). `handlePayload` lo
+  acepta y lo rutea al mismo manejo (`handleComment` con `live: true`),
+  así valen las mismas keywords y los mismos códigos por video.
+- **No se manda respuesta pública** al comentario en vivo: el endpoint
+  de replies puede fallar en comentarios live y ensucia el chat del
+  directo. Solo sale el *private reply* por DM con el follow gate
+  (botones «Ver perfil» / «Ya te sigo 👍», sin link; el link del libro
+  solo tras verificar el follow, igual que siempre).
+- El private reply a un comentario de un Live **solo lo permite Meta
+  mientras el directo está en vivo**: por eso el envío es inmediato al
+  llegar el webhook (el motor ya procesa al instante, en segundo plano
+  tras responder 200). Si el directo ya terminó, ese DM ya no puede
+  salir por esta vía.
+- Medición: el resultado lleva `live: true` / `source: 'live'`, el log
+  `[instagram-gate]` registra `evento: 'live_comment'` y los códigos
+  registran `via: 'live'` en `[instagram-codigos]`. El dedupe por
+  comment id aplica igual: un «100» repetido no duplica el DM.
+- Suscripción: `subscribeGateWebhooks` pide
+  `comments,live_comments,messages,messaging_postbacks`, y el servicio
+  intenta re-suscribirse solo al arrancar (`resubscribeOnMount` en
+  `server.mjs`, best-effort: si falla solo queda en el log, nunca rompe
+  el arranque).
+
+### Paso de panel que puede faltar (único paso manual posible)
+
+En el **Meta App Dashboard** (app KeloSoftware → Instagram → *API setup
+with Unified login* → *Configure webhooks*) el campo **`live_comments`
+debe estar seleccionado/suscrito** además de `comments`, `messages` y
+`messaging_postbacks`. Si la re-suscripción de la cuenta al arrancar
+devuelve error porque ese campo no está habilitado en el panel, ese
+seleccionar `live_comments` en el panel es el único paso manual que
+queda; el resto (código, deploy y re-suscripción) es automático.
+
 ## Reglas de Meta que el motor respeta
 
 - **Un solo private reply por comentario**, dentro de **7 días**; los

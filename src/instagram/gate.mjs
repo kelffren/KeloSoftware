@@ -817,7 +817,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
    * libera su claim para que un reintento de Meta pueda completarlo sin
    * duplicar el que ya salió.
    */
-  async function handleComment(value, entryId, { caption = '', opener = '' } = {}) {
+  async function handleComment(value, entryId, { caption = '', opener = '', live = false } = {}) {
     const commentId = value?.id;
     const text = value?.text || '';
     const fromId = value?.from?.id;
@@ -827,10 +827,10 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     // Código por video manda sobre la keyword: es la intención más
     // específica (la lección de ESE video, no el libro genérico).
     const codigo = buscarCodigo(text);
-    if (codigo) return handleCommentCodigo(value, codigo);
+    if (codigo) return handleCommentCodigo(value, codigo, { live });
     if (!matchesKeyword(text, config.keywords)) return { skipped: 'no_keyword' };
 
-    const result = { commentId, publicReply: 'skipped', privateReply: 'skipped' };
+    const result = { commentId, publicReply: 'skipped', privateReply: 'skipped', ...(live ? { live: true, source: 'live' } : {}) };
     const context = {
       seed: String(commentId),
       name: value?.from?.name || '',
@@ -862,6 +862,20 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
       }
     } else result.privateReply = 'duplicate';
 
+    // En directo NO hay respuesta pública: el endpoint de replies puede
+    // fallar en comentarios live y ensucia el chat; solo el private
+    // reply (que Meta solo permite mientras el directo está en vivo,
+    // por eso el envío ya fue inmediato, justo arriba).
+    if (live) {
+      try {
+        log.log?.('[instagram-gate]', JSON.stringify({
+          evento: 'live_comment', source: 'live', commentId,
+          privateReply: result.privateReply,
+        }));
+      } catch { /* el registro nunca rompe el flujo */ }
+      return result;
+    }
+
     if (await claims.claim(`comment:${commentId}:public`)) {
       try {
         await graph(`/${encodeURIComponent(commentId)}/replies`, {
@@ -888,13 +902,14 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
    * pendiente por persona: cuando confirme el follow en
    * handleMessaging se le entrega esa lección, no el libro.
    */
-  async function handleCommentCodigo(value, fila) {
+  async function handleCommentCodigo(value, fila, { live = false } = {}) {
     const commentId = value?.id;
     const text = value?.text || '';
     const fromId = value?.from?.id;
     const result = {
       commentId, flujo: 'codigo', codigo: fila.codigo,
       publicReply: 'skipped', privateReply: 'skipped',
+      ...(live ? { live: true, source: 'live' } : {}),
     };
     const context = {
       seed: String(commentId),
@@ -910,7 +925,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
         result.privateReply = 'sent';
         guardarPendienteCodigo(fromId, fila);
         registrarCodigo({
-          evento: 'disparo', via: 'comentario', codigo: fila.codigo,
+          evento: 'disparo', via: live ? 'live' : 'comentario', codigo: fila.codigo,
           tema: fila.tema, usuario: context.username || String(fromId),
         });
         if (!conversaciones.has(String(fromId))) {
@@ -924,6 +939,9 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
         return result;
       }
     } else result.privateReply = 'duplicate';
+
+    // En directo tampoco hay respuesta pública en el flujo por código.
+    if (live) return result;
 
     if (await claims.claim(`comment:${commentId}:public`)) {
       try {
@@ -1322,6 +1340,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     for (const entry of payload?.entry || []) {
       for (const change of entry?.changes || []) {
         if (change?.field === 'comments') results.push(await handleComment(change.value, entry.id));
+        else if (change?.field === 'live_comments') results.push(await handleComment(change.value, entry.id, { live: true }));
       }
       for (const event of entry?.messaging || []) {
         results.push(await handleMessaging(event, entry.id));
@@ -1337,12 +1356,12 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
 /**
  * Suscribe la cuenta a los campos de webhook del gate (segundo nivel de
  * suscripción que pide Meta, además del callback en el App Dashboard):
- * comments, messages y messaging_postbacks. Se corre una vez tras conectar
+ * comments, live_comments, messages y messaging_postbacks. Se corre una vez tras conectar
  * la cuenta; idempotente del lado de Meta.
  * @param {{config:object,fetchImpl?:Function}} deps
  */
 export async function subscribeGateWebhooks({ config, fetchImpl = fetch }) {
-  const fields = 'comments,messages,messaging_postbacks';
+  const fields = 'comments,live_comments,messages,messaging_postbacks';
   const r = await fetchImpl(
     `https://${config.apiHost}/${config.apiVersion}/${config.igUserId}/subscribed_apps?subscribed_fields=${fields}`,
     {
@@ -1609,12 +1628,26 @@ export function backfillSummaryText(summary) {
  * @param {import('express').Express} app
  * @param {{env?:object,fetchImpl?:Function,store?:object,log?:Function}} deps
  */
-export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, store, tokenStore, log = console, backfillTokenHash = (typeof env?.INSTAGRAM_BACKFILL_TOKEN_SHA256 === 'string' && /^[0-9a-f]{64}$/i.test(env.INSTAGRAM_BACKFILL_TOKEN_SHA256.trim()) ? env.INSTAGRAM_BACKFILL_TOKEN_SHA256.trim().toLowerCase() : BACKFILL_ONE_TIME_TOKEN_SHA256), backfillPaceMs = BACKFILL_DEFAULT_PACE_MS } = {}) {
+export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, store, tokenStore, log = console, resubscribeOnMount = false, backfillTokenHash = (typeof env?.INSTAGRAM_BACKFILL_TOKEN_SHA256 === 'string' && /^[0-9a-f]{64}$/i.test(env.INSTAGRAM_BACKFILL_TOKEN_SHA256.trim()) ? env.INSTAGRAM_BACKFILL_TOKEN_SHA256.trim().toLowerCase() : BACKFILL_ONE_TIME_TOKEN_SHA256), backfillPaceMs = BACKFILL_DEFAULT_PACE_MS } = {}) {
   const config = configFromEnv(env);
   const gateStore = store || createSupabaseGateStore({
     url: env.SUPABASE_URL || '', key: env.SUPABASE_SERVICE_KEY || '', fetchImpl, log,
   });
   const engine = createGateEngine({ config, fetchImpl, store: gateStore, log, backfillPaceMs });
+
+  // Re-suscripción best-effort al arrancar (opt-in desde server.mjs):
+  // activa live_comments en la cuenta sin obligar al fundador a
+  // re-autorizar por OAuth. Solo se loguea si falla; jamás rompe el
+  // arranque. Opt-in para que los tests que montan la app no disparen
+  // llamadas extra a Meta.
+  const tryResubscribeOnMount = () => {
+    if (!resubscribeOnMount || !config.enabled) return;
+    Promise.resolve()
+      .then(() => subscribeGateWebhooks({ config, fetchImpl }))
+      .then(() => log.log?.('[instagram-gate] webhooks re-suscritos al arrancar (comments, live_comments, messages, messaging_postbacks)'))
+      .catch((e) => log.warn?.('[instagram-gate] re-suscripción al arrancar falló:', e.message));
+  };
+  tryResubscribeOnMount();
 
   // Token sellado de una autorización anterior: completa la config sin
   // que el fundador pegue el token en Render (env siempre manda si existe).
@@ -1627,6 +1660,7 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
           config.igUserId = String(saved.igUserId);
           refreshConfig(config);
           log.log?.('[instagram-gate] token sellado cargado, motor', config.enabled ? 'activo' : 'inerte');
+          tryResubscribeOnMount();
         }
       })
       .catch((e) => log.warn?.('[instagram-gate] carga de token sellado falló:', e.message));
