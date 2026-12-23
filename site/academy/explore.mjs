@@ -8,6 +8,7 @@ import {COURSE} from '../lingo/content.mjs';
 import {lessonStates,loadState} from '../lingo/engine.mjs';
 import {lingoContinue,chipsFor,lessonsLabel,filterCourses,courseStarted} from './explore-model.mjs';
 import {readPlan,currentDay,routeStreak,DAYS} from './ganar-mas-days.mjs?v=escena-premium-1';
+import {routeProgress} from './progreso-ruta.mjs';
 import {courseProgress as englishProgress,MODULES,itemDone,moduleProgress,planDay,readCourseMeta} from './ganar-mas-model.mjs';
 import {suggest} from './flow.mjs';
 
@@ -156,7 +157,7 @@ export function discoverScreen(box,{state,storage,goCourse,openGanarMas,onCourse
   const menuBtn=document.querySelector('.hm-menu-btn');
   if(menuBtn&&!menuBtn.dataset.wired){menuBtn.dataset.wired='1';menuBtn.addEventListener('click',()=>document.querySelector('#me')?.click())}
   const page=el('div',undefined,'hm-home hm1');box.append(page);
-  const progress=englishProgress(state);
+  const progress=routeProgress(storage);
   let day=1;try{const meta=readCourseMeta(localStorage);if(meta.startedAt!=null)day=planDay(meta.startedAt)}catch{}
   let streak=0,cur=1;try{const plan=readPlan(localStorage);cur=currentDay(plan);streak=routeStreak(localStorage)}catch{/* almacenamiento privado */}
   day=Math.min(cur,30);// «Día X de 30» = el día real de la ruta del alumno, no el calendario
@@ -234,14 +235,16 @@ export function discoverScreen(box,{state,storage,goCourse,openGanarMas,onCourse
   /* UNA sola CTA: JUGAR, al flujo real de la clase («Entrar a clase»). */
   const cta=btn(undefined,()=>{openGanarMas&&openGanarMas()},'hm1-cta');
   const ctaIco=el('span',undefined,'hm1-cta-ico');ctaIco.append(hm1Icon('play'));
-  cta.append(ctaIco,el('span','JUGAR'));
+  cta.append(ctaIco,el('span',progress.completed?'REPASAR':progress.started?'CONTINUAR':'JUGAR'));
   page.append(cta);
   const total=progress.total;
   const prog=el('div',undefined,'hm1-prog');
   const track=el('div',undefined,'hm1-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Progreso del curso');
   track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(progress.percent));
   const fill=el('i');fill.style.width=progress.percent+'%';track.append(fill);
-  prog.append(track,el('p',progress.percent+'% · '+progress.done+' de '+total+' lecciones','hm1-prog-txt'));
+  prog.append(track,el('p',progress.percent+'% · '+progress.done+' de '+total+' días','hm1-prog-txt'));
+  const extra=englishProgress(state);
+  if(extra.done)prog.append(el('p',extra.done+' de '+extra.total+' actividades complementarias','hm1-prog-txt'));
   page.append(prog);
   /* «Tu ruta»: mapa de 3 nodos con línea dorada (Clase de hoy / Word Rush /
    * KeloLingo). Ciudadanía ya no va en la home (orden del fundador 2026-12-18). */
@@ -290,7 +293,7 @@ export function coursesScreen(box,{courses,state,openLesson,openGanarMas}){
   const menuBtn=document.querySelector('.hm-menu-btn');
   if(menuBtn&&!menuBtn.dataset.wired){menuBtn.dataset.wired='1';menuBtn.addEventListener('click',()=>document.querySelector('#me')?.click())}
   const page=el('div',undefined,'at-route');box.append(page);
-  const progress=englishProgress(state);
+  const progress=routeProgress(storage);
   const modules=MODULES.filter(m=>!m.extra);
   let day=1;
   try{day=Math.min(30,currentDay(readPlan(localStorage)))}catch{}
@@ -303,13 +306,14 @@ export function coursesScreen(box,{courses,state,openLesson,openGanarMas}){
   const art=el('header',undefined,'at-art');
   art.append(el('span','INGLÉS  ·  DÍA '+day+' DE 30'),el('h2','Inglés para Ganar Más'));
   const meta=el('div',undefined,'at-meta');
-  meta.append(el('strong',progress.done+' de '+progress.total+' lecciones'),el('strong',progress.percent+' %'));
+  meta.append(el('strong',progress.done+' de '+progress.total+' días'),el('strong',progress.percent+' %'));
   const bar=el('progress');bar.max=100;bar.value=progress.percent;bar.setAttribute('aria-label','Progreso del curso');
   const cta=btn(progress.started?'Seguir la clase':'Entrar a clase',openGanarMas,'at-btn');
   cta.append(icon('t-chevronRight',20));
   card.append(art,meta,bar,el('p',DAYS[day-1].title),cta);
   const outline=el('details',undefined,'at-outline');
-  outline.append(el('summary','Ver temario · '+modules.length+' módulos'));
+  const extra=englishProgress(state);
+  outline.append(el('summary','Material complementario · '+extra.done+' de '+extra.total+' actividades'));
   const sections=modules.map((m,i)=>{
     const part=el('details');
     const summary=el('summary');

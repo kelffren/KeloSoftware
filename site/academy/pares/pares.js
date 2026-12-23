@@ -136,7 +136,7 @@ function icon4(k){
 }
 const openTopic=i=>i<3||w.owned.includes(i);
 function ring(){return '<button class="balance" data-go="shop" aria-label="Tienda de gemas">💎 '+w.gems+'</button>'}
-function room(html){hub.innerHTML='<div class="room"><a class="back" href="../">‹ KELO Academy</a>'+html+'</div>';window.scrollTo(0,0)}
+function room(html){hub.innerHTML='<div class="room">'+html+'</div>';window.scrollTo(0,0)}
 function store4(){
  const today=new Date().toDateString();
  room('<header>KELO · TIENDA '+ring()+'</header><div class="hero">'+icon4(1)+'<h2>Cofre diario</h2><p>Recoge 20 gemas para desbloquear lecciones.</p><button id="daily" '+(today===w.day?'disabled>Recogido por hoy':'>Abrir cofre · +20 💎')+'</button></div><h2>Mi inventario</h2><p>'+w.owned.length+(w.owned.length===1?' tema extra · ':' temas extra · ')+w.boost+' pares con doble gema</p><h2>Ofertas de práctica</h2>'+[3,4,5].map(i=>'<button class="row" data-buy="'+i+'">'+icon4(i===5?2:3)+'<span>'+(topics[i]?.[1]||'Doble gema')+'<small>'+(i===5?'Próximos 10 pares':'Lección con audio')+'</small></span><strong>'+(w.owned.includes(i)?'Abrir ›':i===5?'5 💎':'20 💎')+'</strong></button>').join('')+'<p class="hint">Cada par correcto te da una gema. Las gemas de Pares se guardan en tu navegador y no tienen valor monetario.</p><button class="study">Ganar gemas practicando →</button>');

@@ -687,7 +687,7 @@ t('liga clasificación + recursos visuales 2026-12-17: escudo, copa, medallas, z
   assert.equal(table.rows.find(r => r.me).streak, 6, 'tu racha real en la tabla');
   const podium = R.podiumHTML(table.rows);
   assert.ok(podium.includes('<small>de ') && !podium.includes('…'), 'podio con nombre cortado');
-  const juice2 = readFileSync(new URL('../site/lingo/juice.css', import.meta.url), 'utf8');
+  const juice2 = readFileSync(new URL('../site/lingo/liga.css', import.meta.url), 'utf8');
   assert.ok(juice2.includes('.kl-podium-name{display:grid') && juice2.includes('text-overflow:clip'), 'podio CSS sigue con ellipsis');
   assert.ok(html.includes('--kc-size:62px') && html.includes('kl-league-reward-row'), 'Kelffren héroe sin fila cofre separada');
 });

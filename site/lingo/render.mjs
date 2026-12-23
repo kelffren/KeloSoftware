@@ -6,7 +6,7 @@
 // verde #1f1a14, dorado #f2b01e (acentos, fonética y recompensas).
 
 import { city, stamps, suggested, turn, choiceOrder, nextStop } from './city.mjs?v=city-1';
-import { MEMORY_ROUNDS } from './content.mjs?v=city-1';
+import { MEMORY_ROUNDS } from './content.mjs?v=denso34-launch';
 import { characterHTML, chestHTML, moodFor, artURL } from './cast.mjs';
 import { shieldSVG, trophySVG, medalSVG, avatarHTML, chestRewardSVG, LEAGUE_ART } from './league-art.mjs?v=liga-2';
 import * as E from './engine.mjs?v=city-1';
@@ -14,7 +14,7 @@ import * as P from './pressure.mjs?v=presion-1';
 import { companionHTML, reactionFor } from './companion.mjs';
 import { icon } from './icons.mjs';
 import { offerCardHTML } from './offer.mjs';
-import { LEVELS, LEVEL_GATES, densityStats, hoursStats, ALL_EXAM_EXERCISES, ALL_GATE_EXERCISES } from './content.mjs?v=city-1';
+import { LEVELS, LEVEL_GATES, densityStats, hoursStats, ALL_EXAM_EXERCISES, ALL_GATE_EXERCISES } from './content.mjs?v=denso34-launch';
 
 /** Insignia de nivel visible en ruta, inicio y lección (orden fundador: clasificar cada lección). */
 export const levelBadgeHTML = level => `<span class="kl-level" aria-label="Nivel ${esc(level || 'A1')}">${esc(level || 'A1')}</span>`;
@@ -383,7 +383,7 @@ export function chestResultHTML(chest) {
   if (!chest) return '';
   const half = !chest.within;
   return `<div class="kl-card kl-lesson-chest${half ? ' is-half' : ''}">
-    <div class="kl-chest-emoji" aria-hidden="true">${half ? '🧰' : '🎁'}</div>
+    <div class="kl-chest-emoji" aria-hidden="true">${half ? '🧰' : icon('chest')}</div>
     <h3>${half ? 'Cofre a la mitad' : '¡Cofre entero!'}</h3>
     <p class="kl-chest-coins">${half ? `<s>🪙 ${chest.base}</s> → 🪙 ${chest.earned} gemas` : `🪙 ${chest.earned} gemas`}</p>
     <p class="kl-muted">Tu tiempo: <b>${P.fmtClock(chest.elapsed)}</b> · Objetivo: <b>${P.fmtClock(chest.target)}</b><br>
@@ -486,7 +486,7 @@ export function feedbackHTML(result, ex) {
     ${result.ok ? '<b>¡Correcto!</b>' : result.timeout ? `<b>⏰ ¡Se acabó el tiempo!</b>${result.heartLost ? ' −1 corazón.' : ''} <span>Suena la respuesta buena, mírala en verde y sigue: no te bloqueas. La respuesta correcta es: <strong class="kl-correct-answer"></strong></span>` : `<b>Casi.</b> <span>${ex.writeCheck ? 'Un ejemplo válido' : 'La respuesta correcta es'}: <strong class="kl-correct-answer"></strong></span>`}
     ${!result.ok && ['good evening','good night'].includes(ex.say) ? '<small>Good evening al llegar. Good night al despedirte.</small>' : ''}
     ${!result.ok && ex.say === 'job' ? '<small>A job es un empleo. Con work dirías «I am looking for work».</small>' : ''}
-    ${result.fast ? '<span class="kl-combo">⚡ Rápido: +2s en la siguiente</span>' : ''}${ex.why ? `<p class="kl-muted">${esc(ex.why)}</p>` : ''}${result.combo >= 2 ? `<span class="kl-combo">${result.combo} seguidas</span>` : ''}
+    ${result.fast ? '<span class="kl-combo">'+icon('bolt')+' Rápido: +2s en la siguiente</span>' : ''}${ex.why ? `<p class="kl-muted">${esc(ex.why)}</p>` : ''}${result.combo >= 2 ? `<span class="kl-combo">${result.combo} seguidas</span>` : ''}
     <button class="kl-btn ${result.ok ? 'kl-btn-primary' : 'kl-btn-danger'}" data-action="next">Continuar</button>
   </div>`;
 }
@@ -645,7 +645,7 @@ export function leaguesHTML(state, now = new Date()) {
       <div class="kl-league-hero-txt"><p class="kl-eyebrow">Liga semanal</p>
       <h1>${esc(table.league)}</h1>
       <p class="kl-league-sub">Vas <b>#${table.myRank}</b> con <b>${me?.xp || 0} XP</b> · quedan <b>${dd}d ${hh}h</b></p>
-      <p class="kl-league-gap">${table.myRank === 1 ? '🏆 ¡Vas primero! Defiende la copa.' : `Te faltan <b>${next.xp - me.xp + 1} XP</b> para pasar a ${esc(next.name)}${table.myRank > 3 ? ` · <b>${Math.max(0, top3xp - me.xp)} XP</b> para el top 3` : ' · estás en zona de ascenso'}`}</p></div>
+      <p class="kl-league-gap">${table.myRank === 1 ? icon('trophy')+' ¡Vas primero! Defiende la copa.' : `Te faltan <b>${next.xp - me.xp + 1} XP</b> para pasar a ${esc(next.name)}${table.myRank > 3 ? ` · <b>${Math.max(0, top3xp - me.xp)} XP</b> para el top 3` : ' · estás en zona de ascenso'}`}</p></div>
       <div class="kl-league-reward">${characterHTML('kelito', { size: 62, mood: 'cheer' })}<span class="kl-league-reward-row">${chestRewardSVG(34)}<small>Ascenso<br><b>+20 gemas</b></small></span></div>
     </div>
     <div class="kl-ladder" aria-label="Escalera de ligas Bronx a Manhattan">${ladder}</div>

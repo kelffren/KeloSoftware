@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         page.locator(".hm-menu-btn").tap()
         page.locator("#menu").wait_for()
         page.locator(".hm-menu-btn").tap()
-        for label, count in [("Competir", 2), ("Practicar", 4), ("Todos", 6)]:
+        for label, count in [("Competir", 2), ("Practicar", 5), ("Todos", 7)]:
             page.locator(".jg-filters").get_by_text(label, exact=True).tap()
             assert page.locator(".jg-card:visible").count() == count
         for selector, target in [
