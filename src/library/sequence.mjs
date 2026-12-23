@@ -202,6 +202,49 @@ export function createYoutubeLiveCheck({fetchImpl = fetch,
   };
 }
 
+
+/* ---------------- Campaña cupón suscripción (orden fundador 2026-12-22) ----------------
+   Correo ÚNICO a los leads del libro gratis con consentimiento: cupón
+   SUSCRITOKELO para el curso «Inglés para Ganar Más» gratis cuando esté
+   listo; condición única declarada: pulsar el enlace de suscripción y
+   luego «Suscribirse». Idempotente SIN migración nueva: el registro vive
+   en library_sequence_sends con step=8 (la tabla admite 1..20; los pasos
+   de video son 1..7 y el tick de videos nunca toca el 8). Sin píxel de
+   apertura (el token de apertura solo firma pasos 1..7). Disparo SOLO
+   manual por endpoint admin: nunca entra en el tick automático.
+   Anti-colisión: si hoy ya salió un correo de secuencia a ese lead, se
+   salta y se reporta (nunca dos correos el mismo día a la misma persona). */
+export const COUPON_CAMPAIGN = {
+  step:8, code:'SUSCRITOKELO',
+  link:'https://www.youtube.com/@keloenglish?sub_confirmation=1',
+  subject:'Tu cupón para mi curso de inglés GRATIS está en este correo',
+};
+export function buildCouponEmail({name, unsubscribeUrl, link = COUPON_CAMPAIGN.link}) {
+  const first = clean(name, 60).split(' ')[0] || 'Hola';
+  const lines = [
+    `Hola, ${first}. Soy Kelffren, de KELO Academy.`,
+    'Estoy terminando mi curso Inglés para Ganar Más: 30 días, paso a paso, con las frases que usas en el trabajo para pedir un aumento, más horas y un mejor sueldo, explicado en español, sin jerga.',
+    'Cuando esté listo, te lo quiero dar GRATIS con un cupón. La única condición es una sola: pulsa el enlace de abajo y luego pulsa «Suscribirse» en la ventana que te abre YouTube.',
+  ];
+  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#ffffff;font-family:Georgia,'Times New Roman',serif;color:#25241F">
+<div style="max-width:560px;margin:0 auto;padding:28px 22px;font-size:17px;line-height:1.65">
+  ${lines.map(l => `<p style="margin:0 0 14px">${esc(l)}</p>`).join('\n  ')}
+  <p style="margin:0 0 14px"><a href="${esc(link)}" style="color:#263D30">${esc(link)}</a></p>
+  <p style="margin:0 0 14px">Si ya estás suscrito, también cuenta: confírmalo pulsando el enlace.</p>
+  <p style="margin:0 0 14px">Tu cupón: <strong>${COUPON_CAMPAIGN.code}</strong>. Guárdalo. Cuando el curso esté listo te escribo otro correo y con ese cupón lo obtienes gratis, sin pagar. Sin suscripción, no hay cupón válido.</p>
+  <p style="margin:0 0 14px">Gracias por apoyar el canal desde el principio. Nos vemos en YouTube, en los directos y en las lecciones.</p>
+  <p style="margin:0 0 14px">Kelffren<br>KELO Academy<br>YouTube: @keloenglish · Instagram: @keloacademy</p>
+  <p style="color:#8a8378;font-size:12px;line-height:1.6;margin:22px 0 0">Recibes esto porque pediste un libro en KeloBiblioteca y aceptaste recibir correos de KELO Academy. Si no quieres más, <a href="${esc(unsubscribeUrl)}" style="color:#8a8378">date de baja aquí</a> o responde STOP.</p>
+</div></body></html>`;
+  const text = [...lines, link, '',
+    'Si ya estás suscrito, también cuenta: confírmalo pulsando el enlace.', '',
+    `Tu cupón: ${COUPON_CAMPAIGN.code}. Guárdalo. Cuando el curso esté listo te escribo otro correo y con ese cupón lo obtienes gratis, sin pagar. Sin suscripción, no hay cupón válido.`, '',
+    'Gracias por apoyar el canal desde el principio. Nos vemos en YouTube, en los directos y en las lecciones.', '',
+    'Kelffren', 'KELO Academy', 'YouTube: @keloenglish · Instagram: @keloacademy', '',
+    `Recibes esto porque pediste un libro en KeloBiblioteca y aceptaste recibir correos de KELO Academy. Baja: ${unsubscribeUrl} (o responde STOP).`].join('\n');
+  return {subject:COUPON_CAMPAIGN.subject, html, text, code:COUPON_CAMPAIGN.code, url:link};
+}
+
 /* ---------------- Token de baja firmado (HMAC, sin caducidad) ---------------- */
 export function signUnsubscribeToken(email, secret) {
   const payload = Buffer.from(JSON.stringify({email:clean(email).toLowerCase(), purpose:'secuencia-baja'})).toString('base64url');
@@ -550,6 +593,72 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
     return {ok:true, to:maskEmail(to), variant:mail.variant};
   }
 
+
+  /** Estado campaña cupón: elegibles, enviados (step 8), fallidos, bajas. */
+  async function couponStatus() {
+    const [people, sends, optouts] = await Promise.all([
+      eligible(), store.listSends(), store.listOptouts()]);
+    const rows = sends.filter(x => x.step === COUPON_CAMPAIGN.step);
+    return {campana:'cupon-suscripcion', paso:COUPON_CAMPAIGN.step,
+      codigo:COUPON_CAMPAIGN.code, enlace:COUPON_CAMPAIGN.link,
+      elegibles:people.length, bajas:optouts.length,
+      enviados:rows.filter(x => x.status === 'sent').length,
+      fallidos:rows.filter(x => x.status === 'failed').length,
+      pendientes:people.filter(p => !rows.some(x =>
+        clean(x.email).toLowerCase() === p.email && x.status === 'sent')).length,
+      proveedor:sendEmail?.provider || null};
+  }
+
+  /** Prueba admin del cupón: SOLO al correo indicado, sin registrar envío. */
+  async function testCouponSend(email, name = 'Kelffren') {
+    const to = clean(email).toLowerCase();
+    if (!EMAIL_RE.test(to)) throw new Error('correo_prueba_invalido');
+    if (!sendEmail) throw new Error('sin_proveedor');
+    const mail = buildCouponEmail({name, unsubscribeUrl:unsubscribeUrl(to)});
+    await sendEmail({to, name, ...mail, subject:'[Prueba] ' + mail.subject});
+    return {ok:true, to:maskEmail(to), codigo:mail.code};
+  }
+
+  /** Envío ÚNICO de la campaña cupón (disparo manual admin). Idempotente
+   *  por (email, step 8): quien ya lo recibió no lo recibe otra vez. */
+  async function sendCouponCampaign() {
+    if (!sendEmail) return {ok:false, error:'sin_proveedor', enviados:0};
+    const [people, sends] = await Promise.all([eligible(), store.listSends()]);
+    const byKey = new Map(sends.map(x => [`${clean(x.email).toLowerCase()}|${x.step}`, x]));
+    const today = etDateKey(now());
+    const sentTodayTo = email => sends.some(x =>
+      clean(x.email).toLowerCase() === email && x.status === 'sent' && x.sent_at
+      && etDateKey(Date.parse(x.sent_at)) === today);
+    let sentTodayTotal = sends.filter(x => x.status === 'sent' && x.sent_at
+      && etDateKey(Date.parse(x.sent_at)) === today).length;
+    let enviados = 0, fallidos = 0, yaEnviados = 0, corridos = 0;
+    for (const p of people) {
+      const prev = byKey.get(`${p.email}|${COUPON_CAMPAIGN.step}`);
+      if (prev?.status === 'sent' || prev?.status === 'sending') { yaEnviados++; continue; }
+      if (prev?.status === 'failed' && (prev.attempts || 0) >= 3) { fallidos++; continue; }
+      if (sentTodayTo(p.email)) { corridos++; continue; } // anti-colisión
+      if (sentTodayTotal >= dailyLimit) break;
+      const claimed = await store.claimSend(
+        {email:p.email, step:COUPON_CAMPAIGN.step, pixel:false,
+         attempts:(prev?.attempts || 0) + 1, attempted_at:new Date(now()).toISOString()},
+        {reclaim:prev?.status === 'failed'});
+      if (!claimed) continue; // otro proceso lo reclamó: nunca duplicar
+      try {
+        const mail = buildCouponEmail({name:p.name, unsubscribeUrl:unsubscribeUrl(p.email)});
+        await sendEmail({to:p.email, name:p.name, ...mail});
+        await store.finishSend(p.email, COUPON_CAMPAIGN.step,
+          {status:'sent', sent_at:new Date(now()).toISOString(), error:null});
+        enviados++; sentTodayTotal++;
+      } catch (err) {
+        await store.finishSend(p.email, COUPON_CAMPAIGN.step,
+          {status:'failed', sent_at:null, error:summarizeEmailError(err)});
+        fallidos++;
+      }
+    }
+    return {ok:true, elegibles:people.length, enviados, fallidos, yaEnviados,
+      corridosAnticolision:corridos, codigo:COUPON_CAMPAIGN.code};
+  }
+
   /** Un chequeo: enrola nuevos y, solo en ventana 10–11 ET, envía lo vencido. */
   async function tick() {
     if (running) return {ok:true, skipped:'ya_corriendo'};
@@ -662,7 +771,8 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
 
   return {tick, snapshot, enrollLead, syncEnrollments, testSend, unsubscribe,
     unsubscribeUrl, downloadTrackUrl, openPixelUrl, recordTrack, recordOpen,
-    liveReminderTick, liveReminderStatus, testLiveReminderSend};
+    liveReminderTick, liveReminderStatus, testLiveReminderSend,
+    couponStatus, testCouponSend, sendCouponCampaign};
 }
 
 /** Monta rutas + chequeo interno cada 15 min (la ventana manda: 10–11 ET). */
@@ -747,6 +857,26 @@ export function mountSequence(app, {store, sendEmail, secret, legacySecret = nul
     } catch (err) {
       return s.status(400).json({ok:false, error:summarizeEmailError(err)});
     }
+  });
+
+  app.get('/library-api/coupon/status', async (q, s) => {
+    noStore(s); if (!await guard(q, s)) return;
+    try { return s.json({ok:true, ...(await seq.couponStatus())}); }
+    catch { return s.status(503).json({ok:false, error:'cupon_no_disponible'}); }
+  });
+  app.post('/library-api/coupon/test', async (q, s) => {
+    noStore(s); if (!await guard(q, s)) return;
+    try {
+      return s.json(await seq.testCouponSend(q.body?.email,
+        clean(q.body?.name, 60) || 'Kelffren'));
+    } catch (err) {
+      return s.status(400).json({ok:false, error:summarizeEmailError(err)});
+    }
+  });
+  app.post('/library-api/coupon/send', async (q, s) => {
+    noStore(s); if (!await guard(q, s)) return;
+    const r = await seq.sendCouponCampaign();
+    return s.status(r.ok ? 200 : 503).json(r);
   });
   app.get('/library-api/sequence/unsubscribe/:token', async (q, s) => {
     noStore(s);
