@@ -106,9 +106,10 @@ import {
 /** Payload del botón/postback «Ya te sigo» (contrato propio, versionado). */
 export const FOLLOW_CHECK_PAYLOAD = 'KELO_IG100_FOLLOW_CHECK_V1';
 
-/** Link por defecto de El código del inglés (landing pública KELO Library). */
+/** Link por defecto del libro gratis: la landing nueva de un solo campo
+ * (go.keloacademy.com/libro-gratis/), orden del fundador 2026-12-22. */
 export const DEFAULT_BOOK_LINK =
-  'https://kelffren.github.io/KeloSoftware/kelobiblioteca/?libro=el-codigo-del-ingles';
+  'https://go.keloacademy.com/libro-gratis/';
 
 /** Perfil público por defecto para el botón «Ver perfil». */
 export const DEFAULT_PROFILE_URL = 'https://www.instagram.com/keloacademy/';

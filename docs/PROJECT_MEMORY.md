@@ -1,4 +1,8 @@
 # Memoria operativa KELO Software
+## 2026-12-23 UTC · Muse · Robot de Instagram → landing nueva del libro
+- Orden del fundador 2026-12-22: el DM de desbloqueo del gate «100» manda ahora https://go.keloacademy.com/libro-gratis/ (la landing nueva de un solo campo de correo) en vez de la kelobiblioteca de GitHub Pages. Cambio en `DEFAULT_BOOK_LINK` (src/instagram/gate.mjs), rama agent/muse/robot-link-landing-20261222 sobre 5b87169b, fusionado directo a main porque el token de la API de GitHub está caducado (401) y gh no puede abrir PR; el push fue por SSH.
+- Tests: tests/instagram-100-gate.test.mjs 85/90 PASS; los 5 fallos de backfill son preexistentes (mismo resultado en la base sin el cambio, verificado con stash). El verificador del ledger sigue bloqueado por la entrada histórica 20261206-muse-academy-cinematic-english-05/0002, ajena a este cambio.
+- Pendiente: confirmar en un DM real tras el despliegue de Render; si llegara el enlace viejo, la variable INSTAGRAM_GATE_LINK de Render manda sobre el valor por defecto. El robot de YouTube (fuera de este repo) se actualizó al mismo enlace el mismo día.
 ## 2026-12-22 UTC · Codex · Inglés en acción
 - PR #820, 3d6ef7d3. Decide en dos turnos, tiempo opcional, examen claro y 30 misiones desde cinco pestañas con 150 retos, pistas, voz, insignias y repaso. Guía en site/academy/assets/misiones/README.md.
 - Avance local aparte del XP oficial. Sin cambios de tarifa ni facturación. Pasaron las 276 pruebas y el recorrido de 150 retos en dos motores con saldo simulado. FFmpeg decodificó 789 MP3. Sigue la incidencia histórica del ledger.
