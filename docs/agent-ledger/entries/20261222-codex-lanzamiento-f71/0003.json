@@ -1,0 +1,40 @@
+{
+  "task": "20261222-codex-lanzamiento-f71",
+  "type": "BLOCKED",
+  "base": "5b5211911bfdb86753d610b2bd9c8912d4173634",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "codex/academy-lanzamiento-f71",
+  "summary": "Preparar lanzamiento Academy, curso, audios de KeloLingo y práctica integrada",
+  "paths": [
+    "site/academy/",
+    "site/lingo/",
+    "docs/",
+    "tests/"
+  ],
+  "changes": [
+    "Práctica integrada con vocabulario real y verificación del inicio, cursos y juegos."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Playwright móvil",
+      "result": "PASS",
+      "evidence": "Curso, juegos y práctica móvil"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify y check 5b5211911bfdb86753d610b2bd9c8912d4173634",
+      "result": "FAIL",
+      "evidence": "Registro preexistente 20261206-muse-academy-cinematic-english-05/0002"
+    }
+  ],
+  "blockers": [
+    "Validación global histórica del registro"
+  ],
+  "related": [],
+  "next": "Comprobar Pages en producción",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-23T01:04:41.970Z",
+  "previous": "553f4c2f48e0181d91a8d10fe3bf20827024446bc60f579d9b550487080644f9"
+}

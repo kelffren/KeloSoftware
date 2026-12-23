@@ -1,0 +1,27 @@
+{
+  "task": "20261222-codex-lanzamiento-f71",
+  "type": "UPDATE",
+  "base": "5b5211911bfdb86753d610b2bd9c8912d4173634",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "codex/academy-lanzamiento-f71",
+  "summary": "Preparar lanzamiento Academy, curso, audios de KeloLingo y práctica integrada",
+  "paths": [
+    "site/academy/",
+    "site/lingo/",
+    "docs/",
+    "tests/"
+  ],
+  "changes": [
+    "Práctica integrada con vocabulario real y verificación del inicio, cursos y juegos."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Validar experiencia móvil",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-23T00:56:52.136Z",
+  "previous": "56569d357f313d902f8f5fb565a62e84a3f22e8785176867725bb03e32188521"
+}

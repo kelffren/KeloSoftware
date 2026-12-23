@@ -109,4 +109,5 @@ main,#hub{min-height:calc(100svh - 78px - env(safe-area-inset-bottom))}
 .actions{display:flex;gap:8px;margin:19px 0;flex-wrap:wrap}.room .right{background:#ccf9e5;color:#08694c;animation:pop .55s}.room .bad{background:#ffe4e4;color:#9a2639;animation:shake .3s}.room .hint{margin-top:12px;font-size:14px;line-height:1.45}.room .reward{padding:16px;background:#dff9ee;color:#096447;border-radius:16px;animation:enter .35s}
 @media(prefers-reduced-motion:reduce){.room *{animation:none!important}}
 
+.academy-home{display:block;max-width:530px;margin:auto;background:white;padding:12px 20px;color:#1556ac;text-decoration:none;font-weight:700;font-size:14px}
 .back{display:inline-block;font-weight:700;text-decoration:none;color:#245698;padding:6px 0 14px}

@@ -7,6 +7,7 @@ import { SFX_FILES, SFX_ALL_FILES, ALL_SOUND_NAMES, EVERY_SOUND_NAMES, NEW_SOUND
 const dir = new URL('../site/lingo/assets/sfx/', import.meta.url);
 const read = p => readFileSync(new URL('../site/lingo/' + p, import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', dir), 'utf8'));
+const madera = manifest.version === 3 && manifest.familia.startsWith('KELO Madera');
 const JINGLES = ['finish', 'levelUp', 'chestOpen', 'dailyStreak', 'goalReached', 'onboardingDone'];
 
 test('sfx: todos los eventos de la app (21 de siempre + 12 nuevos) tienen archivo asignado', () => {
@@ -31,6 +32,22 @@ test('sfx: cada archivo existe en .ogg (Opus) y .m4a (AAC), con cabecera válida
 
 test('sfx: el manifiesto es válido y coincide con los archivos (duración, volumen, pico, fuentes CC0)', () => {
   assert.deepEqual(Object.keys(manifest.events).sort(), [...SFX_ALL_FILES].sort());
+  if (madera) {
+    assert.match(read('assets/sfx/LICENSES-MADERA.txt'), /CC0[\s\S]*VCSL/);
+    for (const [f, m] of Object.entries(manifest.events)) {
+      assert.ok(m.dur > 0.05 && m.dur <= 3.4, f);
+      for (const ext of ['ogg', 'm4a']) {
+        const bytes = readFileSync(new URL(f + '.' + ext, dir));
+        assert.equal(bytes.length, m['bytes_' + ext], f);
+        assert.equal(ext === 'ogg' ? bytes.toString('ascii',0,4) : bytes.toString('ascii',4,8), ext === 'ogg' ? 'OggS' : 'ftyp');
+      }
+    }
+    for (const f of ['finish','levelUp']) {
+      assert.equal(manifest.events[f].source, '03-logro/nivel-completado.wav');
+      assert.ok(manifest.events[f].dur >= 1.5);
+    }
+    return;
+  }
   for (const [f, m] of Object.entries(manifest.events)) {
     assert.ok(m.dur > 0.05 && m.dur <= 3.4, f + ' duración'); assert.ok(m.tp <= -1, f + ' pico > -1 dBTP: ' + m.tp);
     assert.equal(m.bytes_ogg, statSync(new URL(m.ogg, dir)).size, f + ' tamaño ogg'); assert.equal(m.bytes_m4a, statSync(new URL(m.m4a, dir)).size, f + ' tamaño m4a');
@@ -114,7 +131,10 @@ test('sfx: NOTICE.md registra cada pack con URL y licencia CC0; sin ElevenLabs n
   const notice = read('NOTICE.md');
   for (const pack of ['interface-sounds', 'ui-audio', 'impact-sounds', 'casino-audio', 'music-jingles']) assert.ok(notice.includes('https://kenney.nl/assets/' + pack), pack);
   assert.ok(/CC0/.test(notice) && notice.includes('v9 · Pack profesional')); for (const f of SFX_ALL_FILES) assert.ok(notice.includes('| ' + f + ' |'), 'NOTICE sin ' + f);
-  for (const m of Object.values(manifest.events)) for (const s of m.sources) assert.ok(/^(interface-sounds|ui-audio|impact-sounds|casino-audio|music-jingles|kelo-original)\//.test(s), 'fuente no permitida: ' + s);
+  if (madera) {
+    assert.ok(notice.includes('github.com/sgossner/VCSL'));
+    for (const m of Object.values(manifest.events)) assert.match(m.source,/^(01-acierto|02-error|03-logro|04-interfaz)\/[\w-]+\.wav$/);
+  } else for (const m of Object.values(manifest.events)) for (const s of m.sources) assert.ok(/^(interface-sounds|ui-audio|impact-sounds|casino-audio|music-jingles|kelo-original)\//.test(s), 'fuente no permitida: ' + s);
   assert.ok(existsSync(new URL('LICENSES-KENNEY.txt', dir)));
   const demo = read('sfx-demo.html'); assert.ok(demo.includes('noindex'));
   for (const f of ['index.html', 'main.mjs', 'render.mjs']) assert.ok(!read(f).includes('sfx-demo'), f + ' enlaza la demo');

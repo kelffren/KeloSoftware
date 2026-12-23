@@ -7,11 +7,11 @@
 // alta (archivo de la KELO Audio Library o TTS robusto) en ese mismo momento.
 
 import * as City from './city.mjs?v=city-1';
-import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, scoreSpeakLong, explanationText } from './content.mjs?v=denso34';
+import { COURSE, ALL_EXERCISES, ALL_EXAM_EXERCISES, UNIT_EXAMS, LEVEL_GATES, ALL_GATE_EXERCISES, gateScore, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, scoreSpeakLong, explanationText } from './content.mjs?v=denso34-launch';
 import * as E from './engine.mjs?v=city-1';
-import * as R from './render.mjs?v=arena1';
+import * as R from './render.mjs?v=arena1-launch';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
-import { speak, unlockAudio, stopVoice } from './audio.mjs?v=voice-1';
+import { speak, unlockAudio, stopVoice } from './audio.mjs?v=voice-1-launch34';
 import { icon } from './icons.mjs';
 import { createSounds } from './sounds.mjs?v=pack-12';
 import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xpTicks } from './fx.mjs?v=pack-12';
@@ -113,7 +113,16 @@ function go(name) {
   else if (name === 'home') show(R.homeHTML(state, COURSE, now, { persistent }));
   else if (name === 'path') show(R.pathHTML(state, COURSE, now));
   else if (name === 'review') show(R.reviewHTML(state, COURSE, now));
-  else if (name === 'leagues') show(R.leaguesHTML(state, now));
+  else if (name === 'leagues') {
+    if (!document.getElementById('kl-liga-css')) {
+      const link = document.createElement('link');
+      link.id = 'kl-liga-css';
+      link.rel = 'stylesheet';
+      link.href = new URL('./liga.css?v=1', import.meta.url).href;
+      document.head.append(link);
+    }
+    show(R.leaguesHTML(state, now));
+  }
   else if (name === 'missions') show(R.missionsHTML(state, now));
   else if (name === 'shop') show(R.shopHTML(state, now));
   else if (name === 'graduation') { show(R.graduationHTML(state, COURSE, now)); sounds.levelUp(); confettiBurst(window, { count: 72 }); }

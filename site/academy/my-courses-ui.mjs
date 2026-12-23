@@ -33,7 +33,8 @@ import { courseCoverElement } from './course-cover.mjs';
 import {
   PAID_COURSE, readEnrollments, writeEnrollments, unenroll, togglePin,
   organize, filterRows, progressFor, lastActivityLabel,
-} from './my-courses.mjs';
+} from './my-courses.mjs?v=ruta30';
+import {routeProgress} from './progreso-ruta.mjs';
 import { nextItem as ganarMasNextItem } from './ganar-mas-model.mjs';
 import { resumeLesson, activityStreak, calendarDay } from './learning-tools.mjs';
 
@@ -69,6 +70,7 @@ function animatedBar(percent, label) {
 function nextLessonLabel(row, state) {
   if (row.course.id === PAID_COURSE.id) {
     if (row.status === 'completed') return 'Ruta completada. Repasa el día que quieras.';
+    if(row.progress.next)return 'Siguiente · '+row.progress.next;
     const next = ganarMasNextItem(state || {});
     if (!next) return '';
     return 'Siguiente: ' + next.title + (next.minutes ? ' · ' + next.minutes + ' min' : '');
@@ -80,6 +82,7 @@ function nextLessonLabel(row, state) {
 
 export function myCoursesScreen(box, { storage, state, courses, openCourse, openGanarMas, onExplore, onCourses }) {
   // El curso de pago se organiza con la misma ficha que los del catálogo.
+  state={...state,academyRoute:routeProgress(storage)};
   const catalog = [...courses, PAID_COURSE];
   const page = el('div', undefined, 'ac-explore mc-page');
   box.append(page);
@@ -104,12 +107,12 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
     else card.append(courseCoverElement(course, 'hero'));
     const body = el('div', undefined, 'mc-hero-body');
     const owned = !!row.entry;
-    const eyebrow = !owned ? 'Recomendado para ti' : status === 'completed' ? 'Adquirido · Curso completado' : status === 'in-progress' ? 'Adquirido · Sigue donde ibas' : 'Adquirido · Tu próximo objetivo';
+    const eyebrow = !owned ? 'Recomendado para ti' : status === 'completed' ? 'Curso completado' : status === 'in-progress' ? 'Sigue donde ibas' : 'Tu próximo objetivo';
     body.append(el('p', eyebrow, 'ac-eyebrow'));
     body.append(el('h2', course.title, 'mc-hero-title'));
     if (course.description) body.append(el('p', course.description, 'mc-hero-sub'));
     const steps = course.id === PAID_COURSE.id
-      ? progress.done + ' de ' + progress.total + ' pasos · Ruta de 30 días'
+      ? progress.done + ' de ' + progress.total + ' días completados'
       : progress.done + ' de ' + progress.total + ' lecciones dominadas';
     const meta = el('p', undefined, 'mc-hero-meta');
     meta.append(el('strong', steps), el('span', ' · ' + progress.percent + ' %'));
@@ -118,7 +121,7 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
     if (next) body.append(el('p', next, 'mc-hero-next'));
     const badges = el('div', undefined, 'mc-badges');
     badges.append(el('span', owned ? 'Tuyo' : 'Recomendado', 'mc-badge ' + (owned ? 'is-owned' : 'is-rec')));
-    badges.append(el('span', paid ? 'De pago' : 'Gratis', 'mc-badge ' + (paid ? 'is-paid' : 'is-free')));
+    badges.append(el('span', course.id===PAID_COURSE.id ? 'Tiempo de estudio' : paid ? 'De pago' : 'Gratis', 'mc-badge ' + (paid ? 'is-paid' : 'is-free')));
     if (row.entry?.pinned) badges.append(el('span', 'Fijado', 'mc-badge is-pin'));
     if (status === 'completed') badges.append(el('span', 'Completado', 'mc-badge is-done'));
     body.append(badges);
@@ -140,7 +143,7 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
     copy.append(el('strong', course.title, 'mc-title'));
     const badges = el('div', undefined, 'mc-badges');
     badges.append(el('span', owned ? 'Tuyo' : 'Recomendado', 'mc-badge ' + (owned ? 'is-owned' : 'is-rec')));
-    badges.append(el('span', paid ? 'De pago' : 'Gratis', 'mc-badge ' + (paid ? 'is-paid' : 'is-free')));
+    badges.append(el('span', course.id===PAID_COURSE.id ? 'Tiempo de estudio' : paid ? 'De pago' : 'Gratis', 'mc-badge ' + (paid ? 'is-paid' : 'is-free')));
     if (entry.pinned) badges.append(el('span', 'Fijado', 'mc-badge is-pin'));
     if (row.status === 'completed') badges.append(el('span', 'Completado', 'mc-badge is-done'));
     copy.append(badges);
@@ -165,7 +168,7 @@ export function myCoursesScreen(box, { storage, state, courses, openCourse, open
     }
     const meta = el('p', undefined, 'mc-meta');
     meta.textContent = course.id === PAID_COURSE.id
-      ? progress.done + ' de ' + progress.total + ' pasos de la ruta de 30 días · ' + lastActivityLabel(entry.lastAt)
+      ? progress.done + ' de ' + progress.total + ' días completados · ' + lastActivityLabel(entry.lastAt)
       : progress.done + ' de ' + progress.total + ' lecciones dominadas · ' + lastActivityLabel(entry.lastAt);
     card.append(meta, animatedBar(progress.percent, 'Progreso de ' + course.title));
     const actions = el('div', undefined, 'mc-actions');

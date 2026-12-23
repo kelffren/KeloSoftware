@@ -216,3 +216,7 @@ Inglés en acción. Hipótesis: poder continuar la conversación, revisar errore
 
 ### 2026-12-22 · Pares y Tutor
 Academy → Juegos → Pares y Tutor (`/academy/pares/`). Tutor guiado de cinco temas con voz del navegador, pares, desafío por turnos en un dispositivo, divisiones, historial y gemas locales (`kelo.pares.v3`). No hay cargos ni sincronización de XP con la cuenta. Prueba móvil desde Juegos y persistencia tras recarga.
+
+## 2026-12-23 UTC · Codex · fdf10bec · Primeros estudiantes
+
+Se integraron rondas de cinco, repaso dirigido y continuación en la academia existente. Se reutilizan frases con audio y se separa la ruta de los módulos de lectura. Se eligió bienvenida voluntaria tras observar que la llamada interceptaba el primer toque. Pendientes del piloto físico, sincronización entre dispositivos y validación de pagos. Ledger histórico bloqueado, ver memoria.

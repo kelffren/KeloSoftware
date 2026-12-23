@@ -119,3 +119,9 @@ Se conservan los audios originales de la biblioteca y las explicaciones de las u
 
 - [en_US-ljspeech-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD) · datos LJ Speech de dominio público.
 - [es_MX-ald-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/es/es_MX/ald/medium/MODEL_CARD) · datos Ald Mexican Spanish bajo Unlicense.
+
+### Ampliación hasta la unidad 34
+
+Las 76 explicaciones de las unidades 16 a 34 y los 800 clips ingleses de la serie 2 se sintetizaron localmente con las dos voces Piper indicadas arriba. No son grabaciones del fundador.
+
+El paquete de efectos activo es KELO Madera v3. Sus muestras de marimba y arpa proceden de [VCSL](https://github.com/sgossner/VCSL) bajo CC0. Ver `assets/sfx/LICENSES-MADERA.txt` y el campo `source` de cada evento de `assets/sfx/manifest.json`. La documentación de Kenney corresponde al paquete anterior.

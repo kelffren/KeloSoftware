@@ -148,7 +148,7 @@ export function juegosScreen(box,{show,enterTimeRush}){
   const filters=el('div',undefined,'jg-filters');
   filters.setAttribute('role','group');
   filters.setAttribute('aria-label','Filtrar juegos');
-  for(const [label,ids] of [['Todos',null],['Practicar',['pares','word','lingo','arbol','lecciones','misiones']],['Competir',['rush','rpg']]]){
+  for(const [label,ids] of [['Todos',null],['Practicar',['practica','pares','word','lingo','arbol','lecciones','misiones']],['Competir',['rush','rpg']]]){
     const tab=btn(label,()=>{
       for(const b of filters.children)b.setAttribute('aria-pressed',String(b===tab));
       for(const game of grid.children)game.hidden=!!ids&&!ids.includes(game.dataset.game);

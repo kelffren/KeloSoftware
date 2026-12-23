@@ -1,5 +1,5 @@
 // Las rutas del curso se resuelven sin esperar a la red dentro del gesto de iOS.
-import files from './voice-index.mjs?v=1';
+import files from './voice-index.mjs?v=2';
 let manifestPromise = null;
 
 

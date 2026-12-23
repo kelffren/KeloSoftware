@@ -100,6 +100,7 @@ export function togglePin(items, id) { return items.map(e => e.id === id ? { ...
  */
 export function progressFor(course, state) {
   if (course.id === GANAR_MAS_ID) {
+    if(state?.academyRoute)return state.academyRoute;
     const p = ganarMasProgress(state || {});
     return { done: p.done, total: p.total, percent: p.percent, started: p.started || p.done > 0, completed: p.total > 0 && p.done >= p.total };
   }

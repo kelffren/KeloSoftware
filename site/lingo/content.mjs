@@ -366,9 +366,9 @@ export const CURRICULUM = [
   // toma dos si duele mucho -> la dosis no se dobla, se pregunta antes.
   U('u16', 'Unidad 16 · Salud con detalle', 'Cuenta qué te duele, toma tu medicina bien y entiende tus resultados', [
     L('u16l1', 'Qué te duele y desde cuándo', 'En la clínica, contándole a la enfermera',
-      'Te duele la espalda desde ayer: di I have back pain since yesterday. Decir qué duele y desde cuándo ayuda al doctor a cuidarte bien y rápido.',
+      'Te duele la espalda desde ayer: di I have had back pain since yesterday. Decir qué duele y desde cuándo ayuda al doctor a cuidarte bien y rápido.',
       [['headache', 'dolor de cabeza', 'JED-eik'], ['back pain', 'dolor de espalda', 'BAK PÉIN'], ['sore throat', 'dolor de garganta', 'SOR ZRÓUT'], ['dizzy', 'mareado', 'DÍ-si'], ['nausea', 'náusea / ganas de vomitar', 'NÓ-sha'], ['rash', 'salpullido en la piel', 'RASH'], ['swelling', 'hinchazón', 'SUÉ-ling'], ['since yesterday', 'desde ayer', 'SINS YÉS-ter-dei']],
-      [['I have back pain since yesterday', 'Tengo dolor de espalda desde ayer', 'ai JAV BAK PÉIN SINS YÉS-ter-dei'], ['I feel dizzy with nausea today', 'Me siento mareado con náusea hoy', 'ai FIL DÍ-si uiz NÓ-sha tu-DÉI'], ['The swelling started this morning', 'La hinchazón empezó esta mañana', 'da SUÉ-ling STÁR-ted dis MÓR-ning']]),
+      [['I have had back pain since yesterday', 'Tengo dolor de espalda desde ayer', 'ai JAV JAD BAK PÉIN SINS YÉS-ter-dei'], ['I feel dizzy with nausea today', 'Me siento mareado con náusea hoy', 'ai FIL DÍ-si uiz NÓ-sha tu-DÉI'], ['The swelling started this morning', 'La hinchazón empezó esta mañana', 'da SUÉ-ling STÁR-ted dis MÓR-ning']]),
     L('u16l2', 'Tu medicina bien tomada', 'En la farmacia, leyendo la etiqueta',
       'La etiqueta dice una pastilla dos veces al día con comida. Si la tomas a tu manera, no cura igual: sigue la etiqueta como un mapa, paso a paso.',
       [['pill', 'pastilla', 'PIL'], ['dose', 'dosis / cantidad de una vez', 'DÓUS'], ['twice a day', 'dos veces al día', 'TUÁIS a DÉI'], ['take with food', 'tomar con comida', 'téik uiz FUD'], ['refill', 'relleno de tu medicina', 'ri-FIL'], ['side effect', 'efecto malo de la medicina', 'SÁID i-FEKT'], ['do not drive', 'no manejes', 'du nat DRÁIV'], ['instructions', 'instrucciones', 'in-STRÁK-shons']],

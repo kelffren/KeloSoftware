@@ -1,7 +1,4 @@
-/* KeloLingo · juice.css (v6) — elenco de personajes, mapa del camino, botones con rebote, cofre y confeti.
-   Paleta KELO: verde #1f1a14 · dorado #f2b01e · crema #fff7e6 · terracota #9c5a18 · turquesa #0b7f7b.
-   Todo es SVG/CSS (transform/opacity). El bloque final apaga las animaciones con prefers-reduced-motion. */
-
+/* KeloLingo · Personajes, mapa, recompensas y movimiento reducido. */
 /* ---------- Personajes (cast.mjs) ---------- */
 .kc{display:inline-block;width:var(--kc-size,96px);height:var(--kc-size,96px);flex:none;line-height:0;position:relative}
 .kc-cofre{height:calc(var(--kc-size,96px)*.87)}
@@ -71,7 +68,6 @@
 .kc-cofre.is-shaking .kc-svg{animation:kc-shake .12s linear infinite}
 @keyframes kc-shake{0%,100%{transform:translateX(-3px) rotate(-3deg)}50%{transform:translateX(3px) rotate(3deg)}}
 .kc-lock{transition:opacity .2s}.kc-cofre:not([data-mood=locked]):not([data-mood=ready]) .kc-lock{opacity:0}
-
 /* ---------- Mapa del camino ---------- */
 .kl-map{position:relative;width:100%;max-width:420px;margin:0 auto;padding:0;display:block;gap:0}
 .kl-map-trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -82,9 +78,9 @@
 .kl-map .kl-node-row::before{display:none}
 @keyframes kl-map-in{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
 .kl-map .kl-node{--edge:#b87a00;--face:var(--gold);width:80px;height:80px;border:0;border-radius:50%;color:#fff7e6;position:relative;
-  background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.55) 0 10%,transparent 11%),radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--face) 80%,#fff) 0,var(--face) 62%);
-  box-shadow:inset 0 -7px 0 rgba(0,0,0,.14),inset 0 5px 0 rgba(255,255,255,.25),0 8px 0 var(--edge),0 14px 18px rgba(31,26,20,.18);
-  transition:transform .22s cubic-bezier(.3,1.7,.5,1),box-shadow .12s ease}
+background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.55) 0 10%,transparent 11%),radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--face) 80%,#fff) 0,var(--face) 62%);
+box-shadow:inset 0 -7px 0 rgba(0,0,0,.14),inset 0 5px 0 rgba(255,255,255,.25),0 8px 0 var(--edge),0 14px 18px rgba(31,26,20,.18);
+transition:transform .22s cubic-bezier(.3,1.7,.5,1),box-shadow .12s ease}
 .kl-map .kl-node::before{content:"";position:absolute;left:15%;top:10%;width:34%;height:16%;border-radius:50%;background:rgba(255,255,255,.55);transform:rotate(-28deg);filter:blur(.5px)}
 .kl-map .kl-node:not(:disabled):hover{transform:translateY(-2px) scale(1.04)}
 .kl-map .kl-node:not(:disabled):active{transform:translateY(7px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 1px 0 var(--edge),0 3px 6px rgba(31,26,20,.15);transition-duration:.06s}
@@ -111,7 +107,6 @@
 .kl-world .kl-unit-head{box-shadow:0 6px 0 color-mix(in srgb,var(--unit-accent,#1f1a14) 55%,#000),0 12px 22px rgba(31,26,20,.18);border-radius:22px;margin-bottom:8px}
 .kl-world .kl-unit-head h2{font-size:19px;letter-spacing:.01em}
 .kl-world .kl-unit-num{background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.55);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
-
 /* ---------- Botones y opciones con rebote ---------- */
 .kl-btn,.kl-option,.kl-token,.kl-match-item{transition:transform .24s cubic-bezier(.3,1.7,.5,1),box-shadow .1s ease,background .15s ease}
 .kl-btn:not(:disabled):hover{transform:translateY(-1px)}
@@ -121,7 +116,6 @@
 @keyframes kl-ready{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
 .kl-option.is-selected{animation:kl-opt-spring .38s cubic-bezier(.3,1.8,.5,1)}
 @keyframes kl-opt-spring{0%{transform:scale(.96)}55%{transform:scale(1.035)}100%{transform:scale(1)}}
-
 /* ---------- Pie de respuesta con personaje que asoma ---------- */
 .kl-feedback .kc{position:absolute;right:16px;top:-74px;z-index:2;pointer-events:none;animation:kc-peek .5s cubic-bezier(.2,1.6,.4,1) .1s both}
 @keyframes kc-peek{from{transform:translateY(60px) scale(.7);opacity:0}to{transform:none;opacity:1}}
@@ -144,7 +138,6 @@
 .kl-chest-gems.is-on{opacity:1;transform:none;transition:transform .45s cubic-bezier(.2,1.7,.4,1),opacity .2s}
 /* Barra de progreso con brillo y rebote al avanzar */
 .kl-bar span{transition:width .45s cubic-bezier(.3,1.4,.5,1)}
-
 /* ============ v7 · ARTE ILUSTRADO (assets/art/*.webp) — guía, Chispa, cofre, nodos, iconos de unidad, fondo ============ */
 .kc-img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 6px 8px rgba(31,26,20,.22))}
 .kc-kelito{width:calc(var(--kc-size,96px)*.78);height:calc(var(--kc-size,96px)*1.3)}
@@ -185,7 +178,6 @@
 /* Fondo suave del mapa */
 .kl-world .kl-map{background:url("assets/art/fondo-mapa.webp") center/cover no-repeat;border-radius:26px;box-shadow:inset 0 0 0 1px rgba(31,26,20,.06)}
 .kl-trail-bg{stroke:rgba(255,255,255,.85)}
-
 /* ============ v8 · ALEGRE: tema claro y luminoso, escena 3D de Nueva York en el inicio, tarjetas con volumen ============ */
 .kl-aurora-a{background:radial-gradient(closest-side,rgba(40,200,190,.26),transparent 100%)}
 .kl-aurora-b{background:radial-gradient(closest-side,rgba(242,176,30,.34),transparent 100%)}
@@ -250,27 +242,24 @@
 .kl-cast-row .kl-streak-chip{color:var(--ink)}.kl-cast-row .kl-streak-chip b{color:var(--gold-ink)}
 @media (min-width:700px){.kl-hero-scene{height:296px}.kl-result::before{background-image:url("assets/art/escena-ny-escritorio.webp")}}
 @media (prefers-reduced-motion: reduce){
-  .kl-cloud,.kl-glint,.kl-hero-bubble{animation:none!important}
-  .kl-cloud{left:12%}
-  .kl-glint{opacity:.9}
-  .kc .kc-img,.kc-cofre .kc-svg,.kl-map .kl-node-art{animation:none!important;transition:none}
-  .kc *,.kc,.kc-enter,.kl-map .kl-node,.kl-map .kl-node-row,.kl-map .kl-node.is-current,.kl-map .kl-node-bubble,.kl-map .kl-node.is-unlocking,.kl-feedback .kc,.kl-feedback.is-ok b:first-of-type,.kl-check:not(.is-wait),.kl-option.is-selected,.kl-chest-stage,.kl-chest-gems{animation:none!important;transition:none!important}
-  .kc[data-mood=cheer] .kc-body{transform:translateY(-4px)}
-  .kc-cofre[data-mood=ready] .kc-lid{transform:rotate(0)}
-  .kl-fx-layer,.kl-fx-float{display:none}
-  .kl-btn,.kl-option,.kl-token,.kl-match-item{transition:none}
-  .kl-btn:active,.kl-map .kl-node:active,.kl-option:active{transform:none}
-  .kl-map .kl-chest-node{transition:none}
+.kl-cloud,.kl-glint,.kl-hero-bubble{animation:none!important}
+.kl-cloud{left:12%}
+.kl-glint{opacity:.9}
+.kc .kc-img,.kc-cofre .kc-svg,.kl-map .kl-node-art{animation:none!important;transition:none}
+.kc *,.kc,.kc-enter,.kl-map .kl-node,.kl-map .kl-node-row,.kl-map .kl-node.is-current,.kl-map .kl-node-bubble,.kl-map .kl-node.is-unlocking,.kl-feedback .kc,.kl-feedback.is-ok b:first-of-type,.kl-check:not(.is-wait),.kl-option.is-selected,.kl-chest-stage,.kl-chest-gems{animation:none!important;transition:none!important}
+.kc[data-mood=cheer] .kc-body{transform:translateY(-4px)}
+.kc-cofre[data-mood=ready] .kc-lid{transform:rotate(0)}
+.kl-fx-layer,.kl-fx-float{display:none}
+.kl-btn,.kl-option,.kl-token,.kl-match-item{transition:none}
+.kl-btn:active,.kl-map .kl-node:active,.kl-option:active{transform:none}
+.kl-map .kl-chest-node{transition:none}
 }
-
 /* Mapa: etiquetas compactas (solo la lección actual muestra su escena) y guía al costado del nodo */
 .kl-map .kl-node-label span{display:none}
 .kl-map .kl-node.is-current~.kl-node-label span{display:block}
 .kl-map .kl-node-label b{display:block;text-wrap:balance}
 .kl-guide{top:18px}
 .kl-guide.is-right{left:calc(50% + 46px)}.kl-guide.is-left{right:calc(50% + 46px)}
-
-
 /* Mantener el siguiente paso antes de las estadísticas en pantallas pequeñas. */
 .kl-home .kl-hero-scene { height: clamp(150px, 23svh, 220px); }
 .kl-home .kl-hero-guide { transform: scale(.78); transform-origin: left bottom; }
@@ -283,20 +272,18 @@
 .kl-result input[type=time] { font: inherit; padding: 8px; margin-bottom: 12px; }
 .kl-ob-welcome .kl-actions { display: grid; gap: 12px; }
 @media (max-height: 640px), (max-width: 355px) {
-  .kl-home .kl-hero-scene, .kl-ob-welcome .kl-ob-guide { display: none; }
-  .kl-home .kl-hero-eyebrow { display: none; }
+.kl-home .kl-hero-scene, .kl-ob-welcome .kl-ob-guide { display: none; }
+.kl-home .kl-hero-eyebrow { display: none; }
 }
-
 /* Al terminar, mantener libre el reto y el selector de hora.
-   El aviso del Árbol se superpone temporalmente a la ilustración superior. */
+El aviso del Árbol se superpone temporalmente a la ilustración superior. */
 body:has(.kl-result) > div[role="status"][style*="2147483000"] {
-  top: calc(12px + env(safe-area-inset-top));
-  bottom: auto !important;
-  width: min(90vw, 420px);
-  max-height: 20svh;
-  overflow: hidden;
+top: calc(12px + env(safe-area-inset-top));
+bottom: auto !important;
+width: min(90vw, 420px);
+max-height: 20svh;
+overflow: hidden;
 }
-
 /* Preguntas compactas y respuestas accesibles por encima del pie. */
 .kl-lesson .kl-lesson-head [data-action="exit-lesson"] { width: auto; padding: 6px; font-weight: 800; }
 .kl-lesson .kl-step { white-space: nowrap; font-size: 12px; }
@@ -310,13 +297,12 @@ body:has(.kl-result) > div[role="status"][style*="2147483000"] {
 .kl-result .kl-cast-row > * { max-height: 125px; }
 .kl-result .kl-continue { margin: 0; }
 @media (max-height: 800px) {
-  .kl-lesson .kl-lesson-body > :not(.kl-challenge,.kl-tip) { display: none; }
-  .kl-lesson { gap: 7px; padding: 8px 10px; }
-  .kl-lesson .kl-lesson-head { gap: 5px; }
-  .kl-lesson .kl-ex-q { font-size: 19px; }
-  .kl-lesson .kl-lesson-foot { padding-top: 6px; }
+.kl-lesson .kl-lesson-body > :not(.kl-challenge,.kl-tip) { display: none; }
+.kl-lesson { gap: 7px; padding: 8px 10px; }
+.kl-lesson .kl-lesson-head { gap: 5px; }
+.kl-lesson .kl-ex-q { font-size: 19px; }
+.kl-lesson .kl-lesson-foot { padding-top: 6px; }
 }
-
 /* Pasaporte del Bronx. Colores de línea, sellos y billetes con el arte propio de cada unidad. */
 .city, .city * { box-sizing: border-box; }
 .city { position: relative; max-width: 520px; margin: auto; display: grid; gap: 14px; padding: 4px 0 30px; }
@@ -325,26 +311,26 @@ body:has(.kl-result) > div[role="status"][style*="2147483000"] {
 .city h2 { font-size: clamp(21px, 5vw, 25px); }
 .city p { line-height: 1.42; }
 .city-nav, .city-speaker, .city-location, .city-link, .city-stop {
-  display: flex; align-items: center; gap: 12px; text-align: left;
+display: flex; align-items: center; gap: 12px; text-align: left;
 }
 .city-nav, .city-speaker { justify-content: space-between; color: #674412; font-size: 14px; }
 .city-back, .city-tools button {
-  color: #075d58; background: transparent; border: none; font: inherit; font-weight: 800;
-  min-height: 44px; padding: 6px; cursor: pointer;
+color: #075d58; background: transparent; border: none; font: inherit; font-weight: 800;
+min-height: 44px; padding: 6px; cursor: pointer;
 }
 .city-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px; }
 .city-tools button { background: #fffdf5; box-shadow: 0 3px 0 #dfc08c; border: 1px solid #ebd09e; border-radius: 14px; font-size: 14px; }
 .kl-btn.city-link {
-  display: flex; background: linear-gradient(115deg,#085d59,#0b716c); color: white; justify-content: start;
-  padding: 9px 14px; box-shadow: 0 5px 0 #053e3a; font-size: 17px; line-height: 1.2; text-align: left;
+display: flex; background: linear-gradient(115deg,#085d59,#0b716c); color: white; justify-content: start;
+padding: 9px 14px; box-shadow: 0 5px 0 #053e3a; font-size: 17px; line-height: 1.2; text-align: left;
 }
 .city-link img { width: 48px; height: 48px; object-fit: contain; }
 .city-link svg { width: 23px; margin-left: auto; flex-shrink: 0; }
 .city-link small, .city small { display: block; font-size: 12px; font-weight: 850; letter-spacing: .05em; }
 .city-link small { color: #ffe092; margin-bottom: 3px; }
 .city-cover {
-  padding: 20px; color: white; border-radius: 24px; background: linear-gradient(100deg,#092d34 5%,#083937d8 60%,#0a344180),
-    url("assets/art/escena-ny-escritorio.webp") center / cover;
+padding: 20px; color: white; border-radius: 24px; background: linear-gradient(100deg,#092d34 5%,#083937d8 60%,#0a344180),
+url("assets/art/escena-ny-escritorio.webp") center / cover;
 }
 .city-cover small { color: #ffdc83; }
 .city-cover h1 { color: white; margin: 8px 0; }
@@ -352,8 +338,8 @@ body:has(.kl-result) > div[role="status"][style*="2147483000"] {
 .city-stops { display: grid; gap: 10px; position: relative; }
 .city-stops::before { content:''; position: absolute; top: 18px; bottom: 18px; left: 23px; width: 6px; background: #13857b; }
 .city-stop {
-  border: 1px solid #ead1a1; position: relative; background: white; padding: 8px 12px;
-  border-radius: 18px; font: inherit; color: inherit; cursor: pointer; box-shadow: 0 3px 0 #e6c58b;
+border: 1px solid #ead1a1; position: relative; background: white; padding: 8px 12px;
+border-radius: 18px; font: inherit; color: inherit; cursor: pointer; box-shadow: 0 3px 0 #e6c58b;
 }
 .city-stop:disabled { color: #685c49; cursor: default; background: #f1ead9; }
 .city-stop small { color: #816017; margin-top: 4px; }
@@ -366,8 +352,8 @@ body:has(.kl-result) > div[role="status"][style*="2147483000"] {
 .city-rail i.done { background: #0b8b78; }
 .city-setup { font-size: 15px; }
 .city-ticket {
-  display: grid; gap: 13px; background: #fffefb; border: 1px solid #e6cb97;
-  padding: 16px; border-radius: 22px; box-shadow: 0 6px 0 #e3c381,0 12px 25px #7b480915;
+display: grid; gap: 13px; background: #fffefb; border: 1px solid #e6cb97;
+padding: 16px; border-radius: 22px; box-shadow: 0 6px 0 #e3c381,0 12px 25px #7b480915;
 }
 .city-speaker b { color: #08665f; font-size: 18px; }
 .city-speaker .kl-listen { margin: 0; }
@@ -381,27 +367,24 @@ body:has(.kl-result) > div[role="status"][style*="2147483000"] {
 .city-won .kl-actions { width: 100%; }
 .city button:focus-visible { outline: 3px solid #09857d; outline-offset: 3px; }
 @media (prefers-reduced-motion:no-preference) {
-  .city-won > img { animation: kl-pop .4s ease-out; }
+.city-won > img { animation: kl-pop .4s ease-out; }
 }
 .city-help summary { font-size: 14px; color: #00655d; font-weight: 800; cursor: pointer; padding: 5px 0; }
 .city-help p { font-size: 15px; margin-top: 6px; }
 .city-finish { display: flex; width: 100%; justify-content: space-between; }
 .city-finish img { width: 15%; object-fit: contain; }
-
 /* Inicio: el guía respira — cabeza y mano nunca cortadas por el borde (2026-12-16) */
 .kl-home .kl-hero-scene{height:clamp(205px,27svh,245px)}
 .kl-home .kl-hero-guide{left:18px;bottom:2px;transform:scale(.72);transform-origin:left bottom}
 .kl-home .kl-cloud{display:none}
-
 /* Inicio: letras que se leen de un vistazo (2026-12-16) */
 .kl-home .kl-hero-eyebrow{font-size:11px;letter-spacing:.07em;line-height:1.45;text-wrap:balance}
 .kl-home .kl-hero-cta h1{font-size:26px;line-height:1.18;text-wrap:balance}
 .kl-home .kl-hero-bubble{cursor:pointer}
 .klf-bubble[data-voz1]{cursor:pointer}
-
 /* ===== SIN SCROLL JUGANDO (veto fundador 2026-12-17 02:41 ET, captura iPhone) =====
-   La lección cabe entera en pantalla: 100dvh, overflow hidden, presión y
-   promedio en filas compactas, opciones y botón siempre visibles. */
+La lección cabe entera en pantalla: 100dvh, overflow hidden, presión y
+promedio en filas compactas, opciones y botón siempre visibles. */
 html:has(.kl-lesson),body:has(.kl-lesson){height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none}
 #app:has(.kl-lesson){height:100vh;height:100dvh;overflow:hidden}
 .kl-lesson{height:100%;max-height:100vh;max-height:100dvh;display:flex;flex-direction:column;gap:6px;overflow:hidden;padding:max(8px,env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));min-height:0}
@@ -484,89 +467,21 @@ html:has(.kl-lesson),body:has(.kl-lesson){height:100vh;height:100dvh;overflow:hi
 .kl-lesson .kl-feedback .kl-muted{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
 /* Alto corto (375x667 y menos): burbuja mínima, todo más fino */
 @media (max-height:720px){
-  .kl-lesson{gap:5px}
-  .kl-lesson .klf{display:none}
-  .kl-lesson .kl-ex-q{font-size:17px}
-  .kl-lesson .kl-option{min-height:40px;font-size:14px}
-  .kl-lesson .kl-match-item{min-height:34px;font-size:13px}
-  .kl-lesson .kl-token{min-height:34px}
-  .kl-lesson .kl-check{min-height:46px}
-  .kl-lesson .kl-teach-phrase{font-size:17px}
-  .kl-lesson .kl-speak-phrase{font-size:20px}
-  .kl-lesson .kl-speak-mic,.kl-lesson .kl-speak-self{min-height:42px}
+.kl-lesson{gap:5px}
+.kl-lesson .klf{display:none}
+.kl-lesson .kl-ex-q{font-size:17px}
+.kl-lesson .kl-option{min-height:40px;font-size:14px}
+.kl-lesson .kl-match-item{min-height:34px;font-size:13px}
+.kl-lesson .kl-token{min-height:34px}
+.kl-lesson .kl-check{min-height:46px}
+.kl-lesson .kl-teach-phrase{font-size:17px}
+.kl-lesson .kl-speak-phrase{font-size:20px}
+.kl-lesson .kl-speak-mic,.kl-lesson .kl-speak-self{min-height:42px}
 }
 .kl-lesson .kl-options{align-content:center}
 .kl-lesson .kl-option{max-height:88px}
 .kl-lesson .kl-match{align-content:center}
 .kl-lesson .kl-match-item{max-height:64px}
-
-/* ===== LIGA CLASIFICACIÓN + RECURSOS VISUALES KELO (2026-12-17) ===== */
-.kl-league-screen{gap:10px}
-.kl-league-hero{display:flex;gap:10px;align-items:center;background:linear-gradient(150deg,#fffdf6,#fff0c8);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:var(--shadow)}
-.kl-league-hero-art{display:flex;align-items:flex-end;gap:2px;flex:none}
-.kl-league-hero-txt{flex:1;min-width:0}
-.kl-league-hero-txt h1{margin:2px 0;font-size:23px;line-height:1.1}
-.kl-league-sub,.kl-league-gap{margin:2px 0;font-size:13px;line-height:1.35;color:var(--ink-soft)}
-.kl-league-gap{color:var(--ink)}
-.kl-league-reward{flex:none;text-align:center;font-size:11px;color:var(--ink-soft);display:grid;justify-items:center;gap:2px}
-.kl-ladder{display:flex;align-items:flex-end;justify-content:space-between;gap:2px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 10px}
-.kl-ladder-step{display:grid;justify-items:center;gap:1px;opacity:.45}
-.kl-ladder-step.is-done{opacity:.8}
-.kl-ladder-step.is-now{opacity:1;transform:translateY(-3px)}
-.kl-ladder-step small{font-size:10px;font-weight:800;color:var(--ink-soft)}
-.kl-ladder-step.is-now small{color:var(--gold-ink)}
-.kl-ladder-arrow{color:var(--line);font-weight:900;padding-bottom:16px}
-.kl-league-screen .kl-podium{margin:2px 0 0;background:radial-gradient(90% 100% at 50% 0,#fff0c8,transparent),#fff;border:1px solid var(--line);border-radius:18px;padding:10px 8px 0;overflow:hidden}
-.kl-league-screen .kl-podium-col{gap:2px}
-.kl-league-screen .kl-podium-step{border-radius:10px 10px 0 0;background:linear-gradient(180deg,#9c5a18,#7a4b2a)}
-.kl-league-screen .kl-podium-col.is-rank1 .kl-podium-step{background:linear-gradient(180deg,#f2b01e,#b87a00);height:52px}
-.kl-league-screen .kl-podium-col.is-rank2 .kl-podium-step{height:38px;background:linear-gradient(180deg,#8aa5ba,#4f6579)}
-.kl-league-screen .kl-podium-col.is-rank3 .kl-podium-step{height:30px}
-.kl-avatar{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--av,#4f6579);color:#fff7e6;font-weight:900;font-size:14px;border:3px solid #ebddba}
-.kl-avatar.is-top{border-color:#f2b01e;box-shadow:0 0 0 2px #fff0c8}
-.kl-avatar.is-danger{border-color:#e8a09a}
-.kl-avatar.is-me{border-color:#f2b01e;box-shadow:0 0 0 3px rgba(242,176,30,.45);color:#ffd76a}
-.kl-league-panel{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
-.kl-league-panel .kl-league{max-height:308px;overflow-y:auto;padding:8px;gap:5px;-webkit-overflow-scrolling:touch}
-.kl-league-row{padding:6px 10px;border-radius:13px}
-.kl-league-row.is-promo{background:#eef7ee;border-color:#bfe0c4}
-.kl-league-row.is-danger{background:#fdf0ee;border-color:#f0c9c4}
-.kl-rank{flex:none;width:30px;display:grid;place-items:center}
-.kl-rank-num{font-weight:900;color:var(--ink-soft)}
-.kl-league-name{display:grid;gap:0;font-weight:800;font-size:14px;min-width:0}
-.kl-league-name small{font-size:11px;color:var(--ink-soft);font-weight:700}
-.kl-league-name .kl-icon{width:12px;height:12px;color:#b45a32;vertical-align:-2px}
-.kl-you-tag{background:var(--gold);border-radius:6px;padding:0 5px;font-size:10px}
-.kl-league-xp{white-space:nowrap}.kl-league-xp small{color:var(--ink-soft);font-size:11px}
-.kl-zone{list-style:none;font-size:11px;font-weight:900;letter-spacing:.04em;padding:5px 10px;border-radius:9px;background:#f4f0e4;color:var(--ink-soft)}
-.kl-zone-up{background:#dff2e2;color:#1c5233}
-.kl-zone-down{background:#fbe3df;color:#8a2a22}
-.kl-league-mine{border-top:2px solid var(--gold);background:#fff7e6;padding:6px 8px}
-.kl-league-mine .kl-league-row{border:2px solid var(--gold)}
-@media (prefers-reduced-motion:reduce){.kl-ladder-step.is-now{transform:none}}
-.kl-league-hero{padding:10px 12px}
-.kl-league-hero-txt h1{font-size:21px}
-.kl-ladder{padding:6px 10px}
-.kl-league-screen .kl-podium{padding-top:7px}
-.kl-league-screen .kl-avatar{width:34px;height:34px}
-.kl-league-screen .kl-podium-col.is-rank1 .kl-podium-step{height:42px}
-.kl-league-screen .kl-podium-col.is-rank2 .kl-podium-step{height:30px}
-.kl-league-screen .kl-podium-col.is-rank3 .kl-podium-step{height:24px}
-.kl-league-panel .kl-league{max-height:252px}
-.kl-league-reward .kc-kelito{margin-bottom:-6px}
-
-/* ===== LIGA pulido escudos completos (2026-12-17) ===== */
-.kl-league-hero{align-items:center;gap:8px}
-.kl-league-hero-art{position:relative;padding-bottom:20px}
-.kl-league-hero-cup{position:absolute;left:-4px;bottom:-4px;line-height:0;filter:drop-shadow(0 2px 3px rgba(90,55,0,.35))}
-.kl-league-reward{gap:4px}
-.kl-league-reward .kc-kelito{margin-bottom:0}
-.kl-league-reward-row{display:flex;align-items:center;gap:4px;text-align:left;line-height:1.15}
-.kl-podium-name{display:grid;gap:0;justify-items:center;white-space:normal;overflow:visible;text-overflow:clip;min-height:44px;align-content:start;line-height:1.15}
-.kl-podium-name b{font-size:14px}
-.kl-podium-name small{font-size:11px;font-weight:700;color:var(--ink-soft);text-wrap:balance}
-.kl-ladder-step small{white-space:nowrap}
-
 /* Mantener la explicación y el audio en la misma fila del primer ejercicio. */
 .kl-teach-head{display:flex;align-items:center;gap:8px;min-width:0}
 .kl-teach-head .kl-eyebrow{flex:1;min-width:0}
@@ -574,14 +489,14 @@ html:has(.kl-lesson),body:has(.kl-lesson){height:100vh;height:100dvh;overflow:hi
 .kl-teach-head:has(audio:not([hidden])) .kl-eyebrow{display:none}
 .kl-teach-head audio:not([hidden]){flex:1;width:0;min-width:0;max-height:42px;margin:0}
 @media(max-width:380px){
-  .kl-lesson .kl-avg-note{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis}
-  .kl-lesson .kl-avg-row{font-size:11px;gap:5px}
+.kl-lesson .kl-avg-note{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis}
+.kl-lesson .kl-avg-row{font-size:11px;gap:5px}
 }
 @media(max-height:740px){
-  .kl-lesson .kl-teach{max-height:32dvh;overflow:auto;grid-auto-rows:max-content}
-  .kl-teach-head audio:not([hidden]){margin:0!important}
+.kl-lesson .kl-teach{max-height:32dvh;overflow:auto;grid-auto-rows:max-content}
+.kl-teach-head audio:not([hidden]){margin:0!important}
 }
 @media(max-height:640px){
-  .kl-lesson:has(.kl-teach) .kl-options{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .kl-lesson:has(.kl-teach) .kl-option{padding:4px 6px;gap:4px;overflow-wrap:anywhere}
+.kl-lesson:has(.kl-teach) .kl-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kl-lesson:has(.kl-teach) .kl-option{padding:4px 6px;gap:4px;overflow-wrap:anywhere}
 }

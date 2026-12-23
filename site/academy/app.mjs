@@ -1,11 +1,12 @@
 import {sfx as cue,stopCourseVoice,setEffects} from './ganar-mas-audio.mjs?v=madera7';
+import {practiceEntry,practice} from './practica.mjs';
 import {missionEntry,mountMissions} from './misiones.mjs';
 import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
-import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=atlas2-escena2';
-import {myCoursesScreen} from './my-courses-ui.mjs?v=atlas2';
-import {juegosScreen} from './juegos.mjs?v=pares1';
-import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
+import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=launch1';
+import {myCoursesScreen} from './my-courses-ui.mjs?v=launch1';
+import {juegosScreen} from './juegos.mjs?v=launch1';
+import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs?v=ruta30';
 import {markVisit} from './flow.mjs';
 import {readCourseMeta,writeCourseMeta} from './ganar-mas-model.mjs';
 import {loadProfile} from './profile.mjs';
@@ -15,7 +16,8 @@ import {AI_SCENES} from '../shared/kelo-cinematic/src/engine.mjs';
 import {playSpeech,unlockAudio} from '../shared/kelo-visual/src/speech.js';
 import {mediaScreen} from './media-ui.mjs';
 import {tutorScreen} from './tutor-ui.mjs';
-import {maybeAutoCall} from './kelffren-call-ui.mjs';
+import {autoCallReason} from './kelffren-call.mjs';
+import {openKelffrenCall,maybeAutoCall} from './kelffren-call-ui.mjs';
 import {coursePercent,resumeLesson} from './learning-tools.mjs';
 import {practiceScreen,achievementScreen,reflectionPanel,authorScreen} from './tools-ui.mjs';
 import {original} from './original.mjs';
@@ -141,7 +143,7 @@ function clear(){
  delete box.dataset.studying;
  if(box.querySelector('.hm1-phrase.is-speaking'))stopCourseVoice('home');
  gmTok++;
- if(box.querySelector('.gm-course,.gm30-player'))gmUiMod?.leaveCourseAudio();
+ if(box.querySelector('.gm-course,.gm30-player')){gmUiMod?.leaveCourseAudio();kept.delete('courses');kept.delete('discover')}
  const keptNode=box.querySelector(':scope > .ac-keep');
  if(keptNode?.dataset.keep){keptNode.dataset.scroll=String(scroller.scrollTop);kept.set(keptNode.dataset.keep,keptNode);}
  disposeCinema?.();disposeCinema=null;scroller.classList.remove('knw-fill');box.replaceChildren();
@@ -425,6 +427,13 @@ function preloadGame(id,src,title,extra=''){
  wrap.append(veil,frame);
  games.set(id,wrap);
 }
+function openPractice(){
+ const origin=view;
+ clear();
+ for(const name of ['discover','courses','mine'])kept.delete(name);
+ disposeCinema=practice(box,storage,()=>show(origin));
+ top();
+}
 function render(){
  const state=store.get(), stats=learningStats(state,courses);paintMe(stats);markNav();
  clear();
@@ -452,6 +461,15 @@ function render(){
    clear();
    for(const name of ['discover','mine','courses'])kept.delete(name);
    disposeCinema=mountMissions(box,{storage,initial,exit:()=>show(origin)});
+  });
+  if(view==='discover'&&autoCallReason(storage)==='welcome'){
+   const welcome=btn('Armar mi plan con Kelffren',()=>openKelffrenCall({
+    reason:'welcome',onStartLesson:plan=>openGanarMasDay(plan.firstLesson.day),onOpenTutor:()=>show('tutor')
+   }),'at-btn');
+   box.querySelector('.km-entry')?.after(welcome);
+  }
+  practiceEntry(box,view,storage,()=>{
+   openPractice();
   });
  }
  top();
@@ -578,11 +596,12 @@ function openLesson(c,l,dir,reading=false){
 /* Primera pintura al momento, con el material de este archivo. El catálogo grande llega después y solo refresca la pantalla de cursos. */
 courses=validateCatalog(original);
 if(requestedView==='call')mountGame('call','./conversation/?from=academy','KELO Call');
+else if(requestedView==='practica'){view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});openPractice()}
 else if(requestedView==='ganar-mas')openGanarMas();
 else render();
 lockTabs(false);
 /* Llamada de Kelffren (Rozum): automatica max. 1/dia, solo si no hay plan de hoy y el ajuste lo permite. */
-try{maybeAutoCall({canOpen:()=>!document.querySelector('.gm-course,.gm30-player,.km'),onStartLesson:plan=>openGanarMasDay(plan.firstLesson.day),onOpenTutor:()=>show('tutor')})}catch{/* sin almacenamiento: no se llama */}
+try{maybeAutoCall({canOpen:()=>autoCallReason(storage)==='return'&&view==='discover'&&!!box.querySelector('.hm1')&&!box.dataset.studying,onStartLesson:plan=>openGanarMasDay(plan.firstLesson.day),onOpenTutor:()=>show('tutor')})}catch{/* sin almacenamiento: no se llama */}
 const warm=()=>{preloadGame('timerush',gameSrc('./time-rush/'),'TimeRush','');preloadGame('wordrush',gameSrc('../word-rush/'),'WordRush',' is-word');preloadGame('tiktok',gameSrc('./tiktok/'),'KELO TikTok',' is-tiktok')};
 if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:700});
 else setTimeout(warm,300);
