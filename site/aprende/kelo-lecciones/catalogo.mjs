@@ -77,5 +77,21 @@ export const lessons = [
       ["There isn't any sugar.", 'No queda azúcar.', 'any', 'La negación «isn’t» pide ANY en este ejemplo.'],
       ["She needs some water.", 'Necesita un poco de agua.', 'some', 'Es una afirmación sobre una cantidad indeterminada.']
     ]
+  },
+  {
+    slug: 'el-so-en-ingles', title: 'El SO en inglés', place: 'El aula', topic: 'Una palabra, diez salidas',
+    intro: 'Te doy el truco. SO solo es «entonces». Con compañía cambia: so-so es «más o menos». Y cuando alguien pregunta, cierras con «I hope so»: espero que sí.',
+    art: 'nueva-york.webp', options: ['so', 'so-so'],
+    tip: 'SO a secas = entonces. SO-SO = más o menos, ni bien ni mal. Y la compañía manda: I hope so = espero que sí; I think so = creo que sí.',
+    chat: 'Tu amigo te pregunta si la comida estaba buena. Dile que más o menos.',
+    lines: [
+      ["So let's go to work.", 'Entonces, vámonos a trabajar.', 'so', 'SO a secas = entonces. Arranca la frase y manda.'],
+      ["The food is so-so today.", 'La comida está más o menos hoy.', 'so-so', 'SO-SO = más o menos, ni bien ni mal.'],
+      ["I hope so because class ends early.", 'Espero que sí, porque la clase termina temprano.', 'so', 'I HOPE SO = espero que sí. El SO va después de «hope».'],
+      ["I think so too.", 'Yo también creo que sí.', 'so', 'I THINK SO = creo que sí. La que más pedían en los comentarios.'],
+      ["The hotel was so-so this time.", 'El hotel estuvo más o menos esta vez.', 'so-so', 'SO-SO otra vez: ni bueno ni malo.'],
+      ["So we take the train today.", 'Entonces hoy tomamos el tren.', 'so', 'SO = entonces también sirve para decidir el plan.'],
+      ["Her English is so-so but improving.", 'Su inglés es más o menos, pero va mejorando.', 'so-so', 'SO-SO sirve para casi todo: la comida, el hotel y hasta tu inglés.']
+    ]
   }
 ];
