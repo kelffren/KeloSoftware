@@ -899,3 +899,12 @@ footer{line-height:1.6}
    ninguna pregunta queda con una palabra sola
    colgando en la segunda linea; solo CSS. */
 h3{text-wrap:balance}
+
+/* Pasada de diseno 80 (2026-12-23): fuera el
+   destello gris que el navegador movil pinta
+   al tocar un enlace, un boton o una tarjeta;
+   la respuesta tactil queda solo en el estado
+   propio de cada control (escuchada/copiada),
+   como en las apps profesionales (Duolingo,
+   Babbel); solo CSS, sin tocar estados. */
+a,button,.btn,.frase{-webkit-tap-highlight-color:transparent}
