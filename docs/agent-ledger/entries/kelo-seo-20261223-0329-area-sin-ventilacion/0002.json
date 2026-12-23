@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261223-0329-area-sin-ventilacion",
+  "agent": "muse",
+  "branch": "seo/area-sin-ventilacion",
+  "seq": 2,
+  "time": "2026-12-23T03:34:17.128788-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion area sin ventilacion enlazada hub/blog/sitemap/llms/feed + diseno 77 (.frase .es line-height 1.5)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-piden-trabajar-en-un-area-sin-ventilacion/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}
