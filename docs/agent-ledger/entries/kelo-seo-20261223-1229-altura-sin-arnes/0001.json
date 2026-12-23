@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261223-1229-altura-sin-arnes",
+  "agent": "muse",
+  "branch": "seo/altura-sin-arnes",
+  "seq": 1,
+  "time": "2026-12-23T12:33:38.863824-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral de seguridad - que decir en ingles si te piden trabajar en altura sin arnes",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
