@@ -18,6 +18,10 @@ with sync_playwright() as pw:
   if os.getenv('SHOTS'):p.screenshot(path=os.getenv('SHOTS')+'/'+name+'.png')
  def state():return p.evaluate("JSON.parse(localStorage.getItem('kelo.academy.practica.v1'))")
  p.goto(url,wait_until='domcontentloaded')
+ p.goto(url+'?view=practica',wait_until='domcontentloaded')
+ p.wait_for_selector('.px-zones')
+ assert p.locator('#me img').count()==0 or p.locator('#me img').first.bounding_box()['width']<=44
+ p.goto(url,wait_until='domcontentloaded')
  tap('.px-open');p.wait_for_selector('.px-zones')
  snap('rondas')
  tap('.px-primary')
