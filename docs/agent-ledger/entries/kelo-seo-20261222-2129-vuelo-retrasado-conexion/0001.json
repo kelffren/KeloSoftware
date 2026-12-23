@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261222-2129-vuelo-retrasado-conexion",
+  "agent": "muse",
+  "branch": "seo/vuelo-retrasado-conexion-perdida",
+  "seq": 1,
+  "time": "2026-12-22T21:33:37.122598-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si tu vuelo se retrasa y pierdes la conexion",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
