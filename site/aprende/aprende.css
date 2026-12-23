@@ -879,3 +879,14 @@ footer{line-height:1.6}
    si misma; solo CSS. */
 .frase .es{line-height:1.5}
 @media(prefers-reduced-motion:reduce){.frase .es{transition:none}}
+
+/* Pasada de diseno 78 (2026-12-23): la frase en
+   ingles de cada tarjeta (.frase .en) gana
+   interlineado comodo 1.45, en espejo de las
+   pasadas 72 y 77 (pronunciacion y traduccion):
+   la linea principal que el lector repite en voz
+   alta, cuando se parte en dos lineas en el
+   telefono, ya no se aprieta contra si misma y
+   se sigue con la vista sin esfuerzo; solo CSS. */
+.frase .en{line-height:1.45}
+@media(prefers-reduced-motion:reduce){.frase .en{transition:none}}
