@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "task": "20261222-muse-instagram-live-100-01",
+  "seq": 2,
+  "time": "2026-12-23T03:36:30Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "f0f57f2d35d83a5e7afc2a4515ad105077b9400a2fd8dbadb3afd70825a6aba6",
+  "branch": "agent/muse/instagram-live-100-20261222",
+  "base": "35b4fb7b6d5d0cd2ae5fc47e373f685dc8823e36",
+  "summary": "Bot de directos publicado: live_comments ruteado al mismo flujo 100/codigos con private reply inmediato y SIN respuesta publica, marca live/source en resultado y logs, subscribed_fields incluye live_comments y re-suscripcion best-effort al arrancar (opt-in resubscribeOnMount desde server.mjs). Follow gate y flujo de reels intactos.",
+  "paths": [
+    "src/instagram/gate.mjs",
+    "server.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/agent-ledger/entries/20261222-muse-instagram-live-100-01/"
+  ],
+  "changes": [
+    "gate.mjs: handlePayload acepta live_comments -> handleComment(live:true); handleComment/handleCommentCodigo con live no mandan respuesta publica, solo el private reply con el gate; resultado con live:true/source:live; log [instagram-gate] evento live_comment y [instagram-codigos] via live.",
+    "gate.mjs: subscribeGateWebhooks pide comments,live_comments,messages,messaging_postbacks.",
+    "gate.mjs: mountInstagramGate acepta resubscribeOnMount (best-effort, solo log si falla, tambien tras cargar el token sellado); server.mjs lo activa.",
+    "tests: +6 tests de directos (live 100 solo DM, dedupe live, sin codigo nada, codigo live solo DM, subscribed_fields con live_comments, resubscribeOnMount).",
+    "docs/INSTAGRAM-100-GATE.md: seccion Directos con el paso de panel live_comments en Meta App Dashboard como unico paso manual posible."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/instagram-100-gate.test.mjs",
+      "result": "85/90 con el cambio vs 79/84 en main sin el cambio; los 5 fallos son los mismos preexistentes de backfill por ventana de 7 dias con fixtures del 2026-12-11. Los 6 tests nuevos de directos pasan.",
+      "evidence": "corrida local 2026-12-22 sobre copia exacta de main 35b4fb7"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261219-muse-instagram-codigos-01/0002"
+  ],
+  "next": "Verificar en vivo que /instagram/health sigue enabled:true tras el despliegue de Render; si la re-suscripcion al arrancar falla por el campo live_comments no habilitado en el panel de Meta, ese es el unico paso manual."
+}

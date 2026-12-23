@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "task": "20261222-muse-instagram-live-100-01",
+  "seq": 1,
+  "time": "2026-12-23T03:36:30Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/instagram-live-100-20261222",
+  "base": "35b4fb7b6d5d0cd2ae5fc47e373f685dc8823e36",
+  "summary": "Orden del fundador 2026-12-22: bot de directos de Instagram: quien comente 100/cien (o un codigo por video) DURANTE un directo de @keloacademy recibe por DM el enlace del libro tras el mismo follow gate, reutilizando el robot de Render (kelo-software-inbox). Los comentarios live llegan por el campo webhook live_comments, distinto de comments.",
+  "paths": [
+    "src/instagram/gate.mjs",
+    "server.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/agent-ledger/entries/20261222-muse-instagram-live-100-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261219-muse-instagram-codigos-01/0002"
+  ],
+  "next": "Aceptar live_comments en gate.mjs sin respuesta publica, suscribir el campo, re-suscripcion best-effort al arrancar, tests, docs, PR, merge y verificar health tras el despliegue."
+}

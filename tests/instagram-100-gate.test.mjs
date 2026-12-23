@@ -1798,3 +1798,87 @@ test('health: la tabla de códigos activa se anuncia en /instagram/health', asyn
     server.close();
   }
 });
+
+// --- Directos (live_comments, 2026-12-22) ---
+import { subscribeGateWebhooks } from '../src/instagram/gate.mjs';
+
+const liveCommentPayload = (text = '100', commentId = 'lc1', fromId = '999') => ({
+  object: 'instagram',
+  entry: [{
+    id: ENV.INSTAGRAM_USER_ID,
+    changes: [{ field: 'live_comments', value: { id: commentId, text, from: { id: fromId, username: 'fan' }, media: { id: 'live1', media_product_type: 'LIVE' } } }],
+  }],
+});
+
+test('directo: comentario live «100» manda private reply con el gate, SIN respuesta pública', async () => {
+  const { engine, calls } = engineWith([]);
+  const [result] = await engine.handlePayload(liveCommentPayload());
+  assert.equal(result.privateReply, 'sent');
+  assert.equal(result.publicReply, 'skipped');
+  assert.equal(result.live, true);
+  assert.equal(result.source, 'live');
+  const sends = calls.filter((c) => c.method === 'POST');
+  assert.equal(sends.length, 1, 'solo el DM, nada público en el chat del directo');
+  assert.match(sends[0].url, new RegExp(`/${ENV.INSTAGRAM_USER_ID}/messages$`));
+  assert.deepEqual(sends[0].body.recipient, { comment_id: 'lc1' });
+  const payload = sends[0].body.message.attachment.payload;
+  assert.equal(payload.template_type, 'button');
+  assert.ok(!payload.text.includes('http'), 'el gate nunca lleva el link');
+});
+
+test('directo: «100» repetido (mismo comment id) se deduplica, un solo DM', async () => {
+  const { engine, calls } = engineWith([]);
+  await engine.handlePayload(liveCommentPayload());
+  const [again] = await engine.handlePayload(liveCommentPayload());
+  assert.equal(again.privateReply, 'duplicate');
+  assert.equal(calls.filter((c) => c.method === 'POST').length, 1);
+});
+
+test('directo: texto sin código ni keyword en vivo no dispara nada', async () => {
+  const { engine, calls } = engineWith([]);
+  const [result] = await engine.handlePayload(liveCommentPayload('qué buen directo'));
+  assert.equal(result.skipped, 'no_keyword');
+  assert.equal(calls.length, 0);
+});
+
+test('directo: código por video en vivo también va solo por DM (sin pública)', async () => {
+  const { engine, calls } = engineWith([]);
+  const [result] = await engine.handlePayload(liveCommentPayload('INON', 'lc-inon'));
+  assert.equal(result.flujo, 'codigo');
+  assert.equal(result.privateReply, 'sent');
+  assert.equal(result.publicReply, 'skipped');
+  assert.equal(result.live, true);
+  const sends = calls.filter((c) => c.method === 'POST');
+  assert.equal(sends.length, 1);
+  assert.ok(!sends.some((c) => String(c.url).includes('/replies')));
+});
+
+test('suscripción de webhooks incluye live_comments', async () => {
+  const urls = [];
+  const fetchImpl = async (url) => { urls.push(String(url)); return { ok: true, status: 200, json: async () => ({ success: true }) }; };
+  const config = configFromEnv(ENV);
+  await subscribeGateWebhooks({ config, fetchImpl });
+  assert.equal(urls.length, 1);
+  assert.ok(urls[0].includes('subscribed_fields=comments,live_comments,messages,messaging_postbacks'), urls[0]);
+});
+
+test('montaje con resubscribeOnMount: re-suscribe (con live_comments) sin romper', async () => {
+  const express = (await import('express')).default;
+  const app = express();
+  const { fetchImpl, calls } = fakeFetch([]);
+  mountInstagramGate(app, {
+    env: ENV, fetchImpl, store: createMemoryGateStore(),
+    log: { warn() {}, log() {} }, resubscribeOnMount: true,
+  });
+  const server = app.listen(0);
+  try {
+    for (let i = 0; i < 50 && !calls.some((c) => String(c.url).includes('subscribed_apps')); i++) {
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    const sub = calls.find((c) => String(c.url).includes('subscribed_apps'));
+    assert.ok(sub, 'se llamó a subscribed_apps al montar');
+    assert.ok(String(sub.url).includes('live_comments'));
+  } finally {
+    server.close();
+  }
+});
