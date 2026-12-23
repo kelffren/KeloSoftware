@@ -890,3 +890,12 @@ footer{line-height:1.6}
    se sigue con la vista sin esfuerzo; solo CSS. */
 .frase .en{line-height:1.45}
 @media(prefers-reduced-motion:reduce){.frase .en{transition:none}}
+
+/* Pasada de diseno 79 (2026-12-23): los
+   subtitulos h3 (preguntas frecuentes y cortes
+   de la leccion) heredan el balance de lineas
+   que h1 y h2 ya tienen (text-wrap:balance),
+   como los titulares de BBC Learning English:
+   ninguna pregunta queda con una palabra sola
+   colgando en la segunda linea; solo CSS. */
+h3{text-wrap:balance}
