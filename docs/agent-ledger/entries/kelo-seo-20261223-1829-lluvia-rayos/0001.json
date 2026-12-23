@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261223-1829-lluvia-rayos",
+  "agent": "muse",
+  "branch": "seo/lluvia-rayos",
+  "seq": 1,
+  "time": "2026-12-23T18:32:29.120127-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral de seguridad - que decir en ingles si te piden trabajar bajo la lluvia y hay rayos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
