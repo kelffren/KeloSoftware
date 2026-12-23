@@ -3,7 +3,7 @@ import {practiceEntry,practice} from './practica.mjs';
 import {missionEntry,mountMissions} from './misiones.mjs';
 import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
-import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=launch1';
+import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=launch2';
 import {myCoursesScreen} from './my-courses-ui.mjs?v=launch1';
 import {juegosScreen} from './juegos.mjs?v=launch1';
 import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs?v=ruta30';
@@ -333,7 +333,7 @@ function ratePhrase(id,known){
 }
 
 function coursesView(state){
- coursesScreen(box,{courses,state,openLesson,openGanarMas});
+ coursesScreen(box,{courses,state,storage,openLesson,openGanarMas});
 }
 function library(){libraryScreen(box,{onOpen:openLibraryReader})}
 function openLibraryReader(book){
