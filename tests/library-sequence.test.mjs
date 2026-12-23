@@ -7,7 +7,8 @@ import {createSequence, mountSequence, buildSequenceEmail,
         verifyUnsubscribeToken, firstWindowStart, stepDueMs, isSendWindow,
         SEQUENCE_STEPS, signTrackToken, verifyTrackToken, parseKickChannel, createKickStatus,
         LIVE_REMINDER_VARIANTS, LIVE_REMINDER_LINK, buildLiveReminderEmail,
-        liveReminderCycle, isLiveReminderWindow, createYoutubeLiveCheck} from '../src/library/sequence.mjs';
+        liveReminderCycle, isLiveReminderWindow, createYoutubeLiveCheck,
+        COUPON_CAMPAIGN, buildCouponEmail} from '../src/library/sequence.mjs';
 
 const SECRET = 'secreto-de-prueba-0123456789';
 const ET10 = Date.UTC(2026, 11, 13, 15, 30); // 2026-12-13 10:30 ET (EST)
@@ -498,4 +499,44 @@ test('clase en vivo: prueba admin solo al correo indicado, variante 1', async ()
   assert.equal(r.ok, true); assert.equal(r.variant, 1);
   assert.equal(sent.length, 1); assert.equal(sent[0].to, 'fundador@gmail.com');
   assert.ok(sent[0].subject.startsWith('[Prueba] '));
+});
+
+test('cupón: correo con cupón, enlace único de suscripción y baja', () => {
+  const mail = buildCouponEmail({name:'Ana Pérez', unsubscribeUrl:'https://x/baja?t=1'});
+  assert.equal(mail.subject, 'Tu cupón para mi curso de inglés GRATIS está en este correo');
+  assert.equal(mail.code, 'SUSCRITOKELO');
+  assert.ok(mail.text.includes(COUPON_CAMPAIGN.link));
+  assert.ok(mail.text.includes('SUSCRITOKELO'));
+  assert.ok(mail.text.includes('Suscribirse'));
+  assert.ok(mail.text.includes('Inglés para Ganar Más'));
+  assert.ok(mail.html.includes('date de baja aquí'));
+});
+
+test('cupón: envío único solo a elegibles, idempotente y anti-colisión', async () => {
+  const {seq, store, sent} = setup({leads:[
+    lead('ana@gmail.com'), lead('luis@gmail.com', {marketing_consent:false}),
+    lead('maria@gmail.com'), lead('pedro@gmail.com')]});
+  await store.addOptout('maria@gmail.com', 'enlace_correo'); // baja fuera
+  // Pedro ya recibió un correo de la secuencia hoy (ET10 = 2026-12-13): corrido.
+  store.sends.set('pedro@gmail.com|1', {email:'pedro@gmail.com', step:1, status:'sent',
+    attempts:1, sent_at:new Date(ET10).toISOString()});
+  let r = await seq.sendCouponCampaign();
+  assert.equal(r.ok, true); assert.equal(r.elegibles, 2);
+  assert.equal(r.enviados, 1); assert.equal(r.corridosAnticolision, 1);
+  assert.deepEqual(sent.map(m => m.to), ['ana@gmail.com']);
+  const st = await seq.couponStatus();
+  assert.equal(st.enviados, 1); assert.equal(st.elegibles, 2);
+  // Segunda vez: nunca duplica.
+  r = await seq.sendCouponCampaign();
+  assert.equal(r.enviados, 0); assert.equal(r.yaEnviados, 1);
+  assert.equal(sent.length, 1);
+});
+
+test('cupón: prueba solo al correo indicado, sin registrar envío', async () => {
+  const {seq, store, sent} = setup({leads:[lead('ana@gmail.com')]});
+  const r = await seq.testCouponSend('kelffrencc@gmail.com');
+  assert.equal(r.ok, true);
+  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'kelffrencc@gmail.com');
+  assert.ok(sent[0].subject.startsWith('[Prueba] '));
+  assert.equal(store.sends.size, 0);
 });
