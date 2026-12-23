@@ -6,14 +6,14 @@
 // vive en memoria para el rate limit, nunca se guarda.
 // Si la tabla link_clicks aún no está aplicada en Supabase, el endpoint
 // responde ok con stored:false y deja log estructurado: el redirect jamás se rompe.
-export const CLICK_LINKS = ['libro', '100'];
+export const CLICK_LINKS = ['libro', '100', 'libro-gratis'];
 
 export function parseClick(body, referrer = '') {
   let data = body;
   if (typeof body === 'string') { try { data = JSON.parse(body); } catch { return null; } }
   if (!data || typeof data !== 'object') return null;
   if (!CLICK_LINKS.includes(data.link)) return null;
-  const ref = typeof data.ref === 'string' && /^[a-z0-9_-]{1,32}$/i.test(data.ref) ? data.ref.toLowerCase() : '';
+  const ref = typeof data.ref === 'string' && /^[a-z0-9_:\|\.-]{1,64}$/i.test(data.ref) ? data.ref.toLowerCase() : '';
   let refHost = '';
   try { refHost = new URL(referrer).hostname.slice(0, 120); } catch {}
   return { link: data.link, ref, ref_host: refHost };

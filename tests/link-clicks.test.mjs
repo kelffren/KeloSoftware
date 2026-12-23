@@ -6,6 +6,8 @@ test('parseClick acepta solo la lista blanca y sanea ref/host', () => {
   assert.deepEqual(parseClick('{"link":"libro","ref":"IG"}', 'https://www.instagram.com/p/x'),
     { link: 'libro', ref: 'ig', ref_host: 'www.instagram.com' });
   assert.equal(parseClick({ link: 'otro' }), null);
+  assert.deepEqual(parseClick({ link: 'libro-gratis', ref: 'landing_view:el-codigo-del-ingles|src:directo' }),
+    { link: 'libro-gratis', ref: 'landing_view:el-codigo-del-ingles|src:directo', ref_host: '' });
   assert.equal(parseClick('no-json'), null);
   assert.deepEqual(parseClick({ link: '100', ref: 'con espacios y <script>' }),
     { link: '100', ref: '', ref_host: '' });
@@ -22,6 +24,7 @@ test('summarizeClicks cuenta total, 7 y 30 días por enlace', () => {
   assert.deepEqual(summarizeClicks(rows, now), {
     libro: { total: 2, last7d: 1, last30d: 2 },
     '100': { total: 1, last7d: 0, last30d: 0 },
+    'libro-gratis': { total: 0, last7d: 0, last30d: 0 },
   });
 });
 
