@@ -87,7 +87,8 @@ export function practice(box,storage,exit){
   stage.append(prompt,face);
   async function listen(rate){
    stopCourseVoice('practica');audio.pause();audio.currentTime=0;
-   if(!audio.src)audio.src='../kelo-audio/'+w.audio.enPhrase;
+   const src=new URL('../kelo-audio/'+w.audio.enPhrase,document.baseURI).href;
+   if(audio.src!==src)audio.src=src;
    audio.playbackRate=rate;
    try{await audio.play()}catch(e){
     if(e.name==='AbortError'||v!==version)return;

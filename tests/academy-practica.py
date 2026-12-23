@@ -27,9 +27,9 @@ with sync_playwright() as pw:
   row=p.evaluate('rank=>KELO_WORDS.find(w=>w.rank===rank)',rank)
   snap('reto'+str(mode))
   assert p.locator('#content').get_attribute('data-studying')=='true'
+  tap('.px-audio button')
+  p.wait_for_function('path=>performance.getEntriesByType("resource").some(e=>e.name.endsWith(path))',arg=row['audio']['enPhrase'])
   if j==0:
-   tap('.px-audio button')
-   p.wait_for_function('performance.getEntriesByType("resource").some(e=>e.name.endsWith("-phrase.mp3"))')
    p.reload(wait_until='domcontentloaded');tap('.px-open');tap('.px-primary')
    assert task==state()['queue'][0]
   if mode<2:

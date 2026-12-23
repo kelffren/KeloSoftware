@@ -488,3 +488,5 @@ Academy → Juegos → Pares y Tutor (`/academy/pares/`). Tutor guiado de cinco 
 ## 2026-12-23 UTC · Codex · Preparación de Academy · fdf10bec
 
 Rama codex/academy-lanzamiento-f71. Inicio mantiene cursos y ofrece la bienvenida a petición para evitar el bloqueo tras 3,5 s. Ruta y Mis cursos reflejan los 30 días reales. Pares tiene retorno. Práctica y audio documentados en el mapa. Sin migración ni cambios de precios. Node 461/461 en Academy, Ganar Más, árbol, KeloLingo, RPG y Time Rush. Chromium y WebKit móvil simulados para rondas, reanudación, repaso, enlaces de juegos, ruta, ritmo y voz. FFmpeg decodificó 800 clips nuevos y 136 explicaciones. Tiempo con API simulada. Sin cobro real ni prueba de carga. Ledger global bloqueado en 20261206-muse-academy-cinematic-english-05/0002 también en la base. Siguiente paso verificar despliegue y piloto en teléfonos físicos.
+
+Verificación adicional de fdf10bec en la misma rama. Se corrigió la reutilización del primer audio de la ronda. tests/academy-practica.py exige el archivo de cada una de las cinco frases. PASS en Chromium y WebKit.
