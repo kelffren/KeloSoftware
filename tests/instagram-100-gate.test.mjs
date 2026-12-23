@@ -1709,6 +1709,25 @@ test('códigos: buscarCodigo encuentra AINA sin falsos positivos', () => {
   }
 });
 
+test('códigos: SO es exacto — solo dispara si el comentario ES el código', () => {
+  const fila = CODIGOS_POR_VIDEO.find((f) => f.codigo === 'SO');
+  assert.ok(fila, 'la fila SO existe en la tabla');
+  assert.equal(fila.url, 'https://keloacademy.com/aprende/el-so-en-ingles/');
+  // SÍ dispara: un solo token «so» tras quitar puntuación/emojis.
+  for (const yes of ['SO', 'so', '¡SO!', '#SO', 'SO 🙏']) {
+    assert.equal(buscarCodigo(yes)?.codigo, 'SO', yes);
+  }
+  // NO dispara: «so» como palabra corriente (regla de LECCION-Y-CODIGO-SO).
+  for (const no of ['so good', 'I think so', 'so-so', 'quiero el SO por favor', 'eso', 'sol']) {
+    assert.equal(buscarCodigo(no), null, no);
+  }
+  // Y los códigos de siempre no se rompen por la regla de exactitud.
+  assert.equal(buscarCodigo('quiero el INON')?.codigo, 'INON');
+  const entrega = textoLeccion(fila, { nombre: 'Ana' });
+  assert.ok(entrega.includes('https://keloacademy.com/aprende/el-so-en-ingles/'));
+  assert.equal((entrega.match(/\?/g) || []).length, 1, 'exactamente una pregunta fácil');
+});
+
 test('códigos: textos de AINA sin link en gate/pública; la entrega dice el video completo', () => {
   const fila = CODIGOS_POR_VIDEO.find((f) => f.codigo === 'AINA');
   const gate = textoGateCodigo(fila, { nombre: 'Ana' });
@@ -1792,7 +1811,7 @@ test('health: la tabla de códigos activa se anuncia en /instagram/health', asyn
   try {
     const r = await fetch(`http://127.0.0.1:${server.address().port}/instagram/health`);
     const json = await r.json();
-    assert.deepEqual(json.codigos, ['INON', 'AINA']);
+    assert.deepEqual(json.codigos, ['INON', 'AINA', 'SO']);
     assert.equal(json.enabled, true);
   } finally {
     server.close();

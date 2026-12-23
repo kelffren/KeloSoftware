@@ -53,6 +53,17 @@ export const CODIGOS_POR_VIDEO = [
     entrega: 'el video completo de Ainara en YouTube',
     pregunta: '¿Qué es lo que más te gusta de Ainara, la bebé?',
   },
+  {
+    // «SO» es una palabra inglesa común: con `exacto: true` el
+    // comentario debe ser SOLO ese token (misma regla que el robot de
+    // YouTube), porque si bastara contenerlo, «so good», «I think so»
+    // o «quiero el SO por favor» dispararían el DM sin ser el código.
+    codigo: 'SO',
+    tema: 'El SO en inglés',
+    url: 'https://keloacademy.com/aprende/el-so-en-ingles/',
+    pregunta: '¿Cuál no conocías tú: so be it o so long?',
+    exacto: true,
+  },
 ];
 
 /** Mapa código normalizado -> fila, para búsqueda O(1). */
@@ -71,7 +82,12 @@ export function buscarCodigo(text) {
   const tokens = normalizeText(text).split(/[^a-z0-9]+/).filter(Boolean);
   for (const token of tokens) {
     const fila = INDICE_CODIGOS.get(token);
-    if (fila) return fila;
+    if (!fila) continue;
+    // Filas con `exacto: true` (hoy solo SO): el comentario debe ser
+    // únicamente ese token tras quitar puntuación/emojis; con más
+    // palabras no es el código, es inglés corriente.
+    if (fila.exacto && tokens.length !== 1) continue;
+    return fila;
   }
   return null;
 }
