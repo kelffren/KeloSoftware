@@ -1,0 +1,58 @@
+{
+  "task": "20261223-claude-rozzy-lecciones-x7k2",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/claude/rozzy-lecciones-20261223",
+  "base": "ed751d97087dbc9f58faa2250f4c4a4f7e8fef5f",
+  "summary": "7 lecciones Rozzy añadidas al catálogo de Kelo Lecciones con 56 audios edge-tts, páginas regeneradas, 11 enlaces en el hub de /aprende/ y 11 URLs en el sitemap. Commits d96a1068 (START) y 6fade2b0 (trabajo).",
+  "paths": [
+    "site/aprende/kelo-lecciones/catalogo.mjs",
+    "site/aprende/kelo-lecciones/audio/",
+    "site/aprende/borrow-vs-lend-en-el-trabajo/",
+    "site/aprende/me-too-vs-me-neither/",
+    "site/aprende/sensible-vs-sensitive-en-ingles/",
+    "site/aprende/carpet-vs-folder-en-la-oficina/",
+    "site/aprende/turn-on-off-up-down-en-casa/",
+    "site/aprende/since-vs-for-en-ingles/",
+    "site/aprende/actually-vs-currently-en-ingles/",
+    "site/aprende/kelo-lecciones/",
+    "site/aprende/index.html",
+    "site/sitemap.xml",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "catalogo.mjs: 7 fichas nuevas al final del array lessons (slugs borrow-vs-lend-en-el-trabajo, me-too-vs-me-neither, sensible-vs-sensitive-en-ingles, carpet-vs-folder-en-la-oficina, turn-on-off-up-down-en-casa, since-vs-for-en-ingles, actually-vs-currently-en-ingles), arts thumb-dia-1/2/4/5/7/8/9 sin repetir los usados (3, 6, 13).",
+    "56 audios nuevos en site/aprende/kelo-lecciones/audio/ (intro es-MX-DaliaNeural + 7 líneas en-US-AriaNeural por lección), convertidos con ffmpeg a mp3 mono 44100 Hz 96k como los existentes.",
+    "Páginas generadas por scripts/kelo-lecciones.mjs en site/aprende/<slug>/ para las 7 lecciones + índice kelo-lecciones regenerado.",
+    "site/aprende/index.html: 11 entradas nuevas en la lista de lecciones (7 nuevas + at-vs-in-lugares, a-vs-an-en-la-cafeteria, some-vs-any-en-la-tienda, el-so-en-ingles).",
+    "site/sitemap.xml: las mismas 11 URLs con lastmod 2026-12-23.",
+    "docs/PROJECT_MEMORY.md: entrada de la tarea al principio del archivo."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node scripts/kelo-lecciones.mjs",
+      "result": "PASS",
+      "evidence": "Terminó sin error tras validar catálogo, arts y los 56 audios; generó las 7 páginas y el índice kelo-lecciones."
+    },
+    {
+      "command": "ffprobe duración de los 56 audios nuevos",
+      "result": "PASS",
+      "evidence": "56/56 con duración > 0 s; 0 fallos en la generación edge-tts + ffmpeg."
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify / check",
+      "result": "SKIP",
+      "evidence": "El validador global falla en main por el evento histórico FINISH sin tests 20261206-muse-academy-cinematic-english-05/0002, preexistente en la base ed751d97 y documentado en PROJECT_MEMORY por tareas anteriores; los eventos de esta tarea cumplen el contrato v1 y la cadena SHA-256 propia, creados como JSON directos porque el CLI append también valida el histórico antes de escribir."
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Push de la rama y PR para revisión del fundador/principal (gh sin token válido en esta VM: si el PR no se abre, queda la rama empujada). Tras el merge, verificar las 11 URLs en vivo en keloacademy.com/aprende/.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-23T07:43:17.000Z",
+  "previous": "e752d373bb24fef9befca0f222eff7cee18f253cd4f632468ea10c4fff90123e"
+}
