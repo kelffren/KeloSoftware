@@ -1,0 +1,40 @@
+{
+  "task": "20261223-codex-avatar-f71",
+  "type": "BLOCKED",
+  "base": "7f13b46ea2ccf4e5419f4358b3a20b7960b58be5",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "codex/academy-avatar-f71",
+  "summary": "Acotar avatar en enlaces directos de Academy",
+  "paths": [
+    "site/academy/",
+    "site/lingo/",
+    "docs/",
+    "tests/"
+  ],
+  "changes": [
+    "Dimensiones intrínsecas en avatar para proteger reloj y controles."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Playwright móvil",
+      "result": "PASS",
+      "evidence": "Avatar en enlaces directos WebKit móvil"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify y check 7f13b46ea2ccf4e5419f4358b3a20b7960b58be5",
+      "result": "FAIL",
+      "evidence": "Registro preexistente 20261206-muse-academy-cinematic-english-05/0002"
+    }
+  ],
+  "blockers": [
+    "Validación global histórica del registro"
+  ],
+  "related": [],
+  "next": "Comprobar Pages en producción",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-23T01:11:58.403Z",
+  "previous": "4abf467bda8938c95c214c061b1c157ddecebb57db1d2a97415e00f6e5fcec0b"
+}

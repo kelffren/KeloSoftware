@@ -354,3 +354,7 @@ KeloLingo usa voice-index.mjs y assets/voz para 34 unidades. Consultar NOTICE.md
 ## 2026-12-23 UTC · Codex · Ruta · bbc2329f
 
 En codex/academy-ruta-f71 se corrigió una referencia sin definir al abrir Ruta. app.mjs entrega storage a coursesScreen en explore.mjs. tests/academy-practica.py PASS en Chromium y WebKit con día 1 completado en Inicio, Ruta y Mis cursos y audio de cinco frases. Sin migración. Verificar Pages tras integrar. Continúa el bloqueo histórico del registro de diciembre.
+
+## 2026-12-23 UTC · Codex · Enlace de práctica · 9175fe12
+
+Rama codex/academy-avatar-f71. El acceso directo conserva la cabecera HTML sin actualizar el avatar. Fijar 38 px en site/academy/index.html evita que la foto de 208 px tape el reloj. tests/academy-practica.py PASS en Chromium y WebKit, incluye acceso directo y progreso. Verificar Pages. Persiste incidencia histórica del registro.
