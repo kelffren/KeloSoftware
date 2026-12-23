@@ -344,3 +344,9 @@ La ruta /academy/?view=ganar-mas carga bajo demanda ganar-mas-ui y ganar-mas-pla
 
 ### 2026-12-22 · Pares y Tutor
 Academy → Juegos → Pares y Tutor (`/academy/pares/`). Tutor guiado de cinco temas con voz del navegador, pares, desafío por turnos en un dispositivo, divisiones, historial y gemas locales (`kelo.pares.v3`). No hay cargos ni sincronización de XP con la cuenta. Prueba móvil desde Juegos y persistencia tras recarga.
+
+## Academy · Práctica diaria · 2026-12-23 · fdf10bec
+
+En /academy/?view=practica, app.mjs abre practica.mjs. practica-model.mjs filtra words-data.js por frase, traducción, palabra y audio. Cada rango NGSL genera cuatro tareas con ID rango-modo. El catálogo actual da 693 × 4. Si se amplía, revisar el total de la entrada y las pruebas. La clave local kelo.academy.practica.v1 guarda cola, aciertos, revisión y meta diaria. No sincroniza dispositivos. El indicador data-studying integra el reloj existente durante las preguntas. El acierto se notifica al árbol. progreso-ruta.mjs lee el plan existente de 30 días sin migrar lecturas antiguas. Pares enlaza a Academy.
+
+KeloLingo usa voice-index.mjs y assets/voz para 34 unidades. Consultar NOTICE.md para voces y efectos Madera. liga.css se pide al abrir la clasificación. Verificar con node --test tests/academy-practica.test.mjs tests/kelolingo*.test.mjs y python tests/academy-practica.py sirviendo site en 127.0.0.1:8872. WEBKIT=1 cambia de motor. No requiere pagos.

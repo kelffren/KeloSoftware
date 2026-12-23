@@ -484,3 +484,7 @@ Integración de la unidad 12 de main c42212c5 en 4adaf320 y prueba de recorrido 
 
 ### 2026-12-22 · Pares y Tutor
 Academy → Juegos → Pares y Tutor (`/academy/pares/`). Tutor guiado de cinco temas con voz del navegador, pares, desafío por turnos en un dispositivo, divisiones, historial y gemas locales (`kelo.pares.v3`). No hay cargos ni sincronización de XP con la cuenta. Prueba móvil desde Juegos y persistencia tras recarga.
+
+## 2026-12-23 UTC · Codex · Preparación de Academy · fdf10bec
+
+Rama codex/academy-lanzamiento-f71. Inicio mantiene cursos y ofrece la bienvenida a petición para evitar el bloqueo tras 3,5 s. Ruta y Mis cursos reflejan los 30 días reales. Pares tiene retorno. Práctica y audio documentados en el mapa. Sin migración ni cambios de precios. Node 461/461 en Academy, Ganar Más, árbol, KeloLingo, RPG y Time Rush. Chromium y WebKit móvil simulados para rondas, reanudación, repaso, enlaces de juegos, ruta, ritmo y voz. FFmpeg decodificó 800 clips nuevos y 136 explicaciones. Tiempo con API simulada. Sin cobro real ni prueba de carga. Ledger global bloqueado en 20261206-muse-academy-cinematic-english-05/0002 también en la base. Siguiente paso verificar despliegue y piloto en teléfonos físicos.
