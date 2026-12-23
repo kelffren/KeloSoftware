@@ -2,16 +2,20 @@
 <html lang="es"><head><meta charset="utf-8">
 <title>Libro gratis de inglés | KELO Academy</title>
 <meta name="robots" content="noindex">
-<link rel="canonical" href="https://kelffren.github.io/KeloSoftware/kelobiblioteca/?libro=el-codigo-del-ingles">
-<meta http-equiv="refresh" content="1; url=https://kelffren.github.io/KeloSoftware/kelobiblioteca/?libro=el-codigo-del-ingles">
 <script>
-try {
-  var ref=(new URLSearchParams(location.search).get('ref')||'').slice(0,32);
-  var payload=JSON.stringify({link:'libro',ref:ref});
-  var ep='https://kelo-software-inbox.onrender.com/links/click';
-  if(!(navigator.sendBeacon&&navigator.sendBeacon(ep,new Blob([payload],{type:'text/plain'}))))
-    fetch(ep,{method:'POST',body:payload,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(function(){});
-} catch(e) {}
-location.replace('https://kelffren.github.io/KeloSoftware/kelobiblioteca/?libro=el-codigo-del-ingles');
+  // Misma mudanza que kelobiblioteca/ (2026-12-22): esta página rebotaba a la
+  // biblioteca antigua; ahora todo cae en la landing nueva de UN campo,
+  // conservando ?libro= y los parámetros de campaña. Se mantiene la baliza
+  // de clics del registro de enlaces (link: 'libro') antes de saltar.
+  try {
+    var ref = (new URLSearchParams(location.search).get('ref') || '').slice(0, 32);
+    var payload = JSON.stringify({link: 'libro', ref: ref});
+    var ep = 'https://kelo-software-inbox.onrender.com/links/click';
+    if (!(navigator.sendBeacon && navigator.sendBeacon(ep, new Blob([payload], {type: 'text/plain'}))))
+      fetch(ep, {method: 'POST', body: payload, keepalive: true, headers: {'Content-Type': 'text/plain'}}).catch(function(){});
+  } catch (e) {}
+  location.replace('https://go.keloacademy.com/libro-gratis/' + location.search);
 </script>
-</head><body><p>Te llevo a tu libro gratis de inglés. <a href="https://kelffren.github.io/KeloSoftware/kelobiblioteca/?libro=el-codigo-del-ingles">Toca aquí si no te lleva solo</a>.</p></body></html>
+<meta http-equiv="refresh" content="0; url=https://go.keloacademy.com/libro-gratis/">
+<style>body{margin:0;background:#F6F1E6;font-family:system-ui,sans-serif;display:flex;min-height:100svh;align-items:center;justify-content:center}a{background:#124D3A;color:#F7F1DE;padding:16px 26px;text-decoration:none;font-weight:800;border-radius:6px}</style>
+</head><body><a href="https://go.keloacademy.com/libro-gratis/">RECIBIR MI LIBRO GRATIS</a></body></html>
