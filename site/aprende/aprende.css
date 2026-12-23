@@ -860,3 +860,12 @@ footer{line-height:1.6}
    burbuja se escanea de un vistazo; solo CSS. */
 .burbuja p em{display:block;margin-top:4px;font-size:.94em}
 @media(prefers-reduced-motion:reduce){.burbuja p em{transition:none}}
+
+/* Pasada de diseno 76 (2026-12-22): la pronunciacion
+   de cada tarjeta (.frase .pron) gana tracking apenas
+   abierto .005em, en espejo de las pasadas 71 y 74:
+   la guia de como suena la frase se lee letra a letra
+   sin esfuerzo, que es justo lo que necesita quien la
+   dice por primera vez en voz alta; solo CSS. */
+.frase .pron{letter-spacing:.005em}
+@media(prefers-reduced-motion:reduce){.frase .pron{transition:none}}
