@@ -1,0 +1,25 @@
+{
+  "task": "20261223-codex-avatar-f71",
+  "type": "START",
+  "base": "7f13b46ea2ccf4e5419f4358b3a20b7960b58be5",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "codex/academy-avatar-f71",
+  "summary": "Acotar avatar en enlaces directos de Academy",
+  "paths": [
+    "site/academy/",
+    "site/lingo/",
+    "docs/",
+    "tests/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Validar experiencia móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-23T01:11:10.831Z",
+  "previous": null
+}
