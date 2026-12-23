@@ -210,8 +210,11 @@ export function createYoutubeLiveCheck({fetchImpl = fetch,
    luego «Suscribirse». Idempotente SIN migración nueva: el registro vive
    en library_sequence_sends con step=8 (la tabla admite 1..20; los pasos
    de video son 1..7 y el tick de videos nunca toca el 8). Sin píxel de
-   apertura (el token de apertura solo firma pasos 1..7). Disparo SOLO
-   manual por endpoint admin: nunca entra en el tick automático.
+   apertura (el token de apertura solo firma pasos 1..7). Disparo manual
+   por endpoint admin Y disparo automático ÚNICO desde dentro del
+   servidor (ruta del fundador 2026-12-22: la Shell de Render no existe
+   en el plan Free y la ADMIN_KEY no sale del servidor, así que el tick
+   se auto-dispara una sola vez — ver couponAutoTick).
    Anti-colisión: si hoy ya salió un correo de secuencia a ese lead, se
    salta y se reporta (nunca dos correos el mismo día a la misma persona). */
 export const COUPON_CAMPAIGN = {
@@ -360,11 +363,18 @@ export const EDGE_BASE = 'https://ypsxzgblhgoadofzqdzc.supabase.co/functions/v1/
 export function createSequence({store, sendEmail, secret, legacySecret = null, now = Date.now,
     publicBaseUrl = PAGES_BASE, edgeBaseUrl = EDGE_BASE,
     dailyLimit = SEQUENCE_DAILY_LIMIT, liveCheck = null,
-    liveReminderLink = LIVE_REMINDER_LINK} = {}) {
+    liveReminderLink = LIVE_REMINDER_LINK,
+    couponAutoFire = false, couponTestEmail = 'kelffrencc@gmail.com',
+    couponTestName = 'Kelffren'} = {}) {
   const isLiveNow = liveCheck || createYoutubeLiveCheck();
   let lastLiveSkip = null; // {ciclo, motivo, en} último salto registrado
   if (!secret || secret.length < 16) throw new Error('createSequence: secret de 16+ caracteres requerido');
   let running = false;
+  // Estado EN PROCESO del auto-disparo del cupón: 'pendiente' | 'hecho' |
+  // 'bloqueado_prueba'. La guarda durable es la tabla (¿existe step=8?);
+  // esto solo evita repetir la prueba al fundador dentro del mismo
+  // proceso si la prueba falló o si la ronda salió con 0 envíos.
+  let couponAutoState = 'pendiente';
   const base = clean(publicBaseUrl, 300).replace(/\/$/, '');
   const edge = clean(edgeBaseUrl, 300).replace(/\/$/, '');
   const unsubscribeUrl = email =>
@@ -659,16 +669,69 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
       corridosAnticolision:corridos, codigo:COUPON_CAMPAIGN.code};
   }
 
+  /** Auto-disparo ÚNICO de la campaña cupón desde dentro del servidor
+   *  (orden fundador 2026-12-22, ruta sin Shell ni ADMIN_KEY: en el plan
+   *  Free de Render no hay Shell, así que nadie puede llamar a los
+   *  endpoints admin desde fuera; el propio tick se dispara a sí mismo).
+   *  Idempotencia durable: si en library_sequence_sends existe CUALQUIER
+   *  fila step=8, la campaña ya salió y esto no hace nada nunca más.
+   *  Orden interno: (1) prueba al fundador SIN registrar (testCouponSend)
+   *  y (2) solo si la prueba sale, la ronda a elegibles reutilizando
+   *  sendCouponCampaign (misma función del disparo manual, sin duplicar
+   *  lógica). Si la prueba falla: NO hay ronda, el intento queda en el
+   *  log del servidor y el proceso no lo reintenta (un redeploy/restart
+   *  es el reintento); tampoco se marca step=8 de ningún lead.
+   *  Activación: opt-in `couponAutoFire` (mountSequence lo activa por
+   *  defecto; createSequence directo queda apagado para no alterar
+   *  otros usos/tests). Nunca lanza: cualquier fallo vuelve en reason. */
+  async function couponAutoTick() {
+    if (!couponAutoFire) return {disparado:false, reason:'desactivado'};
+    if (!sendEmail) return {disparado:false, reason:'sin_proveedor'};
+    let sends;
+    try { sends = await store.listSends(); }
+    catch (err) { return {disparado:false, reason:'store_no_disponible',
+      detalle:summarizeEmailError(err)}; }
+    // La guarda durable manda: si la tabla ya tiene step=8, nunca más.
+    if (sends.some(x => x.step === COUPON_CAMPAIGN.step)) {
+      couponAutoState = 'hecho';
+      return {disparado:false, reason:'campana_ya_enviada'};
+    }
+    if (couponAutoState === 'hecho')
+      return {disparado:false, reason:'ya_hecho_en_proceso'};
+    if (couponAutoState === 'bloqueado_prueba')
+      return {disparado:false, reason:'prueba_fallida_previa'};
+    try {
+      await testCouponSend(couponTestEmail, couponTestName);
+    } catch (err) {
+      couponAutoState = 'bloqueado_prueba';
+      const intento = {motivo:'prueba_fundador_fallo',
+        en:new Date(now()).toISOString(), detalle:summarizeEmailError(err)};
+      console.log('[cupon-auto] ronda BLOQUEADA', JSON.stringify(intento));
+      return {disparado:false, reason:'prueba_fallida', detalle:intento.detalle};
+    }
+    let r;
+    try { r = await sendCouponCampaign(); }
+    catch (err) { return {disparado:false, reason:'campana_error',
+      detalle:summarizeEmailError(err)}; }
+    couponAutoState = 'hecho';
+    console.log('[cupon-auto] campaña disparada desde el servidor',
+      JSON.stringify(r));
+    return {disparado:true, prueba:'ok', ...r};
+  }
+
   /** Un chequeo: enrola nuevos y, solo en ventana 10–11 ET, envía lo vencido. */
   async function tick() {
     if (running) return {ok:true, skipped:'ya_corriendo'};
     running = true;
     try {
       const sync = await syncEnrollments();
+      // Cupón primero: si hoy toca su disparo único, sale antes que los
+      // videos y la anti-colisión de abajo lo respeta en ambos sentidos.
+      const cuponAuto = await couponAutoTick();
       const claseVivo = await liveReminderTick();
       if (!isSendWindow(now()))
-        return {ok:true, ...sync, enviados:0, reason:'fuera_de_ventana', claseVivo};
-      if (!sendEmail) return {ok:true, ...sync, enviados:0, reason:'sin_proveedor', claseVivo};
+        return {ok:true, ...sync, enviados:0, reason:'fuera_de_ventana', claseVivo, cuponAuto};
+      if (!sendEmail) return {ok:true, ...sync, enviados:0, reason:'sin_proveedor', claseVivo, cuponAuto};
       const [enrolled, sends, optouts, people] = await Promise.all([
         store.listEnrollments(), store.listSends(), store.listOptouts(), eligible()]);
       const bookByEmail = new Map(people.map(p => [p.email, p.book]));
@@ -681,6 +744,11 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
       for (const e of enrolled) {
         const email = clean(e.email).toLowerCase();
         if (out.has(email)) continue;
+        // Anti-colisión inversa: si el cupón (step=8) ya salió hoy a este
+        // lead, su video de hoy se corre (la cadencia lo recoge luego).
+        if (sends.some(x => clean(x.email).toLowerCase() === email
+          && x.step === COUPON_CAMPAIGN.step && x.status === 'sent' && x.sent_at
+          && etDateKey(Date.parse(x.sent_at)) === today)) continue;
         const enrolledMs = Date.parse(e.enrolled_at) || now();
         for (const s of SEQUENCE_STEPS) {
           const prev = byKey.get(`${email}|${s.step}`);
@@ -715,7 +783,7 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
           fallidos++;
         }
       }
-      return {ok:true, ...sync, enviados, fallidos, vencidos:due.length, claseVivo};
+      return {ok:true, ...sync, enviados, fallidos, vencidos:due.length, claseVivo, cuponAuto};
     } catch (err) {
       // Migración sin aplicar u otro fallo del store: no se envió nada a ciegas.
       return {ok:false, error:'secuencia_no_disponible', detalle:summarizeEmailError(err)};
@@ -772,7 +840,7 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
   return {tick, snapshot, enrollLead, syncEnrollments, testSend, unsubscribe,
     unsubscribeUrl, downloadTrackUrl, openPixelUrl, recordTrack, recordOpen,
     liveReminderTick, liveReminderStatus, testLiveReminderSend,
-    couponStatus, testCouponSend, sendCouponCampaign};
+    couponStatus, testCouponSend, sendCouponCampaign, couponAutoTick};
 }
 
 /** Monta rutas + chequeo interno cada 15 min (la ventana manda: 10–11 ET). */
@@ -805,9 +873,13 @@ export function createKickStatus({fetchImpl = fetch, now = Date.now, cacheMs = 4
 }
 
 export function mountSequence(app, {store, sendEmail, secret, legacySecret = null, authorizeAdmin,
-    now = Date.now, publicBaseUrl, edgeBaseUrl, dailyLimit, scheduler = true, kickStatus} = {}) {
+    now = Date.now, publicBaseUrl, edgeBaseUrl, dailyLimit, scheduler = true, kickStatus,
+    couponAutoFire = true} = {}) {
   const getKick = kickStatus || createKickStatus({now});
-  const seq = createSequence({store, sendEmail, secret, legacySecret, now, publicBaseUrl, edgeBaseUrl, dailyLimit});
+  // Producción (Render): el auto-disparo del cupón va ARMADO por defecto —
+  // el boot del scheduler llama a tick() a los 20 s y luego cada 15 min,
+  // y el primer tick sin filas step=8 dispara prueba+ronda una sola vez.
+  const seq = createSequence({store, sendEmail, secret, legacySecret, now, publicBaseUrl, edgeBaseUrl, dailyLimit, couponAutoFire});
   const noStore = s => s.set('Cache-Control', 'no-store');
   const guard = async (q, s) => {
     if (!authorizeAdmin) { s.status(503).json({ok:false, error:'secuencia_no_configurada'}); return false; }

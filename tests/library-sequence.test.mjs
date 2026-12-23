@@ -66,10 +66,12 @@ function fakeStore(leads = []) {
 }
 const lead = (email, over = {}) => ({name:'Ana Pérez', email,
   marketing_consent:true, created_at:'2026-12-10T00:00:00Z', ...over});
-function setup({leads = [], t = ET10, sendEmail, liveCheck = async () => true} = {}) {
+function setup({leads = [], t = ET10, sendEmail, liveCheck = async () => true,
+    couponAutoFire = false} = {}) {
   const store = fakeStore(leads), sent = [];
   let clock = t;
   const seq = createSequence({store, secret:SECRET, now:() => clock, liveCheck,
+    couponAutoFire,
     sendEmail: sendEmail === undefined
       ? async mail => { sent.push(mail); } : sendEmail});
   return {seq, store, sent, setTime: ms => { clock = ms; }};
@@ -539,4 +541,64 @@ test('cupón: prueba solo al correo indicado, sin registrar envío', async () =>
   assert.equal(sent.length, 1); assert.equal(sent[0].to, 'kelffrencc@gmail.com');
   assert.ok(sent[0].subject.startsWith('[Prueba] '));
   assert.equal(store.sends.size, 0);
+});
+
+test('cupón auto: dispara una sola vez — prueba al fundador y ronda — y no repite', async () => {
+  const {seq, store, sent} = setup({couponAutoFire:true,
+    leads:[lead('ana@gmail.com'), lead('maria@gmail.com')]});
+  const r = await seq.couponAutoTick();
+  assert.equal(r.disparado, true); assert.equal(r.prueba, 'ok');
+  assert.equal(r.enviados, 2);
+  // Orden: primero la prueba al fundador (sin registrar), luego la ronda.
+  assert.equal(sent[0].to, 'kelffrencc@gmail.com');
+  assert.ok(sent[0].subject.startsWith('[Prueba] '));
+  assert.deepEqual(sent.slice(1).map(m => m.to).sort(),
+    ['ana@gmail.com', 'maria@gmail.com']);
+  assert.ok(sent[1].text.includes('SUSCRITOKELO'));
+  assert.equal([...store.sends.values()].filter(x => x.step === 8 && x.status === 'sent').length, 2);
+  assert.equal(store.sends.has('kelffrencc@gmail.com|8'), false); // la prueba no se registra
+  // Segunda vez: la guarda durable (step=8 existe) lo apaga para siempre.
+  const r2 = await seq.couponAutoTick();
+  assert.equal(r2.disparado, false); assert.equal(r2.reason, 'campana_ya_enviada');
+  assert.equal(sent.length, 3);
+  // Y el tick lo reporta sin re-disparar; el video de hoy se corre por
+  // anti-colisión inversa (cupón y video nunca el mismo día).
+  const rt = await seq.tick();
+  assert.equal(rt.cuponAuto.disparado, false);
+  assert.equal(rt.enviados, 0);
+  assert.equal(sent.length, 3);
+});
+
+test('cupón auto: si ya existe step=8 no hace nada, ni la prueba', async () => {
+  const {seq, store, sent} = setup({couponAutoFire:true, leads:[lead('ana@gmail.com')]});
+  store.sends.set('ana@gmail.com|8', {email:'ana@gmail.com', step:8, status:'sent',
+    attempts:1, sent_at:new Date(ET10).toISOString()});
+  const r = await seq.couponAutoTick();
+  assert.equal(r.disparado, false); assert.equal(r.reason, 'campana_ya_enviada');
+  assert.equal(sent.length, 0);
+});
+
+test('cupón auto: prueba fallida bloquea la ronda y no marca step=8', async () => {
+  const pushed = [];
+  const {seq, store} = setup({couponAutoFire:true, leads:[lead('ana@gmail.com')],
+    sendEmail: async mail => {
+      if (mail.to === 'kelffrencc@gmail.com') throw new Error('Apps Script HTTP 500');
+      pushed.push(mail);
+    }});
+  const r = await seq.couponAutoTick();
+  assert.equal(r.disparado, false); assert.equal(r.reason, 'prueba_fallida');
+  assert.equal(pushed.length, 0);            // la ronda nunca salió
+  assert.equal(store.sends.size, 0);         // ningún step=8 marcado
+  const r2 = await seq.couponAutoTick();     // el proceso no reintenta la prueba
+  assert.equal(r2.disparado, false); assert.equal(r2.reason, 'prueba_fallida_previa');
+  assert.equal(pushed.length, 0);
+});
+
+test('cupón auto: apagado por defecto, el tick de videos no lo dispara', async () => {
+  const {seq, store, sent} = setup({leads:[lead('ana@gmail.com')]});
+  const r = await seq.tick();
+  assert.equal(r.cuponAuto.disparado, false);
+  assert.equal(r.cuponAuto.reason, 'desactivado');
+  assert.equal(sent.length, 1); // solo el video del paso 1
+  assert.equal([...store.sends.values()].some(x => x.step === 8), false);
 });
