@@ -220,3 +220,7 @@ Academy → Juegos → Pares y Tutor (`/academy/pares/`). Tutor guiado de cinco 
 ## 2026-12-23 UTC · Codex · fdf10bec · Primeros estudiantes
 
 Se integraron rondas de cinco, repaso dirigido y continuación en la academia existente. Se reutilizan frases con audio y se separa la ruta de los módulos de lectura. Se eligió bienvenida voluntaria tras observar que la llamada interceptaba el primer toque. Pendientes del piloto físico, sincronización entre dispositivos y validación de pagos. Ledger histórico bloqueado, ver memoria.
+
+## 2026-12-23 UTC · Codex · Ruta · bbc2329f
+
+En codex/academy-ruta-f71 se corrigió una referencia sin definir al abrir Ruta. app.mjs entrega storage a coursesScreen en explore.mjs. tests/academy-practica.py PASS en Chromium y WebKit con día 1 completado en Inicio, Ruta y Mis cursos y audio de cinco frases. Sin migración. Verificar Pages tras integrar. Continúa el bloqueo histórico del registro de diciembre.

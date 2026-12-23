@@ -1,0 +1,25 @@
+{
+  "task": "20261223-codex-ruta-f71",
+  "type": "START",
+  "base": "d947e669b9413bede9d2c59a93f99cd11cd5bf57",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "codex/academy-ruta-f71",
+  "summary": "Conectar almacenamiento de Ruta y verificar las tres pantallas de progreso",
+  "paths": [
+    "site/academy/",
+    "site/lingo/",
+    "docs/",
+    "tests/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Validar experiencia móvil",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-23T01:07:05.711Z",
+  "previous": null
+}

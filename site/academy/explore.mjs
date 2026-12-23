@@ -288,7 +288,7 @@ function hm1Icon(name){
   return s;
 }
 
-export function coursesScreen(box,{courses,state,openLesson,openGanarMas}){
+export function coursesScreen(box,{courses,state,storage,openLesson,openGanarMas}){
   document.body.classList.add('ac-home-muestra');
   const menuBtn=document.querySelector('.hm-menu-btn');
   if(menuBtn&&!menuBtn.dataset.wired){menuBtn.dataset.wired='1';menuBtn.addEventListener('click',()=>document.querySelector('#me')?.click())}

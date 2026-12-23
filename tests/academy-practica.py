@@ -56,3 +56,14 @@ with sync_playwright() as pw:
  assert not errors,errors
  print('OK',wk or 'chromium')
  b.close()
+
+with sync_playwright() as pw:
+ b=pw.webkit.launch() if wk else pw.chromium.launch(executable_path=shutil.which('chromium'))
+ p=b.new_page(viewport={'width':360,'height':730},has_touch=True,is_mobile=True,service_workers='block')
+ p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url.split('academy/')[0]) else r.abort())
+ p.add_init_script("localStorage.setItem('kelo-ganar-mas-v2',JSON.stringify({days:{1:{done:true}},xp:30}))")
+ for path in ['?view=discover','?view=courses','?view=mycourses']:
+  p.goto(url+path,wait_until='domcontentloaded')
+  p.locator('#content').get_by_text('1 de 30 días').first.wait_for(timeout=10000)
+  print('OK progreso',path)
+ b.close()

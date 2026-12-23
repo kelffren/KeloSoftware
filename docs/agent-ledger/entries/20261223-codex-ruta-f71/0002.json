@@ -1,0 +1,40 @@
+{
+  "task": "20261223-codex-ruta-f71",
+  "type": "BLOCKED",
+  "base": "d947e669b9413bede9d2c59a93f99cd11cd5bf57",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "codex/academy-ruta-f71",
+  "summary": "Conectar almacenamiento de Ruta y verificar las tres pantallas de progreso",
+  "paths": [
+    "site/academy/",
+    "site/lingo/",
+    "docs/",
+    "tests/"
+  ],
+  "changes": [
+    "Corrección paso de storage a coursesScreen y prueba móvil."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Playwright móvil",
+      "result": "PASS",
+      "evidence": "Curso, juegos y práctica móvil"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify y check d947e669b9413bede9d2c59a93f99cd11cd5bf57",
+      "result": "FAIL",
+      "evidence": "Registro preexistente 20261206-muse-academy-cinematic-english-05/0002"
+    }
+  ],
+  "blockers": [
+    "Validación global histórica del registro"
+  ],
+  "related": [],
+  "next": "Comprobar Pages en producción",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-23T01:07:52.219Z",
+  "previous": "ecb48c2527064a5e1ea7d8d17f41f61aae41176cadb6b5785ca2751c29d5a791"
+}
