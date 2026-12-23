@@ -917,3 +917,12 @@ a,button,.btn,.frase{-webkit-tap-highlight-color:transparent}
    se siente parte de la marca y no del navegador;
    solo CSS, sin tocar ningun estado. */
 ::selection{background:#f2b035;color:#191204}
+
+/* Pasada de diseno 82 (2026-12-23): el cuerpo de
+   la leccion compone sus parrafos con
+   text-wrap:pretty (como la lectura larga de BBC
+   Learning English): ninguna linea de parrafo
+   queda con una palabra sola colgando al final;
+   solo CSS, sin tocar titulares (balance) ni
+   ningun estado de tarjeta. */
+main p{text-wrap:pretty}
