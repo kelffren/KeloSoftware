@@ -869,3 +869,13 @@ footer{line-height:1.6}
    dice por primera vez en voz alta; solo CSS. */
 .frase .pron{letter-spacing:.005em}
 @media(prefers-reduced-motion:reduce){.frase .pron{transition:none}}
+
+/* Pasada de diseno 77 (2026-12-23): la traduccion
+   al espanol de cada tarjeta de frase (.frase .es)
+   respira con interlineado comodo 1.5, como las
+   tarjetas de frase de Babbel: la linea que el
+   lector compara con el ingles, a menudo en dos
+   lineas en el telefono, ya no se aprieta contra
+   si misma; solo CSS. */
+.frase .es{line-height:1.5}
+@media(prefers-reduced-motion:reduce){.frase .es{transition:none}}
