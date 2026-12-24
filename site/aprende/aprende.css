@@ -960,3 +960,11 @@ main .frase .num{margin-right:.15rem}
    marco verde y no como un rectangulo pegado;
    solo CSS, sin tocar tarjetas ni estados. */
 figure.hero img{border-radius:18px}
+
+/* Pasada de diseno 87 (2026-12-24): cada paso de
+   la lista de estrategia (main ol li) gana un
+   poco de aire vertical entre pasos, para que la
+   secuencia numerada se lea paso a paso y no como
+   un bloque pegado en el movil; solo CSS, sin
+   tocar tarjetas, dialogo ni ningun estado. */
+main ol li{margin:.55em 0}
