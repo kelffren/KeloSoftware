@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261224-0029-faltante-caja",
+  "agent": "muse",
+  "branch": "seo/faltante-caja",
+  "seq": 2,
+  "time": "2026-12-24T00:32:34.365086-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion faltante de caja enlazada hub/blog/sitemap/llms/feed + diseno 84 (aire al numero de cada tarjeta de frase)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-culpan-de-un-faltante-en-la-caja/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}
