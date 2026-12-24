@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261224-0929-sobregiro-banco",
+  "agent": "muse",
+  "branch": "seo/sobregiro-banco",
+  "seq": 1,
+  "time": "2026-12-24T09:33:01.729237-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si tu banco te cobra un cargo por sobregiro",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
