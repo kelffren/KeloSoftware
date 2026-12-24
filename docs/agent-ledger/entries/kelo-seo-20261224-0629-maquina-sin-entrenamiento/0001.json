@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261224-0629-maquina-sin-entrenamiento",
+  "agent": "muse",
+  "branch": "seo/maquina-sin-entrenamiento",
+  "seq": 1,
+  "time": "2026-12-24T06:32:02.389599-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si te piden usar una maquina sin entrenamiento",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
