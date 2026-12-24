@@ -53,12 +53,33 @@
     if (v) u.voice = v;
     speechSynthesis.speak(u);
   }
+  /* Audio real en MP3 si el boton lo trae (data-audio / data-audio-lento);
+     si el archivo falta o falla, se cae a la voz del aparato como antes. */
+  var audioActual = null, turnoAudio = 0;
+  function suena(b, lento) {
+    var src = lento ? b.dataset.audioLento : b.dataset.audio;
+    if (!src) return false;
+    var gen = ++turnoAudio;
+    if (audioActual) { audioActual.pause(); audioActual = null; }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    var a = new Audio(src), cayo = false;
+    audioActual = a;
+    function respaldo() {
+      if (cayo || gen !== turnoAudio) return; cayo = true;
+      if (audioActual === a) audioActual = null;
+      habla(b.dataset.frase, lento);
+    }
+    a.addEventListener('error', respaldo);
+    var p = a.play();
+    if (p && p.catch) p.catch(respaldo);
+    return true;
+  }
   document.querySelectorAll('.escuchar').forEach(function (b) {
     b.addEventListener('click', function () {
       var lento = b.classList.toggle('lento') && b.dataset.ya === '1';
       if (!lento) b.classList.remove('lento');
       b.dataset.ya = lento ? '' : '1';
-      habla(b.dataset.frase, lento);
+      if (!suena(b, lento)) habla(b.dataset.frase, lento);
       if (lento) avisa('Lento: escucha y repite conmigo');
       b.setAttribute('aria-pressed', 'true');
       var card = b.closest('.frase');

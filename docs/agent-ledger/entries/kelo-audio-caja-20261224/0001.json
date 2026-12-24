@@ -1,0 +1,13 @@
+{
+  "task": "kelo-audio-caja-20261224",
+  "agent": "muse",
+  "branch": "audio/aprende-caja-mp3",
+  "seq": 1,
+  "time": "2026-12-24T07:29:24.797794-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Muestra de audio real MP3 (edge-tts en-US-GuyNeural) en la pagina del faltante en la caja: 14 MP3 (7 frases x normal+lento -35%), aprende.js reproduce data-audio/data-audio-lento con respaldo speechSynthesis",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
