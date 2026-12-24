@@ -952,3 +952,11 @@ main .frase .num{margin-right:.15rem}
    lineas se lean con aire en el movil; solo CSS,
    sin tocar tarjetas de frase ni ningun estado. */
 .relacionadas a{line-height:1.5}
+
+/* Pasada de diseno 86 (2026-12-24): la imagen
+   principal de cada leccion (figure.hero img)
+   gana esquinas suaves de 18px, para que la foto
+   se lea como tarjeta profesional dentro de su
+   marco verde y no como un rectangulo pegado;
+   solo CSS, sin tocar tarjetas ni estados. */
+figure.hero img{border-radius:18px}
