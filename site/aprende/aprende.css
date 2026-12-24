@@ -926,3 +926,13 @@ a,button,.btn,.frase{-webkit-tap-highlight-color:transparent}
    solo CSS, sin tocar titulares (balance) ni
    ningun estado de tarjeta. */
 main p{text-wrap:pretty}
+
+/* Pasada de diseno 83 (2026-12-23): los enlaces
+   dentro de los parrafos del cuerpo se leen como
+   enlaces editoriales (estilo BBC Learning
+   English): subrayado dorado suave con aire, y
+   al pasar el dedo o el raton el subrayado se
+   hace solido; solo CSS, sin tocar navegacion,
+   tarjetas ni ningun estado de lectura. */
+main p a{text-decoration:underline;text-decoration-color:rgba(201,162,39,.55);text-underline-offset:3px}
+main p a:hover{text-decoration-color:currentColor}
