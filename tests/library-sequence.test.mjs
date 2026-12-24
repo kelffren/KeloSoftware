@@ -8,7 +8,8 @@ import {createSequence, mountSequence, buildSequenceEmail,
         SEQUENCE_STEPS, signTrackToken, verifyTrackToken, parseKickChannel, createKickStatus,
         LIVE_REMINDER_VARIANTS, LIVE_REMINDER_LINK, buildLiveReminderEmail,
         liveReminderCycle, isLiveReminderWindow, createYoutubeLiveCheck,
-        COUPON_CAMPAIGN, buildCouponEmail} from '../src/library/sequence.mjs';
+        COUPON_CAMPAIGN, buildCouponEmail,
+        GUIDE_CAMPAIGN, buildGuideEmail} from '../src/library/sequence.mjs';
 
 const SECRET = 'secreto-de-prueba-0123456789';
 const ET10 = Date.UTC(2026, 11, 13, 15, 30); // 2026-12-13 10:30 ET (EST)
@@ -67,11 +68,11 @@ function fakeStore(leads = []) {
 const lead = (email, over = {}) => ({name:'Ana Pérez', email,
   marketing_consent:true, created_at:'2026-12-10T00:00:00Z', ...over});
 function setup({leads = [], t = ET10, sendEmail, liveCheck = async () => true,
-    couponAutoFire = false} = {}) {
+    couponAutoFire = false, guideAutoFire = false} = {}) {
   const store = fakeStore(leads), sent = [];
   let clock = t;
   const seq = createSequence({store, secret:SECRET, now:() => clock, liveCheck,
-    couponAutoFire,
+    couponAutoFire, guideAutoFire,
     sendEmail: sendEmail === undefined
       ? async mail => { sent.push(mail); } : sendEmail});
   return {seq, store, sent, setTime: ms => { clock = ms; }};
@@ -601,4 +602,92 @@ test('cupón auto: apagado por defecto, el tick de videos no lo dispara', async 
   assert.equal(r.cuponAuto.reason, 'desactivado');
   assert.equal(sent.length, 1); // solo el video del paso 1
   assert.equal([...store.sends.values()].some(x => x.step === 8), false);
+});
+
+test('guía: correo con enlace a la guía, al reel y baja', () => {
+  const mail = buildGuideEmail({name:'Ana Pérez', unsubscribeUrl:'https://x/baja?t=1'});
+  assert.equal(mail.subject, 'Ya está tu guía de phrasal verbs: no se traducen palabra por palabra');
+  assert.ok(mail.text.includes(GUIDE_CAMPAIGN.link));
+  assert.ok(mail.text.includes(GUIDE_CAMPAIGN.reel));
+  assert.ok(mail.text.includes('give up'));
+  assert.ok(mail.html.includes('date de baja aquí'));
+});
+
+test('guía: envío único a elegibles, salta los ya enviados por Gmail, idempotente', async () => {
+  const {seq, store, sent} = setup({leads:[
+    lead('ana@gmail.com'), lead('luis@gmail.com', {marketing_consent:false}),
+    lead('adrian820315@gmail.com'), // ya la recibió por la ruta Gmail abortada
+    lead('maria@gmail.com')]});
+  await store.addOptout('maria@gmail.com', 'enlace_correo'); // baja fuera
+  let r = await seq.sendGuideCampaign();
+  assert.equal(r.ok, true); assert.equal(r.elegibles, 2);
+  assert.equal(r.enviados, 1); assert.equal(r.yaPorGmail, 1);
+  assert.deepEqual(sent.map(m => m.to), ['ana@gmail.com']);
+  const st = await seq.guideStatus();
+  assert.equal(st.enviados, 1); assert.equal(st.elegibles, 2);
+  assert.equal(st.yaPorGmail, 1); assert.equal(st.pendientes, 0);
+  // Segunda vez: nunca duplica.
+  r = await seq.sendGuideCampaign();
+  assert.equal(r.enviados, 0); assert.equal(r.yaEnviados, 1);
+  assert.equal(sent.length, 1);
+});
+
+test('guía: prueba solo al correo indicado, sin registrar envío', async () => {
+  const {seq, store, sent} = setup({leads:[lead('ana@gmail.com')]});
+  const r = await seq.testGuideSend('kelffrencc@gmail.com');
+  assert.equal(r.ok, true);
+  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'kelffrencc@gmail.com');
+  assert.ok(sent[0].subject.startsWith('[Prueba] '));
+  assert.equal(store.sends.size, 0);
+});
+
+test('guía auto: dispara una sola vez — prueba al fundador y ronda — y no repite', async () => {
+  const {seq, store, sent} = setup({guideAutoFire:true,
+    leads:[lead('ana@gmail.com'), lead('maria@gmail.com')]});
+  const r = await seq.guideAutoTick();
+  assert.equal(r.disparado, true); assert.equal(r.prueba, 'ok');
+  assert.equal(r.enviados, 2);
+  assert.equal(sent[0].to, 'kelffrencc@gmail.com');
+  assert.ok(sent[0].subject.startsWith('[Prueba] '));
+  assert.deepEqual(sent.slice(1).map(m => m.to).sort(),
+    ['ana@gmail.com', 'maria@gmail.com']);
+  assert.ok(sent[1].text.includes(GUIDE_CAMPAIGN.link));
+  assert.equal([...store.sends.values()].filter(x => x.step === 9 && x.status === 'sent').length, 2);
+  assert.equal(store.sends.has('kelffrencc@gmail.com|9'), false); // la prueba no se registra
+  const r2 = await seq.guideAutoTick();
+  assert.equal(r2.disparado, false); assert.equal(r2.reason, 'campana_ya_enviada');
+  assert.equal(sent.length, 3);
+});
+
+test('guía auto: si ya existe step=9 no hace nada, ni la prueba', async () => {
+  const {seq, store, sent} = setup({guideAutoFire:true, leads:[lead('ana@gmail.com')]});
+  store.sends.set('ana@gmail.com|9', {email:'ana@gmail.com', step:9, status:'sent',
+    attempts:1, sent_at:new Date(ET10).toISOString()});
+  const r = await seq.guideAutoTick();
+  assert.equal(r.disparado, false); assert.equal(r.reason, 'campana_ya_enviada');
+  assert.equal(sent.length, 0);
+});
+
+test('guía auto: prueba fallida bloquea la ronda y no marca step=9', async () => {
+  const pushed = [];
+  const {seq, store} = setup({guideAutoFire:true, leads:[lead('ana@gmail.com')],
+    sendEmail: async mail => {
+      if (mail.to === 'kelffrencc@gmail.com') throw new Error('Apps Script HTTP 500');
+      pushed.push(mail);
+    }});
+  const r = await seq.guideAutoTick();
+  assert.equal(r.disparado, false); assert.equal(r.reason, 'prueba_fallida');
+  assert.equal(pushed.length, 0);
+  assert.equal(store.sends.size, 0);
+  const r2 = await seq.guideAutoTick();
+  assert.equal(r2.disparado, false); assert.equal(r2.reason, 'prueba_fallida_previa');
+  assert.equal(pushed.length, 0);
+});
+
+test('guía auto: apagado por defecto, el tick lo reporta desactivado', async () => {
+  const {seq, store} = setup({leads:[lead('ana@gmail.com')]});
+  const r = await seq.tick();
+  assert.equal(r.guiaAuto.disparado, false);
+  assert.equal(r.guiaAuto.reason, 'desactivado');
+  assert.equal([...store.sends.values()].some(x => x.step === 9), false);
 });

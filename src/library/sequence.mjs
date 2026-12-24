@@ -248,6 +248,62 @@ export function buildCouponEmail({name, unsubscribeUrl, link = COUPON_CAMPAIGN.l
   return {subject:COUPON_CAMPAIGN.subject, html, text, code:COUPON_CAMPAIGN.code, url:link};
 }
 
+/* ---------------- Campaña guía de phrasal verbs (orden fundador 2026-12-23) ----------------
+   Correo ÚNICO a los leads del libro gratis con consentimiento anunciando
+   la guía «Phrasal verbs en inglés explicados fácil» (página verificada en
+   keloacademy.com el 2026-12-23) y el reel que la explica. Idempotente SIN
+   migración nueva: el registro vive en library_sequence_sends con step=9
+   (la tabla admite 1..20; el tick de videos nunca toca el 9). Sin píxel de
+   apertura. Disparo manual por endpoint admin Y disparo automático ÚNICO
+   desde dentro del servidor (misma ruta que el cupón: ver guideAutoTick).
+   CAMBIO DE RUTA DEL FUNDADOR (2026-12-23 23:10 ET): la campaña iba a
+   salir por el conector de Gmail uno a uno y él ordenó pararlo y sacarla
+   SOLO por este sistema en lote. Antes de la orden ya habían salido 5
+   copias por Gmail (constan en la carpeta Enviados de
+   kelffrenenglish@gmail.com y en el registro de la campaña); esas 5
+   direcciones van en `alreadySentGmail` y la ronda en lote las salta:
+   nadie recibe la guía dos veces.
+   SIN anti-colisión de mismo día a propósito: la orden expresa del
+   fundador fue enviarla el 2026-12-23 aunque ese día ya salieron el cupón
+   (step=8) y el recordatorio de clase en vivo. La protección
+   anti-duplicado de ESTA campaña es step=9 + claimSend, como el cupón. */
+export const GUIDE_CAMPAIGN = {
+  step:9,
+  link:'https://keloacademy.com/aprende/phrasal-verbs-en-ingles-explicados-facil/',
+  reel:'https://www.instagram.com/reel/DhPrvCksP5s/',
+  subject:'Ya está tu guía de phrasal verbs: no se traducen palabra por palabra',
+  alreadySentGmail:[
+    'kelffrencc@gmail.com', 'adrian820315@gmail.com',
+    'alejandroromeroross001@gmail.com', 'any.vodopic@gmail.com',
+    'bgravina1965@gmail.com'],
+};
+export function buildGuideEmail({name, unsubscribeUrl, link = GUIDE_CAMPAIGN.link,
+    reel = GUIDE_CAMPAIGN.reel}) {
+  const first = clean(name, 60).split(' ')[0] || 'Hola';
+  const lines = [
+    `Hola, ${first}. Soy Kelffren, de KELO Academy.`,
+    'Te escribo porque ya está publicada una guía que para mí es de las importantes: la de los phrasal verbs.',
+    'La idea es simple y te ahorra memorizar listas: los phrasal verbs no se traducen palabra por palabra. La segunda palabra —la partícula— manda y cambia el significado: «give up» no es «dar arriba», es rendirse; «fill up» es llenar del todo; «take off» es quitarse algo o despegar.',
+    'En la guía te dejo 5 frases listas para usar hoy, con su pronunciación: Don\'t give up · The plane takes off · Fill up the tank · Pick up the phone · Turn up the volume.',
+    'También el error que tienes que evitar (traducir «pick up» literal) y dos que preguntan mucho: «look up» = buscar información, y «find out» = descubrir, averiguar.',
+    'Al final tienes juegos gratis de KELO para practicarlos, sin registrarte.',
+  ];
+  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#ffffff;font-family:Georgia,'Times New Roman',serif;color:#25241F">
+<div style="max-width:560px;margin:0 auto;padding:28px 22px;font-size:17px;line-height:1.65">
+  ${lines.map(l => `<p style="margin:0 0 14px">${esc(l)}</p>`).join('\n  ')}
+  <p style="margin:0 0 14px">Lee la guía completa aquí:<br><a href="${esc(link)}" style="color:#263D30">${esc(link)}</a></p>
+  <p style="margin:0 0 14px">Y si quieres verla en video, aquí está el reel donde la explico:<br><a href="${esc(reel)}" style="color:#263D30">${esc(reel)}</a></p>
+  <p style="margin:0 0 14px">Kelffren<br>KELO Academy<br>YouTube: @keloenglish · Instagram: @keloacademy</p>
+  <p style="color:#8a8378;font-size:12px;line-height:1.6;margin:22px 0 0">Recibes esto porque pediste un libro en KeloBiblioteca y aceptaste recibir correos de KELO Academy. Si no quieres más, <a href="${esc(unsubscribeUrl)}" style="color:#8a8378">date de baja aquí</a> o responde STOP.</p>
+</div></body></html>`;
+  const text = [...lines, '',
+    'Lee la guía completa aquí:', link, '',
+    'Y si quieres verla en video, aquí está el reel donde la explico:', reel, '',
+    'Kelffren', 'KELO Academy', 'YouTube: @keloenglish · Instagram: @keloacademy', '',
+    `Recibes esto porque pediste un libro en KeloBiblioteca y aceptaste recibir correos de KELO Academy. Baja: ${unsubscribeUrl} (o responde STOP).`].join('\n');
+  return {subject:GUIDE_CAMPAIGN.subject, html, text, url:link, reel};
+}
+
 /* ---------------- Token de baja firmado (HMAC, sin caducidad) ---------------- */
 export function signUnsubscribeToken(email, secret) {
   const payload = Buffer.from(JSON.stringify({email:clean(email).toLowerCase(), purpose:'secuencia-baja'})).toString('base64url');
@@ -365,7 +421,9 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
     dailyLimit = SEQUENCE_DAILY_LIMIT, liveCheck = null,
     liveReminderLink = LIVE_REMINDER_LINK,
     couponAutoFire = false, couponTestEmail = 'kelffrencc@gmail.com',
-    couponTestName = 'Kelffren'} = {}) {
+    couponTestName = 'Kelffren',
+    guideAutoFire = false, guideTestEmail = 'kelffrencc@gmail.com',
+    guideTestName = 'Kelffren'} = {}) {
   const isLiveNow = liveCheck || createYoutubeLiveCheck();
   let lastLiveSkip = null; // {ciclo, motivo, en} último salto registrado
   if (!secret || secret.length < 16) throw new Error('createSequence: secret de 16+ caracteres requerido');
@@ -375,6 +433,8 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
   // esto solo evita repetir la prueba al fundador dentro del mismo
   // proceso si la prueba falló o si la ronda salió con 0 envíos.
   let couponAutoState = 'pendiente';
+  // Mismo estado en proceso para el auto-disparo de la guía (step=9).
+  let guideAutoState = 'pendiente';
   const base = clean(publicBaseUrl, 300).replace(/\/$/, '');
   const edge = clean(edgeBaseUrl, 300).replace(/\/$/, '');
   const unsubscribeUrl = email =>
@@ -719,6 +779,120 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
     return {disparado:true, prueba:'ok', ...r};
   }
 
+  /** Estado campaña guía: elegibles, enviados (step 9), fallidos, bajas. */
+  async function guideStatus() {
+    const [people, sends, optouts] = await Promise.all([
+      eligible(), store.listSends(), store.listOptouts()]);
+    const rows = sends.filter(x => x.step === GUIDE_CAMPAIGN.step);
+    const yaGmail = new Set(GUIDE_CAMPAIGN.alreadySentGmail);
+    return {campana:'guia-phrasal-verbs', paso:GUIDE_CAMPAIGN.step,
+      enlace:GUIDE_CAMPAIGN.link, reel:GUIDE_CAMPAIGN.reel,
+      elegibles:people.length, bajas:optouts.length,
+      enviados:rows.filter(x => x.status === 'sent').length,
+      fallidos:rows.filter(x => x.status === 'failed').length,
+      yaPorGmail:people.filter(p => yaGmail.has(p.email)).length,
+      pendientes:people.filter(p => !yaGmail.has(p.email)
+        && !rows.some(x => clean(x.email).toLowerCase() === p.email
+          && x.status === 'sent')).length,
+      proveedor:sendEmail?.provider || null};
+  }
+
+  /** Prueba admin de la guía: SOLO al correo indicado, sin registrar envío. */
+  async function testGuideSend(email, name = 'Kelffren') {
+    const to = clean(email).toLowerCase();
+    if (!EMAIL_RE.test(to)) throw new Error('correo_prueba_invalido');
+    if (!sendEmail) throw new Error('sin_proveedor');
+    const mail = buildGuideEmail({name, unsubscribeUrl:unsubscribeUrl(to)});
+    await sendEmail({to, name, ...mail, subject:'[Prueba] ' + mail.subject});
+    return {ok:true, to:maskEmail(to), enlace:mail.url};
+  }
+
+  /** Envío ÚNICO de la campaña guía (disparo manual admin). Idempotente
+   *  por (email, step 9). Salta las direcciones que ya recibieron esta
+   *  misma guía por la ruta Gmail abortada (GUIDE_CAMPAIGN.alreadySentGmail)
+   *  para que nadie la reciba dos veces. Sin anti-colisión de mismo día
+   *  contra otras campañas: orden expresa del fundador (ver GUIDE_CAMPAIGN). */
+  async function sendGuideCampaign() {
+    if (!sendEmail) return {ok:false, error:'sin_proveedor', enviados:0};
+    const [people, sends] = await Promise.all([eligible(), store.listSends()]);
+    const byKey = new Map(sends.map(x => [`${clean(x.email).toLowerCase()}|${x.step}`, x]));
+    const yaGmail = new Set(GUIDE_CAMPAIGN.alreadySentGmail);
+    const today = etDateKey(now());
+    let sentTodayTotal = sends.filter(x => x.status === 'sent' && x.sent_at
+      && etDateKey(Date.parse(x.sent_at)) === today).length;
+    let enviados = 0, fallidos = 0, yaEnviados = 0, yaPorGmail = 0;
+    for (const p of people) {
+      if (yaGmail.has(p.email)) { yaPorGmail++; continue; }
+      const prev = byKey.get(`${p.email}|${GUIDE_CAMPAIGN.step}`);
+      if (prev?.status === 'sent' || prev?.status === 'sending') { yaEnviados++; continue; }
+      if (prev?.status === 'failed' && (prev.attempts || 0) >= 3) { fallidos++; continue; }
+      if (sentTodayTotal >= dailyLimit) break;
+      const claimed = await store.claimSend(
+        {email:p.email, step:GUIDE_CAMPAIGN.step, pixel:false,
+         attempts:(prev?.attempts || 0) + 1, attempted_at:new Date(now()).toISOString()},
+        {reclaim:prev?.status === 'failed'});
+      if (!claimed) continue; // otro proceso lo reclamó: nunca duplicar
+      try {
+        const mail = buildGuideEmail({name:p.name, unsubscribeUrl:unsubscribeUrl(p.email)});
+        await sendEmail({to:p.email, name:p.name, ...mail});
+        await store.finishSend(p.email, GUIDE_CAMPAIGN.step,
+          {status:'sent', sent_at:new Date(now()).toISOString(), error:null});
+        enviados++; sentTodayTotal++;
+      } catch (err) {
+        await store.finishSend(p.email, GUIDE_CAMPAIGN.step,
+          {status:'failed', sent_at:null, error:summarizeEmailError(err)});
+        fallidos++;
+      }
+    }
+    return {ok:true, elegibles:people.length, enviados, fallidos, yaEnviados,
+      yaPorGmail, enlace:GUIDE_CAMPAIGN.link};
+  }
+
+  /** Auto-disparo ÚNICO de la campaña guía desde dentro del servidor
+   *  (misma ruta que el cupón, orden fundador 2026-12-23: la campaña sale
+   *  SOLO por este sistema en lote, en un único envío, sin tarjetas
+   *  individuales). Idempotencia durable: si en library_sequence_sends
+   *  existe CUALQUIER fila step=9, la campaña ya salió y esto no hace
+   *  nada nunca más. Orden interno: (1) prueba al fundador SIN registrar
+   *  (testGuideSend) y (2) solo si la prueba sale, la ronda a elegibles
+   *  reutilizando sendGuideCampaign. Si la prueba falla: NO hay ronda y
+   *  el proceso no lo reintenta (un redeploy/restart es el reintento).
+   *  Activación: opt-in `guideAutoFire` (mountSequence lo activa por
+   *  defecto). Nunca lanza: cualquier fallo vuelve en reason. */
+  async function guideAutoTick() {
+    if (!guideAutoFire) return {disparado:false, reason:'desactivado'};
+    if (!sendEmail) return {disparado:false, reason:'sin_proveedor'};
+    let sends;
+    try { sends = await store.listSends(); }
+    catch (err) { return {disparado:false, reason:'store_no_disponible',
+      detalle:summarizeEmailError(err)}; }
+    if (sends.some(x => x.step === GUIDE_CAMPAIGN.step)) {
+      guideAutoState = 'hecho';
+      return {disparado:false, reason:'campana_ya_enviada'};
+    }
+    if (guideAutoState === 'hecho')
+      return {disparado:false, reason:'ya_hecho_en_proceso'};
+    if (guideAutoState === 'bloqueado_prueba')
+      return {disparado:false, reason:'prueba_fallida_previa'};
+    try {
+      await testGuideSend(guideTestEmail, guideTestName);
+    } catch (err) {
+      guideAutoState = 'bloqueado_prueba';
+      const intento = {motivo:'prueba_fundador_fallo',
+        en:new Date(now()).toISOString(), detalle:summarizeEmailError(err)};
+      console.log('[guia-auto] ronda BLOQUEADA', JSON.stringify(intento));
+      return {disparado:false, reason:'prueba_fallida', detalle:intento.detalle};
+    }
+    let r;
+    try { r = await sendGuideCampaign(); }
+    catch (err) { return {disparado:false, reason:'campana_error',
+      detalle:summarizeEmailError(err)}; }
+    guideAutoState = 'hecho';
+    console.log('[guia-auto] campaña disparada desde el servidor',
+      JSON.stringify(r));
+    return {disparado:true, prueba:'ok', ...r};
+  }
+
   /** Un chequeo: enrola nuevos y, solo en ventana 10–11 ET, envía lo vencido. */
   async function tick() {
     if (running) return {ok:true, skipped:'ya_corriendo'};
@@ -728,10 +902,11 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
       // Cupón primero: si hoy toca su disparo único, sale antes que los
       // videos y la anti-colisión de abajo lo respeta en ambos sentidos.
       const cuponAuto = await couponAutoTick();
+      const guiaAuto = await guideAutoTick();
       const claseVivo = await liveReminderTick();
       if (!isSendWindow(now()))
-        return {ok:true, ...sync, enviados:0, reason:'fuera_de_ventana', claseVivo, cuponAuto};
-      if (!sendEmail) return {ok:true, ...sync, enviados:0, reason:'sin_proveedor', claseVivo, cuponAuto};
+        return {ok:true, ...sync, enviados:0, reason:'fuera_de_ventana', claseVivo, cuponAuto, guiaAuto};
+      if (!sendEmail) return {ok:true, ...sync, enviados:0, reason:'sin_proveedor', claseVivo, cuponAuto, guiaAuto};
       const [enrolled, sends, optouts, people] = await Promise.all([
         store.listEnrollments(), store.listSends(), store.listOptouts(), eligible()]);
       const bookByEmail = new Map(people.map(p => [p.email, p.book]));
@@ -783,7 +958,7 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
           fallidos++;
         }
       }
-      return {ok:true, ...sync, enviados, fallidos, vencidos:due.length, claseVivo, cuponAuto};
+      return {ok:true, ...sync, enviados, fallidos, vencidos:due.length, claseVivo, cuponAuto, guiaAuto};
     } catch (err) {
       // Migración sin aplicar u otro fallo del store: no se envió nada a ciegas.
       return {ok:false, error:'secuencia_no_disponible', detalle:summarizeEmailError(err)};
@@ -840,7 +1015,8 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
   return {tick, snapshot, enrollLead, syncEnrollments, testSend, unsubscribe,
     unsubscribeUrl, downloadTrackUrl, openPixelUrl, recordTrack, recordOpen,
     liveReminderTick, liveReminderStatus, testLiveReminderSend,
-    couponStatus, testCouponSend, sendCouponCampaign, couponAutoTick};
+    couponStatus, testCouponSend, sendCouponCampaign, couponAutoTick,
+    guideStatus, testGuideSend, sendGuideCampaign, guideAutoTick};
 }
 
 /** Monta rutas + chequeo interno cada 15 min (la ventana manda: 10–11 ET). */
@@ -874,12 +1050,13 @@ export function createKickStatus({fetchImpl = fetch, now = Date.now, cacheMs = 4
 
 export function mountSequence(app, {store, sendEmail, secret, legacySecret = null, authorizeAdmin,
     now = Date.now, publicBaseUrl, edgeBaseUrl, dailyLimit, scheduler = true, kickStatus,
-    couponAutoFire = true} = {}) {
+    couponAutoFire = true, guideAutoFire = true} = {}) {
   const getKick = kickStatus || createKickStatus({now});
   // Producción (Render): el auto-disparo del cupón va ARMADO por defecto —
   // el boot del scheduler llama a tick() a los 20 s y luego cada 15 min,
   // y el primer tick sin filas step=8 dispara prueba+ronda una sola vez.
-  const seq = createSequence({store, sendEmail, secret, legacySecret, now, publicBaseUrl, edgeBaseUrl, dailyLimit, couponAutoFire});
+  // Igual la guía de phrasal verbs con step=9 (guideAutoFire).
+  const seq = createSequence({store, sendEmail, secret, legacySecret, now, publicBaseUrl, edgeBaseUrl, dailyLimit, couponAutoFire, guideAutoFire});
   const noStore = s => s.set('Cache-Control', 'no-store');
   const guard = async (q, s) => {
     if (!authorizeAdmin) { s.status(503).json({ok:false, error:'secuencia_no_configurada'}); return false; }
@@ -948,6 +1125,25 @@ export function mountSequence(app, {store, sendEmail, secret, legacySecret = nul
   app.post('/library-api/coupon/send', async (q, s) => {
     noStore(s); if (!await guard(q, s)) return;
     const r = await seq.sendCouponCampaign();
+    return s.status(r.ok ? 200 : 503).json(r);
+  });
+  app.get('/library-api/guide/status', async (q, s) => {
+    noStore(s); if (!await guard(q, s)) return;
+    try { return s.json({ok:true, ...(await seq.guideStatus())}); }
+    catch { return s.status(503).json({ok:false, error:'guia_no_disponible'}); }
+  });
+  app.post('/library-api/guide/test', async (q, s) => {
+    noStore(s); if (!await guard(q, s)) return;
+    try {
+      return s.json(await seq.testGuideSend(q.body?.email,
+        clean(q.body?.name, 60) || 'Kelffren'));
+    } catch (err) {
+      return s.status(400).json({ok:false, error:summarizeEmailError(err)});
+    }
+  });
+  app.post('/library-api/guide/send', async (q, s) => {
+    noStore(s); if (!await guard(q, s)) return;
+    const r = await seq.sendGuideCampaign();
     return s.status(r.ok ? 200 : 503).json(r);
   });
   app.get('/library-api/sequence/unsubscribe/:token', async (q, s) => {
