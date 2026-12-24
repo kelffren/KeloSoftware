@@ -944,3 +944,11 @@ main p a:hover{text-decoration-color:currentColor}
    solo CSS, sin tocar tarjetas, botones ni ningun
    estado de lectura. */
 main .frase .num{margin-right:.15rem}
+
+/* Pasada de diseno 85 (2026-12-24): el texto de
+   cada tarjeta de leccion relacionada
+   (.relacionadas a) compone con interlineado
+   comodo 1.5, para que los titulos largos de dos
+   lineas se lean con aire en el movil; solo CSS,
+   sin tocar tarjetas de frase ni ningun estado. */
+.relacionadas a{line-height:1.5}

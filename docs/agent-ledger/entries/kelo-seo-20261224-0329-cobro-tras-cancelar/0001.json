@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261224-0329-cobro-tras-cancelar",
+  "agent": "muse",
+  "branch": "seo/cobro-tras-cancelar",
+  "seq": 1,
+  "time": "2026-12-24T03:32:00-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si te siguen cobrando un servicio que ya cancelaste",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
