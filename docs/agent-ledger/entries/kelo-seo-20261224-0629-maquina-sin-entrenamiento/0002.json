@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261224-0629-maquina-sin-entrenamiento",
+  "agent": "muse",
+  "branch": "seo/maquina-sin-entrenamiento",
+  "seq": 2,
+  "time": "2026-12-24T06:32:02.389599-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion maquina sin entrenamiento enlazada hub/blog/sitemap/llms/feed + diseno 86 (esquinas suaves en la imagen principal)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-piden-usar-una-maquina-sin-entrenamiento/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}
