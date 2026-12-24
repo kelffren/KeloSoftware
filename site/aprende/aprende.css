@@ -936,3 +936,11 @@ main p{text-wrap:pretty}
    tarjetas ni ningun estado de lectura. */
 main p a{text-decoration:underline;text-decoration-color:rgba(201,162,39,.55);text-underline-offset:3px}
 main p a:hover{text-decoration-color:currentColor}
+
+/* Pasada de diseno 84 (2026-12-24): el numero de
+   cada tarjeta de frase (.frase .num) gana un poco
+   de aire a la derecha, para que el circulo no se
+   pegue a la frase en ingles en pantallas chicas;
+   solo CSS, sin tocar tarjetas, botones ni ningun
+   estado de lectura. */
+main .frase .num{margin-right:.15rem}
