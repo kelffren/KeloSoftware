@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261223-2129-compra-equivocada",
+  "agent": "muse",
+  "branch": "seo/compra-equivocada",
+  "seq": 1,
+  "time": "2026-12-23T21:32:47.168802-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si tu compra en linea llega equivocada",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
