@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261224-1229-compartir-propinas",
+  "agent": "muse",
+  "branch": "seo/compartir-propinas",
+  "seq": 1,
+  "time": "2026-12-24T12:33:06.187804-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si te piden compartir tus propinas (fondo comun / tip pool)",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
