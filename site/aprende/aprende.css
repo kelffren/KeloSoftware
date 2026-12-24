@@ -968,3 +968,14 @@ figure.hero img{border-radius:18px}
    un bloque pegado en el movil; solo CSS, sin
    tocar tarjetas, dialogo ni ningun estado. */
 main ol li{margin:.55em 0}
+
+/* Pasada de diseno 88 (2026-12-24): el texto de
+   cada burbuja del dialogo (.dialogo .burbuja p)
+   gana interlineado comodo de 1.55, para que el
+   intercambio se lea como conversacion y no como
+   un bloque pegado en el movil; referencia: las
+   lecciones de dialogo por tarjetas de Babbel,
+   con frase, significado y espacio para responder
+   en cada tarjeta; solo CSS, sin tocar tarjetas
+   de frase ni ningun estado. */
+.dialogo .burbuja p{line-height:1.55}
