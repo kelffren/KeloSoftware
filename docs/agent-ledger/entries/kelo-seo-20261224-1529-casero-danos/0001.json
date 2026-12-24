@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261224-1529-casero-danos",
+  "agent": "muse",
+  "branch": "seo/casero-danos-ya-estaban",
+  "seq": 1,
+  "time": "2026-12-24T15:33:10.916031-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si tu casero te cobra por danos que ya estaban al mudarte",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
