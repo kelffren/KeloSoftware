@@ -990,3 +990,15 @@ main ol li{margin:.55em 0}
    traduccion; solo CSS, sin tocar el ingles, la
    traduccion ni ningun estado de tarjeta. */
 .frase .pron{font-size:1rem}
+
+/* Pasada de diseno 90 (2026-12-24): la pregunta
+   titular de cada bloque de venta dentro de la
+   lectura (.cta-inline b) se lee como titular:
+   bloque propio, un cuerpo mayor (1.05rem) y un
+   respiro bajo, para que la invitacion se entienda
+   de un vistazo en el movil sin apretar el texto
+   que la sigue; referencia: los bloques de llamada
+   con titular claro de las lecciones de Busuu;
+   solo CSS, sin tocar tarjetas, dialogo ni ningun
+   estado. */
+.cta-inline b{display:block;font-size:1.05rem;margin-bottom:.3em}
