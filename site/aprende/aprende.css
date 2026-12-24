@@ -979,3 +979,14 @@ main ol li{margin:.55em 0}
    en cada tarjeta; solo CSS, sin tocar tarjetas
    de frase ni ningun estado. */
 .dialogo .burbuja p{line-height:1.55}
+
+/* Pasada de diseno 89 (2026-12-24): la guia de
+   pronunciacion de cada tarjeta de frase
+   (.frase .pron) sube de 15px a 1rem, para que
+   quien lee en el movil con prisa distinga el
+   "se dice" sin acercar la pantalla; referencia:
+   las tarjetas de frase de SpanishDict, donde la
+   pronunciacion se lee al mismo cuerpo que la
+   traduccion; solo CSS, sin tocar el ingles, la
+   traduccion ni ningun estado de tarjeta. */
+.frase .pron{font-size:1rem}
