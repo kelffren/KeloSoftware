@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261224-0329-cobro-tras-cancelar",
+  "agent": "muse",
+  "branch": "seo/cobro-tras-cancelar",
+  "seq": 2,
+  "time": "2026-12-24T03:32:00-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion cobro tras cancelar enlazada hub/blog/sitemap/llms/feed + diseno 85 (interlineado comodo en tarjetas de lecciones relacionadas)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-siguen-cobrando-un-servicio-que-cancelaste/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}
