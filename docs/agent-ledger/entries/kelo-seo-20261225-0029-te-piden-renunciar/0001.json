@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261225-0029-te-piden-renunciar",
+  "agent": "muse",
+  "branch": "seo/te-piden-renunciar",
+  "seq": 1,
+  "time": "2026-12-25T00:33:18.612220-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si te piden renunciar",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

@@ -1012,3 +1012,13 @@ main ol li{margin:.55em 0}
    de Babbel; solo CSS, sin tocar tarjetas,
    dialogo ni ningun estado. */
 .cta{line-height:1.55}
+
+/* Pasada de diseno 92 (2026-12-25): los enlaces
+   del indice de cada leccion (.toc a) subrayan
+   con un pequeno aire de 3px bajo el texto al
+   pasar o enfocar, para que el subrayado no se
+   pegue a las letras en el movil; referencia: los
+   indices de leccion con enlaces aireados de BBC
+   Learning English; solo CSS, sin tocar tarjetas,
+   dialogo ni ningun estado. */
+.toc a{text-underline-offset:3px}
