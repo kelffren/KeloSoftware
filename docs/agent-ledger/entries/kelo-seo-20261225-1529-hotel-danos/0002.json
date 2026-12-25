@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261225-1529-hotel-danos",
+  "agent": "muse",
+  "branch": "seo/hotel-cargo-danos",
+  "seq": 2,
+  "time": "2026-12-25T15:32:36.711012-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion hotel cargo por danos enlazada hub/blog/sitemap/llms/feed + diseno 97 (details.faq p con interlineado 1.6)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-el-hotel-te-cobra-por-danos-que-no-hiciste/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}
