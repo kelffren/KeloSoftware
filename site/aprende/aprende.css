@@ -1022,3 +1022,14 @@ main ol li{margin:.55em 0}
    Learning English; solo CSS, sin tocar tarjetas,
    dialogo ni ningun estado. */
 .toc a{text-underline-offset:3px}
+
+/* Pasada de diseno 93 (2026-12-25): el texto
+   de cada tarjeta del ecosistema KELO
+   (.eco-card p) compone con interlineado
+   comodo 1.55, para que lo que ganas en cada
+   superficie se lea de un vistazo en el movil
+   y no como un bloque pegado; referencia: las
+   tarjetas de beneficios con aire de FluentU;
+   solo CSS, sin tocar tarjetas de frase,
+   dialogo ni ningun estado. */
+.eco-card p{line-height:1.55}
