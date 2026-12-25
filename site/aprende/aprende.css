@@ -1043,3 +1043,13 @@ main ol li{margin:.55em 0}
    solo CSS, sin tocar tarjetas de frase,
    dialogo ni ningun estado. */
 .btn-jugar{line-height:1.5}
+
+/* Pasada de diseno 95 (2026-12-25): cada
+   renglon del indice de la leccion (.toc li)
+   compone con interlineado comodo 1.55, para
+   que la lista de apartados se lea de un
+   vistazo en el movil y no como un bloque
+   pegado; referencia: los indices aireados
+   de BBC Learning English; solo CSS, sin
+   tocar enlaces, tarjetas ni ningun estado. */
+.toc li{line-height:1.55}
