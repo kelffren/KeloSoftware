@@ -1033,3 +1033,13 @@ main ol li{margin:.55em 0}
    solo CSS, sin tocar tarjetas de frase,
    dialogo ni ningun estado. */
 .eco-card p{line-height:1.55}
+
+/* Pasada de diseno 94 (2026-12-25): el boton de
+   probar cada juego (.btn-jugar) se lee con
+   interlineado comodo 1.5, para que su texto de
+   invitacion respire en el movil y la llamada a
+   jugar se entienda de un vistazo; referencia:
+   los botones de leccion con aire de Preply;
+   solo CSS, sin tocar tarjetas de frase,
+   dialogo ni ningun estado. */
+.btn-jugar{line-height:1.5}
