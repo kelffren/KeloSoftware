@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261225-1829-sin-guantes",
+  "agent": "muse",
+  "branch": "seo/trabajar-sin-guantes",
+  "seq": 1,
+  "time": "2026-12-25T18:34:26.220944-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral de seguridad - que decir en ingles si te piden trabajar sin guantes",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
