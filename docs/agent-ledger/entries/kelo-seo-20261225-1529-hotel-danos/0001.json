@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261225-1529-hotel-danos",
+  "agent": "muse",
+  "branch": "seo/hotel-cargo-danos",
+  "seq": 1,
+  "time": "2026-12-25T15:32:36.711012-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si el hotel te cobra por danos que no hiciste",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

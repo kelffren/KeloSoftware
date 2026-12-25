@@ -1063,3 +1063,12 @@ main ol li{margin:.55em 0}
    de leccion de Busuu; solo CSS, sin tocar
    destinos, tarjetas ni ningun estado. */
 ul.lecciones a{line-height:1.5}
+
+/* Pasada de diseno 97 (2026-12-25): el
+   texto de cada respuesta del FAQ
+   (details.faq p) compone con interlineado
+   comodo 1.6, para que las respuestas
+   largas se lean sin apretarse; referencia:
+   las paginas de ayuda de SpanishDict;
+   solo CSS, sin tocar preguntas ni schema. */
+details.faq p{line-height:1.6}
