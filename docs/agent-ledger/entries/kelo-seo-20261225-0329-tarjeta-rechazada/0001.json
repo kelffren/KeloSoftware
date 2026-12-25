@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261225-0329-tarjeta-rechazada",
+  "agent": "muse",
+  "branch": "seo/tarjeta-rechazada-tienda",
+  "seq": 1,
+  "time": "2026-12-25T03:34:10.983141-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si tu tarjeta es rechazada en la tienda",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
