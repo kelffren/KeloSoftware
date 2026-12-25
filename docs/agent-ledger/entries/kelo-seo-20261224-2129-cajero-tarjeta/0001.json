@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261224-2129-cajero-tarjeta",
+  "agent": "muse",
+  "branch": "seo/cajero-se-traga-tarjeta",
+  "seq": 1,
+  "time": "2026-12-24T21:32:36.626141-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si el cajero automatico se traga tu tarjeta",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
