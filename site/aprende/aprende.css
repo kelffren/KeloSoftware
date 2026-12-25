@@ -1072,3 +1072,14 @@ ul.lecciones a{line-height:1.5}
    las paginas de ayuda de SpanishDict;
    solo CSS, sin tocar preguntas ni schema. */
 details.faq p{line-height:1.6}
+
+/* Pasada de diseno 98 (2026-12-25): la
+   pregunta de cada bloque del FAQ
+   (details.faq summary) compone con
+   interlineado comodo 1.45, para que las
+   preguntas largas en dos renglones se
+   lean sin apretarse antes de abrir la
+   respuesta; referencia: los acordeones
+   de ayuda de SpanishDict; solo CSS, sin
+   tocar respuestas ni schema. */
+details.faq summary{line-height:1.45}
