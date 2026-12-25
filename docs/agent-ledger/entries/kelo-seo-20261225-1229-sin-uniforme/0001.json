@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261225-1229-sin-uniforme",
+  "agent": "muse",
+  "branch": "seo/trabajar-sin-uniforme",
+  "seq": 1,
+  "time": "2026-12-25T12:33:38.298852-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - que decir en ingles si te piden trabajar sin uniforme",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
