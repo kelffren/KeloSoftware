@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261225-0329-tarjeta-rechazada",
+  "agent": "muse",
+  "branch": "seo/tarjeta-rechazada-tienda",
+  "seq": 2,
+  "time": "2026-12-25T03:34:10.983141-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion tarjeta rechazada enlazada hub/blog/sitemap/llms/feed + diseno 93 (texto del ecosistema .eco-card p con interlineado 1.55)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-tu-tarjeta-es-rechazada-en-la-tienda/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}
