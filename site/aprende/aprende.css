@@ -1053,3 +1053,13 @@ main ol li{margin:.55em 0}
    de BBC Learning English; solo CSS, sin
    tocar enlaces, tarjetas ni ningun estado. */
 .toc li{line-height:1.55}
+
+/* Pasada de diseno 96 (2026-12-25): los
+   enlaces de las tarjetas de lecciones
+   (ul.lecciones a, hub y relacionadas)
+   componen con interlineado comodo 1.5, para
+   que los titulos largos de dos renglones se
+   lean sin pegarse; referencia: las tarjetas
+   de leccion de Busuu; solo CSS, sin tocar
+   destinos, tarjetas ni ningun estado. */
+ul.lecciones a{line-height:1.5}
