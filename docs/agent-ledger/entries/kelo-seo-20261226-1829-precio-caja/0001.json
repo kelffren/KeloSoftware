@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261226-1829-precio-caja",
+  "agent": "muse",
+  "branch": "seo/precio-caja-estante",
+  "seq": 1,
+  "time": "2026-12-26T18:34:36.092701-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - el precio en la caja es diferente al del estante",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
