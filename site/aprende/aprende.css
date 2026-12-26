@@ -1160,3 +1160,16 @@ h1{letter-spacing:-.01em}
    foto de leccion de FluentU; solo CSS,
    sin tocar el texto ni el schema. */
 .hero figcaption{line-height:1.45}
+
+/* Pasada de diseno 106 (2026-12-26): cada
+   tarjeta de frase (.frase) gana margen
+   de desplazamiento de 5.5rem, en espejo
+   del que ya tienen los encabezados,
+   para que al saltar a una frase guardada
+   con el chip de repaso la tarjeta no
+   quede tapada por el chip fijo;
+   referencia: la navegacion por anclas
+   de las lecciones de BBC Learning
+   English; solo CSS, sin tocar el texto
+   ni el schema. */
+.frase{scroll-margin-top:5.5rem}
