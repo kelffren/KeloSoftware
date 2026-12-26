@@ -1094,3 +1094,15 @@ details.faq summary{line-height:1.45}
    de Preply; solo CSS, sin tocar el texto
    ni el schema. */
 h3{line-height:1.4}
+
+/* Pasada de diseno 100 (2026-12-26): la
+   etiqueta de seccion de cada leccion
+   (.kicker, el rotulo dorado sobre el
+   titulo) gana un aire de letras ligero
+   de .05em, para que el rotulo corto se
+   lea como cabecera profesional y no
+   como texto apretado; referencia: los
+   rotulos de seccion de BBC Learning
+   English; solo CSS, sin tocar el texto
+   ni el schema. */
+.kicker{letter-spacing:.05em}
