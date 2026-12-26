@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261226-1529-tormenta",
+  "agent": "muse",
+  "branch": "seo/tormenta-electrica",
+  "seq": 1,
+  "time": "2026-12-26T15:33:19.172077-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral de seguridad - te piden trabajar afuera durante una tormenta electrica",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
