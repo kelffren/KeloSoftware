@@ -1149,3 +1149,14 @@ h3{line-height:1.4}
    leccion de BBC Learning English; solo
    CSS, sin tocar el texto ni el schema. */
 h1{letter-spacing:-.01em}
+
+/* Pasada de diseno 105 (2026-12-26): el
+   pie de foto de la imagen principal
+   (.hero figcaption) compone con
+   interlineado comodo 1.45, para que el
+   credito y la descripcion de dos
+   renglones en movil se lean sin
+   apretarse; referencia: los pies de
+   foto de leccion de FluentU; solo CSS,
+   sin tocar el texto ni el schema. */
+.hero figcaption{line-height:1.45}
