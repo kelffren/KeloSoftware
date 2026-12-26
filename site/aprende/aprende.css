@@ -1106,3 +1106,13 @@ h3{line-height:1.4}
    English; solo CSS, sin tocar el texto
    ni el schema. */
 .kicker{letter-spacing:.05em}
+
+/* Pasada de diseno 101 (2026-12-26): el
+   texto de apoyo de cada tarjeta del
+   ecosistema (.eco-card span) compone
+   con interlineado comodo 1.5, para que
+   la frase de beneficio en dos renglones
+   se lea sin apretarse; referencia: las
+   tarjetas de curso de Babbel; solo CSS,
+   sin tocar el texto ni el schema. */
+.eco-card span{line-height:1.5}
