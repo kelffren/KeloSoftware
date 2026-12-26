@@ -1127,3 +1127,14 @@ h3{line-height:1.4}
    Preply; solo CSS, sin tocar el texto
    ni el schema. */
 .relacionadas a{line-height:1.45}
+
+/* Pasada de diseno 103 (2026-12-26): el
+   titular del CTA dentro de la lectura
+   (.cta-inline b) compone con interlineado
+   1.4, para que la pregunta de dos renglones
+   en movil se lea sin apretarse contra el
+   texto que la sigue; referencia: las
+   tarjetas de llamada de BBC Learning
+   English; solo CSS, sin tocar el texto
+   ni el schema. */
+.cta-inline b{line-height:1.4}
