@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261226-0929-quimico",
+  "agent": "muse",
+  "branch": "seo/quimico-sin-etiqueta",
+  "seq": 1,
+  "time": "2026-12-26T09:32:49.561949-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral de seguridad - te piden trabajar con un quimico sin etiqueta",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
