@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261225-2129-sobreventa",
+  "agent": "muse",
+  "branch": "seo/sobreventa-abordaje",
+  "seq": 1,
+  "time": "2026-12-25T21:34:45.903411-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - que decir en ingles si la aerolinea te niega el abordaje por sobreventa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

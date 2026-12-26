@@ -1083,3 +1083,14 @@ details.faq p{line-height:1.6}
    de ayuda de SpanishDict; solo CSS, sin
    tocar respuestas ni schema. */
 details.faq summary{line-height:1.45}
+
+/* Pasada de diseno 99 (2026-12-25): los
+   encabezados de pregunta de cada leccion
+   (h3, preguntas del FAQ y apartados)
+   componen con interlineado comodo 1.4,
+   para que las preguntas largas en dos
+   renglones se lean sin apretarse;
+   referencia: los encabezados de leccion
+   de Preply; solo CSS, sin tocar el texto
+   ni el schema. */
+h3{line-height:1.4}
