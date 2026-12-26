@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261226-0029-escalera",
+  "agent": "muse",
+  "branch": "seo/escalera-danada",
+  "seq": 1,
+  "time": "2026-12-26T00:33:24.789264-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral de seguridad - que decir en ingles si te piden trabajar con una escalera danada",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
