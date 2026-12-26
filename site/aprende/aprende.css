@@ -1116,3 +1116,14 @@ h3{line-height:1.4}
    tarjetas de curso de Babbel; solo CSS,
    sin tocar el texto ni el schema. */
 .eco-card span{line-height:1.5}
+
+/* Pasada de diseno 102 (2026-12-26): los
+   enlaces de lecciones relacionadas
+   (.relacionadas a) componen con
+   interlineado comodo 1.45, para que los
+   titulos largos en dos renglones se lean
+   sin apretarse dentro de su tarjeta;
+   referencia: las tarjetas de leccion de
+   Preply; solo CSS, sin tocar el texto
+   ni el schema. */
+.relacionadas a{line-height:1.45}
