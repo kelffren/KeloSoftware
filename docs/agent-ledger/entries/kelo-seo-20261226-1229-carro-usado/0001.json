@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261226-1229-carro-usado",
+  "agent": "muse",
+  "branch": "seo/carro-usado-problema-escondido",
+  "seq": 1,
+  "time": "2026-12-26T12:34:06.819140-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - te venden un carro usado con un problema escondido",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

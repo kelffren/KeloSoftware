@@ -1138,3 +1138,14 @@ h3{line-height:1.4}
    English; solo CSS, sin tocar el texto
    ni el schema. */
 .cta-inline b{line-height:1.4}
+
+/* Pasada de diseno 104 (2026-12-26): el
+   titulo principal de cada leccion (h1)
+   gana un ajuste de letras ligero de
+   -.01em, para que los titulos largos de
+   dos o tres renglones se lean como
+   titulares profesionales y no como texto
+   suelto; referencia: los titulares de
+   leccion de BBC Learning English; solo
+   CSS, sin tocar el texto ni el schema. */
+h1{letter-spacing:-.01em}
