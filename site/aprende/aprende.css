@@ -1230,3 +1230,13 @@ h1{letter-spacing:-.01em}
    de BBC Learning English; solo CSS,
    sin tocar el texto ni el schema. */
 ul.lecciones li{line-height:1.5}
+
+/* Pasada de diseno 112 (2026-12-27): los
+   titulos de cada tarjeta del ecosistema
+   (.eco-card h3) componen con interlineado
+   comodo 1.4, para que los titulos largos
+   de dos renglones se lean sin apretarse
+   en movil; referencia: las tarjetas de
+   cursos de Babbel; solo CSS, sin tocar
+   el texto ni el schema. */
+.eco-card h3{line-height:1.4}
