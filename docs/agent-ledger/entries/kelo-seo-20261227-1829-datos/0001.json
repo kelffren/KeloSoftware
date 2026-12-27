@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261227-1829-datos",
+  "agent": "muse",
+  "branch": "seo/datos-no-usados-telefono",
+  "seq": 1,
+  "time": "2026-12-27T18:32:40.017636-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - disputar cargo por datos no usados en ingles",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
