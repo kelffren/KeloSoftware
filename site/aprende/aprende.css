@@ -1251,3 +1251,14 @@ ul.lecciones li{line-height:1.5}
    seccion de practica de Duolingo; solo
    CSS, sin tocar el texto ni el schema. */
 .pruebas h2{line-height:1.3}
+
+/* Pasada de diseno 114 (2026-12-27): el
+   texto de apoyo de la seccion de pruebas
+   (.pruebas p) compone con interlineado
+   comodo 1.6, para que la explicacion de
+   la prueba de 45 segundos se lea sin
+   apretarse en movil; referencia: los
+   textos de apoyo de practica de Busuu;
+   solo CSS, sin tocar el texto ni el
+   schema. */
+.pruebas p{line-height:1.6}
