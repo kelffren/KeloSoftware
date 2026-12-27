@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261227-0029-multa",
+  "agent": "muse",
+  "branch": "seo/multa-estacionamiento-no-tuya",
+  "seq": 1,
+  "time": "2026-12-27T00:34:15.068592-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - multa de estacionamiento que no es tuya (disputa NYC)",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
