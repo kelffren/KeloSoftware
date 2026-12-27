@@ -1208,3 +1208,14 @@ h1{letter-spacing:-.01em}
    English; solo CSS, sin tocar el texto
    ni el schema. */
 .respuesta em{line-height:1.5}
+
+/* Pasada de diseno 110 (2026-12-27): la
+   traduccion dentro de cada burbuja de
+   dialogo (.burbuja p em) compone con
+   interlineado comodo 1.5, para que la
+   version en espanol se lea sin apretarse
+   cuando ocupa dos renglones en movil;
+   referencia: los dialogos bilingues de
+   BBC Learning English; solo CSS, sin
+   tocar el texto ni el schema. */
+.burbuja p em{line-height:1.5}
