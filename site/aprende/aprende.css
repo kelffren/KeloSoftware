@@ -1173,3 +1173,15 @@ h1{letter-spacing:-.01em}
    English; solo CSS, sin tocar el texto
    ni el schema. */
 .frase{scroll-margin-top:5.5rem}
+
+/* Pasada de diseno 107 (2026-12-26): el
+   texto de apertura de la seccion de
+   pruebas (.pruebas .intro) compone con
+   interlineado comodo 1.6, para que la
+   invitacion a jugar en dos o tres
+   renglones se lea sin apretarse antes
+   de las tarjetas de juego; referencia:
+   las secciones de practica de
+   SpanishDict; solo CSS, sin tocar el
+   texto ni el schema. */
+.pruebas .intro{line-height:1.6}
