@@ -1240,3 +1240,14 @@ ul.lecciones li{line-height:1.5}
    cursos de Babbel; solo CSS, sin tocar
    el texto ni el schema. */
 .eco-card h3{line-height:1.4}
+
+/* Pasada de diseno 113 (2026-12-27): el
+   titulo de la seccion de pruebas
+   (.pruebas h2) compone con interlineado
+   comodo 1.3, para que el titulo largo
+   de dos renglones de la prueba de 45
+   segundos se lea sin apretarse en
+   movil; referencia: los titulos de
+   seccion de practica de Duolingo; solo
+   CSS, sin tocar el texto ni el schema. */
+.pruebas h2{line-height:1.3}
