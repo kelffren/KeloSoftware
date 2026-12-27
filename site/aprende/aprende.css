@@ -1196,3 +1196,15 @@ h1{letter-spacing:-.01em}
    botones de practica de Busuu; solo CSS,
    sin tocar el texto ni el schema. */
 .acciones .btn{line-height:1.4}
+
+/* Pasada de diseno 109 (2026-12-27): la
+   frase clave dentro de la respuesta
+   directa (.respuesta em) compone con
+   interlineado comodo 1.5, para que la
+   frase en ingles que abre cada leccion
+   se lea sin apretarse cuando ocupa dos
+   renglones en movil; referencia: las
+   respuestas destacadas de BBC Learning
+   English; solo CSS, sin tocar el texto
+   ni el schema. */
+.respuesta em{line-height:1.5}

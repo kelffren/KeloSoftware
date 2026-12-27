@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261227-0329-montacargas",
+  "agent": "muse",
+  "branch": "seo/montacargas-sin-entrenamiento",
+  "seq": 1,
+  "time": "2026-12-27T03:33:40.818085-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral de seguridad - manejar un montacargas sin entrenamiento (OSHA 1910.178)",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
