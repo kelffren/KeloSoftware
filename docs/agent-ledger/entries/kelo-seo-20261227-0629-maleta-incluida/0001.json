@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261227-0629-maleta-incluida",
+  "agent": "muse",
+  "branch": "seo/maleta-ya-incluida",
+  "seq": 1,
+  "time": "2026-12-27T06:33:15.796427-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - aerolinea cobra maleta ya incluida en el boleto",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
