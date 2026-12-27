@@ -1185,3 +1185,14 @@ h1{letter-spacing:-.01em}
    SpanishDict; solo CSS, sin tocar el
    texto ni el schema. */
 .pruebas .intro{line-height:1.6}
+
+/* Pasada de diseno 108 (2026-12-27): los
+   botones de accion de cada tarjeta
+   (.acciones .btn, Escuchar y Copiar)
+   componen con interlineado comodo 1.4,
+   para que la etiqueta del boton se lea
+   sin apretarse junto a su icono en
+   pantallas estrechas; referencia: los
+   botones de practica de Busuu; solo CSS,
+   sin tocar el texto ni el schema. */
+.acciones .btn{line-height:1.4}
