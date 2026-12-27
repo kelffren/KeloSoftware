@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261227-1229-danos-casero",
+  "agent": "muse",
+  "branch": "seo/danos-casero-ya-estaban",
+  "seq": 1,
+  "time": "2026-12-27T12:32:27.947499-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - disputar cargos por danos que ya estaban en ingles",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
