@@ -1219,3 +1219,14 @@ h1{letter-spacing:-.01em}
    BBC Learning English; solo CSS, sin
    tocar el texto ni el schema. */
 .burbuja p em{line-height:1.5}
+
+/* Pasada de diseno 111 (2026-12-27): cada
+   tarjeta de la lista de lecciones
+   (ul.lecciones li) compone con
+   interlineado comodo 1.5, para que los
+   titulos largos de dos renglones del
+   hub se lean sin apretarse en movil;
+   referencia: las listas de lecciones
+   de BBC Learning English; solo CSS,
+   sin tocar el texto ni el schema. */
+ul.lecciones li{line-height:1.5}

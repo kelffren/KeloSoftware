@@ -1,0 +1,22 @@
+{
+  "task": "kelo-seo-20261227-0929-acoso-companero",
+  "agent": "muse",
+  "branch": "seo/acoso-companero-trabajo",
+  "seq": 2,
+  "time": "2026-12-27T09:33:02.723810-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion acoso de companero enlazada hub/blog/sitemap/llms/feed + diseno 111 (ul.lecciones li line-height 1.5)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-un-companero-de-trabajo-te-acosa/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}
