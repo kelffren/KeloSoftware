@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261227-1529-quimicos",
+  "agent": "muse",
+  "branch": "seo/quimicos-sin-entrenamiento",
+  "seq": 1,
+  "time": "2026-12-27T15:33:49.484474-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral de seguridad - pedir capacitacion para productos quimicos en ingles",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
