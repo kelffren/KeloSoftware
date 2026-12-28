@@ -1,0 +1,23 @@
+{
+  "task": "kelo-seo-20261228-1229-vuelo24h",
+  "agent": "muse",
+  "branch": "seo/cancelar-vuelo-24h",
+  "seq": 2,
+  "time": "2026-12-28T12:34:14.634896-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion vuelo 24h enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar curso-de-ingles + diseno 120 (eco-card padding 15px 16px)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-quieres-cancelar-un-vuelo-dentro-de-las-24-horas/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/curso-de-ingles/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8); pilares top 20 a 30d desde 27 dic"
+}
