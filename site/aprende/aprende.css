@@ -1262,3 +1262,13 @@ ul.lecciones li{line-height:1.5}
    solo CSS, sin tocar el texto ni el
    schema. */
 .pruebas p{line-height:1.6}
+
+/* Pasada de diseno 115 (2026-12-27): el
+   texto del pie de pagina (footer p)
+   compone con interlineado comodo 1.6,
+   para que el cierre de cada leccion se
+   lea sin apretarse en movil; referencia:
+   los textos de pie de BBC Learning
+   English; solo CSS, sin tocar el texto
+   ni el schema. */
+footer p{line-height:1.6}
