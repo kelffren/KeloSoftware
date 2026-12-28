@@ -28,7 +28,7 @@ import { EPISODES, THEMES, STEP_SCENE, KELFFREN, SCRIPT, LOCATIONS, shortWho, ac
 import { createKelffrenScene } from '../assets/kelffren-escena/scene-player.mjs';
 import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=madera7';
 import { installGanarMasVivo } from './ganar-mas-vivo.mjs?v=vivo-1';
-import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-3';
+import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-4';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
