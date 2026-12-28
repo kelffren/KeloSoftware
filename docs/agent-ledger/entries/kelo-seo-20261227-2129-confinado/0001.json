@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261227-2129-confinado",
+  "agent": "muse",
+  "branch": "seo/espacio-confinado-sin-permiso",
+  "seq": 1,
+  "time": "2026-12-27T21:32:34.810407-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral de seguridad - entrar a un espacio confinado sin permiso en ingles",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
