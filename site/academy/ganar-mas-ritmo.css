@@ -602,3 +602,10 @@ body:has(.gm30-player) #content{max-width:540px;margin:auto}
 .gm-challenge .gm-scene-cover{min-height:clamp(76px,14dvh,142px)}
 .gm-challenge .gm30-body .gm30-card{gap:8px}
 .gm-challenge .gm30-card .gm30-options .gm30-option{min-height:49px}
+
+/* Paso 2 previo a la lección (ganarMasLessonPaso2, ganar-mas-ui.mjs): su CTA final
+ * «Seguir la lección» quedaba medio tapado por la barra inferior de la app al llegar
+ * al final de la página. Se le da a la raíz de esa pantalla aire inferior de sobra
+ * (rueda de navegación ~74px + caption + safe-area) para que el botón suba entero
+ * por encima de la barra. Solo afecta a .gme-lesson (Paso 2); nada más se toca. */
+.gme-lesson{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
