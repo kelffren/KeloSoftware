@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261228-1829-oidos",
+  "agent": "muse",
+  "branch": "seo/proteccion-oidos",
+  "seq": 1,
+  "time": "2026-12-28T18:32:23.146954-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral de seguridad - trabajar sin proteccion para los oidos en ingles, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

@@ -1,0 +1,23 @@
+{
+  "task": "kelo-seo-20261228-1829-oidos",
+  "agent": "muse",
+  "branch": "seo/proteccion-oidos",
+  "seq": 2,
+  "time": "2026-12-28T18:32:23.146954-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion proteccion para los oidos enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar ingles-para-trabajar-en-usa + diseno 122 (traduccion de tarjeta .frase .es interlineado 1.55)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-piden-trabajar-sin-proteccion-para-los-oidos/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/ingles-para-trabajar-en-usa/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8); pilares top 20 a 30d desde 27 dic"
+}
