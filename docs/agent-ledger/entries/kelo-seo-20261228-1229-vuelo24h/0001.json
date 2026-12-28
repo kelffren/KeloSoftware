@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261228-1229-vuelo24h",
+  "agent": "muse",
+  "branch": "seo/cancelar-vuelo-24h",
+  "seq": 1,
+  "time": "2026-12-28T12:34:14.634896-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - cancelar un vuelo dentro de las 24 horas en ingles, enlazada al pilar curso-de-ingles",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
