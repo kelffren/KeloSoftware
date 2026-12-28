@@ -1340,3 +1340,15 @@ footer p{line-height:1.6}
    schema. */
 .dialogo .burbuja{padding:14px 16px}
 
+
+/* Pasada de diseno 122 (2026-12-28): la
+   traduccion al espanol de cada tarjeta
+   de frase (.frase .es) gana interlineado
+   comodo 1.55, para que la linea que el
+   lector compara con el ingles se lea
+   sin apretarse en movil; referencia:
+   las tarjetas bilingues de SpanishDict;
+   solo CSS, sin tocar el texto ni el
+   schema. */
+.frase .es{line-height:1.55}
+
