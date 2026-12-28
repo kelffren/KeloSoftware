@@ -199,9 +199,14 @@ export async function courseVoice(text, { lang = 'en', rate = 1, owner = 'phrase
       player ??= new win.Audio();
       const parent = host || win.document.body;
       if (player.parentElement !== parent) parent.append(player);
-      player.hidden = !host;
-      player.controls = !!host;
-      player.style.cssText = 'width:100%;max-width:100%;height:42px';
+      /* PRO v2 (fundador 2026-12-27): el audio de la lección NUNCA muestra el
+       * reproductor nativo gris del sistema, ni siquiera cuando un módulo pasa
+       * host: el elemento vive oculto y mandan los botones propios de KELO
+       * (Escuchar / Más lento / Oír explicación). La lógica de reproducción
+       * (onplaying/onended/fail) no cambia. */
+      player.hidden = true;
+      player.controls = false;
+      player.style.cssText = 'display:none';
       player.setAttribute('aria-label', 'Reproductor de la lección');
       player.src = new URL(path, import.meta.url).href;
       player.muted = false;
