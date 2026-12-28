@@ -1,0 +1,65 @@
+/* «Ganar Más PRO» (fundador 2026-12-27) — estructura de curso profesional sobre
+   la identidad KELO de siempre (mármol/crema, dorado, vino, azul marino, serif).
+   NO es la piel de Duolingo: es su DISCIPLINA de interfaz —
+   1) una sola cabecera fina, 2) cero reproductor nativo, 3) un botón principal
+   fijo abajo. Solo vive dentro del reproductor del día (.gm30-player). */
+
+/* ——— 1 · CABECERA ÚNICA ——— */
+.gm30-player .gm-pro-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+  padding:8px 10px;margin:0 -2px 2px;border-radius:0 0 18px 18px;
+  background:rgba(246,242,233,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(184,145,47,.35);border-top:0;box-shadow:0 6px 18px rgba(60,45,10,.08)}
+.gm30-player .gm-pro-head .gm-livebar{flex:1 1 auto;height:12px;margin:0;border-radius:99px;
+  background:#e9e0cb;border:1px solid rgba(184,145,47,.45);overflow:hidden}
+.gm30-player .gm-pro-head .gm-livebar-fill{transition:width .7s cubic-bezier(.25,1,.35,1)}
+.gm30-player .gm-pro-head .gm-livebar-kf{display:none}
+.gm30-player .gm30-sound{flex:0 0 auto;width:42px;height:42px;min-height:42px;border-radius:50%;
+  border:1px solid rgba(184,145,47,.55);background:#fffdf6;color:#8a6d1f;font-size:19px;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:transform .18s cubic-bezier(.2,1.6,.4,1),opacity .2s}
+.gm30-player .gm30-sound:active{transform:scale(.9)}
+.gm30-player .gm30-sound.is-off{opacity:.42}
+/* Línea de contexto: paso, día, reloj y XP — pequeña y muda, no es otra cabecera. */
+.gm30-player .gm-pro-caption{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin:2px 4px 8px;font-size:12px;color:#7a6f57}
+.gm30-player .gm-pro-caption .gm-livebar-label{font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8a6d1f}
+.gm30-player .gm-pro-caption .gm30-chip{background:none;border:0;padding:0;color:#7a6f57;font-size:12px}
+.gm30-player .gm-pro-caption .gm30-clock{margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* ——— 2 · SIN REPRODUCTOR NATIVO ———
+   Ningún <audio> del reproductor se ve jamás: ni el de la voz del curso
+   (ganar-mas-audio lo crea oculto) ni el de «escúchate» tu grabación.
+   Mandan los botones propios: Escuchar / Más lento / Oír explicación. */
+.gm30-player audio{display:none!important}
+
+/* ——— 3 · BARRA DE ACCIÓN FIJA ———
+   Espejo del .gm30-cta del paso (ganar-mas-player.mjs, syncProBar): el botón
+   original queda oculto en el flujo y esta barra, siempre visible sin scroll,
+   lo pulsa por él. */
+.gm30-player .gm-pro-inbar{display:none!important}
+.gm30-player .gm-pro-bar{position:sticky;bottom:0;z-index:30;margin:10px -2px 0;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(246,242,233,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-top:1px solid rgba(184,145,47,.4);box-shadow:0 -8px 22px rgba(60,45,10,.10)}
+.gm30-player .gm-pro-bar[hidden]{display:none}
+.gm30-player .gm-pro-cta{width:100%;min-height:56px;border-radius:16px;border:1px solid #b8912f;
+  background:linear-gradient(180deg,#263a63,#17263f);color:#f3d98b;
+  font-size:17px;font-weight:800;letter-spacing:.01em;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;
+  box-shadow:0 6px 16px rgba(23,38,63,.28),inset 0 1px 0 rgba(243,217,139,.25);
+  transition:transform .22s cubic-bezier(.2,1.6,.4,1),opacity .2s}
+.gm30-player .gm-pro-cta:active:not(:disabled){transform:scale(.965)}
+.gm30-player .gm-pro-cta:disabled{opacity:.45;cursor:default;box-shadow:none}
+
+/* ——— 4 · QUE LA TAREA QUEPA (apriete conservador de aire vertical) ——— */
+.gm30-player .gm30-body{padding-bottom:10px}
+.gm30-player .gm30-card{gap:12px;padding:19px 17px 17px}
+.gm30-player .gm-mentor-band{min-height:100px}
+.gm30-player .gm-stage{margin-top:4px}
+
+@media (prefers-reduced-motion: reduce){
+  .gm30-player .gm-pro-head .gm-livebar-fill,
+  .gm30-player .gm30-sound,
+  .gm30-player .gm-pro-cta{transition:none}
+  .gm30-player .gm-pro-cta:active:not(:disabled){transform:none}
+}

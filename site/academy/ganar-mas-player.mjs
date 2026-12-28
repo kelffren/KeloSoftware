@@ -81,7 +81,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     stream?.getTracks?.().forEach(t => t.stop()); stream = null;
   };
   let vivoDispose = null;
-  const dispose = () => { disposed = true; stopCourseVoice(); timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { vivoDispose?.(); } catch {} try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
+  let proObserver = null; // PRO v2: observador de la barra de acción fija (se desconecta al salir)
+  const dispose = () => { disposed = true; stopCourseVoice(); timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { proObserver?.disconnect(); } catch {} try { vivoDispose?.(); } catch {} try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
   const every = (fn, ms) => { const t = setInterval(fn, ms); timers.add(t); return t; };
 
   const root = el('div', undefined, 'gm30-player');
@@ -99,15 +100,19 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   root.setAttribute('aria-label', (isReview ? 'Repaso del día ' : 'Día ') + d.n + ': ' + d.title);
   box.append(root);
 
-  /* Cabecera: volver, día X de 30, reloj de sesión y XP. Siempre visible = presión amable y constante. */
-  const head = el('header', undefined, 'gm30-head');
+  /* PRO v2 (fundador 2026-12-27): UNA sola cabecera fina dentro de la lección —
+   * ← volver · UNA barra de progreso que se llena · ♪ sonido. La fila de pastillas
+   * de pasos y la fila de logo desaparecen; «Día · Paso X de Y · reloj · XP» baja a
+   * una línea de contexto pequeña y muda bajo la cabecera (gm-pro-caption). */
+  const head = el('header', undefined, 'gm30-head gm-pro-head');
   const backB = btn(undefined, () => { dispose(); onExit?.(); }, 'gm30-back');
   backB.append(icon('previous', 16), el('span', 'Ruta'));
   const dayChip = el('span', 'Día ' + d.n + ' de 30', 'gm30-chip');
   const clock = el('span', '00:00', 'gm30-clock'); clock.setAttribute('aria-label', 'Tiempo de la sesión');
   const xpChip = el('span', (plan.xp || 0) + ' XP', 'gm30-chip gm30-xp');
-  head.append(backB, dayChip, clock, xpChip);
-  const stepsBar = el('div', undefined, 'gm30-steps'); stepsBar.setAttribute('aria-hidden', 'true');
+  const soundBtn = btn(undefined, () => toggleSound(), 'gm30-sound');
+  soundBtn.append(el('span', '♪'));
+  soundBtn.setAttribute('aria-label', 'Ambiente y efectos de la escena');
   /* mejora 4/50 enganche: «solo unos minutos» con barra dorada que se llena en vivo con tu avance */
   const liveBar = el('div', undefined, 'gm-livebar'); liveBar.setAttribute('role', 'progressbar');
   liveBar.setAttribute('aria-label', 'Tu avance en la lección de hoy');
@@ -115,10 +120,13 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const liveLabel = el('span', 'Solo unos minutos y sales hablando', 'gm-livebar-label');
   /* mejora 12/50 enganche: Kelffren avanza sobre la barra de progreso, paso a paso contigo */
   const liveKf = el('img', undefined, 'gm-livebar-kf'); liveKf.src = KELFFREN.saludo; liveKf.alt = ''; liveKf.setAttribute('aria-hidden', 'true');
-  liveBar.append(liveFill, liveLabel, liveKf);
+  liveBar.append(liveFill, liveKf);
+  head.append(backB, liveBar, soundBtn);
+  const proCaption = el('div', undefined, 'gm-pro-caption');
+  proCaption.append(liveLabel, dayChip, clock, xpChip);
   /* mejora 11/50 enganche: combo de aciertos seguidos con multiplicador XP visible (solo pantalla, no toca progreso guardado) */
   const comboChip = el('div', '', 'gm-combo'); comboChip.hidden = true; comboChip.setAttribute('aria-live', 'polite');
-  root.append(head, stepsBar, liveBar, comboChip);
+  root.append(head, proCaption, comboChip);
   /* mejora 49/50 enganche: vibración corta al acertar y al completar, donde el teléfono lo permita;
    * el pulso dorado se ve igual en teléfonos sin vibración (nada se promete que no exista) */
   const buzzChip = el('div', '✦ Pulso de acierto', 'gm-buzz'); buzzChip.hidden = true;
@@ -261,6 +269,29 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* WOW 4/100 escena viva: campanita grabada al entrar en la tienda o el deli */
   if (['tienda', 'deli'].includes(loc0.ambience)) { if (mode !== 'resume') sfx('gem'); const bell = el('span', '🔔', 'gm-door-bell'); bell.setAttribute('aria-hidden', 'true'); frame.append(bell); later(() => bell.remove(), 2600); }
   const body = el('div', undefined, 'gm30-body'); root.append(body);
+  /* PRO v2 (fundador 2026-12-27): BARRA DE ACCIÓN FIJA inferior. No inventa lógica
+   * nueva: es el espejo del botón principal (.gm30-cta) que cada paso ya crea con
+   * su handler de avance (cta() → stepListen/stepDeconstruct/stepExam/completeDay…).
+   * La barra copia su texto, lo oculta en el flujo y al tocarla hace click() sobre
+   * el botón original: manda el handler de siempre, con su sfx y su tick VIVO.
+   * Si el paso no tiene CTA (grabar voz, elegir opción…), la barra se oculta. */
+  const proBar = el('div', undefined, 'gm-pro-bar'); proBar.hidden = true;
+  const proBtn = btn(undefined, () => { const t = proBar._target; if (t && t.isConnected && !t.disabled) t.click(); }, 'gm-pro-cta');
+  proBar.append(proBtn);
+  root.append(proBar);
+  const syncProBar = () => {
+    if (disposed) return;
+    const target = body.querySelector('.gm30-cta:not(.gm30-rec)');
+    if (proBar._target && proBar._target !== target) proBar._target.classList.remove('gm-pro-inbar');
+    proBar._target = target || null;
+    if (!target) { proBar.hidden = true; return; }
+    target.classList.add('gm-pro-inbar');
+    proBtn.textContent = (target.textContent || 'Continuar').trim().replace(/\s+/g, ' ') || 'Continuar';
+    proBtn.disabled = !!target.disabled;
+    proBar.hidden = false;
+  };
+  proObserver = new MutationObserver(() => syncProBar());
+  proObserver.observe(body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled'] });
   /* Cámara, reacción de Kelffren y háptica suave: el lenguaje de la serie. */
   const CAMERAS = ['open', 'scene', 'freeze', 'freeze', 'soft', 'turn', 'practice', 'decide', 'exam', 'credits'];
   function setCamera(cam, speaker = 'none') {
@@ -417,7 +448,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
    * y con mute visible persistente. Nunca compite con las voces de la escena. */
   let amb = null, soundOn = true;
   try { soundOn = storage.getItem('kelo-ganar-mas-cine-sound') !== 'off'; } catch {}
-  function paintMute() { muteBtn.textContent = '♪'; muteBtn.classList.toggle('is-off', !soundOn); muteBtn.setAttribute('aria-pressed', String(soundOn)); muteBtn.title = soundOn ? 'Silenciar ambiente y efectos' : 'Activar ambiente y efectos'; }
+  function paintMute() { muteBtn.textContent = '♪'; muteBtn.classList.toggle('is-off', !soundOn); muteBtn.setAttribute('aria-pressed', String(soundOn)); muteBtn.title = soundOn ? 'Silenciar ambiente y efectos' : 'Activar ambiente y efectos';
+    soundBtn.classList.toggle('is-off', !soundOn); soundBtn.setAttribute('aria-pressed', String(soundOn)); }
   function toggleSound() {
     soundOn = !soundOn; setEffects(soundOn); paintMute();
     try { storage.setItem('kelo-ganar-mas-cine-sound', soundOn ? 'on' : 'off'); } catch {}
@@ -502,10 +534,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     liveBar.setAttribute('aria-valuenow', String(pct)); liveBar.setAttribute('aria-valuemin', '0'); liveBar.setAttribute('aria-valuemax', '100');
     liveLabel.textContent = active >= STEP_NAMES.length - 1 ? 'Episodio completo. Lo lograste.'
       : STEP_NAMES[active] + ' · Paso ' + (active + 1) + ' de ' + STEP_NAMES.length;
-    stepsBar.replaceChildren(...STEP_NAMES.map((name, i) => {
-      const s = el('span', name, 'gm30-step' + (i < active ? ' done' : i === active ? ' now' : '')); if (i === active) s.setAttribute('aria-current', 'step');
-      return s;
-    }));
+    /* PRO v2: ya no hay fila de pastillas de pasos; la única señal de avance es la
+     * barra de la cabecera (liveFill, arriba) y esta línea de contexto. */
   }
   const ep = EPISODES[d.n], theme = THEMES[ep.theme];
   /* Arreglo de voces mezcladas (2026-12-17): cada frase suena con la voz de quien la dice
@@ -1572,7 +1602,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         cmp.append(hearNative);
         result.append(cmp);
       } catch {}
-      if (url) { const a = el('audio'); a.controls = true; a.src = url; a.className = 'gm30-audio'; result.append(el('p', 'Escúchate (solo existe en tu equipo):', 'gm30-mini'), a); }
+      if (url) { const a = el('audio'); a.src = url; a.className = 'gm30-audio'; result.append(el('p', 'Escúchate (solo existe en tu equipo):', 'gm30-mini'), a); }
       /* mejora 26/50 enganche: guardar tu mejor toma para la pantalla final */
       if (url && res.validVoice && (!bestTake || pct > bestTake.score)) bestTake = { url, score: pct, phrase: target };
       const dayRec = { ...prev, voiceTries: attempts };
@@ -1788,7 +1818,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       if (bestTake) {
         best.append(el('p', '🏆 Tu mejor frase de hoy · ' + bestTake.score + '/100', 'gm-best-title'),
           el('strong', '«' + bestTake.phrase + '»', 'gm-best-phrase'));
-        const a = el('audio'); a.controls = true; a.src = bestTake.url; a.className = 'gm30-audio gm-best-audio';
+        const a = el('audio'); a.src = bestTake.url; a.className = 'gm30-audio gm-best-audio';
         best.append(a);
         const shareBtn = btn(undefined, async () => {
           const txt = 'Hoy dije en inglés: «' + bestTake.phrase + '» (' + bestTake.score + '/100) · Día ' + d.n + ' de Inglés para Ganar Más · @keloacademy';
@@ -1976,7 +2006,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         cell.append(set, el('span', 'DÍA ' + n, 'gm-weekfilm-day'), el('strong', e.title, 'gm-weekfilm-name'));
         strip.append(cell); }
       box.append(strip);
-      if (bestTake) { const a = el('audio'); a.controls = true; a.src = bestTake.url; a.className = 'gm30-audio gm-weekfilm-voice';
+      if (bestTake) { const a = el('audio'); a.src = bestTake.url; a.className = 'gm30-audio gm-weekfilm-voice';
         box.append(el('p', '🎙️ Y esta es tu voz sobre el montaje: «' + bestTake.phrase + '»', 'gm-weekfilm-txt'), a); }
       else box.append(el('p', '🎙️ La próxima semana tu voz grabada suena sobre este montaje.', 'gm-weekfilm-txt'));
       card.append(box);
