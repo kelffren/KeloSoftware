@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261228-0029-estafa-empleo",
+  "agent": "muse",
+  "branch": "seo/oferta-trabajo-estafa",
+  "seq": 1,
+  "time": "2026-12-28T00:32:29.308834-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - oferta de trabajo que parece estafa en ingles, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

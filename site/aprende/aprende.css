@@ -1272,3 +1272,14 @@ ul.lecciones li{line-height:1.5}
    English; solo CSS, sin tocar el texto
    ni el schema. */
 footer p{line-height:1.6}
+
+/* Pasada de diseno 116 (2026-12-28): la
+   rejilla de tarjetas del ecosistema
+   (.eco-grid) gana aire entre tarjetas
+   (gap 10px a 12px), para que cada destino
+   de KELO se lea como tarjeta propia en
+   movil; referencia: las rejillas de
+   tarjetas de Babbel; solo CSS, sin tocar
+   el texto ni el schema. */
+.eco-grid{gap:12px}
+
