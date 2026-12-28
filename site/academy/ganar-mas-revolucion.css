@@ -5,9 +5,17 @@
  * oscura. Nada de tarjetas ni mármol dentro de la lección. Compañero de
  * ganar-mas-revolucion.mjs; respeta prefers-reduced-motion. */
 
+/* Candado mientras la lección vive: ni html ni body ruedan detrás de la raíz fija. */
+html.gmr-lock, body.gmr-lock { overflow: hidden !important; }
+
+/* La raíz es un PORTAL en document.body (la monta ganar-mas-revolucion.mjs): fixed al
+ * viewport con el z-index más alto de la app para tapar TODO el chrome (barras de
+ * estudio, header, dock de navegación) y columna flex: top / stage / dock siempre
+ * dentro de los 100dvh, sin nada bajo el pliegue. */
 .gmr-root {
-  position: fixed; inset: 0; z-index: 1200;
+  position: fixed; inset: 0; z-index: 2147483000;
   height: 100dvh; overflow: hidden;
+  display: flex; flex-direction: column;
   background: #0b0e14; color: #fff;
   font-family: inherit;
   --gmr-gold: #e8c766;
@@ -36,9 +44,9 @@
 }
 @keyframes gmr-flash { from { opacity: 1; } to { opacity: 0; } }
 
-/* ——— Chrome mínimo: segmentos + ✕ ——— */
+/* ——— Chrome mínimo: segmentos + ✕ (hijo flex de altura fija) ——— */
 .gmr-top {
-  position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+  position: relative; z-index: 5; flex: none;
   display: flex; align-items: center; gap: 12px;
   padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
 }
@@ -56,13 +64,17 @@
 }
 .gmr-exit:active { transform: scale(.9); }
 
-/* ——— Texto de escena ——— */
+/* ——— Texto de escena: el hijo flex que sobra; el contenido se ancla abajo (como
+ * subtítulos de cine) y NUNCA empuja al dock fuera de pantalla ——— */
 .gmr-stage {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
-  padding: 0 22px calc(118px + env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; gap: 10px;
-  max-height: 100%; overflow: hidden;
+  position: relative; z-index: 4;
+  flex: 1 1 auto; min-height: 0;
+  padding: 0 22px 12px;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
+  overflow: hidden;
 }
+/* Solo el CIERRE puede rodar por dentro (lista de 5 frases); el dock queda fijo. */
+.gmr-stage.is-scroll { overflow-y: auto; justify-content: flex-start; }
 .gmr-kicker {
   margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .18em;
   color: var(--gmr-gold); text-transform: uppercase;
@@ -81,9 +93,10 @@
 .gmr-en.is-wait, .gmr-es.is-wait { opacity: 0; }
 .gmr-es { margin: 8px 0 0; font-size: 17px; color: rgba(255,255,255,.82); text-shadow: 0 1px 10px rgba(0,0,0,.8); transition: opacity .3s ease; }
 
-/* ——— Zona de acción fija abajo ——— */
+/* ——— Zona de acción: hijo flex fijo al final de la columna (nunca absoluto,
+ * nunca bajo el pliegue; la safe-area vive aquí) ——— */
 .gmr-dock {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+  position: relative; z-index: 6; flex: none;
   display: flex; flex-direction: column; gap: 10px;
   padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
 }
@@ -132,6 +145,31 @@
 .gmr-earned-row:active { transform: scale(.98); }
 .gmr-earned-en { font-size: 16.5px; font-weight: 800; }
 .gmr-earned-es { font-size: 13.5px; color: rgba(255,255,255,.75); }
+
+/* ——— Pantallas bajas: el texto se encoge, la acción jamás se va ——— */
+@media (max-height: 720px) {
+  .gmr-stage { gap: 8px; }
+  .gmr-hook { font-size: 15.5px; line-height: 1.38; }
+  .gmr-question { font-size: 24px; }
+  .gmr-en { font-size: clamp(26px, 7.6vw, 36px); }
+  .gmr-es { font-size: 15.5px; }
+  .gmr-done-title { font-size: 34px; }
+  .gmr-option { min-height: 50px; padding: 11px 16px; font-size: 17px; }
+  .gmr-big { min-height: 54px; }
+}
+@media (max-height: 600px) {
+  .gmr-stage { gap: 6px; padding-bottom: 8px; }
+  .gmr-hook { font-size: 14px; line-height: 1.32; }
+  .gmr-teacher { font-size: 12.5px; }
+  .gmr-question { font-size: 21px; }
+  .gmr-en { font-size: clamp(23px, 7vw, 31px); }
+  .gmr-es { font-size: 14px; margin-top: 5px; }
+  .gmr-done-title { font-size: 29px; }
+  .gmr-option { min-height: 46px; padding: 9px 14px; font-size: 16px; }
+  .gmr-options { gap: 8px; }
+  .gmr-big { min-height: 50px; font-size: 17px; }
+  .gmr-dock { padding-top: 8px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .gmr-bg.is-kenburns .gmr-bg-img { animation: none; }

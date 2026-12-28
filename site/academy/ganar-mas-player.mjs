@@ -28,7 +28,7 @@ import { EPISODES, THEMES, STEP_SCENE, KELFFREN, SCRIPT, LOCATIONS, shortWho, ac
 import { createKelffrenScene } from '../assets/kelffren-escena/scene-player.mjs';
 import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=madera7';
 import { installGanarMasVivo } from './ganar-mas-vivo.mjs?v=vivo-1';
-import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-1';
+import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-2';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -38,6 +38,29 @@ function shuffledIdx(len) {
 }
 
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/* ——— BANDERA REVOLUCIÓN (fundador 2026-12-27) ———
+ * La lección-cine (ganar-mas-revolucion.mjs) SOLO se activa con bandera; sin ella el
+ * reproductor es EXACTAMENTE el clásico PRO de siempre (cero cambios en esa ruta).
+ * Encender: abrir la academia con ?gm=revolucion (queda guardado en localStorage
+ * 'kelo-gm-revolucion'='1' y la navegación interna lo conserva) o poner la clave a
+ * mano. Apagar: ?gm=clasico (guarda '0') o borrar la clave. Para convertir la
+ * Revolución en la experiencia por defecto basta poner REVOLUCION_DEFAULT = true. */
+const REVOLUCION_DEFAULT = false;
+const REVOLUCION_KEY = 'kelo-gm-revolucion';
+try { // la query se lee UNA vez al cargar el módulo y se persiste para la sesión interna
+  const gm = new URLSearchParams(globalThis.location?.search || '').get('gm');
+  if (gm === 'revolucion') globalThis.localStorage?.setItem(REVOLUCION_KEY, '1');
+  else if (gm === 'clasico') globalThis.localStorage?.setItem(REVOLUCION_KEY, '0');
+} catch {}
+function revolucionOn(storage) {
+  try {
+    const v = storage?.getItem?.(REVOLUCION_KEY) ?? globalThis.localStorage?.getItem(REVOLUCION_KEY);
+    if (v === '1') return true;
+    if (v === '0') return false;
+  } catch {}
+  return REVOLUCION_DEFAULT;
+}
 
 export function speakPhrase(text, rate = 1, automatic = false, speaker) {
   return courseVoice(text, { rate, automatic, speaker });
@@ -52,12 +75,13 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const isReview = mode === 'review';
   /* REVOLUCIÓN (fundador 2026-12-27, «dale ejecuta» tras aprobar la muestra): la lección
    * de un día se vive como cine vertical a pantalla completa (profesor → situación →
-   * elige → sigue) en ganar-mas-revolucion.mjs. El flujo clásico de pasos queda SOLO
-   * para el repaso SRS (mode 'review'), que es otra experiencia (escuchar la frase clave
-   * y repetirla en voz alta). La finalización del día en el flujo nuevo escribe el plan
+   * elige → sigue) en ganar-mas-revolucion.mjs — SOLO con la bandera encendida
+   * (?gm=revolucion / localStorage kelo-gm-revolucion='1'; ver REVOLUCION_DEFAULT).
+   * Sin bandera, y siempre en el repaso SRS (mode 'review'), corre el flujo clásico
+   * de pasos sin tocar. La finalización del día en el flujo nuevo escribe el plan
    * con los mismos helpers y la misma clave de siempre: nadie pierde progreso. El
    * dispose devuelto es el del módulo nuevo (para voz, temporizadores y capa VIVO). */
-  if (!isReview) return mountRevolucion(box, { day: d, storage, onExit, onDone, onNext });
+  if (!isReview && revolucionOn(storage)) return mountRevolucion(box, { day: d, storage, onExit, onDone, onNext });
   /* Reanudar donde ibas (ciclo 11): clave separada, nunca toca PLAN_KEY ni el progreso.
    * Salir a mitad y volver ya no reinicia la lección; se limpia al completar el día. */
   const RESUME_KEY = 'kelo-ganar-mas-resume-v1';

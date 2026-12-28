@@ -14,8 +14,10 @@
 //      de progreso de siempre.
 // Entradas: mountRevolucion(box, { day, storage, onExit, onDone, onNext }) — day YA viene
 // personalizado por ganar-mas-player.mjs (personalizeDay); storage es el mismo storage del
-// plan (localStorage de la app). Salida: función dispose() que para la voz, limpia
-// temporizadores, retira la capa VIVO y quita la pantalla.
+// plan (localStorage de la app). La raíz se monta como PORTAL en document.body (nunca
+// dentro de box): así ningún ancestro con transform/filter puede confinar su
+// position:fixed ni su z-index frente al chrome de la app. Salida: función dispose() que
+// para la voz, limpia temporizadores, retira la capa VIVO y quita la pantalla del body.
 // Progreso: el cierre escribe con los MISMOS helpers y la MISMA clave de siempre
 // (readPlan/writePlan/srsCardsFor de ganar-mas-days.mjs, PLAN_KEY): día hecho, XP solo la
 // primera vez, tarjetas SRS +1/+3/+7/+14 sin duplicar, actividad de ruta y limpieza de la
@@ -76,11 +78,13 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
   const stage = h('div', 'gmr-stage');
   const dock = h('div', 'gmr-dock');
   root.append(bgA, bgB, shade, top, stage, dock);
-  box.append(root);
+  document.body.append(root); // PORTAL: la raíz vive en body, fuera de cualquier ancestro confinante
   wireCourseButtons(root);
   vivoDispose = installGanarMasVivo(root); // tick háptico en cada toque, como en el clásico
   const prevOverflow = document.body.style.overflow;
   document.body.style.overflow = 'hidden'; // la lección es una sola pantalla: nada rueda detrás
+  document.documentElement.classList.add('gmr-lock'); // candado html+body (CSS): sin scroll tras la lección
+  document.body.classList.add('gmr-lock');
 
   function dispose() {
     if (disposed) return; disposed = true;
@@ -89,6 +93,8 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
     try { phraseAudio?.pause(); } catch {} phraseAudio = null;
     try { vivoDispose?.(); } catch {}
     document.body.style.overflow = prevOverflow;
+    document.documentElement.classList.remove('gmr-lock');
+    document.body.classList.remove('gmr-lock');
     root.remove();
   }
   exitBtn.addEventListener('click', () => { dispose(); onExit?.(); });
@@ -176,7 +182,7 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
     b.addEventListener('click', onClick);
     return b;
   }
-  function clearStage() { stage.replaceChildren(); dock.replaceChildren(); }
+  function clearStage() { stage.replaceChildren(); dock.replaceChildren(); stage.classList.remove('is-scroll'); }
 
   /* ——— Momento 1 · PRESENTA ——— */
   function presenta(i) {
@@ -293,6 +299,7 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
 
   function cierre() {
     clearStage();
+    stage.classList.add('is-scroll'); // las 5 frases pueden rodar DENTRO del stage; el botón del dock no se mueve
     root.classList.remove('is-choosing');
     setScene(sceneImg(d.n));
     paintSegs(phrases.length);
