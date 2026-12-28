@@ -1294,3 +1294,15 @@ footer p{line-height:1.6}
    texto ni el schema. */
 .dialogo{gap:14px}
 
+
+/* Pasada de diseno 118 (2026-12-28): la
+   etiqueta de quien habla en el dialogo
+   (.burbuja .quien) gana un poco mas de
+   aire bajo el nombre (5px a 7px), para
+   que cada turno se lea con el nombre
+   claro antes de la frase en movil;
+   referencia: las etiquetas de hablante
+   de los dialogos de Busuu; solo CSS,
+   sin tocar el texto ni el schema. */
+.dialogo .burbuja .quien{margin-bottom:7px}
+
