@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261227-2210-pilares",
+  "agent": "muse",
+  "branch": "seo/pilares-nicho-generico",
+  "seq": 1,
+  "time": "2026-12-27T22:23:47.744573-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO orden fundador 27 dic 22:00 ET: prender pisos 2 (nicho) y 3 (generico) + frente motores IA",
+  "changes": [],
+  "tests": [],
+  "next": "Crear 4 pilares, enlazado en escalera desde la cola larga, llms y hub"
+}
