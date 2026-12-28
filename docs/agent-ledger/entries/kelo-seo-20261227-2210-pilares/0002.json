@@ -1,0 +1,25 @@
+{
+  "task": "kelo-seo-20261227-2210-pilares",
+  "agent": "muse",
+  "branch": "seo/pilares-nicho-generico",
+  "seq": 2,
+  "time": "2026-12-27T22:23:47.744573-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "4 pilares nuevos (ingles-para-latinos, ingles-para-trabajar-en-usa, aprender-ingles, curso-de-ingles) con respuesta directa + FAQ/schema; hub y blog con seccion de guias; llms.txt con seccion Guías pilar; sitemap 221; feed con 4 items; 196 paginas de cola larga/pilares con 370 enlaces internos nuevos hacia los pilares",
+  "changes": [
+    "site/aprende/ingles-para-latinos/",
+    "site/aprende/ingles-para-trabajar-en-usa/",
+    "site/aprende/aprender-ingles/",
+    "site/aprende/curso-de-ingles/",
+    "hub/blog/sitemap/llms/feed",
+    "196 paginas enlazadas"
+  ],
+  "tests": [
+    "JSON-LD valido en los 4 pilares",
+    "FAQPage schema en los 4",
+    "respuesta directa en primeras lineas",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200 + sitemap 221; medir posiciones pisos 2-3 e IA en corridas de 3 h; indexacion 14 d"
+}
