@@ -29,6 +29,12 @@
 // medir la duración del clip y sincronizar el encendido de palabras; si falla, se estima).
 // Háptica/sonido de toque: se instalan las capas de la casa sobre la raíz (installGanarMasVivo
 // + wireCourseButtons), igual que en el reproductor clásico.
+// Ronda 2 (tras el click-through real del fundador con la bandera): la frase de PRESENTA
+// se VE desde el inicio «por revelar» (blur) con pista «Escúchala primero»; las palabras
+// encendidas van en dorado con escala y una línea dorada se llena con la duración del
+// clip; tras la primera escucha aparece «Más lento 🐢» (rate 0,7); en SITUACIÓN la frase
+// se toca para oírla otra vez; opciones y frases ganadas entran en cascada; el segmento
+// de progreso se llena con resorte y el cierre lleva insignia dorada «✓ Día completado».
 import { courseVoice, stopCourseVoice, clipFor, sfx, wireCourseButtons, warmEffects } from './ganar-mas-audio.mjs?v=madera7';
 import { DAYS, readPlan, writePlan, srsCardsFor, recordRouteActivity } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { installGanarMasVivo } from './ganar-mas-vivo.mjs?v=vivo-1';
@@ -72,7 +78,7 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
   const shade = h('div', 'gmr-shade');
   const top = h('header', 'gmr-top');
   const segs = h('div', 'gmr-segs'); segs.setAttribute('role', 'progressbar'); segs.setAttribute('aria-label', 'Frases ganadas del día');
-  const segNodes = phrases.map(() => { const s = h('span', 'gmr-seg'); segs.append(s); return s; });
+  const segNodes = phrases.map(() => { const s = h('span', 'gmr-seg'); s.append(h('i', 'gmr-seg-fill')); segs.append(s); return s; });
   const exitBtn = h('button', 'gmr-exit', '✕'); exitBtn.type = 'button'; exitBtn.setAttribute('aria-label', 'Salir de la lección');
   top.append(segs, exitBtn);
   const stage = h('div', 'gmr-stage');
@@ -138,29 +144,48 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
     });
   }
 
-  /** Suena la frase con la voz del curso y enciende sus palabras una a una.
+  /** Suena la frase con la voz del curso y enciende sus palabras una a una (dorado +
+   *  escala, imposibles de no ver) mientras la línea dorada bajo la frase se llena
+   *  con la duración real del clip. `rate` < 1 = repetición lenta («Más lento»): la
+   *  duración efectiva se estira en la misma proporción para que luz y línea sigan
+   *  casadas con la voz. `progFill` es el relleno de esa línea (opcional).
    *  Devuelve una promesa que se resuelve al terminar de sonar (o al fallar la voz). */
-  async function playPhrase(en, wordNodes) {
+  async function playPhrase(en, wordNodes, progFill = null, rate = 1) {
     stopCourseVoice();
+    if (progFill) { progFill.style.transition = 'none'; progFill.style.width = '0%'; }
     const dur = await phraseDuration(en);
     if (disposed) return false;
+    const effDur = dur / (rate > 0 ? rate : 1);
     let lit = false;
     const ok = await courseVoice(en, {
       owner: 'revolucion',
+      rate,
       onPlaying: (playing) => {
-        if (!playing || lit || disposed || !wordNodes?.length) return;
+        if (!playing || lit || disposed) return;
         lit = true;
-        const step = (dur * 1000) / wordNodes.length;
+        if (progFill) { // la línea arranca con la voz: reset sin transición y llenado lineal
+          progFill.style.transition = 'none'; progFill.style.width = '0%';
+          void progFill.offsetWidth;
+          progFill.style.transition = 'width ' + effDur + 's linear';
+          progFill.style.width = '100%';
+        }
+        if (!wordNodes?.length) return;
+        const step = (effDur * 1000) / wordNodes.length;
         wordNodes.forEach((w, i) => later(() => w.classList.add('is-lit'), Math.round(i * step * 0.92)));
-        later(() => wordNodes.forEach(w => w.classList.add('is-lit')), Math.round(dur * 1000));
+        later(() => wordNodes.forEach(w => w.classList.add('is-lit')), Math.round(effDur * 1000));
       },
     });
     wordNodes?.forEach(w => w.classList.add('is-lit'));
+    if (progFill) { progFill.style.transition = 'width .3s ease'; progFill.style.width = '100%'; }
     return ok;
   }
 
-  /** Bloque de frase grande: EN palabra por palabra + ES debajo. Devuelve los nodos de palabra. */
-  function phraseBlock(en, es, { hidden = false } = {}) {
+  /** Bloque de frase grande: EN palabra por palabra + ES debajo + línea dorada de
+   *  progreso del audio. Con `wait: true` la frase SE VE desde el primer instante
+   *  pero «por revelar»: EN difuminada (blur + opacity) y ES como «…», para que el
+   *  alumno sepa que hay una frase esperando antes de oírla; `_reveal()` la destapa.
+   *  Devuelve los nodos de palabra y el relleno de la línea (`_prog`). */
+  function phraseBlock(en, es, { wait = false } = {}) {
     const wrap = h('div', 'gmr-phrase');
     const enNode = h('p', 'gmr-en');
     const words = en.split(/\s+/).filter(Boolean).map(w => {
@@ -169,10 +194,18 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
       return s;
     });
     const esNode = h('p', 'gmr-es', es);
-    if (hidden) { enNode.classList.add('is-wait'); esNode.classList.add('is-wait'); }
-    wrap.append(enNode, esNode);
+    const prog = h('div', 'gmr-prog'); const progFill = h('i', 'gmr-prog-fill'); prog.append(progFill);
+    if (wait) {
+      enNode.classList.add('is-waiting');
+      esNode.dataset.full = es; esNode.textContent = '…'; esNode.classList.add('is-waiting');
+    }
+    wrap.append(enNode, prog, esNode);
     wrap._words = words;
-    wrap._reveal = () => { enNode.classList.remove('is-wait'); esNode.classList.remove('is-wait'); };
+    wrap._prog = progFill;
+    wrap._reveal = () => {
+      enNode.classList.remove('is-waiting');
+      if (esNode.classList.contains('is-waiting')) { esNode.textContent = esNode.dataset.full || es; esNode.classList.remove('is-waiting'); }
+    };
     return wrap;
   }
 
@@ -195,17 +228,26 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
       h('p', 'gmr-hook', i === 0 ? d.hook : 'Seguimos: la frase ' + (i + 1) + ' de hoy. Escúchala y hazla tuya.'),
       h('p', 'gmr-teacher', i === 0 ? 'Kelffren te la presenta:' : 'Kelffren sigue contigo:'),
     );
-    const block = phraseBlock(en, es, { hidden: true });
-    stage.append(block);
-    let heard = false;
+    const block = phraseBlock(en, es, { wait: true }); // visible pero «por revelar»: nunca un hueco vacío
+    const hint = h('p', 'gmr-hint', '👂 Escúchala primero');
+    stage.append(block, hint);
     const btn = bigButton('Escuchar ▶', async () => {
-      if (heard) { situacion(i); return; }
       btn.disabled = true; btn.textContent = 'Escuchando…';
+      hint.hidden = true;
       block._reveal();
-      await playPhrase(en, block._words);
+      await playPhrase(en, block._words, block._prog);
       if (disposed) return;
-      heard = true;
-      btn.disabled = false; btn.textContent = 'A la situación →';
+      // Tras la primera escucha completa, la casa ofrece su segunda escucha: lenta.
+      dock.replaceChildren();
+      const slow = bigButton('Más lento 🐢', async () => {
+        slow.disabled = true; adv.disabled = true;
+        block._words.forEach(w => w.classList.remove('is-lit'));
+        await playPhrase(en, block._words, block._prog, 0.7);
+        if (disposed) return;
+        slow.disabled = false; adv.disabled = false;
+      }, 'is-ghost');
+      const adv = bigButton('A la situación →', () => situacion(i));
+      dock.append(slow, adv);
     });
     dock.append(btn);
   }
@@ -221,10 +263,17 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
       h('p', 'gmr-hook', i === 0 ? 'Ya estás ahí. La frase suena dentro de la escena:' : 'La escena sigue. Tu frase, otra vez:'),
     );
     const block = phraseBlock(en, es);
-    stage.append(block);
+    block.classList.add('is-tappable');
+    block.setAttribute('role', 'button');
+    block.setAttribute('aria-label', 'Oír la frase otra vez: ' + en);
+    block.addEventListener('click', () => { // tocar la frase la vuelve a sonar, con su luz
+      block._words.forEach(w => w.classList.remove('is-lit'));
+      playPhrase(en, block._words, block._prog);
+    });
+    stage.append(block, h('p', 'gmr-hint gmr-replay-hint', '↻ oír otra vez'));
     const btn = bigButton('Te toca a ti', () => elige(i));
     dock.append(btn);
-    playPhrase(en, block._words); // suena al entrar: el alumno ya dio su primer toque (política iOS)
+    playPhrase(en, block._words, block._prog); // suena al entrar: el alumno ya dio su primer toque (política iOS)
   }
 
   /* ——— Momento 3 · ELIGE ——— */
@@ -246,9 +295,12 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
     const options = shuffled([en, ...shuffled(others).slice(0, 2)]);
     let solved = false;
     const list = h('div', 'gmr-options');
+    let optIdx = 0;
     for (const opt of options) {
       const b = h('button', 'gmr-option', opt);
       b.type = 'button';
+      if (!reduced()) b.style.animationDelay = (optIdx++ * 60) + 'ms'; // entran en cascada, 60 ms entre una y otra
+      else optIdx++;
       b.addEventListener('click', async () => {
         if (solved || b.disabled) return;
         if (opt === en) {
@@ -307,14 +359,15 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
     sfx(first ? 'kelo.sfx.finish' : 'kelo.sfx.correct');
     stage.append(
       h('p', 'gmr-kicker', 'DÍA ' + d.n + ' DE 30 · ' + (d.title || '').toUpperCase()),
-      h('p', 'gmr-done-title', 'Día completado'),
+      h('p', 'gmr-badge', '✓ Día completado'),
       h('p', 'gmr-done-sub', first ? 'Hoy hablaste inglés. +' + (d.xp || 40) + ' XP · llevas ' + xp + ' XP.' : 'Ya lo habías ganado: repasar también suma.'),
       h('p', 'gmr-done-label', 'TUS 5 FRASES DE HOY · TOCA UNA Y ÓYELA'),
     );
     const list = h('div', 'gmr-earned');
-    phrases.forEach(([en, es]) => {
+    phrases.forEach(([en, es], rowIdx) => {
       const b = h('button', 'gmr-earned-row');
       b.type = 'button';
+      if (!reduced()) b.style.animationDelay = (rowIdx * 70) + 'ms'; // las frases ganadas entran en cascada
       b.append(h('span', 'gmr-earned-en', en), h('span', 'gmr-earned-es', es));
       b.addEventListener('click', () => playPhrase(en, null));
       list.append(b);

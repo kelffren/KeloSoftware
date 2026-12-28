@@ -51,8 +51,10 @@ html.gmr-lock, body.gmr-lock { overflow: hidden !important; }
   padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
 }
 .gmr-segs { flex: 1; display: flex; gap: 6px; }
-.gmr-seg { flex: 1; height: 4px; border-radius: 99px; background: rgba(255,255,255,.32); overflow: hidden; transition: background .4s ease; }
-.gmr-seg.is-done { background: var(--gmr-gold); }
+.gmr-seg { position: relative; flex: 1; height: 4px; border-radius: 99px; background: rgba(255,255,255,.32); overflow: hidden; }
+/* El segmento se LLENA con un relleno que entra con resorte al ganar la frase. */
+.gmr-seg-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--gmr-gold); transform: scaleX(0); transform-origin: left center; transition: transform .55s cubic-bezier(.34,1.45,.64,1); }
+.gmr-seg.is-done .gmr-seg-fill { transform: scaleX(1); }
 .gmr-seg.is-now { background: rgba(255,255,255,.65); animation: gmr-seg-pulse 1.6s ease-in-out infinite; }
 @keyframes gmr-seg-pulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
 .gmr-exit {
@@ -84,14 +86,30 @@ html.gmr-lock, body.gmr-lock { overflow: hidden !important; }
 .gmr-teacher { font-size: 14px; color: rgba(255,255,255,.75); }
 .gmr-question { margin: 0; font-size: 27px; font-weight: 800; line-height: 1.22; text-shadow: 0 2px 16px rgba(0,0,0,.8); max-width: 18ch; }
 .gmr-phrase { margin-top: 4px; }
+.gmr-phrase.is-tappable { cursor: pointer; }
 .gmr-en {
   margin: 0; font-size: clamp(30px, 8.6vw, 42px); font-weight: 900; line-height: 1.16;
   letter-spacing: -.01em; text-shadow: 0 3px 22px rgba(0,0,0,.85);
+  transition: filter .45s ease, opacity .45s ease;
 }
-.gmr-word { opacity: .28; transition: opacity .25s ease, color .25s ease; }
-.gmr-word.is-lit { opacity: 1; color: #fff; }
-.gmr-en.is-wait, .gmr-es.is-wait { opacity: 0; }
+/* «Por revelar»: la frase SE VE desde el inicio, difuminada — nunca un hueco vacío. */
+.gmr-en.is-waiting { filter: blur(7px); opacity: .38; }
+.gmr-word { display: inline-block; opacity: .28; transition: opacity .25s ease, color .25s ease, transform .25s cubic-bezier(.34,1.56,.64,1); }
+/* Palabra encendida: dorado KELO + un pelín más grande — imposible no ver el avance. */
+.gmr-word.is-lit { opacity: 1; color: var(--gmr-gold); transform: scale(1.08); }
 .gmr-es { margin: 8px 0 0; font-size: 17px; color: rgba(255,255,255,.82); text-shadow: 0 1px 10px rgba(0,0,0,.8); transition: opacity .3s ease; }
+.gmr-es.is-waiting { opacity: .55; letter-spacing: .3em; }
+/* Línea dorada fina: se llena con la duración del audio que está sonando. */
+.gmr-prog { height: 3px; margin-top: 12px; border-radius: 99px; background: rgba(255,255,255,.22); overflow: hidden; }
+.gmr-prog-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--gmr-gold); }
+/* Pista pequeña bajo la frase («Escúchala primero» / «↻ oír otra vez»). */
+.gmr-hint {
+  margin: 2px 0 0; align-self: flex-start;
+  font-size: 12.5px; font-weight: 700; letter-spacing: .04em; color: rgba(255,255,255,.85);
+  background: rgba(10,14,22,.45); border: 1px solid rgba(255,255,255,.3); border-radius: 999px;
+  padding: 5px 12px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.gmr-hint[hidden] { display: none; }
 
 /* ——— Zona de acción: hijo flex fijo al final de la columna (nunca absoluto,
  * nunca bajo el pliegue; la safe-area vive aquí) ——— */
@@ -122,7 +140,11 @@ html.gmr-lock, body.gmr-lock { overflow: hidden !important; }
   transition: transform .16s cubic-bezier(.34,1.8,.64,1), background .25s ease, border-color .25s ease;
 }
 .gmr-option:active { transform: scale(.975); }
-.gmr-option.is-right { background: var(--gmr-gold); border-color: var(--gmr-gold); color: var(--gmr-gold-ink); }
+/* Entrada en cascada (el retraso de 60 ms entre opciones lo pone el JS). */
+.gmr-option { animation: gmr-rise-in .38s cubic-bezier(.22,1.2,.36,1) both; }
+@keyframes gmr-rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.gmr-option.is-right { background: var(--gmr-gold); border-color: var(--gmr-gold); color: var(--gmr-gold-ink); animation: gmr-gold-pulse .6s ease; }
+@keyframes gmr-gold-pulse { 0% { transform: scale(1); box-shadow: 0 0 0 rgba(232,199,102,0); } 35% { transform: scale(1.045); box-shadow: 0 0 34px rgba(232,199,102,.55); } 100% { transform: scale(1); box-shadow: 0 0 0 rgba(232,199,102,0); } }
 .gmr-option.is-wrong { background: rgba(146, 44, 44, .55); border-color: rgba(255,120,120,.7); animation: gmr-shake .4s ease; }
 .gmr-option:disabled { opacity: .92; }
 @keyframes gmr-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
@@ -131,7 +153,16 @@ html.gmr-lock, body.gmr-lock { overflow: hidden !important; }
 .gmr-feedback.is-bad { color: #ffb4b4; }
 
 /* ——— CIERRE ——— */
-.gmr-done-title { margin: 0; font-size: 40px; font-weight: 900; line-height: 1.05; text-shadow: 0 3px 22px rgba(0,0,0,.85); }
+/* Insignia dorada que SALTA con resorte al completar el día. */
+.gmr-badge {
+  margin: 0; align-self: flex-start;
+  font-size: clamp(26px, 7vw, 36px); font-weight: 900; line-height: 1.1; color: var(--gmr-gold-ink);
+  background: linear-gradient(170deg, #f4dc8e, var(--gmr-gold));
+  border-radius: 999px; padding: 10px 22px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.5);
+  animation: gmr-badge-pop .6s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes gmr-badge-pop { 0% { transform: scale(.55); opacity: 0; } 60% { transform: scale(1.07); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 .gmr-done-sub { margin: 0; font-size: 16px; color: rgba(255,255,255,.9); text-shadow: 0 1px 10px rgba(0,0,0,.8); }
 .gmr-done-label { margin: 8px 0 0; font-size: 11.5px; font-weight: 800; letter-spacing: .16em; color: var(--gmr-gold); }
 .gmr-earned { display: flex; flex-direction: column; gap: 8px; }
@@ -143,6 +174,8 @@ html.gmr-lock, body.gmr-lock { overflow: hidden !important; }
   transition: transform .16s cubic-bezier(.34,1.8,.64,1);
 }
 .gmr-earned-row:active { transform: scale(.98); }
+/* Las frases ganadas entran en cascada (retraso por fila lo pone el JS). */
+.gmr-earned-row { animation: gmr-rise-in .4s cubic-bezier(.22,1.2,.36,1) both; }
 .gmr-earned-en { font-size: 16.5px; font-weight: 800; }
 .gmr-earned-es { font-size: 13.5px; color: rgba(255,255,255,.75); }
 
@@ -153,7 +186,7 @@ html.gmr-lock, body.gmr-lock { overflow: hidden !important; }
   .gmr-question { font-size: 24px; }
   .gmr-en { font-size: clamp(26px, 7.6vw, 36px); }
   .gmr-es { font-size: 15.5px; }
-  .gmr-done-title { font-size: 34px; }
+  .gmr-badge { font-size: 29px; padding: 8px 18px; }
   .gmr-option { min-height: 50px; padding: 11px 16px; font-size: 17px; }
   .gmr-big { min-height: 54px; }
 }
@@ -164,7 +197,7 @@ html.gmr-lock, body.gmr-lock { overflow: hidden !important; }
   .gmr-question { font-size: 21px; }
   .gmr-en { font-size: clamp(23px, 7vw, 31px); }
   .gmr-es { font-size: 14px; margin-top: 5px; }
-  .gmr-done-title { font-size: 29px; }
+  .gmr-badge { font-size: 24px; padding: 7px 15px; }
   .gmr-option { min-height: 46px; padding: 9px 14px; font-size: 16px; }
   .gmr-options { gap: 8px; }
   .gmr-big { min-height: 50px; font-size: 17px; }
@@ -175,5 +208,7 @@ html.gmr-lock, body.gmr-lock { overflow: hidden !important; }
   .gmr-bg.is-kenburns .gmr-bg-img { animation: none; }
   .gmr-seg.is-now { animation: none; }
   .gmr-option.is-wrong { animation: none; }
+  .gmr-option, .gmr-option.is-right, .gmr-earned-row, .gmr-badge { animation: none; }
+  .gmr-seg-fill { transition: none; }
   .gmr-bg, .gmr-word, .gmr-big, .gmr-option { transition: none; }
 }
