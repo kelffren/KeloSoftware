@@ -1328,3 +1328,15 @@ footer p{line-height:1.6}
    el texto ni el schema. */
 .eco-card{padding:15px 16px}
 
+
+/* Pasada de diseno 121 (2026-12-28): las
+   burbujas del dialogo (.dialogo .burbuja)
+   ganan un poco mas de aire interno
+   (padding 14px 16px), para que cada
+   turno de la conversacion se lea como
+   tarjeta propia en movil; referencia:
+   las tarjetas de dialogo de FluentU;
+   solo CSS, sin tocar el texto ni el
+   schema. */
+.dialogo .burbuja{padding:14px 16px}
+
