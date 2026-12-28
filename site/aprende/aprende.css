@@ -1317,3 +1317,14 @@ footer p{line-height:1.6}
    texto ni el schema. */
 .cta{padding:22px 20px}
 
+
+/* Pasada de diseno 120 (2026-12-28): las
+   tarjetas del ecosistema (.eco-card)
+   ganan un poco mas de aire interno
+   (13px 15px a 15px 16px), para que cada
+   destino se lea como tarjeta propia en
+   movil; referencia: las tarjetas de
+   curso de Babbel; solo CSS, sin tocar
+   el texto ni el schema. */
+.eco-card{padding:15px 16px}
+
