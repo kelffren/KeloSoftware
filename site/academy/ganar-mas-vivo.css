@@ -1,0 +1,16 @@
+/* «Ganar Más VIVO» (2026-12-27) — solo la superficie de la lección.
+   1) El interruptor háptico de iPhone debe existir en pantalla para que el
+      Taptic responda: 1px, casi invisible, jamás intercepta un toque.
+   2) Los pasos de la lección ya se pintaban de golpe al avanzar
+      (paintSteps reconstruye la barra): ahora el paso actual ENTRA con un
+      pop de resorte y los completados cambian con transición suave.
+      La barra dorada ya animaba su ancho (.gm-livebar-fill, .7s) — no se toca. */
+.gm-vivo-switch{position:fixed;left:2px;bottom:2px;width:1px;height:1px;opacity:.02;pointer-events:none;z-index:-1;margin:0;padding:0}
+.gm30-step{transition:background-color .35s ease,color .35s ease}
+@media (prefers-reduced-motion: no-preference){
+  .gm30-step.now{animation:gm-vivo-step-pop .45s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes gm-vivo-step-pop{0%{transform:scale(.82)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
+}
+@media (prefers-reduced-motion: reduce){
+  .gm30-step{transition:none}
+}
