@@ -27,6 +27,7 @@ import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=escena-premi
 import { EPISODES, THEMES, STEP_SCENE, KELFFREN, SCRIPT, LOCATIONS, shortWho, actOf, characterArt, protagonistArt, setArt, speakerFor } from './ganar-mas-cine.mjs?v=escena-premium-2';
 import { createKelffrenScene } from '../assets/kelffren-escena/scene-player.mjs';
 import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=madera7';
+import { installGanarMasVivo } from './ganar-mas-vivo.mjs?v=vivo-1';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -79,11 +80,13 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch {} recorder = null;
     stream?.getTracks?.().forEach(t => t.stop()); stream = null;
   };
-  const dispose = () => { disposed = true; stopCourseVoice(); timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
+  let vivoDispose = null;
+  const dispose = () => { disposed = true; stopCourseVoice(); timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { vivoDispose?.(); } catch {} try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
   const every = (fn, ms) => { const t = setInterval(fn, ms); timers.add(t); return t; };
 
   const root = el('div', undefined, 'gm30-player');
   wireCourseButtons(root);
+  vivoDispose = installGanarMasVivo(root); // capa VIVO: tick háptico en cada toque de la lección (iPhone/Android)
   /* Presentación (UI profesional): los botones de audio muestran estado cargando mientras suena la frase. */
   root.addEventListener('click', e => {
     const b = e.target.closest?.('.gm30-listen,.gm30-slow');
