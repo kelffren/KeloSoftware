@@ -35,6 +35,10 @@
 // clip; tras la primera escucha aparece «Más lento 🐢» (rate 0,7); en SITUACIÓN la frase
 // se toca para oírla otra vez; opciones y frases ganadas entran en cascada; el segmento
 // de progreso se llena con resorte y el cierre lleva insignia dorada «✓ Día completado».
+// Ronda 2b (re-prueba en vivo): candado single-flight en playPhrase — con una frase
+// sonando, los demás disparadores se ignoran (nunca dos voces solapadas) — y el
+// autoplay de SITUACIÓN suena exactamente una vez por entrada (un doble toque en
+// «A la situación →» no remonta la pantalla ni relanza la voz).
 import { courseVoice, stopCourseVoice, clipFor, sfx, wireCourseButtons, warmEffects } from './ganar-mas-audio.mjs?v=madera7';
 import { DAYS, readPlan, writePlan, srsCardsFor, recordRouteActivity } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { installGanarMasVivo } from './ganar-mas-vivo.mjs?v=vivo-1';
@@ -67,6 +71,14 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!disposed) fn(); }, ms); timers.add(t); return t; };
   let phraseAudio = null; // Audio oculto SOLO de metadatos (duración); jamás suena ni se muestra.
+  /* Candado single-flight de la voz: mientras una frase suena —o su clip se está
+   * midiendo—, cualquier otro disparador (autoplay + toque en SITUACIÓN, filas del
+   * cierre, corrección de ELIGE) se IGNORA: nunca dos courseVoice a la vez. playSeq
+   * es el token de la reproducción aceptada y solo ella libera el candado al cerrar,
+   * para que un cierre tardío de una llamada vieja no lo reabra por error. */
+  let playBusy = false;
+  let playSeq = 0;
+  let situacionLiveFor = -1; // frase cuya SITUACIÓN ya está montada: su autoplay suena una sola vez por entrada
 
   /* ——— Raíz a pantalla completa ——— */
   const root = h('div', 'gmr-root');
@@ -149,35 +161,44 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
    *  con la duración real del clip. `rate` < 1 = repetición lenta («Más lento»): la
    *  duración efectiva se estira en la misma proporción para que luz y línea sigan
    *  casadas con la voz. `progFill` es el relleno de esa línea (opcional).
-   *  Devuelve una promesa que se resuelve al terminar de sonar (o al fallar la voz). */
+   *  Devuelve una promesa que se resuelve al terminar de sonar (o al fallar la voz).
+   *  SINGLE-FLIGHT: si ya hay una reproducción en curso, la llamada se ignora y
+   *  devuelve false sin tocar la voz — jamás arrancan dos courseVoice a la vez. */
   async function playPhrase(en, wordNodes, progFill = null, rate = 1) {
-    stopCourseVoice();
-    if (progFill) { progFill.style.transition = 'none'; progFill.style.width = '0%'; }
-    const dur = await phraseDuration(en);
-    if (disposed) return false;
-    const effDur = dur / (rate > 0 ? rate : 1);
-    let lit = false;
-    const ok = await courseVoice(en, {
-      owner: 'revolucion',
-      rate,
-      onPlaying: (playing) => {
-        if (!playing || lit || disposed) return;
-        lit = true;
-        if (progFill) { // la línea arranca con la voz: reset sin transición y llenado lineal
-          progFill.style.transition = 'none'; progFill.style.width = '0%';
-          void progFill.offsetWidth;
-          progFill.style.transition = 'width ' + effDur + 's linear';
-          progFill.style.width = '100%';
-        }
-        if (!wordNodes?.length) return;
-        const step = (effDur * 1000) / wordNodes.length;
-        wordNodes.forEach((w, i) => later(() => w.classList.add('is-lit'), Math.round(i * step * 0.92)));
-        later(() => wordNodes.forEach(w => w.classList.add('is-lit')), Math.round(effDur * 1000));
-      },
-    });
-    wordNodes?.forEach(w => w.classList.add('is-lit'));
-    if (progFill) { progFill.style.transition = 'width .3s ease'; progFill.style.width = '100%'; }
-    return ok;
+    if (playBusy) return false; // ya suena (o se está midiendo) una frase: este disparador se ignora
+    playBusy = true;
+    const mySeq = ++playSeq;
+    try {
+      stopCourseVoice();
+      if (progFill) { progFill.style.transition = 'none'; progFill.style.width = '0%'; }
+      const dur = await phraseDuration(en);
+      if (disposed) return false;
+      const effDur = dur / (rate > 0 ? rate : 1);
+      let lit = false;
+      const ok = await courseVoice(en, {
+        owner: 'revolucion',
+        rate,
+        onPlaying: (playing) => {
+          if (!playing || lit || disposed) return;
+          lit = true;
+          if (progFill) { // la línea arranca con la voz: reset sin transición y llenado lineal
+            progFill.style.transition = 'none'; progFill.style.width = '0%';
+            void progFill.offsetWidth;
+            progFill.style.transition = 'width ' + effDur + 's linear';
+            progFill.style.width = '100%';
+          }
+          if (!wordNodes?.length) return;
+          const step = (effDur * 1000) / wordNodes.length;
+          wordNodes.forEach((w, i) => later(() => w.classList.add('is-lit'), Math.round(i * step * 0.92)));
+          later(() => wordNodes.forEach(w => w.classList.add('is-lit')), Math.round(effDur * 1000));
+        },
+      });
+      wordNodes?.forEach(w => w.classList.add('is-lit'));
+      if (progFill) { progFill.style.transition = 'width .3s ease'; progFill.style.width = '100%'; }
+      return ok;
+    } finally {
+      if (mySeq === playSeq) playBusy = false; // solo la reproducción vigente libera el candado
+    }
   }
 
   /** Bloque de frase grande: EN palabra por palabra + ES debajo + línea dorada de
@@ -219,6 +240,7 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
 
   /* ——— Momento 1 · PRESENTA ——— */
   function presenta(i) {
+    situacionLiveFor = -1; // fuera de SITUACIÓN: su próxima entrada vuelve a montar y a sonar una vez
     const [en, es] = phrases[i];
     clearStage();
     setScene(KELFFREN_IMG, { portrait: true });
@@ -254,6 +276,8 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
 
   /* ——— Momento 2 · SITUACIÓN ——— */
   function situacion(i) {
+    if (situacionLiveFor === i) return; // doble toque en «A la situación →»: la pantalla ya está montada y su autoplay ya sonó
+    situacionLiveFor = i;
     const [en, es] = phrases[i];
     clearStage();
     setScene(sceneImg(d.n), { kenBurns: true });
@@ -267,6 +291,7 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
     block.setAttribute('role', 'button');
     block.setAttribute('aria-label', 'Oír la frase otra vez: ' + en);
     block.addEventListener('click', () => { // tocar la frase la vuelve a sonar, con su luz
+      if (playBusy) return; // ya está sonando: no apagar las luces ni relanzar la voz encima
       block._words.forEach(w => w.classList.remove('is-lit'));
       playPhrase(en, block._words, block._prog);
     });
@@ -278,6 +303,7 @@ export function mountRevolucion(box, { day: d, storage, onExit, onDone, onNext }
 
   /* ——— Momento 3 · ELIGE ——— */
   function elige(i) {
+    situacionLiveFor = -1; // fuera de SITUACIÓN: su próxima entrada vuelve a montar y a sonar una vez
     const [en, es] = phrases[i];
     clearStage();
     bgFront.classList.remove('is-kenburns'); // la escena se congela
