@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261228-0329-cobrador-deuda",
+  "agent": "muse",
+  "branch": "seo/cobrador-reconocimiento-deuda",
+  "seq": 1,
+  "time": "2026-12-28T03:33:46.362659-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - cobrador pide firmar reconocimiento de deuda en ingles, enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

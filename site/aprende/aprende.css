@@ -1283,3 +1283,14 @@ footer p{line-height:1.6}
    el texto ni el schema. */
 .eco-grid{gap:12px}
 
+
+/* Pasada de diseno 117 (2026-12-28): el
+   dialogo (.dialogo) gana aire entre
+   burbujas (gap 12px a 14px), para que
+   cada turno de la conversacion se lea
+   como mensaje propio en movil;
+   referencia: los dialogos de practica
+   de Busuu; solo CSS, sin tocar el
+   texto ni el schema. */
+.dialogo{gap:14px}
+
