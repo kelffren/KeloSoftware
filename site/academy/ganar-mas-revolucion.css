@@ -1,0 +1,179 @@
+/* «Ganar Más REVOLUCIÓN» — la lección como cine vertical (fundador 2026-12-27).
+ * Pantalla completa real (fixed, 100dvh, sin scroll): la foto de la escena manda y la
+ * interfaz flota encima — línea fina de progreso + ✕ arriba, texto cinematográfico y UN
+ * botón grande abajo (con safe-area). Identidad KELO solo como acento: dorado sobre foto
+ * oscura. Nada de tarjetas ni mármol dentro de la lección. Compañero de
+ * ganar-mas-revolucion.mjs; respeta prefers-reduced-motion. */
+
+/* Candado mientras la lección vive: ni html ni body ruedan detrás de la raíz fija. */
+html.gmr-lock, body.gmr-lock { overflow: hidden !important; }
+
+/* La raíz es un PORTAL en document.body (la monta ganar-mas-revolucion.mjs): fixed al
+ * viewport con el z-index más alto de la app para tapar TODO el chrome (barras de
+ * estudio, header, dock de navegación) y columna flex: top / stage / dock siempre
+ * dentro de los 100dvh, sin nada bajo el pliegue. */
+.gmr-root {
+  position: fixed; inset: 0; z-index: 2147483000;
+  height: 100dvh; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: #0b0e14; color: #fff;
+  font-family: inherit;
+  --gmr-gold: #e8c766;
+  --gmr-gold-ink: #241a02;
+}
+.gmr-bg { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; }
+.gmr-bg.is-on { opacity: 1; }
+.gmr-bg-img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+/* Kelffren es panorámico y él vive a la derecha: en vertical el encuadre se ancla en él. */
+.gmr-bg.is-portrait .gmr-bg-img { object-position: 78% center; }
+.gmr-bg.is-kenburns .gmr-bg-img { animation: gmr-kenburns 14s ease-in-out infinite alternate; }
+@keyframes gmr-kenburns { from { transform: scale(1); } to { transform: scale(1.12); } }
+/* Degradado cinematográfico: la foto respira arriba, el texto vive abajo. */
+.gmr-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(5,8,14,.42) 0%, rgba(5,8,14,0) 26%, rgba(5,8,14,.18) 52%, rgba(5,8,14,.88) 100%);
+  transition: background .5s ease;
+}
+.gmr-root.is-choosing .gmr-shade {
+  background: linear-gradient(180deg, rgba(5,8,14,.55) 0%, rgba(5,8,14,.45) 45%, rgba(5,8,14,.94) 100%);
+}
+.gmr-root.is-flash::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 62%, rgba(232,199,102,.5), rgba(232,199,102,0) 62%);
+  animation: gmr-flash .65s ease-out forwards;
+}
+@keyframes gmr-flash { from { opacity: 1; } to { opacity: 0; } }
+
+/* ——— Chrome mínimo: segmentos + ✕ (hijo flex de altura fija) ——— */
+.gmr-top {
+  position: relative; z-index: 5; flex: none;
+  display: flex; align-items: center; gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+}
+.gmr-segs { flex: 1; display: flex; gap: 6px; }
+.gmr-seg { flex: 1; height: 4px; border-radius: 99px; background: rgba(255,255,255,.32); overflow: hidden; transition: background .4s ease; }
+.gmr-seg.is-done { background: var(--gmr-gold); }
+.gmr-seg.is-now { background: rgba(255,255,255,.65); animation: gmr-seg-pulse 1.6s ease-in-out infinite; }
+@keyframes gmr-seg-pulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+.gmr-exit {
+  flex: none; width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.35); background: rgba(5,8,14,.35);
+  color: #fff; font-size: 17px; line-height: 1; cursor: pointer;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  transition: transform .18s cubic-bezier(.34,1.56,.64,1);
+}
+.gmr-exit:active { transform: scale(.9); }
+
+/* ——— Texto de escena: el hijo flex que sobra; el contenido se ancla abajo (como
+ * subtítulos de cine) y NUNCA empuja al dock fuera de pantalla ——— */
+.gmr-stage {
+  position: relative; z-index: 4;
+  flex: 1 1 auto; min-height: 0;
+  padding: 0 22px 12px;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
+  overflow: hidden;
+}
+/* Solo el CIERRE puede rodar por dentro (lista de 5 frases); el dock queda fijo. */
+.gmr-stage.is-scroll { overflow-y: auto; justify-content: flex-start; }
+.gmr-kicker {
+  margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .18em;
+  color: var(--gmr-gold); text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(0,0,0,.6);
+}
+.gmr-hook, .gmr-teacher { margin: 0; font-size: 17px; line-height: 1.45; color: rgba(255,255,255,.94); text-shadow: 0 1px 12px rgba(0,0,0,.75); max-width: 34ch; }
+.gmr-teacher { font-size: 14px; color: rgba(255,255,255,.75); }
+.gmr-question { margin: 0; font-size: 27px; font-weight: 800; line-height: 1.22; text-shadow: 0 2px 16px rgba(0,0,0,.8); max-width: 18ch; }
+.gmr-phrase { margin-top: 4px; }
+.gmr-en {
+  margin: 0; font-size: clamp(30px, 8.6vw, 42px); font-weight: 900; line-height: 1.16;
+  letter-spacing: -.01em; text-shadow: 0 3px 22px rgba(0,0,0,.85);
+}
+.gmr-word { opacity: .28; transition: opacity .25s ease, color .25s ease; }
+.gmr-word.is-lit { opacity: 1; color: #fff; }
+.gmr-en.is-wait, .gmr-es.is-wait { opacity: 0; }
+.gmr-es { margin: 8px 0 0; font-size: 17px; color: rgba(255,255,255,.82); text-shadow: 0 1px 10px rgba(0,0,0,.8); transition: opacity .3s ease; }
+
+/* ——— Zona de acción: hijo flex fijo al final de la columna (nunca absoluto,
+ * nunca bajo el pliegue; la safe-area vive aquí) ——— */
+.gmr-dock {
+  position: relative; z-index: 6; flex: none;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+}
+.gmr-big {
+  width: 100%; min-height: 58px; border: 0; border-radius: 18px; cursor: pointer;
+  background: var(--gmr-gold); color: var(--gmr-gold-ink);
+  font-size: 18px; font-weight: 900; letter-spacing: .01em;
+  box-shadow: 0 12px 30px rgba(0,0,0,.45);
+  transition: transform .16s cubic-bezier(.34,1.8,.64,1), filter .2s ease;
+}
+.gmr-big:active { transform: scale(.965); }
+.gmr-big:disabled { filter: saturate(.4) brightness(.85); }
+.gmr-big.is-ghost { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.4); box-shadow: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* ——— ELIGE: opciones grandes ——— */
+.gmr-options { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.gmr-option {
+  width: 100%; min-height: 56px; padding: 14px 18px; text-align: left; cursor: pointer;
+  border-radius: 16px; border: 1.5px solid rgba(255,255,255,.45);
+  background: rgba(10,14,22,.55); color: #fff;
+  font-size: 18px; font-weight: 700; line-height: 1.3;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: transform .16s cubic-bezier(.34,1.8,.64,1), background .25s ease, border-color .25s ease;
+}
+.gmr-option:active { transform: scale(.975); }
+.gmr-option.is-right { background: var(--gmr-gold); border-color: var(--gmr-gold); color: var(--gmr-gold-ink); }
+.gmr-option.is-wrong { background: rgba(146, 44, 44, .55); border-color: rgba(255,120,120,.7); animation: gmr-shake .4s ease; }
+.gmr-option:disabled { opacity: .92; }
+@keyframes gmr-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+.gmr-feedback { margin: 2px 0 0; font-size: 16px; font-weight: 700; line-height: 1.4; text-shadow: 0 1px 10px rgba(0,0,0,.8); }
+.gmr-feedback.is-ok { color: var(--gmr-gold); }
+.gmr-feedback.is-bad { color: #ffb4b4; }
+
+/* ——— CIERRE ——— */
+.gmr-done-title { margin: 0; font-size: 40px; font-weight: 900; line-height: 1.05; text-shadow: 0 3px 22px rgba(0,0,0,.85); }
+.gmr-done-sub { margin: 0; font-size: 16px; color: rgba(255,255,255,.9); text-shadow: 0 1px 10px rgba(0,0,0,.8); }
+.gmr-done-label { margin: 8px 0 0; font-size: 11.5px; font-weight: 800; letter-spacing: .16em; color: var(--gmr-gold); }
+.gmr-earned { display: flex; flex-direction: column; gap: 8px; }
+.gmr-earned-row {
+  display: flex; flex-direction: column; gap: 1px; text-align: left; cursor: pointer;
+  padding: 10px 14px; border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.28); background: rgba(10,14,22,.5);
+  color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: transform .16s cubic-bezier(.34,1.8,.64,1);
+}
+.gmr-earned-row:active { transform: scale(.98); }
+.gmr-earned-en { font-size: 16.5px; font-weight: 800; }
+.gmr-earned-es { font-size: 13.5px; color: rgba(255,255,255,.75); }
+
+/* ——— Pantallas bajas: el texto se encoge, la acción jamás se va ——— */
+@media (max-height: 720px) {
+  .gmr-stage { gap: 8px; }
+  .gmr-hook { font-size: 15.5px; line-height: 1.38; }
+  .gmr-question { font-size: 24px; }
+  .gmr-en { font-size: clamp(26px, 7.6vw, 36px); }
+  .gmr-es { font-size: 15.5px; }
+  .gmr-done-title { font-size: 34px; }
+  .gmr-option { min-height: 50px; padding: 11px 16px; font-size: 17px; }
+  .gmr-big { min-height: 54px; }
+}
+@media (max-height: 600px) {
+  .gmr-stage { gap: 6px; padding-bottom: 8px; }
+  .gmr-hook { font-size: 14px; line-height: 1.32; }
+  .gmr-teacher { font-size: 12.5px; }
+  .gmr-question { font-size: 21px; }
+  .gmr-en { font-size: clamp(23px, 7vw, 31px); }
+  .gmr-es { font-size: 14px; margin-top: 5px; }
+  .gmr-done-title { font-size: 29px; }
+  .gmr-option { min-height: 46px; padding: 9px 14px; font-size: 16px; }
+  .gmr-options { gap: 8px; }
+  .gmr-big { min-height: 50px; font-size: 17px; }
+  .gmr-dock { padding-top: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gmr-bg.is-kenburns .gmr-bg-img { animation: none; }
+  .gmr-seg.is-now { animation: none; }
+  .gmr-option.is-wrong { animation: none; }
+  .gmr-bg, .gmr-word, .gmr-big, .gmr-option { transition: none; }
+}
