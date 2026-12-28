@@ -1306,3 +1306,14 @@ footer p{line-height:1.6}
    sin tocar el texto ni el schema. */
 .dialogo .burbuja .quien{margin-bottom:7px}
 
+
+/* Pasada de diseno 119 (2026-12-28): el
+   CTA principal (.cta) gana un poco mas
+   de aire vertical (20px a 22px), para
+   que la llamada a la accion se lea con
+   respiro propio en movil antes del
+   ecosistema; referencia: las tarjetas
+   CTA de Babbel; solo CSS, sin tocar el
+   texto ni el schema. */
+.cta{padding:22px 20px}
+
