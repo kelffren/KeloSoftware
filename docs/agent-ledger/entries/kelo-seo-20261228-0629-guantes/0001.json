@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261228-0629-guantes",
+  "agent": "muse",
+  "branch": "seo/guantes-proteccion",
+  "seq": 1,
+  "time": "2026-12-28T06:32:40.347844-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - trabajar sin guantes de proteccion en ingles, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
