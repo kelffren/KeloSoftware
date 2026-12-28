@@ -28,6 +28,7 @@ import { EPISODES, THEMES, STEP_SCENE, KELFFREN, SCRIPT, LOCATIONS, shortWho, ac
 import { createKelffrenScene } from '../assets/kelffren-escena/scene-player.mjs';
 import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=madera7';
 import { installGanarMasVivo } from './ganar-mas-vivo.mjs?v=vivo-1';
+import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-1';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -49,6 +50,14 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const d = personalizeDay(rawD, plan.profile);
   try{(d.words||[]).forEach(w=>window.KeloArbolBus?.registrarVista(w,'Curso'))}catch(e){} // 🌳 abrir el día descubre sus palabras
   const isReview = mode === 'review';
+  /* REVOLUCIÓN (fundador 2026-12-27, «dale ejecuta» tras aprobar la muestra): la lección
+   * de un día se vive como cine vertical a pantalla completa (profesor → situación →
+   * elige → sigue) en ganar-mas-revolucion.mjs. El flujo clásico de pasos queda SOLO
+   * para el repaso SRS (mode 'review'), que es otra experiencia (escuchar la frase clave
+   * y repetirla en voz alta). La finalización del día en el flujo nuevo escribe el plan
+   * con los mismos helpers y la misma clave de siempre: nadie pierde progreso. El
+   * dispose devuelto es el del módulo nuevo (para voz, temporizadores y capa VIVO). */
+  if (!isReview) return mountRevolucion(box, { day: d, storage, onExit, onDone, onNext });
   /* Reanudar donde ibas (ciclo 11): clave separada, nunca toca PLAN_KEY ni el progreso.
    * Salir a mitad y volver ya no reinicia la lección; se limpia al completar el día. */
   const RESUME_KEY = 'kelo-ganar-mas-resume-v1';
