@@ -1115,3 +1115,83 @@ body:has(.gm30-player.gm-open-scene) #scroll{
  .gmr-chest-ico{animation:none !important}
  .gmr-pick,.gmr-rescue-btn,.gmr-chest-btn,.gmr-hear-btn,.gmr-next-btn{transition:none !important}
 }
+
+
+/* === Hábito sano (KV-3): diseño abierto sin tarjetas; relieve 3D solo en botones tocables === */
+.gmh-express{margin:8px 0 14px;display:grid;gap:10px}
+.gmh-anchor-cue{margin:0;font-size:12.5px;font-weight:700;color:var(--kelo-game-dim,#526074)}
+.gmh-express-btn{
+  appearance:none;width:100%;text-align:left;cursor:pointer;
+  padding:11px 14px;border-radius:14px;font:800 13.5px/1.25 inherit;
+  color:#142033;background:#fff8eb;border:1.5px solid #e6b85c;
+  box-shadow:0 3px 0 #c9922b;transition:transform .12s ease,box-shadow .12s ease;
+}
+.gmh-express-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #c9922b}
+.gmh-express-btn.is-done{background:#edf9f1;border-color:#72c794;box-shadow:0 3px 0 #3f9964;color:#0f5132}
+.gmh-express-body{padding:10px 0 6px 12px;border-left:3px solid #e6b85c;display:grid;gap:8px}
+.gmh-express-body[hidden]{display:none}
+.gmh-express-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gmh-express-head strong{font-size:16px;line-height:1.3;color:#142033}
+.gmh-audio-pair{display:flex;gap:6px;flex-shrink:0}
+.gmh-express-prompt{margin:0;font-size:12.5px;color:#526074}
+.gmh-express-opts{display:grid;gap:8px}
+.gmh-opt-btn{
+  appearance:none;width:100%;text-align:left;cursor:pointer;
+  padding:10px 12px;border-radius:12px;font:700 13.5px/1.25 inherit;
+  color:#142033;background:#fff;border:1.5px solid rgba(20,32,51,.18);
+  box-shadow:0 3px 0 rgba(20,32,51,.14);transition:transform .12s ease,box-shadow .12s ease;
+}
+.gmh-opt-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,32,51,.14)}
+.gmh-opt-btn.is-right{background:#e9f8ef;border-color:#2f9e5b;box-shadow:0 3px 0 #1f7a43;color:#0f5132}
+.gmh-opt-btn.is-wrong{background:#fff1f1;border-color:#dc6b6b;box-shadow:0 2px 0 #b84b4b;color:#8a1f1f}
+.gmh-express-fb{margin:0;font-size:13px;font-weight:700;min-height:18px}
+.gmh-express-fb.is-ok{color:#0f6c3a}
+.gmh-express-fb.is-try{color:#b45309}
+
+.gmh-bank{margin:16px 0 10px;padding:12px 0 4px;border-top:1px solid rgba(20,32,51,.1);display:grid;gap:10px}
+.gmh-bank-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gmh-bank-head strong{font-size:14.5px;font-weight:800;color:#142033}
+.gmh-spoken-count{font-size:12px;font-weight:700;color:#0f6c3a}
+.gmh-bank-list{display:grid;gap:0}
+.gmh-bank-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 0;border-bottom:1px solid rgba(20,32,51,.08);
+}
+.gmh-bank-row:last-child{border-bottom:0}
+.gmh-bank-copy{display:grid;gap:2px;min-width:0}
+.gmh-bank-copy strong{font-size:14px;line-height:1.25;color:#142033;word-break:break-word}
+.gmh-bank-es{font-size:12.5px;color:#526074;line-height:1.3}
+.gmh-mem{font-size:11.5px;font-weight:800;letter-spacing:.01em}
+.gmh-mem--fresh{color:#0f6c3a}
+.gmh-mem--mid{color:#0369a1}
+.gmh-mem--due{color:#b45309}
+.gmh-bank-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.gmh-mini-btn{
+  appearance:none;cursor:pointer;min-width:34px;height:34px;padding:0 8px;
+  border-radius:10px;font-size:15px;line-height:1;
+  background:#fff;border:1.5px solid rgba(20,32,51,.16);
+  box-shadow:0 3px 0 rgba(20,32,51,.14);transition:transform .12s ease,box-shadow .12s ease;
+}
+.gmh-mini-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,32,51,.14)}
+.gmh-say-btn{
+  appearance:none;cursor:pointer;height:34px;padding:0 11px;border-radius:10px;
+  font:800 12px/1 inherit;color:#142033;background:#f4f0e8;
+  border:1.5px solid rgba(20,32,51,.18);box-shadow:0 3px 0 rgba(20,32,51,.16);
+  transition:transform .12s ease,box-shadow .12s ease;white-space:nowrap;
+}
+.gmh-say-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,32,51,.16)}
+.gmh-say-btn.is-said{background:#e9f8ef;border-color:#2f9e5b;box-shadow:0 3px 0 #1f7a43;color:#0f5132}
+
+.gmh-close-spoken{margin:4px 0 6px;font-size:13px;font-weight:800;color:#0f6c3a}
+.gmh-anchor{margin:10px 0 12px;padding:10px 0;border-top:1px solid rgba(20,32,51,.1);display:grid;gap:6px}
+.gmh-anchor strong{font-size:13.5px;font-weight:800;color:#142033}
+.gmh-anchor-note{font-size:12px;color:#526074;line-height:1.35}
+.gmh-anchor-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.gmh-anchor-btn{
+  appearance:none;cursor:pointer;padding:8px 12px;border-radius:12px;
+  font:800 12.5px/1.2 inherit;color:#142033;background:#fff;
+  border:1.5px solid rgba(20,32,51,.18);box-shadow:0 3px 0 rgba(20,32,51,.14);
+  transition:transform .12s ease,box-shadow .12s ease;
+}
+.gmh-anchor-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,32,51,.14)}
+.gmh-anchor-btn.is-on{background:#142033;color:#fff;border-color:#142033;box-shadow:0 3px 0 #09101a}

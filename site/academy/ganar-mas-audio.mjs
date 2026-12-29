@@ -36,6 +36,8 @@ function synthChime(name, streakIdx = 0) {
     const notes =
       name === 'correct' ? [[523.25 * step, 0.075, 'triangle'], [659.25 * step, 0.11, 'sine']] :
       name === 'wrong' ? [[311.13, 0.08, 'sine'], [246.94, 0.13, 'sine']] :
+      name === 'chest' ? [[523.25, 0.065, 'triangle'], [659.25, 0.065, 'triangle'], [783.99, 0.075, 'triangle'], [1046.5, 0.18, 'sine']] :
+      name === 'shadow' ? [[587.33, 0.065, 'triangle'], [880.0, 0.12, 'sine']] :
       ['finish', 'levelUp', 'streak'].includes(name) ? [[523.25, 0.075, 'triangle'], [659.25, 0.075, 'triangle'], [783.99, 0.15, 'sine']] :
       name === 'release' || name === 'tokenRemove' ? [[360, 0.038, 'sine']] :
       [[520, 0.042, 'triangle']];
