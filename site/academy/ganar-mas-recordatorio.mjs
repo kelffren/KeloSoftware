@@ -1,3 +1,4 @@
+import { renderPushControl } from './ganar-mas-push.mjs?v=push-1';
 // «Inglés para Ganar Más» — RECORDATORIO DIARIO GRATUITO (.ics + Notification local).
 // Sin servicios pagos ni APIs externas: genera un archivo .ics con RRULE:FREQ=DAILY
 // que enlaza de vuelta al curso, y si el navegador lo permite programa aviso local.
@@ -125,7 +126,7 @@ export function scheduleLocalReminder(storage) {
 }
 
 /** Construye el bloque abierto «Recordarme cada día» para portada o cierre de episodio. */
-export function renderReminderControl(storage, { compact = false } = {}) {
+export function renderCalendarReminderFallback(storage, { compact = false } = {}) {
   const pref = readReminder(storage);
   const sec = document.createElement('section');
   sec.className = 'gm-reminder' + (compact ? ' is-compact' : '');
@@ -208,4 +209,14 @@ export function renderReminderControl(storage, { compact = false } = {}) {
 
   sec.append(head, row, status);
   return sec;
+}
+
+/** Construye el bloque abierto de avisos inteligentes (Web Push + respaldo .ics/local). */
+export function renderReminderControl(storage, { compact = false } = {}) {
+  const fallback = renderCalendarReminderFallback(storage, { compact });
+  try {
+    return renderPushControl(storage, { compact, fallbackNode: fallback });
+  } catch {
+    return fallback;
+  }
 }

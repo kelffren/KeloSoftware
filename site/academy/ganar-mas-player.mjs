@@ -34,6 +34,7 @@ import { readOficio, oficioExtraForDay, oficioById } from './ganar-mas-oficios.m
 import { storyForDay } from './ganar-mas-historia.mjs';
 import { renderWordFeedback, recordPronunciation, speakSlow } from './ganar-mas-pronuncia.mjs';
 import { renderReminderControl, scheduleLocalReminder } from './ganar-mas-recordatorio.mjs';
+import { sendPushHeartbeat } from './ganar-mas-push.mjs?v=push-1';
 import { renderClosingRetention, activeXpBoost, computeStreakStatus } from './ganar-mas-retencion.mjs?v=habito-1';
 import { renderRoutineAnchor, readHabit, recordSpokenPhrase } from './ganar-mas-habito.mjs?v=habito-3';
 import { renderTodayLearned } from './ganar-mas-significado.mjs?v=significado-1';
@@ -2510,6 +2511,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       card.append(cliff);
       card.append(renderReminderControl(storage, { compact: false }));
       scheduleLocalReminder(storage);
+      sendPushHeartbeat(storage, { studiedNow: true });
     }
     /* Créditos de episodio: tú como protagonista, el personaje y Kelffren; próximo episodio como póster. */
     const credits = el('div', undefined, 'gm-credits');
