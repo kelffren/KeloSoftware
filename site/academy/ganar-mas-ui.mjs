@@ -13,7 +13,7 @@ import {sfx, wireCourseButtons, setEffects, courseVoice, stopCourseVoice, prepar
 import {OFICIOS,readOficio,writeOficio,oficioById} from './ganar-mas-oficios.mjs';
 import {renderReminderControl,scheduleLocalReminder} from './ganar-mas-recordatorio.mjs';
 import {renderHomeRetentionStrip} from './ganar-mas-retencion.mjs?v=retencion-1';
-import {renderNewYorkMap} from './ganar-mas-cine-w1.mjs?v=cine-w1-1';
+import {renderNewYorkMap} from './ganar-mas-cine-w1.mjs?v=cine-w1-2';
 export {leaveCourseAudio};
 
 
@@ -357,7 +357,7 @@ function gmeZigzagSvg(count, progressIdx, unlocking){
   svg.append(track);
   if(progressIdx>0){
     const prog=document.createElementNS(NS,'path');
-    prog.setAttribute('class','gme-zz-progress'+(hasUnlock?' is-drawing':''));
+    prog.setAttribute('class','gme-zz-progress'+(unlocking?' is-drawing':''));
     prog.setAttribute('d',buildD(Math.min(progressIdx,count-1)));
     svg.append(prog);
   }

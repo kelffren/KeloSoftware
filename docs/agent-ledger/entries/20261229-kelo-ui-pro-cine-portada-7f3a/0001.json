@@ -1,0 +1,31 @@
+{
+  "task": "20261229-kelo-ui-pro-cine-portada-7f3a",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "agent/kelo-ui-pro/cine-w1-ajuste",
+  "base": "4002d84329ed7d8f043cbc40d009336b61eabd9a",
+  "summary": "Ajustar la portada de vídeo de los días 1–7 de Inglés para Ganar Más y abrir el mapa de Nueva York.",
+  "paths": [
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-cine-w1.css",
+    "site/academy/ganar-mas-cine-w1.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-retencion.test.mjs",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-cine-portada-7f3a/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "kelo-ui-pro-ganar-mas-cine-w1-20261229/0001"
+  ],
+  "next": "Publicar y verificar en vivo.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-29T09:56:53.143Z",
+  "previous": null
+}

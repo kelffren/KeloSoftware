@@ -400,9 +400,9 @@ export function renderNewYorkMap({ cur = 1, plan30d = { days: {} }, resumeStep =
   svg.innerHTML = `
     <defs>
       <linearGradient id="gmNySky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#EDF5FF"/>
-        <stop offset="55%" stop-color="#F7FAFF"/>
-        <stop offset="100%" stop-color="#FFFDF7"/>
+        <stop offset="0%" stop-color="#EDF5FF" stop-opacity="0"/>
+        <stop offset="35%" stop-color="#EDF5FF" stop-opacity="0.55"/>
+        <stop offset="100%" stop-color="#EDF5FF" stop-opacity="0"/>
       </linearGradient>
       <linearGradient id="gmNyRoute" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0%" stop-color="#0F9D58"/>
@@ -415,7 +415,7 @@ export function renderNewYorkMap({ cur = 1, plan30d = { days: {} }, resumeStep =
       </filter>
     </defs>
     <!-- Cielo y río Hudson -->
-    <rect x="0" y="0" width="680" height="310" rx="20" fill="url(#gmNySky)"/>
+    <rect x="0" y="0" width="680" height="310" fill="url(#gmNySky)"/>
     <path d="M0 265 Q170 248 340 266 T680 256 L680 310 L0 310 Z" fill="#DCEBFA" opacity="0.72"/>
     <!-- Skyline suave de Manhattan (Empire State + Midtown) -->
     <g fill="#D5E3F4" opacity="0.75">
@@ -530,6 +530,7 @@ export function renderNewYorkMap({ cur = 1, plan30d = { days: {} }, resumeStep =
       const tag = document.createElement('span');
       tag.className = 'gm-ny-here';
       tag.textContent = 'Hoy';
+      if (sc.y < 100) tag.classList.add('is-left');
       tag.setAttribute('aria-hidden', 'true');
       pin.append(tag);
     }
