@@ -240,10 +240,11 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
     onAwardXp:(bonus)=>{const pNow=readPlan(storage);pNow.xp=(pNow.xp||0)+bonus;writePlan(storage,pNow);},
     onDone:()=>refreshExtras(),
   });
+  let londonHub=null;
   refreshExtras=()=>{
     simSlot.replaceChildren(renderWeeklySimRow({week,storage,onOpen:launchSim}));
     pocketSlot.replaceChildren(renderEmergencyPocket({storage,onSpeak:(txt,rate)=>courseVoice(txt,{rate})}));
-    if(typeof londonHub!=='undefined')londonHub._refresh?.();
+    londonHub?._refresh?.();
   };
   refreshExtras();
   page.append(simSlot,pocketSlot);
@@ -259,7 +260,7 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   });
   let bankEl=makeBank(planNow.profile);page.append(bankEl);
   refreshHabits.push(profile=>{const nextEl=makeBank(profile);bankEl.replaceWith(nextEl);bankEl=nextEl;});
-  const londonHub=renderLondonHub({storage,dayObj:dayCur,onSpeak:(txt,rate)=>courseVoice(txt,{rate}),onProgressChanged:()=>{metaStrip._refresh?.();refreshExtras();}});
+  londonHub=renderLondonHub({storage,dayObj:dayCur,onSpeak:(txt,rate)=>courseVoice(txt,{rate}),onProgressChanged:()=>{metaStrip._refresh?.();refreshExtras();}});
   page.append(londonHub);
   page.append(renderReminderControl(storage,{compact:true}));
   const onHome=()=>{sfx('tab');document.querySelector('#scroll')?.scrollTo(0,0)};
