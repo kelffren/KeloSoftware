@@ -1,0 +1,46 @@
+{
+  "task": "20261229-kelo-ui-pro-fondo-escena-b72e",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "branch": "agent/kelo-ui-pro/ganar-mas-fondo-desenfocado",
+  "base": "634aa5f818def5b9f66e22e7b7efc5c76de474af",
+  "summary": "Rellenar la franja lateral de la escena con el mismo póster desenfocado en los 7 días.",
+  "paths": [
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-leccion.css",
+    "site/academy/index.html",
+    "site/academy/app.mjs",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-fondo-escena-b72e/"
+  ],
+  "changes": [
+    "Fondo con el mismo póster, desenfoque de 20 px y brillo ligero; clip completo en contain sin duplicar el video."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --check site/academy/ganar-mas-player.mjs",
+      "result": "PASS",
+      "evidence": "Sintaxis correcta."
+    },
+    {
+      "command": "node --test tests/ganar-mas-cine.test.mjs",
+      "result": "PASS",
+      "evidence": "12 pruebas correctas."
+    },
+    {
+      "command": "Playwright local Chromium 390×844, 375×667 y 1440×900",
+      "result": "PASS",
+      "evidence": "Fondo desenfocado visible; globo y título legibles; sin desborde ni errores JS."
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261229-kelo-ui-pro-leccion-ajustes-a83f/0003"
+  ],
+  "next": "Publicar y verificar en vivo.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-29T17:55:06.976Z",
+  "previous": "4a1c2718b8ecdb79b36646f8272c833c367c8be557c5eeaa4f6b07426317a65a"
+}

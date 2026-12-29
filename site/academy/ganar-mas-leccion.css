@@ -601,7 +601,7 @@ body:has(.gm30-player.gml-game) .st-clock{display:none!important}
 /* ===== Ajustes: el clip vertical se ve completo y el globo no tapa a Mrs. Johnson ===== */
 #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover{
   --gml-scene-h:clamp(230px,66vw,290px);
-  --gml-video-w:calc(var(--gml-scene-h) * .57);
+  --gml-video-w:calc(var(--gml-scene-h) * .5660377);
 }
 #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover > .gm-scene-stage{
   overflow:hidden;isolation:isolate;background:#102a4a;
@@ -612,24 +612,22 @@ body:has(.gm30-player.gml-game) .st-clock{display:none!important}
   position:relative;display:block;width:100%;height:var(--gml-scene-h);
   overflow:hidden;isolation:isolate;
 }
-#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-scene-media::before{
-  content:"";position:absolute;inset:-24px;z-index:0;pointer-events:none;
-  background-image:var(--gml-poster,none);background-size:cover;background-position:center 40%;
-  filter:blur(18px) saturate(.8);
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-scene-media > .gml-scene-backdrop{
+  position:absolute;inset:-40px;z-index:0;pointer-events:none;
+  display:block;width:calc(100% + 80px);height:calc(100% + 80px);max-width:none;
+  margin:0;padding:0;border:0;border-radius:0;
+  object-fit:cover;object-position:center 50%;
+  filter:blur(20px) brightness(1.25) saturate(1.15);
+  transform:scale(1.08);
 }
 #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-scene-video{
   position:relative;z-index:1;display:block;
   width:var(--gml-video-w)!important;height:var(--gml-scene-h)!important;
-  aspect-ratio:auto!important;object-fit:cover!important;object-position:center 60%!important;
+  aspect-ratio:auto!important;object-fit:contain!important;object-position:left center!important;background:transparent;
   border-radius:0;
 }
 #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-scene-media::after{
-  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:0;
-  background:linear-gradient(180deg,rgba(16,42,74,0) 0%,rgba(16,42,74,0) 100%);
-  left:var(--gml-video-w);
-}
-#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-scene-media::after{
-  background:rgba(10,27,50,.62);
+  content:none;display:none;
 }
 
 #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover > .gm-scene-stage > .gm-cast-strip.gml-comic{
@@ -774,7 +772,7 @@ body:has(.gm30-player.gml-game) .st-clock{display:none!important}
 @media (min-width:768px){
   #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover{
     --gml-scene-h:210px;
-    --gml-video-w:calc(var(--gml-scene-h) * .57);
+    --gml-video-w:calc(var(--gml-scene-h) * .5660377);
   }
   #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover > .gm-scene-stage{
     width:100%;margin-left:0;margin-right:0;border-radius:20px;
@@ -810,7 +808,7 @@ body:has(.gm30-player.gml-game) .st-clock{display:none!important}
     height:var(--gml-scene-h)!important;
   }
   #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover{
-    --gml-video-w:122px;
+    --gml-video-w:calc(var(--gml-scene-h) * .5660377);
   }
   #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-cover-copy .gm30-title{
     font-size:18px!important;
@@ -824,7 +822,7 @@ body:has(.gm30-player.gml-game) .st-clock{display:none!important}
 @media (min-width:768px){
   #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover{
     --gml-scene-h:220px;
-    --gml-video-w:180px;
+    --gml-video-w:calc(var(--gml-scene-h) * .5660377);
   }
 }
 #content .gm30-player.gml-game [hidden]{display:none!important}
