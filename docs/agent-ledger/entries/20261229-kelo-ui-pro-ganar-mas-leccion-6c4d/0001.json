@@ -1,0 +1,25 @@
+{
+  "task": "20261229-kelo-ui-pro-ganar-mas-leccion-6c4d",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "agent/kelo-ui-pro/ganar-mas-leccion",
+  "base": "f95a714be7dfe977cba974b64b3198d4862c9908",
+  "summary": "Rediseñar la escena de la lección de Ganar Más sobre la lógica existente, sin tocar las presiones de Valor.",
+  "paths": [
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-leccion.css",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-ganar-mas-leccion-6c4d/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Publicar y verificar en vivo.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-29T17:27:17.366Z",
+  "previous": null
+}

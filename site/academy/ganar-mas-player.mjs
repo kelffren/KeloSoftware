@@ -41,6 +41,7 @@ import { renderClosingRetention, activeXpBoost, computeStreakStatus } from './ga
 import { renderRoutineAnchor, readHabit, recordSpokenPhrase } from './ganar-mas-habito.mjs?v=habito-3';
 import { renderTodayLearned } from './ganar-mas-significado.mjs?v=significado-1';
 import { computeQuestionSeconds, comboMultiplier, mountQuestionTimer, triggerFailImpact, createMissedQueue, renderSaveScoreStep, renderLightningRound } from './ganar-mas-presion.mjs?v=presion-1';
+const GML_CAST_ES = Object.freeze({ 1: 'Disculpe, ¿podría ayudarme a encontrar un regalo?', 3: '¿Cuánto cuesta esta caja de regalo, por favor?', 7: '' });
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -76,6 +77,55 @@ function revolucionOn(storage) {
 
 export function speakPhrase(text, rate = 1, automatic = false, speaker) {
   return courseVoice(text, { rate, automatic, speaker });
+}
+
+/* Lección de juego: la narración de Kelffren se reparte en burbujas de chat, una por frase, que aparecen una por una. */
+function gmlSplitBubbles(bubble) {
+  if (!bubble || bubble.dataset.gmlSplit === bubble.textContent) return;
+  const controls = bubble.querySelector('.gm-narrator-controls');
+  const text = [...bubble.childNodes].filter(n => n !== controls).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim();
+  bubble.dataset.gmlSplit = bubble.textContent;
+  if (!text) return;
+  const parts = (text.match(/[^.!?…]+[.!?…]*/g) || [text]).reduce((acc, t) => {
+    if (acc.length && /(^|\s)(Mrs|Mr|Ms|Dr|Sr|Sra)\.$/.test(acc[acc.length - 1].trim())) acc[acc.length - 1] += t;
+    else acc.push(t);
+    return acc;
+  }, []).filter(t => !/^\s*Soy Kelffren: te explico todo antes de preguntarte nada\.?\s*$/.test(t));
+  const frag = document.createDocumentFragment();
+  parts.map(t => t.trim()).filter(Boolean).forEach((t, i) => {
+    const b = document.createElement('span');
+    b.className = 'gml-chat-bubble';
+    b.style.setProperty('--gml-i', String(i));
+    b.textContent = t;
+    frag.append(b);
+  });
+  const keep = controls;
+  bubble.replaceChildren(frag);
+  if (keep) bubble.append(keep);
+  bubble.dataset.gmlSplit = bubble.textContent;
+}
+
+/* Lección de juego: las palabras de la clienta se iluminan mientras suena su voz. */
+function gmlHighlightWords(line, done) {
+  const words = line ? [...line.querySelectorAll('.gml-w')] : [];
+  const clear = () => words.forEach(w => w.classList.remove('is-lit', 'is-said'));
+  if (!words.length) return done;
+  clear();
+  let i = 0, timer = 0, stopped = false;
+  const audio = () => [...document.querySelectorAll('audio')].find(a => !a.paused && !a.ended);
+  const step = () => {
+    if (stopped) return;
+    words.forEach((w, k) => { w.classList.toggle('is-said', k < i); w.classList.toggle('is-lit', k === i); });
+    i += 1;
+    if (i < words.length) {
+      const a = audio();
+      const left = a && a.duration && isFinite(a.duration) ? Math.max(120, ((a.duration - a.currentTime) * 1000) / (words.length - i + 1)) : 330;
+      timer = setTimeout(step, a ? left : 330);
+    }
+  };
+  timer = setTimeout(step, 180);
+  Promise.resolve(done).finally(() => { stopped = true; clearTimeout(timer); words.forEach(w => { w.classList.remove('is-lit'); w.classList.add('is-said'); }); setTimeout(clear, 900); });
+  return done;
 }
 
 export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone, onNext, onReview }) {
@@ -170,9 +220,12 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* mejora 11/50 enganche: combo de aciertos seguidos con multiplicador XP visible en la cabecera */
   const comboChip = el('div', '', 'gm-combo'); comboChip.hidden = true; comboChip.setAttribute('aria-live', 'polite');
   head.append(backB, liveBar, comboChip, soundBtn);
+  const streakChip = el('span', '', 'gm30-chip gml-streak');
+  try { const sk = routeStreak(storage); streakChip.textContent = '🔥 ' + sk; streakChip.setAttribute('aria-label', 'Racha: ' + sk + (sk === 1 ? ' día' : ' días')); } catch { streakChip.hidden = true; }
   const proCaption = el('div', undefined, 'gm-pro-caption');
-  proCaption.append(liveLabel, dayChip, clock, xpChip);
+  proCaption.append(liveLabel, dayChip, streakChip, clock, xpChip);
   root.append(head, proCaption);
+  root.classList.add('gml-game');
   /* mejora 49/50 enganche: vibración corta al acertar y al completar, donde el teléfono lo permita;
    * el pulso dorado se ve igual en teléfonos sin vibración (nada se promete que no exista) */
   const buzzChip = el('div', '✦ Pulso de acierto', 'gm-buzz'); buzzChip.hidden = true;
@@ -385,6 +438,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     }
     return [...new Set(parts)].join(' ').trim();
   };
+  let gmlRevealPending = false;
   const syncProBar = () => {
     if (disposed) return;
     const ctas = Array.from(body.querySelectorAll('.gm30-cta:not(.gm30-rec)'));
@@ -395,6 +449,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       const next = openScene.querySelector('.gm-scene-next:not([hidden])');
       const resume = openScene.querySelector('.gm-scene-resume');
       target = resume || next || openScene.querySelector('.gm-scene-start') || target;
+      // Una sola acción principal: mientras la frase sigue tapada, manda la tarjeta-frase; la barra inferior espera.
+      const pendingReveal = openScene.querySelector('.gm-hook-reveal');
+      // Un solo botón primario abajo: antes de destapar dice «Destapar»; después, «Continuar».
+      gmlRevealPending = !resume && !!next && !!pendingReveal && pendingReveal.isConnected && !openScene.querySelector('.gm-hook-mystery')?.hidden;
+      if (gmlRevealPending) target = pendingReveal;
       alt = null;
     }
     if (proBar._target && proBar._target !== target) proBar._target.classList.remove('gm-pro-inbar');
@@ -425,6 +484,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (target) {
       target.classList.add('gm-pro-inbar');
       proBtn.textContent = (target.textContent || 'Continuar').trim().replace(/\s+/g, ' ') || 'Continuar';
+      if (gmlRevealPending && target.classList.contains('gm-hook-reveal')) proBtn.textContent = 'Destapar';
+      else gmlRevealPending = false;
       proBtn.disabled = !!target.disabled;
       proBtn.hidden = false;
     } else {
@@ -707,6 +768,14 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   function paintSteps(active) {
     const pct = Math.round(active / Math.max(1, STEP_NAMES.length - 1) * 100);
     liveFill.style.width = pct + '%';
+    // Lección de juego: la barra son tramos (11 en el día); en el paso 1 ya está lleno el tramo 1.
+    let segs = liveBar.querySelector('.gml-segs');
+    if (!segs || segs.children.length !== STEP_NAMES.length) {
+      segs = el('span', undefined, 'gml-segs'); segs.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < STEP_NAMES.length; i++) segs.append(el('i'));
+      liveBar.append(segs);
+    }
+    [...segs.children].forEach((sg, i) => sg.classList.toggle('is-on', i <= active));
     if (pct > prevStepPct && prevStepPct >= 0 && !reduced()) {
       liveFill.classList.remove('is-pulse'); void liveFill.offsetWidth; liveFill.classList.add('is-pulse');
       later(() => liveFill.classList.remove('is-pulse'), 650);
@@ -888,7 +957,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           const castStrip = el('div', undefined, 'gm-cast-strip');
           const castInfo = el('div', undefined, 'gm-cast-info');
           castInfo.append(el('span', 'MRS. JOHNSON · EN ESCENA', 'gm-cast-name'), el('p', '«' + scW1.sampleEn + '»', 'gm-cast-line'));
-          const castBtn = btn('Oír voz', () => { narrator.unlock(); speakPhrase(scW1.sampleEn, 0.96, false, 'mujer-mayor'); }, 'gm-cast-speak');
+          const castBtn = btn('Oír voz', () => { narrator.unlock(); gmlHighlightWords(castStrip.querySelector('.gm-cast-line'), speakPhrase(scW1.sampleEn, 0.96, false, 'mujer-mayor')); }, 'gm-cast-speak');
           castBtn.setAttribute('aria-label', 'Escuchar a Mrs. Johnson en inglés');
           castStrip.append(scenePuppet.el, castInfo, castBtn);
           card.append(castStrip);
@@ -917,8 +986,47 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       const soundPhrase = () => { pb.classList.add('is-sounding'); speakLine(pen, 1).finally(() => pb.classList.remove('is-sounding')); };
       const pb = btn(undefined, soundPhrase, 'gm30-listen gm-listen-giant'); pb.append(icon('volume-2', 22), el('span', 'Escuchar mi frase'), wave);
       const mini = el('span', 'Escucha y recuerda', 'gm30-mini');
-      const reveal = btn(undefined, () => { enEl.textContent = pen; enEl.classList.add('is-revealed'); enEl.removeAttribute('aria-label'); mini.textContent = 'Tu frase en inglés'; reveal.replaceWith(pb); soundPhrase(); buzz(12); react('celebra'); }, 'gm30-listen gm-hook-reveal gm-listen-giant');
-      reveal.append(icon('volume-2', 18), el('span', 'Destapar mi frase y oírla'));
+      const reveal = btn(undefined, () => {
+        enEl.textContent = pen; enEl.classList.add('is-revealed'); enEl.removeAttribute('aria-label');
+        mini.textContent = 'Tu frase en inglés';
+        reveal.replaceWith(pb);
+        pay.classList.add('is-open');
+        soundPhrase(); buzz(12); react('celebra');
+        // Lección de juego: +XP pequeño al destapar (solo visual) y audio lento 🐢 junto al normal.
+        const xpPop = el('span', '+2 XP', 'gml-xp-pop'); xpPop.setAttribute('aria-hidden', 'true'); pay.append(xpPop);
+        later(() => xpPop.remove(), 1600);
+        if (!pay.querySelector('.gml-slow')) {
+          const slow = btn(undefined, () => { try { speakSlow(pen, () => speakLine(pen, 0.7)); } catch { speakLine(pen, 0.7); } buzz(8); }, 'gml-slow');
+          slow.append(el('span', '🐢', 'gml-slow-ico'), el('span', 'Lento'));
+          slow.setAttribute('aria-label', 'Escuchar mi frase despacio');
+          pb.after(slow);
+        }
+        root.classList.add('gml-revealed');
+        syncProBar();
+        later(() => {
+          const sc = root.closest('#scroll');
+          const bar = root.querySelector('.gm-pro-bar');
+          if (!sc || !bar || bar.hidden) return;
+          const limit = bar.getBoundingClientRect().top - 12;
+          const bottom = Math.max(pay.getBoundingClientRect().bottom, ...[...pay.querySelectorAll('button')].map(b => b.getBoundingClientRect().bottom));
+          if (bottom > limit) sc.scrollTop += Math.ceil(bottom - limit);
+          // Si al terminar la animación todo cabe, vuelve arriba para que el globo no quede bajo la cabecera.
+          later(() => {
+            if (disposed || !sc.isConnected) return;
+            const prev = sc.scrollTop;
+            sc.scrollTop = 0;
+            const b2 = Math.max(...[...pay.children].filter(c => !c.classList.contains('gml-xp-pop') && c.getClientRects().length).map(c => c.getBoundingClientRect().bottom));
+            const comic = root.querySelector('.gml-comic');
+            const cap = root.querySelector('.gm-pro-caption');
+            const fits = b2 <= bar.getBoundingClientRect().top - 8;
+            const comicOk = !comic || !cap || comic.getBoundingClientRect().top >= cap.getBoundingClientRect().bottom - 1;
+            if (!(fits && comicOk)) sc.scrollTop = prev;
+          }, 1100);
+        }, 120);
+      }, 'gm30-listen gm-hook-reveal gm-listen-giant gml-flip');
+      const blurText = el('span', pen, 'gml-blur-text'); blurText.lang = 'en'; blurText.setAttribute('aria-hidden', 'true');
+      reveal.append(blurText, el('span', 'Toca para destapar y oír', 'gml-blur-hint'));
+      reveal.setAttribute('aria-label', 'Destapar mi frase y oírla');
       pay.append(mini, enEl, el('p', 'Necesitas decir: ' + pes), reveal);
       card.append(pay);
     }
@@ -1003,6 +1111,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       const next = cta('Continuar al primer reto', () => {
         listen.hidden = true;
         next.hidden = true;
+        root.classList.add('gml-challenge');
         firstWin.hidden = false;
         syncProBar();
         firstWin.querySelector('.gm-first-win-opt')?.focus({preventScroll:true});
@@ -1059,6 +1168,71 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         if (!node.matches('.gm30-cta')) side.append(node);
       }
       card.append(side);
+    }
+    /* Lección de juego (universo portada #908 + chat #915): portada a todo el ancho con el título
+     * encima, Kelffren en burbuja de chat y la frase de Mrs. Johnson como burbuja sin duplicar su avatar. */
+    root.classList.remove('gml-revealed', 'gml-challenge');
+    const stageEl = root.querySelector(':scope > .gm-scene-stage');
+    if (stageEl && !stageEl.querySelector('.gml-cover-copy')) {
+      const copy = el('div', undefined, 'gml-cover-copy');
+      const k = card.querySelector('.gm30-kicker'), t = card.querySelector('.gm30-title');
+      if (k) copy.append(k);
+      if (t) copy.append(t);
+      stageEl.append(copy);
+    }
+    mentorName.textContent = 'Kelffren';
+    // Kelffren: 🔊 y ↻ dentro de su burbuja, con nombre accesible y tooltip.
+    if (nControls.wrap.parentElement !== mentorBubble.parentElement || !mentorBubble.contains(nControls.wrap)) mentorBubble.append(nControls.wrap);
+    nControls.wrap.classList.add('gml-in-bubble');
+    for (const c of nControls.wrap.querySelectorAll('button')) {
+      const rep = c.classList.contains('gm-narrator-repeat');
+      const label = rep ? 'Repetir explicación' : (narrator.enabled ? 'Silenciar explicación' : 'Escuchar explicación');
+      c.setAttribute('aria-label', label); c.title = label;
+    }
+    gmlSplitBubbles(mentorBubble);
+    if (!mentorBubble.dataset.gmlObs) {
+      mentorBubble.dataset.gmlObs = '1';
+      new MutationObserver(() => gmlSplitBubbles(mentorBubble)).observe(mentorBubble, { childList: true });
+    }
+    const cast = card.querySelector('.gm-cast-strip') || stageEl?.querySelector('.gm-cast-strip');
+    if (cast) {
+      cast.classList.add('gml-cast-bubble');
+      // Globo de cómic de Mrs. Johnson encima de la imagen de la escena, con su voz dentro.
+      if (stageEl && cast.parentElement !== stageEl) { stageEl.append(cast); cast.classList.add('gml-comic'); }
+      const nm = cast.querySelector('.gm-cast-name');
+      if (nm) nm.textContent = 'Mrs. Johnson';
+      const cl = cast.querySelector('.gm-cast-line');
+      if (cl && !cl.querySelector('.gml-w')) {
+        const txt = cl.textContent;
+        cl.textContent = '';
+        txt.split(/(\s+)/).forEach(part => { if (!part) return; if (/^\s+$/.test(part)) cl.append(part); else { const w = el('span', part, 'gml-w'); cl.append(w); } });
+      }
+      const cb = cast.querySelector('.gm-cast-speak');
+      if (cb) { cb.textContent = ''; cb.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z" fill="currentColor"/><path d="M15.2 8.6a4.6 4.6 0 0 1 0 6.8M17.6 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>'; }
+      if (cb && !cast.querySelector('.gml-cast-repeat')) {
+        const rp = btn(undefined, () => cb.click(), 'gml-cast-repeat');
+        rp.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 4.5v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        rp.setAttribute('aria-label', 'Repetir la frase de Mrs. Johnson'); rp.title = 'Repetir la frase de Mrs. Johnson';
+        cb.after(rp);
+      }
+      if (cb) { cb.setAttribute('aria-label', 'Escuchar a Mrs. Johnson en inglés'); cb.title = 'Escuchar a Mrs. Johnson'; }
+      const line = cast.querySelector('.gm-cast-line');
+      if (line && !line.dataset.gmlTap) {
+        line.dataset.gmlTap = '1';
+        line.setAttribute('role', 'button'); line.tabIndex = 0;
+        line.setAttribute('aria-label', 'Ver traducción');
+        const toggle = () => {
+          let es = cast.querySelector('.gml-cast-es');
+          if (es) { es.remove(); return; }
+          const said = line.textContent.replace(/[«»]/g, '').trim();
+          const hit = d.phrases.find(([en]) => en.replace(/[^a-z ]/gi, '').toLowerCase().trim() === said.replace(/[^a-z ]/gi, '').toLowerCase().trim());
+          es = el('p', hit ? hit[1] : (GML_CAST_ES[d.n] || ''), 'gml-cast-es');
+          if (!es.textContent) return;
+          line.after(es);
+        };
+        line.addEventListener('click', toggle);
+        line.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+      }
     }
     for (const b of card.querySelectorAll('.gm30-cta')) b.classList.add('gm-pro-inbar');
     syncProBar();
