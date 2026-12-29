@@ -1,0 +1,26 @@
+{
+  "task": "20261229-kelo-ui-pro-ganar-mas-onboarding-listo-5b2a",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "branch": "agent/kelo-ui-pro/ganar-mas-onboarding-listo",
+  "base": "d6c1116e4fb2f57b0e60520d5107433dc8ae824e",
+  "summary": "Onboarding meta 30 dias: dejar libre una franja superior cuando aparece Listo (modo vivo) o el aviso de voz, para que no tapen el titulo.",
+  "paths": [
+    "site/academy/ganar-mas-significado.css",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-ganar-mas-onboarding-listo-5b2a/"
+  ],
+  "related": [
+    "20261229-kelo-ui-pro-ganar-mas-onboarding-3c7e/0002"
+  ],
+  "undone": [],
+  "blockers": [],
+  "type": "START",
+  "changes": [],
+  "tests": [],
+  "next": "Aplicar CSS y verificar.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-29T13:11:43.741Z",
+  "previous": null
+}
