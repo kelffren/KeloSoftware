@@ -115,7 +115,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   };
   let vivoDispose = null;
   let proObserver = null; // PRO v2: observador de la barra de acción fija (se desconecta al salir)
-  const dispose = () => { disposed = true; stopCourseVoice(); timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { proObserver?.disconnect(); } catch {} try { vivoDispose?.(); } catch {} try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
+  let onKeyDown = null;
+  const dispose = () => { disposed = true; stopCourseVoice(); timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { if (onKeyDown) document.removeEventListener('keydown', onKeyDown); } catch {} try { proObserver?.disconnect(); } catch {} try { vivoDispose?.(); } catch {} try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
   const every = (fn, ms) => { const t = setInterval(fn, ms); timers.add(t); return t; };
 
   const root = el('div', undefined, 'gm30-player');
@@ -154,12 +155,12 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* mejora 12/50 enganche: Kelffren avanza sobre la barra de progreso, paso a paso contigo */
   const liveKf = el('img', undefined, 'gm-livebar-kf'); liveKf.src = KELFFREN.saludo; liveKf.alt = ''; liveKf.setAttribute('aria-hidden', 'true');
   liveBar.append(liveFill, liveKf);
-  head.append(backB, liveBar, soundBtn);
+  /* mejora 11/50 enganche: combo de aciertos seguidos con multiplicador XP visible en la cabecera */
+  const comboChip = el('div', '', 'gm-combo'); comboChip.hidden = true; comboChip.setAttribute('aria-live', 'polite');
+  head.append(backB, liveBar, comboChip, soundBtn);
   const proCaption = el('div', undefined, 'gm-pro-caption');
   proCaption.append(liveLabel, dayChip, clock, xpChip);
-  /* mejora 11/50 enganche: combo de aciertos seguidos con multiplicador XP visible (solo pantalla, no toca progreso guardado) */
-  const comboChip = el('div', '', 'gm-combo'); comboChip.hidden = true; comboChip.setAttribute('aria-live', 'polite');
-  root.append(head, proCaption, comboChip);
+  root.append(head, proCaption);
   /* mejora 49/50 enganche: vibración corta al acertar y al completar, donde el teléfono lo permita;
    * el pulso dorado se ve igual en teléfonos sin vibración (nada se promete que no exista) */
   const buzzChip = el('div', '✦ Pulso de acierto', 'gm-buzz'); buzzChip.hidden = true;
@@ -239,6 +240,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const stageSubs = el('div', undefined, 'gm-stage-subs'); stageSubs.hidden = true; stageSubs.setAttribute('aria-live', 'polite');
   const subEn = el('strong'), subEs = el('span'); stageSubs.append(subEn, subEs);
   const muteBtn = btn(undefined, () => toggleSound(), 'gm-mute');
+  muteBtn.hidden = true; muteBtn.setAttribute('aria-hidden', 'true');
   muteBtn.setAttribute('aria-label', 'Ambiente y efectos de la escena');
   frame.append(stageBg, charFig, youFig, barTop, barBot, slugChip, speakerChip, freezeChip, recChip, stageClock, stageSubs, muteBtn);
   stage.append(frame, mentorBand);
@@ -309,20 +311,90 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
    * el botón original: manda el handler de siempre, con su sfx y su tick VIVO.
    * Si el paso no tiene CTA (grabar voz, elegir opción…), la barra se oculta. */
   const proBar = el('div', undefined, 'gm-pro-bar'); proBar.hidden = true;
+  const proFb = el('div', undefined, 'gm-pro-fb'); proFb.hidden = true;
+  proFb.setAttribute('role', 'status'); proFb.setAttribute('aria-live', 'polite');
+  const proFbIcon = el('span', '', 'gm-pro-fb-icon'); proFbIcon.setAttribute('aria-hidden', 'true');
+  const proFbText = el('span', '', 'gm-pro-fb-text');
+  proFb.append(proFbIcon, proFbText);
   const proBtn = btn(undefined, () => { const t = proBar._target; if (t && t.isConnected && !t.disabled) t.click(); }, 'gm-pro-cta');
-  proBar.append(proBtn);
+  const proBtnAlt = btn(undefined, () => { const t = proBar._alt; if (t && t.isConnected && !t.disabled) t.click(); }, 'gm-pro-cta-alt');
+  proBtnAlt.hidden = true;
+  proBar.append(proFb, proBtn, proBtnAlt);
   root.append(proBar);
+  const extractFeedbackText = (fbEl) => {
+    const parts = [];
+    for (const node of fbEl.childNodes) {
+      if (node.nodeType === 3) {
+        const t = node.textContent.trim();
+        if (t) parts.push(t);
+      } else if (node.nodeType === 1) {
+        if (node.matches('button,details,.gm-humor,.gm-practice-joke')) continue;
+        const t = node.textContent.trim().replace(/\s+/g, ' ');
+        if (t) parts.push(t);
+      }
+    }
+    return parts.join(' ').trim();
+  };
   const syncProBar = () => {
     if (disposed) return;
-    const target = body.querySelector('.gm30-cta:not(.gm30-rec)');
+    const ctas = Array.from(body.querySelectorAll('.gm30-cta:not(.gm30-rec)'));
+    const target = ctas[0] || null;
+    const alt = ctas.length > 1 ? ctas[1] : null;
     if (proBar._target && proBar._target !== target) proBar._target.classList.remove('gm-pro-inbar');
-    proBar._target = target || null;
-    if (!target) { proBar.hidden = true; return; }
-    target.classList.add('gm-pro-inbar');
-    proBtn.textContent = (target.textContent || 'Continuar').trim().replace(/\s+/g, ' ') || 'Continuar';
-    proBtn.disabled = !!target.disabled;
-    proBar.hidden = false;
+    if (proBar._alt && proBar._alt !== alt) proBar._alt.classList.remove('gm-pro-inbar');
+    proBar._target = target;
+    proBar._alt = alt;
+    const activeFb = body.querySelector('.gm30-feedback:not([hidden])');
+    const fbState = activeFb ? (activeFb.classList.contains('ok') ? 'ok' : activeFb.classList.contains('retry') ? 'retry' : '') : '';
+    const fbMsg = activeFb && fbState ? extractFeedbackText(activeFb) : '';
+    if (proBar._fbEl && proBar._fbEl !== activeFb) proBar._fbEl.classList.remove('gm-pro-mirrored');
+    proBar._fbEl = fbMsg ? activeFb : null;
+    if (fbMsg) {
+      activeFb.classList.add('gm-pro-mirrored');
+      proBar.dataset.state = fbState;
+      proFbIcon.textContent = fbState === 'ok' ? '✓' : '↺';
+      proFbText.textContent = fbMsg;
+      proFb.hidden = false;
+    } else {
+      delete proBar.dataset.state;
+      proFb.hidden = true;
+      proFbText.textContent = '';
+    }
+    if (target) {
+      target.classList.add('gm-pro-inbar');
+      proBtn.textContent = (target.textContent || 'Continuar').trim().replace(/\s+/g, ' ') || 'Continuar';
+      proBtn.disabled = !!target.disabled;
+      proBtn.hidden = false;
+    } else {
+      proBtn.hidden = true;
+    }
+    if (alt) {
+      alt.classList.add('gm-pro-inbar');
+      proBtnAlt.textContent = (alt.textContent || 'Seguir').trim().replace(/\s+/g, ' ') || 'Seguir';
+      proBtnAlt.disabled = !!alt.disabled;
+      proBtnAlt.hidden = false;
+    } else {
+      proBtnAlt.hidden = true;
+    }
+    const showBar = !!(target || fbMsg);
+    proBar.hidden = !showBar;
+    root.classList.toggle('has-pro-fb', !!fbMsg);
   };
+  onKeyDown = (e) => {
+    if (disposed || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.querySelector('dialog[open]')) return;
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable) return;
+    if (e.key >= '1' && e.key <= '4') {
+      const opts = Array.from(body.querySelectorAll('.gm30-option:not(:disabled):not([hidden]), .gm-first-win-opt:not(:disabled):not([hidden]), .gm-turn-answer:not(:disabled):not([hidden])'));
+      const pick = opts[Number(e.key) - 1];
+      if (pick) { e.preventDefault(); pick.click(); }
+    } else if (e.key === 'Enter' && !proBar.hidden && !proBtn.hidden && !proBtn.disabled) {
+      e.preventDefault();
+      proBtn.click();
+    }
+  };
+  document.addEventListener('keydown', onKeyDown);
   proObserver = new MutationObserver(() => syncProBar());
   proObserver.observe(body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled'] });
   /* Cámara, reacción de Kelffren y háptica suave: el lenguaje de la serie. */
@@ -360,6 +432,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   let tipSeed = d.n;
   /* mejora 10/50 enganche: destellos dorados en cada acierto, junto al sonido oficial de acierto */
   let combo = 0;
+  let sessionRight = 0;
   let sessionFails = 0; // mejora 21/50: fallos de la sesión para el cofre (solo pantalla, no se guarda)
   let halfCelebrated = false; // mejora 25/50: mitad de camino una sola vez por sesión
   let bestTake = null; // mejora 26/50: tu mejor grabación de la sesión, solo en tu teléfono
@@ -367,28 +440,15 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const mult = Math.min(combo, 5);
     comboChip.hidden = combo < 2;
     if (combo >= 2) {
-      comboChip.textContent = 'COMBO ×' + mult + ' · ' + combo + ' aciertos seguidos';
+      comboChip.textContent = 'COMBO ×' + mult;
+      comboChip.title = combo + ' aciertos seguidos';
+      comboChip.setAttribute('aria-label', 'Combo por ' + mult + ', ' + combo + ' aciertos seguidos');
       comboChip.classList.remove('gm-combo-pop'); void comboChip.offsetWidth; comboChip.classList.add('gm-combo-pop');
     }
   }
   function resetCombo() { combo = 0; paintCombo(); } // sin culpa: el combo se apaga en silencio, nunca regaña
   function sparkleBurst() {
-    combo++; paintCombo();
-    if (reduced()) return;
-    try {
-      const host = body.querySelector('.gm30-card') || body;
-      const burst = el('span', undefined, 'gm-sparkles'); burst.setAttribute('aria-hidden', 'true');
-      for (let i = 0; i < 14; i++) {
-        const s = el('span', undefined, 'gm-sparkle');
-        const ang = (i / 14) * Math.PI * 2, dist = 70 + (i % 4) * 26;
-        s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
-        s.style.setProperty('--dy', Math.sin(ang) * dist * 0.62 + 'px');
-        s.style.animationDelay = (i % 5) * 45 + 'ms';
-        burst.append(s);
-      }
-      host.append(burst);
-      later(() => burst.remove(), 1300);
-    } catch {}
+    combo++; sessionRight++; paintCombo();
   }
   /* mejora 13/50 enganche: reacción de Kelffren distinta y visible al acertar, fallar y completar */
   const reactBadge = el('span', '', 'gm-react-badge'); reactBadge.hidden = true; reactBadge.setAttribute('aria-hidden', 'true');
@@ -450,8 +510,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     react(kind === 'acierto' ? 'celebra' : 'piensa');
     if (kind === 'acierto') { charFig.classList.add('gm-smile'); later(() => charFig.classList.remove('gm-smile'), 2600); } /* WOW 15/100 el cliente sonríe si aciertas */
     reactFx(kind);
-    if (kind === 'acierto') sparkleBurst();
-    if (kind === 'acierto') pulseFx('acierto'); // mejora 49/50: se siente en la mano y se ve
+    if (kind === 'acierto') { sparkleBurst(); buzz(18); }
     tipSeed++;
     if (feedback) narrator.explain(feedback);
     else narrator.cancel();
@@ -560,9 +619,15 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const STEP_NAMES = isReview ? ['Repaso', 'Piezas', 'Habla', 'Listo']
     : ['Escena', 'Frases', 'Piezas', 'Plantilla', 'Comprueba', 'Habla', 'Practica', 'Decide', 'Examen', 'Listo'];
   const IX = { phrases: 1, pieces: 2, structure: 3, soft: 4, voice: 5, scaffold: 6, decide: 7, exam: 8 };
+  let prevStepPct = -1;
   function paintSteps(active) {
     const pct = Math.round(active / Math.max(1, STEP_NAMES.length - 1) * 100);
     liveFill.style.width = pct + '%';
+    if (pct > prevStepPct && prevStepPct >= 0 && !reduced()) {
+      liveFill.classList.remove('is-pulse'); void liveFill.offsetWidth; liveFill.classList.add('is-pulse');
+      later(() => liveFill.classList.remove('is-pulse'), 650);
+    }
+    prevStepPct = pct;
     liveKf.style.left = 'calc(' + pct + '% - ' + (pct * 0.26) + 'px)'; // clamp: nunca cortado en los bordes
     liveBar.setAttribute('aria-valuenow', String(pct)); liveBar.setAttribute('aria-valuemin', '0'); liveBar.setAttribute('aria-valuemax', '100');
     liveLabel.textContent = active >= STEP_NAMES.length - 1 ? 'Episodio completo. Lo lograste.'
@@ -1818,11 +1883,29 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (!isReview && readResume()) try { storage.removeItem(RESUME_KEY); } catch {}
     if (first && !isReview) try{window.KeloArbolBus?.desbloquear(d.words||[],'Curso','Día '+d.n+' completado')}catch(e){} // 🌳 +10 a cada palabra del día (solo gancho; curso intacto)
     const card = shell(STEP_NAMES.length - 1, isReview ? 'Repaso hecho' : 'Día ' + d.n + ' completado', isReview ? 'Memoria refrescada.' : 'Hoy hablaste inglés.');
-    if (!reduced()) celebrate(card, { pieces: 36 });
-    const xpNode = el('p', undefined, 'gm30-xp-big');
-    const num = el('strong', '0'); xpNode.append(num, el('span', first && !isReview ? ' XP nuevos · total ' + plan.xp + ' XP' : ' XP · tu voz y tu memoria, al día'));
-    countUp(num, first && !isReview ? d.xp : plan.xp || 0);
-    card.append(xpNode);
+    if (!reduced()) celebrate(card, { pieces: 24 });
+    const totalAns = sessionRight + sessionFails;
+    const accPct = totalAns ? Math.round((sessionRight / totalAns) * 100) : 100;
+    let doneStreak = 0;
+    for (let n = d.n; n >= 1 && plan.days[n]?.done; n--) doneStreak++;
+    const summary = el('div', undefined, 'gm-pro-summary');
+    summary.setAttribute('aria-label', 'Resumen de la lección');
+    const mkStat = (cls, label, targetVal, suffix = '') => {
+      const boxStat = el('div', undefined, 'gm-pro-stat ' + cls);
+      const valWrap = el('strong', undefined, 'gm-pro-stat-val');
+      const numEl = el('span', '0');
+      valWrap.append(numEl);
+      if (suffix) valWrap.append(el('span', suffix));
+      countUp(numEl, targetVal);
+      boxStat.append(valWrap, el('span', label, 'gm-pro-stat-lbl'));
+      return boxStat;
+    };
+    summary.append(
+      mkStat('gm-pro-stat--xp', first && !isReview ? 'XP ganados' : 'XP totales', first && !isReview ? d.xp : plan.xp || 0),
+      mkStat('gm-pro-stat--acc', 'Precisión', accPct, '%'),
+      mkStat('gm-pro-stat--streak', doneStreak === 1 ? 'Día seguido' : 'Días seguidos', Math.max(1, doneStreak))
+    );
+    card.append(summary);
     /* mejora 29/50 enganche: monedas doradas que caen mientras el XP cuenta */
     if (first && !isReview && !reduced()) {
       const coins = el('div', undefined, 'gm-coins'); coins.setAttribute('aria-hidden', 'true');
@@ -2063,7 +2146,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const teaser = card.querySelector('.gm-nextscene');
     const nextButton = teaser?.nextElementSibling;
     for (const node of [...card.children]) {
-      if (node !== teaser && node !== nextButton && !node.matches('.gm30-kicker,.gm30-title,.gm30-xp-big,.gm-cert')) recap.append(node);
+      if (node !== teaser && node !== nextButton && !node.matches('.gm30-kicker,.gm30-title,.gm30-xp-big,.gm-pro-summary,.gm-cert')) recap.append(node);
     }
     back.classList.add('gm-finish-back');
     card.append(back);

@@ -1,65 +1,159 @@
-/* «Ganar Más PRO» (fundador 2026-12-27) — estructura de curso profesional sobre
-   la identidad KELO de siempre (mármol/crema, dorado, vino, azul marino, serif).
-   NO es la piel de Duolingo: es su DISCIPLINA de interfaz —
-   1) una sola cabecera fina, 2) cero reproductor nativo, 3) un botón principal
-   fijo abajo. Solo vive dentro del reproductor del día (.gm30-player). */
+/* «Ganar Más PRO» (fundador 2026-12-27 · Fase 1 UI 2026-12-28) — estructura de curso
+   profesional sobre la identidad KELO (mármol/crema, dorado, vino, azul marino, serif).
+   1) cabecera única con barra + combo, 2) botones táctiles 3D, 3) panel de feedback
+   deslizable en la barra inferior fija, 4) móvil sin solapes ni textos diminutos. */
 
-/* ——— 1 · CABECERA ÚNICA ——— */
-.gm30-player .gm-pro-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+/* ——— 1 · CABECERA ÚNICA + PROGRESO CON BRILLO + COMBO ——— */
+.gm30-player .gm-pro-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
   padding:8px 10px;margin:0 -2px 2px;border-radius:0 0 18px 18px;
-  background:rgba(246,242,233,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  background:rgba(246,242,233,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   border:1px solid rgba(184,145,47,.35);border-top:0;box-shadow:0 6px 18px rgba(60,45,10,.08)}
-.gm30-player .gm-pro-head .gm-livebar{flex:1 1 auto;height:12px;margin:0;border-radius:99px;
+.gm30-player .gm-pro-head .gm-livebar{flex:1 1 auto;min-width:0;height:13px;margin:0;border-radius:99px;
   background:#e9e0cb;border:1px solid rgba(184,145,47,.45);overflow:hidden}
-.gm30-player .gm-pro-head .gm-livebar-fill{transition:width .7s cubic-bezier(.25,1,.35,1)}
+.gm30-player .gm-pro-head .gm-livebar-fill{position:relative;overflow:hidden;
+  transition:width .55s cubic-bezier(.25,1,.35,1)}
+.gm30-player .gm-pro-head .gm-livebar-fill.is-pulse::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.58) 50%,transparent 100%);
+  transform:translateX(-100%);animation:gm-pro-shimmer .62s ease-out forwards}
+@keyframes gm-pro-shimmer{to{transform:translateX(120%)}}
 .gm30-player .gm-pro-head .gm-livebar-kf{display:none}
-.gm30-player .gm30-sound{flex:0 0 auto;width:42px;height:42px;min-height:42px;border-radius:50%;
+.gm30-player .gm-pro-head .gm-combo{position:static;flex:0 0 auto;margin:0;padding:4px 10px;
+  border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.02em;line-height:1.2;
+  background:linear-gradient(180deg,#fff3cc,#f3d98b);color:#5c4106;
+  border:1px solid rgba(184,145,47,.6);box-shadow:0 2px 0 rgba(138,109,31,.35);white-space:nowrap}
+.gm30-player .gm30-sound{flex:0 0 auto;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;
   border:1px solid rgba(184,145,47,.55);background:#fffdf6;color:#8a6d1f;font-size:19px;line-height:1;
   display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
-  transition:transform .18s cubic-bezier(.2,1.6,.4,1),opacity .2s}
-.gm30-player .gm30-sound:active{transform:scale(.9)}
-.gm30-player .gm30-sound.is-off{opacity:.42}
-/* Línea de contexto: paso, día, reloj y XP — pequeña y muda, no es otra cabecera. */
+  box-shadow:0 3px 0 rgba(184,145,47,.32);
+  transition:transform 95ms ease,box-shadow 95ms ease,opacity .2s}
+.gm30-player .gm30-sound:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(184,145,47,.32)}
+.gm30-player .gm30-sound.is-off{opacity:.48}
+/* Sin control ♪ duplicado dentro del encuadre: manda el de la cabecera única. */
+.gm30-player .gm-mute{display:none!important}
+/* Línea de contexto: paso, día, reloj y XP — pequeña y clara (≥12px). */
 .gm30-player .gm-pro-caption{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-  margin:2px 4px 8px;font-size:12px;color:#7a6f57}
-.gm30-player .gm-pro-caption .gm-livebar-label{font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8a6d1f}
-.gm30-player .gm-pro-caption .gm30-chip{background:none;border:0;padding:0;color:#7a6f57;font-size:12px}
-.gm30-player .gm-pro-caption .gm30-clock{margin-left:auto;font-variant-numeric:tabular-nums}
+  margin:4px 4px 8px;font-size:12px;line-height:1.35;color:#6e634c}
+.gm30-player .gm-pro-caption .gm-livebar-label{font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#7e621a;font-size:12px}
+.gm30-player .gm-pro-caption .gm30-chip{background:none;border:0;padding:0;color:#6e634c;font-size:12px}
+.gm30-player .gm-pro-caption .gm30-clock{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px}
 
-/* ——— 2 · SIN REPRODUCTOR NATIVO ———
-   Ningún <audio> del reproductor se ve jamás: ni el de la voz del curso
-   (ganar-mas-audio lo crea oculto) ni el de «escúchate» tu grabación.
-   Mandan los botones propios: Escuchar / Más lento / Oír explicación. */
+/* ——— 2 · SIN REPRODUCTOR NATIVO ——— */
 .gm30-player audio{display:none!important}
 
-/* ——— 3 · BARRA DE ACCIÓN FIJA ———
-   Espejo del .gm30-cta del paso (ganar-mas-player.mjs, syncProBar): el botón
-   original queda oculto en el flujo y esta barra, siempre visible sin scroll,
-   lo pulsa por él. */
+/* ——— 3 · BOTONES TÁCTILES 3D (relieve inferior 4-5px + hundido 95ms) ——— */
+.gm30-player .gm30-option,.gm30-player .gm-first-win-opt{
+  min-height:48px;border-radius:16px;
+  box-shadow:0 4px 0 rgba(23,38,63,.22);
+  transition:transform 95ms ease,box-shadow 95ms ease,background-color 140ms ease,border-color 140ms ease}
+.gm30-player .gm30-option:active:not(:disabled),.gm30-player .gm-first-win-opt:active:not(:disabled){
+  transform:translateY(3px)!important;box-shadow:0 1px 0 rgba(23,38,63,.22)!important}
+.gm30-player :is(.gm30-option.right,.gm-first-win-opt.is-win){
+  box-shadow:0 4px 0 #267d5c}
+.gm30-player :is(.gm30-option.wrong,.gm-first-win-opt.is-miss){
+  box-shadow:0 4px 0 #b83d54}
+
+/* ——— 4 · BARRA INFERIOR FIJA + PANEL DE FEEDBACK DESLIZABLE ——— */
 .gm30-player .gm-pro-inbar{display:none!important}
+.gm30-player .gm30-feedback.gm-pro-mirrored{margin-top:4px;padding:0;background:none;border:0;box-shadow:none}
+.gm30-player .gm30-feedback.gm-pro-mirrored > :not(.gm-reply-audio):not(.gm-practice-joke):not(.gm-humor):not(details){display:none}
 .gm30-player .gm-pro-bar{position:sticky;bottom:0;z-index:30;margin:10px -2px 0;
-  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-  background:rgba(246,242,233,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border-top:1px solid rgba(184,145,47,.4);box-shadow:0 -8px 22px rgba(60,45,10,.10)}
+  padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:10px;
+  background:rgba(246,242,233,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-top:2px solid rgba(184,145,47,.42);border-radius:18px 18px 0 0;
+  box-shadow:0 -10px 26px rgba(60,45,10,.12)}
 .gm30-player .gm-pro-bar[hidden]{display:none}
-.gm30-player .gm-pro-cta{width:100%;min-height:56px;border-radius:16px;border:1px solid #b8912f;
+.gm30-player .gm-pro-bar[data-state="ok"]{
+  background:#e9f9f0;border-top-color:#2ea36b;box-shadow:0 -10px 26px rgba(15,90,56,.14);
+  animation:gm-pro-slide-up .18s cubic-bezier(.22,1,.36,1)}
+.gm30-player .gm-pro-bar[data-state="retry"]{
+  background:#fff3ec;border-top-color:#dc7a45;box-shadow:0 -10px 26px rgba(124,52,22,.14);
+  animation:gm-pro-slide-up .18s cubic-bezier(.22,1,.36,1)}
+@keyframes gm-pro-slide-up{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
+.gm30-player .gm-pro-fb{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.4;font-weight:700;color:#17263f}
+.gm30-player .gm-pro-fb[hidden]{display:none}
+.gm30-player .gm-pro-fb-icon{flex:0 0 auto;width:26px;height:26px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;margin-top:1px}
+.gm30-player .gm-pro-bar[data-state="ok"] .gm-pro-fb{color:#0f5a38}
+.gm30-player .gm-pro-bar[data-state="ok"] .gm-pro-fb-icon{background:#1e9b62;color:#fff}
+.gm30-player .gm-pro-bar[data-state="retry"] .gm-pro-fb{color:#7c3416}
+.gm30-player .gm-pro-bar[data-state="retry"] .gm-pro-fb-icon{background:#dc7a45;color:#fff}
+.gm30-player .gm-pro-fb-text{flex:1 1 auto;min-width:0}
+.gm30-player .gm-pro-cta{width:100%;min-height:54px;border-radius:16px;border:1px solid #b8912f;
   background:linear-gradient(180deg,#263a63,#17263f);color:#f3d98b;
   font-size:17px;font-weight:800;letter-spacing:.01em;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;
-  box-shadow:0 6px 16px rgba(23,38,63,.28),inset 0 1px 0 rgba(243,217,139,.25);
-  transition:transform .22s cubic-bezier(.2,1.6,.4,1),opacity .2s}
-.gm30-player .gm-pro-cta:active:not(:disabled){transform:scale(.965)}
-.gm30-player .gm-pro-cta:disabled{opacity:.45;cursor:default;box-shadow:none}
+  box-shadow:0 5px 0 #0d182b,inset 0 1px 0 rgba(243,217,139,.25);
+  transition:transform 95ms ease,box-shadow 95ms ease,opacity .2s}
+.gm30-player .gm-pro-cta:active:not(:disabled){transform:translateY(4px)!important;box-shadow:0 1px 0 #0d182b!important}
+.gm30-player .gm-pro-cta:disabled{opacity:.45;cursor:default;box-shadow:0 2px 0 rgba(13,24,43,.25)}
+.gm30-player .gm-pro-bar[data-state="ok"] .gm-pro-cta{
+  background:linear-gradient(180deg,#24a86b,#168652);border-color:#147849;color:#fffdf6;
+  box-shadow:0 5px 0 #0f5c38,inset 0 1px 0 rgba(255,255,255,.28)}
+.gm30-player .gm-pro-bar[data-state="ok"] .gm-pro-cta:active:not(:disabled){box-shadow:0 1px 0 #0f5c38!important}
+.gm30-player .gm-pro-bar[data-state="retry"] .gm-pro-cta{
+  background:linear-gradient(180deg,#d96b38,#bc5222);border-color:#a5451b;color:#fffdf6;
+  box-shadow:0 5px 0 #7f310f,inset 0 1px 0 rgba(255,255,255,.22)}
+.gm30-player .gm-pro-bar[data-state="retry"] .gm-pro-cta:active:not(:disabled){box-shadow:0 1px 0 #7f310f!important}
+.gm30-player .gm-pro-cta-alt{width:100%;min-height:44px;border-radius:14px;border:1px solid rgba(124,52,22,.3);
+  background:rgba(255,255,255,.78);color:#7c3416;font-size:14px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;padding:8px 14px}
+.gm30-player .gm-pro-cta-alt[hidden]{display:none}
 
-/* ——— 4 · QUE LA TAREA QUEPA (apriete conservador de aire vertical) ——— */
-.gm30-player .gm30-body{padding-bottom:10px}
-.gm30-player .gm30-card{gap:12px;padding:19px 17px 17px}
-.gm30-player .gm-mentor-band{min-height:100px}
-.gm30-player .gm-stage{margin-top:4px}
+/* ——— 5 · RESUMEN FINAL EN 3 BLOQUES (XP · Precisión · Racha) ——— */
+.gm30-player .gm-pro-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 8px}
+.gm30-player .gm-pro-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:12px 8px;border-radius:16px;background:#fffdf6;border:1.5px solid rgba(184,145,47,.4);
+  box-shadow:0 4px 0 rgba(184,145,47,.22);text-align:center}
+.gm30-player .gm-pro-stat-val{font-size:22px;font-weight:900;line-height:1.1;color:#17263f;font-variant-numeric:tabular-nums}
+.gm30-player .gm-pro-stat-lbl{font-size:12px;font-weight:700;color:#7a6530;letter-spacing:.02em}
+.gm30-player .gm-pro-stat--xp .gm-pro-stat-val{color:#8a6409}
+.gm30-player .gm-pro-stat--acc .gm-pro-stat-val{color:#157c4f}
+.gm30-player .gm-pro-stat--streak .gm-pro-stat-val{color:#b94a1c}
 
-@media (prefers-reduced-motion: reduce){
+/* ——— 6 · ESPACIADO MÓVIL, TÁCTILES ≥44px, TEXTOS ≥12px Y RELOJ COMPACTO ——— */
+.gm30-player{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.gm30-player.has-pro-fb{padding-bottom:calc(164px + env(safe-area-inset-bottom))}
+.gm30-player .gm30-body{padding-bottom:24px}
+.gm30-player .gm30-card{gap:12px;padding:18px 16px 16px}
+.gm30-player .gm-mentor-band{min-height:96px}
+.gm30-player .gm30-back,
+.gm30-player .gm-narrator-controls button,
+.gm30-player .gm-practice-hint,
+.gm30-player .gm-reply-audio,
+.gm30-player .gm-gate,
+.gm30-player .gm30-listen,
+.gm30-player .gm30-slow{min-height:44px}
+.gm30-player .gm-slug,
+.gm30-player .gm-amb-chip,
+.gm30-player .gm-stage-clock,
+.gm30-player .gm30-mini,
+.gm30-player .gm-best-note,
+.gm30-player .gm-streak-note,
+.gm30-player .gm-order-tip,
+.gm30-player .gm-practice-hint{font-size:max(12px,1em)}
+
+/* Compactar el reloj de study-clock durante una lección activa para no distraer ni robar aire vertical. */
+button.st-clock.st-in-lesson,
+.shell:has(.gm30-player) > button.st-clock{
+  min-height:28px;padding:3px 10px;gap:8px;font-size:12px;opacity:.76;
+  background:rgba(246,242,233,.92);border-bottom-color:rgba(184,145,47,.25)}
+button.st-clock.st-in-lesson .st-track,
+.shell:has(.gm30-player) > button.st-clock .st-track{display:none}
+button.st-clock.st-in-lesson span+span,
+.shell:has(.gm30-player) > button.st-clock span+span{display:none}
+button.st-clock.st-in-lesson b,
+.shell:has(.gm30-player) > button.st-clock b{font-size:15px}
+
+@media (prefers-reduced-motion:reduce){
   .gm30-player .gm-pro-head .gm-livebar-fill,
-  .gm30-player .gm30-sound,
-  .gm30-player .gm-pro-cta{transition:none}
-  .gm30-player .gm-pro-cta:active:not(:disabled){transform:none}
+  .gm30-player .gm-pro-head .gm-livebar-fill.is-pulse::after,
+  .gm30-player .gm-pro-bar,
+  .gm30-player .gm-pro-cta,
+  .gm30-player .gm30-option,
+  .gm30-player .gm-first-win-opt,
+  .gm30-player .gm30-sound{transition:none!important;animation:none!important}
+  .gm30-player .gm-pro-cta:active:not(:disabled),
+  .gm30-player .gm30-option:active:not(:disabled),
+  .gm30-player .gm-first-win-opt:active:not(:disabled){transform:none!important}
 }

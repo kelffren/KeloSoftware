@@ -71,6 +71,7 @@ function start(){
     track.firstChild.style.transform='scaleX('+ratio+')';
   }
   function paint(){
+    bar.classList.toggle('st-in-lesson', !!(root && root.querySelector('.gm30-player')));
     if(!state){bar.hidden=false;bar.textContent='Consultar tiempo de estudio';return}
     const {day,week,available}=balance();
     const c=state.config;

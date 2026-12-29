@@ -65,7 +65,7 @@ body:has(.path-course) #scroll {
 .path-course.gm-espacio>.gme-phrase{display:flex;align-items:center;gap:13px;background:#e9f4ff;border-color:#badcff;box-shadow:0 3px #c4dff7;padding:11px 13px}
 .path-course .gme-phrase .gme-speak{background:#156bd9;border:0;color:white;box-shadow:0 4px #0b4a9d;width:48px;height:48px;flex:none;border-radius:15px}
 .path-course .gme-phrase .gme-phrase-en{font:800 17px/1.25 system-ui;white-space:normal;color:#132f54}
-.path-course .path-reveal{padding:4px 0;background:none;border:none;color:#0b57ac;font-size:14px;font-weight:750;min-height:32px;text-align:left}
+.path-course .path-reveal{padding:10px 4px;background:none;border:none;color:#0b57ac;font-size:14px;font-weight:750;min-height:44px;display:inline-flex;align-items:center;text-align:left}
 .path-course .gme-route-head button{color:#095ebf}
 .path-course .gme-route-row{gap:4px;margin:6px 0}
 .path-course .gme-route-row button{width:auto;flex:1;aspect-ratio:1;height:auto;min-width:0;font-size:14px;font-weight:800}
