@@ -1,0 +1,81 @@
+/* UX portada «Inglés para Ganar Más»: una acción principal arriba, grupos claros debajo, simulador en pantalla abierta.
+   Solo diseño: no cambia funciones. Layout abierto, relieve solo en lo que se toca. */
+.gm-ux .gm-ux-label{
+  margin:28px 0 4px;padding:0 0 6px;
+  font:800 13px/1.2 var(--font-ui,system-ui);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--brand-ink,#0b5c4c);border-bottom:1px solid var(--kelo-game-border,#d3e1f2);
+}
+.gm-ux .gme-desk-right > .gme-episode{margin-top:4px}
+
+/* Progreso: el título grande del curso baja de jerarquía y se vuelve compacto */
+.gm-ux .gme-hero{margin:8px 0 0;overflow:visible}
+.gm-ux .gme-hero-text{position:static;width:auto;padding:0;display:grid;gap:2px}
+.gm-ux .gme-hero-text h1{margin:0;font-size:22px;line-height:1.15}
+.gm-ux .gme-hero-text p:last-of-type{margin:2px 0 0}
+.gm-ux .gms-meta-strip{margin-top:8px}
+.gm-ux .gms-meta-edit{min-height:var(--touch-min,44px);min-width:var(--touch-min,44px);padding:0 6px;font-size:15px}
+
+/* Sesión exprés: alternativa secundaria, sin competir con la lección */
+.gm-ux .gmh-express{margin:2px 0 0;justify-items:start}
+.gm-ux .gmh-express-btn{
+  width:auto;min-height:var(--touch-min,44px);padding:0 4px;
+  border:0;background:none;box-shadow:none;border-radius:8px;
+  color:var(--kelo-game-blue,#1d4ed8);font-size:16px;font-weight:700;text-align:left;
+  text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;
+}
+.gm-ux .gmh-express-btn:active{transform:none;box-shadow:none}
+.gm-ux .gmh-express-btn.is-done{background:none;border:0;box-shadow:none;color:var(--brand-ink,#0b5c4c)}
+.gm-ux .gmh-express-body{width:100%;box-sizing:border-box}
+.gm-ux .gmh-anchor-cue{margin:0;font-size:15px}
+
+/* Toques de 44 px y texto legible */
+.gm-ux :is(.gmr-pick,.gmh-mini-btn,.gmh-say-btn,.gms-pocket-play,.gms-sim-go,.gms-pocket-sum,.path-reveal){min-height:var(--touch-min,44px)}
+.gm-ux :is(.gmr-pick,.gmh-mini-btn,.gms-pocket-play){min-width:var(--touch-min,44px)}
+.gm-ux .gms-pocket-sum{display:flex;align-items:center}
+.gm-ux :is(.gmh-bank-copy,.gms-pocket-en,.gme-phrase-en){font-size:16px}
+.gm-ux :is(.gms-pocket-es,.gmh-bank-es,.path-hook,.gme-week-sub){font-size:15px}
+.gm-ux button:focus-visible,.gm-ux summary:focus-visible,.gm-ux a:focus-visible{outline:var(--focus-width,2px) solid var(--brand-strong,#066652);outline-offset:var(--focus-offset,2px)}
+
+/* Carga diferida de lo que queda bajo el pliegue */
+.gm-ux :is(.gme-route,.gm-ux-practice,.gme-phrase,.gms-sim-slot,.gms-pocket-slot,.gmh-bank,.gm-ux-more,.path-goal,.gm-profile,.gm-method,.gm-eco,.gm-srs){
+  content-visibility:auto;contain-intrinsic-size:auto 220px;
+}
+
+/* El aviso de voz no tapa las respuestas del simulador */
+body.gms-sim-open .gm-voice-note{top:auto;bottom:calc(8px + env(safe-area-inset-bottom));}
+
+/* Simulador semanal: pantalla abierta, no panel inferior */
+.gms-sim-modal.gms-sim-screen{
+  align-items:stretch;justify-content:center;padding:0;
+  background:var(--bg,#f8f3ec);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  overflow-y:auto;z-index:var(--z-overlay,300);
+}
+.gms-sim-screen .gms-sim-inner{
+  max-width:680px;max-height:none;min-height:100%;
+  border-radius:0;box-shadow:none;background:transparent;
+  padding:calc(8px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));
+}
+.gms-sim-screen .gms-sim-nav{display:flex;align-items:center;min-height:52px}
+.gms-sim-screen .gms-sim-back{
+  display:inline-flex;align-items:center;gap:6px;min-height:var(--touch-min,44px);
+  padding:0 8px 0 0;border:0;background:none;color:var(--text,#241a14);
+  font:700 16px/1.2 var(--font-ui,system-ui);
+}
+.gms-sim-screen .gms-sim-back svg{width:22px;height:22px}
+.gms-sim-screen .gms-sim-head{padding:4px 0 14px}
+.gms-sim-screen .gms-sim-title{font-size:26px;line-height:1.15}
+.gms-sim-screen .gms-sim-sub{font-size:16px}
+.gms-sim-screen .gms-sim-prompt{font-size:22px}
+.gms-sim-screen :is(.gms-audio-btn,.gms-link-btn,.gms-primary-btn,.gms-mic-btn){min-height:var(--touch-min,44px);font-size:16px}
+.gms-sim-screen .gms-sim-opt{min-height:52px;font-size:17px;line-height:1.35}
+.gms-sim-screen :is(.gms-sim-es,.gms-sim-hint,.gms-sim-note,.gms-sim-detail){font-size:16px}
+.gms-sim-screen .gms-sim-body{padding-top:16px}
+@media (min-width:768px){
+  .gms-sim-screen .gms-sim-inner{padding-left:32px;padding-right:32px}
+}
+@media (prefers-reduced-motion:reduce){
+  .gm-ux *,.gms-sim-screen *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+.gm-ux :is(.gmh-opt-btn,summary){min-height:var(--touch-min,44px)}
+.gm-ux summary{display:flex;align-items:center}
