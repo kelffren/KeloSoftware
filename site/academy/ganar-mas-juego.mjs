@@ -8,7 +8,7 @@ import { installCelebrationDebug } from './kelo-celebrate.mjs';
 // Organiza el camino 3D sobre Nueva York por las 5 unidades reales, la portada del día y 4 pestañas.
 import { el, button as btn } from './ui.mjs';
 import { DAYS, readActivity } from './ganar-mas-days.mjs?v=escena-premium-1';
-import { UNIDADES, getDia, getUnidad, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=contenido-1';
+import { UNIDADES, getDia, getUnidad, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=dialogos-1';
 import { renderDayCoverScene } from './ganar-mas-ejercicios.mjs?v=ejercicios-8';
 import { renderUnitHeader, renderNyNeighborhoodMap } from './ganar-mas-mapa-ny.mjs?v=mapa-3';
 import './ganar-mas-efectos.mjs?v=efectos-1';

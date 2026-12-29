@@ -7,7 +7,7 @@ Documento de contrato entre **KELO Valor** (datos y contenido) y **KELO UI Pro**
 - **Ruta:** `site/academy/ganar-mas-contenido.mjs`
 - **Importación recomendada (con cache-bust):**
   ```js
-  import { UNIDADES, DIAS, OFICIOS_CONTENIDO, getDia, getUnidad, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=contenido-1';
+  import { UNIDADES, DIAS, OFICIOS_CONTENIDO, getDia, getUnidad, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=dialogos-1';
   ```
 - **Módulo puro de datos:** sin DOM, sin CSS, sin servicios de pago y sin `{placeholders}` sin reemplazar.
 
