@@ -73,6 +73,14 @@ export function createNarrator({ storage, bubble, synth } = {}) {
       const span = document.createElement('span');
       span.className = 'gm-seg gm-seg--' + lang + (i === activeIdx ? ' speaking' : '');
       span.textContent = (i ? ' ' : '') + text;
+      const closing = ' Soy Kelffren: te explico todo antes de preguntarte nada.';
+      if (typeof text === 'string' && text.endsWith(closing) && bubble.closest?.('.gm-open-scene')) {
+        span.textContent = (i ? ' ' : '') + text.slice(0, -closing.length);
+        const extra = document.createElement('span');
+        extra.className = 'gm-mentor-extra';
+        extra.textContent = closing;
+        span.append(extra);
+      }
       bubble.append(span);
     });
     bubble.classList.toggle('is-speaking', speaking);
