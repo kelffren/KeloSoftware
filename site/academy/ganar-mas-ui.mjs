@@ -7,12 +7,13 @@
 // propia clave (ganar-mas-days.mjs). Nada se migra y nadie pierde progreso.
 import {el,button as btn,icon,artImage,celebrate,pathOffset} from './ui.mjs';
 import {COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
-import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeDay,personalizeText,routeStreak,readActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
+import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeDay,personalizeText,routeStreak,readActivity,recordRouteActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-2';
-import {sfx, wireCourseButtons, setEffects, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=cine-w1-1';
+import {sfx, wireCourseButtons, setEffects, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=habito-1';
 import {OFICIOS,readOficio,writeOficio,oficioById} from './ganar-mas-oficios.mjs';
 import {renderReminderControl,scheduleLocalReminder} from './ganar-mas-recordatorio.mjs';
-import {renderHomeRetentionStrip} from './ganar-mas-retencion.mjs?v=retencion-1';
+import {renderHomeRetentionStrip} from './ganar-mas-retencion.mjs?v=habito-1';
+import {renderExpress60s,renderPhraseBank} from './ganar-mas-habito.mjs?v=habito-1';
 import {renderNewYorkMap} from './ganar-mas-cine-w1.mjs?v=cine-w1-2';
 export {leaveCourseAudio};
 
@@ -173,6 +174,20 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
     if(resumeStep)start.setAttribute('aria-label','Seguir donde ibas · paso '+(resumeStep+1)+' de 10');
     start.append(el('span',resumeStep?'Continuar · Paso '+(resumeStep+1)+' de 10':'Empezar lección'));
     ep.append(epImg,epText,start);page.append(ep);
+    const distractors=DAYS.filter(x=>x.n!==day&&x.phrases?.[0]?.[1]).slice(0,4).map(x=>x.phrases[0][1]);
+    page.append(renderExpress60s({
+      storage,
+      dayObj:dayCur,
+      distractors,
+      onSpeak:(txt,rate)=>{courseVoice(txt,{rate});},
+      onComplete:({firstToday})=>{
+        sfx('finish');
+        if(firstToday){
+          recordRouteActivity(storage);
+          const pNow=readPlan(storage);pNow.xp=(pNow.xp||0)+10;writePlan(storage,pNow);
+        }
+      },
+    }));
     const phrase=day===1?['How can I help you today?','¿En qué puedo ayudarle hoy?']:dayCur.phrases[0];
     const ph=el('section',undefined,'gme-phrase');ph.setAttribute('aria-label','Frase del día');
     const english=el('p',undefined,'gme-phrase-en');english.lang='en';
@@ -214,6 +229,15 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   }
   const mic=btn(undefined,()=>onOpenDay?.(day,'day'),'gme-mic');mic.setAttribute('aria-label',cur>30?'Hablar en voz alta: repasar tu conversación final del Día 30':'Hablar en voz alta: entrar a la lección de hoy'); /* ciclo 38: al terminar el curso el micrófono no muere, repasa el Día 30 hablando */mic.innerHTML=GME_SVG.mic;row.append(mic);
   ruta.append(rHead,row,lockNote);page.append(ruta);
+  const doneDayNums=DAYS.filter(x=>plan.days?.[x.n]?.done).map(x=>x.n);
+  page.append(renderPhraseBank({
+    storage,
+    days:DAYS,
+    doneDayNums,
+    curDay:day,
+    onSpeak:(txt,rate)=>{courseVoice(txt,{rate});},
+    onPractice:()=>{sfx('shadow');},
+  }));
   page.append(renderReminderControl(storage,{compact:true}));
   const onHome=()=>{sfx('tab');document.querySelector('#scroll')?.scrollTo(0,0)};
   page.append(gmeTabbar({map:false,onHome,onRoute:onShowMap,openMenu,due:due.length}));

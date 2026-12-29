@@ -406,6 +406,7 @@ export function renderClosingRetention({
   onSpeak,
   onNextDay,
   onAwardXp,
+  onOpenChest,
 }) {
   const wrap = document.createElement('section');
   wrap.className = 'gmr-close';
@@ -451,6 +452,7 @@ export function renderClosingRetention({
     chestBtn.innerHTML = '<span class="gmr-chest-ico" aria-hidden="true">🎁</span><span class="gmr-chest-copy"><strong>Abrir cofre del día</strong><span>Recompensa sorpresa por terminar el Día ' + dayN + '</span></span>';
     chestBtn.onclick = () => {
       const { alreadyOpened, reward } = openDailyChest(storage, dayN);
+      if (!alreadyOpened && typeof onOpenChest === 'function') onOpenChest(reward);
       if (!alreadyOpened && reward.bonusXp && typeof onAwardXp === 'function') {
         onAwardXp(reward.bonusXp);
       }

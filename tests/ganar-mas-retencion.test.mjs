@@ -87,8 +87,8 @@ test('regresión avatar Mrs. Johnson: usa characterArt(ep.who || charName) como 
 test('cache-bust actualizado a retencion-1 en index.html y app.mjs', () => {
   const html = readFileSync('site/academy/index.html', 'utf8');
   const app = readFileSync('site/academy/app.mjs', 'utf8');
-  assert.ok(html.includes('ganar-mas-pro.css?v=retencion-1'));
-  assert.match(html, /app\.mjs\?v=(retencion-1|cine-w1-[12])/);
-  assert.match(app, /ganar-mas-ui\.mjs\?v=(retencion-1|cine-w1-[12])/);
-  assert.match(app, /ganar-mas-player\.mjs\?v=(retencion-1|cine-w1-[12])/);
+  assert.match(html, /ganar-mas-pro\.css\?v=(retencion-1|habito-1)/);
+  assert.match(html, /app\.mjs\?v=(retencion-1|cine-w1-[12]|habito-1)/);
+  assert.match(app, /ganar-mas-ui\.mjs\?v=(retencion-1|cine-w1-[12]|habito-1)/);
+  assert.match(app, /ganar-mas-player\.mjs\?v=(retencion-1|cine-w1-[12]|habito-1)/);
 });

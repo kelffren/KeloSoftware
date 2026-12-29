@@ -18,7 +18,7 @@
 // ObjectURL local y las métricas se calculan con WebAudio en el propio equipo.
 // Los clips del curso comparten reproductor con Paso 2 y con el narrador.
 import { wordTurns, exampleTurns, voiceTurns } from './ganar-mas-turnos.mjs?v=pulso1';
-import { courseVoice, stopCourseVoice, prepareMic, warmEffects, setEffects, sfx, wireCourseButtons } from './ganar-mas-audio.mjs?v=cine-w1-1';
+import { courseVoice, stopCourseVoice, prepareMic, warmEffects, setEffects, sfx, wireCourseButtons } from './ganar-mas-audio.mjs?v=habito-1';
 import { el, button as btn, icon, celebrate, countUp, questCard } from './ui.mjs';
 import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, recordRouteActivity, readActivity, routeStreak, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { replicas } from './ganar-mas-dialogo.mjs';
@@ -34,7 +34,8 @@ import { readOficio, oficioExtraForDay, oficioById } from './ganar-mas-oficios.m
 import { storyForDay } from './ganar-mas-historia.mjs';
 import { renderWordFeedback, recordPronunciation, speakSlow } from './ganar-mas-pronuncia.mjs';
 import { renderReminderControl, scheduleLocalReminder } from './ganar-mas-recordatorio.mjs';
-import { renderClosingRetention, activeXpBoost, computeStreakStatus } from './ganar-mas-retencion.mjs?v=retencion-1';
+import { renderClosingRetention, activeXpBoost, computeStreakStatus } from './ganar-mas-retencion.mjs?v=habito-1';
+import { renderRoutineAnchor, readHabit, recordSpokenPhrase } from './ganar-mas-habito.mjs?v=habito-1';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -2402,6 +2403,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         keyPhraseEn: d.voice || d.phrases?.[0]?.[0] || '',
         keyPhraseEs: d.phrases?.[0]?.[1] || '',
         onSpeak: (phrase) => speakLine(phrase, 0.95),
+        onOpenChest: () => { sfx('chest'); buzz([14, 35, 20]); },
         onNextDay: nextDayObj && onNext ? () => { dispose(); onNext(d.n + 1); } : null,
         onAwardXp: (bonus) => {
           plan.xp = (plan.xp || 0) + bonus;
@@ -2409,6 +2411,12 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           xpChip.textContent = (plan.xp || 0) + ' XP';
         },
       }));
+      recordSpokenPhrase(storage, d.voice || d.phrases?.[0]?.[0] || '');
+      const spokenTotal = readHabit(storage).spokenCount;
+      if (spokenTotal > 0) {
+        card.append(el('p', '🗣️ Llevas ' + spokenTotal + (spokenTotal === 1 ? ' frase dicha en voz alta' : ' frases dichas en voz alta') + ' en el curso.', 'gmh-close-spoken'));
+      }
+      card.append(renderRoutineAnchor(storage, { onPick: () => sfx('shadow') }));
     }
     /* Fase 2 · Racha semanal real (7 días desde readActivity/routeStreak) + meta diaria */
     {
@@ -2728,7 +2736,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const teaser = card.querySelector('.gm-nextscene');
     const nextButton = teaser?.nextElementSibling;
     for (const node of [...card.children]) {
-      if (node !== teaser && node !== nextButton && !node.matches('.gm30-kicker,.gm30-title,.gm30-xp-big,.gm-pro-summary,.gm-pro-week,.gm-pro-quest,.gm-pro-review,.gm-cert,.gm30-cliff,.gm-reminder')) recap.append(node);
+      if (node !== teaser && node !== nextButton && !node.matches('.gm30-kicker,.gm30-title,.gm30-xp-big,.gm-pro-summary,.gm-pro-week,.gm-pro-quest,.gm-pro-review,.gm-cert,.gm30-cliff,.gm-reminder,.gmr-close,.gmh-anchor,.gmh-close-spoken')) recap.append(node);
     }
     back.classList.add('gm-finish-back');
     card.append(back);
