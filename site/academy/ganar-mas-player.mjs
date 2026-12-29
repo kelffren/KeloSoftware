@@ -1210,7 +1210,18 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     }
     if (stageEl) {
       const sceneVideo = stageEl.querySelector('.gm-scene-video');
-      if (sceneVideo?.poster) stageEl.style.setProperty('--gml-poster', 'url("' + sceneVideo.poster + '")');
+      if (sceneVideo?.poster) {
+        const media = stageEl.querySelector('.gm-scene-media');
+        if (media && !media.querySelector('.gml-scene-backdrop')) {
+          const backdrop = document.createElement('img');
+          backdrop.className = 'gml-scene-backdrop';
+          backdrop.alt = '';
+          backdrop.setAttribute('aria-hidden', 'true');
+          backdrop.decoding = 'async';
+          backdrop.setAttribute('src', sceneVideo.getAttribute('poster'));
+          media.prepend(backdrop);
+        }
+      }
     }
     mentorName.textContent = 'Kelffren';
     // Kelffren: 🔊 y ↻ dentro de su última burbuja, con nombre accesible y tooltip.

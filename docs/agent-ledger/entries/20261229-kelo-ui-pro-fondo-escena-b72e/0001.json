@@ -1,0 +1,28 @@
+{
+  "task": "20261229-kelo-ui-pro-fondo-escena-b72e",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "agent/kelo-ui-pro/ganar-mas-fondo-desenfocado",
+  "base": "634aa5f818def5b9f66e22e7b7efc5c76de474af",
+  "summary": "Rellenar la franja lateral de la escena con el mismo póster desenfocado en los 7 días.",
+  "paths": [
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-leccion.css",
+    "site/academy/index.html",
+    "site/academy/app.mjs",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-fondo-escena-b72e/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261229-kelo-ui-pro-leccion-ajustes-a83f/0003"
+  ],
+  "next": "Publicar y verificar en vivo.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-29T17:55:06.975Z",
+  "previous": null
+}
