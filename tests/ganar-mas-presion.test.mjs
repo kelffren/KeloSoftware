@@ -109,9 +109,9 @@ test('integración cache-bust presion-1, reduced-motion y Yo sin tocar UI Pro', 
   const juego = readFileSync('site/academy/ganar-mas-juego.mjs', 'utf8');
   const player = readFileSync('site/academy/ganar-mas-player.mjs', 'utf8');
   assert.match(html, /ganar-mas-pro\.css\?v=(presion-1|panel-1)/);
-  assert.match(html, /app\.mjs\?v=(presion-1|panel-1|leccion-\d+|contenido-\d+)/);
-  assert.match(app, /ganar-mas-ui\.mjs\?v=(presion-1|contenido-\d+)/);
-  assert.match(app, /ganar-mas-player\.mjs\?v=(presion-1|panel-1|leccion-\d+|contenido-\d+)/);
+  assert.match(html, /app\.mjs\?v=(presion-1|panel-1|leccion-\d+|contenido-\d+|identidad-\d+)/);
+  assert.match(app, /ganar-mas-ui\.mjs\?v=(presion-1|contenido-\d+|identidad-\d+)/);
+  assert.match(app, /ganar-mas-player\.mjs\?v=(presion-1|panel-1|leccion-\d+|contenido-\d+|identidad-\d+)/);
   assert.ok(juego.includes('renderRelaxedToggle'));
   assert.ok(player.includes('.gmp-lightning'));
   assert.ok(css.includes('prefers-reduced-motion: reduce'));
