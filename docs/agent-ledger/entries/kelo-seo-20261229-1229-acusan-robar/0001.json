@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261229-1229-acusan-robar",
+  "agent": "muse",
+  "branch": "seo/acusan-de-robar-trabajo",
+  "seq": 1,
+  "time": "2026-12-29T12:33:33.448839-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - te acusan de robar en el trabajo, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
