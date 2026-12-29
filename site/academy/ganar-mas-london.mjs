@@ -1,3 +1,4 @@
+import { celebrateAcademy } from './kelo-celebrate.mjs';
 // «Inglés para Ganar Más» — Funciones con servidor London + WhatsApp sin API.
 // 1. Certificado «Inglés Laboral KELO» verificable con QR (al aprobar los 4 simuladores).
 // 2. Progreso guardado entre dispositivos con código/enlace sin contraseña (merge seguro).
@@ -413,6 +414,7 @@ export function renderLondonHub({ storage, dayObj, onSpeak, onProgressChanged })
         issueBtn.disabled = false;
         if (res.ok) {
           try { storage?.setItem?.(CERT_KEY, JSON.stringify(res)); } catch {}
+          try { celebrateAcademy('certificado', { name: studentName }); } catch {}
           renderPanel();
         } else {
           fb.textContent = res.error || 'No se pudo emitir ahora mismo.';

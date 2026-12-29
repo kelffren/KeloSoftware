@@ -1,3 +1,5 @@
+import { installTapHaptics, renderHapticsToggle } from './kelo-haptics.mjs';
+import { installCelebrationDebug } from './kelo-celebrate.mjs';
 // Portada tipo juego (espíritu Duolingo + identidad KELO) para «Inglés para Ganar Más».
 // Solo diseño y experiencia: organiza el camino 3D sobre Nueva York y reparte el resto en 4 pestañas.
 import { el, button as btn } from './ui.mjs';
@@ -105,6 +107,7 @@ function spawnConfetti(page) {
 }
 
 export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, unlockDay = 0, onOpenDay, openMenu }) {
+  try { installTapHaptics(page); installCelebrationDebug(sfx); } catch {}
   page.classList.add('gm-juego');
   const day = Math.min(Math.max(cur, 1), 30);
   const currentWeek = Math.min(4, Math.ceil(day / 7));
@@ -301,6 +304,7 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   }, 'gmj-sync-go');
   syncBox.append(syncCopy, syncBtn);
   pYo.append(syncBox);
+  try { pYo.append(renderHapticsToggle(storage)); } catch {}
 
   moveInto(pYo, ['.gm-method', '.gm-eco']);
 

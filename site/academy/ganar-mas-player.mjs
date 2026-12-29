@@ -29,6 +29,8 @@ import { createKelffrenScene } from '../assets/kelffren-escena/scene-player.mjs'
 import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=cine-w1-1';
 import { createSceneStage, createTalkingPuppet, WEEK1_SCENES } from './ganar-mas-cine-w1.mjs?v=cine-w1-2';
 import { installGanarMasVivo } from './ganar-mas-vivo.mjs?v=vivo-1';
+import { hapticFromLegacy } from './kelo-haptics.mjs';
+import { celebrateAcademy } from './kelo-celebrate.mjs';
 import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-4';
 import { readOficio, oficioExtraForDay, oficioById } from './ganar-mas-oficios.mjs';
 import { storyForDay } from './ganar-mas-historia.mjs';
@@ -459,6 +461,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     comboChip.hidden = combo < 2;
     if (combo >= 2) {
       comboChip.textContent = 'COMBO ×' + mult;
+      if (combo === 3 || combo === 5) { try { celebrateAcademy('combo', { combo }); } catch {} }
       comboChip.title = combo + ' aciertos seguidos';
       comboChip.setAttribute('aria-label', 'Combo por ' + mult + ', ' + combo + ' aciertos seguidos');
       comboChip.classList.remove('gm-combo-pop'); void comboChip.offsetWidth; comboChip.classList.add('gm-combo-pop');
@@ -535,7 +538,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (feedback) narrator.explain(feedback);
     else narrator.cancel();
   }
-  function buzz(ms) { try { navigator.vibrate?.(ms); } catch {} }
+  function buzz(ms) { hapticFromLegacy(ms); } // sistema central kelo-haptics (usa navigator.vibrate en Android vía su adaptador web)
   let karaokeToken = 0;
   function showSubs(en, es) {
     duckAmbience(true); later(() => duckAmbience(false), 2600); // mejora 46/50: el ambiente baja solo bajo la voz de la escena
@@ -2351,6 +2354,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* ——— Paso 10 · RESULTADO ——— */
   function completeDay(reviewOnly) {
     disposeTimersOnly();
+    let streakBefore = 0; try { streakBefore = routeStreak(storage); } catch {}
     const first = !plan.days[d.n]?.done;
     plan.days[d.n] = { ...(plan.days[d.n] || {}), done: true }; /* ciclo 35: sin hablar no se inventa puntaje de voz; el real ya lo guardó showScore */
     if (isReview) {
@@ -2700,6 +2704,14 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       card.append(mini);
     }
     sfx(d.n % 7 === 0 || d.n === 30 ? 'levelUp' : 'finish');
+    try {
+      if (!isReview) {
+        celebrateAcademy('leccion', { day: d.n, xp: first ? earnedXp : null });
+        const streakNow = routeStreak(storage);
+        if (first && streakNow > streakBefore) celebrateAcademy('racha', { streak: streakNow });
+        if (first && d.n % 7 === 0) celebrateAcademy('semana', { week: d.n / 7 });
+      }
+    } catch {}
     react('celebra'); reactFx('completa'); buzz([20, 50, 20]); narrator.explain([['es', isReview ? 'Repaso hecho. Lo que repites en voz alta, se queda.' : 'Episodio ' + d.n + ' ganado, protagonista. ' + (d.n >= 30 ? 'Fin de temporada: ya conversas en los temas de tu vida.' : 'La historia sigue: sigue ahora con el próximo episodio o vuelve mañana. Tú mandas.')]]);
     pulseFx('completa'); // mejora 49/50: pulso doble al completar el episodio
     /* Seguir ahora: el enganche se mide aquí — tocar voluntariamente el día siguiente sin volver a la ruta. */
