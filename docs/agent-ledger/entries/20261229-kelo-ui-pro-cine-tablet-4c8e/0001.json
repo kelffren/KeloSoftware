@@ -1,0 +1,26 @@
+{
+  "task": "20261229-kelo-ui-pro-cine-tablet-4c8e",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "agent/kelo-ui-pro/cine-w1-tablet",
+  "base": "f3a9f5b5f30598f25fa5387074c2e8e82acc5f4a",
+  "summary": "Corregir la portada de vídeo de los días 1–7 en tablet y pantallas medianas.",
+  "paths": [
+    "site/academy/ganar-mas-cine-w1.css",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-cine-tablet-4c8e/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261229-kelo-ui-pro-cine-portada-7f3a/0002"
+  ],
+  "next": "Publicar y verificar en vivo.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-29T10:02:41.085Z",
+  "previous": null
+}

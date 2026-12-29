@@ -1,0 +1,39 @@
+{
+  "task": "20261229-kelo-ui-pro-cine-tablet-4c8e",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "UPDATE",
+  "branch": "agent/kelo-ui-pro/cine-w1-tablet",
+  "base": "f3a9f5b5f30598f25fa5387074c2e8e82acc5f4a",
+  "summary": "Corregir la portada de vídeo de los días 1–7 en tablet y pantallas medianas.",
+  "paths": [
+    "site/academy/ganar-mas-cine-w1.css",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-cine-tablet-4c8e/"
+  ],
+  "changes": [
+    "Ampliar el contenedor solo durante la portada entre 768 y 1199 px y reducir el clip a 248 px."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "verify_fix.py local t768 día 7",
+      "result": "PASS",
+      "evidence": "Clip inferior 594 px; barra superior 960 px; todo el contenido por encima de la barra."
+    },
+    {
+      "command": "node --test tests/ganar-mas-retencion.test.mjs",
+      "result": "PASS",
+      "evidence": "8/8 pruebas."
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261229-kelo-ui-pro-cine-portada-7f3a/0002"
+  ],
+  "next": "Publicar y verificar en vivo.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-29T10:02:41.085Z",
+  "previous": "dc9ebf0ab2aff2c1e9a1b1682373524e235bbb2b25b5282fa7e8ef01c790126a"
+}
