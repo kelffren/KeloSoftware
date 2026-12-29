@@ -1300,18 +1300,18 @@ export const DIAS = Object.freeze([
       },
       {
         "quien": "Tú",
-        "en": "The total is twenty-five dollars. Here is your receipt.",
-        "es": "El total es veinticinco dólares. Aquí tiene su recibo."
+        "en": "The total is twenty-five dollars.",
+        "es": "El total es veinticinco dólares."
       },
       {
         "quien": "Mrs. Johnson",
-        "en": "Thanks! Is the subway close?",
-        "es": "¡Gracias! ¿El metro está cerca?"
+        "en": "Here is twenty-five dollars in cash. By the way, is the subway close?",
+        "es": "Aquí tiene veinticinco dólares en efectivo. Por cierto, ¿el metro está cerca?"
       },
       {
         "quien": "Tú",
-        "en": "Yes, go straight two blocks and turn left. Have a great day!",
-        "es": "Sí, siga recto dos cuadras y gire a la izquierda. ¡Que tenga un gran día!"
+        "en": "Thank you. Here is your receipt. Yes, the subway is two blocks straight ahead; then turn left. Have a great day!",
+        "es": "Gracias. Aquí tiene su recibo. Sí, el metro está dos cuadras todo recto; luego gire a la izquierda. ¡Que tenga un gran día!"
       }
     ],
     "podras": "Sostener una conversación completa de principio a fin uniendo saludo, precio, direcciones y despedida."
@@ -2007,6 +2007,11 @@ export const DIAS = Object.freeze([
         "quien": "Tú",
         "en": "Got it. Counter first, then boxes.",
         "es": "Entendido. Mostrador primero, luego cajas."
+      },
+      {
+        "quien": "Mr. Carter",
+        "en": "The counter looks great. Are the boxes ready too?",
+        "es": "El mostrador se ve muy bien. ¿Las cajas también están listas?"
       },
       {
         "quien": "Tú",
@@ -4279,6 +4284,11 @@ export const DIAS = Object.freeze([
         "es": "Llevo un año trabajando aquí, siempre soy puntual y ahora ayudo a entrenar personal nuevo."
       },
       {
+        "quien": "Mr. Carter",
+        "en": "I appreciate that. What did you want to discuss?",
+        "es": "Lo aprecio. ¿Qué querías conversar?"
+      },
+      {
         "quien": "Tú",
         "en": "Based on my work, could we talk about a two-dollar raise?",
         "es": "Con base en mi trabajo, ¿podríamos hablar de un aumento de dos dólares?"
@@ -4449,6 +4459,11 @@ export const DIAS = Object.freeze([
         "es": "Lamento mucho la espera. Entiendo por qué está frustrado."
       },
       {
+        "quien": "Cliente",
+        "en": "Well, what can you do about it?",
+        "es": "Bueno, ¿qué puede hacer al respecto?"
+      },
+      {
         "quien": "Tú",
         "en": "Let me check right now and bring it out first.",
         "es": "Déjeme revisar ahora mismo y sacarlo primero."
@@ -4615,13 +4630,18 @@ export const DIAS = Object.freeze([
     "dialogo": [
       {
         "quien": "Mr. Carter",
-        "en": "Should we move the boxes to the back room tonight?",
-        "es": "¿Movemos las cajas a la bodega de atrás esta noche?"
+        "en": "I think we should move the boxes to the back room tonight so tomorrow morning is easier.",
+        "es": "Creo que deberíamos mover las cajas a la bodega de atrás esta noche; así mañana por la mañana será más fácil."
       },
       {
         "quien": "Tú",
         "en": "I see your point, but tonight we close late and the floor is still wet.",
         "es": "Entiendo su punto, pero hoy cerramos tarde y el piso todavía está mojado."
+      },
+      {
+        "quien": "Mr. Carter",
+        "en": "That is a fair concern. What do you suggest?",
+        "es": "Es una preocupación razonable. ¿Qué sugieres?"
       },
       {
         "quien": "Tú",

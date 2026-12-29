@@ -90,10 +90,49 @@ test('cache-bust contenido-1 conectado en index.html, app.mjs, ganar-mas-ui.mjs,
   const ui = readFileSync('site/academy/ganar-mas-ui.mjs', 'utf8');
   const juego = readFileSync('site/academy/ganar-mas-juego.mjs', 'utf8');
   const player = readFileSync('site/academy/ganar-mas-player.mjs', 'utf8');
-  assert.match(html, /app\.mjs\?v=(contenido-1|identidad-\d+)/);
-  assert.match(app, /ganar-mas-player\.mjs\?v=(contenido-1|identidad-\d+)/);
-  assert.match(app, /ganar-mas-ui\.mjs\?v=(contenido-1|identidad-\d+)/);
-  assert.match(ui, /ganar-mas-juego\.mjs\?v=(contenido-1|identidad-\d+)/);
-  assert.ok(juego.includes('ganar-mas-contenido.mjs?v=contenido-1'));
-  assert.ok(player.includes('ganar-mas-contenido.mjs?v=contenido-1'));
+  assert.match(html, /app\.mjs\?v=(contenido-1|identidad-\d+|dialogos-\d+)/);
+  assert.match(app, /ganar-mas-player\.mjs\?v=(contenido-1|identidad-\d+|dialogos-\d+)/);
+  assert.match(app, /ganar-mas-ui\.mjs\?v=(contenido-1|identidad-\d+|dialogos-\d+)/);
+  assert.match(ui, /ganar-mas-juego\.mjs\?v=(contenido-1|identidad-\d+|dialogos-\d+)/);
+  assert.ok(juego.includes('ganar-mas-contenido.mjs?v=dialogos-1'));
+  assert.ok(player.includes('ganar-mas-contenido.mjs?v=dialogos-1'));
+});
+
+function consecutiveStudentTurns(dialogo) {
+  const found = [];
+  let previousStudent = false;
+  for (const line of dialogo) {
+    const student = /^t[uú]$/i.test(String(line.quien || '').trim());
+    if (student && previousStudent) found.push(line.en);
+    previousStudent = student;
+  }
+  return found;
+}
+
+test('diálogos: ningún día ni oficio tiene dos turnos seguidos del alumno', () => {
+  const repeated = [
+    { quien: 'Tú', en: 'First line.', es: 'Primera línea.' },
+    { quien: 'Tu', en: 'Second line.', es: 'Segunda línea.' },
+  ];
+  assert.deepEqual(consecutiveStudentTurns(repeated), ['Second line.']);
+  for (const oficio of OFICIOS_CONTENIDO) {
+    for (const d of DIAS) {
+      const data = getDia(d.dia, oficio);
+      assert.deepEqual(consecutiveStudentTurns(data.dialogo), [], 'día ' + d.dia + ', oficio ' + oficio);
+    }
+  }
+});
+
+test('diálogos: el pago precede al recibo y el Día 26 responde a una propuesta', () => {
+  const d7 = getDia(7).dialogo;
+  const total = d7.findIndex(l => l.en === 'The total is twenty-five dollars.');
+  const receipt = d7.findIndex(l => l.quien === 'Tú' && l.en.includes('Here is your receipt.'));
+  assert.ok(total >= 0 && receipt > total + 1);
+  assert.equal(d7[receipt - 1].quien, 'Mrs. Johnson');
+  assert.match(d7[receipt - 1].en, /twenty-five dollars in cash/);
+
+  const d26 = getDia(26).dialogo;
+  assert.equal(d26[0].quien, 'Mr. Carter');
+  assert.match(d26[0].en, /^I think we should move the boxes/);
+  assert.match(d26[0].es, /^Creo que deberíamos mover las cajas/);
 });
