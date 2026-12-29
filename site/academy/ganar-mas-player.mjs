@@ -2037,9 +2037,9 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       const t = turns[turnIdx];
       const card = shell(
         IX.roleplay,
-        'Conversación final · Turno ' + (turnIdx + 1) + ' de ' + turns.length,
-        'Habla con ' + charName,
-        [['es', 'Conversación final con ' + charName + '. Escucha y responde en voz alta.']],
+        'Turno ' + (turnIdx + 1) + ' de ' + turns.length,
+        'Conversación final con ' + charName,
+        'defer',
         turnIdx
       );
       card.classList.add('gm-roleplay-card');
@@ -2051,9 +2051,35 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         const dot = el('span', undefined, i < turnIdx ? 'is-done' : i === turnIdx ? 'is-now' : '');
         dots.append(dot);
       });
+      dots.append(card.querySelector(':scope > .gm30-kicker'));
       card.append(dots);
 
-      if (t.tag) card.append(el('span', t.tag, 'gm-rp-tag'));
+      // Iconos accesibles junto al diálogo; el nombre queda en aria-label y en el título.
+      const audioIcon = (kind, label, handler) => {
+        const control = btn(undefined, handler, 'gm-rp-icon');
+        control.setAttribute('aria-label', label);
+        control.title = label;
+        if (kind === 'slow') {
+          const turtle = el('span', '🐢', 'gm-rp-slow');
+          turtle.setAttribute('aria-hidden', 'true');
+          control.append(turtle);
+          return control;
+        }
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        for (const [attr, value] of Object.entries({
+          viewBox: '0 0 24 24', width: '21', height: '21', fill: 'none',
+          stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round',
+          'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false',
+        })) svg.setAttribute(attr, value);
+        for (const dPath of ['M11 5 6 9H3v6h3l5 4V5z', 'M15 8.5a5 5 0 0 1 0 7', 'M18.5 5a10 10 0 0 1 0 14']) {
+          const path = document.createElementNS(ns, 'path');
+          path.setAttribute('d', dPath);
+          svg.append(path);
+        }
+        control.append(svg);
+        return control;
+      };
 
       // Escena abierta: avatar del personaje + burbuja de diálogo
       const actorRow = el('div', undefined, 'gm-rp-actor');
@@ -2072,23 +2098,32 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       const bEn = el('p', t.prompt, 'gm-rp-en'); bEn.lang = 'en';
       const bEs = el('p', t.promptEs, 'gm-rp-es');
       const audioRow = el('div', undefined, 'gm-rp-audio');
-      const hearBtn = btn('🔊 Escuchar', () => speakChar(t.prompt, 0.95), 'gm-pron-btn');
-      const slowBtn = btn('🐢 Escúchalo lento', () => speakSlow(t.prompt, speakLine), 'gm-pron-btn');
+      const hearBtn = audioIcon('listen', 'Escuchar a ' + charName, () => speakChar(t.prompt, 0.95));
+      const slowBtn = audioIcon('slow', 'Escúchalo lento', () => speakSlow(t.prompt, speakLine));
       audioRow.append(hearBtn, slowBtn);
-      bubble.append(el('span', charName, 'gm-rp-who'), bEn, bEs, audioRow);
+      const bubbleHead = el('div', undefined, 'gm-rp-bubble-head');
+      bubbleHead.append(el('span', charName, 'gm-rp-who'), audioRow);
+      bubble.append(bubbleHead, bEn, bEs);
       actorRow.append(avWrap, bubble);
       card.append(actorRow);
 
       // Objetivo de respuesta del alumno
       const goal = el('div', undefined, 'gm-rp-goal');
       const gTarget = el('strong', t.target, 'gm-rp-target'); gTarget.lang = 'en';
+      const goalHead = el('div', undefined, 'gm-rp-goal-head');
+      const goalLabel = el('div', undefined, 'gm-rp-goal-label');
+      goalLabel.append(el('span', 'Tu respuesta en inglés', 'gm-rp-goal-kicker'));
+      if (t.tag) goalLabel.append(el('span', t.tag, 'gm-rp-tag'));
+      const replyHear = audioIcon('listen', 'Oír mi respuesta', () => speakChar(t.target, 0.95));
+      const modelSlow = audioIcon('slow', 'Oír mi respuesta lento', () => speakSlow(t.target, speakLine));
+      const replyAudio = el('div', undefined, 'gm-rp-audio');
+      replyAudio.append(replyHear, modelSlow);
+      goalHead.append(goalLabel, replyAudio);
       goal.append(
-        el('span', 'Tu respuesta en inglés', 'gm-rp-goal-kicker'),
+        goalHead,
         gTarget,
         el('p', t.targetEs, 'gm-rp-target-es')
       );
-      const modelSlow = btn('🐢 Oír mi respuesta lento', () => speakSlow(t.target, speakLine), 'gm-pron-btn');
-      goal.append(modelSlow);
       card.append(goal);
 
       const fbArea = el('div', undefined, 'gm-rp-fb');
@@ -2161,7 +2196,13 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           },
         });
         recordPronunciation(storage, { day: d.n, phrase: t.target, accuracy: wf.accuracy, missed: wf.missed });
-        later(() => fbArea.scrollIntoView?.({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }), 60);
+        later(() => {
+          const sc = root.closest('#scroll');
+          if (!sc || !fbArea.isConnected) return;
+          const limit = (!proBar.hidden ? proBar.getBoundingClientRect().top : window.innerHeight) - 12;
+          const bottom = card.getBoundingClientRect().bottom;
+          if (bottom > limit + 1) sc.scrollBy({ top: Math.ceil(bottom - limit), behavior: reduced() ? 'auto' : 'smooth' });
+        }, 60);
         if (wf.accuracy < 70) {
           const already = (plan.cards || []).some(c => c.day === d.n && !c.done && c.priority);
           if (!already) {

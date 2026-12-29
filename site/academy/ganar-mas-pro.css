@@ -822,56 +822,135 @@ body:has(.gm30-player.gm-open-scene) #scroll{
 .gm-pron-btn.is-retry{border-color:var(--kelo-game-blue,#1b62d8);color:var(--kelo-game-blue,#1b62d8);box-shadow:0 3px 0 #b8d0f7}
 
 /* ——— 4. Conversación final hablada (Role-play abierto) ——— */
-.gm-roleplay-card{
- display:grid;gap:10px;padding-bottom:124px;
+#content .gm30-player.gm-open-scene:has(.gm-roleplay-card) > :is(.gm-stage,.gm-narrator-controls){display:none!important}
+#content .gm30-player.gm-open-scene:has(.gm-roleplay-card) > .gm-audio-status:not(:empty){
+ font:500 12px/1.25 system-ui,sans-serif!important;margin:0;padding:0;
 }
+#content .gm30-player .gm-roleplay-card{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;
+ margin:0;padding:4px 0 4px!important;box-sizing:border-box;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#content .gm30-player .gm-roleplay-card::before,#content .gm30-player .gm-roleplay-card::after{content:none;display:none}
 #content .gm30-player .gm-roleplay-card .gm30-title{
- color:var(--kelo-game-ink,#142033) !important;margin:0;font-size:22px;line-height:1.2;
+ margin:0!important;padding:0!important;color:var(--kelo-game-text,#142847)!important;
+ -webkit-text-fill-color:var(--kelo-game-text,#142847)!important;
+ font:750 16px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:0;text-align:left;
 }
 #content .gm30-player .gm-roleplay-card .gm30-kicker{
- color:var(--kelo-game-dim,#526074) !important;margin:0;
+ flex:none;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;
+ color:var(--kelo-game-dim,#526074)!important;-webkit-text-fill-color:var(--kelo-game-dim,#526074)!important;
+ font-size:12px!important;font-weight:650;letter-spacing:0;line-height:1.3;text-transform:none;
 }
-.gm-roleplay-card-unused{
- border:0 !important;background:transparent !important;box-shadow:none !important;
-}
-.gm-rp-dots{display:flex;gap:6px;align-items:center}
-.gm-rp-dots span{height:6px;flex:1;border-radius:999px;background:#dbe4f0}
+#content .gm30-player .gm-roleplay-card .gm-rp-dots{display:flex;gap:6px;align-items:center;margin-top:-10px}
+#content .gm30-player .gm-roleplay-card .gm-rp-dots > .gm30-kicker{margin-left:4px!important}
+#content .gm30-player .gm-roleplay-card button.gm-rp-icon .gm-rp-slow{font-size:20px;line-height:1}
+.gm-rp-dots span{height:4px;flex:1;border-radius:999px;background:#dbe4f0}
 .gm-rp-dots span.is-done{background:#18a957}
 .gm-rp-dots span.is-now{background:var(--kelo-game-blue,#1b62d8)}
 .gm-rp-tag{
- display:inline-flex;align-self:start;padding:4px 10px;border-radius:999px;
- background:#edf4ff;color:var(--kelo-game-blue,#1b62d8);font-size:12px;font-weight:800;
+ display:inline;padding:0;border:0;background:transparent;box-shadow:none;
+ color:var(--kelo-game-blue,#1b62d8);font-size:12px;font-weight:700;
 }
-.gm-rp-actor{display:flex;align-items:flex-start;gap:12px}
-.gm-rp-avatar{
- width:54px;height:54px;border-radius:50%;overflow:hidden;flex:0 0 54px;
- display:grid;place-items:center;background:#e4ecf7;color:#1b62d8;
- font-size:20px;font-weight:800;border:2px solid #fff;box-shadow:0 3px 10px rgba(20,32,51,.12);
+.gm-rp-actor{display:flex;align-items:flex-start;gap:12px;margin-top:8px}
+#content .gm30-player .gm-roleplay-card .gm-rp-avatar{
+ width:48px;height:48px;border-radius:50%;overflow:hidden;flex:0 0 48px;
+ display:grid;place-items:center;background:var(--kelo-game-card-soft,#eef5ff);color:var(--kelo-game-blue,#1b62d8);
+ font-size:17px;font-weight:800;border:0!important;box-shadow:none!important;
 }
 .gm-rp-avatar img{width:100%;height:100%;object-fit:cover;display:block}
-.gm-rp-bubble{
- flex:1;min-width:0;padding:12px 14px;border-radius:18px 18px 18px 6px;
- background:#fff;border:1.5px solid #dbe4f0;display:grid;gap:4px;
+#content .gm30-player .gm-roleplay-card .gm-rp-bubble{
+ position:relative;flex:1;min-width:0;padding:4px 8px 12px 14px;box-sizing:border-box;
+ border-radius:18px 18px 18px 4px!important;
+ background:var(--kelo-game-card-soft,#eef5ff)!important;border:0!important;box-shadow:none!important;
+ display:grid;gap:3px;color:var(--kelo-game-text,#142847);
 }
-.gm-rp-who{font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--kelo-game-blue,#1b62d8);text-transform:uppercase}
-.gm-rp-en{margin:0;font-size:17px;font-weight:750;line-height:1.3;color:var(--kelo-game-ink,#142033)}
-.gm-rp-es{margin:0;font-size:13.5px;color:var(--kelo-game-dim,#526074)}
-.gm-rp-audio{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.gm-rp-goal{display:grid;gap:4px;padding:6px 0}
-.gm-rp-goal-kicker{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--kelo-game-dim,#526074)}
-.gm-rp-target{font-size:20px;line-height:1.25;color:var(--kelo-game-ink,#142033)}
-.gm-rp-target-es{margin:0 0 6px;font-size:14px;color:var(--kelo-game-dim,#526074)}
+#content .gm30-player .gm-roleplay-card .gm-rp-bubble::before{
+ content:"";position:absolute;left:-8px;bottom:12px;width:0;height:0;
+ border-top:7px solid transparent;border-bottom:7px solid transparent;
+ border-right:8px solid var(--kelo-game-card-soft,#eef5ff);
+}
+.gm-rp-bubble-head,.gm-rp-goal-head{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+}
+.gm-rp-who{font-size:13px;font-weight:750;color:var(--kelo-game-blue,#1b62d8)}
+#content .gm30-player .gm-roleplay-card .gm-rp-en{
+ margin:0;padding-right:6px;font-size:19px;font-weight:750;line-height:1.3;
+ color:var(--kelo-game-text,#142847)!important;overflow-wrap:anywhere;
+}
+#content .gm30-player .gm-roleplay-card .gm-rp-es{
+ margin:0;padding-right:6px;font-size:14px;line-height:1.35;
+ color:var(--kelo-game-dim,#526074)!important;overflow-wrap:anywhere;
+}
+.gm-rp-audio{display:flex;flex:none;align-items:center;gap:8px;margin:0}
+#content .gm30-player .gm-roleplay-card button.gm-rp-icon{
+ display:inline-flex;align-items:center;justify-content:center;
+ flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;
+ margin:0;padding:0;box-sizing:border-box;border-radius:50%;cursor:pointer;
+ border:1.5px solid var(--kelo-game-edge,#c1d3e8);background:#fff;
+ color:var(--kelo-game-blue,#1464d3);-webkit-text-fill-color:var(--kelo-game-blue,#1464d3);
+ box-shadow:0 2px 0 var(--kelo-game-edge,#c1d3e8);
+ transition:transform .12s ease,box-shadow .12s ease;
+}
+#content .gm30-player .gm-roleplay-card button.gm-rp-icon:active{transform:translateY(2px);box-shadow:none}
+#content .gm30-player .gm-roleplay-card button:focus-visible{outline:3px solid var(--kelo-game-blue,#1464d3);outline-offset:2px}
+#content .gm30-player .gm-roleplay-card .gm-rp-goal{
+ display:grid;gap:6px;margin:8px 0 0;padding:0;background:transparent!important;
+ border:0!important;box-shadow:none!important;
+}
+.gm-rp-goal-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0}
+.gm-rp-goal-kicker{font-size:13px;font-weight:750;color:var(--kelo-game-dim,#526074)}
+#content .gm30-player .gm-roleplay-card .gm-rp-target{
+ padding:0;border:0;background:transparent;box-shadow:none;
+ font-size:24px;font-weight:800;line-height:1.25;letter-spacing:-.015em;
+ color:var(--kelo-game-text,#142033);overflow-wrap:anywhere;
+}
+#content .gm30-player .gm-roleplay-card .gm-rp-target-es{
+ margin:0;font-size:15px;line-height:1.35;color:var(--kelo-game-dim,#526074)!important;
+}
 .gm-rp-fb{display:grid;gap:8px}
-.gm-rp-ok{margin:0;font-size:14px;font-weight:700;color:#0f6c3a}
-.gm-rp-retry{margin:0;font-size:13.5px;font-weight:600;color:#9d421f}
+#content .gm30-player .gm-roleplay-card :is(.gm-rp-fb,.gm-rp-fallback):is(:empty,[hidden]){display:none!important}
+#content .gm30-player .gm-roleplay-card .gm-pron-feedback{
+ margin:0;padding:0;border:0!important;background:transparent;box-shadow:none!important;
+ display:grid;gap:6px;
+}
+#content .gm30-player .gm-roleplay-card .gm-pron-label{font-size:12px;line-height:1.3}
+#content .gm30-player .gm-roleplay-card .gm-pron-words{gap:4px}
+#content .gm30-player .gm-roleplay-card .gm-pron-word{padding:3px 7px;border-radius:8px;font-size:14px;line-height:1.2}
+#content .gm30-player .gm-roleplay-card .gm-pron-actions{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:2px;padding-bottom:3px}
+#content .gm30-player .gm-roleplay-card .gm-pron-btn{
+ min-height:44px;min-width:44px;padding:0 12px;font-size:13px;box-sizing:border-box;
+}
+#content .gm30-player .gm-roleplay-card .gm-rp-ok{margin:0;font-size:14px;font-weight:700;color:#0f6c3a!important}
+#content .gm30-player .gm-roleplay-card .gm-rp-retry{margin:0;font-size:13.5px;font-weight:600;color:#9d421f!important}
 .gm-rp-fallback{display:grid;gap:10px}
 .gm-rp-fallback-note{margin:0;font-size:13px;line-height:1.4;color:var(--kelo-game-dim,#526074)}
 .gm-rp-opts{display:grid;gap:10px}
-.gm-rp-alt-link{
- justify-self:start;min-height:44px;padding:0 4px;border:0;background:transparent;
+#content .gm30-player .gm-roleplay-card .gm-rp-alt-link{
+ justify-self:start;min-height:44px;min-width:44px;margin:0;padding:0;
+ border:0!important;background:transparent!important;box-shadow:none!important;
  color:var(--kelo-game-dim,#526074);font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer;
 }
+#content .gm30-player .gm-roleplay-card .gm-rp-alt-link[hidden]{display:none!important}
 .gm-rp-mic.is-listening{background:#d93829 !important;box-shadow:0 4px 0 #962218 !important}
+
+@media (max-width:375px),(max-height:800px){
+ #content .gm30-player .gm-roleplay-card{gap:12px}
+ #content .gm30-player .gm-roleplay-card .gm-rp-dots{margin-top:-6px}
+ .gm-rp-actor{margin-top:4px;gap:10px}
+ #content .gm30-player .gm-roleplay-card .gm-rp-bubble{padding-bottom:10px}
+ #content .gm30-player .gm-roleplay-card .gm-rp-goal{margin-top:2px;gap:4px}
+ #content .gm30-player .gm-roleplay-card .gm-rp-target{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){
+ #content .gm30-player .gm-roleplay-card,
+ #content .gm30-player .gm-roleplay-card *,
+ #content .gm30-player .gm-roleplay-card *::before,
+ #content .gm30-player .gm-roleplay-card *::after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important;
+ }
+ #content .gm30-player .gm-roleplay-card button:active{transform:none!important}
+}
 
 /* ——— 5. Recordatorio diario gratuito ——— */
 .gm-reminder{
