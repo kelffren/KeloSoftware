@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "task": "kelo-ui-pro-ganar-mas-abierto-20261229",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "branch": "agent/kelo-ui-pro/ganar-mas-abierto",
+  "base": "73d44eba53acc37261c31e9c65168c08ca2d0a90",
+  "seq": 2,
+  "time": "2026-12-29T19:32:37.855Z",
+  "previous": "f18c58bb8c1ed13e46c195841249784c3b571fcb7f916ecbbebd57cdb01ab844",
+  "summary": "Ruta sin tarjetas, mapa de Nueva York sin recortes, portada del día a pantalla completa y resultados abiertos.",
+  "paths": [
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-identidad.css",
+    "site/academy/ganar-mas-juego.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/kelo-ui-pro-ganar-mas-abierto-20261229/"
+  ],
+  "changes": [
+    "Paradas y encabezados de unidad abiertos",
+    "Lugares del mapa entre paradas y línea punteada alineada",
+    "Portada del día completa con frases abiertas y audio",
+    "Resultados y Salva tu puntuación sin cajas"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas-contenido.test.mjs tests/ganar-mas-presion.test.mjs tests/ganar-mas-habito.test.mjs tests/ganar-mas-retencion.test.mjs",
+      "result": "PASS",
+      "evidence": "28 pruebas aprobadas"
+    },
+    {
+      "command": "Capturas locales con Playwright a 390, 375, 768 y 1440 px",
+      "result": "PASS",
+      "evidence": "Ruta y portada sin desborde horizontal; resultados y Salva tu puntuación revisados"
+    }
+  ],
+  "next": "Verificar en vivo tras el despliegue."
+}
