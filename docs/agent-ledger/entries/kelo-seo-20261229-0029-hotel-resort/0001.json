@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261229-0029-hotel-resort",
+  "agent": "muse",
+  "branch": "seo/hotel-cargo-resort",
+  "seq": 1,
+  "time": "2026-12-29T00:33:45.850268-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - hotel cobra cargo de resort no avisado en ingles, enlazada al pilar curso-de-ingles",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
