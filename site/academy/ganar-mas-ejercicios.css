@@ -1387,3 +1387,18 @@ body:has(#content .gm30-player.gml-game.gme-active) main#scroll {
     background: linear-gradient(to bottom, #dcebea 0 88.42%, #cbb892 88.42% 90%, #e5d7ba 90%);
   }
 }
+
+#content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-actor-row--silent {
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 88px;
+}
+#content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-actor-row--silent .gme-bubble-who {
+  margin: 0;
+}
+@media (max-height: 700px) {
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-actor-row--silent {
+    min-height: 64px;
+  }
+}
