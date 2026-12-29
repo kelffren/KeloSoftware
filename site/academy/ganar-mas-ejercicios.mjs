@@ -13,7 +13,7 @@ export function loadPersonajeFn() {
     if (typeof window.personaje === 'function') return Promise.resolve(window.personaje);
   }
   if (!personajeFnPromise) {
-    const modPath = './ganar-mas-personajes.mjs';
+    const modPath = './ganar-mas-personajes.mjs?v=ejercicios-7';
     personajeFnPromise = import(modPath)
       .then((m) => (typeof m?.personaje === 'function' ? m.personaje : typeof m?.default === 'function' ? m.default : null))
       .catch(() => null);
@@ -97,7 +97,15 @@ function normalizeWord(w) {
 const SPEAKER_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>';
 
 /** Monta un personaje con enganche limpio a personaje(nombre, estado, opts) y respaldo con la imagen actual. */
-export function createCharacterView(nombre, estado = 'neutral', fallbackSrc = DEFAULT_AVATAR, altText = '', size = 96) {
+let escenasPromise = null;
+function loadEscenas() {
+  if (!escenasPromise) {
+    escenasPromise = import('./ganar-mas-personajes.mjs?v=ejercicios-7').catch(() => null);
+  }
+  return escenasPromise;
+}
+
+export function createCharacterView(nombre, estado = 'neutral', fallbackSrc = DEFAULT_AVATAR, altText = '', size = 96, extra = {}) {
   const wrap = el('div', undefined, 'gme-char');
   wrap.dataset.character = nombre;
   wrap.dataset.state = estado;
@@ -116,7 +124,7 @@ export function createCharacterView(nombre, estado = 'neutral', fallbackSrc = DE
   const applyExternal = (fn, nextState) => {
     if (!fn) return false;
     try {
-      const out = fn(nombre, nextState, { size, animated: !reducedMotion(), badge: true });
+      const out = fn(nombre, nextState, { size, animated: !reducedMotion(), badge: true, ...extra });
       if (out instanceof Node) {
         wrap.replaceChildren(out);
         wrap.classList.add('gme-char--svg');
@@ -226,9 +234,23 @@ export function renderDayCoverScene({
     isDone ? 'feliz' : 'neutral',
     info?.poster || DEFAULT_AVATAR,
     'Escena del Día ' + dayNum + ': ' + (info?.titulo || ''),
-    180
+    280,
+    { badge: false, medioCuerpo: true }
   );
   charView.classList.add('gme-cover-char');
+
+  const illustration = el('div', undefined, 'gme-cover-illustration');
+  const background = el('div', undefined, 'gme-cover-background');
+  background.setAttribute('aria-hidden', 'true');
+  illustration.append(background, charView);
+  const paintBackground = (mod) => {
+    if (!mod || typeof mod.escena !== 'function') return;
+    const lugar = info?.lugar || '';
+    const tipo = typeof mod.escenaParaLugar === 'function' ? mod.escenaParaLugar(lugar) : 'ciudad';
+    illustration.dataset.escena = tipo;
+    background.innerHTML = mod.escena(tipo);
+  };
+  loadEscenas().then(paintBackground);
 
   const place = el('p', '📍 ' + (info?.lugar || 'Nueva York'), 'gme-cover-place');
   const title = el('h2', info?.titulo || ('Día ' + dayNum), 'gme-cover-title');
@@ -238,7 +260,7 @@ export function renderDayCoverScene({
   if (isDone) metaParts.push('✓ Completado');
   const meta = el('p', metaParts.join('  ·  '), 'gme-cover-meta');
 
-  stage.append(charView, place, title, situation, meta);
+  stage.append(illustration, place, title, situation, meta);
   main.append(stage);
 
   const actions = el('footer', undefined, 'gme-cover-actions');
@@ -725,6 +747,7 @@ export function mountMatchExercise(container, {
 
   const leftBtns = new Map();
   const rightBtns = new Map();
+  const pairByButton = new Map();
 
   const feedback = el('p', '', 'gme-feedback');
   feedback.setAttribute('role', 'status');
@@ -752,7 +775,8 @@ export function mountMatchExercise(container, {
     const rBtn = rightBtns.get(selectedRight);
 
     if (selectedLeft === selectedRight) {
-      const id = selectedLeft;
+      const pair = pairByButton.get(lBtn);
+      const id = pair.id;
       matched.add(id);
       clearSelection();
       lBtn.disabled = true;
@@ -770,8 +794,8 @@ export function mountMatchExercise(container, {
       feedback.hidden = false;
       feedback.className = 'gme-feedback is-ok';
       feedback.textContent = matched.size === pairs.length
-        ? '¡Todas las parejas listas!'
-        : '¡Bien! ' + pairs[id].en + ' = ' + pairs[id].es;
+        ? '¡Todas las parejas listas! ' + pair.en + ' = ' + pair.es
+        : '¡Bien! ' + pair.en + ' = ' + pair.es;
 
       if (matched.size === pairs.length) {
         nextBtn.hidden = false;
@@ -816,6 +840,7 @@ export function mountMatchExercise(container, {
       b.classList.add('is-selected');
       evaluatePair();
     });
+    pairByButton.set(b, pair);
     leftBtns.set(pair.id, b);
     colEn.append(b);
   }
@@ -837,6 +862,7 @@ export function mountMatchExercise(container, {
       b.classList.add('is-selected');
       evaluatePair();
     });
+    pairByButton.set(b, pair);
     rightBtns.set(pair.id, b);
     colEs.append(b);
   }
@@ -865,21 +891,27 @@ export function mountDialogueExercise(container, {
 
   const isYou = (who) => /^t[uú]$/i.test(String(who || '').trim());
 
-  // Construir turnos jugables: cada línea de «Tú» es una decisión con contexto de lo que dijo el otro personaje.
+  // Construir turnos jugables a partir del diálogo de KELO Valor.
   const turns = [];
+  const isCharacterLine = (line) => line && !isYou(line.quien) &&
+    !/^narrador(a)?$|^narraci[oó]n$/i.test(String(line.quien || '').trim()) &&
+    String(line.en || '').trim();
+  const firstCharacterLine = rawDlg.find(isCharacterLine) || null;
   let lastOther = null;
   for (let i = 0; i < rawDlg.length; i++) {
     const line = rawDlg[i];
     if (!isYou(line.quien)) {
-      lastOther = line;
+      if (isCharacterLine(line)) lastOther = line;
     } else {
-      const nextOther = rawDlg[i + 1] && !isYou(rawDlg[i + 1].quien) ? rawDlg[i + 1] : null;
+      const spoken = lastOther || firstCharacterLine;
+      const nextOther = isCharacterLine(rawDlg[i + 1]) ? rawDlg[i + 1] : null;
       turns.push({
-        speaker: lastOther?.quien || characterName,
-        promptEn: lastOther?.en || '',
-        promptEs: lastOther?.es || shortSituation(dayContent?.escena?.situacion),
+        speaker: spoken?.quien || characterName,
+        promptEn: spoken?.en || '',
+        promptEs: spoken?.es || '',
         correct: line,
-        reaction: nextOther,
+        // Si la primera frase del personaje ya se usó como apertura, no repetirla como respuesta.
+        reaction: !lastOther && nextOther === spoken ? null : nextOther,
       });
     }
   }
@@ -929,7 +961,8 @@ export function mountDialogueExercise(container, {
     scene.dataset.exercise = 'dialogue';
 
     const prog = makeSubProgress(playable.length, idx, 'Diálogo ·');
-    const prompt = el('h3', 'Elige qué decir en la escena', 'gme-prompt');
+    const contextText = dayContent?.escena?.situacion ? shortSituation(dayContent.escena.situacion) : '';
+    const context = contextText ? el('p', contextText, 'gme-dlg-context') : null;
 
     const actor = el('div', undefined, 'gme-actor-row');
     const charView = createCharacterView(speakerName, 'neutral', posterSrc, displaySpeaker, 88);
@@ -943,6 +976,7 @@ export function mountDialogueExercise(container, {
       const enEl = el('p', turn.promptEn, 'gme-bubble-en');
       enEl.lang = 'en';
       const esEl = el('p', turn.promptEs, 'gme-bubble-es');
+      esEl.lang = 'es';
       const hearBtn = el('button', undefined, 'gme-mini-audio gme-bubble-audio');
       hearBtn.type = 'button';
       hearBtn.setAttribute('aria-label', 'Escuchar a ' + displaySpeaker);
@@ -951,15 +985,42 @@ export function mountDialogueExercise(container, {
         buzz?.(8);
         try { speakLine?.(turn.promptEn, 1); } catch {}
       });
-      bubble.append(enEl, esEl, hearBtn);
-    } else {
-      const sitEl = el('p', turn.promptEs, 'gme-bubble-es gme-bubble-es--lead');
-      bubble.append(sitEl);
+      const bubbleHeader = el('div', undefined, 'gme-dlg-bubble-head');
+      bubbleHeader.append(who, hearBtn);
+      bubble.append(bubbleHeader, enEl, esEl);
+    } else if (contextText) {
+      // Sin líneas de personaje en los datos: no se inventa una frase.
+      bubble.hidden = true;
     }
     actor.append(charView, bubble);
 
     const reactionWrap = el('div', undefined, 'gme-dlg-reaction');
     reactionWrap.hidden = true;
+    reactionWrap.setAttribute('aria-live', 'polite');
+
+    const showReaction = (correct) => {
+      const response = correct ? turn.reaction : null;
+      const reactionSpeaker = response?.quien || displaySpeaker;
+      const reactionName = response ? normalizeCharacterName(response.quien) : speakerName;
+      const mood = correct ? 'feliz' : 'triste';
+      const face = createCharacterView(reactionName, mood, posterSrc, reactionSpeaker, 64);
+      face.classList.add('gme-dlg-reaction-char');
+      const text = el('div', undefined, 'gme-dlg-reaction-text');
+      text.append(el('span', reactionSpeaker + (response ? ' responde:' : ' reacciona:'), 'gme-dlg-reaction-who'));
+      if (response?.en) {
+        text.append(
+          Object.assign(el('strong', response.en, 'gme-dlg-reaction-en'), { lang: 'en' }),
+          Object.assign(el('span', response.es || '', 'gme-dlg-reaction-es'), { lang: 'es' })
+        );
+      } else {
+        text.append(el('strong', correct ? '¡Muy bien dicho!' : 'Casi. Elige la respuesta que encaja mejor con la escena.', 'gme-dlg-reaction-en'));
+      }
+      reactionWrap.replaceChildren(face, text);
+      reactionWrap.dataset.mood = mood;
+      reactionWrap.hidden = false;
+      actor.replaceWith(reactionWrap);
+      scene.dataset.answered = correct ? 'correct' : 'retry';
+    };
 
     const optsWrap = el('div', undefined, 'gme-dlg-options');
     optsWrap.setAttribute('aria-label', 'Elige tu respuesta');
@@ -1003,18 +1064,10 @@ export function mountDialogueExercise(container, {
           triggerFlyCoins(optBtn, 4);
           try { speakLine?.(opt.en, 1, true); } catch {}
 
-          feedback.hidden = false;
+          feedback.hidden = !turn.reaction?.en;
           feedback.className = 'gme-feedback is-ok';
           feedback.textContent = '¡Muy bien dicho!';
-
-          if (turn.reaction?.en) {
-            reactionWrap.hidden = false;
-            reactionWrap.replaceChildren(
-              el('span', displaySpeaker + ' responde:', 'gme-dlg-reaction-who'),
-              Object.assign(el('strong', turn.reaction.en, 'gme-dlg-reaction-en'), { lang: 'en' }),
-              el('span', turn.reaction.es || '', 'gme-dlg-reaction-es')
-            );
-          }
+          showReaction(true);
 
           nextBtn.hidden = false;
         } else {
@@ -1024,9 +1077,10 @@ export function mountDialogueExercise(container, {
           sfx?.('kelo.sfx.wrong');
           cheer?.('fallo');
           buzz?.(18);
-          feedback.hidden = false;
+          feedback.hidden = true;
           feedback.className = 'gme-feedback is-retry';
           feedback.textContent = 'Casi. Elige la respuesta que encaja mejor con la escena.';
+          showReaction(false);
         }
       });
 
@@ -1034,7 +1088,9 @@ export function mountDialogueExercise(container, {
     }
 
     footer.append(feedback, nextBtn);
-    scene.append(prog, prompt, actor, reactionWrap, optsWrap, footer);
+    scene.append(prog);
+    if (context) scene.append(context);
+    scene.append(actor, optsWrap, footer);
     container.append(scene);
   }
 

@@ -35,7 +35,7 @@ import { renderFinDeDiaHero } from './ganar-mas-efectos.mjs?v=efectos-1';
 import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-4';
 import { readOficio, oficioExtraForDay, oficioById } from './ganar-mas-oficios.mjs';
 import { getDia, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=contenido-1';
-import { mountListenExercise, mountOrderExercise, mountMatchExercise, mountDialogueExercise, pickDayCharacter } from './ganar-mas-ejercicios.mjs?v=ejercicios-3';
+import { mountListenExercise, mountOrderExercise, mountMatchExercise, mountDialogueExercise, pickDayCharacter } from './ganar-mas-ejercicios.mjs?v=ejercicios-7';
 import { storyForDay } from './ganar-mas-historia.mjs';
 import { renderWordFeedback, recordPronunciation, speakSlow } from './ganar-mas-pronuncia.mjs';
 import { renderReminderControl, scheduleLocalReminder } from './ganar-mas-recordatorio.mjs';
