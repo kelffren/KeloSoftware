@@ -1365,3 +1365,15 @@ footer p{line-height:1.6}
    ni el schema. */
 .relacionadas a{letter-spacing:.005em}
 
+
+/* Pasada de diseno 124 (2026-12-29): el
+   parrafo del bloque de error (.error p)
+   gana tracking apenas abierto .005em,
+   en espejo de las tarjetas de frase,
+   para que la advertencia larga se lea
+   con aire en movil; referencia: las
+   tarjetas de aviso de BBC Learning
+   English; solo CSS, sin tocar el texto
+   ni el schema. */
+.error p{letter-spacing:.005em}
+
