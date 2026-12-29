@@ -1,0 +1,525 @@
+/**
+ * ============================================================================
+ * KELO ACADEMY — MAPA DIBUJADO DE NUEVA YORK («Inglés para Ganar Más»)
+ * ============================================================================
+ * 5 barrios de NY en SVG plano vectorial (paleta KELO), edificios que se
+ * encienden al desbloquearse, avatar animado de Kelffren y cofres cada 3 días.
+ * Sin dependencias externas. Respeta prefers-reduced-motion.
+ * ============================================================================
+ */
+
+import { personaje } from './ganar-mas-personajes.mjs?v=personajes-1';
+
+const CHEST_STORAGE_KEY = 'kgm-chests-v1';
+
+export const BARRIOS_NY = Object.freeze({
+  1: {
+    barrio: 'El Bronx · La Esquina',
+    sky: 'linear-gradient(180deg, #dbeafe 0%, #eff6ff 100%)',
+    bg: 'linear-gradient(180deg, #e0f2fe 0%, #dcfce7 55%, #fef3c7 100%)',
+    accent: '#16a34a',
+    road: '#334155',
+  },
+  2: {
+    barrio: 'Queens · El Metro',
+    sky: 'linear-gradient(180deg, #e0f2fe 0%, #dbeafe 100%)',
+    bg: 'linear-gradient(180deg, #dbeafe 0%, #e0f2fe 52%, #dcfce7 100%)',
+    accent: '#2563eb',
+    road: '#334155',
+  },
+  3: {
+    barrio: 'Brooklyn · El Puente',
+    sky: 'linear-gradient(180deg, #fef3c7 0%, #e0f2fe 100%)',
+    bg: 'linear-gradient(180deg, #e0f2fe 0%, #bae6fd 46%, #dcfce7 100%)',
+    accent: '#0284c7',
+    road: '#334155',
+  },
+  4: {
+    barrio: 'Midtown · Central Park',
+    sky: 'linear-gradient(180deg, #dcfce7 0%, #e0f2fe 100%)',
+    bg: 'linear-gradient(180deg, #dcfce7 0%, #bbf7d0 50%, #e0f2fe 100%)',
+    accent: '#15803d',
+    road: '#1e293b',
+  },
+  5: {
+    barrio: 'Manhattan · Skyline',
+    sky: 'linear-gradient(180deg, #fef3c7 0%, #fde68a 100%)',
+    bg: 'linear-gradient(180deg, #fef3c7 0%, #dbeafe 55%, #dcfce7 100%)',
+    accent: '#d4a017',
+    road: '#1e293b',
+  },
+});
+
+function readOpenedChests(storage) {
+  try {
+    const raw = (storage || window.localStorage).getItem(CHEST_STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(arr) ? arr.map(Number) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function markChestOpened(storage, dayNum) {
+  try {
+    const set = readOpenedChests(storage);
+    set.add(Number(dayNum));
+    (storage || window.localStorage).setItem(CHEST_STORAGE_KEY, JSON.stringify([...set]));
+  } catch {}
+}
+
+export function dayStars(plan30d, d, isDone) {
+  const rec = plan30d?.days?.[d];
+  if (rec && typeof rec.stars === 'number') return Math.max(0, Math.min(3, Math.round(rec.stars)));
+  if (rec && typeof rec.score === 'number') {
+    if (rec.score >= 85) return 3;
+    if (rec.score >= 65) return 2;
+    if (rec.score > 0) return 1;
+  }
+  return isDone ? 3 : 0;
+}
+
+function buildHeaderSkylineSvg(uNum) {
+  const n = Number(uNum) || 1;
+  if (n === 1) {
+    return [
+      '<svg class="kgm-ny-unit-sky" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">',
+      '  <circle cx="330" cy="30" r="18" fill="#fde047" opacity="0.65"/>',
+      '  <path d="M0 110 Q90 88 180 105 T400 98 L400 130 L0 130 Z" fill="#bbf7d0" opacity="0.65"/>',
+      '  <rect x="22" y="64" width="38" height="66" rx="4" fill="#93c5fd" opacity="0.45"/>',
+      '  <rect x="68" y="48" width="46" height="82" rx="4" fill="#60a5fa" opacity="0.38"/>',
+      '  <rect x="240" y="54" width="44" height="76" rx="4" fill="#93c5fd" opacity="0.45"/>',
+      '  <rect x="292" y="38" width="52" height="92" rx="5" fill="#102a4a" opacity="0.16"/>',
+      '  <path d="M0 106 L400 106" stroke="#102a4a" stroke-opacity="0.12" stroke-width="5" stroke-dasharray="14 8"/>',
+      '</svg>',
+    ].join('');
+  }
+  if (n === 2) {
+    return [
+      '<svg class="kgm-ny-unit-sky" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">',
+      '  <circle cx="315" cy="48" r="26" fill="none" stroke="#2563eb" stroke-opacity="0.22" stroke-width="3"/>',
+      '  <ellipse cx="315" cy="48" rx="26" ry="10" fill="none" stroke="#2563eb" stroke-opacity="0.22" stroke-width="2"/>',
+      '  <rect x="0" y="88" width="400" height="8" fill="#102a4a" opacity="0.18"/>',
+      '  <rect x="30" y="96" width="8" height="34" fill="#102a4a" opacity="0.16"/>',
+      '  <rect x="130" y="96" width="8" height="34" fill="#102a4a" opacity="0.16"/>',
+      '  <rect x="230" y="96" width="8" height="34" fill="#102a4a" opacity="0.16"/>',
+      '  <rect x="330" y="96" width="8" height="34" fill="#102a4a" opacity="0.16"/>',
+      '  <rect x="155" y="72" width="68" height="16" rx="5" fill="#16a34a" opacity="0.35"/>',
+      '</svg>',
+    ].join('');
+  }
+  if (n === 3) {
+    return [
+      '<svg class="kgm-ny-unit-sky" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">',
+      '  <path d="M0 104 Q100 94 200 104 T400 104 L400 130 L0 130 Z" fill="#38bdf8" opacity="0.32"/>',
+      '  <rect x="255" y="34" width="22" height="72" rx="3" fill="#92400e" opacity="0.24"/>',
+      '  <rect x="335" y="34" width="22" height="72" rx="3" fill="#92400e" opacity="0.24"/>',
+      '  <path d="M180 104 Q266 28 346 42 Q376 74 400 104" fill="none" stroke="#92400e" stroke-opacity="0.28" stroke-width="3"/>',
+      '  <path d="M266 42 L220 104 M266 42 L245 104 M346 42 L305 104 M346 42 L380 104" stroke="#92400e" stroke-opacity="0.2" stroke-width="1.5"/>',
+      '</svg>',
+    ].join('');
+  }
+  if (n === 4) {
+    return [
+      '<svg class="kgm-ny-unit-sky" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">',
+      '  <rect x="285" y="22" width="24" height="108" rx="3" fill="#102a4a" opacity="0.18"/>',
+      '  <rect x="293" y="8" width="8" height="18" fill="#102a4a" opacity="0.2"/>',
+      '  <rect x="318" y="42" width="32" height="88" rx="4" fill="#2563eb" opacity="0.16"/>',
+      '  <circle cx="240" cy="108" r="24" fill="#16a34a" opacity="0.28"/>',
+      '  <circle cx="272" cy="112" r="20" fill="#22c55e" opacity="0.32"/>',
+      '  <circle cx="356" cy="110" r="22" fill="#16a34a" opacity="0.26"/>',
+      '</svg>',
+    ].join('');
+  }
+  return [
+    '<svg class="kgm-ny-unit-sky" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">',
+    '  <circle cx="330" cy="34" r="24" fill="#f59e0b" opacity="0.38"/>',
+    '  <polygon points="278,130 286,26 294,130" fill="#102a4a" opacity="0.22"/>',
+    '  <rect x="304" y="44" width="28" height="86" rx="3" fill="#102a4a" opacity="0.18"/>',
+    '  <rect x="340" y="58" width="26" height="72" rx="3" fill="#16a34a" opacity="0.22"/>',
+    '  <path d="M0 108 Q100 98 200 108 T400 108 L400 130 L0 130 Z" fill="#60a5fa" opacity="0.28"/>',
+    '</svg>',
+  ].join('');
+}
+
+function buildNeighborhoodBackdropSvg(uNum) {
+  const n = Number(uNum) || 1;
+  const riverColor = n === 3 || n === 5 ? "#93c5fd" : "#bae6fd";
+  const parkColor = n === 4 ? "#86efac" : "#bbf7d0";
+  return [
+    '<svg class="kgm-ny-scene-bg" viewBox="0 0 400 720" preserveAspectRatio="none" aria-hidden="true">',
+    // Río Hudson / East River serpenteando por un costado
+    '  <path d="M330 0 C370 110 310 220 355 340 C390 450 325 580 365 720 L400 720 L400 0 Z" fill="' + riverColor + '" opacity="0.55"/>',
+    '  <path d="M348 90 Q360 110 348 130 M356 270 Q368 290 356 310 M344 490 Q356 510 344 530" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.6"/>',
+    // Parque de barrio (árboles vectoriales)
+    '  <ellipse cx="48" cy="170" rx="68" ry="86" fill="' + parkColor + '" opacity="0.65"/>',
+    '  <ellipse cx="340" cy="430" rx="74" ry="82" fill="' + parkColor + '" opacity="0.52"/>',
+    '  <circle cx="34" cy="150" r="16" fill="#22c55e" opacity="0.45"/>',
+    '  <circle cx="58" cy="166" r="13" fill="#16a34a" opacity="0.38"/>',
+    '  <circle cx="36" cy="540" r="18" fill="#22c55e" opacity="0.4"/>',
+    '  <circle cx="64" cy="558" r="14" fill="#16a34a" opacity="0.34"/>',
+    // Cuadrícula sutil de calles de Nueva York
+    '  <path d="M0 120 L400 120 M0 260 L400 260 M0 400 L400 400 M0 540 L400 540" stroke="#102a4a" stroke-opacity="0.06" stroke-width="6"/>',
+    '  <path d="M90 0 L90 720 M290 0 L290 720" stroke="#102a4a" stroke-opacity="0.05" stroke-width="5"/>',
+    // Nubes vectoriales ligeras arriba
+    '  <g fill="#ffffff" opacity="0.72">',
+    '    <rect x="28" y="24" width="64" height="18" rx="9"/>',
+    '    <circle cx="48" cy="24" r="10"/>',
+    '    <circle cx="66" cy="22" r="12"/>',
+    '    <rect x="260" y="34" width="56" height="16" rx="8"/>',
+    '    <circle cx="282" cy="34" r="9"/>',
+    '  </g>',
+    '</svg>',
+  ].join('');
+}
+
+function buildBuildingSvg(idx, state, isMile) {
+  const isLit = state === 'done' || state === 'current';
+  const isCurrent = state === 'current';
+  const wallMain = !isLit ? '#94a3b8' : isCurrent ? '#102a4a' : idx % 2 === 0 ? '#16a34a' : '#2563eb';
+  const wallSide = !isLit ? '#64748b' : isCurrent ? '#0a1b33' : idx % 2 === 0 ? '#15803d' : '#1d4ed8';
+  const roofCol = !isLit ? '#cbd5e1' : isCurrent ? '#f59e0b' : '#d4a017';
+  const winFill = !isLit ? '#475569' : isCurrent ? '#fef08a' : '#fde047';
+  const winGlow = isLit ? ' opacity="0.96"' : ' opacity="0.55"';
+
+  // Edificio hito (día 6, 12, 18, 24, 30): torre icónica con corona dorada
+  if (isMile) {
+    return [
+      '<svg class="kgm-ny-bldg-svg" viewBox="0 0 80 80" aria-hidden="true">',
+      '  <ellipse cx="40" cy="73" rx="28" ry="5" fill="#0f172a" opacity="0.16"/>',
+      '  <rect x="22" y="20" width="36" height="52" rx="5" fill="' + wallMain + '"/>',
+      '  <rect x="46" y="20" width="12" height="52" rx="3" fill="' + wallSide + '"/>',
+      '  <polygon points="40,4 50,20 30,20" fill="' + roofCol + '"/>',
+      '  <rect x="38" y="0" width="4" height="8" rx="2" fill="' + roofCol + '"/>',
+      '  <rect x="28" y="28" width="7" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect x="39" y="28" width="7" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect x="28" y="40" width="7" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect x="39" y="40" width="7" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect x="34" y="56" width="12" height="16" rx="3" fill="#fef3c7" opacity="' + (isLit ? 0.9 : 0.35) + '"/>',
+      '</svg>',
+    ].join('');
+  }
+
+  // Variedad arquitectónica neoyorquina: bodega/toldo, brownstone o torre
+  const style = idx % 3;
+  if (style === 0) {
+    // Bodega / tienda de esquina con toldo
+    return [
+      '<svg class="kgm-ny-bldg-svg" viewBox="0 0 80 80" aria-hidden="true">',
+      '  <ellipse cx="40" cy="73" rx="28" ry="5" fill="#0f172a" opacity="0.16"/>',
+      '  <rect x="16" y="24" width="48" height="48" rx="6" fill="' + wallMain + '"/>',
+      '  <rect x="50" y="24" width="14" height="48" rx="4" fill="' + wallSide + '"/>',
+      '  <rect x="14" y="20" width="52" height="7" rx="3" fill="' + roofCol + '"/>',
+      '  <rect x="23" y="32" width="9" height="9" rx="2" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect x="37" y="32" width="9" height="9" rx="2" fill="' + winFill + '"' + winGlow + '/>',
+      '  <path d="M16 48 L64 48 L60 55 L20 55 Z" fill="#f59e0b" opacity="' + (isLit ? 0.95 : 0.4) + '"/>',
+      '  <rect x="33" y="56" width="14" height="16" rx="2.5" fill="#f8fafc" opacity="' + (isLit ? 0.92 : 0.35) + '"/>',
+      '</svg>',
+    ].join('');
+  }
+  if (style === 1) {
+    // Brownstone / edificio residencial NY
+    return [
+      '<svg class="kgm-ny-bldg-svg" viewBox="0 0 80 80" aria-hidden="true">',
+      '  <ellipse cx="40" cy="73" rx="27" ry="5" fill="#0f172a" opacity="0.16"/>',
+      '  <rect x="19" y="18" width="42" height="54" rx="5" fill="' + wallMain + '"/>',
+      '  <rect x="49" y="18" width="12" height="54" rx="3" fill="' + wallSide + '"/>',
+      '  <rect x="16" y="14" width="48" height="6" rx="3" fill="' + roofCol + '"/>',
+      '  <rect x="25" y="26" width="8" height="10" rx="4" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect x="37" y="26" width="8" height="10" rx="4" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect x="25" y="42" width="8" height="10" rx="4" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect x="37" y="42" width="8" height="10" rx="4" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect x="33" y="57" width="14" height="15" rx="3" fill="#fef3c7" opacity="' + (isLit ? 0.9 : 0.35) + '"/>',
+      '</svg>',
+    ].join('');
+  }
+  // Edificio de oficinas / trabajo
+  return [
+    '<svg class="kgm-ny-bldg-svg" viewBox="0 0 80 80" aria-hidden="true">',
+    '  <ellipse cx="40" cy="73" rx="26" ry="5" fill="#0f172a" opacity="0.16"/>',
+    '  <rect x="20" y="14" width="40" height="58" rx="5" fill="' + wallMain + '"/>',
+    '  <rect x="48" y="14" width="12" height="58" rx="3" fill="' + wallSide + '"/>',
+    '  <rect x="28" y="8" width="24" height="7" rx="3" fill="' + roofCol + '"/>',
+    '  <rect x="26" y="22" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+    '  <rect x="37" y="22" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+    '  <rect x="26" y="34" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+    '  <rect x="37" y="34" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+    '  <rect x="26" y="46" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+    '  <rect x="37" y="46" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+    '  <rect x="34" y="58" width="12" height="14" rx="2.5" fill="#f8fafc" opacity="' + (isLit ? 0.92 : 0.35) + '"/>',
+    '</svg>',
+  ].join('');
+}
+
+function buildStarsHtml(count) {
+  let out = '';
+  for (let i = 1; i <= 3; i++) {
+    const lit = i <= count;
+    out += '<svg class="kgm-ny-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5L2.6 9.2l6.5-.9L12 2.4z" fill="' + (lit ? '#fbbf24' : '#475569') + '" stroke="' + (lit ? '#b45309' : 'none') + '" stroke-width="1.2"/></svg>';
+  }
+  return out;
+}
+
+function buildChestSvg(state) {
+  const isOpened = state === 'opened';
+  const isReady = state === 'ready';
+  const bodyCol = state === 'locked' ? '#94a3b8' : '#b45309';
+  const trimCol = state === 'locked' ? '#cbd5e1' : '#f59e0b';
+  return [
+    '<svg width="48" height="48" viewBox="0 0 64 64" aria-hidden="true">',
+    isOpened ? '<circle cx="32" cy="24" r="16" fill="#fde047" opacity="0.55"/>' : '',
+    isReady ? '<circle cx="32" cy="34" r="22" fill="#fde047" opacity="0.25"/>' : '',
+    '  <rect x="10" y="28" width="44" height="26" rx="6" fill="' + bodyCol + '"/>',
+    '  <rect x="10" y="34" width="44" height="5" fill="' + trimCol + '"/>',
+    '  <g class="kgm-ny-chest-lid">',
+    '    <path d="M10 30 C10 18 18 14 32 14 C46 14 54 18 54 30 Z" fill="' + bodyCol + '"/>',
+    '    <rect x="10" y="25" width="44" height="5" rx="2" fill="' + trimCol + '"/>',
+    '    <rect x="27" y="23" width="10" height="11" rx="3" fill="#fef08a" stroke="#92400e" stroke-width="1.6"/>',
+    '  </g>',
+    '</svg>',
+  ].join('');
+}
+
+/**
+ * Renderiza la cabecera abierta del barrio / unidad en estilo vectorial KELO.
+ */
+export function renderUnitHeader({ unitHead, unit, unitDone }) {
+  const hood = BARRIOS_NY[unit.numero] || BARRIOS_NY[1];
+  const cleanTitle = unit.nombre.replace(/^Unidad\s+\d+\s*[·:-]\s*/i, '');
+  const pct = Math.round((unitDone / Math.max(1, unit.dias.length)) * 100);
+
+  unitHead.dataset.unit = String(unit.numero);
+  unitHead.className = 'gmj-unit-head kgm-ny-unit-head';
+  unitHead.style.setProperty('--kgm-hood-sky', hood.sky);
+  unitHead.replaceChildren();
+
+  unitHead.insertAdjacentHTML('beforeend', buildHeaderSkylineSvg(unit.numero));
+
+  const copy = document.createElement('div');
+  copy.className = 'kgm-ny-unit-copy';
+
+  const kicker = document.createElement('span');
+  kicker.className = 'kgm-ny-unit-kicker';
+  kicker.textContent = 'Unidad ' + unit.numero + ' · ' + hood.barrio;
+
+  const title = document.createElement('h2');
+  title.className = 'kgm-ny-unit-title';
+  title.textContent = cleanTitle;
+
+  const prog = document.createElement('div');
+  prog.className = 'kgm-ny-unit-prog';
+  const bar = document.createElement('span');
+  bar.className = 'kgm-ny-unit-bar';
+  const fill = document.createElement('span');
+  fill.style.width = Math.max(pct, unitDone > 0 ? 12 : 4) + '%';
+  bar.append(fill);
+  const txt = document.createElement('span');
+  txt.textContent = unitDone + '/' + unit.dias.length + ' días';
+  prog.append(bar, txt);
+
+  copy.append(kicker, title, prog);
+
+  const mascot = document.createElement('div');
+  mascot.className = 'kgm-ny-unit-mascot';
+  mascot.innerHTML = personaje('kelffren', unitDone === unit.dias.length ? 'celebra' : 'saluda', { size: 70, decorative: true });
+
+  unitHead.append(copy, mascot);
+}
+
+/**
+ * Renderiza el mapa dibujado de Nueva York para la unidad seleccionada.
+ * Conserva la API existente: tocar un edificio llama onSelectDay(dayNum).
+ */
+export function renderNyNeighborhoodMap({
+  board,
+  unit,
+  cur,
+  plan30d,
+  storage,
+  unlockDay = 0,
+  resolveDay,
+  onSelectDay,
+  onLockedDay,
+  onChestOpen,
+}) {
+  const hood = BARRIOS_NY[unit.numero] || BARRIOS_NY[1];
+  const dias = unit.dias;
+  const count = dias.length;
+  const stepY = 112;
+  const topPad = 68;
+  const totalH = topPad + (count - 1) * stepY + 86;
+
+  // Curva en S suave dentro de [28% .. 72%] para que nunca se corte en 375px
+  const xPctPattern = [30, 68, 30, 68, 32, 52];
+  const coords = dias.map((d, i) => ({
+    d,
+    xPct: xPctPattern[i % xPctPattern.length],
+    y: topPad + i * stepY,
+  }));
+
+  board.className = 'gmj-ny-board kgm-ny-map';
+  board.dataset.unit = String(unit.numero);
+  board.style.setProperty('--kgm-hood-bg', hood.bg);
+  board.replaceChildren();
+
+  board.insertAdjacentHTML('beforeend', buildNeighborhoodBackdropSvg(unit.numero));
+
+  const stage = document.createElement('div');
+  stage.className = 'kgm-ny-stage';
+  stage.style.height = totalH + 'px';
+
+  // Avenida vectorial conectando los 6 edificios
+  const roadSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  roadSvg.setAttribute('class', 'kgm-ny-road');
+  roadSvg.setAttribute('viewBox', '0 0 100 ' + totalH);
+  roadSvg.setAttribute('preserveAspectRatio', 'none');
+  roadSvg.setAttribute('aria-hidden', 'true');
+
+  let pathD = 'M ' + coords[0].xPct + ' ' + coords[0].y;
+  for (let i = 1; i < coords.length; i++) {
+    const p0 = coords[i - 1];
+    const p1 = coords[i];
+    const my = (p0.y + p1.y) / 2;
+    pathD += ' C ' + p0.xPct + ' ' + my + ', ' + p1.xPct + ' ' + my + ', ' + p1.xPct + ' ' + p1.y;
+  }
+  roadSvg.innerHTML =
+    '<path d="' + pathD + '" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.7"/>' +
+    '<path d="' + pathD + '" fill="none" stroke="' + hood.road + '" stroke-width="10" stroke-linecap="round" opacity="0.82"/>' +
+    '<path d="' + pathD + '" fill="none" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 7"/>';
+
+  const stopsWrap = document.createElement('div');
+  stopsWrap.className = 'kgm-ny-stops';
+  stopsWrap.style.height = totalH + 'px';
+
+  const openedChests = readOpenedChests(storage);
+  let currentCoord = null;
+  let prevCoord = null;
+
+  coords.forEach((pt, idx) => {
+    const d = pt.d;
+    const isDone = Boolean(plan30d?.days?.[d]?.done) || d < cur;
+    const isCurrent = d === cur && cur <= 30;
+    const isLocked = !isDone && !isCurrent;
+    const isMile = d % 6 === 0;
+    const state = isCurrent ? 'current' : isDone ? 'done' : 'locked';
+    const stars = dayStars(plan30d, d, isDone);
+    const info = resolveDay ? resolveDay(d) : { titulo: "Día " + d };
+
+    if (isCurrent) currentCoord = pt;
+    if (d === cur - 1) prevCoord = pt;
+
+    const stop = document.createElement('div');
+    stop.className = 'kgm-ny-stop is-' + state + (isMile ? ' is-milestone' : '');
+    stop.style.left = pt.xPct + '%';
+    stop.style.top = pt.y + 'px';
+
+    const bBtn = document.createElement('button');
+    bBtn.type = 'button';
+    bBtn.className = 'kgm-ny-bldg-btn';
+    bBtn.dataset.day = String(d);
+    bBtn.setAttribute('aria-label', 'Día ' + d + ': ' + info.titulo + (isDone ? ', completado, ' + stars + ' estrellas' : isCurrent ? ', hoy' : ', bloqueado'));
+    if (isCurrent) bBtn.setAttribute('aria-current', 'step');
+    if (isLocked) bBtn.setAttribute('aria-disabled', 'true');
+
+    bBtn.innerHTML =
+      buildBuildingSvg(idx, state, isMile) +
+      '<span class="kgm-ny-num">' + d + '</span>' +
+      (isCurrent ? '<span class="kgm-ny-hoy-tag">Hoy</span>' : '');
+
+    bBtn.addEventListener('click', () => {
+      if (isLocked) {
+        bBtn.classList.remove('is-shake');
+        void bBtn.offsetWidth;
+        bBtn.classList.add('is-shake');
+        onLockedDay?.(d);
+        return;
+      }
+      onSelectDay?.(d);
+    });
+
+    const starsRow = document.createElement('div');
+    starsRow.className = 'kgm-ny-stars';
+    starsRow.setAttribute('aria-hidden', 'true');
+    starsRow.innerHTML = buildStarsHtml(stars);
+
+    stop.append(bBtn, starsRow);
+    stopsWrap.append(stop);
+
+    // Cofre cada 3 días (días 3, 6, 9, 12, ...)
+    if (d % 3 === 0) {
+      const chestUnlocked = isDone;
+      const chestOpened = openedChests.has(d);
+      const chestState = chestOpened ? 'opened' : chestUnlocked ? 'ready' : 'locked';
+      const chestX = pt.xPct < 50 ? 78 : 22;
+
+      const chest = document.createElement('div');
+      chest.className = 'kgm-ny-chest is-' + chestState;
+      chest.style.left = chestX + '%';
+      chest.style.top = (pt.y + 4) + 'px';
+
+      const cBtn = document.createElement('button');
+      cBtn.type = 'button';
+      cBtn.className = 'kgm-ny-chest-btn';
+      cBtn.dataset.chestDay = String(d);
+      cBtn.setAttribute('aria-label', chestOpened ? 'Cofre del día ' + d + ' abierto' : chestUnlocked ? 'Abrir cofre del día ' + d : 'Cofre del día ' + d + ' bloqueado');
+      cBtn.innerHTML = buildChestSvg(chestState);
+
+      cBtn.addEventListener('click', () => {
+        if (!chestUnlocked) {
+          cBtn.classList.remove('is-shake');
+          void cBtn.offsetWidth;
+          cBtn.classList.add('is-shake');
+          onLockedDay?.(d, true);
+          return;
+        }
+        if (chest.classList.contains('is-opened')) return;
+        chest.classList.remove('is-ready');
+        chest.classList.add('is-opened');
+        cBtn.innerHTML = buildChestSvg('opened');
+        cBtn.setAttribute('aria-label', 'Cofre del día ' + d + ' abierto');
+        markChestOpened(storage, d);
+        const pop = document.createElement('span');
+        pop.className = 'kgm-ny-chest-pop';
+        pop.textContent = '+25 XP';
+        chest.append(pop);
+        setTimeout(() => pop.remove(), 1400);
+        if (typeof window !== "undefined" && typeof window.kgmFlyCoins === "function") {
+          window.kgmFlyCoins(cBtn, 8);
+        }
+        onChestOpen?.(d, cBtn);
+      });
+
+      chest.append(cBtn);
+      stopsWrap.append(chest);
+    }
+  });
+
+  // Avatar de Kelffren parado junto al edificio de Hoy (y avanza animado si unlockDay > 0)
+  if (currentCoord) {
+    const avatar = document.createElement('div');
+    avatar.className = 'kgm-ny-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    const sideOffset = (pt) => (pt.xPct < 50 ? pt.xPct + 22 : pt.xPct - 22);
+    const startPt = (unlockDay > 0 && prevCoord) ? prevCoord : currentCoord;
+    avatar.style.left = sideOffset(startPt) + '%';
+    avatar.style.top = (startPt.y - 12) + 'px';
+
+    const inner = document.createElement('div');
+    inner.className = 'kgm-ny-avatar-inner';
+    inner.innerHTML = personaje('kelffren', unlockDay > 0 ? 'celebra' : 'saluda', { size: 56, decorative: true });
+    avatar.append(inner);
+    stopsWrap.append(avatar);
+
+    if (unlockDay > 0 && prevCoord) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          avatar.style.left = sideOffset(currentCoord) + '%';
+          avatar.style.top = (currentCoord.y - 12) + 'px';
+        });
+      });
+    }
+  }
+
+  stage.append(roadSvg, stopsWrap);
+  board.append(stage);
+}

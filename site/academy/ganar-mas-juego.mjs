@@ -10,6 +10,7 @@ import { el, button as btn } from './ui.mjs';
 import { DAYS, readActivity } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { UNIDADES, getDia, getUnidad, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=contenido-1';
 import { renderDayCoverScene } from './ganar-mas-ejercicios.mjs?v=ejercicios-2';
+import { renderUnitHeader, renderNyNeighborhoodMap } from './ganar-mas-mapa-ny.mjs?v=mapa-1';
 import { readOficio, oficioById } from './ganar-mas-oficios.mjs';
 import { sfx, stopCourseVoice, courseVoice } from './ganar-mas-audio.mjs?v=habito-1';
 import { computeStreakStatus, readDailyMeta } from './ganar-mas-retencion.mjs?v=habito-1';
@@ -348,151 +349,36 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
     });
 
     const dias = unit.dias;
-    const fromD = dias[0];
-    const toD = dias[dias.length - 1];
     let unitDone = 0;
     for (const d of dias) {
       if (Boolean(plan30d?.days?.[d]?.done) || d < cur) unitDone++;
     }
 
-    const cleanUnitTitle = unit.nombre.replace(/^Unidad\s+\d+\s*[·:-]\s*/i, '');
-    unitHead.dataset.unit = String(unit.numero);
-    unitHead.replaceChildren();
-    const uCopy = el('div', undefined, 'gmj-unit-copy');
-    const uSeal = el('span', 'Unidad ' + unit.numero + ' · Días ' + fromD + '–' + toD, 'gmj-unit-seal');
-    const uTitle = el('h2', cleanUnitTitle, 'gmj-unit-title');
-    const uObj = el('p', unit.objetivo, 'gmj-unit-obj');
-    const uMeta = el('div', undefined, 'gmj-unit-meta');
-    uMeta.append(
-      el('span', unitDone + '/' + dias.length + ' completados', 'gmj-unit-prog'),
-      el('span', 'Logro: ' + unit.resultado, 'gmj-unit-result')
-    );
-    uCopy.append(uSeal, uTitle, uObj, uMeta);
-
-    const uArt = el('img', undefined, 'gmj-unit-art');
-    uArt.src = unitArtSrc(unit.numero);
-    uArt.alt = 'Ilustración de ' + unit.nombre;
-    uArt.loading = 'lazy';
-    uArt.decoding = 'async';
-    unitHead.append(uCopy, uArt);
-
-    pathList.replaceChildren();
+    renderUnitHeader({ unitHead, unit, unitDone });
     lockToast.hidden = true;
-    const count = dias.length;
-    const stepH = 104;
-    const totalH = count * stepH;
-    trailSvg.setAttribute('viewBox', '0 0 320 ' + totalH);
-    const pts = [];
-    for (let i = 0; i < count; i++) {
-      pts.push([48 + SOFT_ZIG[i % SOFT_ZIG.length], 52 + i * stepH]);
-    }
-    let dPath = 'M ' + pts[0][0] + ' ' + pts[0][1];
-    for (let i = 1; i < pts.length; i++) {
-      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
-      const my = (y0 + y1) / 2;
-      dPath += ' C ' + x0 + ' ' + my + ', ' + x1 + ' ' + my + ', ' + x1 + ' ' + y1;
-    }
-    trailSvg.innerHTML = '<path d="' + dPath + '" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 14"/>';
 
-    dias.forEach((d, idx) => {
-      const isDone = Boolean(plan30d?.days?.[d]?.done) || d < cur;
-      const isCurrent = d === cur && cur <= 30;
-      const isLocked = !isDone && !isCurrent;
-      const isMile = MILESTONE_DAYS.has(d);
-      const info = resolveDay(d);
-
-      const row = el('div', undefined, 'gmj-step-row' + (isCurrent ? ' is-current-row' : isDone ? ' is-done-row' : ' is-locked-row'));
-      const anchor = el('div', undefined, 'gmj-node-anchor');
-      const offsetX = SOFT_ZIG[idx % SOFT_ZIG.length];
-      anchor.style.setProperty('--gmj-x-soft', offsetX + 'px');
-
-      const node = btn(undefined, () => {
-        if (isLocked) {
-          sfx('locked');
-          node.classList.remove('is-shake');
-          void node.offsetWidth;
-          node.classList.add('is-shake');
-          lockToast.hidden = false;
-          lockToast.textContent = 'Completa el Día ' + (d - 1);
-          return;
-        }
+    renderNyNeighborhoodMap({
+      board,
+      unit,
+      cur,
+      plan30d,
+      storage,
+      unlockDay,
+      resolveDay,
+      onSelectDay: (d) => {
         sfx('clickNav');
         openDayCover(d);
-      }, 'gmj-node' + (isDone ? ' is-done' : '') + (isCurrent ? ' is-current' : '') + (isLocked ? ' is-locked' : '') + (isMile ? ' is-milestone' : ''));
-
-      node.setAttribute('aria-label', 'Día ' + d + ': ' + info.titulo + (isDone ? ' completado' : isCurrent ? ' hoy' : ' bloqueado'));
-      if (isCurrent) node.setAttribute('aria-current', 'step');
-      if (isLocked) node.setAttribute('aria-disabled', 'true');
-
-      if (isMile && (isDone || isCurrent)) node.innerHTML = SVG_ICON.crown;
-      else if (isDone && !isCurrent) node.innerHTML = SVG_ICON.check;
-      else if (isLocked) node.innerHTML = isMile ? SVG_ICON.crown : SVG_ICON.lock;
-      else node.textContent = String(d);
-
-      anchor.append(node);
-
-      const stopBtn = btn(undefined, () => {
-        sfx('clickNav');
-        openDayCover(d);
-      }, 'gmj-stop-info');
-      stopBtn.setAttribute('aria-label', 'Ver portada del Día ' + d + ': ' + info.titulo);
-
-      const kicker = el('div', undefined, 'gmj-stop-kicker');
-      const kickerDay = el('span', 'Día ' + d);
-      kicker.append(kickerDay);
-      if (isCurrent) kicker.append(el('span', resumeStep ? 'En curso' : 'Hoy', 'gmj-stop-badge'));
-      else if (isDone) kicker.append(el('span', 'Hecho', 'gmj-stop-badge'));
-      if (isMile) kicker.append(el('span', 'Sello de unidad', 'gmj-stop-badge gmj-stop-badge--mile'));
-
-      kicker.append(el('span', info.lugar, 'gmj-stop-place'));
-      const stopTitle = el('h3', info.titulo, 'gmj-stop-title');
-      const stopGain = el('p', info.podras, 'gmj-stop-gain');
-      const stopFoot = el('div', undefined, 'gmj-stop-foot');
-      stopFoot.append(
-        el('span', '~' + info.minutes + ' min'),
-        el('span', '· +' + info.xp + ' XP')
-      );
-
-      stopBtn.append(kicker, stopTitle, stopGain, stopFoot);
-
-      if (isCurrent) {
-        const useMrs = d === 1 || d === 7;
-        const buddy = el('div', undefined, 'gmj-buddy');
-        const bImg = el('img', undefined, 'gmj-buddy-img');
-        bImg.src = useMrs
-          ? './assets/ganar-mas-espacio/cine-w1/mrs-johnson-avatar.webp'
-          : './assets/ganar-mas-espacio/kelffren-avatar.webp';
-        bImg.alt = useMrs ? 'Mrs. Johnson' : 'Kelffren';
-        bImg.loading = 'lazy';
-        bImg.decoding = 'async';
-        const bubble = el('span', resumeStep ? '¡Sigamos!' : '¡Tu turno hoy!', 'gmj-bubble');
-        buddy.append(bImg, bubble);
-        stopBtn.append(buddy);
-      }
-
-      const thumb = el('img', undefined, 'gmj-stop-thumb');
-      thumb.src = info.thumb;
-      thumb.alt = '';
-      thumb.loading = 'lazy';
-      thumb.decoding = 'async';
-
-      row.append(anchor, stopBtn, thumb);
-      pathList.append(row);
-      const landmarkSlots = [1, 3];
-      const li = landmarkSlots.indexOf(idx);
-      if (li >= 0 && idx < dias.length - 1) {
-        const i = ((selectedUnit - 1) * 2 + li) % nyLandmarks.length;
-        const wrap = el('div', undefined, 'gmj-landmark');
-        wrap.setAttribute('aria-hidden', 'true');
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', i === 2 ? '-4 0 116 44' : '-5 0 82 65');
-        svg.setAttribute('focusable', 'false');
-        svg.append(nyLandmarks[i].cloneNode(true));
-        wrap.append(svg, el('span', NY_NAMES[i]));
-        pathList.append(wrap);
-      }
+      },
+      onLockedDay: (d, isChest) => {
+        sfx('locked');
+        lockToast.hidden = false;
+        lockToast.textContent = isChest ? ('Completa el Día ' + d + ' para abrir el cofre') : ('Completa el Día ' + (d - 1));
+      },
+      onChestOpen: () => {
+        sfx('kelo.sfx.finish');
+      },
     });
-    requestAnimationFrame(drawTrail);
+    board.append(lockToast);
   }
 
   // La línea punteada une los centros reales de los nodos en cualquier ancho.
