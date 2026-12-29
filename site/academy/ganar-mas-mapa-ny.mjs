@@ -255,7 +255,7 @@ function buildStarsHtml(count) {
   let out = '';
   for (let i = 1; i <= 3; i++) {
     const lit = i <= count;
-    out += '<svg class="kgm-ny-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5L2.6 9.2l6.5-.9L12 2.4z" fill="' + (lit ? '#fbbf24' : '#475569') + '" stroke="' + (lit ? '#b45309' : 'none') + '" stroke-width="1.2"/></svg>';
+    out += '<svg class="kgm-ny-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5L2.6 9.2l6.5-.9L12 2.4z" fill="' + (lit ? '#fbbf24' : '#94a3b8') + '" stroke="' + (lit ? '#b45309' : 'none') + '" stroke-width="1.2"/></svg>';
   }
   return out;
 }
