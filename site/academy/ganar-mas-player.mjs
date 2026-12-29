@@ -850,7 +850,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     root.classList.toggle('gm-challenge', challenge);
     dayChip.textContent = challenge ? 'Paso ' + (stepIdx + 1) + ' de ' + STEP_NAMES.length : 'Día ' + d.n + ' de 30';
     guide.querySelector('summary').textContent = challenge ? 'Pista de Kelffren' : 'Explicación';
-    root.classList.remove('gml-save-score', 'gml-results');
+    root.classList.remove('gml-save-score', 'gml-results', 'gme-active');
     root.classList.toggle('gm-study', study);
     guide.hidden = !study || stepIdx === IX.phrases;
     guide.open = false;
@@ -1484,6 +1484,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
 
   function stepListen() {
     const card = shell(IX.phrases, 'Frases clave', ep.title, 'defer');
+    root.classList.add('gme-active');
     const oficioId = readOficio(storage) || 'otro';
     const dayContent = getDia(d.n, oficioId);
     const phrases = (dayContent?.frases?.length ? dayContent.frases : d.phrases.map(([en, es]) => ({ en, es })));
@@ -1495,6 +1496,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
 
     const runDialogue = () => {
       const dlgCard = shell(IX.phrases, 'Mini diálogo', ep.title, 'defer');
+      root.classList.add('gme-active');
       const dlgHost = el('div', undefined, 'gme-exercise-host');
       dlgCard.append(dlgHost);
       mountDialogueExercise(dlgHost, {
@@ -1511,6 +1513,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
 
     const runMatch = () => {
       const matchCard = shell(IX.phrases, 'Empareja', ep.title, 'defer');
+      root.classList.add('gme-active');
       const matchHost = el('div', undefined, 'gme-exercise-host');
       matchCard.append(matchHost);
       mountMatchExercise(matchHost, {
@@ -1527,6 +1530,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
 
     const runOrder = () => {
       const orderCard = shell(IX.phrases, 'Arma la frase', ep.title, 'defer');
+      root.classList.add('gme-active');
       const orderHost = el('div', undefined, 'gme-exercise-host');
       orderCard.append(orderHost);
       mountOrderExercise(orderHost, {
