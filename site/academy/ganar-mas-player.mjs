@@ -40,6 +40,7 @@ import { sendPushHeartbeat } from './ganar-mas-push.mjs?v=push-2';
 import { renderClosingRetention, activeXpBoost, computeStreakStatus } from './ganar-mas-retencion.mjs?v=habito-1';
 import { renderRoutineAnchor, readHabit, recordSpokenPhrase } from './ganar-mas-habito.mjs?v=habito-3';
 import { renderTodayLearned } from './ganar-mas-significado.mjs?v=significado-1';
+import { computeQuestionSeconds, comboMultiplier, mountQuestionTimer, triggerFailImpact, createMissedQueue, renderSaveScoreStep, renderLightningRound } from './ganar-mas-presion.mjs?v=presion-1';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -456,11 +457,17 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   let sessionFails = 0; // mejora 21/50: fallos de la sesión para el cofre (solo pantalla, no se guarda)
   let halfCelebrated = false; // mejora 25/50: mitad de camino una sola vez por sesión
   let bestTake = null; // mejora 26/50: tu mejor grabación de la sesión, solo en tu teléfono
+  const missedQueue = createMissedQueue();
+  let activeQTimer = null;
+  const recentAcc = () => (sessionRight + sessionFails) > 0 ? sessionRight / (sessionRight + sessionFails) : 0.75;
+  function setComboDanger(on) { comboChip.classList.toggle('gmp-combo--danger', Boolean(on) && combo >= 2); }
   function paintCombo() {
-    const mult = Math.min(combo, 5);
+    const mult = comboMultiplier(combo);
     comboChip.hidden = combo < 2;
+    comboChip.classList.remove('gmp-combo--glow', 'gmp-combo--x2', 'gmp-combo--x3', 'gmp-combo--x5', 'gmp-combo--danger');
     if (combo >= 2) {
       comboChip.textContent = 'COMBO ×' + mult;
+      comboChip.classList.add('gmp-combo--glow', 'gmp-combo--x' + mult);
       if (combo === 3 || combo === 5) { try { celebrateAcademy('combo', { combo }); } catch {} }
       comboChip.title = combo + ' aciertos seguidos';
       comboChip.setAttribute('aria-label', 'Combo por ' + mult + ', ' + combo + ' aciertos seguidos');
@@ -1337,16 +1344,43 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     model.append(el('strong', target[0], 'gm30-target'));
     const mb = btn(undefined, () => speakLine(target[0], 1), 'gm30-listen'); mb.append(icon('volume-2', 18), el('span', 'Escuchar'));
     model.append(mb); card.append(model);
+    const timerSlot = el('div', undefined, 'gmp-tbar-slot');
+    card.append(timerSlot);
     const opts = el('div', undefined, 'gm30-options');
     const fb = el('div', undefined, 'gm30-feedback'); fb.setAttribute('role', 'status'); fb.hidden = true;
     let done = false;
+    activeQTimer?.stop();
+    activeQTimer = mountQuestionTimer({
+      host: timerSlot,
+      totalSeconds: computeQuestionSeconds({ dayN: d.n, isAudio: true, recentAccuracy: recentAcc() }),
+      storage,
+      getCombo: () => combo,
+      onCriticalChange: setComboDanger,
+      onTimeout: () => {
+        if (done) return;
+        done = true;
+        const hadCombo = combo >= 2;
+        sessionFails++; resetCombo();
+        opts.classList.remove('gm-beat-ready');
+        for (const option of opts.children) {
+          option.disabled = true;
+          if (option.textContent === target[1]) option.classList.add('right');
+        }
+        fb.hidden = false; fb.className = 'gm30-feedback retry';
+        fb.textContent = '⏱️ Se acabó el tiempo (sin bonus en esta). La respuesta correcta es «' + target[1] + '».';
+        triggerFailImpact({ root, host: fb, dayN: d.n, hadCombo, storage });
+        const optTexts = [...opts.children].map(o => o.textContent);
+        missedQueue.add({ prompt: '¿Qué significa «' + target[0] + '»?', options: optTexts, correct: Math.max(0, optTexts.indexOf(target[1])) });
+        fb.append(cta(qi + 1 >= picks.length ? 'Entendido · seguir a hablar' : 'Entendido · siguiente', () => stepSoft(qi + 1)));
+      },
+    });
     for (const i of shuffledIdx(d.phrases.length).filter(i => i === picks[qi] || i === (picks[qi] + 1) % d.phrases.length || i === (picks[qi] + 2) % d.phrases.length)) {
       const src = d.phrases[i];
       const b = btn(src[1], () => {
         if (done) return;
         const ok = src === target;
         fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
-        if (ok) { opts.classList.remove('gm-beat-ready'); fb.classList.add('gm-beat-ready'); done = true; b.classList.add('right'); for (const option of opts.children) option.disabled = true; fb.textContent = '¡Correcto!'; sfx('kelo.sfx.correct'); cheer('acierto', [['en', target[0], sceneSpeaker(picks[qi])], ['es', target[1]]]); fb.append(cta(qi + 1 >= picks.length ? 'Entendido · seguir a hablar' : 'Entendido · siguiente', () => stepSoft(qi + 1))); } // ciclo 22: el acierto espera tu toque, sin auto-avance a 1,3 s
+        if (ok) { activeQTimer?.stop(); opts.classList.remove('gm-beat-ready'); fb.classList.add('gm-beat-ready'); done = true; b.classList.add('right'); for (const option of opts.children) option.disabled = true; fb.textContent = '¡Correcto!'; sfx('kelo.sfx.correct'); cheer('acierto', [['en', target[0], sceneSpeaker(picks[qi])], ['es', target[1]]]); fb.append(cta(qi + 1 >= picks.length ? 'Entendido · seguir a hablar' : 'Entendido · siguiente', () => stepSoft(qi + 1))); } // ciclo 22: el acierto espera tu toque, sin auto-avance a 1,3 s
         if (ok) {
           /* mejora 20/50 enganche: pregunta relámpago sorpresa entre pasos, 5 s, XP extra de combo.
            * Opcional y sin castigo: si se acaba el tiempo, se revela y sigues igual. */
@@ -1380,7 +1414,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         else {
           const contrast = [['es', 'Esa opción corresponde a'], ['en', src[0], sceneSpeaker(i)],
             ['es', 'Vuelve a escuchar'], ['en', target[0], sceneSpeaker(picks[qi])]];
+          const hadCombo = combo >= 2;
           fb.textContent = '«' + src[1] + '» corresponde a «' + src[0] + '».';
+          triggerFailImpact({ root, host: fb, dayN: d.n, hadCombo, storage });
+          const optTexts = [...opts.children].map(o => o.textContent);
+          missedQueue.add({ prompt: '¿Qué significa «' + target[0] + '»?', options: optTexts, correct: Math.max(0, optTexts.indexOf(target[1])) });
           fb.append(humorEl());
           sfx('kelo.sfx.wrong'); cheer('fallo', contrast);
           b.disabled = true; b.classList.add('wrong');
@@ -2003,14 +2041,39 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       const q = QS[qi];
       const card = shell(IX.exam, 'Examen · pregunta ' + (qi + 1) + ' de ' + QS.length, q.q, pistaExamen(d.n, qi, q.q));
 
+      const timerSlot = el('div', undefined, 'gmp-tbar-slot');
+      card.append(timerSlot);
       const opts = el('div', undefined, 'gm30-options');
       const fb = el('div', undefined, 'gm30-feedback'); fb.setAttribute('role', 'status'); fb.hidden = true;
       let answered = false;
       const byIndex = [];
+      activeQTimer?.stop();
+      activeQTimer = mountQuestionTimer({
+        host: timerSlot,
+        totalSeconds: computeQuestionSeconds({ dayN: d.n, isAudio: false, recentAccuracy: recentAcc() }),
+        storage,
+        getCombo: () => combo,
+        onCriticalChange: setComboDanger,
+        onTimeout: () => {
+          if (answered) return;
+          answered = true;
+          const hadCombo = combo >= 2;
+          sessionFails++; resetCombo();
+          byIndex.forEach((x, j) => { x.disabled = true; if (j === q.correct) x.classList.add('right'); });
+          fb.hidden = false; fb.className = 'gm30-feedback retry';
+          fb.textContent = '⏱️ Se acabó el tiempo (sin bonus en esta). Respuesta correcta: «' + q.options[q.correct] + '». ' + q.why;
+          triggerFailImpact({ root, host: fb, dayN: d.n, hadCombo, storage });
+          missedQueue.add({ prompt: q.q, options: [...q.options], correct: q.correct });
+          qi++; examQi = qi;
+          fb.append(cta(qi >= QS.length ? 'Entendido · conversación final' : 'Entendido · siguiente pregunta', () => qi >= QS.length ? stepRoleplay() : ask()));
+        },
+      });
       for (const i of shuffledIdx(q.options.length)) {
         const b = btn(q.options[i], () => {
           if (answered) return; answered = true;
+          activeQTimer?.stop();
           const ok = i === q.correct;
+          const hadCombo = combo >= 2;
           fb.hidden = false; fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
           fb.textContent = (ok ? 'Correcto. ' : 'Todavía no. ') + q.why; cheer(ok ? 'acierto' : 'fallo', [['es', q.why]]);
           sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong');
@@ -2019,6 +2082,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           if (ok) { qi++; examQi = qi; fb.append(cta(qi >= QS.length ? 'Entendido · conversación final' : 'Entendido · siguiente pregunta', () => qi >= QS.length ? stepRoleplay() : ask())); } // ciclo 18: la explicación del examen espera tu toque, sin auto-avance
           else {
             examFails[qi] = (examFails[qi] || 0) + 1;
+            triggerFailImpact({ root, host: fb, dayN: d.n, hadCombo, storage });
+            missedQueue.add({ prompt: q.q, options: [...q.options], correct: q.correct });
             if (examFails[qi] >= 2) fb.append(el('p', 'Segunda vez en esta pregunta, sin girar en círculo: la respuesta correcta es «' + q.options[q.correct] + '». Léela, repásala hablando y al volver ya la traes.', 'gm30-rescue-note')); // ciclo 32: el 2.º fallo ayuda de verdad
             const rescueBtn = cta('Repasar la frase hablando y reintentar', () => { rescue = true; stepVoice(); });
             fb.append(el('p', 'Practica la pronunciación y vuelve a esta pregunta.', 'gm30-rescue-note'), rescueBtn);
@@ -2201,7 +2266,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         const isLast = turnIdx + 1 >= turns.length;
         const nextBtn = cta(
           labelText || (isLast ? 'Entendido · ver mi resultado' : 'Siguiente turno'),
-          () => { if (isLast) completeDay(false); else { turnIdx++; drawTurn(); } }
+          () => { if (isLast) { if (missedQueue.size > 0) stepSaveScore(); else completeDay(false); } else { turnIdx++; drawTurn(); } }
         );
         nextBtn.classList.add('gm-pro-inbar');
         card.append(nextBtn);
@@ -2351,7 +2416,22 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     drawTurn();
   }
 
-  /* ——— Paso 10 · RESULTADO ——— */
+  function stepSaveScore() {
+    disposeTimersOnly();
+    const card = shell(STEP_NAMES.length - 1, 'Salva tu puntuación', 'Recupera XP en las que fallaste hoy.');
+    renderSaveScoreStep({
+      host: card,
+      missed: missedQueue.list(),
+      onRecoverXp: (xpGain) => {
+        plan.xp = (plan.xp || 0) + xpGain;
+        writePlan(storage, plan);
+        xpChip.textContent = (plan.xp || 0) + ' XP';
+      },
+      onDone: () => completeDay(false),
+    });
+  }
+
+    /* ——— Paso 10 · RESULTADO ——— */
   function completeDay(reviewOnly) {
     disposeTimersOnly();
     let streakBefore = 0; try { streakBefore = routeStreak(storage); } catch {}
@@ -2425,6 +2505,17 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         card.append(el('p', '🗣️ Llevas ' + spokenTotal + (spokenTotal === 1 ? ' frase dicha en voz alta' : ' frases dichas en voz alta') + ' en el curso.', 'gmh-close-spoken'));
       }
       card.append(renderRoutineAnchor(storage, { onPick: () => sfx('shadow') }));
+      card.append(renderLightningRound({
+        dayObj: d,
+        allDays: DAYS,
+        profile: plan.profile,
+        storage,
+        onAwardXp: (bonus) => {
+          plan.xp = (plan.xp || 0) + bonus;
+          writePlan(storage, plan);
+          xpChip.textContent = (plan.xp || 0) + ' XP';
+        },
+      }));
     }
     /* Fase 2 · Racha semanal real (7 días desde readActivity/routeStreak) + meta diaria */
     {
@@ -2753,7 +2844,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const teaser = card.querySelector('.gm-nextscene');
     const nextButton = teaser?.nextElementSibling;
     for (const node of [...card.children]) {
-      if (node !== teaser && node !== nextButton && !node.matches('.gm30-kicker,.gm30-title,.gm30-xp-big,.gm-pro-summary,.gm-pro-week,.gm-pro-quest,.gm-pro-review,.gm-cert,.gm30-cliff,.gm-reminder,.gmr-close,.gmh-anchor,.gmh-close-spoken')) recap.append(node);
+      if (node !== teaser && node !== nextButton && !node.matches('.gm30-kicker,.gm30-title,.gm30-xp-big,.gm-pro-summary,.gm-pro-week,.gm-pro-quest,.gm-pro-review,.gm-cert,.gm30-cliff,.gm-reminder,.gmr-close,.gmh-anchor,.gmh-close-spoken,.gmp-lightning')) recap.append(node);
     }
     back.classList.add('gm-finish-back');
     card.append(back);
@@ -2761,7 +2852,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   }
   const MILESTONE_TXT = { 7: 'Conversación de supervivencia completa.', 14: 'Hablar con tu jefe sin miedo.', 21: 'Contar tu historia completa.', 30: 'Conversación real de 10 minutos sin ayuda.' };
   function currentPlanDay() { for (let n = 1; n <= 30; n++) if (!plan.days[n]?.done) return n; return 30; }
-  function disposeTimersOnly() { timers.forEach(clearTimeout); timers.forEach(clearInterval); }
+  function disposeTimersOnly() { activeQTimer?.stop(); activeQTimer = null; timers.forEach(clearTimeout); timers.forEach(clearInterval); }
 
   const savedStep = mode === 'resume' ? readResume() : 0;
   if (savedStep) resumeAt(savedStep); else stepHook();

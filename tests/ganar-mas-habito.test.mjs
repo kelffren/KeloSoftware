@@ -55,10 +55,10 @@ test('sonido de cofre y shadowing presentes en ganar-mas-audio.mjs y cache-bust 
   const app = readFileSync('site/academy/app.mjs', 'utf8');
   assert.ok(audio.includes("name === 'chest'"));
   assert.ok(audio.includes("name === 'shadow'"));
-  assert.ok(html.includes('ganar-mas-pro.css?v=habito-1'));
-  assert.match(html, /app\.mjs\?v=habito-[123]/);
-  assert.match(app, /ganar-mas-ui\.mjs\?v=habito-[123]/);
-  assert.match(app, /ganar-mas-player\.mjs\?v=habito-[13]/);
+  assert.match(html, /ganar-mas-pro\.css\?v=(habito-1|presion-1)/);
+  assert.match(html, /app\.mjs\?v=(habito-[123]|presion-1)/);
+  assert.match(app, /ganar-mas-ui\.mjs\?v=(habito-[123]|presion-1)/);
+  assert.match(app, /ganar-mas-player\.mjs\?v=(habito-[13]|presion-1)/);
 });
 
 test('Express y banco de frases: ningún texto renderizado contiene {placeholders}, con o sin nombre', async () => {

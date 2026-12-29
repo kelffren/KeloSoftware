@@ -1,4 +1,5 @@
 import { installTapHaptics, renderHapticsToggle } from './kelo-haptics.mjs';
+import { renderRelaxedToggle } from './ganar-mas-presion.mjs?v=presion-1';
 import { installBreath } from './kelo-breath.mjs';
 import { installGuide } from './kelo-guia.mjs';
 import { installIdleHint } from './kelo-idle.mjs?v=audio-1';
@@ -309,6 +310,7 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   syncBox.append(syncCopy, syncBtn);
   pYo.append(syncBox);
   try { pYo.append(renderHapticsToggle(storage)); } catch {}
+  try { pYo.append(renderRelaxedToggle(storage)); } catch {}
 
   // Avisos inteligentes arriba, junto a la meta y la racha. El método queda al final.
   try {
