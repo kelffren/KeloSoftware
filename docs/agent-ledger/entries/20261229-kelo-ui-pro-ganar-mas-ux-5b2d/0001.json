@@ -1,0 +1,28 @@
+{
+  "task": "20261229-kelo-ui-pro-ganar-mas-ux-5b2d",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "agent/kelo-ui-pro/ganar-mas-ux",
+  "base": "9e1f09acbdb0f00f8973b01f570960f3d8912a21",
+  "summary": "Ordenar la jerarquia de la portada de Ingles para Ganar Mas con una sola accion principal y pasar el simulador semanal a pantalla abierta.",
+  "paths": [
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/ganar-mas-significado.mjs",
+    "site/academy/ganar-mas-ux.css",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-ganar-mas-ux-5b2d/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261229-kelo-ui-pro-cine-tablet-4c8e/0002"
+  ],
+  "next": "Disenar, publicar y verificar en vivo.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-29T11:03:54.676Z",
+  "previous": null
+}
