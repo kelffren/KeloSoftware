@@ -444,3 +444,213 @@
     transition: none !important;
   }
 }
+
+/* ============================================================================
+   Mapa 3: horizonte en franja propia y edificios directamente sobre el suelo
+   ============================================================================ */
+.gm-juego .gmj-unit-head.kgm-ny-unit-head {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 72px !important;
+  grid-template-rows: auto auto 76px;
+  column-gap: 16px !important;
+  row-gap: 12px !important;
+  align-items: center;
+  padding: 16px 16px 0 !important;
+  border-radius: 0 !important;
+  background: var(--kgm-hood-sky) !important;
+  overflow: hidden !important;
+  box-sizing: border-box;
+}
+.gm-juego .kgm-ny-unit-head > .kgm-ny-unit-copy {
+  grid-column: 1;
+  grid-row: 2;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gm-juego .kgm-ny-unit-head .kgm-ny-unit-kicker {
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  line-height: 1.35;
+}
+.gm-juego .kgm-ny-unit-head .kgm-ny-unit-title {
+  line-height: 1.22;
+  padding-block: 2px;
+  text-shadow: none;
+}
+.gm-juego .kgm-ny-unit-head > .kgm-ny-unit-mascot {
+  grid-column: 2;
+  grid-row: 2;
+  width: 72px;
+  min-width: 0;
+}
+.gm-juego .kgm-ny-unit-head > .kgm-ny-unit-kicker {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: start;
+}
+.gm-juego .kgm-ny-unit-head > .kgm-ny-unit-horizon {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  justify-content: center;
+  width: calc(100% + 32px);
+  height: 76px;
+  margin-inline: -16px;
+  margin-top: 4px;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0 84%, rgba(187, 247, 208, 0.45) 84%);
+}
+.gm-juego .kgm-ny-unit-horizon > .kgm-ny-unit-sky {
+  position: static;
+  inset: auto;
+  display: block;
+  flex: 1 1 auto;
+  height: 100%;
+  width: 100%;
+  opacity: 1;
+  overflow: hidden;
+}
+
+.gm-juego .gmj-ny-board.kgm-ny-map {
+  width: calc(100% + 2 * var(--gmj-bleed, 16px));
+  margin-inline: calc(-1 * var(--gmj-bleed, 16px)) !important;
+  padding: 12px 12px 24px !important;
+  border-radius: 0 !important;
+  background: var(--kgm-hood-bg) !important;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.gm-juego .kgm-ny-stop {
+  transform: translateX(-50%);
+  gap: 4px;
+}
+.gm-juego .kgm-ny-map .kgm-ny-bldg-btn,
+.gm-juego .kgm-ny-map .kgm-ny-stop.is-done .kgm-ny-bldg-btn,
+.gm-juego .kgm-ny-map .kgm-ny-stop.is-current .kgm-ny-bldg-btn,
+.gm-juego .kgm-ny-map .kgm-ny-stop.is-locked .kgm-ny-bldg-btn,
+.gm-juego .kgm-ny-map .kgm-ny-bldg-btn:active {
+  width: 88px;
+  min-width: 88px;
+  height: 112px;
+  min-height: 112px;
+  padding: 0;
+  gap: 0;
+  justify-content: flex-start;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+  isolation: isolate;
+  box-sizing: border-box;
+}
+.gm-juego .kgm-ny-map .kgm-ny-bldg-btn:active {
+  transform: translateY(3px) scale(0.97);
+}
+.gm-juego .kgm-ny-map .kgm-ny-bldg-btn.is-shake {
+  animation: kgmNyShake 0.36s ease-in-out !important;
+}
+.kgm-ny-labels {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  position: relative;
+  z-index: 1;
+}
+.gm-juego .kgm-ny-map .kgm-ny-num,
+.gm-juego .kgm-ny-map .kgm-ny-hoy-tag {
+  position: static;
+  box-sizing: border-box;
+  box-shadow: none;
+}
+.gm-juego .kgm-ny-map .kgm-ny-num {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+}
+.gm-juego .kgm-ny-map .kgm-ny-hoy-tag {
+  border: 0;
+  padding: 3px 7px;
+}
+.gm-juego .kgm-ny-map .kgm-ny-bldg-svg {
+  position: relative;
+  z-index: 1;
+  width: 84px;
+  height: 84px;
+  flex: none;
+}
+.gm-juego .kgm-ny-map .is-current .kgm-ny-bldg-btn::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 70px;
+  width: 112px;
+  height: 112px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.62) 0%, rgba(250, 204, 21, 0.38) 38%, rgba(250, 204, 21, 0) 70%);
+  pointer-events: none;
+  animation: kgmNyHalo 2.3s ease-in-out infinite;
+}
+@keyframes kgmNyHalo {
+  0%, 100% { opacity: 0.7; transform: translate(-50%, -50%) scale(0.92); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+}
+
+.gm-juego .kgm-ny-map .kgm-ny-chest-btn,
+.gm-juego .kgm-ny-map .kgm-ny-chest.is-ready .kgm-ny-chest-btn,
+.gm-juego .kgm-ny-map .kgm-ny-chest.is-opened .kgm-ny-chest-btn,
+.gm-juego .kgm-ny-map .kgm-ny-chest.is-locked .kgm-ny-chest-btn,
+.gm-juego .kgm-ny-map .kgm-ny-chest-btn:active {
+  width: 56px;
+  min-width: 56px;
+  height: 56px;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+.kgm-ny-chest-btn svg {
+  display: block;
+  width: 56px;
+  height: 56px;
+  overflow: visible;
+}
+.gm-juego .kgm-ny-map .kgm-ny-chest.is-ready .kgm-ny-chest-btn {
+  animation: kgmChestWiggle 1.8s ease-in-out infinite;
+}
+/* El cofre listo se distingue por pequeños destellos, sin caja de fondo. */
+.gm-juego .kgm-ny-avatar {
+  filter: drop-shadow(0 5px 5px rgba(10, 27, 51, 0.2));
+}
+
+@media (min-width: 768px) {
+  .gm-juego .gmj-unit-head.kgm-ny-unit-head { grid-template-rows: auto auto 88px; }
+  .gm-juego .kgm-ny-unit-head > .kgm-ny-unit-horizon { height: 88px; }
+}
+@media (max-width: 400px) {
+  .gm-juego .kgm-ny-unit-head > .kgm-ny-unit-mascot .kgm-char-svg {
+    width: 60px;
+    height: 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-juego .kgm-ny-map .is-current .kgm-ny-bldg-btn::before,
+  .gm-juego .kgm-ny-map .kgm-ny-bldg-btn,
+  .gm-juego .kgm-ny-map .kgm-ny-chest.is-ready .kgm-ny-chest-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}

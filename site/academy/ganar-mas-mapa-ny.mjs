@@ -81,65 +81,62 @@ export function dayStars(plan30d, d, isDone) {
 
 function buildHeaderSkylineSvg(uNum) {
   const n = Number(uNum) || 1;
-  if (n === 1) {
-    return [
-      '<svg class="kgm-ny-unit-sky" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">',
-      '  <circle cx="330" cy="30" r="18" fill="#fde047" opacity="0.65"/>',
-      '  <path d="M0 110 Q90 88 180 105 T400 98 L400 130 L0 130 Z" fill="#bbf7d0" opacity="0.65"/>',
-      '  <rect x="22" y="64" width="38" height="66" rx="4" fill="#93c5fd" opacity="0.45"/>',
-      '  <rect x="68" y="48" width="46" height="82" rx="4" fill="#60a5fa" opacity="0.38"/>',
-      '  <rect x="240" y="54" width="44" height="76" rx="4" fill="#93c5fd" opacity="0.45"/>',
-      '  <rect x="292" y="38" width="52" height="92" rx="5" fill="#102a4a" opacity="0.16"/>',
-      '  <path d="M0 106 L400 106" stroke="#102a4a" stroke-opacity="0.12" stroke-width="5" stroke-dasharray="14 8"/>',
-      '</svg>',
-    ].join('');
+  const palettes = {
+    1: ['#93c5fd', '#60a5fa', '#102a4a'],
+    2: ['#93c5fd', '#2563eb', '#16a34a'],
+    3: ['#d6b58c', '#a77c52', '#92400e'],
+    4: ['#93c5fd', '#102a4a', '#2563eb'],
+    5: ['#102a4a', '#2563eb', '#16a34a'],
+  };
+  const pal = palettes[n] || palettes[1];
+  const heights = [34, 48, 28, 58, 40, 32, 52, 38, 64, 44, 30, 50, 36, 60, 42];
+  let out = '<svg class="kgm-ny-unit-sky" viewBox="0 0 1600 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">';
+  out += '<circle cx="940" cy="28" r="15" fill="#facc15" opacity="0.55"/>';
+  out += '<path d="M0 86 Q200 68 400 84 T800 80 T1200 82 T1600 78 V100 H0 Z" fill="#bbf7d0" opacity="0.7"/>';
+
+  for (let i = 0; i < 40; i++) {
+    const x = i * 40 + (i % 3) * 3;
+    // Deja espacio visual para los monumentos centrales de cada barrio.
+    if ((n === 3 || n === 4 || n === 5) && x > 740 && x < 900) continue;
+    const h = n === 1 ? heights[i % heights.length] * 0.78 : heights[(i * 7 + n) % heights.length];
+    const w = 25 + (i % 3) * 4;
+    const y = 94 - h;
+    const col = pal[i % pal.length];
+    out += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="2" fill="' + col + '" opacity="' + (col === '#102a4a' ? '0.28' : '0.42') + '"/>';
+    for (let wy = y + 9; wy < 85; wy += 13) {
+      out += '<rect x="' + (x + 6) + '" y="' + wy + '" width="4" height="5" rx="1" fill="#ffffff" opacity="0.8"/>';
+      out += '<rect x="' + (x + 15) + '" y="' + wy + '" width="4" height="5" rx="1" fill="#ffffff" opacity="0.8"/>';
+    }
+    if (n === 1 && i % 4 === 1) {
+      out += '<path d="M' + (x + 10) + ' ' + y + ' v-7 h10 v7 M' + (x + 8) + ' ' + (y - 7) + ' l7 -5 l7 5 Z" fill="#92400e" opacity="0.35" stroke="#92400e" stroke-opacity="0.35"/>';
+    }
   }
+
   if (n === 2) {
-    return [
-      '<svg class="kgm-ny-unit-sky" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">',
-      '  <circle cx="315" cy="48" r="26" fill="none" stroke="#2563eb" stroke-opacity="0.22" stroke-width="3"/>',
-      '  <ellipse cx="315" cy="48" rx="26" ry="10" fill="none" stroke="#2563eb" stroke-opacity="0.22" stroke-width="2"/>',
-      '  <rect x="0" y="88" width="400" height="8" fill="#102a4a" opacity="0.18"/>',
-      '  <rect x="30" y="96" width="8" height="34" fill="#102a4a" opacity="0.16"/>',
-      '  <rect x="130" y="96" width="8" height="34" fill="#102a4a" opacity="0.16"/>',
-      '  <rect x="230" y="96" width="8" height="34" fill="#102a4a" opacity="0.16"/>',
-      '  <rect x="330" y="96" width="8" height="34" fill="#102a4a" opacity="0.16"/>',
-      '  <rect x="155" y="72" width="68" height="16" rx="5" fill="#16a34a" opacity="0.35"/>',
-      '</svg>',
-    ].join('');
+    out += '<path d="M0 72 H1600" stroke="#102a4a" stroke-opacity="0.4" stroke-width="5"/>';
+    for (let x = 20; x < 1600; x += 80) out += '<path d="M' + x + ' 74 V94" stroke="#102a4a" stroke-opacity="0.28" stroke-width="4"/>';
+    out += '<rect x="750" y="51" width="112" height="20" rx="6" fill="#16a34a" opacity="0.7"/>';
+    for (let x = 760; x < 854; x += 19) out += '<rect x="' + x + '" y="55" width="12" height="9" rx="2" fill="#ffffff" opacity="0.9"/>';
+  } else if (n === 3) {
+    out += '<path d="M650 70 Q740 20 770 20 Q820 86 870 20 Q910 20 990 70" fill="none" stroke="#92400e" stroke-opacity="0.55" stroke-width="3"/>';
+    for (const x of [762, 862]) {
+      out += '<path d="M' + x + ' 94 V18 h16 V94 Z" fill="#92400e" opacity="0.58"/>';
+      out += '<path d="M' + (x + 4) + ' 94 V52 q4 -12 8 0 V94" fill="#fff7ed" opacity="0.85"/>';
+    }
+    out += '<path d="M640 68 H1000" stroke="#92400e" stroke-opacity="0.65" stroke-width="5"/>';
+  } else if (n === 4) {
+    out += '<path d="M814 94 V9 M800 94 V30 H828 V94 M790 94 V44 H838 V94 M780 94 V56 H848 V94" fill="#102a4a" stroke="#102a4a" stroke-opacity="0.35" stroke-width="2" opacity="0.38"/>';
+    for (const x of [650, 700, 740, 870, 910, 990, 1040]) {
+      out += '<path d="M' + x + ' 80 V94" stroke="#92400e" stroke-width="4" opacity="0.5"/><circle cx="' + x + '" cy="73" r="15" fill="#16a34a" opacity="0.55"/><circle cx="' + (x + 10) + '" cy="79" r="11" fill="#22c55e" opacity="0.55"/>';
+    }
+  } else if (n === 5) {
+    out += '<path d="M820 3 L835 94 H805 Z" fill="#102a4a" opacity="0.5"/>';
+    out += '<path d="M850 94 V40 H860 V28 H874 V94 Z" fill="#2563eb" opacity="0.4"/>';
+    out += '<path d="M762 94 V48 H776 V34 H788 V94 Z" fill="#16a34a" opacity="0.45"/>';
   }
-  if (n === 3) {
-    return [
-      '<svg class="kgm-ny-unit-sky" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">',
-      '  <path d="M0 104 Q100 94 200 104 T400 104 L400 130 L0 130 Z" fill="#38bdf8" opacity="0.32"/>',
-      '  <rect x="255" y="34" width="22" height="72" rx="3" fill="#92400e" opacity="0.24"/>',
-      '  <rect x="335" y="34" width="22" height="72" rx="3" fill="#92400e" opacity="0.24"/>',
-      '  <path d="M180 104 Q266 28 346 42 Q376 74 400 104" fill="none" stroke="#92400e" stroke-opacity="0.28" stroke-width="3"/>',
-      '  <path d="M266 42 L220 104 M266 42 L245 104 M346 42 L305 104 M346 42 L380 104" stroke="#92400e" stroke-opacity="0.2" stroke-width="1.5"/>',
-      '</svg>',
-    ].join('');
-  }
-  if (n === 4) {
-    return [
-      '<svg class="kgm-ny-unit-sky" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">',
-      '  <rect x="285" y="22" width="24" height="108" rx="3" fill="#102a4a" opacity="0.18"/>',
-      '  <rect x="293" y="8" width="8" height="18" fill="#102a4a" opacity="0.2"/>',
-      '  <rect x="318" y="42" width="32" height="88" rx="4" fill="#2563eb" opacity="0.16"/>',
-      '  <circle cx="240" cy="108" r="24" fill="#16a34a" opacity="0.28"/>',
-      '  <circle cx="272" cy="112" r="20" fill="#22c55e" opacity="0.32"/>',
-      '  <circle cx="356" cy="110" r="22" fill="#16a34a" opacity="0.26"/>',
-      '</svg>',
-    ].join('');
-  }
-  return [
-    '<svg class="kgm-ny-unit-sky" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">',
-    '  <circle cx="330" cy="34" r="24" fill="#f59e0b" opacity="0.38"/>',
-    '  <polygon points="278,130 286,26 294,130" fill="#102a4a" opacity="0.22"/>',
-    '  <rect x="304" y="44" width="28" height="86" rx="3" fill="#102a4a" opacity="0.18"/>',
-    '  <rect x="340" y="58" width="26" height="72" rx="3" fill="#16a34a" opacity="0.22"/>',
-    '  <path d="M0 108 Q100 98 200 108 T400 108 L400 130 L0 130 Z" fill="#60a5fa" opacity="0.28"/>',
-    '</svg>',
-  ].join('');
+
+  out += '<path d="M0 92 H1600 V100 H0 Z" fill="' + (n === 3 || n === 5 ? '#93c5fd' : '#86efac') + '" opacity="0.65"/>';
+  return out + '</svg>';
 }
 
 function buildNeighborhoodBackdropSvg(uNum) {
@@ -162,12 +159,10 @@ function buildNeighborhoodBackdropSvg(uNum) {
     '  <path d="M0 120 L400 120 M0 260 L400 260 M0 400 L400 400 M0 540 L400 540" stroke="#102a4a" stroke-opacity="0.06" stroke-width="6"/>',
     '  <path d="M90 0 L90 720 M290 0 L290 720" stroke="#102a4a" stroke-opacity="0.05" stroke-width="5"/>',
     // Nubes vectoriales ligeras arriba
-    '  <g fill="#ffffff" opacity="0.72">',
+    '  <g fill="#ffffff" opacity="0.72" transform="translate(132 -8)">',
     '    <rect x="28" y="24" width="64" height="18" rx="9"/>',
     '    <circle cx="48" cy="24" r="10"/>',
     '    <circle cx="66" cy="22" r="12"/>',
-    '    <rect x="260" y="34" width="56" height="16" rx="8"/>',
-    '    <circle cx="282" cy="34" r="9"/>',
     '  </g>',
     '</svg>',
   ].join('');
@@ -186,7 +181,7 @@ function buildBuildingSvg(idx, state, isMile) {
   if (isMile) {
     return [
       '<svg class="kgm-ny-bldg-svg" viewBox="0 0 80 80" aria-hidden="true">',
-      '  <ellipse cx="40" cy="73" rx="28" ry="5" fill="#0f172a" opacity="0.16"/>',
+      '  <ellipse cx="40" cy="73" rx="29" ry="5" fill="#102a4a" opacity="0.25"/>',
       '  <rect x="22" y="20" width="36" height="52" rx="5" fill="' + wallMain + '"/>',
       '  <rect x="46" y="20" width="12" height="52" rx="3" fill="' + wallSide + '"/>',
       '  <polygon points="40,4 50,20 30,20" fill="' + roofCol + '"/>',
@@ -206,7 +201,7 @@ function buildBuildingSvg(idx, state, isMile) {
     // Bodega / tienda de esquina con toldo
     return [
       '<svg class="kgm-ny-bldg-svg" viewBox="0 0 80 80" aria-hidden="true">',
-      '  <ellipse cx="40" cy="73" rx="28" ry="5" fill="#0f172a" opacity="0.16"/>',
+      '  <ellipse cx="40" cy="73" rx="29" ry="5" fill="#102a4a" opacity="0.25"/>',
       '  <rect x="16" y="24" width="48" height="48" rx="6" fill="' + wallMain + '"/>',
       '  <rect x="50" y="24" width="14" height="48" rx="4" fill="' + wallSide + '"/>',
       '  <rect x="14" y="20" width="52" height="7" rx="3" fill="' + roofCol + '"/>',
@@ -221,7 +216,7 @@ function buildBuildingSvg(idx, state, isMile) {
     // Brownstone / edificio residencial NY
     return [
       '<svg class="kgm-ny-bldg-svg" viewBox="0 0 80 80" aria-hidden="true">',
-      '  <ellipse cx="40" cy="73" rx="27" ry="5" fill="#0f172a" opacity="0.16"/>',
+      '  <ellipse cx="40" cy="73" rx="28" ry="5" fill="#102a4a" opacity="0.25"/>',
       '  <rect x="19" y="18" width="42" height="54" rx="5" fill="' + wallMain + '"/>',
       '  <rect x="49" y="18" width="12" height="54" rx="3" fill="' + wallSide + '"/>',
       '  <rect x="16" y="14" width="48" height="6" rx="3" fill="' + roofCol + '"/>',
@@ -236,7 +231,7 @@ function buildBuildingSvg(idx, state, isMile) {
   // Edificio de oficinas / trabajo
   return [
     '<svg class="kgm-ny-bldg-svg" viewBox="0 0 80 80" aria-hidden="true">',
-    '  <ellipse cx="40" cy="73" rx="26" ry="5" fill="#0f172a" opacity="0.16"/>',
+    '  <ellipse cx="40" cy="73" rx="27" ry="5" fill="#102a4a" opacity="0.25"/>',
     '  <rect x="20" y="14" width="40" height="58" rx="5" fill="' + wallMain + '"/>',
     '  <rect x="48" y="14" width="12" height="58" rx="3" fill="' + wallSide + '"/>',
     '  <rect x="28" y="8" width="24" height="7" rx="3" fill="' + roofCol + '"/>',
@@ -266,9 +261,9 @@ function buildChestSvg(state) {
   const bodyCol = state === 'locked' ? '#94a3b8' : '#b45309';
   const trimCol = state === 'locked' ? '#cbd5e1' : '#f59e0b';
   return [
-    '<svg width="48" height="48" viewBox="0 0 64 64" aria-hidden="true">',
-    isOpened ? '<circle cx="32" cy="24" r="16" fill="#fde047" opacity="0.55"/>' : '',
-    isReady ? '<circle cx="32" cy="34" r="22" fill="#fde047" opacity="0.25"/>' : '',
+    '<svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true">',
+    '<ellipse cx="32" cy="56" rx="25" ry="4.5" fill="#102a4a" opacity="0.25"/>',
+    isOpened ? '<circle cx="32" cy="24" r="13" fill="#fde047" opacity="0.55"/>' : '',
     '  <rect x="10" y="28" width="44" height="26" rx="6" fill="' + bodyCol + '"/>',
     '  <rect x="10" y="34" width="44" height="5" fill="' + trimCol + '"/>',
     '  <g class="kgm-ny-chest-lid">',
@@ -293,8 +288,6 @@ export function renderUnitHeader({ unitHead, unit, unitDone }) {
   unitHead.style.setProperty('--kgm-hood-sky', hood.sky);
   unitHead.replaceChildren();
 
-  unitHead.insertAdjacentHTML('beforeend', buildHeaderSkylineSvg(unit.numero));
-
   const copy = document.createElement('div');
   copy.className = 'kgm-ny-unit-copy';
 
@@ -317,13 +310,17 @@ export function renderUnitHeader({ unitHead, unit, unitDone }) {
   txt.textContent = unitDone + '/' + unit.dias.length + ' días';
   prog.append(bar, txt);
 
-  copy.append(kicker, title, prog);
+  copy.append(title, prog);
 
   const mascot = document.createElement('div');
   mascot.className = 'kgm-ny-unit-mascot';
   mascot.innerHTML = personaje('kelffren', unitDone === unit.dias.length ? 'celebra' : 'saluda', { size: 70, decorative: true });
 
-  unitHead.append(copy, mascot);
+  const horizon = document.createElement('div');
+  horizon.className = 'kgm-ny-unit-horizon';
+  horizon.setAttribute('aria-hidden', 'true');
+  horizon.innerHTML = buildHeaderSkylineSvg(unit.numero);
+  unitHead.append(kicker, copy, mascot, horizon);
 }
 
 /**
@@ -345,12 +342,12 @@ export function renderNyNeighborhoodMap({
   const hood = BARRIOS_NY[unit.numero] || BARRIOS_NY[1];
   const dias = unit.dias;
   const count = dias.length;
-  const stepY = 112;
-  const topPad = 68;
-  const totalH = topPad + (count - 1) * stepY + 86;
+  const stepY = 148;
+  const topPad = 8;
+  const totalH = topPad + count * stepY;
 
-  // Curva en S suave dentro de [28% .. 72%] para que nunca se corte en 375px
-  const xPctPattern = [30, 68, 30, 68, 32, 52];
+  // Edificios a ambos lados; la avenida discurre entre ellos sin cruzar las estrellas.
+  const xPctPattern = [20, 80];
   const coords = dias.map((d, i) => ({
     d,
     xPct: xPctPattern[i % xPctPattern.length],
@@ -375,17 +372,38 @@ export function renderNyNeighborhoodMap({
   roadSvg.setAttribute('preserveAspectRatio', 'none');
   roadSvg.setAttribute('aria-hidden', 'true');
 
-  let pathD = 'M ' + coords[0].xPct + ' ' + coords[0].y;
-  for (let i = 1; i < coords.length; i++) {
-    const p0 = coords[i - 1];
-    const p1 = coords[i];
-    const my = (p0.y + p1.y) / 2;
-    pathD += ' C ' + p0.xPct + ' ' + my + ', ' + p1.xPct + ' ' + my + ', ' + p1.xPct + ' ' + p1.y;
+  // Coordenadas reales en píxeles para mantener el ancho de la avenida.
+  function drawRoad() {
+    const W = stage.clientWidth || 343;
+    roadSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + totalH);
+    roadSvg.setAttribute('preserveAspectRatio', 'xMinYMin meet');
+    const X = (pt) => W * pt.xPct / 100;
+    const Y = (pt) => pt.y + 68;
+    let d = 'M ' + X(coords[0]) + ' ' + Y(coords[0]);
+    for (let i = 1; i < coords.length; i++) {
+      const a = coords[i - 1], b = coords[i];
+      const dir = X(b) > X(a) ? 1 : -1;
+      d += ' C ' + (X(a) + dir * W * 0.3) + ' ' + Y(a) + ', ' +
+        (X(b) - dir * W * 0.3) + ' ' + Y(b) + ', ' + X(b) + ' ' + Y(b);
+    }
+    roadSvg.innerHTML =
+      '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round" opacity="0.9"/>' +
+      '<path d="' + d + '" fill="none" stroke="' + hood.road + '" stroke-width="17" stroke-linecap="round" opacity="0.78"/>' +
+      '<path d="' + d + '" fill="none" stroke="#fde047" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 8"/>';
   }
-  roadSvg.innerHTML =
-    '<path d="' + pathD + '" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.7"/>' +
-    '<path d="' + pathD + '" fill="none" stroke="' + hood.road + '" stroke-width="10" stroke-linecap="round" opacity="0.82"/>' +
-    '<path d="' + pathD + '" fill="none" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 7"/>';
+  drawRoad();
+  if (typeof ResizeObserver !== 'undefined') {
+    let seen = false;
+    const observer = new ResizeObserver(() => {
+      if (!stage.isConnected) {
+        if (seen || board.querySelector('.kgm-ny-stage') !== stage) observer.disconnect();
+        return;
+      }
+      seen = true;
+      drawRoad();
+    });
+    observer.observe(stage);
+  }
 
   const stopsWrap = document.createElement('div');
   stopsWrap.className = 'kgm-ny-stops';
@@ -422,9 +440,9 @@ export function renderNyNeighborhoodMap({
     if (isLocked) bBtn.setAttribute('aria-disabled', 'true');
 
     bBtn.innerHTML =
-      buildBuildingSvg(idx, state, isMile) +
-      '<span class="kgm-ny-num">' + d + '</span>' +
-      (isCurrent ? '<span class="kgm-ny-hoy-tag">Hoy</span>' : '');
+      '<span class="kgm-ny-labels"><span class="kgm-ny-num">' + d + '</span>' +
+      (isCurrent ? '<span class="kgm-ny-hoy-tag">Hoy</span>' : '') + '</span>' +
+      buildBuildingSvg(idx, state, isMile);
 
     bBtn.addEventListener('click', () => {
       if (isLocked) {
@@ -450,12 +468,12 @@ export function renderNyNeighborhoodMap({
       const chestUnlocked = isDone;
       const chestOpened = openedChests.has(d);
       const chestState = chestOpened ? 'opened' : chestUnlocked ? 'ready' : 'locked';
-      const chestX = pt.xPct < 50 ? 78 : 22;
+      const chestX = pt.xPct < 50 ? (isCurrent ? 87 : 78) : (isCurrent ? 13 : 22);
 
       const chest = document.createElement('div');
       chest.className = 'kgm-ny-chest is-' + chestState;
       chest.style.left = chestX + '%';
-      chest.style.top = (pt.y + 4) + 'px';
+      chest.style.top = (pt.y + 72) + 'px';
 
       const cBtn = document.createElement('button');
       cBtn.type = 'button';
@@ -499,14 +517,18 @@ export function renderNyNeighborhoodMap({
     const avatar = document.createElement('div');
     avatar.className = 'kgm-ny-avatar';
     avatar.setAttribute('aria-hidden', 'true');
-    const sideOffset = (pt) => (pt.xPct < 50 ? pt.xPct + 22 : pt.xPct - 22);
+    const sideOffset = (pt) => {
+      const besideChest = pt.d % 3 === 0;
+      if (pt.xPct < 50) return besideChest ? 64 : 70;
+      return besideChest ? 36 : 30;
+    };
     const startPt = (unlockDay > 0 && prevCoord) ? prevCoord : currentCoord;
     avatar.style.left = sideOffset(startPt) + '%';
-    avatar.style.top = (startPt.y - 12) + 'px';
+    avatar.style.top = (startPt.y + 66) + 'px';
 
     const inner = document.createElement('div');
     inner.className = 'kgm-ny-avatar-inner';
-    inner.innerHTML = personaje('kelffren', unlockDay > 0 ? 'celebra' : 'saluda', { size: 56, decorative: true });
+    inner.innerHTML = personaje('kelffren', unlockDay > 0 ? 'celebra' : 'saluda', { size: 52, decorative: true, badge: false });
     avatar.append(inner);
     stopsWrap.append(avatar);
 
@@ -514,7 +536,7 @@ export function renderNyNeighborhoodMap({
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           avatar.style.left = sideOffset(currentCoord) + '%';
-          avatar.style.top = (currentCoord.y - 12) + 'px';
+          avatar.style.top = (currentCoord.y + 66) + 'px';
         });
       });
     }
