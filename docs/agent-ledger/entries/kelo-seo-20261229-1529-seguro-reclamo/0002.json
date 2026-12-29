@@ -1,0 +1,23 @@
+{
+  "task": "kelo-seo-20261229-1529-seguro-reclamo",
+  "agent": "muse",
+  "branch": "seo/seguro-niega-reclamo",
+  "seq": 2,
+  "time": "2026-12-29T15:33:10.065154-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion seguro niega un reclamo enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar ingles-para-latinos + diseno 129 (.burbuja p tracking .005em)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-el-seguro-te-niega-un-reclamo/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/ingles-para-latinos/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8); pilares top 20 a 30d desde 27 dic"
+}
