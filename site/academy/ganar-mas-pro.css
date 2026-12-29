@@ -1002,3 +1002,116 @@ body:has(.gm30-player.gm-open-scene) #scroll{
 #content .gm30-player .gm30-cliff p{color:var(--kelo-game-ink,#142033);font-size:15px;line-height:1.45;font-weight:650}
 
 #content .gm30-player[data-step="10"] .gm30-card{padding-bottom:210px}
+
+
+/* ——— Retención abierta (sin tarjetas; relieve 3D solo en botones tocables) ——— */
+.gm-rp-avatar.has-svg svg{width:100%;height:100%;display:block}
+.gmr-strip{
+ margin:6px 0 18px;padding:12px 0 14px;
+ border-top:1px solid rgba(20,32,51,.1);border-bottom:1px solid rgba(20,32,51,.1);
+ display:grid;gap:10px;
+}
+.gmr-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.gmr-status{display:grid;gap:2px;min-width:0}
+.gmr-status strong{font-size:14.5px;line-height:1.25;font-weight:800;color:var(--kelo-game-ink,#142033)}
+.gmr-status span{font-size:12.5px;line-height:1.35;color:var(--kelo-game-dim,#526074)}
+.gmr-status--at_risk strong,.gmr-status--shielded strong{color:#b45309}
+.gmr-status--safe strong{color:#0f6c3a}
+.gmr-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex:none}
+.gmr-pill{
+ display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;
+ font-size:12px;font-weight:800;line-height:1;white-space:nowrap;
+}
+.gmr-pill--shield{background:#eef5ff;color:#1553b8}
+.gmr-pill--boost{background:#fef3c7;color:#92400e}
+.gmr-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.gmr-day{display:grid;justify-items:center;gap:4px}
+.gmr-dot{
+ width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+ font-size:13px;font-weight:800;color:var(--kelo-game-dim,#526074);
+ background:rgba(20,32,51,.06);
+}
+.gmr-day.is-done .gmr-dot{background:#16a34a;color:#fff}
+.gmr-day.is-shield .gmr-dot{background:#1b62d8;color:#fff;font-size:12px}
+.gmr-day.is-today:not(.is-done) .gmr-dot{
+ background:#fff7ed;color:#c2410c;outline:2px solid #f59e0b;outline-offset:-2px;
+}
+.gmr-lbl{font-size:11px;font-weight:700;color:var(--kelo-game-dim,#526074)}
+.gmr-day.is-today .gmr-lbl{color:var(--kelo-game-ink,#142033);font-weight:800}
+.gmr-foot{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;
+ padding-top:2px;
+}
+.gmr-meta{display:inline-flex;align-items:center;gap:8px}
+.gmr-meta-lbl{font-size:12.5px;font-weight:700;color:var(--kelo-game-ink,#142033)}
+.gmr-picks{display:inline-flex;gap:5px}
+.gmr-pick{
+ min-width:30px;min-height:30px;padding:0 8px;border-radius:10px;cursor:pointer;
+ border:1.5px solid var(--kelo-game-edge,#c7d3e3);background:#fff;
+ color:var(--kelo-game-ink,#142033);font-size:12.5px;font-weight:800;
+ box-shadow:0 2px 0 var(--kelo-game-edge,#c7d3e3);
+ transition:transform .1s ease,box-shadow .1s ease;
+}
+.gmr-pick:active{transform:translateY(2px);box-shadow:0 0 0 var(--kelo-game-edge,#c7d3e3)}
+.gmr-pick.is-on{background:var(--kelo-game-blue,#1b62d8);border-color:#1553b8;color:#fff;box-shadow:0 2px 0 #124396}
+.gmr-comp{font-size:12px;font-weight:600;color:var(--kelo-game-dim,#526074)}
+.gmr-rescue-btn{
+ width:100%;min-height:46px;padding:10px 16px;border-radius:14px;cursor:pointer;
+ border:0;background:#d97706;color:#fff;font-size:14.5px;font-weight:800;
+ box-shadow:0 4px 0 #92400e;transition:transform .1s ease,box-shadow .1s ease;
+}
+.gmr-rescue-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #92400e}
+
+/* Cierre: cofre de recompensa variable + utilidad hoy + «Una lección más» */
+.gmr-close{
+ display:grid;gap:12px;margin:14px 0 8px;padding:12px 0 14px;
+ border-top:1px solid rgba(20,32,51,.1);border-bottom:1px solid rgba(20,32,51,.1);
+}
+.gmr-chest-btn{
+ width:100%;min-height:58px;padding:10px 14px;border-radius:16px;cursor:pointer;
+ display:flex;align-items:center;gap:12px;text-align:left;
+ border:1.5px solid #d97706;background:#fffbeb;color:#78350f;
+ box-shadow:0 4px 0 #d97706;transition:transform .12s ease,box-shadow .12s ease;
+}
+.gmr-chest-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d97706}
+.gmr-chest-ico{font-size:26px;line-height:1;flex:none;animation:gmrWiggle 2.2s ease-in-out infinite}
+.gmr-chest-copy{display:grid;gap:2px;min-width:0}
+.gmr-chest-copy strong{font-size:15px;font-weight:800;color:#78350f}
+.gmr-chest-copy span{font-size:12.5px;color:#92400e}
+.gmr-chest-opened{
+ padding:8px 0 8px 12px;border-left:3.5px solid #d97706;display:grid;gap:3px;
+}
+.gmr-chest-opened strong{font-size:15px;font-weight:800;color:#92400e}
+.gmr-chest-opened p{margin:0;font-size:13px;line-height:1.4;color:var(--kelo-game-dim,#526074)}
+.gmr-use{padding:6px 0 6px 12px;border-left:3.5px solid #16a34a;display:grid;gap:4px}
+.gmr-use-kicker{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#15803d}
+.gmr-use-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gmr-use-row > div{display:grid;gap:2px;min-width:0}
+.gmr-use-row strong{font-size:15px;font-weight:800;color:var(--kelo-game-ink,#142033);overflow-wrap:anywhere}
+.gmr-use-row span{font-size:13px;color:var(--kelo-game-dim,#526074)}
+.gmr-hear-btn{
+ flex:none;width:44px;height:44px;border-radius:14px;cursor:pointer;
+ border:1.5px solid var(--kelo-game-edge,#c7d3e3);background:#fff;font-size:18px;
+ box-shadow:0 3px 0 var(--kelo-game-edge,#c7d3e3);
+}
+.gmr-hear-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--kelo-game-edge,#c7d3e3)}
+.gmr-next-btn{
+ width:100%;min-height:50px;padding:12px 16px;border-radius:16px;cursor:pointer;
+ border:0;background:var(--kelo-game-blue,#1b62d8);color:#fff;
+ font-size:15px;font-weight:800;line-height:1.25;
+ box-shadow:0 4px 0 #124396;transition:transform .1s ease,box-shadow .1s ease;
+}
+.gmr-next-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #124396}
+.gmr-next-btn.has-boost{background:#15803d;box-shadow:0 4px 0 #14532d}
+.gmr-next-btn.has-boost:active{box-shadow:0 1px 0 #14532d}
+
+@keyframes gmrWiggle{
+ 0%,82%,100%{transform:rotate(0deg)}
+ 86%{transform:rotate(-8deg) scale(1.06)}
+ 92%{transform:rotate(8deg) scale(1.06)}
+ 96%{transform:rotate(-4deg)}
+}
+@media (prefers-reduced-motion:reduce){
+ .gmr-chest-ico{animation:none !important}
+ .gmr-pick,.gmr-rescue-btn,.gmr-chest-btn,.gmr-hear-btn,.gmr-next-btn{transition:none !important}
+}
