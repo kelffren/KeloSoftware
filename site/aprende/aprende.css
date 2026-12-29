@@ -1352,3 +1352,16 @@ footer p{line-height:1.6}
    schema. */
 .frase .es{line-height:1.55}
 
+
+/* Pasada de diseno 123 (2026-12-28): los
+   enlaces de lecciones relacionadas
+   (.relacionadas a) ganan tracking apenas
+   abierto .005em, en espejo de las
+   pasadas de tarjetas de frase, para que
+   los titulos largos se lean con aire
+   en movil; referencia: las tarjetas de
+   lecciones relacionadas de BBC Learning
+   English; solo CSS, sin tocar el texto
+   ni el schema. */
+.relacionadas a{letter-spacing:.005em}
+
