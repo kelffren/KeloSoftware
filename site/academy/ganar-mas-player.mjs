@@ -33,6 +33,7 @@ import { hapticFromLegacy } from './kelo-haptics.mjs';
 import { celebrateAcademy } from './kelo-celebrate.mjs';
 import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-4';
 import { readOficio, oficioExtraForDay, oficioById } from './ganar-mas-oficios.mjs';
+import { getDia, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=contenido-1';
 import { storyForDay } from './ganar-mas-historia.mjs';
 import { renderWordFeedback, recordPronunciation, speakSlow } from './ganar-mas-pronuncia.mjs';
 import { renderReminderControl, scheduleLocalReminder } from './ganar-mas-recordatorio.mjs';
@@ -1280,6 +1281,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     }
     for (const b of card.querySelectorAll('.gm30-cta')) b.classList.add('gm-pro-inbar');
     syncProBar();
+    const dayContent = renderDayContentBlock(d.n);
+    if (dayContent) body.append(dayContent);
   }
 
   /* ——— Paso 2 · LA ESCENA SE REPRODUCE (diálogo línea a línea, cortes de cámara, subtítulos) ——— */
@@ -1363,6 +1366,118 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       if (focus) choices.firstElementChild.focus({preventScroll:true});
     }
     draw(false);
+  }
+
+  function renderDayContentBlock(dayNum) {
+    const oficioId = readOficio(storage) || 'otro';
+    const info = getDia(dayNum, oficioId);
+    const unit = getUnidadDeDia(dayNum);
+    if (!info) return null;
+    const oficioLabel = oficioById(oficioId)?.label || 'Tu trabajo';
+    const sec = el('section', undefined, 'gm-day-content');
+    sec.dataset.dia = String(info.dia);
+    sec.dataset.unidad = info.unidadId;
+    sec.setAttribute('aria-label', 'Contenido del Día ' + info.dia);
+    sec.style.cssText = 'padding:16px 4px 28px;margin:12px 0 0;scroll-margin-top:104px;border-top:1px solid rgba(15,23,42,.12);color:#0f172a;font-size:14px;line-height:1.45;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere';
+
+    if (unit) {
+      const uEl = el('p', unit.nombre, 'gm-dc-unit');
+      uEl.style.cssText = 'margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#1d4ed8';
+      sec.append(uEl);
+    }
+
+    const sc = el('div', undefined, 'gm-dc-scene');
+    sc.style.cssText = 'margin:0 0 12px';
+    const scT = el('h3', 'Escena · ' + info.escena.lugar);
+    scT.style.cssText = 'margin:0 0 3px;font-size:15px;font-weight:800;color:#0f172a';
+    const scP = el('p', info.escena.situacion);
+    scP.style.cssText = 'margin:0;color:#334155';
+    sc.append(scT, scP);
+    sec.append(sc);
+
+    const pod = el('p', undefined, 'gm-dc-podras');
+    pod.style.cssText = 'margin:0 0 14px;color:#14532d;font-weight:600';
+    pod.append(el('strong', 'Al terminar hoy podrás: '), document.createTextNode(info.podras));
+    sec.append(pod);
+
+    const makeHeading = (txt) => {
+      const h = el('h4', txt);
+      h.style.cssText = 'margin:14px 0 6px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:#475569';
+      return h;
+    };
+
+    const makeAudioBtn = (enText) => {
+      const b = btn('🔊', () => speakLine(enText, 1), 'gm-dc-audio');
+      b.setAttribute('aria-label', 'Escuchar: ' + enText);
+      b.style.cssText = 'flex:0 0 auto;min-width:36px;min-height:36px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:15px;line-height:1';
+      return b;
+    };
+
+    const phWrap = el('div', undefined, 'gm-dc-phrases');
+    phWrap.append(makeHeading('Frases clave del día'));
+    for (const f of info.frases) {
+      const row = el('div', undefined, 'gm-dc-phrase-row');
+      row.style.cssText = 'display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(15,23,42,.08)';
+      const txt = el('div');
+      txt.style.cssText = 'min-width:0;flex:1 1 auto';
+      const en = el('strong', f.en);
+      en.lang = 'en';
+      en.style.cssText = 'display:block;color:#0f172a;font-size:14.5px';
+      const es = el('span', f.es);
+      es.style.cssText = 'display:block;color:#475569;font-size:13px';
+      txt.append(en, es);
+      row.append(txt, makeAudioBtn(f.en));
+      phWrap.append(row);
+    }
+    sec.append(phWrap);
+
+    const vocWrap = el('div', undefined, 'gm-dc-vocab');
+    vocWrap.append(makeHeading('Vocabulario · ' + oficioLabel));
+    const allVoc = [
+      ...(info.vocabularioOficio || info.vocabulario.porOficio.otro || []).map(v => ({ ...v, tag: oficioLabel })),
+      ...info.vocabulario.general.map(v => ({ ...v, tag: 'General' })),
+    ];
+    for (const v of allVoc) {
+      const row = el('div', undefined, 'gm-dc-vocab-row');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(15,23,42,.06)';
+      const left = el('span');
+      left.style.cssText = 'min-width:0;flex:1 1 auto';
+      const ven = el('strong', v.en); ven.lang = 'en';
+      left.append(ven, document.createTextNode(' — ' + v.es + ' (' + v.tag + ')'));
+      row.append(left, makeAudioBtn(v.en));
+      vocWrap.append(row);
+    }
+    sec.append(vocWrap);
+
+    const tip = el('div', undefined, 'gm-dc-tip');
+    tip.style.cssText = 'margin:14px 0 0;padding-left:10px;border-left:3px solid #2563eb';
+    const tipT = el('h4', 'Consejo práctico · ' + info.consejo.titulo);
+    tipT.style.cssText = 'margin:0 0 4px;font-size:14px;font-weight:800;color:#1e3a8a';
+    const tipP = el('p', info.consejo.texto);
+    tipP.style.cssText = 'margin:0;color:#334155;font-size:13.5px';
+    tip.append(tipT, tipP);
+    sec.append(tip);
+
+    const dlg = el('div', undefined, 'gm-dc-dialogue');
+    dlg.append(makeHeading('Mini diálogo real'));
+    for (const line of info.dialogo) {
+      const row = el('div', undefined, 'gm-dc-dlg-row');
+      row.style.cssText = 'display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(15,23,42,.08)';
+      const txt = el('div');
+      txt.style.cssText = 'min-width:0;flex:1 1 auto';
+      const who = el('span', line.quien + ': ');
+      who.style.cssText = 'font-weight:800;color:#1d4ed8;font-size:12.5px';
+      const en = el('strong', line.en); en.lang = 'en';
+      en.style.cssText = 'color:#0f172a;font-size:14px';
+      const es = el('span', line.es);
+      es.style.cssText = 'display:block;color:#475569;font-size:13px;margin-top:2px';
+      txt.append(who, en, es);
+      row.append(txt, makeAudioBtn(line.en));
+      dlg.append(row);
+    }
+    sec.append(dlg);
+
+    return sec;
   }
 
   function stepListen() {
