@@ -771,3 +771,182 @@
     transition: none !important;
   }
 }
+
+
+/* ——— ESCENA ABIERTA EN EJERCICIOS (override limpio sobre ganar-mas-leccion / identidad) ——— */
+#content .gm30-player.gme-active,
+.gm30-player.gme-active {
+  background: radial-gradient(120% 80% at 50% 0%, #fffaf0 0%, #f6f2ea 55%, #ede5d5 100%) !important;
+  min-height: 100dvh;
+}
+
+#content .gm30-player.gme-active .gm-stage,
+#content .gm30-player.gme-active .gm-toolbar,
+#content .gm30-player.gme-active .gm-narrator-controls,
+#content .gm30-player.gme-active .gm-guide,
+#content .gm30-player.gme-active .gm-study-head,
+#content .gm30-player.gme-active .gm30-card > .gm30-kicker,
+#content .gm30-player.gme-active .gm30-card > .gm30-title,
+#content .gm30-player.gme-active .gm-audio-status {
+  display: none !important;
+}
+
+#content .gm30-player.gme-active .gm30-body {
+  padding: 18px 16px 32px !important;
+  margin: 0 auto !important;
+  max-width: 680px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+#content .gm30-player.gme-active .gm30-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 0 0 !important;
+  margin: 0 !important;
+}
+
+#content .gm30-player.gme-active .gm30-head {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 30 !important;
+  background: rgba(246, 242, 234, 0.94) !important;
+  backdrop-filter: blur(8px) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  padding-bottom: 8px !important;
+}
+
+#content .gm30-player.gme-active .gm30-live-label,
+#content .gm30-player.gme-active .gm30-meta {
+  display: none !important;
+}
+
+#content .gm30-player .gme-exercise-host {
+  padding: 4px 0 40px !important;
+}
+
+#content .gm30-player .gme-bubble {
+  border: 0 !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+#content .gm30-player .gme-hint,
+#content .gm30-player .gme-feedback {
+  text-decoration: none !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+/* Emparejar: 2 columnas 3D limpias + estallido y desaparición real */
+#content .gm30-player .gme-match-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+#content .gm30-player .gme-match-col {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+
+#content .gm30-player .gme-match-tile {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 56px !important;
+  padding: 12px 12px !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font: 800 15px/1.25 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  box-shadow: inset 0 0 0 2px #e2e8f0, 0 4px 0 #cbd5e1 !important;
+  white-space: normal !important;
+  text-align: center !important;
+}
+
+#content .gm30-player .gme-match-tile.is-selected {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  box-shadow: inset 0 0 0 2.5px #2563eb, 0 4px 0 #1d4ed8 !important;
+}
+
+#content .gm30-player .gme-match-tile.is-wrong {
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+  box-shadow: inset 0 0 0 2.5px #ef4444, 0 4px 0 #dc2626 !important;
+}
+
+#content .gm30-player .gme-match-tile.is-popped {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: scale(0.6) !important;
+  pointer-events: none !important;
+}
+
+/* Diálogo: opciones 3D apiladas verticalmente + reacción ordenada en líneas */
+#content .gm30-player .gme-dlg-options {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+#content .gm30-player .gme-dlg-opt {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  width: 100% !important;
+  min-height: 62px !important;
+  padding: 14px 18px !important;
+  text-align: left !important;
+  border-radius: 18px !important;
+}
+
+#content .gm30-player .gme-dlg-opt-en,
+#content .gm30-player .gme-dlg-opt-es {
+  display: block !important;
+  width: 100% !important;
+  text-align: left !important;
+}
+
+#content .gm30-player .gme-dlg-reaction {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 4px !important;
+  padding: 10px 0 10px 14px !important;
+  border-left: 4px solid #22a055 !important;
+}
+
+#content .gm30-player .gme-dlg-reaction[hidden] {
+  display: none !important;
+}
+
+#content .gm30-player .gme-dlg-reaction-who,
+#content .gm30-player .gme-dlg-reaction-en,
+#content .gm30-player .gme-dlg-reaction-es {
+  display: block !important;
+}
+
+#content .gm30-player .gme-tile {
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: inset 0 0 0 2px #e2e8f0, 0 4px 0 #cbd5e1 !important;
+}
+
+#content .gm30-player .gme-tile--placed {
+  background: #eff6ff !important;
+  color: #1e3a8a !important;
+  box-shadow: inset 0 0 0 2px #93c5fd, 0 4px 0 #60a5fa !important;
+}
