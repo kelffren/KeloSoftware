@@ -1,0 +1,46 @@
+{
+  "task": "20261229-kelo-ui-pro-ganar-mas-onboarding-3c7e",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "branch": "agent/kelo-ui-pro/ganar-mas-onboarding",
+  "base": "96dee79e7e193d6a91b7c4606dcc41a8579b04d7",
+  "summary": "Onboarding Tu meta en 30 dias animado: entrada escalonada, metas y oficios desplegables con audio, tipeo de Tu meta, hundido y haptica; pantalla abierta sin tarjeta, opciones sin caja y boton Listo del modo vivo fuera de la barra de progreso.",
+  "related": [
+    "20261229-kelo-ui-pro-ganar-mas-juego-9a1f/0002"
+  ],
+  "type": "FINISH",
+  "paths": [
+    "site/academy/ganar-mas-significado.mjs",
+    "site/academy/ganar-mas-significado.css",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/app.mjs",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-ganar-mas-onboarding-3c7e/"
+  ],
+  "changes": [
+    "Onboarding a pantalla abierta (sin panel redondeado), metas como filas abiertas con acento lateral y oficios sin caja con subrayado; la pantalla empieza bajo la barra de tiempo de estudio.",
+    "Entrada escalonada con resorte (titulo, metas, chips de oficio en cascada); cada meta se despliega con altura, opacidad y escalado y muestra contenido propio con boton de audio; las demas se recogen.",
+    "Cada oficio salta/gira su icono y despliega 3 frases de ganar-mas-oficios.mjs; la linea Tu meta se actualiza con tipeo.",
+    "Botones que se hunden al tocar y vibracion corta con navigator.vibrate en try; aria-expanded/aria-controls y uso con teclado; prefers-reduced-motion apaga animaciones.",
+    "Boton Listo del modo vivo (kelo-micro) bajado bajo la barra Hoy/Semana; aviso de voz movido arriba mientras el onboarding esta abierto."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas-*.test.mjs",
+      "result": "PASS",
+      "evidence": "182/186; los 4 fallos de cache-bust ya existian en main. significado 5/5."
+    },
+    {
+      "command": "Playwright local 390x844, 375x667, 768x1024, 1440x900 y 390 con reduced-motion",
+      "result": "PASS",
+      "evidence": "0 overflow horizontal, 0 controles <44px, 0 errores JS de pagina, metas y oficios despliegan, guardar cierra, reabrir desde Yo y Cerrar funcionan, 0 animaciones con reduced-motion."
+    }
+  ],
+  "blockers": [],
+  "next": "Abrir PR, revisar checks, fusionar y verificar en vivo con cache-bust.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-29T13:04:19.476Z",
+  "previous": "f3305ca68ea98f74b45764a5b14c81e12bd777f7251035bcba00c374c348f066"
+}

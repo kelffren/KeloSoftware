@@ -2,7 +2,7 @@
 // Capa ligera, 100% cliente (localStorage), layout abierto sin tarjetas ni cajas.
 // Reutiliza los 7 oficios de ganar-mas-oficios.mjs y no duplica mecánicas de retención.
 import { el, button as btn } from './ui.mjs';
-import { OFICIOS, readOficio, writeOficio, oficioById } from './ganar-mas-oficios.mjs';
+import { OFICIOS, OFICIO_DAYS, readOficio, writeOficio, oficioById } from './ganar-mas-oficios.mjs';
 
 export const META_KEY = 'kelo-ganar-mas-meta-v1';
 export const SIM_KEY = 'kelo-ganar-mas-sim-v1';
@@ -112,26 +112,140 @@ export function computeGoalProgress(doneCount, totalDays = 30) {
 }
 
 /**
- * Onboarding con significado (2 pasos en una sola vista abierta, sin tarjetas):
- * 1) ¿Para qué quieres el inglés? (5 metas)
- * 2) ¿En qué trabajas? (7 oficios existentes)
- * Muestra en vivo: «Tu meta: … para el [fecha a 30 días]».
+ * Contenido desplegable de cada meta: inglés laboral real con traducción.
+ * Cada línea lleva 🔊 y usa la voz del curso (courseVoice) si quien abre la pantalla la pasa.
  */
-export function openSignificadoOnboarding(page, storage, onSaved, { canClose = false } = {}) {
+export const GOAL_PREVIEWS = Object.freeze({
+  ganar_mas: {
+    lead: 'Así pedirías un aumento:',
+    lines: [
+      ['I would like to talk about a raise. I have taken on more responsibilities.', 'Me gustaría hablar sobre un aumento. He asumido más responsabilidades.'],
+    ],
+  },
+  entrevista: {
+    lead: 'Dos preguntas típicas de entrevista:',
+    lines: [
+      ['Tell me about yourself.', 'Háblame de ti.'],
+      ['Why do you want to work here?', '¿Por qué quieres trabajar aquí?'],
+    ],
+  },
+  jefe: {
+    lead: 'Para pedir que repita o hablar de tus horas:',
+    lines: [
+      ['Could you repeat that, please?', '¿Podría repetir eso, por favor?'],
+      ['What time does my shift start tomorrow?', '¿A qué hora empieza mi turno mañana?'],
+    ],
+  },
+  familia: {
+    lead: 'Para hablar con la maestra:',
+    lines: [
+      ["Hi, I am Maria's mother. How is she doing in class?", 'Hola, soy la mamá de María. ¿Cómo le va en clase?'],
+    ],
+  },
+  independencia: {
+    lead: 'Para llamar al landlord o a una oficina:',
+    lines: [
+      ['Hi, this is Ana from apartment 3B. The heater in my apartment is not working.', 'Hola, soy Ana del apartamento 3B. La calefacción de mi apartamento no funciona.'],
+    ],
+  },
+});
+
+/** 3 frases del oficio, tomadas de ganar-mas-oficios.mjs (días 1, 3 y 6 de la semana 1). */
+export function oficioPreviewPhrases(oficioId) {
+  const days = OFICIO_DAYS[oficioId] || OFICIO_DAYS.otro || {};
+  return [1, 3, 6].map(n => days[n]?.phrase).filter(p => Array.isArray(p) && p[0]).map(p => [p[0], p[1] || '']);
+}
+
+const reducedMotion = () => {
+  try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+};
+
+function haptic(ms = 10) {
+  try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms); } catch {}
+}
+
+const SPEAKER_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z" fill="currentColor"/><path d="M15.2 8.6a4.6 4.6 0 0 1 0 6.8M17.6 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
+
+function speakLine(text, onSpeak) {
+  if (onSpeak) { try { onSpeak(text, 0.95); return; } catch {} }
+  try {
+    import('./ganar-mas-audio.mjs').then(m => m.courseVoice?.(text, { rate: 0.95 })).catch(() => {
+      try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; speechSynthesis.speak(u); } catch {}
+    });
+  } catch {}
+}
+
+function phraseLine(en, es, onSpeak) {
+  const row = el('div', undefined, 'gms-ob-line');
+  const txt = el('div', undefined, 'gms-ob-line-txt');
+  txt.append(el('strong', en, 'gms-ob-en'), el('span', es, 'gms-ob-es'));
+  const play = btn(undefined, (ev) => {
+    ev?.stopPropagation?.();
+    haptic(8);
+    play.classList.remove('is-playing'); void play.offsetWidth; play.classList.add('is-playing');
+    speakLine(en, onSpeak);
+  }, 'gms-ob-speak');
+  play.setAttribute('aria-label', 'Escuchar: ' + en);
+  play.innerHTML = SPEAKER_SVG;
+  row.append(txt, play);
+  return row;
+}
+
+/** Despliega/recoge con altura + opacidad + ligero escalado (Web Animations). Sin animación si reduced-motion. */
+function setExpanded(panel, open, trigger) {
+  trigger?.setAttribute('aria-expanded', open ? 'true' : 'false');
+  panel._anim?.cancel?.();
+  const rm = reducedMotion() || typeof panel.animate !== 'function';
+  if (open) {
+    panel.hidden = false;
+    if (rm) return;
+    const h = panel.scrollHeight;
+    panel._anim = panel.animate(
+      [
+        { height: '0px', opacity: 0, transform: 'scale(.96) translateY(-6px)' },
+        { height: h + 'px', opacity: 1, transform: 'scale(1) translateY(0)' },
+      ],
+      { duration: 340, easing: 'cubic-bezier(.2,.9,.25,1.12)' }
+    );
+    panel._anim.onfinish = () => { panel._anim = null; };
+  } else {
+    if (panel.hidden) return;
+    if (rm) { panel.hidden = true; return; }
+    const h = panel.scrollHeight;
+    panel._anim = panel.animate(
+      [
+        { height: h + 'px', opacity: 1, transform: 'scale(1)' },
+        { height: '0px', opacity: 0, transform: 'scale(.97) translateY(-4px)' },
+      ],
+      { duration: 220, easing: 'cubic-bezier(.4,0,.6,1)' }
+    );
+    panel._anim.onfinish = () => { panel.hidden = true; panel._anim = null; };
+  }
+}
+
+/**
+ * Onboarding con significado (pantalla abierta, sin tarjetas ni cajas):
+ * 1) ¿Para qué quieres el inglés? (5 metas, cada una despliega su ejemplo con 🔊)
+ * 2) ¿En qué trabajas? (7 oficios existentes; cada uno despliega 3 frases de ganar-mas-oficios.mjs)
+ * Muestra en vivo: «Tu meta: … para el [fecha a 30 días]», con tipeo al cambiar.
+ * Entrada escalonada: título, metas con resorte y chips de oficio en cascada; reduced-motion lo apaga.
+ */
+export function openSignificadoOnboarding(page, storage, onSaved, { canClose = false, onSpeak } = {}) {
   page.querySelector('.gms-onboard')?.remove();
   const existing = readMeta(storage);
   let pickedGoal = existing?.goalId || 'ganar_mas';
   let pickedOficio = existing?.oficioId || readOficio(storage) || 'construccion';
+  let openGoal = null;
   const targetIso = existing?.targetDateIso || addDaysIso(new Date(), 30);
 
-  const sheet = el('div', undefined, 'gms-onboard');
+  const sheet = el('div', undefined, 'gms-onboard gms-ob-screen');
   sheet.setAttribute('role', 'dialog');
   sheet.setAttribute('aria-modal', 'true');
   sheet.setAttribute('aria-label', 'Define tu meta en 30 días');
 
   const inner = el('div', undefined, 'gms-onboard-inner');
 
-  const head = el('div', undefined, 'gms-onboard-head');
+  const head = el('div', undefined, 'gms-onboard-head gms-ob-in');
   const av = el('img');
   av.src = './assets/ganar-mas-espacio/kelffren-avatar.webp';
   av.alt = 'Tu mentor';
@@ -146,40 +260,137 @@ export function openSignificadoOnboarding(page, storage, onSaved, { canClose = f
 
   const goalList = el('div', undefined, 'gms-goal-list');
   const goalButtons = new Map();
+  const goalPanels = new Map();
 
   const preview = el('p', '', 'gms-onboard-preview');
-  const updatePreview = () => {
+  preview.setAttribute('aria-live', 'polite');
+  let typeTimer = 0;
+  const previewParts = () => {
     const g = goalById(pickedGoal) || GOALS[0];
     const o = oficioById(pickedOficio) || OFICIOS[OFICIOS.length - 1];
-    preview.replaceChildren(
-      el('strong', 'Tu meta: '),
-      document.createTextNode(g.headline + ' (' + o.short + ') para el '),
-      el('strong', formatTargetDate(targetIso))
-    );
+    return ['Tu meta: ', g.headline + ' (' + o.short + ') para el ', formatTargetDate(targetIso)];
+  };
+  const renderPreview = (parts, shown) => {
+    const full = parts.join('');
+    const cut = shown == null ? full.length : shown;
+    let pos = 0;
+    const slice = (t) => { const a = Math.max(0, Math.min(t.length, cut - pos)); pos += t.length; return t.slice(0, a); };
+    const a = slice(parts[0]), b = slice(parts[1]), c = slice(parts[2]);
+    preview.replaceChildren(el('strong', a), document.createTextNode(b), el('strong', c));
+    if (cut < full.length) preview.append(el('span', '', 'gms-ob-caret'));
+  };
+  const updatePreview = (animate = false) => {
+    clearTimeout(typeTimer);
+    const parts = previewParts();
+    if (!animate || reducedMotion()) { renderPreview(parts); return; }
+    const total = parts.join('').length;
+    let i = 0;
+    const step = () => {
+      i += 2;
+      renderPreview(parts, i);
+      if (i < total) typeTimer = setTimeout(step, 16);
+    };
+    renderPreview(parts, 0);
+    typeTimer = setTimeout(step, 16);
+  };
+
+  const closeGoals = (except) => {
+    for (const [id, panel] of goalPanels) if (id !== except) {
+      setExpanded(panel, false, goalButtons.get(id));
+      goalButtons.get(id).closest('.gms-ob-goal')?.classList.remove('is-open');
+      goalButtons.get(id).querySelector('.gms-ob-chev')?.classList.remove('is-up');
+    }
   };
 
   for (const g of GOALS) {
+    const group = el('div', undefined, 'gms-ob-goal gms-ob-in' + (pickedGoal === g.id ? ' is-picked' : ''));
+    const panelId = 'gms-ob-goal-' + g.id;
     const row = btn(undefined, () => {
+      haptic(10);
       pickedGoal = g.id;
-      for (const [id, b] of goalButtons) b.classList.toggle('is-picked', id === pickedGoal);
-      updatePreview();
+      for (const [id, b] of goalButtons) {
+        b.classList.toggle('is-picked', id === pickedGoal);
+        b.closest('.gms-ob-goal')?.classList.toggle('is-picked', id === pickedGoal);
+        b.setAttribute('aria-pressed', id === pickedGoal ? 'true' : 'false');
+      }
+      const panel = goalPanels.get(g.id);
+      const willOpen = openGoal !== g.id;
+      closeGoals(g.id);
+      setExpanded(panel, willOpen, row);
+      group.classList.toggle('is-open', willOpen);
+      openGoal = willOpen ? g.id : null;
+      row.querySelector('.gms-ob-chev')?.classList.toggle('is-up', willOpen);
+      updatePreview(true);
     }, 'gms-goal-row' + (pickedGoal === g.id ? ' is-picked' : ''));
+    row.setAttribute('aria-expanded', 'false');
+    row.setAttribute('aria-controls', panelId);
+    row.setAttribute('aria-pressed', pickedGoal === g.id ? 'true' : 'false');
     const txt = el('span', undefined, 'gms-goal-txt');
     txt.append(el('strong', g.label), el('small', g.sub));
-    row.append(el('span', g.emoji, 'gms-goal-ico'), txt);
+    const chev = el('span', undefined, 'gms-ob-chev');
+    chev.setAttribute('aria-hidden', 'true');
+    chev.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    row.append(el('span', g.emoji, 'gms-goal-ico'), txt, chev);
+    const panel = el('div', undefined, 'gms-ob-panel gms-ob-goal-panel');
+    panel.id = panelId;
+    panel.hidden = true;
+    const pv = GOAL_PREVIEWS[g.id];
+    if (pv) {
+      panel.append(el('p', pv.lead, 'gms-ob-lead'));
+      for (const [en, es] of pv.lines) panel.append(phraseLine(en, es, onSpeak));
+    }
+    group.append(row, panel);
     goalButtons.set(g.id, row);
-    goalList.append(row);
+    goalPanels.set(g.id, panel);
+    goalList.append(group);
   }
 
-  const oficioTitle = el('p', '¿En qué trabajas? (adaptamos frases y tu simulador)', 'gms-section-label');
+  const oficioTitle = el('p', '¿En qué trabajas? (adaptamos frases y tu simulador)', 'gms-section-label gms-ob-in');
   const oficioWrap = el('div', undefined, 'gms-oficio-pills');
+  oficioWrap.setAttribute('role', 'group');
+  oficioWrap.setAttribute('aria-label', 'Oficios');
   const oficioButtons = new Map();
+  const oficioPanel = el('div', undefined, 'gms-ob-panel gms-ob-oficio-panel gms-ob-in');
+  oficioPanel.id = 'gms-ob-oficio-panel';
+  oficioPanel.hidden = true;
+  let openOficio = null;
+  const fillOficioPanel = (id) => {
+    const o = oficioById(id);
+    oficioPanel.replaceChildren(el('p', 'Frases de ' + (o?.label || 'tu trabajo') + ':', 'gms-ob-lead'));
+    for (const [en, es] of oficioPreviewPhrases(id)) oficioPanel.append(phraseLine(en, es, onSpeak));
+  };
   for (const o of OFICIOS) {
     const pill = btn(undefined, () => {
+      haptic(10);
       pickedOficio = o.id;
-      for (const [id, b] of oficioButtons) b.classList.toggle('is-picked', id === pickedOficio);
-      updatePreview();
-    }, 'gms-oficio-pill' + (pickedOficio === o.id ? ' is-picked' : ''));
+      for (const [id, b] of oficioButtons) {
+        b.classList.toggle('is-picked', id === pickedOficio);
+        b.setAttribute('aria-pressed', id === pickedOficio ? 'true' : 'false');
+      }
+      const ico = pill.querySelector('.gms-pill-ico');
+      if (ico && !reducedMotion() && ico.animate) {
+        ico.animate(
+          [{ transform: 'translateY(0) rotate(0) scale(1)' }, { transform: 'translateY(-9px) rotate(-18deg) scale(1.25)', offset: .45 }, { transform: 'translateY(0) rotate(0) scale(1)' }],
+          { duration: 480, easing: 'cubic-bezier(.3,.8,.3,1.2)' }
+        );
+      }
+      const willOpen = openOficio !== o.id;
+      if (willOpen) {
+        fillOficioPanel(o.id);
+        if (oficioPanel.hidden) setExpanded(oficioPanel, true, null);
+        else if (!reducedMotion() && oficioPanel.animate) {
+          oficioPanel.animate([{ opacity: .2, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 260, easing: 'ease-out' });
+        }
+      } else {
+        setExpanded(oficioPanel, false, null);
+      }
+      openOficio = willOpen ? o.id : null;
+      for (const [id, b] of oficioButtons) b.setAttribute('aria-expanded', id === openOficio ? 'true' : 'false');
+      updatePreview(true);
+    }, 'gms-oficio-pill gms-ob-chip' + (pickedOficio === o.id ? ' is-picked' : ''));
+    pill.setAttribute('aria-pressed', pickedOficio === o.id ? 'true' : 'false');
+    pill.setAttribute('aria-expanded', 'false');
+    pill.setAttribute('aria-controls', 'gms-ob-oficio-panel');
     pill.append(el('span', o.emoji, 'gms-pill-ico'), el('span', o.label));
     oficioButtons.set(o.id, pill);
     oficioWrap.append(pill);
@@ -187,8 +398,10 @@ export function openSignificadoOnboarding(page, storage, onSaved, { canClose = f
 
   updatePreview();
 
-  const actions = el('div', undefined, 'gms-onboard-actions');
+  const actions = el('div', undefined, 'gms-onboard-actions gms-ob-in');
   const confirm = btn('Guardar mi meta de 30 días', () => {
+    haptic(14);
+    clearTimeout(typeTimer);
     const saved = writeMeta(storage, { goalId: pickedGoal, oficioId: pickedOficio, targetDateIso: targetIso });
     sheet.remove();
     onSaved?.(saved);
@@ -196,18 +409,34 @@ export function openSignificadoOnboarding(page, storage, onSaved, { canClose = f
   actions.append(confirm);
 
   if (canClose) {
-    actions.append(btn('Cerrar', () => sheet.remove(), 'gms-link-btn'));
+    actions.append(btn('Cerrar', () => { clearTimeout(typeTimer); sheet.remove(); }, 'gms-link-btn'));
   } else {
     actions.append(btn('Elegir después', () => {
+      clearTimeout(typeTimer);
       const saved = writeMeta(storage, { goalId: 'ganar_mas', oficioId: readOficio(storage) || 'otro', targetDateIso: targetIso });
       sheet.remove();
       onSaved?.(saved);
     }, 'gms-link-btn'));
   }
 
-  inner.append(head, goalList, oficioTitle, oficioWrap, preview, actions);
+  inner.append(head, goalList, oficioTitle, oficioWrap, oficioPanel, preview, actions);
   sheet.append(inner);
   page.append(sheet);
+
+  if (!reducedMotion() && typeof head.animate === 'function') {
+    const spring = 'cubic-bezier(.2,.9,.3,1.28)';
+    head.animate([{ opacity: 0, transform: 'translateY(-14px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: spring, fill: 'backwards' });
+    [...goalList.children].forEach((g, i) => {
+      g.animate([{ opacity: 0, transform: 'translateY(22px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: 140 + i * 75, easing: spring, fill: 'backwards' });
+    });
+    const base = 140 + goalList.children.length * 75;
+    oficioTitle.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: base, easing: 'ease-out', fill: 'backwards' });
+    [...oficioWrap.children].forEach((c, i) => {
+      c.animate([{ opacity: 0, transform: 'translateY(12px) scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: base + 60 + i * 45, easing: spring, fill: 'backwards' });
+    });
+    preview.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: base + 380, fill: 'backwards' });
+    actions.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: base + 420, easing: spring, fill: 'backwards' });
+  }
 }
 
 /**
