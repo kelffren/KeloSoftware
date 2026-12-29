@@ -35,7 +35,7 @@ import { storyForDay } from './ganar-mas-historia.mjs';
 import { renderWordFeedback, recordPronunciation, speakSlow } from './ganar-mas-pronuncia.mjs';
 import { renderReminderControl, scheduleLocalReminder } from './ganar-mas-recordatorio.mjs';
 import { renderClosingRetention, activeXpBoost, computeStreakStatus } from './ganar-mas-retencion.mjs?v=habito-1';
-import { renderRoutineAnchor, readHabit, recordSpokenPhrase } from './ganar-mas-habito.mjs?v=habito-1';
+import { renderRoutineAnchor, readHabit, recordSpokenPhrase } from './ganar-mas-habito.mjs?v=habito-3';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {

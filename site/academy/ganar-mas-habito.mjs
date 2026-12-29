@@ -75,11 +75,57 @@ export function phraseStrength(memoryEntry, now = Date.now()) {
   return { pct: 40, label: 'Refrescar hoy', tone: 'due' };
 }
 
+const FALLBACK_PHRASES = {
+  'My name is {name}.': 'Nice to meet you.',
+  'Me llamo {name}.': 'Mucho gusto.',
+  'Hello! My name is {name}.': 'Hello! Nice to meet you.',
+  '¡Hola! Me llamo {name}.': '¡Hola! Mucho gusto.',
+  'Hello, this is {name}.': 'Hello, good morning.',
+  'Hola, soy {name}.': 'Hola, buenos días.',
+  'Hello, this is {name} speaking.': 'Hello, how can I help you?',
+  'Hola, habla {name}.': 'Hola, ¿cómo puedo ayudarle?',
+  'I am from {country}.': 'I am new here.',
+  'Soy de {countryEs}.': 'Acabo de llegar.',
+  'I am from {country}. Now I work in New York.': 'I am new here. Now I work in New York.',
+  'Soy de {countryEs}. Ahora trabajo en Nueva York.': 'Acabo de llegar. Ahora trabajo en Nueva York.',
+};
+
+/** Sustituye los datos reales del alumno; si faltan, usa una frase natural sin variables. */
+export function habitPhrase(text, profile, lang = 'en') {
+  const s = String(text ?? '');
+  const clean = v => typeof v === 'string' ? v.replace(/[{}]/g, '').trim() : '';
+  const values = { name: clean(profile?.name), country: clean(profile?.country), countryEs: clean(profile?.countryEs) };
+  const tokens = [...s.matchAll(/\{([^{}]*)\}/g)].map(m => m[1]);
+  if (tokens.some(k => !Object.hasOwn(values, k) || !values[k]) || /[{}]/.test(s.replace(/\{[^{}]*\}/g, ''))) {
+    if (Object.hasOwn(FALLBACK_PHRASES, s)) return FALLBACK_PHRASES[s];
+    return lang === 'es' ? 'Mucho gusto.' : 'Nice to meet you.';
+  }
+  return s.replace(/\{([^{}]*)\}/g, (_, k) => values[k]);
+}
+
+// Conserva la práctica que se guardó con la frase original antes de este arreglo.
+function previousPhraseMemory(storage, item) {
+  const st = readHabit(storage);
+  const keys = [...new Set([item.en, item.rawEn])].filter(k => k && Object.hasOwn(st.phraseMemory, k));
+  return { st, keys };
+}
+
+function phraseMemoryFor(storage, item) {
+  const { st, keys } = previousPhraseMemory(storage, item);
+  const entries = keys.map(k => st.phraseMemory[k]).filter(Boolean);
+  if (!entries.length) return null;
+  if (entries.length === 1) return entries[0];
+  return {
+    reps: entries.reduce((n, e) => n + (e.reps || 0), 0),
+    lastAt: Math.max(...entries.map(e => e.lastAt || 0)),
+  };
+}
+
 /**
  * Mejora #1 · Sesión Express de 60 segundos («Solo tengo 60 segundos · 1 frase ahora»).
  * Diseño abierto sin tarjetas; relieve 3D solo en botones tocables.
  */
-export function renderExpress60s({ storage, dayObj, distractors = [], onSpeak, onComplete }) {
+export function renderExpress60s({ storage, dayObj, distractors = [], profile = null, onSpeak, onComplete }) {
   const wrap = document.createElement('section');
   wrap.className = 'gmh-express';
   wrap.setAttribute('aria-label', 'Sesión rápida de 60 segundos');
@@ -108,7 +154,8 @@ export function renderExpress60s({ storage, dayObj, distractors = [], onSpeak, o
   body.hidden = true;
 
   const phrase = dayObj?.phrases?.[0] || ['Hello! How can I help you today?', '¡Hola! ¿Cómo puedo ayudarle hoy?'];
-  const [en, es] = phrase;
+  const en = habitPhrase(phrase[0], profile, 'en');
+  const es = habitPhrase(phrase[1], profile, 'es');
 
   const head = document.createElement('div');
   head.className = 'gmh-express-head';
@@ -143,8 +190,12 @@ export function renderExpress60s({ storage, dayObj, distractors = [], onSpeak, o
   fb.className = 'gmh-express-fb';
   fb.setAttribute('role', 'status');
 
-  const pool = [es, ...distractors.filter(x => x && x !== es).slice(0, 2)];
-  while (pool.length < 3) pool.push(pool.length === 1 ? '¿Cuánto cuesta esto?' : 'Necesito ayuda con mi turno.');
+  const safeDistractors = distractors.filter(Boolean).map(x => habitPhrase(x, profile, 'es'));
+  const pool = [es, ...[...new Set(safeDistractors.filter(x => x !== es))].slice(0, 2)];
+  for (const extra of ['¿Cuánto cuesta esto?', 'Necesito ayuda con mi turno.', 'Hasta mañana.']) {
+    if (pool.length >= 3) break;
+    if (!pool.includes(extra)) pool.push(extra);
+  }
   // Orden determinista por día para evitar saltos pero no siempre en posición 0
   const rot = (dayObj?.n || 1) % 3;
   const ordered = pool.map((_, i) => pool[(i + rot) % pool.length]);
@@ -191,7 +242,7 @@ export function renderExpress60s({ storage, dayObj, distractors = [], onSpeak, o
 /**
  * Mejoras #21, #22 y #23 · Banco de frases listas para usar hoy (shadowing 1-toque) + Medidor de fuerza de memoria.
  */
-export function renderPhraseBank({ storage, days = [], doneDayNums = [], curDay = 1, onSpeak, onPractice }) {
+export function renderPhraseBank({ storage, days = [], doneDayNums = [], curDay = 1, profile = null, onSpeak, onPractice }) {
   const sec = document.createElement('section');
   sec.className = 'gmh-bank';
   sec.setAttribute('aria-label', 'Frases listas para usar hoy');
@@ -208,7 +259,7 @@ export function renderPhraseBank({ storage, days = [], doneDayNums = [], curDay 
     if (!dObj?.phrases?.length) continue;
     const take = doneDayNums.length ? dObj.phrases.slice(0, 1) : dObj.phrases.slice(0, 3);
     for (const [en, es] of take) {
-      items.push({ day: dn, en, es });
+      items.push({ day: dn, rawEn: en, en: habitPhrase(en, profile, 'en'), es: habitPhrase(es, profile, 'es') });
     }
   }
 
@@ -246,7 +297,7 @@ export function renderPhraseBank({ storage, days = [], doneDayNums = [], curDay 
 
     const memEl = document.createElement('span');
     const paintMem = () => {
-      const entry = readHabit(storage).phraseMemory[item.en];
+      const entry = phraseMemoryFor(storage, item);
       const str = phraseStrength(entry);
       memEl.className = 'gmh-mem gmh-mem--' + str.tone;
       memEl.textContent = str.label + (entry?.reps ? ' · ×' + entry.reps : '');
@@ -275,6 +326,15 @@ export function renderPhraseBank({ storage, days = [], doneDayNums = [], curDay 
     bSay.className = 'gmh-say-btn';
     bSay.textContent = 'La dije';
     bSay.onclick = () => {
+      if (item.rawEn !== item.en) {
+        const previous = phraseMemoryFor(storage, item);
+        if (previous) {
+          const { st, keys } = previousPhraseMemory(storage, item);
+          for (const k of keys) delete st.phraseMemory[k];
+          st.phraseMemory[item.en] = previous;
+          writeHabit(storage, st);
+        }
+      }
       recordSpokenPhrase(storage, item.en);
       paintMem();
       paintSpoken();

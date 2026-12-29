@@ -13,7 +13,7 @@ import {sfx, wireCourseButtons, setEffects, courseVoice, stopCourseVoice, prepar
 import {OFICIOS,readOficio,writeOficio,oficioById} from './ganar-mas-oficios.mjs';
 import {renderReminderControl,scheduleLocalReminder} from './ganar-mas-recordatorio.mjs';
 import {renderHomeRetentionStrip} from './ganar-mas-retencion.mjs?v=habito-1';
-import {renderExpress60s,renderPhraseBank} from './ganar-mas-habito.mjs?v=habito-1';
+import {renderExpress60s,renderPhraseBank} from './ganar-mas-habito.mjs?v=habito-3';
 import {renderNewYorkMap} from './ganar-mas-cine-w1.mjs?v=cine-w1-2';
 export {leaveCourseAudio};
 
@@ -157,6 +157,7 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   hero.append(heroText);page.append(hero);
   page.append(renderHomeRetentionStrip(storage,readActivity(storage),{cur,onStartToday:()=>onOpenDay?.(day,resumeStep?'resume':'day')}));
   let refreshPhrase;
+  const refreshHabits=[];
   if(cur<=30){
     const ep=el('section',undefined,'gme-episode');ep.setAttribute('aria-label','Tu conversación de hoy');
     const epImg=el('img');epImg.src='./assets/ganar-mas-espacio/thumb-dia-'+day+'.webp';epImg.alt='Escena de tu episodio de hoy, día '+day+' del curso'; /* ciclo 27: miniatura propia del día, la misma del mapa (armonía) */
@@ -175,10 +176,11 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
     start.append(el('span',resumeStep?'Continuar · Paso '+(resumeStep+1)+' de 10':'Empezar lección'));
     ep.append(epImg,epText,start);page.append(ep);
     const distractors=DAYS.filter(x=>x.n!==day&&x.phrases?.[0]?.[1]).slice(0,4).map(x=>x.phrases[0][1]);
-    page.append(renderExpress60s({
+    const makeExpress=profile=>renderExpress60s({
       storage,
       dayObj:dayCur,
       distractors,
+      profile,
       onSpeak:(txt,rate)=>{courseVoice(txt,{rate});},
       onComplete:({firstToday})=>{
         sfx('finish');
@@ -187,7 +189,9 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
           const pNow=readPlan(storage);pNow.xp=(pNow.xp||0)+10;writePlan(storage,pNow);
         }
       },
-    }));
+    });
+    let expressEl=makeExpress(readPlan(storage).profile);page.append(expressEl);
+    refreshHabits.push(profile=>{const nextEl=makeExpress(profile);expressEl.replaceWith(nextEl);expressEl=nextEl;});
     const phrase=day===1?['How can I help you today?','¿En qué puedo ayudarle hoy?']:dayCur.phrases[0];
     const ph=el('section',undefined,'gme-phrase');ph.setAttribute('aria-label','Frase del día');
     const english=el('p',undefined,'gme-phrase-en');english.lang='en';
@@ -201,6 +205,8 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
       speak.setAttribute('aria-label','Escuchar la frase del día en inglés: '+english.textContent);
     };
     refreshPhrase(readPlan(storage).profile);
+    const updateDailyPhrase=refreshPhrase;
+    refreshPhrase=profile=>{updateDailyPhrase(profile);refreshHabits.forEach(fn=>fn(profile));};
     const reveal=btn('Ver traducción',()=>{
       translation.hidden=!translation.hidden;
       reveal.textContent=translation.hidden?'Ver traducción':'Ocultar traducción';
@@ -230,14 +236,17 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   const mic=btn(undefined,()=>onOpenDay?.(day,'day'),'gme-mic');mic.setAttribute('aria-label',cur>30?'Hablar en voz alta: repasar tu conversación final del Día 30':'Hablar en voz alta: entrar a la lección de hoy'); /* ciclo 38: al terminar el curso el micrófono no muere, repasa el Día 30 hablando */mic.innerHTML=GME_SVG.mic;row.append(mic);
   ruta.append(rHead,row,lockNote);page.append(ruta);
   const planNow=readPlan(storage);const doneDayNums=DAYS.filter(x=>planNow.days?.[x.n]?.done).map(x=>x.n);
-  page.append(renderPhraseBank({
+  const makeBank=profile=>renderPhraseBank({
     storage,
     days:DAYS,
     doneDayNums,
     curDay:day,
+    profile,
     onSpeak:(txt,rate)=>{courseVoice(txt,{rate});},
     onPractice:()=>{sfx('shadow');},
-  }));
+  });
+  let bankEl=makeBank(planNow.profile);page.append(bankEl);
+  refreshHabits.push(profile=>{const nextEl=makeBank(profile);bankEl.replaceWith(nextEl);bankEl=nextEl;});
   page.append(renderReminderControl(storage,{compact:true}));
   const onHome=()=>{sfx('tab');document.querySelector('#scroll')?.scrollTo(0,0)};
   page.append(gmeTabbar({map:false,onHome,onRoute:onShowMap,openMenu,due:due.length}));
