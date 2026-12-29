@@ -507,7 +507,7 @@ body:has(.gm30-player.gm-open-scene) #scroll{background:var(--kelo-game-card,#ff
  grid-column:1 / -1;grid-row:2;margin:0;padding:0;
  color:var(--kelo-game-text);-webkit-text-fill-color:var(--kelo-game-text);
  font-size:14px;line-height:1.35;font-weight:500;text-shadow:none;
- display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
+ display:block;overflow:visible;overflow-wrap:anywhere;
 }
 #content .gm30-player.gm-open-scene .gm-mentor-bubble *{
  color:var(--kelo-game-text);-webkit-text-fill-color:var(--kelo-game-text);
@@ -714,3 +714,212 @@ body:has(.gm30-player.gm-open-scene) #scroll{
 @media(max-height:800px){
  #content .gm30-player.gm-open-scene .gm-mentor-bubble{font-size:13.5px;line-height:1.3}
 }
+
+
+/* ============================================================================
+ * MEJORAS PREMIUM · ESTILO ABIERTO SIN TARJETAS (Oficio, Historia, Role-play,
+ * Pronunciación palabra por palabra y Recordatorio diario gratuito)
+ * ============================================================================ */
+
+/* ——— 1. Personalización por oficio (portada + onboarding único) ——— */
+.gm-oficio-bar{
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;
+ font-size:13px;color:var(--kelo-game-dim,#526074);
+}
+.gm-oficio-text strong{color:var(--kelo-game-ink,#142033);font-weight:700}
+.gm-oficio-change{
+ min-height:44px;padding:0 14px;border-radius:999px;cursor:pointer;
+ border:1.5px solid var(--kelo-game-edge,#c7d3e3);background:#fff;
+ color:var(--kelo-game-blue,#1b62d8);font-size:13px;font-weight:700;
+ box-shadow:0 3px 0 var(--kelo-game-edge,#c7d3e3);
+ transition:transform .12s ease,box-shadow .12s ease;
+}
+.gm-oficio-change:active{transform:translateY(2px);box-shadow:0 1px 0 var(--kelo-game-edge,#c7d3e3)}
+
+.gm-oficio-sheet{
+ position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;
+ padding:16px;background:rgba(16,26,43,.52);backdrop-filter:blur(4px);
+}
+.gm-oficio-inner{
+ width:min(460px,100%);max-height:90dvh;overflow-y:auto;
+ padding:22px 18px 20px;border-radius:24px;background:var(--kelo-game-bg,#f6f9fe);
+ color:var(--kelo-game-ink,#142033);box-shadow:0 20px 50px rgba(10,20,40,.28);
+}
+.gm-oficio-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.gm-oficio-av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:0 0 52px;border:2px solid var(--kelo-game-blue,#1b62d8)}
+.gm-oficio-kicker{margin:0;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--kelo-game-blue,#1b62d8)}
+.gm-oficio-title{margin:2px 0 4px;font-size:22px;line-height:1.2;font-weight:800}
+.gm-oficio-sub{margin:0;font-size:13.5px;line-height:1.4;color:var(--kelo-game-dim,#526074)}
+.gm-oficio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.gm-oficio-opt{
+ display:flex;align-items:center;gap:9px;min-height:48px;padding:10px 12px;
+ border-radius:16px;border:1.5px solid var(--kelo-game-edge,#c7d3e3);background:#fff;
+ color:var(--kelo-game-ink,#142033);font-size:14px;font-weight:700;text-align:left;cursor:pointer;
+ box-shadow:0 4px 0 var(--kelo-game-edge,#c7d3e3);
+ transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease;
+}
+.gm-oficio-opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--kelo-game-edge,#c7d3e3)}
+.gm-oficio-opt.is-picked{
+ border-color:var(--kelo-game-blue,#1b62d8);background:#edf4ff;
+ box-shadow:0 4px 0 #1b62d8;
+}
+.gm-oficio-emoji{font-size:18px;line-height:1;flex:0 0 auto}
+.gm-oficio-label{line-height:1.2}
+.gm-oficio-skip{
+ display:block;width:100%;min-height:44px;margin-top:6px;padding:8px 12px;
+ border:0;background:transparent;color:var(--kelo-game-dim,#526074);
+ font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;
+}
+
+/* Frase extra del oficio en Escuchar (abierta, sin caja) */
+.gm-oficio-extra{
+ margin:14px 0 6px;padding:12px 0 12px 14px;
+ border-left:3.5px solid var(--kelo-game-gold,#d99a1e);
+ display:grid;gap:4px;
+}
+.gm-oficio-extra-kicker{font-size:12px;font-weight:800;letter-spacing:.03em;color:#99650b}
+.gm-oficio-extra-en{font-size:17px;line-height:1.3;color:var(--kelo-game-ink,#142033)}
+.gm-oficio-extra-es{font-size:13.5px;color:var(--kelo-game-dim,#526074)}
+.gm-oficio-extra-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+
+/* ——— 2. Historia continua (recap + hito especial) ——— */
+.gm-story-milestone{
+ display:inline-flex;align-items:center;gap:6px;align-self:start;
+ padding:4px 11px;border-radius:999px;margin:2px 0 4px;
+ background:rgba(217,154,30,.16);color:#8a5806;
+ font-size:12px;font-weight:800;letter-spacing:.02em;
+}
+.gm-story-recap{
+ margin:0 0 4px;padding:0;font-size:13.5px;line-height:1.42;
+ color:var(--kelo-game-dim,#46566c);
+}
+.gm-story-recap strong{color:var(--kelo-game-ink,#142033);font-weight:700}
+
+/* ——— 3. Pronunciación palabra por palabra ——— */
+.gm-pron-feedback{
+ margin:12px 0 4px;padding:10px 0 4px;
+ border-top:1px solid rgba(20,32,51,.1);
+ display:grid;gap:10px;
+}
+.gm-pron-label{margin:0;font-size:12.5px;font-weight:700;color:var(--kelo-game-dim,#526074)}
+.gm-pron-words{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gm-pron-word{
+ display:inline-flex;align-items:center;padding:5px 10px;border-radius:10px;
+ font-size:15px;font-weight:750;line-height:1.2;
+}
+.gm-pron-word.is-ok{background:#e1f7ea;color:#0f6c3a;border:1.5px solid #8bd9ad}
+.gm-pron-word.is-miss{background:#fde9e6;color:#b43d2c;border:1.5px solid #f2a99e}
+.gm-pron-actions{display:flex;flex-wrap:wrap;gap:8px}
+.gm-pron-btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ min-height:44px;padding:0 14px;border-radius:14px;cursor:pointer;
+ border:1.5px solid var(--kelo-game-edge,#c7d3e3);background:#fff;
+ color:var(--kelo-game-ink,#142033);font-size:13.5px;font-weight:700;
+ box-shadow:0 3px 0 var(--kelo-game-edge,#c7d3e3);
+ transition:transform .12s ease,box-shadow .12s ease;
+}
+.gm-pron-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--kelo-game-edge,#c7d3e3)}
+.gm-pron-btn.is-retry{border-color:var(--kelo-game-blue,#1b62d8);color:var(--kelo-game-blue,#1b62d8);box-shadow:0 3px 0 #b8d0f7}
+
+/* ——— 4. Conversación final hablada (Role-play abierto) ——— */
+.gm-roleplay-card{
+ display:grid;gap:10px;padding-bottom:124px;
+}
+#content .gm30-player .gm-roleplay-card .gm30-title{
+ color:var(--kelo-game-ink,#142033) !important;margin:0;font-size:22px;line-height:1.2;
+}
+#content .gm30-player .gm-roleplay-card .gm30-kicker{
+ color:var(--kelo-game-dim,#526074) !important;margin:0;
+}
+.gm-roleplay-card-unused{
+ border:0 !important;background:transparent !important;box-shadow:none !important;
+}
+.gm-rp-dots{display:flex;gap:6px;align-items:center}
+.gm-rp-dots span{height:6px;flex:1;border-radius:999px;background:#dbe4f0}
+.gm-rp-dots span.is-done{background:#18a957}
+.gm-rp-dots span.is-now{background:var(--kelo-game-blue,#1b62d8)}
+.gm-rp-tag{
+ display:inline-flex;align-self:start;padding:4px 10px;border-radius:999px;
+ background:#edf4ff;color:var(--kelo-game-blue,#1b62d8);font-size:12px;font-weight:800;
+}
+.gm-rp-actor{display:flex;align-items:flex-start;gap:12px}
+.gm-rp-avatar{
+ width:54px;height:54px;border-radius:50%;overflow:hidden;flex:0 0 54px;
+ display:grid;place-items:center;background:#e4ecf7;color:#1b62d8;
+ font-size:20px;font-weight:800;border:2px solid #fff;box-shadow:0 3px 10px rgba(20,32,51,.12);
+}
+.gm-rp-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.gm-rp-bubble{
+ flex:1;min-width:0;padding:12px 14px;border-radius:18px 18px 18px 6px;
+ background:#fff;border:1.5px solid #dbe4f0;display:grid;gap:4px;
+}
+.gm-rp-who{font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--kelo-game-blue,#1b62d8);text-transform:uppercase}
+.gm-rp-en{margin:0;font-size:17px;font-weight:750;line-height:1.3;color:var(--kelo-game-ink,#142033)}
+.gm-rp-es{margin:0;font-size:13.5px;color:var(--kelo-game-dim,#526074)}
+.gm-rp-audio{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.gm-rp-goal{display:grid;gap:4px;padding:6px 0}
+.gm-rp-goal-kicker{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--kelo-game-dim,#526074)}
+.gm-rp-target{font-size:20px;line-height:1.25;color:var(--kelo-game-ink,#142033)}
+.gm-rp-target-es{margin:0 0 6px;font-size:14px;color:var(--kelo-game-dim,#526074)}
+.gm-rp-fb{display:grid;gap:8px}
+.gm-rp-ok{margin:0;font-size:14px;font-weight:700;color:#0f6c3a}
+.gm-rp-retry{margin:0;font-size:13.5px;font-weight:600;color:#9d421f}
+.gm-rp-fallback{display:grid;gap:10px}
+.gm-rp-fallback-note{margin:0;font-size:13px;line-height:1.4;color:var(--kelo-game-dim,#526074)}
+.gm-rp-opts{display:grid;gap:10px}
+.gm-rp-alt-link{
+ justify-self:start;min-height:44px;padding:0 4px;border:0;background:transparent;
+ color:var(--kelo-game-dim,#526074);font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer;
+}
+.gm-rp-mic.is-listening{background:#d93829 !important;box-shadow:0 4px 0 #962218 !important}
+
+/* ——— 5. Recordatorio diario gratuito ——— */
+.gm-reminder{
+ margin:18px 0 8px;padding:14px 0 10px;
+ border-top:1px solid rgba(20,32,51,.12);
+ display:grid;gap:10px;
+}
+.gm-reminder.is-compact{margin:16px 0 24px}
+.gm-reminder-head strong{display:block;font-size:15px;font-weight:800;color:var(--kelo-game-ink,#142033)}
+.gm-reminder-sub{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--kelo-game-dim,#526074)}
+.gm-reminder-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.gm-reminder-time-label{
+ display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;
+ color:var(--kelo-game-ink,#142033);
+}
+.gm-reminder-time{
+ min-height:44px;padding:0 10px;border-radius:12px;
+ border:1.5px solid var(--kelo-game-edge,#c7d3e3);background:#fff;
+ color:var(--kelo-game-ink,#142033);font-size:14px;font-weight:700;
+}
+.gm-reminder-btn{
+ min-height:44px;padding:0 14px;border-radius:14px;cursor:pointer;
+ border:1.5px solid var(--kelo-game-edge,#c7d3e3);background:#fff;
+ color:var(--kelo-game-ink,#142033);font-size:13.5px;font-weight:700;
+ box-shadow:0 3px 0 var(--kelo-game-edge,#c7d3e3);
+ transition:transform .12s ease,box-shadow .12s ease;
+}
+.gm-reminder-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--kelo-game-edge,#c7d3e3)}
+.gm-reminder-btn.is-primary{
+ border-color:#1553b8;background:var(--kelo-game-blue,#1b62d8);color:#fff;
+ box-shadow:0 4px 0 #124396;
+}
+.gm-reminder-btn.is-primary:active{transform:translateY(3px);box-shadow:0 1px 0 #124396}
+.gm-reminder-status{margin:0;font-size:12.5px;line-height:1.4;color:#0f6c3a;font-weight:600}
+
+@media (max-width:420px){
+ .gm-oficio-grid{grid-template-columns:1fr}
+}
+
+@media (prefers-reduced-motion:reduce){
+ .gm-oficio-change,.gm-oficio-opt,.gm-pron-btn,.gm-reminder-btn{transition:none !important}
+}
+
+#content .gm30-player .gm30-cliff{
+ padding:12px 0 12px 14px;border:0;border-left:3.5px solid var(--kelo-game-blue,#1b62d8);
+ border-radius:0;background:transparent;box-shadow:none;margin:12px 0 4px;
+}
+#content .gm30-player .gm30-cliff .gm30-mini{color:var(--kelo-game-blue,#1b62d8);font-weight:800}
+#content .gm30-player .gm30-cliff p{color:var(--kelo-game-ink,#142033);font-size:15px;line-height:1.45;font-weight:650}
+
+#content .gm30-player[data-step="10"] .gm30-card{padding-bottom:210px}

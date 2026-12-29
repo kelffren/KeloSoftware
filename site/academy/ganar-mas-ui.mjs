@@ -10,6 +10,8 @@ import {COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCours
 import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeDay,personalizeText,routeStreak,readActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-2';
 import {sfx, wireCourseButtons, setEffects, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=madera7';
+import {OFICIOS,readOficio,writeOficio,oficioById} from './ganar-mas-oficios.mjs';
+import {renderReminderControl,scheduleLocalReminder} from './ganar-mas-recordatorio.mjs';
 export {leaveCourseAudio};
 
 
@@ -67,7 +69,7 @@ function audioStatus(page){
 function savedStep(storage,day){
   try{
     const v=JSON.parse(storage.getItem('kelo-ganar-mas-resume-v1'));
-    return v?.day===day&&Number.isInteger(v.step)&&v.step>0&&v.step<9?v.step:0;
+    return v?.day===day&&Number.isInteger(v.step)&&v.step>0&&v.step<10?v.step:0;
   }catch{return 0}
 }
 function consumeUnlockDay(storage,plan){
@@ -79,6 +81,42 @@ function consumeUnlockDay(storage,plan){
     return Number.isInteger(n)&&n>=1&&n<=30&&plan?.days?.[n]?.done?n:0;
   }catch{return 0}
 }
+function openOficioSheet(page,storage,onPicked,{canClose=false}={}){
+  page.querySelector('.gm-oficio-sheet')?.remove();
+  const sheet=el('div',undefined,'gm-oficio-sheet');
+  sheet.setAttribute('role','dialog');
+  sheet.setAttribute('aria-modal','true');
+  sheet.setAttribute('aria-label','¿En qué trabajas?');
+  const inner=el('div',undefined,'gm-oficio-inner');
+  const head=el('div',undefined,'gm-oficio-head');
+  const av=el('img');av.src='./assets/ganar-mas-espacio/kelffren-avatar.webp';av.alt='Kelffren, tu mentor';av.className='gm-oficio-av';
+  const titleWrap=el('div');
+  titleWrap.append(el('p','PERSONALIZA TU CURSO','gm-oficio-kicker'),el('h2','¿En qué trabajas?','gm-oficio-title'),el('p','Adaptamos frases útiles y tu conversación final a tu trabajo real.','gm-oficio-sub'));
+  head.append(av,titleWrap);
+  const current=readOficio(storage);
+  const grid=el('div',undefined,'gm-oficio-grid');
+  for(const o of OFICIOS){
+    const b=btn(undefined,()=>{
+      writeOficio(storage,o.id);
+      sfx('tab');
+      sheet.remove();
+      onPicked?.(o);
+    },'gm-oficio-opt'+(current===o.id?' is-picked':''));
+    b.append(el('span',o.emoji,'gm-oficio-emoji'),el('span',o.label,'gm-oficio-label'));
+    grid.append(b);
+  }
+  inner.append(head,grid);
+  if(canClose){
+    const close=btn('Cerrar',()=>sheet.remove(),'gm-oficio-skip');
+    inner.append(close);
+  } else {
+    const skip=btn('Elegir después (usar inglés general)',()=>{writeOficio(storage,'otro');sheet.remove();onPicked?.(oficioById('otro'));},'gm-oficio-skip');
+    inner.append(skip);
+  }
+  sheet.append(inner);
+  page.append(sheet);
+}
+
 function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resumeStep,unlockDay=0}){
   warmEffects();
   audioStatus(page);
@@ -96,6 +134,23 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   const kicker=cur>30?'Curso completado':'Día '+day+' de 30 · '+GME_WEEKS[week-1][1];
   const h1=el('h1');h1.innerHTML='Inglés para<br>la vida real';
   heroText.append(el('p',kicker,'gme-eyebrow'),h1,el('p',streak>0?streak+(streak===1?' día seguido':' días seguidos'):'Semana '+week+' · '+GME_WEEKS[week-1][0]));
+  scheduleLocalReminder(storage);
+  const oficioBar=el('div',undefined,'gm-oficio-bar');
+  const paintOficio=()=>{
+    oficioBar.replaceChildren();
+    const chosen=oficioById(readOficio(storage));
+    if(chosen){
+      const txt=el('span',undefined,'gm-oficio-text');
+      txt.append(document.createTextNode('Tu inglés para: '),el('strong',chosen.short));
+      const chg=btn('Cambiar',()=>openOficioSheet(page,storage,paintOficio,{canClose:true}),'gm-oficio-change');
+      oficioBar.append(txt,chg);
+    }else{
+      const pick=btn('Personalizar para tu trabajo',()=>openOficioSheet(page,storage,paintOficio,{canClose:false}),'gm-oficio-change');
+      oficioBar.append(pick);
+    }
+  };
+  paintOficio();
+  heroText.append(oficioBar);
   hero.append(heroText);page.append(hero);
   let refreshPhrase;
   if(cur<=30){
@@ -156,8 +211,12 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   }
   const mic=btn(undefined,()=>onOpenDay?.(day,'day'),'gme-mic');mic.setAttribute('aria-label',cur>30?'Hablar en voz alta: repasar tu conversación final del Día 30':'Hablar en voz alta: entrar a la lección de hoy'); /* ciclo 38: al terminar el curso el micrófono no muere, repasa el Día 30 hablando */mic.innerHTML=GME_SVG.mic;row.append(mic);
   ruta.append(rHead,row,lockNote);page.append(ruta);
+  page.append(renderReminderControl(storage,{compact:true}));
   const onHome=()=>{sfx('tab');document.querySelector('#scroll')?.scrollTo(0,0)};
   page.append(gmeTabbar({map:false,onHome,onRoute:onShowMap,openMenu,due:due.length}));
+  if(!readOficio(storage)){
+    openOficioSheet(page,storage,paintOficio,{canClose:false});
+  }
   top.id='gme-top';
   return refreshPhrase;
 }
