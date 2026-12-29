@@ -9,7 +9,7 @@ import { installCelebrationDebug } from './kelo-celebrate.mjs';
 import { el, button as btn } from './ui.mjs';
 import { DAYS, readActivity } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { UNIDADES, getDia, getUnidad, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=contenido-1';
-import { renderDayCoverScene } from './ganar-mas-ejercicios.mjs?v=ejercicios-7';
+import { renderDayCoverScene } from './ganar-mas-ejercicios.mjs?v=ejercicios-8';
 import { renderUnitHeader, renderNyNeighborhoodMap } from './ganar-mas-mapa-ny.mjs?v=mapa-3';
 import './ganar-mas-efectos.mjs?v=efectos-1';
 import { readOficio, oficioById } from './ganar-mas-oficios.mjs';

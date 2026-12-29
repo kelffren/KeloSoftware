@@ -873,6 +873,45 @@ export function mountMatchExercise(container, {
   container.append(scene);
 }
 
+function dialogueIsStudent(who) {
+  return /^t[uú]$/i.test(String(who || '').trim());
+}
+
+/** Construye los turnos siguiendo exactamente el orden del diálogo original. */
+export function buildDialogueTurns(rawDlg = [], characterName = 'Kelffren') {
+  const turns = [];
+  let pending = [];
+  rawDlg.forEach((line, index) => {
+    if (!dialogueIsStudent(line.quien)) {
+      pending.push({ ...line, index });
+      return;
+    }
+    const prompts = pending;
+    pending = [];
+    const reactions = [];
+    for (let j = index + 1; j < rawDlg.length && !dialogueIsStudent(rawDlg[j].quien); j++) {
+      reactions.push({ ...rawDlg[j], index: j });
+    }
+    const previous = prompts[prompts.length - 1] || null;
+    const next = reactions[0] || null;
+    let lastSpeaker = '';
+    for (let j = index - 1; j >= 0 && !lastSpeaker; j--) {
+      if (!dialogueIsStudent(rawDlg[j].quien)) lastSpeaker = rawDlg[j].quien;
+    }
+    turns.push({
+      index,
+      speaker: previous?.quien || lastSpeaker || next?.quien || characterName,
+      prompts,
+      promptEn: previous?.en || '',
+      promptEs: previous?.es || '',
+      correct: line,
+      reactions,
+      reaction: next,
+    });
+  });
+  return turns;
+}
+
 /**
  * PR 3b: Mini diálogo del día jugable eligiendo qué decir (2–3 respuestas + reacción del personaje).
  */
@@ -889,32 +928,8 @@ export function mountDialogueExercise(container, {
   const rawDlg = dayContent?.dialogo || [];
   if (!rawDlg.length) { onDone?.(); return; }
 
-  const isYou = (who) => /^t[uú]$/i.test(String(who || '').trim());
-
-  // Construir turnos jugables a partir del diálogo de KELO Valor.
-  const turns = [];
-  const isCharacterLine = (line) => line && !isYou(line.quien) &&
-    !/^narrador(a)?$|^narraci[oó]n$/i.test(String(line.quien || '').trim()) &&
-    String(line.en || '').trim();
-  const firstCharacterLine = rawDlg.find(isCharacterLine) || null;
-  let lastOther = null;
-  for (let i = 0; i < rawDlg.length; i++) {
-    const line = rawDlg[i];
-    if (!isYou(line.quien)) {
-      if (isCharacterLine(line)) lastOther = line;
-    } else {
-      const spoken = lastOther || firstCharacterLine;
-      const nextOther = isCharacterLine(rawDlg[i + 1]) ? rawDlg[i + 1] : null;
-      turns.push({
-        speaker: spoken?.quien || characterName,
-        promptEn: spoken?.en || '',
-        promptEs: spoken?.es || '',
-        correct: line,
-        // Si la primera frase del personaje ya se usó como apertura, no repetirla como respuesta.
-        reaction: !lastOther && nextOther === spoken ? null : nextOther,
-      });
-    }
-  }
+  const isYou = dialogueIsStudent;
+  const turns = buildDialogueTurns(rawDlg, characterName);
 
   const playable = turns.slice(0, 3);
   if (!playable.length) { onDone?.(); return; }
@@ -988,11 +1003,23 @@ export function mountDialogueExercise(container, {
       const bubbleHeader = el('div', undefined, 'gme-dlg-bubble-head');
       bubbleHeader.append(who, hearBtn);
       bubble.append(bubbleHeader, enEl, esEl);
-    } else if (contextText) {
-      // Sin líneas de personaje en los datos: no se inventa una frase.
-      bubble.hidden = true;
     }
-    actor.append(charView, bubble);
+    if (turn.promptEn) {
+      // Varias líneas consecutivas del personaje se muestran juntas, en su orden.
+      for (const earlier of turn.prompts.slice(0, -1)) {
+        const earlierEn = el('p', earlier.en, 'gme-bubble-en');
+        earlierEn.lang = 'en';
+        const earlierEs = el('p', earlier.es || '', 'gme-bubble-es');
+        earlierEs.lang = 'es';
+        bubble.querySelector('.gme-bubble-en').before(earlierEn, earlierEs);
+      }
+      actor.append(charView, bubble);
+    } else {
+      // El alumno abre o continúa hablando: el personaje está presente y no adelanta texto.
+      actor.classList.add('gme-actor-row--silent');
+      const nameTag = el('span', displaySpeaker, 'gme-bubble-who');
+      actor.append(charView, nameTag);
+    }
 
     const reactionWrap = el('div', undefined, 'gme-dlg-reaction');
     reactionWrap.hidden = true;
@@ -1008,10 +1035,15 @@ export function mountDialogueExercise(container, {
       const text = el('div', undefined, 'gme-dlg-reaction-text');
       text.append(el('span', reactionSpeaker + (response ? ' responde:' : ' reacciona:'), 'gme-dlg-reaction-who'));
       if (response?.en) {
-        text.append(
-          Object.assign(el('strong', response.en, 'gme-dlg-reaction-en'), { lang: 'en' }),
-          Object.assign(el('span', response.es || '', 'gme-dlg-reaction-es'), { lang: 'es' })
-        );
+        turn.reactions.forEach((line, n) => {
+          if (n > 0 && line.quien !== turn.reactions[n - 1].quien) {
+            text.append(el('span', line.quien + ' responde:', 'gme-dlg-reaction-who'));
+          }
+          text.append(
+            Object.assign(el('strong', line.en, 'gme-dlg-reaction-en'), { lang: 'en' }),
+            Object.assign(el('span', line.es || '', 'gme-dlg-reaction-es'), { lang: 'es' })
+          );
+        });
       } else {
         text.append(el('strong', correct ? '¡Muy bien dicho!' : 'Casi. Elige la respuesta que encaja mejor con la escena.', 'gme-dlg-reaction-en'));
       }
