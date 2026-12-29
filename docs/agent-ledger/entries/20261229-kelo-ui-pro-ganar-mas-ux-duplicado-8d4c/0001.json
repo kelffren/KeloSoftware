@@ -1,0 +1,26 @@
+{
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "task": "20261229-kelo-ui-pro-ganar-mas-ux-duplicado-8d4c",
+  "type": "START",
+  "branch": "agent/kelo-ui-pro/ganar-mas-ux-2",
+  "base": "3a0f0fbe581e8b23a311e9b6fb3b651431c710a9",
+  "summary": "Mostrar una sola vez el simulador semanal en la portada de escritorio de Ingles para Ganar Mas.",
+  "paths": [
+    "site/academy/ganar-mas-ux.css",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-ganar-mas-ux-duplicado-8d4c/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261229-kelo-ui-pro-ganar-mas-ux-5b2d/0003"
+  ],
+  "next": "Publicar y verificar en vivo.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-29T11:12:49.342Z",
+  "previous": null
+}
