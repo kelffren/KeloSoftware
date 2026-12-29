@@ -335,6 +335,42 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   proBtnAlt.hidden = true;
   proBar.append(proFb, proBtn, proBtnAlt);
   root.append(proBar);
+  let revealedFeedback = null;
+  const revealFeedbackOptions = () => {
+    if (disposed || proBar.hidden) return;
+    const active = proBar._fbEl;
+    if (!active || !active.isConnected) return;
+    const sc = root.closest('#scroll');
+    if (!sc) return;
+    const card = active.closest('.gm30-card') || body;
+    const visible = e => !e.hidden && e.getClientRects().length > 0;
+    const correct = [...card.querySelectorAll('.gm30-option.right,.gm-first-win-opt.is-win')].filter(visible).pop();
+    const group = correct?.closest('.gm30-options') || [...card.querySelectorAll('.gm30-options')].filter(visible)[0];
+    if (!group && !correct) return;
+    const sr = sc.getBoundingClientRect();
+    const head = root.querySelector('.gm-pro-head');
+    const top = Math.max(sr.top, head && visible(head) ? head.getBoundingClientRect().bottom : 0, 0) + 10;
+    const bottom = Math.min(proBar.getBoundingClientRect().top, sr.bottom || window.innerHeight, window.innerHeight) - 14;
+    let r = group ? group.getBoundingClientRect() : correct.getBoundingClientRect();
+    // Si todas las opciones caben, se muestran juntas; si no, tiene prioridad la correcta.
+    if (correct && r.height + 6 > bottom - top) r = correct.getBoundingClientRect();
+    if (r.bottom + 6 > bottom) sc.scrollTop += Math.ceil(r.bottom + 6 - bottom);
+    else if (r.top < top) sc.scrollTop -= Math.ceil(top - r.top);
+  };
+  const syncFeedbackLayout = (active, msg) => {
+    const h = active && msg ? proBar.offsetHeight : 0;
+    const pad = h ? (h + 24) + 'px' : '';
+    if (body.style.paddingBottom !== pad) body.style.paddingBottom = pad;
+    if (!active || !msg) { revealedFeedback = null; return; }
+    const prev = revealedFeedback;
+    if (prev && prev.el === active && prev.msg === msg && prev.h === h) return;
+    const state = { el: active, msg, h };
+    revealedFeedback = state;
+    requestAnimationFrame(() => { if (revealedFeedback === state) revealFeedbackOptions(); });
+    // Repetir al terminar la animación de entrada del panel y del impacto.
+    later(() => { if (revealedFeedback === state) revealFeedbackOptions(); }, 460);
+  };
+
   const extractFeedbackText = (fbEl) => {
     const parts = [];
     for (const node of fbEl.childNodes) {
@@ -347,7 +383,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         if (t) parts.push(t);
       }
     }
-    return parts.join(' ').trim();
+    return [...new Set(parts)].join(' ').trim();
   };
   const syncProBar = () => {
     if (disposed) return;
@@ -368,7 +404,12 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const activeFb = body.querySelector('.gm30-feedback:not([hidden])');
     const fbState = activeFb ? (activeFb.classList.contains('ok') ? 'ok' : activeFb.classList.contains('retry') ? 'retry' : '') : '';
     const fbMsg = activeFb && fbState ? extractFeedbackText(activeFb) : '';
-    if (proBar._fbEl && proBar._fbEl !== activeFb) proBar._fbEl.classList.remove('gm-pro-mirrored');
+    if (proBar._fbEl && proBar._fbEl !== activeFb) {
+      proBar._fbEl.classList.remove('gm-pro-mirrored');
+      for (const node of [...proBar._fbEl.childNodes]) {
+        if (node.nodeType === 1 && node.classList.contains('gm-pro-mirror-text')) node.replaceWith(...node.childNodes);
+      }
+    }
     proBar._fbEl = fbMsg ? activeFb : null;
     if (fbMsg) {
       activeFb.classList.add('gm-pro-mirrored');
@@ -400,6 +441,19 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const showBar = !!(target || fbMsg);
     proBar.hidden = !showBar;
     root.classList.toggle('has-pro-fb', !!fbMsg);
+    if (activeFb) {
+      // El panel inferior ya muestra este texto: envolver los nodos de texto originales permite ocultarlos con CSS.
+      for (const node of [...activeFb.childNodes]) {
+        if (fbMsg && node.nodeType === 3) {
+          const copy = el('span', undefined, 'gm-pro-mirror-text');
+          activeFb.insertBefore(copy, node);
+          copy.append(node);
+        } else if (!fbMsg && node.nodeType === 1 && node.classList.contains('gm-pro-mirror-text')) {
+          node.replaceWith(...node.childNodes);
+        }
+      }
+    }
+    syncFeedbackLayout(activeFb, fbMsg);
   };
   onKeyDown = (e) => {
     if (disposed || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1422,6 +1476,10 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           fb.append(humorEl());
           sfx('kelo.sfx.wrong'); cheer('fallo', contrast);
           b.disabled = true; b.classList.add('wrong');
+          for (const option of opts.children) {
+            if (option.textContent.replace(/\s+/g, ' ').trim() === target[1]) option.classList.add('right');
+          }
+          fb.append(cta(qi + 1 >= picks.length ? 'Entendido · seguir a hablar' : 'Entendido · siguiente', () => { done = true; activeQTimer?.stop(); stepSoft(qi + 1); }));
         }
       }, 'gm30-option');
       opts.append(b);

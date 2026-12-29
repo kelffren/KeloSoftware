@@ -108,11 +108,85 @@ test('integración cache-bust presion-1, reduced-motion y Yo sin tocar UI Pro', 
   const css = readFileSync('site/academy/ganar-mas-pro.css', 'utf8');
   const juego = readFileSync('site/academy/ganar-mas-juego.mjs', 'utf8');
   const player = readFileSync('site/academy/ganar-mas-player.mjs', 'utf8');
-  assert.ok(html.includes('ganar-mas-pro.css?v=presion-1'));
-  assert.ok(html.includes('app.mjs?v=presion-1'));
+  assert.match(html, /ganar-mas-pro\.css\?v=(presion-1|panel-1)/);
+  assert.match(html, /app\.mjs\?v=(presion-1|panel-1)/);
   assert.ok(app.includes('ganar-mas-ui.mjs?v=presion-1'));
-  assert.ok(app.includes('ganar-mas-player.mjs?v=presion-1'));
+  assert.match(app, /ganar-mas-player\.mjs\?v=(presion-1|panel-1)/);
   assert.ok(juego.includes('renderRelaxedToggle'));
   assert.ok(player.includes('.gmp-lightning'));
   assert.ok(css.includes('prefers-reduced-motion: reduce'));
+});
+
+test('corrección: el texto aparece una sola vez, dentro del panel fijo, y conserva los detalles originales', async () => {
+  const { default: vm } = await import('node:vm');
+  const player = readFileSync('site/academy/ganar-mas-player.mjs', 'utf8');
+  const css = readFileSync('site/academy/ganar-mas-pro.css', 'utf8');
+  const start = player.indexOf('  const extractFeedbackText =');
+  const end = player.indexOf('  onKeyDown = (e) => {');
+  assert.ok(start >= 0 && end > start, 'no se encontró la sincronización del panel');
+  assert.ok(css.includes('#content .gm30-player .gm30-feedback.gm-pro-mirrored > .gm-pro-mirror-text{display:none!important}'));
+
+  class N {
+    constructor(type, cls = '', text = '') {
+      this.nodeType = type; this.childNodes = []; this.parent = null; this.hidden = false;
+      this._text = text; this.dataset = {};
+      const set = new Set(cls.split(' ').filter(Boolean));
+      this.classes = set;
+      this.classList = { add: c => set.add(c), remove: c => set.delete(c), contains: c => set.has(c), toggle: (c, on) => on ? set.add(c) : set.delete(c) };
+    }
+    get textContent() { return this.nodeType === 3 ? this._text : this._text + this.childNodes.map(c => c.textContent).join(''); }
+    set textContent(v) { this.childNodes = []; this._text = this.nodeType === 3 ? v : ''; if (this.nodeType !== 3 && v) this.append(new N(3, '', String(v))); }
+    append(n) { if (n.parent) n.parent.childNodes.splice(n.parent.childNodes.indexOf(n), 1); n.parent = this; this.childNodes.push(n); }
+    insertBefore(n, ref) { n.parent = this; this.childNodes.splice(this.childNodes.indexOf(ref), 0, n); }
+    replaceWith(...ns) { const p = this.parent, i = p.childNodes.indexOf(this); ns.forEach(n => n.parent = p); p.childNodes.splice(i, 1, ...ns); this.parent = null; }
+    matches(sel) {
+      return sel.split(',').some(x => {
+        x = x.trim();
+        if (x === 'button') return this.classes.has('button');
+        if (x === 'details') return this.classes.has('details');
+        return x.startsWith('.') && this.classes.has(x.slice(1));
+      });
+    }
+  }
+  const visibleText = n => {
+    if (n.nodeType === 3) return n._text;
+    if (n.hidden) return '';
+    if (n.parent?.classes.has('gm-pro-mirrored') && !['gm-reply-audio','gm-practice-joke','gm-humor','details'].some(c => n.classes.has(c))) return '';
+    return n.childNodes.map(visibleText).join('');
+  };
+  const fb = new N(1, 'gm30-feedback retry');
+  const correction = '«¿Me da un café, por favor?» corresponde a «Can I have a coffee, please?».';
+  const broken = new N(1, 'gmp-combo-broken'); broken.textContent = '💥 Combo roto';
+  const joke = new N(1, 'details gm-practice-joke'); joke.textContent = 'Un chiste de práctica';
+  fb.append(broken); fb.append(new N(3, '', correction)); fb.append(joke);
+  let active = fb;
+  const body = { querySelector: sel => sel.startsWith('.gm30-feedback') ? active : null, querySelectorAll: () => [] };
+  const ctx = {
+    disposed: false, body, proBar: new N(1), proFb: new N(1), proFbIcon: new N(1), proFbText: new N(1),
+    proBtn: new N(1), proBtnAlt: new N(1), root: new N(1),
+    el: (_, __, cls) => new N(1, cls), syncFeedbackLayout() {}, onKeyDown: null,
+  };
+  vm.createContext(ctx);
+  vm.runInContext(player.slice(start, end) + '; this.syncProBar = syncProBar;', ctx);
+  ctx.syncProBar();
+  ctx.syncProBar();
+  const combined = visibleText(fb) + ' ' + visibleText(ctx.proFbText);
+  assert.equal(combined.split(correction).length - 1, 1, 'la corrección no debe duplicarse');
+  assert.ok(ctx.proFbText.textContent.includes(correction));
+  assert.ok(ctx.proFbText.textContent.includes('💥 Combo roto'));
+  assert.ok(visibleText(fb).includes('Un chiste de práctica'));
+  assert.equal(ctx.proBar.hidden, false);
+
+  // Una segunda respuesta reemplaza el contenido y vuelve a ocultar el original.
+  fb.textContent = 'Otra corrección.';
+  fb.classList.remove('gm-pro-mirrored');
+  ctx.syncProBar();
+  assert.equal(visibleText(fb), '');
+  assert.equal(ctx.proFbText.textContent, 'Otra corrección.');
+
+  // Si el texto deja de reflejarse, el original vuelve a mostrarse.
+  ctx.proBar._fbEl = fb;
+  active = null;
+  ctx.syncProBar();
+  assert.equal(visibleText(fb), 'Otra corrección.');
 });
