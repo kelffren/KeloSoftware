@@ -1,0 +1,44 @@
+{
+  "task": "20261229-kelo-ui-pro-ganar-mas-ux-5b2d",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "branch": "agent/kelo-ui-pro/ganar-mas-ux",
+  "base": "9e1f09acbdb0f00f8973b01f570960f3d8912a21",
+  "summary": "Ordenar la jerarquia de la portada de Ingles para Ganar Mas con una sola accion principal y pasar el simulador semanal a pantalla abierta.",
+  "paths": [
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/ganar-mas-significado.mjs",
+    "site/academy/ganar-mas-ux.css",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-ganar-mas-ux-5b2d/"
+  ],
+  "related": [
+    "20261229-kelo-ui-pro-cine-tablet-4c8e/0002"
+  ],
+  "type": "FINISH",
+  "changes": [
+    "Portada: la leccion de hoy sube bajo la cabecera como unica accion principal; la sesion expres de 60 s queda como enlace secundario; debajo, grupos Tu progreso, Tu ruta, Practica en 1 minuto y Mas del curso.",
+    "Simulador semanal: pantalla abierta con Volver al curso y soporte del boton atras mediante history.",
+    "Toques minimos de 44 px, carga diferida bajo el pliegue con content-visibility y respeto a prefers-reduced-motion.",
+    "Cierre del PR #902, fusionado en main como 2c9da04ae93f0ba41100675e918ffcf9291666b6."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas-*.test.mjs",
+      "result": "PASS",
+      "evidence": "182/186; los 4 fallos de cache-bust ya existen en main."
+    },
+    {
+      "command": "Playwright en vivo https://keloacademy.com/academy/?view=ganar-mas con cache-bust a 390x844, 768x1024 y 1440x900",
+      "result": "PASS",
+      "evidence": "Leccion principal visible sin scroll; simulador en pantalla abierta y cierre con boton atras; sin errores ni desplazamiento horizontal."
+    }
+  ],
+  "blockers": [],
+  "next": "Corregir el simulador duplicado en escritorio en una tarea aparte.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-29T11:12:49.341Z",
+  "previous": "7c40e4737d092af02dc91bc1f660674c506fc2e3f412e68a5df5f1a84b2d1aeb"
+}

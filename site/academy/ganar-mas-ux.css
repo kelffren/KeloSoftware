@@ -79,3 +79,8 @@ body.gms-sim-open .gm-voice-note{top:auto;bottom:calc(8px + env(safe-area-inset-
 }
 .gm-ux :is(.gmh-opt-btn,summary){min-height:var(--touch-min,44px)}
 .gm-ux summary{display:flex;align-items:center}
+
+/* Escritorio: el simulador ya está en «Practica en 1 minuto»; se evita repetirlo bajo el mapa de la portada */
+@media (min-width:1024px){
+  .gm-ux .gme-desk-map .gms-sim-row{display:none}
+}

@@ -1,0 +1,34 @@
+{
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "task": "20261229-kelo-ui-pro-ganar-mas-ux-duplicado-8d4c",
+  "type": "FINISH",
+  "branch": "agent/kelo-ui-pro/ganar-mas-ux-2",
+  "base": "3a0f0fbe581e8b23a311e9b6fb3b651431c710a9",
+  "summary": "Mostrar una sola vez el simulador semanal en la portada de escritorio de Ingles para Ganar Mas.",
+  "paths": [
+    "site/academy/ganar-mas-ux.css",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-ganar-mas-ux-duplicado-8d4c/"
+  ],
+  "changes": [
+    "En escritorio se oculta la fila repetida del simulador bajo el mapa de la portada; queda la de Practica en 1 minuto y la de la vista Tu ruta. Resuelto el conflicto de index.html conservando la hoja de London."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Playwright local 1440 portada y vista Tu ruta",
+      "result": "PASS",
+      "evidence": "Portada: 1 fila de simulador visible. Vista Tu ruta: 1 fila visible."
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261229-kelo-ui-pro-ganar-mas-ux-5b2d/0003"
+  ],
+  "next": "Fusionar y verificar en vivo con cache-bust a 1440x900 y 390x844.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-29T11:12:49.342Z",
+  "previous": "a46913ccb944fab050341856158c9408c2df56818af57b110c36724960248a6a"
+}
