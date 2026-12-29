@@ -1401,3 +1401,16 @@ footer p{line-height:1.6}
    schema. */
 .toc a{letter-spacing:.005em}
 
+
+/* Pasada de diseno 127 (2026-12-29): el
+   numero de cada tarjeta de frase
+   (.frase .num) gana tracking apenas
+   abierto .005em, en espejo de las
+   pasadas de tarjetas, para que el
+   numero se lea con aire dentro de su
+   circulo en movil; referencia: las
+   listas numeradas de BBC Learning
+   English; solo CSS, sin tocar el texto
+   ni el schema. */
+.frase .num{letter-spacing:.005em}
+
