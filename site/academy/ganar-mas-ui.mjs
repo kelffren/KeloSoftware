@@ -229,7 +229,7 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   }
   const mic=btn(undefined,()=>onOpenDay?.(day,'day'),'gme-mic');mic.setAttribute('aria-label',cur>30?'Hablar en voz alta: repasar tu conversación final del Día 30':'Hablar en voz alta: entrar a la lección de hoy'); /* ciclo 38: al terminar el curso el micrófono no muere, repasa el Día 30 hablando */mic.innerHTML=GME_SVG.mic;row.append(mic);
   ruta.append(rHead,row,lockNote);page.append(ruta);
-  const doneDayNums=DAYS.filter(x=>plan.days?.[x.n]?.done).map(x=>x.n);
+  const planNow=readPlan(storage);const doneDayNums=DAYS.filter(x=>planNow.days?.[x.n]?.done).map(x=>x.n);
   page.append(renderPhraseBank({
     storage,
     days:DAYS,

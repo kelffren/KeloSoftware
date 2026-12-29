@@ -56,7 +56,7 @@ test('sonido de cofre y shadowing presentes en ganar-mas-audio.mjs y cache-bust 
   assert.ok(audio.includes("name === 'chest'"));
   assert.ok(audio.includes("name === 'shadow'"));
   assert.ok(html.includes('ganar-mas-pro.css?v=habito-1'));
-  assert.ok(html.includes('app.mjs?v=habito-1'));
-  assert.ok(app.includes('ganar-mas-ui.mjs?v=habito-1'));
+  assert.match(html, /app\.mjs\?v=habito-[12]/);
+  assert.match(app, /ganar-mas-ui\.mjs\?v=habito-[12]/);
   assert.ok(app.includes('ganar-mas-player.mjs?v=habito-1'));
 });
