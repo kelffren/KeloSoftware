@@ -1414,3 +1414,16 @@ footer p{line-height:1.6}
    ni el schema. */
 .frase .num{letter-spacing:.005em}
 
+
+/* Pasada de diseno 128 (2026-12-29): el
+   titulo de cada juego dentro de la
+   seccion de pruebas (.pruebas h3) gana
+   tracking apenas abierto .005em, en
+   espejo de las pasadas de tarjetas,
+   para que los nombres de los juegos se
+   lean con aire en movil; referencia:
+   los titulos de actividad de Busuu;
+   solo CSS, sin tocar el texto ni el
+   schema. */
+.pruebas h3{letter-spacing:.005em}
+
