@@ -1,4 +1,4 @@
-import { renderPushControl } from './ganar-mas-push.mjs?v=push-1';
+import { renderPushControl } from './ganar-mas-push.mjs?v=push-2';
 // «Inglés para Ganar Más» — RECORDATORIO DIARIO GRATUITO (.ics + Notification local).
 // Sin servicios pagos ni APIs externas: genera un archivo .ics con RRULE:FREQ=DAILY
 // que enlaza de vuelta al curso, y si el navegador lo permite programa aviso local.
