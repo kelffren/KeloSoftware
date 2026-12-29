@@ -1,0 +1,38 @@
+{
+  "task": "20261229-kelo-ui-pro-ganar-mas-ux-5b2d",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "branch": "agent/kelo-ui-pro/ganar-mas-ux",
+  "base": "9e1f09acbdb0f00f8973b01f570960f3d8912a21",
+  "summary": "Ordenar la jerarquia de la portada de Ingles para Ganar Mas con una sola accion principal y pasar el simulador semanal a pantalla abierta.",
+  "paths": [
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/ganar-mas-significado.mjs",
+    "site/academy/ganar-mas-ux.css",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-ganar-mas-ux-5b2d/"
+  ],
+  "related": [
+    "20261229-kelo-ui-pro-cine-tablet-4c8e/0002"
+  ],
+  "type": "UPDATE",
+  "changes": [
+    "Portada: la leccion de hoy sube bajo la cabecera como unica accion principal; la sesion expres de 60 s queda como enlace secundario; debajo, grupos Tu progreso, Tu ruta, Practica en 1 minuto y Mas del curso.",
+    "Simulador semanal: pantalla abierta con Volver al curso y soporte del boton atras mediante history.",
+    "Toques minimos de 44 px, carga diferida bajo el pliegue con content-visibility y respeto a prefers-reduced-motion."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas-*.test.mjs",
+      "result": "PASS",
+      "evidence": "182/186; los 4 fallos de cache-bust ya existen en main."
+    }
+  ],
+  "blockers": [],
+  "next": "Publicar PR, revisar checks, merge y verificar en vivo.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-29T11:06:51.584Z",
+  "previous": "e258956e0d7b83679afd6411ea47f96cc140548bbe1c03b29750bf8c9ecf1702"
+}

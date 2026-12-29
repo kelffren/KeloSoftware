@@ -813,28 +813,44 @@ export function openWeeklySimulator({ page, week = 1, storage, onSpeak, onAwardX
   const results = [];
   let activeRec = null;
 
-  const modal = el('div', undefined, 'gms-sim-modal');
+  const modal = el('div', undefined, 'gms-sim-modal gms-sim-screen');
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-label', sim.title);
 
   const inner = el('div', undefined, 'gms-sim-inner');
+  /* Pantalla abierta: el botón atrás del teléfono cierra el simulador y vuelve al curso. */
+  let pushedHistory = false;
+  const onPop = () => { pushedHistory = false; closeModal(); };
   const closeModal = () => {
     try { activeRec?.stop?.(); } catch {}
+    window.removeEventListener('popstate', onPop);
     modal.remove();
+    document.body.classList.remove('gms-sim-open');
+    if (pushedHistory) { pushedHistory = false; try { history.back(); } catch {} }
+    const back = page.querySelector('.gms-sim-go');
+    back?.focus?.({ preventScroll: true });
   };
 
   const head = el('div', undefined, 'gms-sim-head');
   const headText = el('div');
   headText.append(el('p', sim.role.toUpperCase(), 'gms-kicker'), el('h2', sim.title, 'gms-sim-title'), el('p', sim.sub, 'gms-sim-sub'));
-  const xBtn = btn('×', closeModal, 'gms-sim-close');
-  xBtn.setAttribute('aria-label', 'Cerrar simulador');
-  head.append(headText, xBtn);
+  const nav = el('div', undefined, 'gms-sim-nav');
+  const backBtn = btn(undefined, closeModal, 'gms-sim-back');
+  backBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+  backBtn.append(el('span', 'Volver al curso'));
+  nav.append(backBtn);
+  head.append(headText);
 
   const body = el('div', undefined, 'gms-sim-body');
-  inner.append(head, body);
+  inner.append(nav, head, body);
   modal.append(inner);
   page.append(modal);
+  document.body.classList.add('gms-sim-open');
+  try { history.pushState({ ...(history.state || {}), gmsSim: true }, ''); pushedHistory = true; } catch {}
+  window.addEventListener('popstate', onPop);
+  backBtn.focus({ preventScroll: true });
+  modal.scrollTop = 0;
 
   const renderSummary = () => {
     body.replaceChildren();
