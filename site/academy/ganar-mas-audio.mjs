@@ -105,10 +105,16 @@ export const clipFor = (text, lang = 'en', speaker) => {
   }
   return clips[lang + ':' + key] || missionClips[lang + ':' + key];
 };
+function emitVoiceState(playing, speaker) {
+  try {
+    win?.dispatchEvent(new win.CustomEvent('kelo:voice-state', { detail: { playing: !!playing, speaker: speaker || '' } }));
+  } catch {}
+}
 export function stopCourseVoice(owner) {
   if (owner && current?.owner !== owner) return;
   serial++;
   current?.finish(false);
+  emitVoiceState(false, '');
   try { player?.pause(); } catch {}
   if (player) player.hidden = true;
 }
@@ -185,6 +191,7 @@ export async function courseVoice(text, { lang = 'en', rate = 1, owner = 'phrase
       if (utterance && !ok) try { win.speechSynthesis.cancel(); cancelledAt = Date.now(); } catch {}
       current = null;
       onPlaying?.(false);
+      emitVoiceState(false, speaker);
       if (failed) {
         if (player) player.hidden = true;
         notice('Tu teléfono no dio voz. Sube el volumen multimedia y toca de nuevo para escuchar.');
@@ -212,7 +219,7 @@ export async function courseVoice(text, { lang = 'en', rate = 1, owner = 'phrase
         const voice = deviceVoice(utterance.lang, lang, speaker);
         if (voice) utterance.voice = voice;
         utterance.pitch = VOICE_PITCH[speaker] ?? 1;
-        utterance.onstart = () => { if (!done) onPlaying?.(true); };
+        utterance.onstart = () => { if (!done) { onPlaying?.(true); emitVoiceState(true, speaker); } };
         utterance.onend = () => finish(true);
         utterance.onerror = fail;
         timer = setTimeout(fail, Math.max(6500, text.length * 180 / rate));
@@ -242,10 +249,11 @@ export async function courseVoice(text, { lang = 'en', rate = 1, owner = 'phrase
       player.muted = false;
       player.defaultPlaybackRate = player.playbackRate = rate;
       player.onended = () => finish(true);
-      player.onpause = () => { if (player.paused) onPlaying?.(false); };
+      player.onpause = () => { if (player.paused) { onPlaying?.(false); emitVoiceState(false, speaker); } };
       player.onplaying = () => {
         clearTimeout(timer);
         onPlaying?.(true);
+        emitVoiceState(true, speaker);
         if (!host) timer = setTimeout(fail, 4000 + (player.duration || 25) * 1000 / rate);
       };
       player.onerror = device;

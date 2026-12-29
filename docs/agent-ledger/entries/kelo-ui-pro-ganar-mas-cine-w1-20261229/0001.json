@@ -1,0 +1,51 @@
+{
+  "task": "kelo-ui-pro-ganar-mas-cine-w1-20261229",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "branch": "agent/kelo-ui-pro/ganar-mas-cine-w1",
+  "base": "bca0480d8a418d79c02deb122a8665c5fe9556e7",
+  "summary": "Semana 1 cinematográfica en Inglés para Ganar Más (Días 1–7): 7 escenas vivas 3D verticales (<190 KB c/u) con póster WebP y carga diferida, personajes que hablan y parpadean (Kelffren y Mrs. Johnson) sincronizados con audio/TTS y reacciones, mapa ilustrado de Nueva York con lugares que se iluminan, zoom al entrar y trazado stroke-dashoffset.",
+  "paths": [
+    "site/academy/ganar-mas-cine-w1.mjs",
+    "site/academy/ganar-mas-cine-w1.css",
+    "site/academy/assets/ganar-mas-espacio/cine-w1/",
+    "site/academy/assets/ganar-mas-espacio/thumb-dia-1.webp",
+    "site/academy/assets/ganar-mas-espacio/thumb-dia-2.webp",
+    "site/academy/assets/ganar-mas-espacio/thumb-dia-3.webp",
+    "site/academy/assets/ganar-mas-espacio/thumb-dia-4.webp",
+    "site/academy/assets/ganar-mas-espacio/thumb-dia-5.webp",
+    "site/academy/assets/ganar-mas-espacio/thumb-dia-6.webp",
+    "site/academy/assets/ganar-mas-espacio/thumb-dia-7.webp",
+    "site/academy/ganar-mas-audio.mjs",
+    "site/academy/ganar-mas-voz.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/app.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-cine-w1.test.mjs",
+    "docs/agent-ledger/entries/kelo-ui-pro-ganar-mas-cine-w1-20261229/"
+  ],
+  "changes": [
+    "7 clips 3D verticales MP4 (99-187 KB) + 7 pósters WebP + 7 miniaturas 3D unificadas",
+    "Personajes animados por capas CSS/SVG (Kelffren y Mrs. Johnson) con boca y parpadeo sincronizados a kelo:voice-state y reacciones",
+    "Mapa ilustrado SVG de Nueva York para Semana 1 con zoom cinematográfico y trazado stroke-dashoffset",
+    "Respeto completo a prefers-reduced-motion y cero overflow horizontal en 390/768/1440 px"
+  ],
+  "undone": [],
+  "tests": [
+    "node --test tests/ganar-mas-cine-w1.test.mjs tests/ganar-mas-retencion.test.mjs tests/ganar-mas-premium.test.mjs"
+  ],
+  "blockers": [],
+  "related": [
+    "#886",
+    "#889",
+    "#891",
+    "#892"
+  ],
+  "next": "Extender escenas vivas 3D y mapa ilustrado a Semanas 2-4 en siguientes pasadas.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-29T09:45:06.036Z",
+  "previous": null
+}

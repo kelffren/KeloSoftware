@@ -18,7 +18,7 @@
 // ObjectURL local y las métricas se calculan con WebAudio en el propio equipo.
 // Los clips del curso comparten reproductor con Paso 2 y con el narrador.
 import { wordTurns, exampleTurns, voiceTurns } from './ganar-mas-turnos.mjs?v=pulso1';
-import { courseVoice, stopCourseVoice, prepareMic, warmEffects, setEffects, sfx, wireCourseButtons } from './ganar-mas-audio.mjs?v=madera7';
+import { courseVoice, stopCourseVoice, prepareMic, warmEffects, setEffects, sfx, wireCourseButtons } from './ganar-mas-audio.mjs?v=cine-w1-1';
 import { el, button as btn, icon, celebrate, countUp, questCard } from './ui.mjs';
 import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, recordRouteActivity, readActivity, routeStreak, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { replicas } from './ganar-mas-dialogo.mjs';
@@ -26,7 +26,8 @@ import { pistaDia, pistaDecision, pistaExamen } from './ganar-mas-pistas.mjs';
 import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=escena-premium-1';
 import { EPISODES, THEMES, STEP_SCENE, KELFFREN, SCRIPT, LOCATIONS, shortWho, actOf, characterArt, protagonistArt, setArt, speakerFor } from './ganar-mas-cine.mjs?v=escena-premium-2';
 import { createKelffrenScene } from '../assets/kelffren-escena/scene-player.mjs';
-import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=abierto2';
+import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=cine-w1-1';
+import { createSceneStage, createTalkingPuppet, WEEK1_SCENES } from './ganar-mas-cine-w1.mjs?v=cine-w1-1';
 import { installGanarMasVivo } from './ganar-mas-vivo.mjs?v=vivo-1';
 import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-4';
 import { readOficio, oficioExtraForDay, oficioById } from './ganar-mas-oficios.mjs';
@@ -112,7 +113,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   }
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
-  let stream = null, recorder = null, recog = null, disposed = false, kfScene = null, narrator = null;
+  let stream = null, recorder = null, recog = null, disposed = false, kfScene = null, narrator = null, kfPuppet = null, scenePuppet = null, activeSceneStage = null;
   const stopMedia = () => {
     try { recog?.stop(); } catch {} recog = null;
     try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch {} recorder = null;
@@ -121,7 +122,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   let vivoDispose = null;
   let proObserver = null; // PRO v2: observador de la barra de acción fija (se desconecta al salir)
   let onKeyDown = null;
-  const dispose = () => { disposed = true; stopCourseVoice(); timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { if (onKeyDown) document.removeEventListener('keydown', onKeyDown); } catch {} try { proObserver?.disconnect(); } catch {} try { vivoDispose?.(); } catch {} try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
+  const dispose = () => { disposed = true; stopCourseVoice(); timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { if (onKeyDown) document.removeEventListener('keydown', onKeyDown); } catch {} try { proObserver?.disconnect(); } catch {} try { vivoDispose?.(); } catch {} try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { kfPuppet?.destroy(); } catch {} try { scenePuppet?.destroy(); } catch {} try { activeSceneStage?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
   const every = (fn, ms) => { const t = setInterval(fn, ms); timers.add(t); return t; };
 
   const root = el('div', undefined, 'gm30-player');
@@ -285,8 +286,10 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     mote.style.animationDelay = (-Math.random() * 9) + 's'; mote.style.animationDuration = (7 + Math.random() * 6) + 's';
     frame.append(mote); }
   later(() => doorLight.classList.add('gm-door-light--open'), 350); later(() => doorLight.remove(), 3400);
-  try { kfScene = createKelffrenScene(kfWrap, { base: '../assets/kelffren-escena/', initial: 'saluda' }); } catch { kfScene = null; }
-  if (!kfScene) { const f = el('img', undefined, 'gm-kf-fallback'); f.src = KELFFREN.saludo; f.alt = 'Kelffren, tu mentor'; kfWrap.append(f); }
+  try { kfPuppet = createTalkingPuppet({ character: 'kelffren', compact: true }); } catch { kfPuppet = null; }
+  if (kfPuppet) { kfWrap.replaceChildren(kfPuppet.el); }
+  else { try { kfScene = createKelffrenScene(kfWrap, { base: '../assets/kelffren-escena/', initial: 'saluda' }); } catch { kfScene = null; }
+  if (!kfScene) { const f = el('img', undefined, 'gm-kf-fallback'); f.src = KELFFREN.saludo; f.alt = 'Kelffren, tu mentor'; kfWrap.append(f); } }
   narrator = createNarrator({ storage, bubble: mentorBubble });
   const nControls = narratorControls(narrator, { btn, el });
   const audioStatus = el('div', undefined, 'gm-audio-status');
@@ -520,6 +523,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (kind === 'fallo') resetCombo();
     if (kind === 'fallo') sessionFails++;
     react(kind === 'acierto' ? 'celebra' : 'piensa');
+    try { kfPuppet?.setReaction(kind === 'acierto' ? 'happy' : 'encourage'); } catch {}
+    try { scenePuppet?.setReaction(kind === 'acierto' ? 'happy' : 'encourage'); } catch {}
     if (kind === 'acierto') { charFig.classList.add('gm-smile'); later(() => charFig.classList.remove('gm-smile'), 2600); } /* WOW 15/100 el cliente sonríe si aciertas */
     reactFx(kind);
     if (kind === 'acierto') { sparkleBurst(); buzz(18); }
@@ -800,6 +805,25 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       prize.append(icon('cap', 18), el('span', 'Al salir podrás decir ' + d.phrases.length + ' frases en ' + d.place.toLowerCase() + ' · +' + d.xp + ' XP'));
       card.append(prize);
     }
+    if (WEEK1_SCENES[d.n]) {
+      try { activeSceneStage?.destroy(); } catch {}
+      activeSceneStage = createSceneStage(d.n);
+      if (activeSceneStage) card.append(activeSceneStage.el);
+      const scW1 = WEEK1_SCENES[d.n];
+      if (scW1.cast === 'mrs-johnson') {
+        try { scenePuppet?.destroy(); } catch {}
+        scenePuppet = createTalkingPuppet({ character: 'mrs-johnson', compact: true });
+        if (scenePuppet) {
+          const castStrip = el('div', undefined, 'gm-cast-strip');
+          const castInfo = el('div', undefined, 'gm-cast-info');
+          castInfo.append(el('span', 'MRS. JOHNSON · EN ESCENA', 'gm-cast-name'), el('p', '«' + scW1.sampleEn + '»', 'gm-cast-line'));
+          const castBtn = btn('Oír voz', () => { narrator.unlock(); speakPhrase(scW1.sampleEn, 0.96, false, 'mujer-mayor'); }, 'gm-cast-speak');
+          castBtn.setAttribute('aria-label', 'Escuchar a Mrs. Johnson en inglés');
+          castStrip.append(scenePuppet.el, castInfo, castBtn);
+          card.append(castStrip);
+        }
+      }
+    }
     const poster = el('div', undefined, 'gm30-poster');
     poster.append(el('span', 'TEMPORADA 1 · ' + actOf(d.n).name.toUpperCase() + ' · EPISODIO ' + d.n, 'gm30-poster-kicker'),
       el('strong', '«' + ep.title + '»', 'gm30-poster-title'),
@@ -844,11 +868,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
             won = true; b.classList.add('is-win');
             win.querySelectorAll('.gm-first-win-opt').forEach(x => { x.disabled = true; });
             fb.textContent = '¡Eso es! Ya puedes usarla en la escena.';
-            sfx('kelo.sfx.correct'); react('celebra'); sparkleBurst(); buzz(18);
+            sfx('kelo.sfx.correct'); react('celebra'); try { kfPuppet?.setReaction('happy'); scenePuppet?.setReaction('happy'); } catch {} sparkleBurst(); buzz(18);
           } else {
             b.disabled = true; b.classList.add('is-miss'); sfx('wrong');
             fb.textContent = 'Esta significa «' + opts[oi][1] + '». Inténtalo otra vez.';
-            react('piensa');
+            react('piensa'); try { kfPuppet?.setReaction('encourage'); scenePuppet?.setReaction('encourage'); } catch {}
           }
         }, 'gm-first-win-opt');
         b.lang = 'en'; b.append(el('span', en));
@@ -892,7 +916,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const context = el('details', undefined, 'gm-context');
     context.append(el('summary', 'Escena y explicaciones'));
     for (const node of [...card.children]) {
-      if (!node.matches('.gm30-kicker,.gm30-title,.gm-story-milestone,.gm-story-recap,.gm-hook-mystery,.gm-first-win,.gm30-cta')) context.append(node);
+      if (!node.matches('.gm30-kicker,.gm30-title,.gm-scene-stage,.gm-cast-strip,.gm-story-milestone,.gm-story-recap,.gm-hook-mystery,.gm-first-win,.gm30-cta')) context.append(node);
     }
     if (!isReview && resumeStep) {
       const restart = btn('Empezar desde el principio', () => startBtn.click(), 'gm-scene-link');
