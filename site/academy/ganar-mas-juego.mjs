@@ -10,7 +10,7 @@ import { el, button as btn } from './ui.mjs';
 import { DAYS, readActivity } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { UNIDADES, getDia, getUnidad, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=contenido-1';
 import { renderDayCoverScene } from './ganar-mas-ejercicios.mjs?v=ejercicios-3';
-import { renderUnitHeader, renderNyNeighborhoodMap } from './ganar-mas-mapa-ny.mjs?v=mapa-2';
+import { renderUnitHeader, renderNyNeighborhoodMap } from './ganar-mas-mapa-ny.mjs?v=mapa-3';
 import './ganar-mas-efectos.mjs?v=efectos-1';
 import { readOficio, oficioById } from './ganar-mas-oficios.mjs';
 import { sfx, stopCourseVoice, courseVoice } from './ganar-mas-audio.mjs?v=habito-1';
