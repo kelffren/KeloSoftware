@@ -34,7 +34,7 @@ import { celebrateAcademy } from './kelo-celebrate.mjs';
 import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-4';
 import { readOficio, oficioExtraForDay, oficioById } from './ganar-mas-oficios.mjs';
 import { getDia, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=contenido-1';
-import { mountListenExercise, mountOrderExercise, pickDayCharacter } from './ganar-mas-ejercicios.mjs?v=ejercicios-2';
+import { mountListenExercise, mountOrderExercise, mountMatchExercise, mountDialogueExercise, pickDayCharacter } from './ganar-mas-ejercicios.mjs?v=ejercicios-3';
 import { storyForDay } from './ganar-mas-historia.mjs';
 import { renderWordFeedback, recordPronunciation, speakSlow } from './ganar-mas-pronuncia.mjs';
 import { renderReminderControl, scheduleLocalReminder } from './ganar-mas-recordatorio.mjs';
@@ -1492,6 +1492,38 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const host = el('div', undefined, 'gme-exercise-host');
     card.append(host);
 
+    const runDialogue = () => {
+      const dlgCard = shell(IX.phrases, 'Mini diálogo', ep.title, 'defer');
+      const dlgHost = el('div', undefined, 'gme-exercise-host');
+      dlgCard.append(dlgHost);
+      mountDialogueExercise(dlgHost, {
+        dayContent,
+        characterName: charName,
+        posterSrc,
+        speakLine,
+        buzz,
+        sfx,
+        cheer,
+        onDone: () => stepDeconstruct(0),
+      });
+    };
+
+    const runMatch = () => {
+      const matchCard = shell(IX.phrases, 'Empareja', ep.title, 'defer');
+      const matchHost = el('div', undefined, 'gme-exercise-host');
+      matchCard.append(matchHost);
+      mountMatchExercise(matchHost, {
+        dayContent,
+        characterName: charName,
+        posterSrc,
+        speakLine,
+        buzz,
+        sfx,
+        cheer,
+        onDone: runDialogue,
+      });
+    };
+
     const runOrder = () => {
       const orderCard = shell(IX.phrases, 'Arma la frase', ep.title, 'defer');
       const orderHost = el('div', undefined, 'gme-exercise-host');
@@ -1504,7 +1536,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         buzz,
         sfx,
         cheer,
-        onDone: () => stepDeconstruct(0),
+        onDone: runMatch,
       });
     };
 
