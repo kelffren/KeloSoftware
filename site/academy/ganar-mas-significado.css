@@ -796,3 +796,14 @@ body:has(.gms-ob-screen) .gm-voice-note{
   top:calc(52px + env(safe-area-inset-top));
   bottom:auto;
 }
+
+/* Si aparece «Listo» (modo vivo) o el aviso de voz, el onboarding deja libre una franja
+   arriba para ellos: así no tapan el título ni las metas. */
+body:has(.kelo-vivo-listo) .gms-ob-screen .gms-onboard-inner,
+body:has(.gm-voice-note) .gms-ob-screen .gms-onboard-inner{
+  padding-top:112px;
+}
+body:has(.st-clock:not(.st-floating):not([hidden])):has(.kelo-vivo-listo) .gms-ob-screen .gms-onboard-inner,
+body:has(.st-clock:not(.st-floating):not([hidden])):has(.gm-voice-note) .gms-ob-screen .gms-onboard-inner{
+  padding-top:112px;
+}

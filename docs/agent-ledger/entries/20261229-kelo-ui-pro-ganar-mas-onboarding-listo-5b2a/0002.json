@@ -1,0 +1,34 @@
+{
+  "task": "20261229-kelo-ui-pro-ganar-mas-onboarding-listo-5b2a",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "branch": "agent/kelo-ui-pro/ganar-mas-onboarding-listo",
+  "base": "d6c1116e4fb2f57b0e60520d5107433dc8ae824e",
+  "summary": "Onboarding meta 30 dias: dejar libre una franja superior cuando aparece Listo (modo vivo) o el aviso de voz, para que no tapen el titulo.",
+  "paths": [
+    "site/academy/ganar-mas-significado.css",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-ganar-mas-onboarding-listo-5b2a/"
+  ],
+  "related": [
+    "20261229-kelo-ui-pro-ganar-mas-onboarding-3c7e/0002"
+  ],
+  "undone": [],
+  "blockers": [],
+  "type": "FINISH",
+  "changes": [
+    "Cuando existe .kelo-vivo-listo o .gm-voice-note, el contenido del onboarding baja 112px para dejar una franja libre bajo la barra de tiempo; cache-bust onboard-2."
+  ],
+  "tests": [
+    {
+      "command": "Playwright local 390x844 y 375x667 con boton Listo simulado",
+      "result": "PASS",
+      "evidence": "Listo termina en y=94 y el encabezado empieza en y=156: sin solape."
+    }
+  ],
+  "next": "PR, merge y verificacion en vivo.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-29T13:11:43.741Z",
+  "previous": "d508a72fe9731e9b8c7d0b0fbfb0621c1fa711864b4982a6f26489e3818cfe03"
+}
