@@ -10,7 +10,7 @@ import { el, button as btn } from './ui.mjs';
 import { DAYS, readActivity } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { UNIDADES, getDia, getUnidad, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=contenido-1';
 import { readOficio, oficioById } from './ganar-mas-oficios.mjs';
-import { sfx, stopCourseVoice } from './ganar-mas-audio.mjs?v=habito-1';
+import { sfx, stopCourseVoice, courseVoice } from './ganar-mas-audio.mjs?v=habito-1';
 import { computeStreakStatus, readDailyMeta } from './ganar-mas-retencion.mjs?v=habito-1';
 
 const SVG_ICON = {
@@ -29,7 +29,7 @@ const SVG_ICON = {
   tabMe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.4-3.6 4.2-5 7-5s5.6 1.4 7 5"/></svg>',
 };
 
-const SOFT_ZIG = [0, 10, 16, 8, 0, 10];
+const SOFT_ZIG = [-4, 4, 8, 2, -6, 4];
 const MILESTONE_DAYS = new Set([6, 12, 18, 24, 30]);
 const UNIT_SHORT = { 1: 'Inicio', 2: 'Empleo', 3: 'Tu vida', 4: 'Subir', 5: 'Fluidez' };
 
@@ -106,6 +106,19 @@ function buildNyBgSvg() {
   `;
   return svg;
 }
+
+/* Los lugares del mapa se colocan entre paradas: el fondo ya no recorta sus dibujos. */
+function moveNyLandmarks(svg) {
+  const groups = [...svg.querySelectorAll(':scope > g')];
+  const sky = groups.find(g => !g.hasAttribute('transform'));
+  sky?.remove();
+  const landmarks = groups.filter(g => g.hasAttribute('transform'));
+  landmarks.forEach(g => { g.remove(); g.removeAttribute('transform'); });
+  svg.setAttribute('preserveAspectRatio', 'none');
+  return landmarks;
+}
+
+const NY_NAMES = ['La tienda', 'El deli de la esquina', 'El metro', 'La oficina'];
 
 function spawnConfetti(page) {
   if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -245,7 +258,9 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
 
   // Tablero del camino 3D
   const board = el('div', undefined, 'gmj-ny-board');
-  board.append(buildNyBgSvg());
+  const nyBg = buildNyBgSvg();
+  const nyLandmarks = moveNyLandmarks(nyBg);
+  board.append(nyBg);
   const pathList = el('div', undefined, 'gmj-path');
   const lockToast = el('p', '', 'gmj-lock-toast');
   lockToast.setAttribute('role', 'status');
@@ -262,9 +277,20 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   coverBackdrop.setAttribute('aria-modal', 'true');
   coverBackdrop.setAttribute('aria-label', 'Portada del día');
 
+  let coverReturnFocus = null;
+  let coverScrollLock = null;
   function closeDayCover() {
+    if (!coverBackdrop.hidden) stopCourseVoice();
     coverBackdrop.hidden = true;
     coverBackdrop.replaceChildren();
+    if (coverScrollLock) {
+      const { main, overflow, bodyOverflow } = coverScrollLock;
+      if (main) main.style.overflow = overflow;
+      document.body.style.overflow = bodyOverflow;
+      coverScrollLock = null;
+    }
+    if (coverReturnFocus?.isConnected) coverReturnFocus.focus({ preventScroll: true });
+    coverReturnFocus = null;
   }
 
   coverBackdrop.addEventListener('click', (ev) => {
@@ -278,6 +304,13 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
     const isCurrent = dayNum === cur && cur <= 30;
     const isLocked = !isDone && !isCurrent;
 
+    if (coverBackdrop.hidden) {
+      coverReturnFocus = document.activeElement;
+      const main = document.querySelector('#scroll');
+      coverScrollLock = { main, overflow: main?.style.overflow || '', bodyOverflow: document.body.style.overflow };
+      if (main) main.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    }
     coverBackdrop.replaceChildren();
     const sheet = el('article', undefined, 'gmj-cover');
 
@@ -292,17 +325,21 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
     img.decoding = 'async';
     const scrim = el('div', undefined, 'gmj-cover-scrim');
 
-    const closeBtn = btn('✕', () => {
+    const closeBtn = btn('‹ Ruta', () => {
       sfx('clickNav');
       closeDayCover();
     }, 'gmj-cover-close');
-    closeBtn.setAttribute('aria-label', 'Cerrar portada del día');
+    closeBtn.setAttribute('aria-label', 'Volver a la ruta');
 
     const sealRow = el('div', undefined, 'gmj-cover-seal-row');
     const daySeal = el('span', undefined, 'gmj-seal');
     daySeal.append(el('span', '', 'gmj-seal-dot'), document.createTextNode('UNIDAD ' + unit.numero + ' · DÍA ' + dayNum));
     sealRow.append(daySeal);
-    hero.append(bg, img, scrim, closeBtn, sealRow);
+    hero.append(bg, img, scrim);
+    const coverTop = el('div', undefined, 'gmj-cover-top');
+    const coverTopInner = el('div', undefined, 'gmj-cover-top-inner');
+    coverTopInner.append(closeBtn, sealRow);
+    coverTop.append(coverTopInner);
 
     const body = el('div', undefined, 'gmj-cover-body');
     const title = el('h2', info.titulo, 'gmj-cover-title');
@@ -323,17 +360,28 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
       el('p', info.podras)
     );
 
-    body.append(title, chips, scene, gainBox);
+    const coverCaption = el('div', undefined, 'gmj-cover-caption');
+    coverCaption.append(title);
+    hero.append(coverCaption);
+    hero.classList.toggle('is-portrait', dayNum <= 7);
+    body.append(chips, scene, gainBox);
+
+    const phraseRow = (f) => {
+      const li = el('li');
+      const copy = el('div', undefined, 'gmj-cover-phrase');
+      const en = el('strong', f.en); en.lang = 'en';
+      copy.append(en, el('span', f.es));
+      const hear = btn('🔊', () => { try { courseVoice(f.en, { lang: 'en', rate: 1 }); } catch {} }, 'gmj-cover-audio');
+      hear.setAttribute('aria-label', 'Escuchar: ' + f.en);
+      li.append(copy, hear);
+      return li;
+    };
 
     if (info.frases.length) {
       const fWrap = el('div');
       fWrap.append(el('h3', 'Frases clave de la escena', 'gmj-cover-section-title'));
       const ul = el('ul', undefined, 'gmj-cover-list');
-      for (const f of info.frases.slice(0, 3)) {
-        const li = el('li');
-        li.append(el('strong', f.en), el('span', f.es));
-        ul.append(li);
-      }
+      for (const f of info.frases.slice(0, 3)) ul.append(phraseRow(f));
       fWrap.append(ul);
       body.append(fWrap);
     }
@@ -342,11 +390,7 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
       const vWrap = el('div');
       vWrap.append(el('h3', 'Vocabulario para ' + (oficio?.short || 'tu oficio'), 'gmj-cover-section-title'));
       const ul = el('ul', undefined, 'gmj-cover-list');
-      for (const v of info.vocabOficio) {
-        const li = el('li');
-        li.append(el('strong', v.en), el('span', v.es));
-        ul.append(li);
-      }
+      for (const v of info.vocabOficio) ul.append(phraseRow(v));
       vWrap.append(ul);
       body.append(vWrap);
     }
@@ -379,12 +423,14 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
       cta.append(el('span', ctaText));
     }
     actions.append(cta);
-    body.append(actions);
-
-    sheet.append(hero, body);
+    const coverMain = el('div', undefined, 'gmj-cover-main');
+    const coverInner = el('div', undefined, 'gmj-cover-inner');
+    coverInner.append(hero, body);
+    coverMain.append(coverInner);
+    sheet.append(coverTop, coverMain, actions);
     coverBackdrop.append(sheet);
     coverBackdrop.hidden = false;
-    closeBtn.focus?.();
+    closeBtn.focus?.({ preventScroll: true });
   }
 
   function paintPath() {
@@ -486,11 +532,13 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
       stopBtn.setAttribute('aria-label', 'Ver portada del Día ' + d + ': ' + info.titulo);
 
       const kicker = el('div', undefined, 'gmj-stop-kicker');
-      kicker.append(el('span', 'Día ' + d + ' · ' + info.lugar));
+      const kickerDay = el('span', 'Día ' + d);
+      kicker.append(kickerDay);
       if (isCurrent) kicker.append(el('span', resumeStep ? 'En curso' : 'Hoy', 'gmj-stop-badge'));
       else if (isDone) kicker.append(el('span', 'Hecho', 'gmj-stop-badge'));
       if (isMile) kicker.append(el('span', 'Sello de unidad', 'gmj-stop-badge gmj-stop-badge--mile'));
 
+      kicker.append(el('span', info.lugar, 'gmj-stop-place'));
       const stopTitle = el('h3', info.titulo, 'gmj-stop-title');
       const stopGain = el('p', info.podras, 'gmj-stop-gain');
       const stopFoot = el('div', undefined, 'gmj-stop-foot');
@@ -524,9 +572,53 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
 
       row.append(anchor, stopBtn, thumb);
       pathList.append(row);
+      const landmarkSlots = [1, 3];
+      const li = landmarkSlots.indexOf(idx);
+      if (li >= 0 && idx < dias.length - 1) {
+        const i = ((selectedUnit - 1) * 2 + li) % nyLandmarks.length;
+        const wrap = el('div', undefined, 'gmj-landmark');
+        wrap.setAttribute('aria-hidden', 'true');
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', i === 2 ? '-4 0 116 44' : '-5 0 82 65');
+        svg.setAttribute('focusable', 'false');
+        svg.append(nyLandmarks[i].cloneNode(true));
+        wrap.append(svg, el('span', NY_NAMES[i]));
+        pathList.append(wrap);
+      }
     });
+    requestAnimationFrame(drawTrail);
+  }
+
+  // La línea punteada une los centros reales de los nodos en cualquier ancho.
+  function drawTrail() {
+    const br = board.getBoundingClientRect();
+    const nodes = [...pathList.querySelectorAll('.gmj-node-anchor')];
+    if (!br.width || !br.height || !nodes.length) return;
+    trailSvg.setAttribute('viewBox', '0 0 ' + br.width + ' ' + br.height);
+    trailSvg.setAttribute('preserveAspectRatio', 'none');
+    const pts = nodes.map(n => {
+      const r = n.getBoundingClientRect();
+      return [r.left - br.left + r.width / 2, r.top - br.top + r.height / 2];
+    });
+    let d = 'M ' + pts[0][0] + ' ' + pts[0][1];
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      const my = (y0 + y1) / 2;
+      d += ' C ' + x0 + ' ' + my + ', ' + x1 + ' ' + my + ', ' + x1 + ' ' + y1;
+    }
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    for (const [k, v] of Object.entries({ d, fill: 'none', stroke: '#94a3b8', 'stroke-width': '5', 'stroke-linecap': 'round', 'stroke-dasharray': '0.5 13' })) path.setAttribute(k, v);
+    trailSvg.replaceChildren(path);
   }
   paintPath();
+  if (typeof ResizeObserver !== 'undefined') {
+    let mounted = false;
+    const trailObserver = new ResizeObserver(() => {
+      if (board.isConnected) { mounted = true; drawTrail(); }
+      else if (mounted) trailObserver.disconnect();
+    });
+    trailObserver.observe(board);
+  }
 
   const ctaWrap = el('div', undefined, 'gmj-cta-wrap');
   const previewBtn = btn('Portada', () => {
@@ -655,6 +747,13 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   const onKey = (ev) => {
     if (!page.isConnected) { window.removeEventListener('keydown', onKey); return; }
     if (ev.key === 'Escape' && !coverBackdrop.hidden) closeDayCover();
+    if (ev.key === 'Tab' && !coverBackdrop.hidden) {
+      const items = [...coverBackdrop.querySelectorAll('button:not([disabled]), a[href], input, [tabindex="0"]')].filter(n => n.getClientRects().length);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+    }
   };
   window.addEventListener('keydown', onKey);
 
