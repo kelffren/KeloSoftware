@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261229-0329-casero-pago-tarde",
+  "agent": "muse",
+  "branch": "seo/casero-cargo-pago-tarde",
+  "seq": 1,
+  "time": "2026-12-29T03:32:47.838334-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - casero cobra cargo por pago tarde de la renta en ingles, enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
