@@ -12,6 +12,7 @@ import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v
 import {sfx, wireCourseButtons, setEffects, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=habito-1';
 import {OFICIOS,readOficio,writeOficio,oficioById} from './ganar-mas-oficios.mjs';
 import {renderReminderControl,scheduleLocalReminder} from './ganar-mas-recordatorio.mjs';
+import {sendPushHeartbeat,handlePushDeepLink} from './ganar-mas-push.mjs?v=push-1';
 import {renderHomeRetentionStrip} from './ganar-mas-retencion.mjs?v=habito-1';
 import {renderExpress60s,renderPhraseBank} from './ganar-mas-habito.mjs?v=habito-3';
 import {renderNewYorkMap} from './ganar-mas-cine-w1.mjs?v=cine-w1-2';
@@ -141,6 +142,8 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   const h1=el('h1');h1.innerHTML='Inglés para<br>la vida real';
   heroText.append(el('p',kicker,'gme-eyebrow'),h1,el('p',streak>0?streak+(streak===1?' día seguido':' días seguidos'):'Semana '+week+' · '+GME_WEEKS[week-1][0]));
   scheduleLocalReminder(storage);
+  sendPushHeartbeat(storage,{studiedNow:false});
+  handlePushDeepLink(storage,onOpenDay);
   const planHome=readPlan(storage);
   const doneCountHome=DAYS.filter(x=>planHome.days?.[x.n]?.done).length;
   let refreshExtras=()=>{};

@@ -1,0 +1,234 @@
+/* «Inglés para Ganar Más» — Avisos inteligentes Web Push (layout abierto, sin tarjetas) */
+.gmp-root {
+  margin: 18px 0 12px;
+  padding: 14px 0;
+  border-top: 1px solid rgba(15, 23, 42, 0.12);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.gmp-head,
+.gmp-preprompt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gmp-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #15803d;
+  border-left: 3px solid #22c55e;
+  padding-left: 8px;
+}
+.gmp-title {
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: #0f172a;
+}
+.gmp-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #475569;
+}
+.gmp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.gmp-btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 1.5px solid #cbd5e1;
+  border-bottom-width: 4px;
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease;
+}
+.gmp-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+.gmp-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.gmp-btn.is-primary {
+  background: #22c55e;
+  border-color: #15803d;
+  color: #ffffff;
+}
+.gmp-btn.is-ghost {
+  background: transparent;
+  border-color: transparent;
+  border-bottom-width: 1px;
+  color: #475569;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.gmp-status {
+  margin: 8px 0 0;
+  min-height: 1.2em;
+  font-size: 0.86rem;
+  color: #15803d;
+  font-weight: 600;
+}
+.gmp-time-row,
+.gmp-types {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.1);
+}
+.gmp-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.9rem;
+  color: #1e293b;
+  cursor: pointer;
+}
+.gmp-check input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #16a34a;
+  flex: 0 0 auto;
+}
+.gmp-time-fixed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.9rem;
+  color: #1e293b;
+}
+.gmp-cal-details {
+  margin-top: 10px;
+}
+.gmp-cal-summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 0.86rem;
+  color: #475569;
+  cursor: pointer;
+  font-weight: 600;
+}
+.gmp-fallback {
+  margin-top: 6px;
+}
+
+/* Guía animada de iPhone: Añadir a pantalla de inicio (layout abierto) */
+.gmp-ios-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gmp-ios-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.gmp-ios-title {
+  font-size: 1.02rem;
+  color: #0f172a;
+}
+.gmp-ios-visual {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+}
+.gmp-ios-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+.gmp-ios-pill.is-accent {
+  background: rgba(34, 197, 94, 0.16);
+  color: #15803d;
+}
+.gmp-ios-arrow {
+  color: #64748b;
+  font-weight: 700;
+}
+.gmp-ios-share-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #ffffff;
+  animation: gmpSharePulse 2.2s ease-in-out infinite;
+}
+.gmp-ios-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gmp-ios-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-left: 8px;
+  border-left: 2px solid rgba(37, 99, 235, 0.35);
+}
+.gmp-ios-num {
+  flex: 0 0 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+.gmp-ios-step-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.88rem;
+  color: #334155;
+}
+.gmp-ios-step-txt strong {
+  color: #0f172a;
+}
+
+@keyframes gmpSharePulse {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gmp-ios-share-icon {
+    animation: none;
+  }
+  .gmp-btn {
+    transition: none;
+  }
+}
