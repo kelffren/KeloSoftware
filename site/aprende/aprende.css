@@ -1440,3 +1440,17 @@ footer p{line-height:1.6}
    schema. */
 .burbuja p{letter-spacing:.005em}
 
+
+/* Pasada de diseno 130 (2026-12-29): los
+   subtitulos de la leccion (.leccion h3),
+   que titulan cada pregunta frecuente,
+   ganan tracking apenas abierto .005em,
+   en espejo de las pasadas de tarjetas,
+   para que las preguntas se lean con
+   aire en movil; referencia: los
+   subtitulos de FAQ de BBC Learning
+   English; solo CSS, sin tocar el texto
+   ni el schema. Nota: la regla sugerida
+   .frase .es ya existia en el CSS. */
+.leccion h3{letter-spacing:.005em}
+
