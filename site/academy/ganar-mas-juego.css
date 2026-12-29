@@ -37,7 +37,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 8px 0 10px;
-  background: linear-gradient(180deg, var(--bg, #f8f3ec) 82%, rgba(248, 243, 236, 0));
+  background: linear-gradient(180deg, #ffffff 82%, rgba(255, 255, 255, 0));
 }
 .gmj-menu-btn{
   display: inline-flex;
@@ -94,7 +94,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding-bottom: 84px;
+  padding-bottom: 132px;
 }
 
 /* Selector compacto de semana (solo números 1-4, 44x44) */
@@ -149,6 +149,7 @@
   mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
 }
+.gmj-trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
 .gmj-path{
   position: relative;
   z-index: 1;

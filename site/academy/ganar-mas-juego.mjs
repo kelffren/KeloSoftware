@@ -163,7 +163,10 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   const lockToast = el('p', '', 'gmj-lock-toast');
   lockToast.setAttribute('role', 'status');
   lockToast.hidden = true;
-  board.append(pathList, lockToast);
+  const trailSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  trailSvg.setAttribute('class', 'gmj-trail');
+  trailSvg.setAttribute('aria-hidden', 'true');
+  board.append(trailSvg, pathList, lockToast);
 
   function paintPath() {
     weekBtns.forEach((b, idx) => {
@@ -174,6 +177,21 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
     pathList.replaceChildren();
     lockToast.hidden = true;
     const [fromD, toD] = WEEK_RANGES[selectedWeek - 1];
+    const count = toD - fromD + 1;
+    const stepH = 100;
+    const totalH = count * stepH;
+    trailSvg.setAttribute('viewBox', '0 0 320 ' + totalH);
+    const pts = [];
+    for (let i = 0; i < count; i++) {
+      pts.push([160 + ZIG_OFFSETS[i % ZIG_OFFSETS.length], 44 + i * stepH]);
+    }
+    let dPath = 'M ' + pts[0][0] + ' ' + pts[0][1];
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      const my = (y0 + y1) / 2;
+      dPath += ' C ' + x0 + ' ' + my + ', ' + x1 + ' ' + my + ', ' + x1 + ' ' + y1;
+    }
+    trailSvg.innerHTML = '<path d="' + dPath + '" fill="none" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 16"/>';
     for (let d = fromD; d <= toD; d++) {
       const idx = d - fromD;
       const isDone = Boolean(plan30d?.days?.[d]?.done) || d < cur;
