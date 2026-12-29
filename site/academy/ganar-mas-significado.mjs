@@ -1,3 +1,4 @@
+import { hapticFromLegacy } from './kelo-haptics.mjs';
 // «Inglés para Ganar Más» — SIGNIFICADO, META A 30 DÍAS, SIMULADOR SEMANAL Y EMERGENCIA LABORAL.
 // Capa ligera, 100% cliente (localStorage), layout abierto sin tarjetas ni cajas.
 // Reutiliza los 7 oficios de ganar-mas-oficios.mjs y no duplica mecánicas de retención.
@@ -160,9 +161,7 @@ const reducedMotion = () => {
   try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
 };
 
-function haptic(ms = 10) {
-  try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms); } catch {}
-}
+function haptic(ms = 10) { hapticFromLegacy(ms); } // sistema central kelo-haptics
 
 const SPEAKER_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z" fill="currentColor"/><path d="M15.2 8.6a4.6 4.6 0 0 1 0 6.8M17.6 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
 

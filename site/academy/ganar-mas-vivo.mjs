@@ -24,7 +24,11 @@ const esIOS = () => /iP(hone|ad|od)/.test(globalThis.navigator?.userAgent || '')
   || (globalThis.navigator?.platform === 'MacIntel' && (globalThis.navigator?.maxTouchPoints || 0) > 1);
 const reduceMovimiento = () => { try { return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
+import { installTapHaptics } from './kelo-haptics.mjs';
+
 export function installGanarMasVivo(root) {
+  // Desde kelo-haptics: un solo sistema háptico central (adaptadores RN, Capacitor, Android, iOS Safari).
+  return installTapHaptics(root);
   if (!root || root.dataset.vivo === '1') return () => {};
   root.dataset.vivo = '1';
   const doc = root.ownerDocument || globalThis.document;

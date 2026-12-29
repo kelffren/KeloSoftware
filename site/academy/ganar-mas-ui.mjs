@@ -16,9 +16,9 @@ import {sendPushHeartbeat,handlePushDeepLink} from './ganar-mas-push.mjs?v=push-
 import {renderHomeRetentionStrip} from './ganar-mas-retencion.mjs?v=habito-1';
 import {renderExpress60s,renderPhraseBank} from './ganar-mas-habito.mjs?v=habito-3';
 import {renderNewYorkMap} from './ganar-mas-cine-w1.mjs?v=cine-w1-2';
-import {readMeta,openSignificadoOnboarding,renderMetaStrip,renderWeeklySimRow,openWeeklySimulator,renderEmergencyPocket} from './ganar-mas-significado.mjs?v=onboard-1';
-import {renderLondonHub} from './ganar-mas-london.mjs?v=london-3';
-import {mountGameShell} from './ganar-mas-juego.mjs?v=juego-1';
+import {readMeta,openSignificadoOnboarding,renderMetaStrip,renderWeeklySimRow,openWeeklySimulator,renderEmergencyPocket} from './ganar-mas-significado.mjs?v=celebra-1';
+import {renderLondonHub} from './ganar-mas-london.mjs?v=celebra-1';
+import {mountGameShell} from './ganar-mas-juego.mjs?v=celebra-1';
 export {leaveCourseAudio};
 
 

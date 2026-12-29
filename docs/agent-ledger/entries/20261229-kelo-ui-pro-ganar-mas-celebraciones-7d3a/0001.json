@@ -1,0 +1,34 @@
+{
+  "task": "20261229-kelo-ui-pro-ganar-mas-celebraciones-7d3a",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "agent/kelo-ui-pro/ganar-mas-celebraciones",
+  "base": "b2b8c018b08371f216f6e68b2abdc57337f60a47",
+  "summary": "Sistema haptiko central kelo-haptics con adaptadores React Native, Capacitor, web vibrate y iOS Safari, toggle en Yo, botones vivos y celebraciones de academia.",
+  "paths": [
+    "site/academy/kelo-haptics.mjs",
+    "site/academy/kelo-celebrate.mjs",
+    "site/academy/kelo-celebrate.css",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-juego.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/ganar-mas-london.mjs",
+    "site/academy/ganar-mas-vivo.mjs",
+    "site/academy/ganar-mas-significado.mjs",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-ganar-mas-celebraciones-7d3a/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261229-kelo-ui-pro-ganar-mas-onboarding-3c7e/0002"
+  ],
+  "next": "Implementar, probar, publicar y verificar en vivo.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-29T15:39:39.357Z",
+  "previous": null
+}
