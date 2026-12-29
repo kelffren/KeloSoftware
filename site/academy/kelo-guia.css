@@ -53,3 +53,8 @@ html.kelo-breath-on .kc-breathe{animation:none}
 .kelo-idle-arrow::before{content:""; display:block; margin:0 auto; width:0; height:0; border-left:11px solid transparent; border-right:11px solid transparent; border-top:16px solid #d4a017}
 
 .kg-skip{display:none}
+.kelo-idle-arrow[hidden]{display:none!important}
+.kelo-idle-arrow[data-dir="up"]::before{border-top:0;border-bottom:16px solid #d4a017}
+.kelo-idle-arrow[data-dir="right"]::before{border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:16px solid #d4a017;border-right:0;width:0}
+.kelo-idle-arrow[data-dir="left"]::before{border-top:11px solid transparent;border-bottom:11px solid transparent;border-right:16px solid #d4a017;border-left:0;width:0}
+.kelo-idle-arrow[data-dir="right"], .kelo-idle-arrow[data-dir="left"]{animation:none}
