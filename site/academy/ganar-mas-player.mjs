@@ -27,7 +27,7 @@ import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=escena-premi
 import { EPISODES, THEMES, STEP_SCENE, KELFFREN, SCRIPT, LOCATIONS, shortWho, actOf, characterArt, protagonistArt, setArt, speakerFor } from './ganar-mas-cine.mjs?v=escena-premium-2';
 import { createKelffrenScene } from '../assets/kelffren-escena/scene-player.mjs';
 import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=cine-w1-1';
-import { createSceneStage, createTalkingPuppet, WEEK1_SCENES } from './ganar-mas-cine-w1.mjs?v=cine-w1-1';
+import { createSceneStage, createTalkingPuppet, WEEK1_SCENES } from './ganar-mas-cine-w1.mjs?v=cine-w1-2';
 import { installGanarMasVivo } from './ganar-mas-vivo.mjs?v=vivo-1';
 import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-4';
 import { readOficio, oficioExtraForDay, oficioById } from './ganar-mas-oficios.mjs';
@@ -670,9 +670,13 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     narrator.cancel();
     stopCourseVoice();
     audioStatus.textContent = '';
+    if (mentorBand.parentElement !== stage) stage.append(mentorBand);
     body.replaceChildren();
     clearDirector?.();clearDirector = null;
     pauseForObject = null;
+    root.classList.remove('gm-cine-cover');
+    const previousCover = root.querySelector(':scope > .gm-scene-stage');
+    if (previousCover) { try { activeSceneStage?.destroy(); } catch {} previousCover.remove(); activeSceneStage = null; }
     root.dataset.step = String(stepIdx);
     root.classList.toggle('gm-open-scene', stepIdx === 0 || stepIdx === IX.roleplay);
     root.querySelector('.gm-scene-review')?.remove();
@@ -969,6 +973,26 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (!isReview) context.append(el('p', 'Primero vives la escena completa con subtítulos. Después Kelffren congela el momento y te explica cada frase pieza por pieza. Nada se pregunta antes de explicarse.', 'gm30-note'));
     dialogue.append(context);
     card.append(dialogue);
+    if (WEEK1_SCENES[d.n] && activeSceneStage) {
+      /* La portada abre el día justo debajo de la cabecera; el resto conserva su contenido. */
+      proCaption.after(activeSceneStage.el);
+      root.classList.add('gm-cine-cover');
+      card.classList.add('gm-cine-cover-card');
+      const recap = card.querySelector(':scope > .gm-story-recap');
+      if (recap) context.insertBefore(recap, context.querySelector('summary')?.nextSibling || null);
+      const side = el('div', undefined, 'gm-cine-side');
+      const intro = el('div', undefined, 'gm-cine-intro');
+      for (const sel of ['.gm-story-milestone', '.gm30-kicker', '.gm30-title']) {
+        const node = card.querySelector(':scope > ' + sel);
+        if (node) intro.append(node);
+      }
+      intro.append(mentorBand);
+      side.append(intro);
+      for (const node of [...card.children]) {
+        if (!node.matches('.gm30-cta')) side.append(node);
+      }
+      card.append(side);
+    }
     for (const b of card.querySelectorAll('.gm30-cta')) b.classList.add('gm-pro-inbar');
     syncProBar();
   }
