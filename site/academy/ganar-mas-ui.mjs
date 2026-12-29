@@ -9,10 +9,11 @@ import {el,button as btn,icon,artImage,celebrate,pathOffset} from './ui.mjs';
 import {COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
 import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeDay,personalizeText,routeStreak,readActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-2';
-import {sfx, wireCourseButtons, setEffects, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=madera7';
+import {sfx, wireCourseButtons, setEffects, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=cine-w1-1';
 import {OFICIOS,readOficio,writeOficio,oficioById} from './ganar-mas-oficios.mjs';
 import {renderReminderControl,scheduleLocalReminder} from './ganar-mas-recordatorio.mjs';
 import {renderHomeRetentionStrip} from './ganar-mas-retencion.mjs?v=retencion-1';
+import {renderNewYorkMap} from './ganar-mas-cine-w1.mjs?v=cine-w1-1';
 export {leaveCourseAudio};
 
 
@@ -356,7 +357,7 @@ function gmeZigzagSvg(count, progressIdx, unlocking){
   svg.append(track);
   if(progressIdx>0){
     const prog=document.createElementNS(NS,'path');
-    prog.setAttribute('class','gme-zz-progress');
+    prog.setAttribute('class','gme-zz-progress'+(hasUnlock?' is-drawing':''));
     prog.setAttribute('d',buildD(Math.min(progressIdx,count-1)));
     svg.append(prog);
   }
@@ -387,6 +388,7 @@ function gmePathBoard({cur,plan30d,resumeStep,onOpenDay,unlockDay=0}){
       if(plan30d.days[d]?.done||d===cur)progressIdx=d-from;
     }
     const hasUnlock=unlockDay>=from&&unlockDay<to;
+    if(week===1){body.append(renderNewYorkMap({cur,plan30d,resumeStep,unlockDay,onOpenDay}));}
     const stage=el('div',undefined,'gme-zz-stage');
     stage.append(gmeZigzagSvg(count,progressIdx,hasUnlock));
     const list=el('ol',undefined,'gme-timeline gme-zigzag');list.setAttribute('aria-label','Conversaciones de la semana '+week);
