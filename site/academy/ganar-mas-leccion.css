@@ -597,3 +597,252 @@ body:has(.gm30-player.gml-game) .st-clock{display:none!important}
   }
 }
 #content .gm30-player.gml-game [hidden]{display:none!important}
+
+/* ===== Ajustes: el clip vertical se ve completo y el globo no tapa a Mrs. Johnson ===== */
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover{
+  --gml-scene-h:clamp(230px,66vw,290px);
+  --gml-video-w:calc(var(--gml-scene-h) * .57);
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover > .gm-scene-stage{
+  overflow:hidden;isolation:isolate;background:#102a4a;
+  width:calc(100% + 32px);
+  margin-left:-16px;margin-right:-16px;
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-scene-media{
+  position:relative;display:block;width:100%;height:var(--gml-scene-h);
+  overflow:hidden;isolation:isolate;
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-scene-media::before{
+  content:"";position:absolute;inset:-24px;z-index:0;pointer-events:none;
+  background-image:var(--gml-poster,none);background-size:cover;background-position:center 40%;
+  filter:blur(18px) saturate(.8);
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-scene-video{
+  position:relative;z-index:1;display:block;
+  width:var(--gml-video-w)!important;height:var(--gml-scene-h)!important;
+  aspect-ratio:auto!important;object-fit:cover!important;object-position:center 60%!important;
+  border-radius:0;
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-scene-media::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:0;
+  background:linear-gradient(180deg,rgba(16,42,74,0) 0%,rgba(16,42,74,0) 100%);
+  left:var(--gml-video-w);
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-scene-media::after{
+  background:rgba(10,27,50,.62);
+}
+
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover > .gm-scene-stage > .gm-cast-strip.gml-comic{
+  left:calc(var(--gml-video-w) + 12px);right:8px;top:8px;
+  width:auto;max-width:none;
+  display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;
+  align-items:center;gap:0 4px;padding:4px 8px 8px;
+  border-radius:6px 16px 16px 16px;
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-comic .gm-cast-info{display:contents}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-comic .gm-cast-name{
+  grid-column:1;grid-row:1;font-size:12px;line-height:1.2;min-width:0;white-space:nowrap;
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-comic .gm-cast-speak{grid-column:2;grid-row:1}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-comic .gml-cast-repeat{grid-column:3;grid-row:1}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-comic .gm-cast-line{
+  grid-column:1 / -1;grid-row:2;margin:0;min-height:0;
+  font-size:15px;line-height:1.2;
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-comic .gml-cast-es{
+  grid-column:1 / -1;grid-row:3;font-size:13px;line-height:1.2;margin:2px 0 0;
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-comic::after{
+  left:-7px;bottom:auto;top:16px;width:8px;height:12px;
+  clip-path:polygon(100% 0,100% 100%,0 100%);
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-cover-copy{
+  position:absolute;left:var(--gml-video-w);right:0;bottom:0;z-index:2;
+  display:flex;flex-direction:column;gap:2px;padding:6px 12px 8px;
+  background:linear-gradient(180deg,rgba(10,27,50,.78),rgba(10,27,50,.94));
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-cover-copy .gm30-title{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  font-size:21px!important;line-height:1.12!important;margin:0;white-space:normal;
+  text-shadow:0 1px 2px rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.7)!important;
+  overflow-wrap:break-word;
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-cover-copy .gm30-kicker{
+  display:none!important;
+}
+
+/* Kelffren: sonido y repetir a la derecha, dentro de su última burbuja */
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-chat-bubble:has(> .gm-narrator-controls){
+  display:flex!important;flex-direction:row;flex-wrap:wrap;align-items:center;
+  justify-content:space-between;gap:0 8px;width:100%;
+  padding-top:0;padding-bottom:0;padding-right:6px;min-height:44px;
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-chat-bubble:has(> .gm-narrator-controls) .gml-chat-text{
+  flex:1 1 110px;min-width:0;padding-block:3px;
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-chat-bubble > .gm-narrator-controls{
+  display:flex;flex-direction:row;flex:0 0 auto;align-items:center;justify-content:flex-end;
+  margin:0 0 0 auto;padding:0;gap:4px;width:auto;
+  background:transparent;box-shadow:none;border:0;
+}
+#content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-narrator-controls :is(.gm-narrator-btn){
+  width:44px;min-width:44px;flex:0 0 44px;height:44px;min-height:44px;
+}
+
+@media (max-width:767px){
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-mentor-band{
+    grid-template-columns:40px minmax(0,1fr);gap:2px 8px;margin:0;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-mentor-band .gm-kf,
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-kf .gm-puppet{width:40px;height:40px}
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-mentor-name{line-height:1.2}
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-chat-bubble{padding:5px 12px}
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-chat-bubble:has(> .gm-narrator-controls){padding:0 4px 0 12px}
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-mentor-bubble{gap:4px;margin:0}
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-hook-reveal.gml-flip{
+    flex-direction:row;justify-content:space-between;gap:8px;
+    min-height:60px!important;padding:6px 14px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-hook-reveal.gml-flip .gml-blur-text{
+    flex:1 1 auto;min-width:0;font-size:22px;text-align:left;
+    white-space:nowrap;overflow:hidden;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-hook-reveal.gml-flip .gml-blur-hint{
+    flex:0 0 auto;max-width:112px;font-size:13px!important;line-height:1.2;text-align:center;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-cine-side > .gm-scene-dialogue{
+    margin:0;align-self:start;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-scene-dialogue > summary{
+    min-height:36px;padding:4px 0;margin:0;
+  }
+}
+@media (max-width:767px) and (min-height:701px){
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover.gml-revealed{
+    --gml-scene-h:188px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover.gml-challenge{
+    --gml-scene-h:200px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover.gml-revealed .gm-hook-masked.is-revealed{
+    font-size:29px!important;line-height:1.08!important;
+  }
+}
+@media (max-width:767px) and (max-height:700px){
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover{
+    --gml-scene-h:216px;
+    --gml-video-w:136px;
+    row-gap:4px;
+    padding-left:12px;padding-right:12px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover > .gm-scene-stage{
+    width:calc(100% + 24px);margin-left:-12px;margin-right:-12px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover > .gm-pro-head{
+    box-shadow:0 -24px 0 #f7faff,-24px 0 0 #f7faff,24px 0 0 #f7faff,0 4px 0 #f7faff;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover > .gm-pro-caption{
+    padding-block:2px;margin-block:0!important;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover > .gm-scene-stage > .gm-cast-strip.gml-comic{
+    left:calc(var(--gml-video-w) + 10px);right:6px;top:4px;padding:2px 8px 4px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-comic .gm-cast-line{font-size:14px;line-height:16px}
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-cover-copy{padding:3px 10px 5px}
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-cover-copy .gm30-title{font-size:16px!important;line-height:1.15!important}
+
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-mentor-band{
+    grid-template-columns:32px minmax(0,1fr);gap:0 6px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-mentor-band .gm-kf,
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-kf .gm-puppet{width:32px;height:32px}
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-chat-bubble{
+    padding:2px 8px;font-size:15px;line-height:1.2;border-radius:14px 14px 14px 4px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-chat-bubble:has(> .gm-narrator-controls){padding:0 2px 0 8px;width:100%}
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-mentor-bubble{
+    flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:2px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-hook-mystery{gap:2px;margin:0}
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-hook-mystery > p{font-size:19px!important;line-height:1.1!important}
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-hook-reveal.gml-flip{
+    min-height:48px!important;padding:3px 12px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-scene-dialogue > summary{min-height:32px;padding:2px 0}
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-pro-bar{padding-top:4px;padding-bottom:4px;margin-top:0}
+}
+@media (min-width:768px){
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover{
+    --gml-scene-h:210px;
+    --gml-video-w:calc(var(--gml-scene-h) * .57);
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover > .gm-scene-stage{
+    width:100%;margin-left:0;margin-right:0;border-radius:20px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover > .gm-scene-stage > .gm-cast-strip.gml-comic{
+    left:calc(var(--gml-video-w) + 20px);right:auto;top:12px;
+    width:min(440px,calc(100% - var(--gml-video-w) - 40px));
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-comic .gm-cast-line{font-size:16px}
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-cover-copy{
+    left:var(--gml-video-w);right:0;bottom:0;padding:8px 20px 12px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-cover-copy .gm30-title{font-size:28px!important}
+}
+#content .gm30-player.gml-game [hidden]{display:none!important}
+
+@media (max-width:767px) and (min-height:701px){
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-chat-bubble{
+    font-size:16px;line-height:1.25;padding:4px 10px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-chat-bubble:has(> .gm-narrator-controls){padding:0 4px 0 10px}
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover.gml-revealed .gm-hook-masked.is-revealed{
+    font-size:30px!important;text-wrap:balance;
+  }
+}
+#content .gm30-player.gml-game [hidden]{display:none!important}
+
+/* Todas las transiciones conservan la altura completa del clip */
+@media (max-width:767px) and (max-height:700px){
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gm-scene-media > .gm-scene-video,
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover.gml-revealed .gm-scene-media > .gm-scene-video,
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover.gml-challenge .gm-scene-media > .gm-scene-video{
+    height:var(--gml-scene-h)!important;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover{
+    --gml-video-w:122px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover .gml-cover-copy .gm30-title{
+    font-size:18px!important;
+  }
+}
+@media (max-width:767px) and (min-height:701px){
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover.gml-revealed .gm-hook-mystery{gap:4px}
+}
+#content .gm30-player.gml-game [hidden]{display:none!important}
+
+@media (min-width:768px){
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover{
+    --gml-scene-h:220px;
+    --gml-video-w:180px;
+  }
+}
+#content .gm30-player.gml-game [hidden]{display:none!important}
+
+@media (max-width:767px) and (min-height:701px){
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover.gml-revealed{
+    --gml-scene-h:204px;
+  }
+}
+#content .gm30-player.gml-game [hidden]{display:none!important}
+
+/* 390 destapada: la traducción y «Ver diálogo» quedan sobre el botón fijo */
+@media (max-width:767px) and (min-height:701px){
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover.gml-revealed{
+    --gml-scene-h:204px;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover.gml-revealed .gm-hook-mystery.is-open > p{
+    font-size:16px!important;line-height:1.2!important;
+  }
+}
+#content .gm30-player.gml-game [hidden]{display:none!important}

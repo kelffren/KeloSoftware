@@ -1,0 +1,28 @@
+{
+  "task": "20261229-kelo-ui-pro-leccion-ajustes-a83f",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "agent/kelo-ui-pro/ganar-mas-leccion-ajustes",
+  "base": "6fba2d6582460d54b97885b4c42814e982dc8319",
+  "summary": "Ajustar controles de Kelffren, visibilidad del diálogo, contraste y encuadre de la escena de Ganar Más.",
+  "paths": [
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-leccion.css",
+    "site/academy/index.html",
+    "site/academy/app.mjs",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-leccion-ajustes-a83f/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261229-kelo-ui-pro-ganar-mas-leccion-6c4d/0002"
+  ],
+  "next": "Publicar y verificar en vivo.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-29T17:49:48.910Z",
+  "previous": null
+}
