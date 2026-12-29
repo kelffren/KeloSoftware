@@ -2044,3 +2044,75 @@
   border: 0 !important;
   box-shadow: none !important;
 }
+
+/* Corrección final: resultados legibles y mensaje del mentor abierto. */
+#content .gm30-player.gml-results .gm30-card .gm30-title,
+#content .gm30-player.gml-save-score .gm30-card .gm30-title {
+  color: #102a4a !important;
+  -webkit-text-fill-color: #102a4a !important;
+  text-shadow: none !important;
+  background: none !important;
+}
+#content .gm30-player.gml-game.gml-save-score .gm-mentor-text,
+#content .gm30-player.gml-game.gml-results .gm-mentor-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#content .gm30-player.gml-game.gml-save-score .gm-mentor-name,
+#content .gm30-player.gml-game.gml-results .gm-mentor-name {
+  line-height: 1.4 !important;
+  margin: 0 !important;
+  letter-spacing: .04em !important;
+}
+#content .gm30-player.gml-game.gml-save-score .gm-mentor-bubble,
+#content .gm30-player.gml-game.gml-results .gm-mentor-bubble {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 0 0 12px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 3px solid #16a34a !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #102a4a !important;
+  -webkit-text-fill-color: #102a4a !important;
+  text-shadow: none !important;
+}
+#content :is(.gm30-player.gml-save-score, .gm30-player.gml-results) .gm-mentor-bubble::before,
+#content :is(.gm30-player.gml-save-score, .gm30-player.gml-results) .gm-mentor-bubble::after {
+  display: none !important;
+}
+#content .gm30-player.gml-results .gm-chest {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid #e2e8f0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 16px 0 0 !important;
+}
+#content .gm30-player.gml-results .gmr-hear-btn {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* El contenedor tiene 36 px de relleno inferior; la barra debe llegar hasta el borde. */
+#scroll:has(#content .gm30-player.gml-results) {
+  padding-bottom: 0 !important;
+}
+#content .gm30-player.gml-game.gml-results > .gm-pro-bar {
+  bottom: 0 !important;
+  background: #f7faff !important;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  box-shadow: 0 40px 0 #f7faff, -24px 0 0 #f7faff, 24px 0 0 #f7faff !important;
+}
+#content .gm30-player.gml-game.gml-results {
+  padding-bottom: 0 !important;
+}
+#content .gm30-player.gml-game.gml-results > .gm30-body {
+  padding-bottom: 24px !important;
+}
