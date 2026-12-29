@@ -848,6 +848,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     root.classList.toggle('gm-challenge', challenge);
     dayChip.textContent = challenge ? 'Paso ' + (stepIdx + 1) + ' de ' + STEP_NAMES.length : 'Día ' + d.n + ' de 30';
     guide.querySelector('summary').textContent = challenge ? 'Pista de Kelffren' : 'Explicación';
+    root.classList.remove('gml-save-score', 'gml-results');
     root.classList.toggle('gm-study', study);
     guide.hidden = !study || stepIdx === IX.phrases;
     guide.open = false;
@@ -2809,7 +2810,11 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
 
   function stepSaveScore() {
     disposeTimersOnly();
-    const card = shell(STEP_NAMES.length - 1, 'Salva tu puntuación', 'Recupera XP en las que fallaste hoy.');
+    const card = shell(STEP_NAMES.length - 1, 'Salva tu puntuación', 'Recupera XP en las que fallaste hoy.', [['es', 'Antes de cerrar el episodio, recupera los puntos que se escaparon hoy. Sin reloj, tú puedes.']]);
+    root.classList.add('gml-save-score');
+    setCamera('turn');
+    if (liveLabel) liveLabel.textContent = 'Salva tu puntuación';
+    try { gmlNarratorControls.set(mentorBubble, nControls.wrap); gmlSplitBubbles(mentorBubble); } catch {}
     renderSaveScoreStep({
       host: card,
       missed: missedQueue.list(),
@@ -2844,7 +2849,10 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     resetCombo();
     if (!isReview && readResume()) try { storage.removeItem(RESUME_KEY); } catch {}
     if (first && !isReview) try{window.KeloArbolBus?.desbloquear(d.words||[],'Curso','Día '+d.n+' completado')}catch(e){} // 🌳 +10 a cada palabra del día (solo gancho; curso intacto)
-    const card = shell(STEP_NAMES.length - 1, isReview ? 'Repaso hecho' : 'Día ' + d.n + ' completado', isReview ? 'Memoria refrescada.' : 'Hoy hablaste inglés.');
+    const card = shell(STEP_NAMES.length - 1, isReview ? 'Repaso hecho' : 'Día ' + d.n + ' completado', isReview ? 'Memoria refrescada.' : 'Hoy hablaste inglés.', [['es', isReview ? 'Repaso completo. Tu memoria en inglés está más firme hoy.' : 'Episodio ' + d.n + ' ganado. Mira tus resultados, protagonista.']]);
+    root.classList.add('gml-results');
+    if (liveLabel) liveLabel.textContent = isReview ? 'Repaso listo' : 'Episodio ganado';
+    try { gmlNarratorControls.set(mentorBubble, nControls.wrap); gmlSplitBubbles(mentorBubble); } catch {}
     if (!reduced()) celebrate(card, { pieces: 24 });
     const totalAns = sessionRight + sessionFails;
     const accPct = totalAns ? Math.round((sessionRight / totalAns) * 100) : 100;

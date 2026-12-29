@@ -90,10 +90,10 @@ test('cache-bust contenido-1 conectado en index.html, app.mjs, ganar-mas-ui.mjs,
   const ui = readFileSync('site/academy/ganar-mas-ui.mjs', 'utf8');
   const juego = readFileSync('site/academy/ganar-mas-juego.mjs', 'utf8');
   const player = readFileSync('site/academy/ganar-mas-player.mjs', 'utf8');
-  assert.ok(html.includes('app.mjs?v=contenido-1'));
-  assert.ok(app.includes('ganar-mas-player.mjs?v=contenido-1'));
-  assert.ok(app.includes('ganar-mas-ui.mjs?v=contenido-1'));
-  assert.ok(ui.includes('ganar-mas-juego.mjs?v=contenido-1'));
+  assert.match(html, /app\.mjs\?v=(contenido-1|identidad-\d+)/);
+  assert.match(app, /ganar-mas-player\.mjs\?v=(contenido-1|identidad-\d+)/);
+  assert.match(app, /ganar-mas-ui\.mjs\?v=(contenido-1|identidad-\d+)/);
+  assert.match(ui, /ganar-mas-juego\.mjs\?v=(contenido-1|identidad-\d+)/);
   assert.ok(juego.includes('ganar-mas-contenido.mjs?v=contenido-1'));
   assert.ok(player.includes('ganar-mas-contenido.mjs?v=contenido-1'));
 });
