@@ -16,6 +16,7 @@ import {renderHomeRetentionStrip} from './ganar-mas-retencion.mjs?v=habito-1';
 import {renderExpress60s,renderPhraseBank} from './ganar-mas-habito.mjs?v=habito-3';
 import {renderNewYorkMap} from './ganar-mas-cine-w1.mjs?v=cine-w1-2';
 import {readMeta,openSignificadoOnboarding,renderMetaStrip,renderWeeklySimRow,openWeeklySimulator,renderEmergencyPocket} from './ganar-mas-significado.mjs?v=significado-1';
+import {renderLondonHub} from './ganar-mas-london.mjs?v=london-1';
 export {leaveCourseAudio};
 
 
@@ -242,6 +243,7 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   refreshExtras=()=>{
     simSlot.replaceChildren(renderWeeklySimRow({week,storage,onOpen:launchSim}));
     pocketSlot.replaceChildren(renderEmergencyPocket({storage,onSpeak:(txt,rate)=>courseVoice(txt,{rate})}));
+    if(typeof londonHub!=='undefined')londonHub._refresh?.();
   };
   refreshExtras();
   page.append(simSlot,pocketSlot);
@@ -257,6 +259,8 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   });
   let bankEl=makeBank(planNow.profile);page.append(bankEl);
   refreshHabits.push(profile=>{const nextEl=makeBank(profile);bankEl.replaceWith(nextEl);bankEl=nextEl;});
+  const londonHub=renderLondonHub({storage,dayObj:dayCur,onSpeak:(txt,rate)=>courseVoice(txt,{rate}),onProgressChanged:()=>{metaStrip._refresh?.();refreshExtras();}});
+  page.append(londonHub);
   page.append(renderReminderControl(storage,{compact:true}));
   const onHome=()=>{sfx('tab');document.querySelector('#scroll')?.scrollTo(0,0)};
   page.append(gmeTabbar({map:false,onHome,onRoute:onShowMap,openMenu,due:due.length}));
