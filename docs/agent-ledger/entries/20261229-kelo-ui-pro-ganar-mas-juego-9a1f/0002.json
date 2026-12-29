@@ -1,0 +1,44 @@
+{
+  "task": "20261229-kelo-ui-pro-ganar-mas-juego-9a1f",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "branch": "agent/kelo-ui-pro/ganar-mas-juego",
+  "base": "c3daf931720093aaf9eceea7de9120446badf9da",
+  "summary": "Redisenar la portada de Ingles para Ganar Mas con espiritu de juego tipo Duolingo: camino 3D sobre Nueva York, personaje con globo corto, boton unico Empezar y pestanas Camino, Practicar, En vivo y Yo.",
+  "related": [
+    "20261229-kelo-ui-pro-ganar-mas-ux-duplicado-8d4c/0002"
+  ],
+  "type": "FINISH",
+  "paths": [
+    "site/academy/ganar-mas-juego.mjs",
+    "site/academy/ganar-mas-juego.css",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/app.mjs",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-ganar-mas-juego-9a1f/"
+  ],
+  "changes": [
+    "Portada rediseñada con espíritu de juego tipo Duolingo: barra mínima con iconos y números (racha, escudo, XP, meta), camino vertical 3D sobre el mapa de Nueva York con nodos táctiles hechos/actual pulsando/bloqueados, personaje (Mrs. Johnson o Kelffren) con globo corto y botón único 3D EMPEZAR (7 palabras visibles en 390x844).",
+    "Barra inferior propia de ganar-mas con 4 pestañas (Camino, Practicar, En vivo, Yo) y soporte del botón atrás.",
+    "Conservadas e integradas todas las funciones de KELO Valor (#896-898), significado (#899-901) y London (#903-906) sin librerías nuevas y respetando prefers-reduced-motion."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas-*.test.mjs",
+      "result": "PASS",
+      "evidence": "182/186; los 4 fallos de cache-bust ya existían en main."
+    },
+    {
+      "command": "Playwright local 390x844, 768x1024, 1440x900",
+      "result": "PASS",
+      "evidence": "7 palabras visibles en portada 390; 0 botones <44px; 0 overflow; 0 errores JS; 4 pestañas operativas; botón atrás regresa a Camino; 0 animaciones con reduced-motion."
+    }
+  ],
+  "blockers": [],
+  "next": "Abrir PR, revisar checks, fusionar y verificar en vivo con cache-bust.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-29T12:02:18.620Z",
+  "previous": "890b59177ca3ed4b5736a29ebf3e4786919b20d7ff0d7bd3a07ab7c83017c742"
+}

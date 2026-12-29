@@ -1,0 +1,28 @@
+{
+  "task": "20261229-kelo-ui-pro-ganar-mas-juego-9a1f",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "agent/kelo-ui-pro/ganar-mas-juego",
+  "base": "c3daf931720093aaf9eceea7de9120446badf9da",
+  "summary": "Redisenar la portada de Ingles para Ganar Mas con espiritu de juego tipo Duolingo: camino 3D sobre Nueva York, personaje con globo corto, boton unico Empezar y pestanas Camino, Practicar, En vivo y Yo.",
+  "paths": [
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/ganar-mas-juego.css",
+    "site/academy/index.html",
+    "site/academy/app.mjs",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-ganar-mas-juego-9a1f/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261229-kelo-ui-pro-ganar-mas-ux-duplicado-8d4c/0002"
+  ],
+  "next": "Implementar portada de juego, pestanas y estilos 3D; probar local, publicar y verificar en vivo.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-29T11:57:47.362Z",
+  "previous": null
+}
