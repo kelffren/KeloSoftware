@@ -17,6 +17,7 @@ import {renderExpress60s,renderPhraseBank} from './ganar-mas-habito.mjs?v=habito
 import {renderNewYorkMap} from './ganar-mas-cine-w1.mjs?v=cine-w1-2';
 import {readMeta,openSignificadoOnboarding,renderMetaStrip,renderWeeklySimRow,openWeeklySimulator,renderEmergencyPocket} from './ganar-mas-significado.mjs?v=significado-1';
 import {renderLondonHub} from './ganar-mas-london.mjs?v=london-3';
+import {mountGameShell} from './ganar-mas-juego.mjs?v=juego-1';
 export {leaveCourseAudio};
 
 
@@ -1048,45 +1049,8 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
   page.append(eco);
   for(const n of [...page.children]){if(n.matches('.gm-pressure,.gm-srs,.gm-method,.gm-eco'))deskRight.append(n);}
 
-  /* UX portada: una sola acción principal (la lección de hoy) arriba; lo demás agrupado debajo. */
-  page.classList.add('gm-ux');
-  const uxRight=page.querySelector('.gme-desk-right');
-  if(uxRight){
-    const uxLabel=(text,cls)=>{const h=el('h2',text,'gm-ux-label '+cls);return h};
-    const uxEpisode=uxRight.querySelector('.gme-episode');
-    const uxExpress=page.querySelector(':scope > .gmh-express');
-    const uxBank=page.querySelector(':scope > .gmh-bank');
-    const uxReminder=[...page.children].find(n=>n.classList.contains('gm-'+'reminder'));
-    const uxHero=page.querySelector(':scope > .gme-hero');
-    if(uxEpisode){
-      uxRight.prepend(uxEpisode);
-      if(uxExpress)uxEpisode.after(uxExpress);
-    }else if(uxExpress){
-      uxRight.prepend(uxExpress);
-    }
-    const progress=uxLabel('Tu progreso','gm-ux-progress');
-    const practice=uxLabel('Practica en 1 minuto','gm-ux-practice');
-    const more=uxLabel('Más del curso','gm-ux-more');
-    const afterExpress=uxExpress||uxEpisode;
-    if(afterExpress)afterExpress.after(progress); else uxRight.prepend(progress);
-    if(uxHero)progress.after(uxHero);
-    uxHero?.querySelector('h1 br')?.replaceWith(' ');
-    const anchorProgress=uxHero||progress;
-    const strip=uxRight.querySelector('.gmr-strip');
-    if(strip)anchorProgress.after(strip);
-    const phrase=uxRight.querySelector('.gme-phrase');
-    const simSlot=uxRight.querySelector('.gms-sim-slot');
-    if(simSlot)simSlot.before(practice);
-    if(phrase&&simSlot)simSlot.before(phrase);
-    if(uxBank){
-      const pocket=uxRight.querySelector('.gms-pocket-slot');
-      (pocket||simSlot||practice).after(uxBank);
-    }
-    const goal=uxRight.querySelector('.path-goal');
-    if(goal)goal.before(more);
-    else uxRight.append(more);
-    if(uxReminder)uxRight.append(uxReminder);
-  }
+  /* Portada tipo juego (Duolingo + KELO): camino 3D sobre Nueva York y 4 pestañas. */
+  mountGameShell({page,cur,plan30d,resumeStep,due,storage,unlockDay,onOpenDay,openMenu});
 
   /* El plan clásico de 30 días se retiró de esta pantalla (auditoría premium: duplicaba la ruta día a día).
    * El modelo plan30() sigue vivo para quien lo necesite; la ruta seria ES el plan ahora. */
