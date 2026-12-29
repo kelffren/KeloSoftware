@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261229-0929-casero-reparacion",
+  "agent": "muse",
+  "branch": "seo/casero-reparacion-no-culpa",
+  "seq": 1,
+  "time": "2026-12-29T09:33:13.273508-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor vivienda - casero cobra reparacion que no es tu culpa, enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
