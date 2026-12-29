@@ -1,0 +1,244 @@
+/* ============================================================================
+   KELO ACADEMY — BOTONES 3D, MONEDAS VOLANDO, FIN DE DÍA Y ESCENAS ABIERTAS
+   Construido sobre ganar-mas-identidad.css. Sin dependencias.
+   Respeta prefers-reduced-motion: reduce. Áreas táctiles >= 44px.
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   1. BOTONES 3D GRUESOS EN TODO EL CURSO (se hunden al tocarlos)
+   ---------------------------------------------------------------------------- */
+.gm-juego .gmj-cta,
+.gm-juego .gmj-play-fab,
+.gm30-player .gm30-cta,
+.gm30-player .gm-start-ep,
+.gm30-player .gm-next-btn,
+.gm30-player .gm-scene-start,
+.gm30-player .gm-scene-resume,
+.kgm-btn-3d {
+  position: relative;
+  min-height: 50px;
+  border: none !important;
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%) !important;
+  color: #ffffff !important;
+  border-bottom: 5px solid #15803d !important;
+  box-shadow: 0 8px 18px rgba(21, 128, 61, 0.28) !important;
+  font-family: var(--kelo-font, system-ui, sans-serif);
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, border-bottom-width 0.1s ease, box-shadow 0.1s ease !important;
+}
+
+.gm-juego .gmj-cta:active,
+.gm-juego .gmj-play-fab:active,
+.gm30-player .gm30-cta:active,
+.gm30-player .gm-start-ep:active,
+.gm30-player .gm-next-btn:active,
+.gm30-player .gm-scene-start:active,
+.gm30-player .gm-scene-resume:active,
+.kgm-btn-3d:active,
+.kgm-btn-3d.is-pressed {
+  transform: translateY(4px) !important;
+  border-bottom-width: 1px !important;
+  box-shadow: 0 2px 6px rgba(21, 128, 61, 0.22) !important;
+}
+
+/* Selector de unidades 3D grueso */
+.gm-juego .gmj-wk-btn {
+  min-height: 46px;
+  border: none !important;
+  border-radius: 16px !important;
+  background: #f1f5f9 !important;
+  color: #102a4a !important;
+  border-bottom: 4px solid #cbd5e1 !important;
+  box-shadow: none !important;
+  transition: transform 0.1s ease, border-bottom-width 0.1s ease, background 0.16s ease !important;
+}
+
+.gm-juego .gmj-wk-btn.is-on {
+  background: linear-gradient(180deg, #1e3a5f 0%, #102a4a 100%) !important;
+  color: #ffffff !important;
+  border-bottom: 4px solid #0a1b33 !important;
+}
+
+.gm-juego .gmj-wk-btn:active,
+.gm-juego .gmj-wk-btn.is-pressed {
+  transform: translateY(3px) !important;
+  border-bottom-width: 1px !important;
+}
+
+/* Botones de oficio y HUD 3D sutil */
+.gm-juego .gmj-oficio-pill {
+  min-height: 44px;
+  border: none !important;
+  border-bottom: 4px solid #b45309 !important;
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%) !important;
+  color: #0a1b33 !important;
+  font-weight: 900 !important;
+  transition: transform 0.1s ease, border-bottom-width 0.1s ease !important;
+}
+
+.gm-juego .gmj-oficio-pill:active {
+  transform: translateY(3px) !important;
+  border-bottom-width: 1px !important;
+}
+
+/* ----------------------------------------------------------------------------
+   2. MONEDAS VOLANDO AL CONTADOR (Web Animations API)
+   ---------------------------------------------------------------------------- */
+.kgm-fly-coin {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+  z-index: 99999;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 4px 8px rgba(180, 83, 9, 0.35));
+}
+
+.kgm-xp-pop {
+  animation: kgmXpCounterPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes kgmXpCounterPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+/* ----------------------------------------------------------------------------
+   3. PANTALLA DE FIN DE DÍA — 3 ESTRELLAS QUE CAEN + CONFETI
+   ---------------------------------------------------------------------------- */
+.kgm-fin-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 12px 8px 18px;
+  margin: 0 auto 12px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.kgm-fin-stars {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  min-height: 68px;
+}
+
+.kgm-fin-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(-48px) scale(0.45) rotate(-18deg);
+  animation: kgmStarDrop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.kgm-fin-star--1 { animation-delay: 0.12s; }
+.kgm-fin-star--2 { animation-delay: 0.36s; margin-bottom: 10px; }
+.kgm-fin-star--3 { animation-delay: 0.60s; }
+
+.kgm-fin-star svg {
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 6px 12px rgba(212, 160, 23, 0.36));
+}
+
+.kgm-fin-star--2 svg {
+  width: 64px;
+  height: 64px;
+}
+
+.kgm-fin-star.is-off svg {
+  filter: none;
+  opacity: 0.45;
+}
+
+.kgm-fin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-family: var(--kelo-font, system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.kgm-confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 99990;
+}
+
+@keyframes kgmStarDrop {
+  0% { opacity: 0; transform: translateY(-48px) scale(0.45) rotate(-18deg); }
+  70% { opacity: 1; transform: translateY(5px) scale(1.12) rotate(5deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+/* ----------------------------------------------------------------------------
+   4. QUITAR TARJETAS Y RECUADROS FUERA DE LA LECCIÓN (cada pantalla = escena)
+   ---------------------------------------------------------------------------- */
+.gm-juego .gmj-masthead {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.gm-juego .gmj-panel--practicar .gmj-card,
+.gm-juego .gmj-panel--yo .gmj-card,
+.gm-juego .gmj-sec,
+.gm30-player.gml-results .gm-pro-summary,
+.gm30-player.gml-results .gm-pro-stat,
+.gm30-player.gml-results .gm-pro-week,
+.gm30-player.gml-results .gm-pro-quest,
+.gm30-player.gml-results .gmh-today-card,
+.gm30-player.gml-results .gmh-close-card {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.gm30-player.gml-results .gm-pro-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(16, 42, 74, 0.08) !important;
+  border-bottom: 1px solid rgba(16, 42, 74, 0.08) !important;
+  border-radius: 0 !important;
+}
+
+.gm30-player.gml-results .gm-pro-week {
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(16, 42, 74, 0.08) !important;
+  border-radius: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kgm-fin-star {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .kgm-xp-pop {
+    animation: none !important;
+  }
+}

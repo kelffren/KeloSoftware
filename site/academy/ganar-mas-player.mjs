@@ -31,6 +31,7 @@ import { createSceneStage, createTalkingPuppet, WEEK1_SCENES } from './ganar-mas
 import { installGanarMasVivo } from './ganar-mas-vivo.mjs?v=vivo-1';
 import { hapticFromLegacy } from './kelo-haptics.mjs';
 import { celebrateAcademy } from './kelo-celebrate.mjs';
+import { renderFinDeDiaHero } from './ganar-mas-efectos.mjs?v=efectos-1';
 import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-4';
 import { readOficio, oficioExtraForDay, oficioById } from './ganar-mas-oficios.mjs';
 import { getDia, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=contenido-1';
@@ -2775,6 +2776,9 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (!reduced()) celebrate(card, { pieces: 24 });
     const totalAns = sessionRight + sessionFails;
     const accPct = totalAns ? Math.round((sessionRight / totalAns) * 100) : 100;
+    const earnedStars = accPct >= 85 ? 3 : accPct >= 60 ? 2 : 1;
+    if (plan.days?.[d.n]) { plan.days[d.n].stars = Math.max(plan.days[d.n].stars || 0, earnedStars); writePlan(storage, plan); }
+    card.append(renderFinDeDiaHero({ stars: earnedStars, dayN: d.n, isReview }));
     let doneStreak = 0;
     for (let n = d.n; n >= 1 && plan.days[n]?.done; n--) doneStreak++;
     const summary = el('div', undefined, 'gm-pro-summary');
