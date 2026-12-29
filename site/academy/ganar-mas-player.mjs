@@ -80,12 +80,35 @@ export function speakPhrase(text, rate = 1, automatic = false, speaker) {
 }
 
 /* Lección de juego: la narración de Kelffren se reparte en burbujas de chat, una por frase, que aparecen una por una. */
+const gmlNarratorControls = new WeakMap();
+
+/* Mantiene 🔊/↻ dentro de la última burbuja visible, aunque el narrador vuelva a pintar el texto. */
+function gmlPlaceControls(bubble) {
+  const controls = gmlNarratorControls.get(bubble);
+  if (!controls) return;
+  if (controls.isConnected && !bubble.contains(controls)) return;
+  const items = [...bubble.children].filter(n => n.classList.contains('gml-chat-bubble'));
+  if (!items.length) {
+    if (controls.parentElement !== bubble) bubble.append(controls);
+    return;
+  }
+  const visible = items.filter(n => getComputedStyle(n).display !== 'none');
+  const last = visible[visible.length - 1] || items[items.length - 1];
+  if (controls.parentElement !== last) {
+    last.append(controls);
+    bubble.dataset.gmlSplit = bubble.textContent;
+  }
+}
+
 function gmlSplitBubbles(bubble) {
-  if (!bubble || bubble.dataset.gmlSplit === bubble.textContent) return;
-  const controls = bubble.querySelector('.gm-narrator-controls');
-  const text = [...bubble.childNodes].filter(n => n !== controls).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim();
+  if (!bubble) return;
+  if (bubble.dataset.gmlSplit === bubble.textContent) { gmlPlaceControls(bubble); return; }
+  const controls = bubble.querySelector('.gm-narrator-controls') || gmlNarratorControls.get(bubble);
+  const clip = bubble.cloneNode(true);
+  clip.querySelectorAll('.gm-narrator-controls').forEach(n => n.remove());
+  const text = clip.textContent.replace(/\s+/g, ' ').trim();
   bubble.dataset.gmlSplit = bubble.textContent;
-  if (!text) return;
+  if (!text) { gmlPlaceControls(bubble); return; }
   const parts = (text.match(/[^.!?…]+[.!?…]*/g) || [text]).reduce((acc, t) => {
     if (acc.length && /(^|\s)(Mrs|Mr|Ms|Dr|Sr|Sra)\.$/.test(acc[acc.length - 1].trim())) acc[acc.length - 1] += t;
     else acc.push(t);
@@ -96,12 +119,15 @@ function gmlSplitBubbles(bubble) {
     const b = document.createElement('span');
     b.className = 'gml-chat-bubble';
     b.style.setProperty('--gml-i', String(i));
-    b.textContent = t;
+    const content = document.createElement('span');
+    content.className = 'gml-chat-text';
+    content.textContent = t;
+    b.append(content);
     frag.append(b);
   });
-  const keep = controls;
   bubble.replaceChildren(frag);
-  if (keep) bubble.append(keep);
+  if (gmlNarratorControls.has(bubble)) gmlPlaceControls(bubble);
+  else if (controls) bubble.append(controls);
   bubble.dataset.gmlSplit = bubble.textContent;
 }
 
@@ -1002,6 +1028,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           pb.after(slow);
         }
         root.classList.add('gml-revealed');
+        gmlSplitBubbles(mentorBubble);
+        gmlPlaceControls(mentorBubble);
         syncProBar();
         later(() => {
           const sc = root.closest('#scroll');
@@ -1180,8 +1208,13 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       if (t) copy.append(t);
       stageEl.append(copy);
     }
+    if (stageEl) {
+      const sceneVideo = stageEl.querySelector('.gm-scene-video');
+      if (sceneVideo?.poster) stageEl.style.setProperty('--gml-poster', 'url("' + sceneVideo.poster + '")');
+    }
     mentorName.textContent = 'Kelffren';
-    // Kelffren: 🔊 y ↻ dentro de su burbuja, con nombre accesible y tooltip.
+    // Kelffren: 🔊 y ↻ dentro de su última burbuja, con nombre accesible y tooltip.
+    gmlNarratorControls.set(mentorBubble, nControls.wrap);
     if (nControls.wrap.parentElement !== mentorBubble.parentElement || !mentorBubble.contains(nControls.wrap)) mentorBubble.append(nControls.wrap);
     nControls.wrap.classList.add('gml-in-bubble');
     for (const c of nControls.wrap.querySelectorAll('button')) {

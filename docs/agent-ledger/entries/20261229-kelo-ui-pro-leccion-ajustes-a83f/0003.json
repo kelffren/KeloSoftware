@@ -1,0 +1,43 @@
+{
+  "task": "20261229-kelo-ui-pro-leccion-ajustes-a83f",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "branch": "agent/kelo-ui-pro/ganar-mas-leccion-ajustes",
+  "base": "6fba2d6582460d54b97885b4c42814e982dc8319",
+  "summary": "Ajustar controles de Kelffren, visibilidad del diálogo, contraste y encuadre de la escena de Ganar Más.",
+  "paths": [
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-leccion.css",
+    "site/academy/index.html",
+    "site/academy/app.mjs",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-leccion-ajustes-a83f/"
+  ],
+  "changes": [
+    "Controles de sonido y repetir dentro de la última burbuja visible de Kelffren, también después de destapar.",
+    "Espacios compactos en 375×667 para mostrar Ver diálogo sobre el botón fijo.",
+    "Título blanco sobre fondo oscuro y clip vertical completo sin que el globo tape a Mrs. Johnson."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --check site/academy/ganar-mas-player.mjs",
+      "result": "PASS",
+      "evidence": "Sintaxis correcta."
+    },
+    {
+      "command": "Playwright local Chromium 390×844, 375×667 y 1440×900",
+      "result": "PASS",
+      "evidence": "Escena y frase destapada, escritorio también con primer reto, sin desborde ni errores JS."
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261229-kelo-ui-pro-ganar-mas-leccion-6c4d/0002"
+  ],
+  "next": "Publicar y verificar en vivo. Persisten tres fallos previos de main registrados en el evento anterior.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-29T17:49:48.910Z",
+  "previous": "7ee837c9486aef85087b24c85af86f39661539df4ad775c401100d2bdcacc44f"
+}
