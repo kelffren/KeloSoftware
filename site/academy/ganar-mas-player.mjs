@@ -36,6 +36,7 @@ import { renderWordFeedback, recordPronunciation, speakSlow } from './ganar-mas-
 import { renderReminderControl, scheduleLocalReminder } from './ganar-mas-recordatorio.mjs';
 import { renderClosingRetention, activeXpBoost, computeStreakStatus } from './ganar-mas-retencion.mjs?v=habito-1';
 import { renderRoutineAnchor, readHabit, recordSpokenPhrase } from './ganar-mas-habito.mjs?v=habito-3';
+import { renderTodayLearned } from './ganar-mas-significado.mjs?v=significado-1';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -2392,6 +2393,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       mkStat('gm-pro-stat--streak', realStreakNow === 1 ? 'Día seguido' : 'Días seguidos', realStreakNow)
     );
     card.append(summary);
+    const doneTotalNow = DAYS.filter(x => plan.days?.[x.n]?.done).length;
+    card.append(renderTodayLearned({ dayN: d.n, storage, doneCount: doneTotalNow }));
     if (!isReview) {
       const oficioNow = oficioById(readOficio(storage));
       const nextDayObj = DAYS[d.n];

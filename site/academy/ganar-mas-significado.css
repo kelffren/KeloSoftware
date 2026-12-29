@@ -1,0 +1,510 @@
+/* «Inglés para Ganar Más» — Significado, Meta a 30 días, Simulador Semanal y Emergencia Laboral.
+   Layout ABIERTO: sin tarjetas, sin cajas ni sombras pesadas. Solo líneas finas y acento editorial. */
+
+.gms-kicker{
+  margin:0;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--amber,#a86f2c);
+}
+
+/* Banda de meta a 30 días (Home y Mapa) — abierta, sin caja */
+.gms-meta-strip{
+  margin:10px 0 4px;
+  padding:10px 0 12px 12px;
+  border-left:3px solid var(--amber,#a86f2c);
+  border-bottom:1px solid var(--border,#e3d9c9);
+  box-sizing:border-box;
+  max-width:100%;
+}
+.gms-meta-strip.is-compact{
+  margin:8px 0 12px;
+  padding:8px 0 10px 10px;
+}
+.gms-meta-top{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:10px;
+}
+.gms-meta-line{
+  margin:0;
+  font-size:14.5px;
+  line-height:1.35;
+  color:var(--text,#241a14);
+  min-width:0;
+}
+.gms-meta-edit{
+  flex:none;
+  background:none;
+  border:0;
+  padding:4px 2px;
+  font-size:13px;
+  font-weight:700;
+  color:var(--accent,#9e1428);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.gms-meta-sub{
+  margin:4px 0 8px;
+  font-size:13px;
+  line-height:1.35;
+  color:var(--dim,#6f6156);
+}
+.gms-meta-track{
+  height:4px;
+  width:100%;
+  background:var(--border,#e3d9c9);
+  border-radius:999px;
+  overflow:hidden;
+}
+.gms-meta-fill{
+  display:block;
+  height:100%;
+  background:linear-gradient(90deg,var(--amber,#a86f2c),var(--accent,#9e1428));
+  border-radius:999px;
+  transition:width .35s ease;
+}
+
+/* Onboarding con significado (vista limpia y abierta sobre el fondo crema) */
+.gms-onboard,
+.gms-sim-modal{
+  position:fixed;
+  inset:0;
+  z-index:120;
+  background:rgba(36,26,20,.56);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  padding:12px 12px 0;
+  box-sizing:border-box;
+}
+@media (min-width:640px){
+  .gms-onboard,
+  .gms-sim-modal{
+    align-items:center;
+    padding:20px;
+  }
+}
+.gms-onboard-inner,
+.gms-sim-inner{
+  width:100%;
+  max-width:460px;
+  max-height:92vh;
+  overflow-y:auto;
+  background:var(--bg,#f8f3ec);
+  color:var(--text,#241a14);
+  border-radius:20px 20px 0 0;
+  padding:20px 20px calc(22px + env(safe-area-inset-bottom));
+  box-sizing:border-box;
+}
+@media (min-width:640px){
+  .gms-onboard-inner,
+  .gms-sim-inner{
+    border-radius:20px;
+    padding:24px;
+  }
+}
+.gms-onboard-head{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding-bottom:14px;
+  border-bottom:1px solid var(--border,#e3d9c9);
+}
+.gms-onboard-av{
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  object-fit:cover;
+  flex:none;
+}
+.gms-onboard-title,
+.gms-sim-title{
+  margin:3px 0 2px;
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:22px;
+  line-height:1.15;
+  color:var(--text,#241a14);
+}
+.gms-onboard-sub,
+.gms-sim-sub{
+  margin:0;
+  font-size:13.5px;
+  line-height:1.35;
+  color:var(--dim,#6f6156);
+}
+.gms-goal-list{
+  display:flex;
+  flex-direction:column;
+  margin-top:8px;
+}
+.gms-goal-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  text-align:left;
+  background:transparent;
+  border:0;
+  border-bottom:1px solid var(--border,#e3d9c9);
+  padding:11px 6px;
+  color:var(--text,#241a14);
+}
+.gms-goal-row.is-picked{
+  border-left:3px solid var(--accent,#9e1428);
+  padding-left:10px;
+  background:rgba(158,20,40,.05);
+}
+.gms-goal-ico{
+  font-size:20px;
+  flex:none;
+}
+.gms-goal-txt{
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+  min-width:0;
+}
+.gms-goal-txt strong{
+  font-size:15px;
+  font-weight:700;
+}
+.gms-goal-txt small{
+  font-size:12.5px;
+  color:var(--dim,#6f6156);
+}
+.gms-section-label{
+  margin:14px 0 8px;
+  font-size:13px;
+  font-weight:700;
+  color:var(--text,#241a14);
+}
+.gms-oficio-pills{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.gms-oficio-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  background:transparent;
+  border:1px solid var(--border-strong,#d5c6ab);
+  border-radius:999px;
+  padding:7px 12px;
+  font-size:13.5px;
+  font-weight:600;
+  color:var(--text,#241a14);
+}
+.gms-oficio-pill.is-picked{
+  border-color:var(--accent,#9e1428);
+  background:var(--accent,#9e1428);
+  color:#fff;
+}
+.gms-onboard-preview{
+  margin:14px 0 0;
+  padding:10px 0 0 10px;
+  border-left:3px solid var(--amber,#a86f2c);
+  font-size:14px;
+  line-height:1.4;
+  color:var(--text,#241a14);
+}
+.gms-onboard-actions,
+.gms-sim-actions{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:16px;
+}
+.gms-primary-btn{
+  width:100%;
+  padding:14px 18px;
+  border:0;
+  border-radius:999px;
+  background:linear-gradient(180deg,var(--accent-bright,#a3162e),var(--accent-deep,#7d0e20));
+  color:#fff;
+  font-size:15.5px;
+  font-weight:700;
+}
+.gms-link-btn{
+  background:none;
+  border:0;
+  padding:8px 4px;
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--dim,#6f6156);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+
+/* Fila abierta del Simulador Semanal (Home y Mapa) */
+.gms-sim-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:18px;
+  padding:14px 0;
+  border-top:1px solid var(--border,#e3d9c9);
+  border-bottom:1px solid var(--border,#e3d9c9);
+  box-sizing:border-box;
+  max-width:100%;
+}
+.gms-sim-row-info{
+  min-width:0;
+  flex:1;
+}
+.gms-sim-row-title{
+  margin:3px 0 2px;
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:20px;
+  line-height:1.15;
+  color:var(--text,#241a14);
+}
+.gms-sim-row-sub{
+  margin:0;
+  font-size:13.5px;
+  color:var(--dim,#6f6156);
+}
+.gms-sim-go{
+  flex:none;
+  padding:10px 16px;
+  border:1.5px solid var(--accent,#9e1428);
+  border-radius:999px;
+  background:transparent;
+  color:var(--accent,#9e1428);
+  font-size:14px;
+  font-weight:800;
+}
+
+/* Interior del Simulador */
+.gms-sim-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--border,#e3d9c9);
+}
+.gms-sim-close{
+  flex:none;
+  width:36px;
+  height:36px;
+  border:0;
+  background:none;
+  font-size:26px;
+  line-height:1;
+  color:var(--dim,#6f6156);
+}
+.gms-sim-body{
+  padding-top:14px;
+}
+.gms-sim-prompt{
+  margin:8px 0 10px;
+  font-size:19px;
+  font-weight:800;
+  line-height:1.3;
+  color:var(--text,#241a14);
+}
+.gms-sim-audio-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+}
+.gms-audio-btn{
+  padding:7px 12px;
+  border:1px solid var(--border-strong,#d5c6ab);
+  border-radius:999px;
+  background:transparent;
+  color:var(--text,#241a14);
+  font-size:13px;
+  font-weight:700;
+}
+.gms-sim-es{
+  margin:8px 0 0;
+  font-size:14px;
+  color:var(--dim,#6f6156);
+}
+.gms-sim-mic-wrap{
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px solid var(--border,#e3d9c9);
+}
+.gms-mic-btn{
+  width:100%;
+  padding:12px 16px;
+  border:1.5px solid var(--amber,#a86f2c);
+  border-radius:999px;
+  background:transparent;
+  color:var(--text,#241a14);
+  font-size:15px;
+  font-weight:800;
+}
+.gms-sim-hint{
+  margin:8px 0 4px;
+  font-size:13px;
+  color:var(--dim,#6f6156);
+}
+.gms-sim-opts{
+  display:flex;
+  flex-direction:column;
+  margin-top:4px;
+}
+.gms-sim-opt{
+  width:100%;
+  text-align:left;
+  background:transparent;
+  border:0;
+  border-bottom:1px solid var(--border,#e3d9c9);
+  padding:12px 6px;
+  font-size:15px;
+  font-weight:600;
+  line-height:1.35;
+  color:var(--text,#241a14);
+}
+.gms-sim-opt.is-picked{
+  border-left:3px solid var(--accent,#9e1428);
+  padding-left:10px;
+  color:var(--accent,#9e1428);
+}
+.gms-sim-feedback{
+  margin-top:14px;
+  padding:12px 0 0 12px;
+  border-left:3px solid var(--amber,#a86f2c);
+}
+.gms-sim-heard{
+  margin:0 0 4px;
+  font-size:13px;
+  font-style:italic;
+  color:var(--dim,#6f6156);
+}
+.gms-sim-fb-text{
+  margin:0 0 12px;
+  font-size:14.5px;
+  line-height:1.4;
+  color:var(--text,#241a14);
+}
+.gms-sim-score{
+  margin:6px 0 4px;
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:40px;
+  font-weight:800;
+  color:var(--accent,#9e1428);
+}
+.gms-sim-verdict{
+  margin:0 0 6px;
+  font-size:17px;
+  font-weight:700;
+}
+.gms-sim-detail,
+.gms-sim-note{
+  margin:0 0 10px;
+  font-size:14px;
+  line-height:1.4;
+  color:var(--dim,#6f6156);
+}
+.gms-sim-tip{
+  margin:12px 0;
+  padding-left:12px;
+  border-left:3px solid var(--amber,#a86f2c);
+}
+.gms-sim-model{
+  margin:4px 0 6px;
+  font-size:16px;
+  font-weight:800;
+  color:var(--text,#241a14);
+}
+
+/* «Hoy aprendiste a: …» al cerrar cada lección (abierto, sin caja) */
+.gms-today-learned{
+  margin:12px 0;
+  padding:10px 0 10px 12px;
+  border-left:3px solid #a86f2c;
+  border-top:1px solid rgba(168,111,44,.22);
+  border-bottom:1px solid rgba(168,111,44,.22);
+  text-align:left;
+}
+.gms-today-line{
+  margin:0;
+  font-size:15px;
+  line-height:1.4;
+  color:var(--text,#241a14);
+}
+.gms-today-goal{
+  margin:4px 0 0;
+  font-size:13px;
+  color:var(--dim,#6f6156);
+}
+
+/* Emergencia laboral · Modo Bolsillo (abierto, sin tarjetas) */
+.gms-pocket{
+  margin-top:14px;
+  border-bottom:1px solid var(--border,#e3d9c9);
+  padding-bottom:10px;
+}
+.gms-pocket-sum{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  cursor:pointer;
+  list-style:none;
+  padding:8px 0;
+  font-weight:700;
+  font-size:15px;
+  color:var(--text,#241a14);
+}
+.gms-pocket-sum::-webkit-details-marker{display:none}
+.gms-pocket-tag{
+  font-size:12px;
+  font-weight:700;
+  color:var(--amber,#a86f2c);
+}
+.gms-pocket-list{
+  display:flex;
+  flex-direction:column;
+  margin-top:4px;
+}
+.gms-pocket-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:9px 0;
+  border-top:1px solid var(--border,#e3d9c9);
+}
+.gms-pocket-txt{min-width:0;flex:1}
+.gms-pocket-en{
+  margin:0;
+  font-size:14.5px;
+  font-weight:700;
+  line-height:1.3;
+  color:var(--text,#241a14);
+}
+.gms-pocket-es{
+  margin:2px 0 0;
+  font-size:13px;
+  color:var(--dim,#6f6156);
+}
+.gms-pocket-btns{
+  display:flex;
+  gap:6px;
+  flex:none;
+}
+.gms-pocket-play{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:1px solid var(--border-strong,#d5c6ab);
+  background:transparent;
+  font-size:14px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
