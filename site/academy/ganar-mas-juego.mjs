@@ -1,4 +1,7 @@
 import { installTapHaptics, renderHapticsToggle } from './kelo-haptics.mjs';
+import { installBreath } from './kelo-breath.mjs';
+import { installGuide } from './kelo-guia.mjs';
+import { installIdleHint } from './kelo-idle.mjs';
 import { installCelebrationDebug } from './kelo-celebrate.mjs';
 // Portada tipo juego (espíritu Duolingo + identidad KELO) para «Inglés para Ganar Más».
 // Solo diseño y experiencia: organiza el camino 3D sobre Nueva York y reparte el resto en 4 pestañas.
@@ -108,6 +111,7 @@ function spawnConfetti(page) {
 
 export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, unlockDay = 0, onOpenDay, openMenu }) {
   try { installTapHaptics(page); installCelebrationDebug(sfx); } catch {}
+  try { installBreath(); installIdleHint(); } catch {}
   page.classList.add('gm-juego');
   const day = Math.min(Math.max(cur, 1), 30);
   const currentWeek = Math.min(4, Math.ceil(day / 7));
@@ -306,9 +310,18 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   pYo.append(syncBox);
   try { pYo.append(renderHapticsToggle(storage)); } catch {}
 
-  moveInto(pYo, ['.gm-method', '.gm-eco']);
+  // Avisos inteligentes arriba, junto a la meta y la racha. El método queda al final.
+  try {
+    const avisos = page.querySelector('.gmp-root.is-compact') || page.querySelector('.gmp-root');
+    if (avisos) {
+      const streak = pYo.querySelector('.gmr-strip');
+      if (streak) streak.after(avisos); else pYo.prepend(avisos);
+    }
+  } catch {}
 
+  moveInto(pYo, ['.gm-method', '.gm-eco']);
   views.append(pCamino, pPracticar, pEnVivo, pYo);
+  try { installGuide(pYo); } catch {}
 
   // 3) Barra inferior propia de ganar-mas (4 pestañas)
   const oldBar = page.querySelector('.gme-tabbar');

@@ -1,0 +1,53 @@
+/* kelo-breath + guía visual (KELO UI Pro) */
+html.kelo-breath-on .gmj-node.is-current{animation:gmj-hop 1.9s ease-in-out infinite}
+html.kelo-breath-on .kc-breathe{animation:none}
+
+.kelo-breathing{
+  animation:kelo-breathe 2.4s ease-in-out infinite !important;
+  position:relative;
+  z-index:1;
+}
+@keyframes kelo-breathe{
+  0%,100%{transform:scale(1); box-shadow:0 0 0 0 rgba(212,160,23,0)}
+  50%{transform:scale(1.04); box-shadow:0 0 0 8px rgba(212,160,23,.28), 0 0 22px rgba(242,193,78,.45)}
+}
+.kelo-breathing.kelo-breath-still{animation:none !important; outline:3px solid #d4a017; outline-offset:3px; transform:none}
+@media (prefers-reduced-motion: reduce){
+  .kelo-breathing{animation:none !important; outline:3px solid #d4a017; outline-offset:3px; transform:none}
+}
+
+/* Guía */
+.kg-layer{position:fixed; inset:0; z-index:2147483000; pointer-events:none}
+.kg-shade{position:absolute; background:rgba(8,18,36,.62); pointer-events:auto}
+.kg-hole{position:absolute; border-radius:18px; box-shadow:0 0 0 3px #f2c14e; pointer-events:none}
+.kg-coach{position:absolute; display:flex; align-items:flex-end; gap:8px; max-width:min(92vw, 340px); pointer-events:none}
+.kg-face{width:64px; height:64px; border-radius:50%; object-fit:cover; object-position:top; border:2px solid #f2c14e; background:#fff; flex:none}
+.kg-bubble{
+  background:#102a4a; color:#fff; border-radius:16px 16px 16px 4px;
+  padding:8px 12px; font:700 15px/1.25 var(--font-ui, system-ui);
+  max-width:220px;
+}
+.kg-arrow{position:absolute; width:36px; height:36px; pointer-events:none; color:#f2c14e; font-size:32px; line-height:36px; text-align:center; text-shadow:0 1px 4px rgba(0,0,0,.6); animation:kg-bob 1.1s ease-in-out infinite}
+@keyframes kg-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.kg-skip{position:absolute; left:50%; top:calc(8px + env(safe-area-inset-top)); bottom:auto; transform:translateX(-50%);
+  pointer-events:none; color:#fff; font:700 12px/1 var(--font-ui,system-ui); letter-spacing:.04em; opacity:.9}
+
+.kg-repeat{display:flex; justify-content:flex-start; margin:4px 0 8px}
+.kg-repeat button{background:none; border:0; padding:8px 0; min-height:44px; color:#1d4e89; font:750 15px/1.2 var(--font-ui,system-ui); text-decoration:underline; cursor:pointer}
+
+/* Inactividad en la lección */
+.kelo-idle-hint{animation:kelo-idle 1.2s ease-in-out infinite}
+@keyframes kelo-idle{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.kelo-idle-arrow{position:absolute; z-index:5; pointer-events:none; font-size:22px; animation:kg-bob 1s ease-in-out infinite}
+.gm-karaoke-word.is-on{background:#f2c14e; color:#102a4a; border-radius:4px; padding:0 2px}
+
+@media (prefers-reduced-motion: reduce){
+  .kg-arrow, .kelo-idle-hint, .kelo-idle-arrow{animation:none !important}
+  .kelo-idle-hint{outline:3px solid #d4a017; outline-offset:2px}
+}
+
+.kg-arrow{font-size:0}
+.kg-arrow::before{content:""; display:block; margin:6px auto 0; width:0; height:0; border-left:12px solid transparent; border-right:12px solid transparent; border-bottom:18px solid #f2c14e; filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.kg-arrow.is-down::before{border-bottom:0; border-top:18px solid #f2c14e}
+.kelo-idle-arrow{font-size:0; width:28px; height:28px}
+.kelo-idle-arrow::before{content:""; display:block; margin:0 auto; width:0; height:0; border-left:11px solid transparent; border-right:11px solid transparent; border-top:16px solid #d4a017}
