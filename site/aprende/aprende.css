@@ -1389,3 +1389,15 @@ footer p{line-height:1.6}
    CSS, sin tocar el texto ni el schema. */
 .eco-card b{letter-spacing:.005em}
 
+
+/* Pasada de diseno 126 (2026-12-29): los
+   enlaces del indice de la leccion
+   (.toc a) ganan tracking apenas abierto
+   .005em, en espejo de las pasadas de
+   tarjetas, para que el indice se lea con
+   aire en movil; referencia: los indices
+   tipo pastilla de BBC Learning English;
+   solo CSS, sin tocar el texto ni el
+   schema. */
+.toc a{letter-spacing:.005em}
+
