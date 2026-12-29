@@ -9,6 +9,7 @@ import { installCelebrationDebug } from './kelo-celebrate.mjs';
 import { el, button as btn } from './ui.mjs';
 import { DAYS, readActivity } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { UNIDADES, getDia, getUnidad, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=contenido-1';
+import { renderDayCoverScene } from './ganar-mas-ejercicios.mjs?v=ejercicios-1';
 import { readOficio, oficioById } from './ganar-mas-oficios.mjs';
 import { sfx, stopCourseVoice, courseVoice } from './ganar-mas-audio.mjs?v=habito-1';
 import { computeStreakStatus, readDailyMeta } from './ganar-mas-retencion.mjs?v=habito-1';
@@ -312,122 +313,27 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
       document.body.style.overflow = 'hidden';
     }
     coverBackdrop.replaceChildren();
-    const sheet = el('article', undefined, 'gmj-cover');
 
-    const hero = el('div', undefined, 'gmj-cover-hero');
-    const bg = el('img', undefined, 'gmj-cover-bg');
-    bg.src = info.poster;
-    bg.alt = '';
-    bg.decoding = 'async';
-    const img = el('img', undefined, 'gmj-cover-img');
-    img.src = info.poster;
-    img.alt = 'Escena del Día ' + dayNum + ': ' + info.titulo;
-    img.decoding = 'async';
-    const scrim = el('div', undefined, 'gmj-cover-scrim');
+    const { sheet, closeBtn } = renderDayCoverScene({
+      dayNum,
+      info,
+      unit,
+      isDone,
+      isCurrent,
+      isLocked,
+      resumeStep,
+      onClose: () => {
+        sfx('clickNav');
+        closeDayCover();
+      },
+      onStart: () => {
+        if (isLocked) return;
+        sfx('clickNav');
+        closeDayCover();
+        onOpenDay?.(dayNum, isCurrent && resumeStep ? 'resume' : 'day');
+      },
+    });
 
-    const closeBtn = btn('‹ Ruta', () => {
-      sfx('clickNav');
-      closeDayCover();
-    }, 'gmj-cover-close');
-    closeBtn.setAttribute('aria-label', 'Volver a la ruta');
-
-    const sealRow = el('div', undefined, 'gmj-cover-seal-row');
-    const daySeal = el('span', undefined, 'gmj-seal');
-    daySeal.append(el('span', '', 'gmj-seal-dot'), document.createTextNode('UNIDAD ' + unit.numero + ' · DÍA ' + dayNum));
-    sealRow.append(daySeal);
-    hero.append(bg, img, scrim);
-    const coverTop = el('div', undefined, 'gmj-cover-top');
-    const coverTopInner = el('div', undefined, 'gmj-cover-top-inner');
-    coverTopInner.append(closeBtn, sealRow);
-    coverTop.append(coverTopInner);
-
-    const body = el('div', undefined, 'gmj-cover-body');
-    const title = el('h2', info.titulo, 'gmj-cover-title');
-    const scene = el('p', info.situacion, 'gmj-cover-scene');
-
-    const chips = el('div', undefined, 'gmj-cover-chips');
-    chips.append(
-      el('span', '📍 ' + info.lugar, 'gmj-cover-chip'),
-      el('span', (oficio?.emoji || '💼') + ' ' + (oficio?.short || 'Tu oficio'), 'gmj-cover-chip'),
-      el('span', '⏱ ~' + info.minutes + ' min', 'gmj-cover-chip'),
-      el('span', '⚡ +' + info.xp + ' XP', 'gmj-cover-chip gmj-cover-chip--gold')
-    );
-    if (isDone) chips.append(el('span', '✓ Completado', 'gmj-cover-chip gmj-cover-chip--green'));
-
-    const gainBox = el('div', undefined, 'gmj-cover-gain');
-    gainBox.append(
-      el('span', 'Lo que vas a ganar hoy', 'gmj-cover-gain-label'),
-      el('p', info.podras)
-    );
-
-    const coverCaption = el('div', undefined, 'gmj-cover-caption');
-    coverCaption.append(title);
-    hero.append(coverCaption);
-    hero.classList.toggle('is-portrait', dayNum <= 7);
-    body.append(chips, scene, gainBox);
-
-    const phraseRow = (f) => {
-      const li = el('li');
-      const copy = el('div', undefined, 'gmj-cover-phrase');
-      const en = el('strong', f.en); en.lang = 'en';
-      copy.append(en, el('span', f.es));
-      const hear = btn('🔊', () => { try { courseVoice(f.en, { lang: 'en', rate: 1 }); } catch {} }, 'gmj-cover-audio');
-      hear.setAttribute('aria-label', 'Escuchar: ' + f.en);
-      li.append(copy, hear);
-      return li;
-    };
-
-    if (info.frases.length) {
-      const fWrap = el('div');
-      fWrap.append(el('h3', 'Frases clave de la escena', 'gmj-cover-section-title'));
-      const ul = el('ul', undefined, 'gmj-cover-list');
-      for (const f of info.frases.slice(0, 3)) ul.append(phraseRow(f));
-      fWrap.append(ul);
-      body.append(fWrap);
-    }
-
-    if (info.vocabOficio.length) {
-      const vWrap = el('div');
-      vWrap.append(el('h3', 'Vocabulario para ' + (oficio?.short || 'tu oficio'), 'gmj-cover-section-title'));
-      const ul = el('ul', undefined, 'gmj-cover-list');
-      for (const v of info.vocabOficio) ul.append(phraseRow(v));
-      vWrap.append(ul);
-      body.append(vWrap);
-    }
-
-    if (info.consejo?.texto) {
-      const tip = el('div', undefined, 'gmj-cover-tip');
-      tip.append(
-        el('strong', '💡 ' + (info.consejo.titulo || 'Consejo práctico')),
-        el('p', info.consejo.texto)
-      );
-      body.append(tip);
-    }
-
-    const actions = el('div', undefined, 'gmj-cover-actions');
-    const cta = btn(undefined, () => {
-      if (isLocked) return;
-      closeDayCover();
-      onOpenDay?.(dayNum, isCurrent && resumeStep ? 'resume' : 'day');
-    }, 'gmj-cover-cta');
-    if (isLocked) {
-      cta.disabled = true;
-      cta.textContent = 'Completa el Día ' + (dayNum - 1) + ' para desbloquear';
-    } else {
-      cta.innerHTML = SVG_ICON.play;
-      const ctaText = isCurrent && resumeStep
-        ? 'Continuar Día ' + dayNum
-        : isDone
-          ? 'Repasar Día ' + dayNum
-          : 'Empezar Día ' + dayNum;
-      cta.append(el('span', ctaText));
-    }
-    actions.append(cta);
-    const coverMain = el('div', undefined, 'gmj-cover-main');
-    const coverInner = el('div', undefined, 'gmj-cover-inner');
-    coverInner.append(hero, body);
-    coverMain.append(coverInner);
-    sheet.append(coverTop, coverMain, actions);
     coverBackdrop.append(sheet);
     coverBackdrop.hidden = false;
     closeBtn.focus?.({ preventScroll: true });
