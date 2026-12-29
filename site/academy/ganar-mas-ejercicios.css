@@ -1123,3 +1123,267 @@ body:has(#content .gm30-player.gml-game.gme-active) main#scroll {
   --kelo-game-bg: #f6f2ea;
   --kelo-game-bg-tint: #f6f2ea;
 }
+
+/* ——— EJERCICIOS 7: PORTADA ILUSTRADA ——— */
+.gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-top {
+  padding-bottom: 4px;
+}
+.gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-main.gme-cover-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+  justify-content: center;
+  padding: 0 0 12px;
+  overflow-y: auto;
+}
+.gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-stage {
+  max-width: 760px;
+  min-height: 100%;
+  gap: 8px;
+  padding: 0;
+}
+.gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-illustration {
+  position: relative;
+  flex: 1 1 420px;
+  width: 100%;
+  min-height: 230px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #dcebea;
+  margin-bottom: 8px;
+}
+.gmj-cover-backdrop .gme-cover-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.gmj-cover-backdrop .gme-cover-background > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-illustration .gme-cover-char {
+  position: absolute;
+  z-index: 1;
+  left: 44%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: auto;
+  height: 94%;
+  max-width: 78%;
+  aspect-ratio: 120 / 144;
+  animation: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  align-items: flex-end;
+}
+.gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-illustration .gme-cover-char svg.kgm-char-svg {
+  width: 100%;
+  height: 100%;
+}
+.gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-place,
+.gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-title,
+.gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-situation,
+.gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-meta {
+  flex: 0 0 auto;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-inline: 20px;
+  box-sizing: border-box;
+}
+.gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-title {
+  max-width: 100%;
+  text-wrap: balance;
+}
+.gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-actions {
+  position: relative;
+  flex: 0 0 auto;
+  inset: auto;
+  padding: 8px 20px max(16px, env(safe-area-inset-bottom));
+  background: transparent;
+}
+@media (max-height: 700px) {
+  .gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-top {
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+  .gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-stage { gap: 6px; }
+  .gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-illustration {
+    min-height: 200px;
+    margin-bottom: 4px;
+  }
+  .gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-title { font-size: 25px; }
+  .gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-situation {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-actions {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 1024px) {
+  .gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-illustration {
+    max-height: 560px;
+    border-radius: 0 0 24px 24px;
+  }
+}
+
+/* ——— EJERCICIOS 7: EMPAREJAR CENTRADO ——— */
+#content .gm30-player.gml-game.gme-active > .gm30-body:has(.gme-scene--match),
+#content .gm30-player.gml-game.gme-active .gm30-card:has(.gme-scene--match),
+#content .gm30-player.gml-game.gme-active .gme-exercise-host:has(.gme-scene--match) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+#content .gm30-player.gml-game.gme-active .gme-exercise-host:has(.gme-scene--match) {
+  padding-bottom: 8px;
+}
+#content .gm30-player.gml-game.gme-active .gme-scene.gme-scene--match {
+  flex: 1 0 auto;
+  justify-content: center;
+  gap: 28px;
+}
+#content .gm30-player.gml-game.gme-active .gme-scene--match > .gme-match-grid {
+  gap: 16px 12px;
+  grid-auto-rows: 1fr;
+}
+#content .gm30-player.gml-game.gme-active .gme-scene--match .gme-match-col > .gme-match-tile {
+  min-height: 108px;
+  padding: 16px 12px;
+  border-radius: 20px;
+  font-size: 20px;
+  line-height: 1.25;
+}
+#content .gm30-player.gml-game.gme-active .gme-scene--match > .gme-exercise-footer {
+  min-height: 44px;
+  justify-content: center;
+  margin-top: 4px;
+}
+@media (max-height: 700px) {
+  #content .gm30-player.gml-game.gme-active .gme-scene.gme-scene--match {
+    gap: 16px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--match > .gme-match-grid {
+    gap: 10px 12px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--match .gme-match-col > .gme-match-tile {
+    min-height: 76px;
+    padding: 8px 10px;
+    font-size: 17px;
+    border-radius: 16px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--match > .gme-exercise-footer {
+    min-height: 32px;
+    margin-top: 0;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--match .gme-feedback {
+    padding: 0;
+    font-size: 14px;
+  }
+}
+
+/* ——— EJERCICIOS 7: DIÁLOGO CON VOZ Y REACCIÓN ——— */
+#content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-context {
+  margin: 0;
+  font: 500 13px/1.35 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #57534e;
+}
+#content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-bubble-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+#content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-bubble-head .gme-bubble-who {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-bubble-head .gme-bubble-audio {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  justify-content: center;
+}
+#content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-bubble-es {
+  font-size: 13px;
+  line-height: 1.35;
+}
+#content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-reaction:not([hidden]) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 88px;
+  padding: 8px 0 8px 12px;
+  border-left: 4px solid #22a055;
+}
+#content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-reaction[data-mood="triste"] {
+  border-left-color: #dc6b5f;
+}
+#content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-reaction[hidden] {
+  display: none;
+}
+#content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-reaction-char {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+}
+#content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-reaction-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 700px) {
+  #content .gm30-player.gml-game.gme-active .gme-scene.gme-scene--dialogue {
+    gap: 8px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-bubble .gme-bubble-en {
+    font-size: 18px;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-bubble-head {
+    margin-bottom: 4px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-reaction:not([hidden]) {
+    min-height: 72px;
+    padding: 4px 0 4px 10px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-reaction-char {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+/* Mostrar la escena completa, prolongando la fachada en pantallas verticales. */
+.gmj-cover-backdrop .gmj-cover.gme-cover-scene .gme-cover-illustration {
+  container-type: size;
+}
+.gmj-cover-backdrop .gme-cover-background::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #dcebea;
+}
+.gmj-cover-backdrop .gme-cover-background > svg {
+  position: relative;
+  z-index: 1;
+}
+@container (min-aspect-ratio: 48/38) {
+  .gmj-cover-backdrop .kgm-scene-upper { display: none; }
+  .gmj-cover-backdrop .gme-cover-background::before {
+    background: linear-gradient(to bottom, #dcebea 0 88.42%, #cbb892 88.42% 90%, #e5d7ba 90%);
+  }
+}
