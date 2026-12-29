@@ -10,6 +10,7 @@ import { el, button as btn } from './ui.mjs';
 import { readActivity } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { sfx, stopCourseVoice } from './ganar-mas-audio.mjs?v=habito-1';
 import { computeStreakStatus, readDailyMeta } from './ganar-mas-retencion.mjs?v=habito-1';
+import { UNIDADES, getDia, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=contenido-1';
 
 const SVG_ICON = {
   menu: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
@@ -115,8 +116,8 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   try { installBreath(); installIdleHint(); } catch {}
   page.classList.add('gm-juego');
   const day = Math.min(Math.max(cur, 1), 30);
-  const currentWeek = Math.min(4, Math.ceil(day / 7));
-  let selectedWeek = currentWeek;
+  const currentUnit = getUnidadDeDia(day)?.numero || 1;
+  let selectedWeek = currentUnit;
   let activeTab = 'camino';
 
   const status = computeStreakStatus(storage, readActivity(storage));
@@ -154,16 +155,26 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
 
   const weeksRow = el('div', undefined, 'gmj-weeks');
   const weekBtns = [];
-  for (let w = 1; w <= 4; w++) {
-    const wb = btn(String(w), () => {
+  for (const u of UNIDADES) {
+    const wb = btn(String(u.numero), () => {
       sfx('clickNav');
-      selectedWeek = w;
+      selectedWeek = u.numero;
       paintPath();
-    }, 'gmj-wk-btn' + (w === selectedWeek ? ' is-on' : ''));
-    wb.setAttribute('aria-label', 'Semana ' + w);
+    }, 'gmj-wk-btn' + (u.numero === selectedWeek ? ' is-on' : ''));
+    wb.setAttribute('aria-label', u.nombre);
+    wb.title = u.nombre;
     weekBtns.push(wb);
     weeksRow.append(wb);
   }
+  const unitHead = el('div', undefined, 'gmj-unit-head');
+  unitHead.style.cssText = 'padding:4px 16px 8px;text-align:center;max-width:640px;margin:0 auto;box-sizing:border-box;width:100%';
+  const unitTitle = el('h2', '', 'gmj-unit-title');
+  unitTitle.style.cssText = 'margin:0;font-size:16px;line-height:1.25;font-weight:800;color:#0f172a';
+  const unitGoal = el('p', '', 'gmj-unit-goal');
+  unitGoal.style.cssText = 'margin:4px 0 0;font-size:13px;line-height:1.35;color:#334155';
+  const unitResult = el('p', '', 'gmj-unit-result');
+  unitResult.style.cssText = 'margin:3px 0 0;font-size:12.5px;line-height:1.35;font-weight:700;color:#15803d';
+  unitHead.append(unitTitle, unitGoal, unitResult);
 
   const board = el('div', undefined, 'gmj-ny-board');
   board.append(buildNyBgSvg());
@@ -184,7 +195,12 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
     });
     pathList.replaceChildren();
     lockToast.hidden = true;
-    const [fromD, toD] = WEEK_RANGES[selectedWeek - 1];
+    const activeUnit = UNIDADES[selectedWeek - 1] || UNIDADES[0];
+    unitHead.dataset.unitId = activeUnit.id;
+    unitTitle.textContent = activeUnit.nombre;
+    unitGoal.textContent = 'Objetivo: ' + activeUnit.objetivo;
+    unitResult.textContent = 'Resultado: ' + activeUnit.resultado;
+    const fromD = activeUnit.dias[0], toD = activeUnit.dias[activeUnit.dias.length - 1];
     const count = toD - fromD + 1;
     const stepH = 100;
     const totalH = count * stepH;
@@ -225,7 +241,10 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
         onOpenDay?.(d, isCurrent && resumeStep ? 'resume' : 'day');
       }, 'gmj-node' + (isDone ? ' is-done' : '') + (isCurrent ? ' is-current' : '') + (isLocked ? ' is-locked' : '') + (isMile ? ' is-milestone' : ''));
 
-      node.setAttribute('aria-label', 'Día ' + d + (isDone ? ' completado' : isCurrent ? ' hoy' : ' bloqueado'));
+      const dayInfo = getDia(d);
+      node.dataset.dia = String(d);
+      if (dayInfo) node.title = 'Día ' + d + ' · ' + dayInfo.titulo;
+      node.setAttribute('aria-label', 'Día ' + d + (dayInfo ? ': ' + dayInfo.titulo : '') + (isDone ? ' (completado)' : isCurrent ? ' (hoy)' : ' (bloqueado)'));
       if (isCurrent) node.setAttribute('aria-current', 'step');
       if (isLocked) node.setAttribute('aria-disabled', 'true');
 
@@ -262,7 +281,7 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   startBtn.append(el('span', resumeStep ? 'Continuar' : 'Empezar'));
   ctaWrap.append(startBtn);
 
-  pCamino.append(weeksRow, board, ctaWrap);
+  pCamino.append(weeksRow, unitHead, board, ctaWrap);
 
   // --- PESTAÑA 2: PRACTICAR ---
   const pPracticar = el('section', undefined, 'gmj-panel gmj-panel--practicar');
