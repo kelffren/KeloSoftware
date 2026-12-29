@@ -29,10 +29,11 @@ import { createKelffrenScene } from '../assets/kelffren-escena/scene-player.mjs'
 import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=abierto2';
 import { installGanarMasVivo } from './ganar-mas-vivo.mjs?v=vivo-1';
 import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-4';
-import { readOficio, oficioExtraForDay } from './ganar-mas-oficios.mjs';
+import { readOficio, oficioExtraForDay, oficioById } from './ganar-mas-oficios.mjs';
 import { storyForDay } from './ganar-mas-historia.mjs';
 import { renderWordFeedback, recordPronunciation, speakSlow } from './ganar-mas-pronuncia.mjs';
 import { renderReminderControl, scheduleLocalReminder } from './ganar-mas-recordatorio.mjs';
+import { renderClosingRetention, activeXpBoost, computeStreakStatus } from './ganar-mas-retencion.mjs?v=retencion-1';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -2084,11 +2085,14 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       // Escena abierta: avatar del personaje + burbuja de diálogo
       const actorRow = el('div', undefined, 'gm-rp-actor');
       const avWrap = el('div', undefined, 'gm-rp-avatar');
-      const charArt = typeof characterArt === 'function' ? characterArt(ep) : null;
-      const charImgSrc = typeof charArt === 'string' ? charArt : (charArt?.src || '');
+      const charArt = typeof characterArt === 'function' ? characterArt(ep.who || charName) : null;
       const initials = charName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'K';
-      if (charImgSrc) {
-        const img = el('img'); img.src = charImgSrc; img.alt = charName;
+      if (typeof charArt === 'string' && charArt.trim().startsWith('<svg')) {
+        avWrap.innerHTML = charArt;
+        avWrap.classList.add('has-svg');
+        avWrap.setAttribute('aria-hidden', 'true');
+      } else if (charArt?.src) {
+        const img = el('img'); img.src = charArt.src; img.alt = charName;
         img.onerror = () => { avWrap.replaceChildren(); avWrap.textContent = initials; };
         avWrap.append(img);
       } else {
@@ -2301,8 +2305,10 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (isReview) {
       for (const c of plan.cards) if (c.day === d.n && !c.done && c.due <= (currentPlanDay())) c.done = true;
     }
+    const boostNow = !isReview ? activeXpBoost(storage) : { active: false, multiplier: 1 };
+    const earnedXp = first && !isReview ? d.xp * boostNow.multiplier : 0;
     if (first && !isReview) {
-      plan.xp = (plan.xp || 0) + d.xp;
+      plan.xp = (plan.xp || 0) + earnedXp;
       for (const cardSrs of srsCardsFor(d.n)) if (!plan.cards.some(c => c.day === cardSrs.day && c.due === cardSrs.due)) plan.cards.push(cardSrs);
     }
     writePlan(storage, plan);
@@ -2330,12 +2336,32 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       boxStat.append(valWrap, el('span', label, 'gm-pro-stat-lbl'));
       return boxStat;
     };
+    const realStreakNow = Math.max(1, computeStreakStatus(storage, readActivity(storage)).streak);
     summary.append(
-      mkStat('gm-pro-stat--xp', first && !isReview ? 'XP ganados' : 'XP totales', first && !isReview ? d.xp : plan.xp || 0),
+      mkStat('gm-pro-stat--xp', first && !isReview ? (boostNow.active ? 'XP (2× activo)' : 'XP ganados') : 'XP totales', first && !isReview ? earnedXp : plan.xp || 0),
       mkStat('gm-pro-stat--acc', 'Precisión', accPct, '%'),
-      mkStat('gm-pro-stat--streak', doneStreak === 1 ? 'Día seguido' : 'Días seguidos', Math.max(1, doneStreak))
+      mkStat('gm-pro-stat--streak', realStreakNow === 1 ? 'Día seguido' : 'Días seguidos', realStreakNow)
     );
     card.append(summary);
+    if (!isReview) {
+      const oficioNow = oficioById(readOficio(storage));
+      const nextDayObj = DAYS[d.n];
+      card.append(renderClosingRetention({
+        storage,
+        dayN: d.n,
+        nextDayTitle: nextDayObj ? nextDayObj.title : '',
+        oficioShort: oficioNow ? oficioNow.short : '',
+        keyPhraseEn: d.voice || d.phrases?.[0]?.[0] || '',
+        keyPhraseEs: d.phrases?.[0]?.[1] || '',
+        onSpeak: (phrase) => speakLine(phrase, 0.95),
+        onNextDay: nextDayObj && onNext ? () => { dispose(); onNext(d.n + 1); } : null,
+        onAwardXp: (bonus) => {
+          plan.xp = (plan.xp || 0) + bonus;
+          writePlan(storage, plan);
+          xpChip.textContent = (plan.xp || 0) + ' XP';
+        },
+      }));
+    }
     /* Fase 2 · Racha semanal real (7 días desde readActivity/routeStreak) + meta diaria */
     {
       const actSet = new Set(readActivity(storage));

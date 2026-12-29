@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "task": "20261229-valor-retencion-ganar-mas-01",
+  "seq": 2,
+  "time": "2026-12-29T09:24:10Z",
+  "agent": "KELO Valor",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "previous": "436f14bb396dc4ef715f370276ca2139e2761ff9a8b47a54f6505f95058ced1f",
+  "branch": "agent/valor/retencion-ganar-mas",
+  "base": "96e269bc9669eeb3d8351c6f56441df8c15e2d20",
+  "summary": "Retención real en Inglés para Ganar Más: Escudo de racha + tira semanal con alerta de riesgo y cuenta regresiva + meta diaria editable + comparativa honesta semana vs. semana pasada + cofre diario con 2× XP (15 min) y cierre «Úsalo hoy» + arreglo avatar Mrs. Johnson + cache-bust retencion-1.",
+  "paths": [
+    "site/academy/ganar-mas-retencion.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-pro.css",
+    "site/academy/app.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-retencion.test.mjs"
+  ],
+  "changes": [
+    "Nuevo módulo ganar-mas-retencion.mjs: Escudo de racha automático (1 gratis, +1 cada 3 días, máx. 2), tira semanal de 7 días con alerta de riesgo/cuenta regresiva a medianoche, meta diaria real (1/2/3 lecciones), comparativa honesta esta semana vs. semana pasada y cofre diario de recompensa variable (2× XP por 15 min / escudo / bonus XP).",
+    "ganar-mas-ui.mjs: monta la tira abierta de retención en la portada del curso (gmeHome / deskRight).",
+    "ganar-mas-player.mjs: arregla el avatar de Mrs. Johnson (renderiza characterArt(ep.who || charName) como SVG inline, elimina HTTP 400 y respaldo MJ); aplica multiplicador real 2× XP; monta cofre diario + «Úsalo hoy en tu trabajo» + CTA «Una lección más» arriba del cierre.",
+    "ganar-mas-pro.css: estilos abiertos sin tarjetas, relieve 3D solo en botones tocables, ajuste SVG del avatar.",
+    "index.html y app.mjs: sube cache-bust a ?v=retencion-1.",
+    "tests/ganar-mas-retencion.test.mjs: 8 pruebas unitarias y de regresión."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas-retencion.test.mjs tests/ganar-mas-30.test.mjs tests/ganar-mas-premium.test.mjs tests/ganar-mas-port-espacio.test.mjs",
+      "result": "PASS",
+      "evidence": "138 pass, 0 fail"
+    },
+    {
+      "command": "Playwright local 390x844 (portada + conversación final)",
+      "result": "PASS",
+      "evidence": "Tira semanal y alerta visibles sin overflow; avatar SVG de Mrs. Johnson sin HTTP 400"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "PR, merge a main y verificación en vivo con cache-bust en móvil, tablet y computadora."
+}

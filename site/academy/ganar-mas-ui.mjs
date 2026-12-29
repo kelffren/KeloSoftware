@@ -12,6 +12,7 @@ import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v
 import {sfx, wireCourseButtons, setEffects, courseVoice, stopCourseVoice, prepareMic, warmEffects, leaveCourseAudio} from './ganar-mas-audio.mjs?v=madera7';
 import {OFICIOS,readOficio,writeOficio,oficioById} from './ganar-mas-oficios.mjs';
 import {renderReminderControl,scheduleLocalReminder} from './ganar-mas-recordatorio.mjs';
+import {renderHomeRetentionStrip} from './ganar-mas-retencion.mjs?v=retencion-1';
 export {leaveCourseAudio};
 
 
@@ -152,6 +153,7 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   paintOficio();
   heroText.append(oficioBar);
   hero.append(heroText);page.append(hero);
+  page.append(renderHomeRetentionStrip(storage,readActivity(storage),{cur,onStartToday:()=>onOpenDay?.(day,resumeStep?'resume':'day')}));
   let refreshPhrase;
   if(cur<=30){
     const ep=el('section',undefined,'gme-episode');ep.setAttribute('aria-label','Tu conversación de hoy');
@@ -881,7 +883,7 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
   const deskRight=el('div',undefined,'gme-desk-right');
   const heroNode=page.querySelector('.gme-hero');
   const tabbarNode=page.querySelector('.gme-tabbar');
-  for(const sel of ['.gme-episode','.gme-phrase','.gme-route']){
+  for(const sel of ['.gmr-strip','.gme-episode','.gme-phrase','.gme-route']){
     const n=page.querySelector(sel);
     if(n)deskRight.append(n);
   }

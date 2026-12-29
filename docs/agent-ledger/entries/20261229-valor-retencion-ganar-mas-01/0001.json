@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "task": "20261229-valor-retencion-ganar-mas-01",
+  "seq": 1,
+  "time": "2026-12-29T09:24:09Z",
+  "agent": "KELO Valor",
+  "model": "Grok Bot",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/valor/retencion-ganar-mas",
+  "base": "96e269bc9669eeb3d8351c6f56441df8c15e2d20",
+  "summary": "Retención real en Inglés para Ganar Más: Escudo de racha + tira semanal con alerta de riesgo y cuenta regresiva + meta diaria editable + comparativa honesta semana vs. semana pasada + cofre diario con 2× XP (15 min) y cierre «Úsalo hoy» + arreglo avatar Mrs. Johnson + cache-bust retencion-1.",
+  "paths": [
+    "site/academy/ganar-mas-retencion.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-pro.css",
+    "site/academy/app.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-retencion.test.mjs"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar mecánicas, probar y abrir PR."
+}
