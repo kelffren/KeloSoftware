@@ -1195,3 +1195,89 @@ body:has(.gm30-player.gm-open-scene) #scroll{
 }
 .gmh-anchor-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,32,51,.14)}
 .gmh-anchor-btn.is-on{background:#142033;color:#fff;border-color:#142033;box-shadow:0 3px 0 #09101a}
+
+
+/* === Presión y tensión sana (KV-4): diseño abierto sin tarjetas; relieve 3D solo en botones tocables === */
+.gmp-tbar-slot{margin:4px 0 10px}
+.gmp-tbar{display:grid;gap:6px}
+.gmp-tbar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px}
+.gmp-tbar-secs{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;color:#0f6c3a}
+.gmp-tbar[data-zone="orange"] .gmp-tbar-secs{color:#b45309}
+.gmp-tbar[data-zone="red"] .gmp-tbar-secs{color:#b91c1c}
+.gmp-tbar-warn{font-size:12.5px;font-weight:900;color:#b91c1c;letter-spacing:.01em;animation:gmpPulse .5s ease-in-out infinite alternate}
+.gmp-tbar-track{height:8px;border-radius:999px;background:rgba(20,32,51,.1);overflow:hidden}
+.gmp-tbar-fill{display:block;height:100%;border-radius:999px;background:#16a34a;transition:width .1s linear,background-color .2s ease}
+.gmp-tbar[data-zone="orange"] .gmp-tbar-fill,.gmp-light-track[data-zone="orange"] .gmp-tbar-fill{background:#ea580c}
+.gmp-tbar[data-zone="red"] .gmp-tbar-fill,.gmp-light-track[data-zone="red"] .gmp-tbar-fill{background:#dc2626}
+
+/* Multiplicador de combo brillante (x2/x3/x5) + estado en peligro */
+.gmp-combo--glow{
+  background:linear-gradient(135deg,#f59e0b,#ea580c) !important;color:#fff !important;
+  box-shadow:0 0 14px rgba(245,158,11,.55);font-weight:900 !important;
+}
+.gmp-combo--x3{background:linear-gradient(135deg,#ea580c,#dc2626) !important;box-shadow:0 0 16px rgba(234,88,12,.6)}
+.gmp-combo--x5{background:linear-gradient(135deg,#7c3aed,#dc2626) !important;box-shadow:0 0 20px rgba(124,58,237,.65)}
+.gmp-combo--danger{animation:gmpPulse .38s ease-in-out infinite alternate;outline:2px solid #dc2626;outline-offset:2px}
+
+/* Fallo con impacto: sacudida + destello rojo breve */
+.gmp-impact-color{outline:3px solid rgba(220,38,38,.55);outline-offset:-3px}
+.gmp-impact-shake{animation:gmpShake .36s cubic-bezier(.36,.07,.19,.97) both}
+.gmp-combo-broken{margin:0 0 6px;font-size:13px;font-weight:900;color:#b91c1c}
+
+/* Salva tu puntuación (diseño abierto) */
+.gmp-save{display:grid;gap:12px;padding:6px 0}
+.gmp-save-kicker{margin:0;font-size:11.5px;font-weight:900;letter-spacing:.08em;color:#b45309}
+.gmp-save-title{margin:0;font-size:18px;line-height:1.3;color:#142033}
+.gmp-save-sub{margin:0;font-size:13px;color:#526074}
+.gmp-save-fb{margin:0;font-size:13.5px;font-weight:800;min-height:20px}
+.gmp-save-fb.is-ok{color:#0f6c3a}
+.gmp-save-fb.is-miss{color:#b91c1c}
+.gmp-save-skip{
+  appearance:none;background:none;border:0;padding:8px 0;cursor:pointer;
+  font:700 13px/1.2 inherit;color:#526074;text-decoration:underline;justify-self:start;
+}
+
+/* Ronda relámpago de 30 s (diseño abierto sin tarjeta; relieve 3D solo en botones tocables) */
+.gmp-lightning{margin:12px 0;padding:12px 0;border-top:1px solid rgba(20,32,51,.1);display:grid;gap:10px}
+.gmp-light-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gmp-light-head strong{font-size:15px;font-weight:900;color:#142033}
+.gmp-light-rec{font-size:12.5px;font-weight:800;color:#b45309}
+.gmp-light-sub{margin:0;font-size:13px;color:#526074;line-height:1.35}
+.gmp-light-start{
+  appearance:none;width:100%;cursor:pointer;padding:12px 14px;border-radius:14px;
+  font:900 14px/1.2 inherit;color:#142033;background:#fef3c7;border:1.5px solid #f59e0b;
+  box-shadow:0 3px 0 #d97706;transition:transform .12s ease,box-shadow .12s ease;
+}
+.gmp-light-start:active{transform:translateY(2px);box-shadow:0 1px 0 #d97706}
+.gmp-light-arena{display:grid;gap:10px}
+.gmp-light-arena[hidden]{display:none}
+.gmp-light-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.gmp-light-score{font-size:14px;font-weight:900;color:#142033}
+.gmp-light-combo{
+  padding:2px 8px;border-radius:999px;font-size:12.5px;font-weight:900;
+  background:linear-gradient(135deg,#f59e0b,#dc2626);color:#fff;
+}
+.gmp-light-timer{font-size:14px;font-weight:900;color:#b91c1c}
+.gmp-light-qbox{display:grid;gap:8px}
+.gmp-light-en{margin:0;font-size:17px;font-weight:900;line-height:1.3;color:#142033;word-break:break-word}
+.gmp-light-opts{display:grid;gap:8px}
+.gmp-light-opt{
+  appearance:none;width:100%;text-align:left;cursor:pointer;padding:11px 12px;border-radius:12px;
+  font:700 13.5px/1.25 inherit;color:#142033;background:#fff;border:1.5px solid rgba(20,32,51,.18);
+  box-shadow:0 3px 0 rgba(20,32,51,.14);transition:transform .12s ease,box-shadow .12s ease;
+}
+.gmp-light-opt:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,32,51,.14)}
+.gmp-light-end{font-size:15.5px;font-weight:900;color:#0f6c3a}
+
+@keyframes gmpShake{
+  10%,90%{transform:translate3d(-3px,0,0)}
+  20%,80%{transform:translate3d(4px,0,0)}
+  30%,50%,70%{transform:translate3d(-5px,0,0)}
+  40%,60%{transform:translate3d(5px,0,0)}
+}
+@keyframes gmpPulse{from{opacity:.78;transform:scale(.98)}to{opacity:1;transform:scale(1.03)}}
+
+@media (prefers-reduced-motion: reduce){
+  .gmp-impact-shake,.gmp-tbar-warn,.gmp-combo--danger{animation:none !important;transform:none !important}
+  .gmp-tbar-fill{transition:none !important}
+}
