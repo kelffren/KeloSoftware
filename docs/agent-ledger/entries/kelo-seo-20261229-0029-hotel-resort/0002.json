@@ -1,0 +1,23 @@
+{
+  "task": "kelo-seo-20261229-0029-hotel-resort",
+  "agent": "muse",
+  "branch": "seo/hotel-cargo-resort",
+  "seq": 2,
+  "time": "2026-12-29T00:33:45.850268-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion hotel cargo de resort enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar curso-de-ingles + diseno 124 (.error p tracking .005em)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-el-hotel-te-cobra-un-cargo-de-resort-que-no-te-avisaron/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/curso-de-ingles/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8); pilares top 20 a 30d desde 27 dic"
+}
