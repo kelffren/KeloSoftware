@@ -2,7 +2,7 @@
 // Conecta con london (academy-api.85-155-181-64.sslip.io), respeta horas de silencio y
 // ofrece guía animada de «Añadir a inicio» para iPhone (iOS 16.4+ PWA) y fallback .ics.
 
-import { readPlan, readActivity, routeStreak } from './ganar-mas-model.mjs';
+import { readPlan, readActivity, routeStreak } from './ganar-mas-days.mjs';
 import { readMeta, goalById } from './ganar-mas-significado.mjs';
 import { computeStreakStatus } from './ganar-mas-retencion.mjs';
 import { readHabit } from './ganar-mas-habito.mjs';
