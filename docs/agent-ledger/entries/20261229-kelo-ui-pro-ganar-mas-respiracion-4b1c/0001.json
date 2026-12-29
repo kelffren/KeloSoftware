@@ -1,0 +1,28 @@
+{
+  "task": "20261229-kelo-ui-pro-ganar-mas-respiracion-4b1c",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "agent/kelo-ui-pro/ganar-mas-respiracion",
+  "base": "95f12c1002e8ced323225c5842b30405ec303964",
+  "summary": "Respiracion central, guia visual, indicio por inactividad, progreso reutilizado y avisos arriba en Yo.",
+  "paths": [
+    "site/academy/kelo-breath.mjs",
+    "site/academy/kelo-guia.mjs",
+    "site/academy/kelo-idle.mjs",
+    "site/academy/kelo-guia.css",
+    "site/academy/ganar-mas-juego.mjs"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261229-kelo-ui-pro-ganar-mas-celebraciones-7d3a/0001"
+  ],
+  "next": "Publicar y verificar en vivo.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-29T16:14:59.269224Z",
+  "previous": null
+}
