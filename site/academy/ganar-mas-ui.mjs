@@ -16,7 +16,7 @@ import {renderHomeRetentionStrip} from './ganar-mas-retencion.mjs?v=habito-1';
 import {renderExpress60s,renderPhraseBank} from './ganar-mas-habito.mjs?v=habito-3';
 import {renderNewYorkMap} from './ganar-mas-cine-w1.mjs?v=cine-w1-2';
 import {readMeta,openSignificadoOnboarding,renderMetaStrip,renderWeeklySimRow,openWeeklySimulator,renderEmergencyPocket} from './ganar-mas-significado.mjs?v=significado-1';
-import {renderLondonHub} from './ganar-mas-london.mjs?v=london-1';
+import {renderLondonHub} from './ganar-mas-london.mjs?v=london-3';
 export {leaveCourseAudio};
 
 

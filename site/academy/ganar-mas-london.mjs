@@ -5,7 +5,15 @@
 // 4. Tutor de voz con IA local en London (Web Speech + Ollama), con degradación elegante.
 // 5. Práctica diaria y compartir logros por WhatsApp (wa.me, funciona incluso offline).
 
-import { el, button as btn } from './ui.mjs';
+import { el as rawEl, button as btn } from './ui.mjs';
+function el(tag, content, cls) {
+  if (Array.isArray(content)) {
+    const node = rawEl(tag, undefined, cls);
+    for (const c of content) if (c != null) node.append(c);
+    return node;
+  }
+  return rawEl(tag, content, cls);
+}
 import { readOficio, oficioById } from './ganar-mas-oficios.mjs';
 import { readMeta, readSimScores, goalById } from './ganar-mas-significado.mjs?v=significado-1';
 
