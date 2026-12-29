@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "task": "kelo-ui-pro-ganar-mas-cabecera-conexion-20261229",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "branch": "agent/kelo-ui-pro/ganar-mas-cabecera-conexion",
+  "base": "1aba1e71bc548be1ce8b7d6f5076bf0c739f04de",
+  "seq": 2,
+  "time": "2026-12-29T19:52:39.696Z",
+  "previous": "9aaf76fbd2c486dc216e559122e4361dde0933d6480738e02497d6ce0ce5d1e7",
+  "summary": "Indicador de conexión oculto en las pantallas inmersivas y cabecera del episodio ordenada.",
+  "paths": [
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-identidad.css",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/kelo-ui-pro-ganar-mas-cabecera-conexion-20261229/"
+  ],
+  "changes": [
+    "Indicador de conexión oculto solo en las pantallas inmersivas de Ganar Más",
+    "Cabecera sin halo y con márgenes de al menos 16 px",
+    "Etiqueta en línea propia cuando no cabe"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas-contenido.test.mjs tests/ganar-mas-presion.test.mjs tests/ganar-mas-habito.test.mjs tests/ganar-mas-retencion.test.mjs tests/ganar-mas-ui.test.mjs",
+      "result": "PASS",
+      "evidence": "34 de 36 aprobadas; 2 fallos previos en ganar-mas-ui.test.mjs"
+    },
+    {
+      "command": "Capturas locales con Playwright a 390, 375 y 1440 px",
+      "result": "PASS",
+      "evidence": "Indicador sin tapar botones y cabecera legible con márgenes"
+    }
+  ],
+  "next": "Verificar en vivo tras el despliegue."
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "task": "kelo-ui-pro-ganar-mas-cabecera-conexion-20261229",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "agent/kelo-ui-pro/ganar-mas-cabecera-conexion",
+  "base": "1aba1e71bc548be1ce8b7d6f5076bf0c739f04de",
+  "seq": 1,
+  "time": "2026-12-29T19:52:38.696Z",
+  "previous": null,
+  "summary": "Corregir indicador de conexión y cabecera del episodio.",
+  "paths": [
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-identidad.css",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "docs/agent-ledger/entries/kelo-ui-pro-ganar-mas-cabecera-conexion-20261229/"
+  ],
+  "changes": [],
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "tests": [],
+  "next": "Implementar y verificar."
+}

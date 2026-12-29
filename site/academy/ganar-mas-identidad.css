@@ -2116,3 +2116,78 @@
 #content .gm30-player.gml-game.gml-results > .gm30-body {
   padding-bottom: 24px !important;
 }
+
+/* Indicador discreto de reconexión: se oculta en las pantallas inmersivas de Ganar Más
+   para no quedar encima del contenido ni de los botones. La reconexión sigue activa. */
+html body:has(#content .gm30-player.gml-game) #keloConn,
+html body:has(#content .gm-juego .gmj-cover-backdrop:not([hidden])) #keloConn {
+  display: none !important;
+}
+
+/* Cabecera del episodio: texto limpio y alineado con el contenido. */
+#content .gm30-player.gml-game > .gm-pro-caption :is(.gm-livebar-label, .gm30-chip, .gm30-clock) {
+  text-shadow: none !important;
+  filter: none !important;
+}
+#content .gm30-player.gml-game > .gm-pro-caption .gm-livebar-label {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+@media (max-width: 767px) {
+  #content .gm30-player.gml-game > .gm-pro-caption {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 4px max(4px, env(safe-area-inset-right, 0px)) 6px max(4px, env(safe-area-inset-left, 0px)) !important;
+    gap: 4px 10px !important;
+    overflow: visible !important;
+    background: #f7faff !important;
+    white-space: normal !important;
+  }
+  #content .gm30-player.gml-game.gm-open-scene.gm-cine-cover > .gm-pro-caption {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    gap: 4px 6px !important;
+  }
+  #content .gm30-player.gml-game > .gm-pro-caption > :is(.gm-livebar-label, .gm30-chip, .gm30-clock) {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.4 !important;
+    white-space: nowrap !important;
+  }
+  #content .gm30-player.gml-game:is(.gml-results, .gml-save-score) > .gm-pro-caption > .gm-livebar-label {
+    order: -1 !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    overflow-wrap: anywhere !important;
+  }
+}
+
+/* Cerrar los espacios alrededor de la cabecera fija al desplazar los resultados. */
+@media (max-width: 767px) {
+  #content .gm30-player.gml-game:is(.gml-results, .gml-save-score) > .gm-pro-caption {
+    box-shadow:
+      -24px 0 0 #f7faff, 24px 0 0 #f7faff,
+      0 -12px 0 #f7faff, -24px -12px 0 #f7faff, 24px -12px 0 #f7faff !important;
+  }
+}
