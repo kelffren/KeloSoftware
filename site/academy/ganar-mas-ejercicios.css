@@ -818,8 +818,16 @@
   padding-bottom: 8px !important;
 }
 
+#content .gm30-player.gme-active .gm-pro-caption,
+#content .gm30-player.gme-active .gm-livebar-label,
 #content .gm30-player.gme-active .gm30-live-label,
-#content .gm30-player.gme-active .gm30-meta {
+#content .gm30-player.gme-active .gm30-meta,
+#content .gm30-player:has(.gme-exercise-host) .gm-pro-caption,
+#content .gm30-player:has(.gme-exercise-host) .gm-stage,
+#content .gm30-player:has(.gme-exercise-host) .gm-study-head,
+#content .gm30-player:has(.gme-exercise-host) .gm-toolbar,
+#content .gm30-player:has(.gme-exercise-host) .gm-narrator-controls,
+#content .gm30-player:has(.gme-exercise-host) .gm-audio-status {
   display: none !important;
 }
 
