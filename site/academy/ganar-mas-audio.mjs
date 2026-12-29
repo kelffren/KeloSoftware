@@ -23,6 +23,35 @@ const sounds = createSounds(win, {
   volume: () => ['press', 'release', 'tap', 'tab', 'clickNav'].includes(lastCue) ? .42
     : lastCue === 'wrong' ? .72 : .92,
 });
+let fallbackCtx = null;
+function synthChime(name, streakIdx = 0) {
+  if (!soundOn || !win) return;
+  try {
+    const AC = win.AudioContext || win.webkitAudioContext;
+    if (!AC) return;
+    fallbackCtx ??= new AC();
+    if (fallbackCtx.state === 'suspended') fallbackCtx.resume?.().catch?.(() => {});
+    const vol = ['press', 'release', 'tap', 'tab', 'clickNav'].includes(name) ? 0.05 : name === 'wrong' ? 0.08 : 0.1;
+    const step = Math.pow(2, [0, 2, 4, 5, 7][Math.min(Math.max(0, streakIdx), 4)] / 12);
+    const notes =
+      name === 'correct' ? [[523.25 * step, 0.075, 'triangle'], [659.25 * step, 0.11, 'sine']] :
+      name === 'wrong' ? [[311.13, 0.08, 'sine'], [246.94, 0.13, 'sine']] :
+      ['finish', 'levelUp', 'streak'].includes(name) ? [[523.25, 0.075, 'triangle'], [659.25, 0.075, 'triangle'], [783.99, 0.15, 'sine']] :
+      name === 'release' || name === 'tokenRemove' ? [[360, 0.038, 'sine']] :
+      [[520, 0.042, 'triangle']];
+    let t = fallbackCtx.currentTime + 0.004;
+    for (const [freq, dur, type] of notes) {
+      const osc = fallbackCtx.createOscillator(), g = fallbackCtx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(fallbackCtx.destination);
+      osc.start(t); osc.stop(t + dur + 0.015);
+      t += dur * 0.78;
+    }
+  } catch {}
+}
 
 // Un gesto, un sonido. Si el control ya dio una respuesta (p. ej. acierto),
 // no se añade otro clic. Esperar al click evita sonar al desplazar en iOS.
@@ -50,12 +79,13 @@ export function sfx(id) {
   const name = id.replace('kelo.sfx.', '');
   cueNumber++;
   lastCue = name;
-  if (name === 'correct') sounds.correct(combo++);
-  else {
-    if (name === 'streak') combo++;
-    if (name === 'wrong' || name === 'finish') combo = 0;
-    sounds[name]?.();
-  }
+  const beforeLog = sounds.log.length;
+  const idx = name === 'correct' ? combo++ : (name === 'streak' ? ++combo : (name === 'wrong' || name === 'finish' ? (combo = 0) : 0));
+  if (name === 'correct') sounds.correct(idx);
+  else sounds[name]?.();
+  // Si el archivo de marimba/arpa aún está cargando (sin registro 'file' inmediato), sonar al instante con Web Audio.
+  const entry = sounds.log.length > beforeLog ? sounds.log[sounds.log.length - 1] : null;
+  if (!entry || entry.via !== 'file') synthChime(name, idx);
   if (['correct','wrong','finish','levelUp','streak'].includes(name))
     quietUntil = Date.now() + (name === 'finish' || name === 'levelUp' ? 1050 : name === 'streak' ? 750 : 440);
 }

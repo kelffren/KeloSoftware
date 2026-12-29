@@ -7,7 +7,7 @@ const css = readFileSync(new URL('../site/academy/ganar-mas-espacio.css', import
 const index = readFileSync(new URL('../site/academy/index.html', import.meta.url), 'utf8');
 
 test('home del espacio: textos exactos de la foto', () => {
-  for (const s of ['Inglés para<br>la vida real','Saludar y preguntar','Hoy atiendes a tu primer cliente en inglés.','Empezar lección','How can I help you today?','¿En qué puedo ayudarle hoy?','KELO ACADEMY','Frase del día','Tu ruta'])
+  for (const s of ['Inglés para<br>la vida real','Hoy atiendes a tu primer cliente en inglés.','Empezar lección','How can I help you today?','¿En qué puedo ayudarle hoy?','KELO ACADEMY','Frase del día','Tu ruta'])
     assert.ok(ui.includes(s), s);
 });
 test('assets del espacio copiados y referenciados', () => {
@@ -24,7 +24,7 @@ test('una sola barra Inicio/Ruta/Repaso/Método y shell global oculto', () => {
   assert.ok(index.includes('ganar-mas-espacio.css'));
 });
 test('lección paso 2 y mapa Tu ruta: elementos de las fotos del fundador', () => {
-  for (const s of ['EPISODIO 01','Paso 2 de 4','Entra un cliente. Salúdalo y ofrécele ayuda.','Escuchar','Más lento','Por partes','How can I','Cómo puedo','help you','ayudarle','today','hoy','Grabar mi voz','Escucha tu grabación y compárala con la mía.','30 conversaciones','Tu ruta','Semana ','Supervivencia','Esta semana aprendes a atender a un cliente.','Hola, me llamo…','Precio y entrega','Pedir comida','Viajar en metro','Pedir direcciones','Tu primera conversación','Graba de 1 a 2 minutos'])
+  for (const s of ['EPISODIO 01','Práctica rápida · Día ','Entra un cliente. Salúdalo y ofrécele ayuda.','Escuchar','Más lento','Por partes','How can I','Cómo puedo','help you','ayudarle','today','hoy','Grabar mi voz','Escucha tu grabación y compárala con la mía.','30 conversaciones','Tu ruta','Semana ','Supervivencia','Esta semana aprendes a atender a un cliente.','Tu primera conversación','Graba de 1 a 2 minutos'])
     assert.ok(ui.includes(s), s);
   for (const a of ['hero-mapa.webp','kelffren-leccion.webp','thumb-dia-1.webp','thumb-dia-7.webp']) {
     assert.ok(existsSync(new URL('../site/academy/assets/ganar-mas-espacio/'+a, import.meta.url)), a);
@@ -67,6 +67,6 @@ test('Paso 2 pro extendido a días 2–30 (veredicto fundador 2026-12-15): plant
   assert.ok(ui.includes("const flip=day%2===0"), 'Kelffren alterna de lado día a día');
   assert.ok(ui.includes("phrase.style.whiteSpace='normal'"), 'frase larga envuelve, sin nowrap');
   assert.ok(css.includes('.gme-kelffren-card.gme-flip'), 'CSS del lado alterno');
-  assert.ok(app.includes("if(['day','pairs','ear'].includes(mode)){disposeCinema=ui.ganarMasLessonPaso2(box,{day:dayN,entry:mode,storage"), 'todos los días entran por Paso 2 pro');
+  assert.ok(app.includes("if(['pairs','ear'].includes(mode)){disposeCinema=ui.ganarMasLessonPaso2(box,{day:dayN,entry:mode,storage"), 'práctica rápida entra por Paso 2 pro y el día directo al reproductor');
   assert.ok(!app.includes('dayN===1&&mode'), 'ya no es solo el Día 1');
 });

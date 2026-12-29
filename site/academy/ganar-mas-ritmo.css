@@ -204,7 +204,7 @@ body:has(.gm30-player) #content{max-width:540px;margin:auto}
 .gme-sheet summary::-webkit-details-marker{display:none}
 .gme-sheet summary:after{content:'+';margin-left:auto}
 .gme-sheet details[open] summary:after{content:'−'}
-.gm30-player .gm30-option,.gm30-player .gm-first-win-opt{border-radius:16px;border:1px solid #ffffff38;box-shadow:0 4px #101016;font-weight:700}
+.gm30-player .gm30-option,.gm30-player .gm-first-win-opt{border-radius:16px;border:1px solid #ffffff38;box-shadow:0 4px 0 #101016;font-weight:700;transition:transform 95ms ease,box-shadow 95ms ease,background-color 140ms ease,border-color 140ms ease}
 .gm30-player :is(.gm30-option.right,.gm-first-win-opt.is-win){background:#d9ffea;color:#105138;opacity:1;border-color:#4bc798;box-shadow:0 4px #31926f}
 .gm30-player :is(.gm30-option.wrong,.gm-first-win-opt.is-miss){background:#ffe1e4;color:#8e1a32;opacity:1;border-color:#f38692;box-shadow:0 4px #d94d67}
 .gm-espacio :is(.gme-choice,.gme-tab,.gme-start,.gme-continue,.gme-week-tab,.gme-outline-btn,.gme-ear-controls button,.gme-modes button,.gme-pair,.gme-menu,.gme-hint,.gme-switch):active:not(:disabled){transform:translateY(3px);box-shadow:none;filter:brightness(.96)}
