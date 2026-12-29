@@ -21,7 +21,7 @@
  *  coste cero (sin proveedores, sin claves). KPI: % de primeras visitas que terminan
  *  con plan y primera lección empezada el mismo día.
  */
-import {DAYS} from './ganar-mas-days.mjs';
+import {DAYS} from './ganar-mas-days.mjs?v=escena-premium-1';
 
 export const PLAN_KEY='kelo.academy.plan-llamada.v1';
 export const CALL_KEY='kelo.academy.llamada.v1';

@@ -1,3 +1,27 @@
+/* ——— FASE 2 · UN SOLO MUNDO VISUAL (KELO GAME-ACADEMY TOKENS) ——— */
+:root{
+  --kelo-game-bg:#f4f7fc;
+  --kelo-game-bg-tint:#eaf2ff;
+  --kelo-game-card:#ffffff;
+  --kelo-game-card-soft:#eef5ff;
+  --kelo-game-border:#d3e1f2;
+  --kelo-game-edge:#c1d3e8;
+  --kelo-game-text:#142847;
+  --kelo-game-dim:#4a6282;
+  --kelo-game-blue:#1464d3;
+  --kelo-game-blue-deep:#0b489c;
+  --kelo-game-navy:#132b5e;
+  --kelo-game-gold:#e4b122;
+  --kelo-game-gold-deep:#9a6e06;
+  --kelo-game-emerald:#0f9468;
+  --kelo-game-emerald-deep:#076c4b;
+  --kelo-game-coral:#d9643a;
+  --kelo-game-coral-deep:#a13e1b;
+  --kelo-game-radius:20px;
+  --kelo-game-radius-sm:14px;
+  --kelo-game-space:14px;
+}
+
 /* «Ganar Más PRO» (fundador 2026-12-27 · Fase 1 UI 2026-12-28) — estructura de curso
    profesional sobre la identidad KELO (mármol/crema, dorado, vino, azul marino, serif).
    1) cabecera única con barra + combo, 2) botones táctiles 3D, 3) panel de feedback
@@ -156,4 +180,252 @@ button.st-clock.st-in-lesson b,
   .gm30-player .gm-pro-cta:active:not(:disabled),
   .gm30-player .gm30-option:active:not(:disabled),
   .gm30-player .gm-first-win-opt:active:not(:disabled){transform:none!important}
+}
+
+
+/* ——— FASE 2 · UNIFICAR LECCIÓN Y PRÁCTICA RÁPIDA AL MUNDO KELO GAME-ACADEMY ——— */
+body:has(.gm30-player),
+body:has(.gm30-player) #scroll{
+  background:linear-gradient(180deg,var(--kelo-game-bg-tint),var(--kelo-game-bg) 360px)!important;
+}
+.gm30-player{
+  color:var(--kelo-game-text);
+  background:transparent;
+}
+.gm30-player .gm30-card{
+  background:var(--kelo-game-card);
+  border:1.5px solid var(--kelo-game-border);
+  border-radius:var(--kelo-game-radius);
+  box-shadow:0 4px 0 var(--kelo-game-edge);
+  color:var(--kelo-game-text);
+}
+.gm30-player .gm-pro-head .gm-livebar{
+  background:#dce8f7;
+}
+.gm30-player .gm-pro-head .gm-livebar-fill{
+  background:linear-gradient(90deg,var(--kelo-game-blue),#2a86ff 55%,var(--kelo-game-gold));
+}
+.gm30-player .gm-pro-combo{
+  background:linear-gradient(180deg,#fff6d6,#fce69d);
+  border-color:rgba(154,110,6,.38);
+  color:var(--kelo-game-gold-deep);
+}
+.gm30-player .gm30-option,
+.gm30-player .gm-first-win-opt{
+  background:var(--kelo-game-card);
+  border-color:var(--kelo-game-border);
+  box-shadow:0 4px 0 var(--kelo-game-edge);
+  color:var(--kelo-game-text);
+}
+.gm30-player .gm30-option:hover:not(:disabled),
+.gm30-player .gm-first-win-opt:hover:not(:disabled){
+  border-color:var(--kelo-game-blue);
+  background:var(--kelo-game-card-soft);
+}
+.gm30-player .gm30-option.is-right,
+.gm30-player .gm-first-win-opt.is-right{
+  background:#e9fbf3;
+  border-color:var(--kelo-game-emerald);
+  box-shadow:0 4px 0 var(--kelo-game-emerald-deep);
+  color:#084e37;
+}
+.gm30-player .gm30-option.is-wrong,
+.gm30-player .gm-first-win-opt.is-wrong{
+  background:#fff2eb;
+  border-color:var(--kelo-game-coral);
+  box-shadow:0 4px 0 var(--kelo-game-coral-deep);
+  color:#7c2f14;
+}
+.gm30-player .gm-pro-bar{
+  background:rgba(244,247,252,.96);
+  border-top:1.5px solid var(--kelo-game-border);
+}
+.gm30-player .gm-pro-bar[data-state="ok"]{
+  background:linear-gradient(180deg,#e9fbf3,#d9f6e8);
+  border-top-color:var(--kelo-game-emerald);
+}
+.gm30-player .gm-pro-bar[data-state="retry"]{
+  background:linear-gradient(180deg,#fff3ec,#ffe6d8);
+  border-top-color:var(--kelo-game-coral);
+}
+.gm30-player .gm-pro-cta{
+  background:linear-gradient(180deg,#1a74ee,var(--kelo-game-blue));
+  border-color:var(--kelo-game-blue-deep);
+  color:#ffffff;
+  box-shadow:0 5px 0 var(--kelo-game-blue-deep),inset 0 1px 0 rgba(255,255,255,.24);
+}
+.gm30-player .gm-pro-cta:active:not(:disabled){
+  box-shadow:0 1px 0 var(--kelo-game-blue-deep)!important;
+}
+.gm30-player .gm-pro-bar[data-state="ok"] .gm-pro-cta{
+  background:linear-gradient(180deg,#16ad7c,var(--kelo-game-emerald));
+  border-color:var(--kelo-game-emerald-deep);
+  box-shadow:0 5px 0 var(--kelo-game-emerald-deep),inset 0 1px 0 rgba(255,255,255,.24);
+}
+.gm30-player .gm-pro-bar[data-state="retry"] .gm-pro-cta{
+  background:linear-gradient(180deg,#e37146,var(--kelo-game-coral));
+  border-color:var(--kelo-game-coral-deep);
+  box-shadow:0 5px 0 var(--kelo-game-coral-deep),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.gm30-player .gm-pro-stat{
+  background:var(--kelo-game-card);
+  border-color:var(--kelo-game-border);
+  box-shadow:0 4px 0 var(--kelo-game-edge);
+}
+.gm30-player .gm-pro-stat-lbl{color:var(--kelo-game-dim)}
+.gm30-player .gm-pro-stat--xp .gm-pro-stat-val{color:var(--kelo-game-gold-deep)}
+.gm30-player .gm-pro-stat--acc .gm-pro-stat-val{color:var(--kelo-game-emerald-deep)}
+.gm30-player .gm-pro-stat--streak .gm-pro-stat-val{color:var(--kelo-game-blue)}
+
+/* Neutralizar el tema vino/mármol en Paso 2 (práctica rápida) para que sea el mismo mundo */
+body:has(.gme-lesson),
+body:has(.gme-lesson) #scroll{
+  background:linear-gradient(180deg,var(--kelo-game-bg-tint),var(--kelo-game-bg) 360px)!important;
+}
+.gme-lesson.gm-espacio{
+  --bg:var(--kelo-game-bg);
+  --bg2:var(--kelo-game-card);
+  --text:var(--kelo-game-text);
+  --dim:var(--kelo-game-dim);
+  --border:var(--kelo-game-border);
+  --border-strong:var(--kelo-game-edge);
+  --accent:var(--kelo-game-blue);
+  --accent-deep:var(--kelo-game-blue-deep);
+  --accent-bright:#2a86ff;
+  --amber:var(--kelo-game-gold-deep);
+  --bronze-soft:var(--kelo-game-blue);
+}
+.gme-lesson .gme-lesson-title{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.025em}
+.gme-lesson .gme-kelffren-card{box-shadow:0 4px 0 var(--kelo-game-edge)}
+.gme-lesson .gme-outline-btn{min-height:44px;border-radius:var(--kelo-game-radius-sm);box-shadow:0 3px 0 var(--kelo-game-edge);background:var(--kelo-game-card)}
+.gme-lesson .gme-record{min-height:48px;border-radius:var(--kelo-game-radius-sm);background:linear-gradient(180deg,#1a74ee,var(--kelo-game-blue));box-shadow:0 4px 0 var(--kelo-game-blue-deep)}
+
+/* ——— FASE 2 · RACHA SEMANAL (7 DÍAS), META DIARIA Y REPASO RÁPIDO OPCIONAL ——— */
+.gm30-player .gm-pro-week{
+  display:flex;flex-direction:column;gap:10px;padding:12px 14px;margin:4px 0;
+  border-radius:16px;background:var(--kelo-game-card-soft);
+  border:1.5px solid var(--kelo-game-border);box-shadow:0 3px 0 var(--kelo-game-edge);
+}
+.gm30-player .gm-pro-week-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gm30-player .gm-pro-week-title{font-size:14px;font-weight:800;color:var(--kelo-game-text)}
+.gm30-player .gm-pro-week-badge{
+  font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;
+  background:#fff6d6;color:var(--kelo-game-gold-deep);border:1px solid rgba(154,110,6,.3);
+}
+.gm30-player .gm-pro-week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.gm30-player .gm-pro-wday{display:flex;flex-direction:column;align-items:center;gap:4px}
+.gm30-player .gm-pro-wdot{
+  width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:900;background:#ffffff;border:2px solid var(--kelo-game-border);color:transparent;
+}
+.gm30-player .gm-pro-wday.is-active .gm-pro-wdot{
+  background:var(--kelo-game-emerald);border-color:var(--kelo-game-emerald-deep);color:#ffffff;
+  box-shadow:0 2px 0 var(--kelo-game-emerald-deep);
+}
+.gm30-player .gm-pro-wday.is-today .gm-pro-wdot{
+  outline:2px solid var(--kelo-game-blue);outline-offset:2px;
+}
+.gm30-player .gm-pro-wlbl{font-size:12px;font-weight:700;color:var(--kelo-game-dim)}
+.gm30-player .gm-pro-wday.is-today .gm-pro-wlbl{color:var(--kelo-game-blue);font-weight:900}
+
+.gm30-player .gm-pro-quest{margin:2px 0}
+.gm30-player .gm-pro-quest .ku-quest{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;
+  background:var(--kelo-game-card);border:1.5px solid var(--kelo-game-border);
+  box-shadow:0 3px 0 var(--kelo-game-edge);
+}
+.gm30-player .gm-pro-quest .ku-quest.is-done{border-color:var(--kelo-game-emerald);background:#eefbf5}
+.gm30-player .gm-pro-quest .ku-quest-icon{
+  width:38px;height:38px;border-radius:12px;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--kelo-game-card-soft);color:var(--kelo-game-blue);
+}
+.gm30-player .gm-pro-quest .ku-quest.is-done .ku-quest-icon{background:var(--kelo-game-emerald);color:#fff}
+.gm30-player .gm-pro-quest .ku-quest-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.gm30-player .gm-pro-quest .ku-quest-body strong{font-size:13px;font-weight:800;color:var(--kelo-game-text)}
+
+.gm30-player .gm-pro-review{
+  display:flex;flex-direction:column;gap:10px;padding:14px;margin:4px 0;
+  border-radius:16px;background:linear-gradient(180deg,#eef5ff,#e2efff);
+  border:1.5px solid #9ec4f3;box-shadow:0 4px 0 #b8d3f2;
+}
+.gm30-player .gm-pro-review[hidden]{display:none}
+.gm30-player .gm-pro-review-title{display:block;font-size:15px;font-weight:800;color:var(--kelo-game-navy)}
+.gm30-player .gm-pro-review-sub{margin:3px 0 0;font-size:13px;color:var(--kelo-game-dim)}
+.gm30-player .gm-pro-review-actions{display:flex;gap:8px;flex-wrap:wrap}
+.gm30-player .gm-pro-review-go{
+  flex:1 1 160px;min-height:44px;padding:10px 14px;border-radius:14px;
+  border:1px solid var(--kelo-game-blue-deep);background:linear-gradient(180deg,#1a74ee,var(--kelo-game-blue));
+  color:#ffffff;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 var(--kelo-game-blue-deep);
+}
+.gm30-player .gm-pro-review-go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--kelo-game-blue-deep)}
+.gm30-player .gm-pro-review-skip{
+  flex:0 0 auto;min-height:44px;padding:10px 14px;border-radius:14px;
+  border:1.5px solid var(--kelo-game-border);background:#ffffff;color:var(--kelo-game-dim);
+  font-size:13px;font-weight:700;cursor:pointer;
+}
+
+/* ——— FASE 2 · ESCRITORIO CÓMODO PARA LA LECCIÓN (≥1024px) ——— */
+@media (min-width:1024px){
+  body:has(.gm30-player) #scroll > *{max-width:780px}
+  .gm30-player{max-width:780px;margin-inline:auto;padding-inline:20px}
+  .gm30-player .gm30-card{padding:24px 26px 22px}
+  .gm30-player .gm-pro-bar{
+    max-width:780px;left:50%;right:auto;width:100%;transform:translateX(-50%);
+    border-left:1.5px solid var(--kelo-game-border);border-right:1.5px solid var(--kelo-game-border);
+    border-radius:20px 20px 0 0;
+  }
+  .gm30-player .gm-pro-summary{gap:12px}
+  .gm30-player .gm-pro-stat{padding:16px 12px}
+  body:has(.gme-lesson) #scroll > *{max-width:680px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .gm30-player .gm-pro-review-go{transition:none!important}
+  .gm30-player .gm-pro-review-go:active{transform:none!important}
+}
+
+/* Fase 2 · Contraste alto en cabecera, controles de narrador y tarjetas internas de la lección */
+.gm30-player .gm-pro-head{
+  background:var(--kelo-game-card);
+  border:1.5px solid var(--kelo-game-border);
+  box-shadow:0 3px 0 var(--kelo-game-edge);
+}
+.gm30-player .gm30-back,
+.gm30-player .gm30-sound,
+.gm30-player .gm-narrator-controls button{
+  background:var(--kelo-game-card);
+  border:1.5px solid var(--kelo-game-border);
+  box-shadow:0 3px 0 var(--kelo-game-edge);
+  color:var(--kelo-game-text);
+}
+.gm30-player .gm-pro-caption{color:var(--kelo-game-dim)}
+.gm30-player .gm30-kicker,
+.gm30-player .gm30-mini,
+.gm30-player .gm-recall-kicker,
+.gm30-player .gm-first-win-kicker{
+  color:var(--kelo-game-blue)!important;
+  font-weight:800;
+}
+.gm30-player .gm30-card p,
+.gm30-player .gm30-sub,
+.gm30-player .gm-recall-prompt,
+.gm30-player .gm-first-win-q,
+.gm30-player .gm-recall p,
+.gm30-player .gm-first-win p{
+  color:var(--kelo-game-text)!important;
+  opacity:1!important;
+}
+.gm30-player .gm-recall,
+.gm30-player .gm-first-win{
+  background:var(--kelo-game-card-soft)!important;
+  border:1.5px solid var(--kelo-game-border)!important;
+  box-shadow:0 3px 0 var(--kelo-game-edge);
+}
+.gm30-player .gm-recall-btn,
+.gm30-player .gm30-listen,
+.gm30-player .gm30-slow{
+  background:linear-gradient(180deg,#1a74ee,var(--kelo-game-blue))!important;
+  border:1px solid var(--kelo-game-blue-deep)!important;
+  color:#ffffff!important;
+  box-shadow:0 4px 0 var(--kelo-game-blue-deep)!important;
 }

@@ -5,7 +5,7 @@
 // ecosistema (curso serio vs apps de práctica). Los módulos «Profundiza» salieron de Curso (orden 2026-12-12).
 // El progreso clásico viene de ganar-mas-model.mjs (solo LEE el estado histórico); el de la ruta 30 vive en su
 // propia clave (ganar-mas-days.mjs). Nada se migra y nadie pierde progreso.
-import {el,button as btn,icon,artImage,celebrate} from './ui.mjs';
+import {el,button as btn,icon,artImage,celebrate,pathOffset} from './ui.mjs';
 import {COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
 import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeDay,personalizeText,routeStreak,readActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-2';
@@ -51,7 +51,8 @@ const GME_SVG={
  chevLeft:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>',
  lock:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
  gauge:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0z"/></svg>',
- volumeX:'<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 6 6M22 9l-6 6"/></svg>'};
+ volumeX:'<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 6 6M22 9l-6 6"/></svg>',
+ crown:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm0-2 2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>'};
 function gmeSpeak(text,rate=.95,host){
   if(text.includes('{'))text=personalizeText(text,readPlan(globalThis.localStorage).profile);
   return courseVoice(text,{rate,host});
@@ -69,7 +70,16 @@ function savedStep(storage,day){
     return v?.day===day&&Number.isInteger(v.step)&&v.step>0&&v.step<9?v.step:0;
   }catch{return 0}
 }
-function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resumeStep}){
+function consumeUnlockDay(storage,plan){
+  try{
+    const raw=storage?.getItem?.('kelo-ganar-mas-unlock-v1');
+    if(!raw)return 0;
+    storage.removeItem('kelo-ganar-mas-unlock-v1');
+    const n=Number(raw);
+    return Number.isInteger(n)&&n>=1&&n<=30&&plan?.days?.[n]?.done?n:0;
+  }catch{return 0}
+}
+function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resumeStep,unlockDay=0}){
   warmEffects();
   audioStatus(page);
   const day=Math.min(Math.max(cur,1),30), week=Math.min(4,Math.ceil(day/7)), dayCur=DAYS[day-1];
@@ -133,11 +143,15 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   const lockNote=el('p','','gme-week-sub');lockNote.setAttribute('role','status');lockNote.hidden=true; /* ciclo 33: tocar un candado explica, no calla */
   const startDay=Math.min(Math.max(1,day-2),25);
   for(let d=startDay;d<startDay+6;d++){
-    const isDone=d<cur,isNext=d===cur&&cur<=30;
-    const node=btn(undefined,()=>{if(d<=cur)onOpenDay?.(d,isNext&&resumeStep?'resume':'day');else{sfx('locked');lockNote.hidden=false;lockNote.textContent='El Día '+d+' se abre al terminar el Día '+(d-1)+'.';lockNote.scrollIntoView({block:'nearest'})}},'gme-node'+(isDone||isNext?' on':''));
-    if(isDone)node.classList.add('completed');
-    if(d>cur)node.setAttribute('aria-disabled','true');node.setAttribute('aria-label','Día '+d+': '+GME_TITLES[d-1]+(isDone?' (completado)':isNext?' (hoy)':' (bloqueado)'));
-    if(isDone&&!isNext)node.innerHTML=GME_SVG.check;else node.textContent=String(d);
+    const isDone=d<cur,isNext=d===cur&&cur<=30,isLocked=d>cur,isMile=Boolean(MILESTONES[d]);
+    const cls='gme-node'+(isDone||isNext?' on':'')+(isDone?' completed':'')+(isNext?' is-current':'')+(isLocked?' is-locked':'')+(isMile?' is-milestone':'')+(unlockDay===d?' is-just-done':'')+(unlockDay&&d===unlockDay+1?' is-unlocking':'');
+    const node=btn(undefined,()=>{if(d<=cur)onOpenDay?.(d,isNext&&resumeStep?'resume':'day');else{sfx('locked');lockNote.hidden=false;lockNote.textContent='El Día '+d+' se abre al terminar el Día '+(d-1)+'.';lockNote.scrollIntoView({block:'nearest'})}},cls);
+    if(isLocked)node.setAttribute('aria-disabled','true');
+    if(isNext)node.setAttribute('aria-current','step');
+    node.setAttribute('aria-label','Día '+d+': '+GME_TITLES[d-1]+(isDone?' (completado)':isNext?' (hoy)':' (bloqueado)'));
+    if(isDone&&!isNext){node.innerHTML=isMile?GME_SVG.crown:GME_SVG.check;}
+    else if(isLocked){node.innerHTML='<span class="gme-node-num">'+d+'</span><span class="gme-node-lock" aria-hidden="true">'+GME_SVG.lock+'</span>';}
+    else{node.innerHTML='<span class="gme-node-num">'+d+'</span><span class="gme-node-tag" aria-hidden="true">Hoy</span>';}
     row.append(node);
   }
   const mic=btn(undefined,()=>onOpenDay?.(day,'day'),'gme-mic');mic.setAttribute('aria-label',cur>30?'Hablar en voz alta: repasar tu conversación final del Día 30':'Hablar en voz alta: entrar a la lección de hoy'); /* ciclo 38: al terminar el curso el micrófono no muere, repasa el Día 30 hablando */mic.innerHTML=GME_SVG.mic;row.append(mic);
@@ -150,7 +164,28 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
 
 /* Mapa «Tu ruta» calcado del espacio (MapView): hero columnas+puente NY, tabs de semana,
    timeline numerada con miniaturas cinematográficas y cierre con micrófono vintage. */
-const GME_WEEK1_TITLES={1:'Saludar y preguntar',2:'Hola, me llamo…',3:'Precio y entrega',4:'Pedir comida',5:'Viajar en metro',6:'Pedir direcciones'};
+/* Videos de YouTube agrupados por semana para no cortar el camino serpenteante de niveles. */
+const GME_WEEK_VIDEOS={
+  1:[
+    {url:'https://youtu.be/vYg-ygLOsIo',img:'https://i.ytimg.com/vi/vYg-ygLOsIo/hqdefault.jpg',title:'Casi pagas $150 por no saber saludar en inglés',sub:'Video en YouTube · Día 1'},
+    {url:'https://youtu.be/iZcUVatl7QE',img:'https://i.ytimg.com/vi/iZcUVatl7QE/hqdefault.jpg',title:'No digas "I call me": así suenas en tu primer día',sub:'Video en YouTube · Día 2'},
+    {url:'https://youtu.be/pyi_rJkVmks',img:'https://i.ytimg.com/vi/pyi_rJkVmks/hqdefault.jpg',title:'El cliente no quiso pagarme la entrega y pasó esto',sub:'Video en YouTube · Día 3'},
+    {url:'https://youtu.be/TQBBN3VYcZI',img:'https://i.ytimg.com/vi/TQBBN3VYcZI/hqdefault.jpg',title:'No digas “I want” al mesero: pide así en inglés',sub:'Video en YouTube · Día 4'},
+    {url:'https://youtu.be/DUp0jcfO0eM',img:'https://i.ytimg.com/vi/DUp0jcfO0eM/hqdefault.jpg',title:'¿Este tren va para Manhattan? Casi todos se equivocan',sub:'Video en YouTube · Día 5'},
+    {url:'https://youtu.be/RIgrsI_qSkA',img:'https://i.ytimg.com/vi/RIgrsI_qSkA/hqdefault.jpg',title:'Me perdí en el Bronx y nadie me entendía',sub:'Video en YouTube · Día 6'},
+    {url:'https://youtu.be/LMVFz4uXNW0',img:'https://i.ytimg.com/vi/LMVFz4uXNW0/hqdefault.jpg',title:'Tu primera conversación en inglés sin decir solo yes',sub:'Video en YouTube · Día 7'}
+  ],
+  3:[
+    {url:'https://youtu.be/zcg2phVURwc',img:'https://i.ytimg.com/vi/zcg2phVURwc/hqdefault.jpg',title:'Rentar un apartamento en inglés: casi firma sin entender',sub:'Video en YouTube · Día 15'},
+    {url:'https://youtu.be/mDB5r4c37Ok',img:'https://i.ytimg.com/vi/mDB5r4c37Ok/hqdefault.jpg',title:'Aprende 10 frases y en un mes le explicas todo al doctor en inglés (no digas "I have pain in my...")',sub:'Video en YouTube · Día 17'}
+  ],
+  4:[
+    {url:'https://youtu.be/lhS251bO3E0',img:'https://i.ytimg.com/vi/lhS251bO3E0/hqdefault.jpg',title:'Pide el viernes libre a tu jefe en inglés',sub:'Video en YouTube · Día 24'},
+    {url:'https://youtu.be/s68h5QU5NtI',img:'https://i.ytimg.com/vi/s68h5QU5NtI/hqdefault.jpg',title:'Si te aprendes estas 10 frases, en 30 días pasas tu entrevista de trabajo en inglés',sub:'Video en YouTube · Bonus empleo'},
+    {url:'https://youtu.be/PdROZfI3LIQ',img:'https://i.ytimg.com/vi/PdROZfI3LIQ/hqdefault.jpg',title:'10 frases y en un mes abres tu cuenta de banco en inglés sin pagar de más',sub:'Video en YouTube · Bonus dinero'},
+    {url:'https://youtu.be/aq0VvJhqDaY',img:'https://i.ytimg.com/vi/aq0VvJhqDaY/hqdefault.jpg',title:'10 frases y en un mes hablas inglés en la escuela de tu hijo (no digas "my son is in problem")',sub:'Video en YouTube · Bonus familia'}
+  ]
+};
 const GME_WEEK_SUB=['Esta semana aprendes a atender a un cliente.','Cuentas tu día, tu pasado y tus planes.','Conversas, opinas y negocias.','Todo mezclado, a velocidad real.'];
 // Una sola barra para el curso y el mapa. Los diálogos conservan la posición de origen.
 function gameIcon(index){
@@ -234,58 +269,99 @@ function courseMenu(page,{type,day,due,onOpenDay,storage,showMap,onBack,showMeth
   });
   page.append(dialog);dialog.showModal();
 }
-function gmeMap({cur,plan30d,resumeStep,due,onBack,onOpenDay,openMenu}){
-  const wrap=el('div',undefined,'gme-map');
-  wrap.addEventListener('error',event=>{
+function gmeZigzagSvg(count, progressIdx, unlocking){
+  const NS='http://www.w3.org/2000/svg';
+  const pitch=112, topY=50, cx=56, stepX=14;
+  const h=Math.max(120, topY*2+(count-1)*pitch);
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('class','gme-zz-svg'+(unlocking?' is-unlocking':''));
+  svg.setAttribute('viewBox','0 0 340 '+h);
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.setAttribute('aria-hidden','true');
+  const pts=[];
+  for(let i=0;i<count;i++)pts.push([cx+pathOffset(i)*stepX, topY+i*pitch]);
+  const buildD=(endIdx)=>{
+    if(endIdx<=0)return '';
+    let d='M '+pts[0][0]+' '+pts[0][1];
+    for(let i=0;i<endIdx;i++){
+      const [x1,y1]=pts[i],[x2,y2]=pts[i+1],my=(y1+y2)/2;
+      d+=' C '+x1+' '+my+', '+x2+' '+my+', '+x2+' '+y2;
+    }
+    return d;
+  };
+  const track=document.createElementNS(NS,'path');
+  track.setAttribute('class','gme-zz-track');
+  track.setAttribute('d',buildD(count-1));
+  svg.append(track);
+  if(progressIdx>0){
+    const prog=document.createElementNS(NS,'path');
+    prog.setAttribute('class','gme-zz-progress');
+    prog.setAttribute('d',buildD(Math.min(progressIdx,count-1)));
+    svg.append(prog);
+  }
+  return svg;
+}
+
+function gmePathBoard({cur,plan30d,resumeStep,onOpenDay,unlockDay=0}){
+  const board=el('div',undefined,'gme-path-board');
+  board.addEventListener('error',event=>{
     const img=event.target;
     if(img.matches?.('a.gme-tl-card img')&&img.src.startsWith('https://i.ytimg.com/')){
       img.src='./assets/ganar-mas-espacio/thumb-dia-1.webp';
     }
   },true);
-  wrap.setAttribute('aria-label','Tu ruta de 30 conversaciones');
-  const top=el('header',undefined,'gme-top');
-  const back=btn(undefined,onBack,'gme-menu');back.setAttribute('aria-label','Volver al curso');back.innerHTML=GME_SVG.chevLeft;
-  const brand=el('p',undefined,'gme-brand');brand.innerHTML=GME_SVG.temple;brand.append(el('span','KELO ACADEMY'));
-  const avatar=btn(undefined,onBack,'gme-avatar');avatar.setAttribute('aria-label','Kelffren, tu mentor: volver al curso');
-  const avImg=el('img');avImg.src='./assets/ganar-mas-espacio/kelffren-avatar.webp';avImg.alt='Kelffren, tu mentor';avatar.append(avImg);
-  top.append(back,brand,avatar);wrap.append(top);
-  const hero=el('section',undefined,'gme-map-hero');
-  const heroText=el('div',undefined,'gme-map-hero-text');
-  // mejora 36/50 enganche · la barra cuenta días aprobados, no días transcurridos.
-  const goldDone=DAYS.filter(d=>plan30d.days[d.n]?.done).length;
-  heroText.append(el('p','30 conversaciones','gme-eyebrow'),el('h1','Tu ruta'),el('p',goldDone+' de 30 completadas'));
-  const track=el('progress',undefined,'path-meter');track.max=30;track.value=goldDone;
-  track.setAttribute('aria-label','Tu camino en oro');
-  heroText.append(track);hero.append(heroText);wrap.append(hero);
-  const today=btn(undefined,()=>onOpenDay?.(Math.min(cur,30),cur<=30&&resumeStep?'resume':'day'),'path-today');
-  today.innerHTML=GME_SVG.play;
-  today.append(el('span',cur>30?'Repasar la conversación final':(resumeStep?'Continuar':'Empezar')+' el día '+cur));
-  wrap.append(today);
   let week=Math.min(4,Math.ceil(Math.min(Math.max(cur,1),30)/7));
   const lockNote=el('p','','gme-week-sub');lockNote.setAttribute('role','status');lockNote.hidden=true; /* ciclo 33 */
   const tabs=el('div',undefined,'gme-week-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Semanas del curso');
-  const body=el('div');
+  const body=el('div',undefined,'gme-path-body');
   const paint=()=>{
     [...tabs.children].forEach((t,i)=>{t.classList.toggle('on',i===week-1);t.setAttribute('aria-selected',String(i===week-1))});
     body.replaceChildren();
     const head=el('div',undefined,'gme-week-head');
     head.append(el('h2',GME_WEEKS[week-1][0]),el('span',GME_WEEKS[week-1][1],'gme-week-level'));
     body.append(head,el('p',GME_WEEK_SUB[week-1],'gme-week-sub'));
-    const list=el('ol',undefined,'gme-timeline');list.setAttribute('aria-label','Conversaciones de la semana '+week);
-    const from=(week-1)*7+1,to=week===4?30:week*7;
+    const from=(week-1)*7+1,to=week===4?30:week*7,count=to-from+1;
+    let progressIdx=0;
     for(let d=from;d<=to;d++){
-      const done=!!plan30d.days[d]?.done,isNext=d===cur&&cur<=30,locked=!done&&!isNext,isClosing=d===to;
-      const title=isClosing?(week===1?'Tu primera conversación':week===2?'HITO 2 · Hablar con tu jefe sin miedo':week===3?'HITO 3 · Contar tu historia':'HITO FINAL · Tu conversación de 10 minutos'):(week===1?GME_WEEK1_TITLES[d]:GME_TITLES[d-1]);
-      const li=el('li');
+      if(plan30d.days[d]?.done||d===cur)progressIdx=d-from;
+    }
+    const hasUnlock=unlockDay>=from&&unlockDay<to;
+    const stage=el('div',undefined,'gme-zz-stage');
+    stage.append(gmeZigzagSvg(count,progressIdx,hasUnlock));
+    const list=el('ol',undefined,'gme-timeline gme-zigzag');list.setAttribute('aria-label','Conversaciones de la semana '+week);
+    for(let d=from;d<=to;d++){
+      const idx=d-from;
+      const done=!!plan30d.days[d]?.done,isNext=d===cur&&cur<=30,locked=!done&&!isNext,isClosing=d===to,isMile=Boolean(MILESTONES[d]);
+      const title=isClosing?(week===1?'Tu primera conversación':week===2?'HITO 2 · Hablar con tu jefe sin miedo':week===3?'HITO 3 · Contar tu historia':'HITO FINAL · Tu conversación de 10 minutos'):GME_TITLES[d-1];
+      const li=el('li',undefined,'gme-zz-item'+(isNext?' is-current':'')+(isMile?' is-milestone':''));
+      li.style.setProperty('--zz-offset',String(pathOffset(idx)));
       const row=btn(undefined,()=>{if(!locked)onOpenDay?.(d,isNext&&resumeStep?'resume':'day');else{sfx('locked');lockNote.hidden=false;lockNote.textContent='El Día '+d+' se abre al terminar el Día '+(d-1)+'.';li.append(lockNote);lockNote.scrollIntoView({block:'nearest'})}},'gme-tl-row' /* ciclo 42: aviso de candado visible donde tocas, no arriba fuera de pantalla */+(isClosing?' closing':''));
       row.classList.add(done?'gm-gold-done':isNext?'gm-gold-now':'gm-dim'); /* mejora 36/50 enganche: oro hasta tu día, penumbra después */
       if(locked)row.setAttribute('aria-disabled','true');
+      if(isNext)row.setAttribute('aria-current','step');
       row.setAttribute('aria-label','Día '+d+': '+title+(done?' (completado, repasar)':isNext?' (hoy)':' (bloqueado)'));
-      const num=el('span',undefined,'gme-tl-num'+(isNext?' on':done?' done':''));if(done&&!isNext)num.innerHTML=GME_SVG.check;else num.textContent=String(d);
+      const nodeWrap=el('span',undefined,'gme-zz-node-wrap');
+      if(isNext){
+        const tag=el('span',resumeStep?'Seguir':'Empezar','gme-zz-tag');
+        tag.setAttribute('aria-hidden','true');
+        nodeWrap.append(tag);
+      }
+      const numCls='gme-tl-num'+(isNext?' on':done?' done':' locked')+(isMile?' gme-zz-crown':'')+(unlockDay===d?' is-just-done':'')+(unlockDay&&d===unlockDay+1?' is-unlocking':'');
+      const num=el('span',undefined,numCls);
+      if(isMile){
+        num.innerHTML=GME_SVG.crown+'<span class="gme-zz-num-sub">'+d+'</span>';
+      }else if(done&&!isNext){
+        num.innerHTML=GME_SVG.check;
+      }else if(locked){
+        num.innerHTML='<span class="gme-zz-num-sub">'+d+'</span>';
+      }else{
+        num.textContent=String(d);
+      }
+      nodeWrap.append(num);
       const card=el('span',undefined,'gme-tl-card');
       const thumb=el('img');thumb.src='./assets/ganar-mas-espacio/'+'thumb-dia-'+d+'.webp';thumb.alt='';thumb.loading='lazy';
       const texts=el('span',undefined,'gme-tl-texts');texts.append(el('strong',title));
-      if(isClosing)texts.append(el('span',week===1?'Graba de 1 a 2 minutos':'Graba tu conversación de la semana','gme-tl-sub'));
+      if(isClosing)texts.append(el('span',week===1?'Hito · Graba de 1 a 2 minutos':'Hito · Graba tu conversación de la semana','gme-tl-sub'));
       else if(locked){/* Deuda abierta: el día bloqueado enseña la escena que espera (hook real, fuente única), sin desbloquear nada. */
         const hookParts=DAYS[d-1].hook.split('. ');const joined=hookParts.slice(0,2).join('. ');let teaser=hookParts[0].length<28&&joined.length<=85?joined:hookParts[0];
         if(!/[.!?…»]$/.test(teaser))teaser+='.';
@@ -295,9 +371,28 @@ function gmeMap({cur,plan30d,resumeStep,due,onBack,onOpenDay,openMenu}){
       card.append(thumb,texts);
       const state=el('span',undefined,'gme-tl-state'+(isNext?' play':''));
       state.innerHTML=isNext?GME_SVG.play:locked?GME_SVG.lock:GME_SVG.chev;
-      card.append(state);row.append(num,card);li.append(row);if(d===1){const dia1A=el('a',undefined,'gme-tl-card');dia1A.href='https://youtu.be/vYg-ygLOsIo';dia1A.target='_blank';dia1A.rel='noopener';dia1A.setAttribute('aria-label','Ver en YouTube: Casi pagas $150 por no saber saludar en inglés');const dia1Img=el('img');dia1Img.src='https://i.ytimg.com/vi/vYg-ygLOsIo/hqdefault.jpg';dia1Img.alt='';dia1Img.loading='lazy';const dia1Texts=el('span',undefined,'gme-tl-texts');dia1Texts.append(el('strong','Casi pagas $150 por no saber saludar en inglés'),el('span','Video en YouTube · Día 1','gme-tl-sub'));dia1A.append(dia1Img,dia1Texts,el('span','▶','gme-tl-state'));li.append(dia1A);}if(d===2){const dia2A=el('a',undefined,'gme-tl-card');dia2A.href='https://youtu.be/iZcUVatl7QE';dia2A.target='_blank';dia2A.rel='noopener';dia2A.setAttribute('aria-label','Ver en YouTube: No digas "I call me": así suenas en tu primer día');const dia2Img=el('img');dia2Img.src='https://i.ytimg.com/vi/iZcUVatl7QE/hqdefault.jpg';dia2Img.alt='';dia2Img.loading='lazy';const dia2Texts=el('span',undefined,'gme-tl-texts');dia2Texts.append(el('strong','No digas "I call me": así suenas en tu primer día'),el('span','Video en YouTube · Día 2','gme-tl-sub'));dia2A.append(dia2Img,dia2Texts,el('span','▶','gme-tl-state'));li.append(dia2A);}if(d===3){const dia3A=el('a',undefined,'gme-tl-card');dia3A.href='https://youtu.be/pyi_rJkVmks';dia3A.target='_blank';dia3A.rel='noopener';dia3A.setAttribute('aria-label','Ver en YouTube: El cliente no quiso pagarme la entrega y pasó esto');const dia3Img=el('img');dia3Img.src='https://i.ytimg.com/vi/pyi_rJkVmks/hqdefault.jpg';dia3Img.alt='';dia3Img.loading='lazy';const dia3Texts=el('span',undefined,'gme-tl-texts');dia3Texts.append(el('strong','El cliente no quiso pagarme la entrega y pasó esto'),el('span','Video en YouTube · Día 3','gme-tl-sub'));dia3A.append(dia3Img,dia3Texts,el('span','▶','gme-tl-state'));li.append(dia3A);}if(d===4){const dia4A=el('a',undefined,'gme-tl-card');dia4A.href='https://youtu.be/TQBBN3VYcZI';dia4A.target='_blank';dia4A.rel='noopener';dia4A.setAttribute('aria-label','Ver en YouTube: No digas I want al mesero: pide así en inglés sin sonar grosero');const dia4Img=el('img');dia4Img.src='https://i.ytimg.com/vi/TQBBN3VYcZI/hqdefault.jpg';dia4Img.alt='';dia4Img.loading='lazy';const dia4Texts=el('span',undefined,'gme-tl-texts');dia4Texts.append(el('strong','No digas “I want” al mesero: pide así en inglés'),el('span','Video en YouTube · Día 4','gme-tl-sub'));dia4A.append(dia4Img,dia4Texts,el('span','▶','gme-tl-state'));li.append(dia4A);}if(d===15){const a15=el('a',undefined,'gme-tl-card');a15.href='https://youtu.be/zcg2phVURwc';a15.target='_blank';a15.rel='noopener';a15.setAttribute('aria-label','Ver en YouTube: Rentar un apartamento en inglés: casi firma sin entender');const i15=el('img');i15.src='https://i.ytimg.com/vi/zcg2phVURwc/hqdefault.jpg';i15.alt='';i15.loading='lazy';const t15=el('span',undefined,'gme-tl-texts');t15.append(el('strong','Rentar un apartamento en inglés: casi firma sin entender'),el('span','Video en YouTube · Día 15','gme-tl-sub'));a15.append(i15,t15,el('span','▶','gme-tl-state'));li.append(a15);}if(d===24){const a24=el('a',undefined,'gme-tl-card');a24.href='https://youtu.be/lhS251bO3E0';a24.target='_blank';a24.rel='noopener';a24.setAttribute('aria-label','Ver en YouTube: Pide el viernes libre a tu jefe en inglés');const i24=el('img');i24.src='https://i.ytimg.com/vi/lhS251bO3E0/hqdefault.jpg';i24.alt='';i24.loading='lazy';const t24=el('span',undefined,'gme-tl-texts');t24.append(el('strong','Pide el viernes libre a tu jefe en inglés'),el('span','Video en YouTube · Día 24','gme-tl-sub'));a24.append(i24,t24,el('span','▶','gme-tl-state'));li.append(a24);}if(d===5){const dia5A=el('a',undefined,'gme-tl-card');dia5A.href='https://youtu.be/DUp0jcfO0eM';dia5A.target='_blank';dia5A.rel='noopener';dia5A.setAttribute('aria-label','Ver en YouTube: ¿Este tren va para Manhattan? Casi todos se equivocan');const dia5Img=el('img');dia5Img.src='https://i.ytimg.com/vi/DUp0jcfO0eM/hqdefault.jpg';dia5Img.alt='';dia5Img.loading='lazy';const dia5Texts=el('span',undefined,'gme-tl-texts');dia5Texts.append(el('strong','¿Este tren va para Manhattan? Casi todos se equivocan'),el('span','Video en YouTube · Día 5','gme-tl-sub'));dia5A.append(dia5Img,dia5Texts,el('span','▶','gme-tl-state'));li.append(dia5A);}if(d===6){const dia6A=el('a',undefined,'gme-tl-card');dia6A.href='https://youtu.be/RIgrsI_qSkA';dia6A.target='_blank';dia6A.rel='noopener';dia6A.setAttribute('aria-label','Ver en YouTube: Me perdí en el Bronx y nadie me entendía');const dia6Img=el('img');dia6Img.src='https://i.ytimg.com/vi/RIgrsI_qSkA/hqdefault.jpg';dia6Img.alt='';dia6Img.loading='lazy';const dia6Texts=el('span',undefined,'gme-tl-texts');dia6Texts.append(el('strong','Me perdí en el Bronx y nadie me entendía'),el('span','Video en YouTube · Día 6','gme-tl-sub'));dia6A.append(dia6Img,dia6Texts,el('span','▶','gme-tl-state'));li.append(dia6A);}if(d===7){const dia7A=el('a',undefined,'gme-tl-card');dia7A.href='https://youtu.be/LMVFz4uXNW0';dia7A.target='_blank';dia7A.rel='noopener';dia7A.setAttribute('aria-label','Ver en YouTube: Tu primera conversación en inglés sin decir solo yes');const dia7Img=el('img');dia7Img.src='https://i.ytimg.com/vi/LMVFz4uXNW0/hqdefault.jpg';dia7Img.alt='';dia7Img.loading='lazy';const dia7Texts=el('span',undefined,'gme-tl-texts');dia7Texts.append(el('strong','Tu primera conversación en inglés sin decir solo yes'),el('span','Video en YouTube · Día 7','gme-tl-sub'));dia7A.append(dia7Img,dia7Texts,el('span','▶','gme-tl-state'));li.append(dia7A);}if(d===17){const a=el('a',undefined,'gme-tl-card');a.href='https://youtu.be/mDB5r4c37Ok';a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Ver en YouTube: Aprende 10 frases y en un mes le explicas todo al doctor en inglés');const vi=el('img');vi.src='https://i.ytimg.com/vi/mDB5r4c37Ok/hqdefault.jpg';vi.alt='';vi.loading='lazy';const vt=el('span',undefined,'gme-tl-texts');vt.append(el('strong','Aprende 10 frases y en un mes le explicas todo al doctor en inglés (no digas "I have pain in my...")'),el('span','Video en YouTube · Día 17','gme-tl-sub'));a.append(vi,vt);li.append(a);}list.append(li);
+      card.append(state);row.append(nodeWrap,card);li.append(row);list.append(li);
     }
-    body.append(list);if(week===4){const bonusHead=el('div',undefined,'gme-week-head');bonusHead.append(el('h2','Bonus empleo'));const a=el('a',undefined,'gme-tl-card');a.href='https://youtu.be/s68h5QU5NtI';a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Ver en YouTube: Si te aprendes estas 10 frases, en 30 días pasas tu entrevista en inglés (no digas "I need job")');const img=el('img');img.src='https://i.ytimg.com/vi/s68h5QU5NtI/hqdefault.jpg';img.alt='';img.loading='lazy';const texts=el('span',undefined,'gme-tl-texts');texts.append(el('strong','Si te aprendes estas 10 frases, en 30 días pasas tu entrevista en inglés (no digas "I need job")'),el('span','Video en YouTube · Bonus empleo'));a.append(img,texts,el('span','▶','gme-tl-state'));body.append(bonusHead,a);const bonusDineroHead=el('div',undefined,'gme-week-head');bonusDineroHead.append(el('h2','Bonus dinero'));const dineroA=el('a',undefined,'gme-tl-card');dineroA.href='https://youtu.be/PdROZfI3LIQ';dineroA.target='_blank';dineroA.rel='noopener';dineroA.setAttribute('aria-label','Ver en YouTube: 10 frases y en un mes abres tu cuenta de banco en inglés sin pagar de más');const dineroImg=el('img');dineroImg.src='https://i.ytimg.com/vi/PdROZfI3LIQ/hqdefault.jpg';dineroImg.alt='';dineroImg.loading='lazy';const dineroTexts=el('span',undefined,'gme-tl-texts');dineroTexts.append(el('strong','10 frases y en un mes abres tu cuenta de banco en inglés sin pagar de más'),el('span','Video en YouTube · Bonus dinero'));dineroA.append(dineroImg,dineroTexts,el('span','▶','gme-tl-state'));body.append(bonusDineroHead,dineroA);const bonusFamiliaHead=el('div',undefined,'gme-week-head');bonusFamiliaHead.append(el('h2','Bonus familia'));const familiaA=el('a',undefined,'gme-tl-card');familiaA.href='https://youtu.be/aq0VvJhqDaY';familiaA.target='_blank';familiaA.rel='noopener';familiaA.setAttribute('aria-label','Ver en YouTube: 10 frases y en un mes hablas inglés en la escuela de tu hijo (no digas "my son is in problem")');const familiaImg=el('img');familiaImg.src='https://i.ytimg.com/vi/aq0VvJhqDaY/hqdefault.jpg';familiaImg.alt='';familiaImg.loading='lazy';const familiaTexts=el('span',undefined,'gme-tl-texts');familiaTexts.append(el('strong','10 frases y en un mes hablas inglés en la escuela de tu hijo (no digas "my son is in problem")'),el('span','Video en YouTube · Bonus familia'));familiaA.append(familiaImg,familiaTexts,el('span','▶','gme-tl-state'));body.append(bonusFamiliaHead,familiaA);}
+    stage.append(list);
+    body.append(stage);
+    const vids=GME_WEEK_VIDEOS[week]||[];
+    if(vids.length){
+      const vidBox=el('details',undefined,'gme-week-videos');
+      vidBox.append(el('summary','🎬 Videos extra de la Semana '+week+' ('+vids.length+' en YouTube)'));
+      const vidList=el('div',undefined,'gme-week-videos-list');
+      for(const v of vids){
+        const a=el('a',undefined,'gme-tl-card gme-yt-card');
+        a.href=v.url;a.target='_blank';a.rel='noopener';
+        a.setAttribute('aria-label','Ver en YouTube: '+v.title);
+        const vi=el('img');vi.src=v.img;vi.alt='';vi.loading='lazy';
+        const vt=el('span',undefined,'gme-tl-texts');
+        vt.append(el('strong',v.title),el('span',v.sub,'gme-tl-sub'));
+        a.append(vi,vt,el('span','▶','gme-tl-state'));
+        vidList.append(a);
+      }
+      vidBox.append(vidList);
+      body.append(vidBox);
+    }
   };
   for(let wk=1;wk<=4;wk++){const t=btn(undefined,()=>{sfx('tab');lockNote.hidden=true;week=wk;paint()},'gme-week-tab');t.setAttribute('role','tab');t.append(el('span','Semana '+wk),el('span',undefined,'gme-week-bar'));tabs.append(t)}
   tabs.addEventListener('keydown',event=>{
@@ -316,10 +411,34 @@ function gmeMap({cur,plan30d,resumeStep,due,onBack,onOpenDay,openMenu}){
     const tab=tabs.children[week-1+(dx<0?1:-1)];
     if(tab){tab.click();tabs.scrollIntoView({block:'nearest'})}
   },{passive:true});
-  wrap.append(tabs,lockNote,body);
+  board.append(tabs,lockNote,body);
+  paint();
+  return board;
+}
+
+function gmeMap({cur,plan30d,resumeStep,due,onBack,onOpenDay,openMenu,unlockDay=0}){
+  const wrap=el('div',undefined,'gme-map');
+  wrap.setAttribute('aria-label','Tu ruta de 30 conversaciones');
+  const top=el('header',undefined,'gme-top');
+  const back=btn(undefined,onBack,'gme-menu');back.setAttribute('aria-label','Volver al curso');back.innerHTML=GME_SVG.chevLeft;
+  const brand=el('p',undefined,'gme-brand');brand.innerHTML=GME_SVG.temple;brand.append(el('span','KELO ACADEMY'));
+  const avatar=btn(undefined,onBack,'gme-avatar');avatar.setAttribute('aria-label','Kelffren, tu mentor: volver al curso');
+  const avImg=el('img');avImg.src='./assets/ganar-mas-espacio/kelffren-avatar.webp';avImg.alt='Kelffren, tu mentor';avatar.append(avImg);
+  top.append(back,brand,avatar);wrap.append(top);
+  const hero=el('section',undefined,'gme-map-hero');
+  const heroText=el('div',undefined,'gme-map-hero-text');
+  // mejora 36/50 enganche · la barra cuenta días aprobados, no días transcurridos.
+  const goldDone=DAYS.filter(d=>plan30d.days[d.n]?.done).length;
+  heroText.append(el('p','30 conversaciones','gme-eyebrow'),el('h1','Tu ruta'),el('p',goldDone+' de 30 completadas'));
+  const track=el('progress',undefined,'path-meter');track.max=30;track.value=goldDone;
+  track.setAttribute('aria-label','Tu camino en oro');
+  heroText.append(track);hero.append(heroText);wrap.append(hero);
+  const today=btn(undefined,()=>onOpenDay?.(Math.min(cur,30),cur<=30&&resumeStep?'resume':'day'),'path-today');
+  today.innerHTML=GME_SVG.play;
+  today.append(el('span',cur>30?'Repasar la conversación final':(resumeStep?'Continuar':'Empezar')+' el día '+cur));
+  wrap.append(today,gmePathBoard({cur,plan30d,resumeStep,onOpenDay,unlockDay}));
   const onRoute=()=>{sfx('tab');document.querySelector('#scroll')?.scrollTo(0,0)};
   wrap.append(gmeTabbar({map:true,onHome:onBack,onRoute,openMenu,due}));
-  paint();
   return wrap;
 }
 
@@ -329,7 +448,7 @@ function gmeMap({cur,plan30d,resumeStep,due,onBack,onOpenDay,openMenu}){
    Grabar mi voz (grabación real local). Día 1 conserva sus textos exactos de la foto. */
 export function gmePaso2Data(day,profile){
   const d=DAYS[day-1],t=s=>personalizeText(s,profile);
-  if(day===1)return{title:'Saludar y preguntar',say:'Entra un cliente. Salúdalo y ofrécele ayuda.',
+  if(day===1)return{title:d.title,say:'Entra un cliente. Salúdalo y ofrécele ayuda.',
     phrase:'How can I help you today?',phraseEs:'¿En qué puedo ayudarle hoy?',
     parts:[['How can I','Cómo puedo'],['help you','ayudarle'],['today','hoy']]};
   const voice=t(d.voice),phrases=d.phrases.map(([en,es])=>[t(en),t(es)]);
@@ -568,9 +687,9 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue,entry='
   mute.setAttribute('aria-label','Silenciar la explicación de Kelffren');mute.innerHTML=GME_SVG.volume;
   top.append(back,brand,mute);page.append(top);
   const meta=el('div',undefined,'gme-lesson-meta');
-  meta.append(el('p',day===1?'EPISODIO 01':'EPISODIO '+String(day).padStart(2,'0'),'gme-eyebrow'),el('p','Paso 2 de 4','gme-lesson-step'));
+  meta.append(el('p',day===1?'EPISODIO 01':'EPISODIO '+String(day).padStart(2,'0'),'gme-eyebrow'),el('p','Práctica rápida · Día '+day,'gme-lesson-step'));
   page.append(meta);
-  const segs=el('div',undefined,'gme-segments');segs.setAttribute('role','progressbar');segs.setAttribute('aria-valuenow','2');segs.setAttribute('aria-valuemin','1');segs.setAttribute('aria-valuemax','4');segs.setAttribute('aria-label','Paso 2 de 4');
+  const segs=el('div',undefined,'gme-segments');segs.setAttribute('role','progressbar');segs.setAttribute('aria-valuenow','2');segs.setAttribute('aria-valuemin','1');segs.setAttribute('aria-valuemax','4');segs.setAttribute('aria-label','Práctica rápida · Día '+day);
   for(let i=1;i<=4;i++)segs.append(el('span',undefined,i<=2?'on':''));
   page.append(segs,el('h1',data.title,'gme-lesson-title'));
   const card=el('section',undefined,'gme-kelffren-card'+(flip?' gme-flip':''));card.setAttribute('aria-label','Kelffren te explica');
@@ -681,17 +800,36 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
   const page=el('div',undefined,'gm-course gm-espacio');box.append(page);wireCourseButtons(page);
   const scrollToId=(id,openIt)=>{const n=page.querySelector('#'+id);if(!n)return;if(openIt&&n.tagName==='DETAILS')n.open=true;n.scrollIntoView({behavior:'smooth',block:'start'})};
   const resumeStep=savedStep(storage,cur);
+  const unlockDay=consumeUnlockDay(storage,plan30d);
   page.classList.add('path-course');
   let mapEl=null;
   const hideMap=()=>{sfx('clickNav');mapEl?.remove();mapEl=null;[...page.children].forEach(c=>c.style.display='');document.querySelector('#scroll')?.scrollTo(0,0)};
   const showMap=()=>{if(mapEl)return;stopCourseVoice();sfx('tab');[...page.children].forEach(c=>c.style.display='none');
-    mapEl=gmeMap({cur,plan30d,resumeStep,due:due.length,onBack:hideMap,onOpenDay,openMenu});page.append(mapEl);
+    mapEl=gmeMap({cur,plan30d,resumeStep,due:due.length,onBack:hideMap,onOpenDay,openMenu,unlockDay});page.append(mapEl);
     document.querySelector('#scroll')?.scrollTo(0,0)};
   function openMenu(type){
     const showMethod=()=>{if(mapEl)hideMap();scrollToId('gme-metodo',true)};
     courseMenu(page,{type,day:Math.min(cur,30),due,onOpenDay,storage,showMap,onBack,showMethod});
   }
-  const refreshPhrase=gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap:showMap,openMenu,storage,resumeStep});
+  const refreshPhrase=gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap:showMap,openMenu,storage,resumeStep,unlockDay});
+  const deskGrid=el('div',undefined,'gme-desk-grid');
+  const deskMap=el('section',undefined,'gme-desk-map');
+  deskMap.setAttribute('aria-label','Tu ruta de 30 conversaciones');
+  const goldDoneDesk=DAYS.filter(d=>plan30d.days[d.n]?.done).length;
+  const deskHead=el('div',undefined,'gme-desk-map-head');
+  deskHead.append(el('h2','Tu ruta de niveles'),el('span',goldDoneDesk+' de 30 completadas','gme-desk-map-count'));
+  deskMap.append(deskHead,gmePathBoard({cur,plan30d,resumeStep,onOpenDay,unlockDay}));
+  const deskRight=el('div',undefined,'gme-desk-right');
+  const heroNode=page.querySelector('.gme-hero');
+  const tabbarNode=page.querySelector('.gme-tabbar');
+  for(const sel of ['.gme-episode','.gme-phrase','.gme-route']){
+    const n=page.querySelector(sel);
+    if(n)deskRight.append(n);
+  }
+  deskGrid.append(deskMap,deskRight);
+  if(heroNode)heroNode.after(deskGrid);
+  else if(tabbarNode)tabbarNode.before(deskGrid);
+  else page.append(deskGrid);
 
   const pressure=el('section',undefined,'gm-pressure path-goal');
   const nextMile=[7,14,21,30].find(m=>m>=cur);
@@ -774,6 +912,7 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
   eco.append(el('h2','Aquí se aprende. Fuera, se practica.','ac-h2'),
     el('p','Este curso es la parte seria de KELO: explica, exige y comprueba. Word Rush, Time Rush y KeloLingo son práctica voluntaria y ligera: juego y refuerzo, sin obligación de hablar ni bloqueos. La práctica recomendada refuerza lo del día; nunca sustituye a la lección.','ac-sub'));
   page.append(eco);
+  for(const n of [...page.children]){if(n.matches('.gm-pressure,.gm-srs,.gm-method,.gm-eco'))deskRight.append(n);}
 
   /* El plan clásico de 30 días se retiró de esta pantalla (auditoría premium: duplicaba la ruta día a día).
    * El modelo plan30() sigue vivo para quien lo necesite; la ruta seria ES el plan ahora. */
