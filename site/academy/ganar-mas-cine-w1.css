@@ -636,6 +636,22 @@
  #content .gm30-player.gm-open-scene.gm-cine-cover:not(:has(.gm-cast-strip)) .gm-cine-side > .gm-scene-link {grid-row:5;}
 }
 
+@media(min-width:768px) and (max-width:1199px) {
+ #content:has(.gm30-player.gm-cine-cover) {width:100%;max-width:960px;margin-inline:auto;}
+ #content .gm30-player.gm-open-scene.gm-cine-cover {--cine-w:min(248px,32vw);column-gap:24px;padding-inline:12px;}
+ #content .gm30-player.gm-open-scene.gm-cine-cover .gm-cine-intro > .gm30-title {font-size:26px;}
+ #content .gm30-player.gm-open-scene.gm-cine-cover .gm-mentor-band {grid-template-columns:48px minmax(0,1fr);gap:4px 12px;}
+ #content .gm30-player.gm-open-scene.gm-cine-cover .gm-mentor-band .gm-kf,
+ #content .gm30-player.gm-open-scene.gm-cine-cover .gm-kf .gm-puppet {width:48px;height:48px;}
+ #content .gm30-player.gm-open-scene.gm-cine-cover .gm-mentor-band .gm-kf {grid-column:1;grid-row:1;}
+ #content .gm30-player.gm-open-scene.gm-cine-cover .gm-mentor-name {grid-column:2;grid-row:1;min-height:0;}
+ #content .gm30-player.gm-open-scene.gm-cine-cover .gm-mentor-bubble {grid-column:1 / -1;grid-row:2;}
+ #content .gm30-player.gm-open-scene.gm-cine-cover .gm-narrator-controls {grid-column:2;grid-row:1;justify-content:flex-end;}
+ #content .gm30-player.gm-open-scene.gm-cine-cover .gm-cine-side {gap:16px;}
+ #content .gm30-player.gm-open-scene.gm-cine-cover .gm-cine-side > .gm-cast-strip {grid-template-columns:48px minmax(0,1fr);}
+ #content .gm30-player.gm-open-scene.gm-cine-cover .gm-cast-strip .gm-cast-speak {grid-column:2;justify-self:start;}
+}
+
 /* Respeto total a prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .gm-puppet-eyes ellipse,
