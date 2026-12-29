@@ -1,9 +1,11 @@
-import { hapticFromLegacy } from './kelo-haptics.mjs';
+import { hapticFromLegacy, haptic as hapticsCentral } from './kelo-haptics.mjs';
 // «Inglés para Ganar Más» — SIGNIFICADO, META A 30 DÍAS, SIMULADOR SEMANAL Y EMERGENCIA LABORAL.
 // Capa ligera, 100% cliente (localStorage), layout abierto sin tarjetas ni cajas.
 // Reutiliza los 7 oficios de ganar-mas-oficios.mjs y no duplica mecánicas de retención.
 import { el, button as btn } from './ui.mjs';
 import { OFICIOS, OFICIO_DAYS, readOficio, writeOficio, oficioById } from './ganar-mas-oficios.mjs';
+import { readPlan, writePlan } from './ganar-mas-days.mjs';
+import { ROUTINE_ANCHORS, setRoutineAnchor } from './ganar-mas-habito.mjs';
 
 export const META_KEY = 'kelo-ganar-mas-meta-v1';
 export const SIM_KEY = 'kelo-ganar-mas-sim-v1';
@@ -100,6 +102,15 @@ export function writeMeta(storage, { goalId, oficioId, startedAt, targetDateIso 
     startedAt: startedAt || prev?.startedAt || new Date().toISOString().slice(0, 10),
     targetDateIso: targetDateIso || prev?.targetDateIso || addDaysIso(new Date(), 30),
   };
+  // La meta diaria de Valor (lecciones 1–3) vive en la misma clave: se conserva al guardar la meta a 30 días.
+  try {
+    const raw = JSON.parse(storage?.getItem?.(META_KEY) || 'null');
+    if (raw && typeof raw === 'object' && [1, 2, 3].includes(raw.goal)) {
+      next.goal = raw.goal;
+      next.done = Math.max(0, Number(raw.done) || 0);
+      if (typeof raw.date === 'string') next.date = raw.date;
+    }
+  } catch {}
   try {
     storage?.setItem?.(META_KEY, JSON.stringify(next));
   } catch {}
@@ -223,219 +234,371 @@ function setExpanded(panel, open, trigger) {
 }
 
 /**
- * Onboarding con significado (pantalla abierta, sin tarjetas ni cajas):
- * 1) ¿Para qué quieres el inglés? (5 metas, cada una despliega su ejemplo con 🔊)
- * 2) ¿En qué trabajas? (7 oficios existentes; cada uno despliega 3 frases de ganar-mas-oficios.mjs)
- * Muestra en vivo: «Tu meta: … para el [fecha a 30 días]», con tipeo al cambiar.
- * Entrada escalonada: título, metas con resorte y chips de oficio en cascada; reduced-motion lo apaga.
+ * Onboarding conversacional «Tu meta en 30 días»: una conversación con Kelffren, el mentor.
+ * Una pregunta a la vez; Kelffren «escribe…» y sus mensajes entran como burbujas; las respuestas
+ * son botones 3D abajo y, al tocarlas, pasan a ser burbuja del alumno a la derecha.
+ * Pasos: nombre → meta → oficio → tiempo al día → momento del día → cierre con sello y CONTINUAR (día 1).
+ * Guarda en las claves existentes: meta/oficio, perfil (nombre) del plan, meta diaria y ancla de rutina.
+ * Reduced-motion: sin indicador de escritura ni animaciones; los mensajes aparecen directamente.
  */
-export function openSignificadoOnboarding(page, storage, onSaved, { canClose = false, onSpeak } = {}) {
+// Hápticos: sistema central kelo-haptics (Android vibrate, iOS Safari, adaptadores nativos).
+function buzz(kind = 'tap') {
+  try { hapticsCentral(kind); } catch {}
+}
+
+const CHAT_TIMES = Object.freeze([
+  { min: 5, lessons: 1, emoji: '⏱️', label: '5 min' },
+  { min: 10, lessons: 2, emoji: '⏳', label: '10 min' },
+  { min: 15, lessons: 3, emoji: '🔥', label: '15 min' },
+]);
+
+const SEAL_SVG = '<svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true" focusable="false"><defs><linearGradient id="gmcGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7a1"/><stop offset=".5" stop-color="#e0b13a"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><circle cx="60" cy="60" r="54" fill="url(#gmcGold)"/><circle cx="60" cy="60" r="45" fill="none" stroke="#fff6d6" stroke-width="2.5" stroke-dasharray="3 4"/><path d="M38 61l15 15 30-32" fill="none" stroke="#1b2a4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function readProfileName(storage) {
+  try { return readPlan(storage)?.profile?.name?.trim() || ''; } catch { return ''; }
+}
+function writeProfileName(storage, name) {
+  try {
+    const plan = readPlan(storage);
+    const profile = { ...(plan.profile || {}), name };
+    writePlan(storage, { ...plan, profile });
+  } catch {}
+}
+/** Meta diaria de Valor: 5/10/15 min ↔ 1/2/3 lecciones, en la misma clave que la meta a 30 días. */
+function writeDailyLessons(storage, lessons) {
+  try {
+    const raw = JSON.parse(storage?.getItem?.(META_KEY) || 'null');
+    const obj = raw && typeof raw === 'object' ? raw : {};
+    obj.goal = [1, 2, 3].includes(lessons) ? lessons : 1;
+    obj.done = Math.max(0, Number(obj.done) || 0);
+    obj.date = new Date().toDateString();
+    storage?.setItem?.(META_KEY, JSON.stringify(obj));
+  } catch {}
+}
+function cleanName(v) {
+  return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+}
+
+export function openSignificadoOnboarding(page, storage, onSaved, { canClose = false, onSpeak, onStartDay } = {}) {
   page.querySelector('.gms-onboard')?.remove();
   const existing = readMeta(storage);
-  let pickedGoal = existing?.goalId || 'ganar_mas';
-  let pickedOficio = existing?.oficioId || readOficio(storage) || 'construccion';
-  let openGoal = null;
   const targetIso = existing?.targetDateIso || addDaysIso(new Date(), 30);
+  const rm = reducedMotion();
+  const state = {
+    name: readProfileName(storage),
+    goalId: existing?.goalId || '',
+    oficioId: existing?.oficioId || '',
+    minutes: 0,
+    anchor: '',
+  };
+  let alive = true;
+  const timers = new Set();
+  const wait = (ms) => new Promise(res => { const t = setTimeout(() => { timers.delete(t); res(); }, rm ? 0 : ms); timers.add(t); });
 
-  const sheet = el('div', undefined, 'gms-onboard gms-ob-screen');
+  const sheet = el('div', undefined, 'gms-onboard gms-ob-screen gmc-chat');
   sheet.setAttribute('role', 'dialog');
   sheet.setAttribute('aria-modal', 'true');
-  sheet.setAttribute('aria-label', 'Define tu meta en 30 días');
+  sheet.setAttribute('aria-label', 'Tu meta en 30 días: conversación con Kelffren');
 
-  const inner = el('div', undefined, 'gms-onboard-inner');
-
-  const head = el('div', undefined, 'gms-onboard-head gms-ob-in');
-  const av = el('img');
-  av.src = './assets/ganar-mas-espacio/kelffren-avatar.webp';
-  av.alt = 'Tu mentor';
-  av.className = 'gms-onboard-av';
-  const hText = el('div');
-  hText.append(
-    el('p', 'TU META EN 30 DÍAS', 'gms-kicker'),
-    el('h2', '¿Para qué quieres el inglés?', 'gms-onboard-title'),
-    el('p', 'No estudias palabras sueltas: entrenas para lograr un resultado real en tu vida aquí.', 'gms-onboard-sub')
-  );
-  head.append(av, hText);
-
-  const goalList = el('div', undefined, 'gms-goal-list');
-  const goalButtons = new Map();
-  const goalPanels = new Map();
-
-  const preview = el('p', '', 'gms-onboard-preview');
-  preview.setAttribute('aria-live', 'polite');
-  let typeTimer = 0;
-  const previewParts = () => {
-    const g = goalById(pickedGoal) || GOALS[0];
-    const o = oficioById(pickedOficio) || OFICIOS[OFICIOS.length - 1];
-    return ['Tu meta: ', g.headline + ' (' + o.short + ') para el ', formatTargetDate(targetIso)];
+  // Barra superior: progreso + salir
+  const top = el('div', undefined, 'gmc-top');
+  const track = el('div', undefined, 'gmc-progress');
+  track.setAttribute('role', 'progressbar');
+  track.setAttribute('aria-valuemin', '0');
+  track.setAttribute('aria-valuemax', '6');
+  const fill = el('span', undefined, 'gmc-progress-fill');
+  track.append(fill);
+  const setProgress = (n) => {
+    fill.style.width = Math.round((n / 6) * 100) + '%';
+    track.setAttribute('aria-valuenow', String(n));
+    track.setAttribute('aria-label', 'Paso ' + Math.min(n + 1, 6) + ' de 6');
   };
-  const renderPreview = (parts, shown) => {
-    const full = parts.join('');
-    const cut = shown == null ? full.length : shown;
-    let pos = 0;
-    const slice = (t) => { const a = Math.max(0, Math.min(t.length, cut - pos)); pos += t.length; return t.slice(0, a); };
-    const a = slice(parts[0]), b = slice(parts[1]), c = slice(parts[2]);
-    preview.replaceChildren(el('strong', a), document.createTextNode(b), el('strong', c));
-    if (cut < full.length) preview.append(el('span', '', 'gms-ob-caret'));
-  };
-  const updatePreview = (animate = false) => {
-    clearTimeout(typeTimer);
-    const parts = previewParts();
-    if (!animate || reducedMotion()) { renderPreview(parts); return; }
-    const total = parts.join('').length;
-    let i = 0;
-    const step = () => {
-      i += 2;
-      renderPreview(parts, i);
-      if (i < total) typeTimer = setTimeout(step, 16);
-    };
-    renderPreview(parts, 0);
-    typeTimer = setTimeout(step, 16);
-  };
-
-  const closeGoals = (except) => {
-    for (const [id, panel] of goalPanels) if (id !== except) {
-      setExpanded(panel, false, goalButtons.get(id));
-      goalButtons.get(id).closest('.gms-ob-goal')?.classList.remove('is-open');
-      goalButtons.get(id).querySelector('.gms-ob-chev')?.classList.remove('is-up');
-    }
-  };
-
-  for (const g of GOALS) {
-    const group = el('div', undefined, 'gms-ob-goal gms-ob-in' + (pickedGoal === g.id ? ' is-picked' : ''));
-    const panelId = 'gms-ob-goal-' + g.id;
-    const row = btn(undefined, () => {
-      haptic(10);
-      pickedGoal = g.id;
-      for (const [id, b] of goalButtons) {
-        b.classList.toggle('is-picked', id === pickedGoal);
-        b.closest('.gms-ob-goal')?.classList.toggle('is-picked', id === pickedGoal);
-        b.setAttribute('aria-pressed', id === pickedGoal ? 'true' : 'false');
-      }
-      const panel = goalPanels.get(g.id);
-      const willOpen = openGoal !== g.id;
-      closeGoals(g.id);
-      setExpanded(panel, willOpen, row);
-      group.classList.toggle('is-open', willOpen);
-      openGoal = willOpen ? g.id : null;
-      row.querySelector('.gms-ob-chev')?.classList.toggle('is-up', willOpen);
-      updatePreview(true);
-    }, 'gms-goal-row' + (pickedGoal === g.id ? ' is-picked' : ''));
-    row.setAttribute('aria-expanded', 'false');
-    row.setAttribute('aria-controls', panelId);
-    row.setAttribute('aria-pressed', pickedGoal === g.id ? 'true' : 'false');
-    const txt = el('span', undefined, 'gms-goal-txt');
-    txt.append(el('strong', g.label), el('small', g.sub));
-    const chev = el('span', undefined, 'gms-ob-chev');
-    chev.setAttribute('aria-hidden', 'true');
-    chev.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    row.append(el('span', g.emoji, 'gms-goal-ico'), txt, chev);
-    const panel = el('div', undefined, 'gms-ob-panel gms-ob-goal-panel');
-    panel.id = panelId;
-    panel.hidden = true;
-    const pv = GOAL_PREVIEWS[g.id];
-    if (pv) {
-      panel.append(el('p', pv.lead, 'gms-ob-lead'));
-      for (const [en, es] of pv.lines) panel.append(phraseLine(en, es, onSpeak));
-    }
-    group.append(row, panel);
-    goalButtons.set(g.id, row);
-    goalPanels.set(g.id, panel);
-    goalList.append(group);
-  }
-
-  const oficioTitle = el('p', '¿En qué trabajas? (adaptamos frases y tu simulador)', 'gms-section-label gms-ob-in');
-  const oficioWrap = el('div', undefined, 'gms-oficio-pills');
-  oficioWrap.setAttribute('role', 'group');
-  oficioWrap.setAttribute('aria-label', 'Oficios');
-  const oficioButtons = new Map();
-  const oficioPanel = el('div', undefined, 'gms-ob-panel gms-ob-oficio-panel gms-ob-in');
-  oficioPanel.id = 'gms-ob-oficio-panel';
-  oficioPanel.hidden = true;
-  let openOficio = null;
-  const fillOficioPanel = (id) => {
-    const o = oficioById(id);
-    oficioPanel.replaceChildren(el('p', 'Frases de ' + (o?.label || 'tu trabajo') + ':', 'gms-ob-lead'));
-    for (const [en, es] of oficioPreviewPhrases(id)) oficioPanel.append(phraseLine(en, es, onSpeak));
-  };
-  for (const o of OFICIOS) {
-    const pill = btn(undefined, () => {
-      haptic(10);
-      pickedOficio = o.id;
-      for (const [id, b] of oficioButtons) {
-        b.classList.toggle('is-picked', id === pickedOficio);
-        b.setAttribute('aria-pressed', id === pickedOficio ? 'true' : 'false');
-      }
-      const ico = pill.querySelector('.gms-pill-ico');
-      if (ico && !reducedMotion() && ico.animate) {
-        ico.animate(
-          [{ transform: 'translateY(0) rotate(0) scale(1)' }, { transform: 'translateY(-9px) rotate(-18deg) scale(1.25)', offset: .45 }, { transform: 'translateY(0) rotate(0) scale(1)' }],
-          { duration: 480, easing: 'cubic-bezier(.3,.8,.3,1.2)' }
-        );
-      }
-      const willOpen = openOficio !== o.id;
-      if (willOpen) {
-        fillOficioPanel(o.id);
-        if (oficioPanel.hidden) setExpanded(oficioPanel, true, null);
-        else if (!reducedMotion() && oficioPanel.animate) {
-          oficioPanel.animate([{ opacity: .2, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 260, easing: 'ease-out' });
-        }
-      } else {
-        setExpanded(oficioPanel, false, null);
-      }
-      openOficio = willOpen ? o.id : null;
-      for (const [id, b] of oficioButtons) b.setAttribute('aria-expanded', id === openOficio ? 'true' : 'false');
-      updatePreview(true);
-    }, 'gms-oficio-pill gms-ob-chip' + (pickedOficio === o.id ? ' is-picked' : ''));
-    pill.setAttribute('aria-pressed', pickedOficio === o.id ? 'true' : 'false');
-    pill.setAttribute('aria-expanded', 'false');
-    pill.setAttribute('aria-controls', 'gms-ob-oficio-panel');
-    pill.append(el('span', o.emoji, 'gms-pill-ico'), el('span', o.label));
-    oficioButtons.set(o.id, pill);
-    oficioWrap.append(pill);
-  }
-
-  updatePreview();
-
-  const actions = el('div', undefined, 'gms-onboard-actions gms-ob-in');
-  const confirm = btn('Guardar mi meta de 30 días', () => {
-    haptic(14);
-    clearTimeout(typeTimer);
-    const saved = writeMeta(storage, { goalId: pickedGoal, oficioId: pickedOficio, targetDateIso: targetIso });
-    sheet.remove();
-    onSaved?.(saved);
-  }, 'gms-primary-btn');
-  actions.append(confirm);
-
-  if (canClose) {
-    actions.append(btn('Cerrar', () => { clearTimeout(typeTimer); sheet.remove(); }, 'gms-link-btn'));
-  } else {
-    actions.append(btn('Elegir después', () => {
-      clearTimeout(typeTimer);
+  setProgress(0);
+  const exit = btn('×', () => {
+    buzz('tap');
+    if (!canClose && !readMeta(storage)) {
       const saved = writeMeta(storage, { goalId: 'ganar_mas', oficioId: readOficio(storage) || 'otro', targetDateIso: targetIso });
-      sheet.remove();
+      close();
       onSaved?.(saved);
-    }, 'gms-link-btn'));
-  }
+      return;
+    }
+    close();
+  }, 'gmc-exit');
+  exit.setAttribute('aria-label', canClose ? 'Cerrar' : 'Elegir después');
+  top.append(track, exit);
 
-  inner.append(head, goalList, oficioTitle, oficioWrap, oficioPanel, preview, actions);
-  sheet.append(inner);
+  const log = el('div', undefined, 'gmc-log');
+  log.setAttribute('role', 'log');
+  log.setAttribute('aria-live', 'polite');
+  log.setAttribute('aria-relevant', 'additions');
+  const dock = el('div', undefined, 'gmc-dock');
+  sheet.append(top, log, dock);
   page.append(sheet);
 
-  if (!reducedMotion() && typeof head.animate === 'function') {
-    const spring = 'cubic-bezier(.2,.9,.3,1.28)';
-    head.animate([{ opacity: 0, transform: 'translateY(-14px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: spring, fill: 'backwards' });
-    [...goalList.children].forEach((g, i) => {
-      g.animate([{ opacity: 0, transform: 'translateY(22px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: 140 + i * 75, easing: spring, fill: 'backwards' });
-    });
-    const base = 140 + goalList.children.length * 75;
-    oficioTitle.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: base, easing: 'ease-out', fill: 'backwards' });
-    [...oficioWrap.children].forEach((c, i) => {
-      c.animate([{ opacity: 0, transform: 'translateY(12px) scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: base + 60 + i * 45, easing: spring, fill: 'backwards' });
-    });
-    preview.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: base + 380, fill: 'backwards' });
-    actions.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: base + 420, easing: spring, fill: 'backwards' });
+  const scrollEnd = () => { try { log.scrollTop = log.scrollHeight; } catch {} };
+  const anim = (node, frames, opts) => { if (!rm && typeof node.animate === 'function') node.animate(frames, opts); };
+
+  function avatar() {
+    const img = el('img', undefined, 'gmc-av');
+    img.src = './assets/ganar-mas-espacio/kelffren-avatar.webp';
+    img.alt = '';
+    img.width = 40; img.height = 40;
+    return img;
   }
+  function mentorRow(content, cls = '') {
+    const row = el('div', undefined, 'gmc-row gmc-row-mentor ' + cls);
+    const bubble = el('div', undefined, 'gmc-bubble gmc-bubble-mentor');
+    if (typeof content === 'string') bubble.textContent = content; else bubble.append(content);
+    row.append(avatar(), bubble);
+    log.append(row);
+    anim(row, [{ opacity: 0, transform: 'translateY(10px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1.25)' });
+    scrollEnd();
+    return bubble;
+  }
+  function userBubble(text, emoji) {
+    const row = el('div', undefined, 'gmc-row gmc-row-user');
+    const bubble = el('div', (emoji ? emoji + ' ' : '') + text, 'gmc-bubble gmc-bubble-user');
+    row.append(bubble);
+    log.append(row);
+    anim(row, [{ opacity: 0, transform: 'translateX(18px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1.25)' });
+    scrollEnd();
+  }
+  async function mentorSay(content, cls) {
+    if (!alive) return null;
+    if (!rm) {
+      const t = el('div', undefined, 'gmc-typing');
+      t.setAttribute('aria-hidden', 'true');
+      t.append(el('i'), el('i'), el('i'));
+      const row = el('div', undefined, 'gmc-row gmc-row-mentor gmc-row-typing');
+      row.append(avatar(), t);
+      log.append(row);
+      scrollEnd();
+      await wait(650 + Math.round(Math.random() * 250));
+      row.remove();
+      if (!alive) return null;
+    }
+    return mentorRow(content, cls);
+  }
+
+  function chatPhrase(en, es) {
+    const line = phraseLine(en, es, onSpeak);
+    line.classList.add('gmc-line');
+    return line;
+  }
+
+  function clearDock() { dock.replaceChildren(); }
+  function showDock(nodes, { focus = true } = {}) {
+    clearDock();
+    const grid = el('div', undefined, 'gmc-answers');
+    grid.setAttribute('role', 'group');
+    nodes.forEach((n, i) => {
+      grid.append(n);
+      anim(n, [{ opacity: 0, transform: 'translateY(16px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 340, delay: i * 55, easing: 'cubic-bezier(.2,.9,.3,1.28)', fill: 'backwards' });
+    });
+    dock.append(grid);
+    anim(dock, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+    scrollEnd();
+    if (focus) {
+      const first = dock.querySelector('input, button');
+      try { first?.focus({ preventScroll: true }); } catch {}
+    }
+  }
+  function answerBtn(emoji, label, onPick, cls = '') {
+    const b = btn(undefined, () => {
+      if (b.disabled) return;
+      buzz('tap');
+      b.classList.add('is-picked');
+      dock.querySelectorAll('button').forEach(x => { x.disabled = true; });
+      onPick(b);
+    }, 'gmc-answer ' + cls);
+    if (emoji) b.append(el('span', emoji, 'gmc-answer-ico'));
+    b.append(el('span', label, 'gmc-answer-lbl'));
+    return b;
+  }
+
+  function close() {
+    alive = false;
+    timers.forEach(t => clearTimeout(t));
+    timers.clear();
+    sheet.remove();
+  }
+
+  const who = () => state.name ? ', ' + state.name : '';
+
+  // ——— Paso 1: nombre ———
+  async function stepName() {
+    setProgress(0);
+    await mentorSay('¡Hola! Soy Kelffren. Yo también llegué sin inglés. ¿Cómo te llamas?');
+    if (!alive) return;
+    const form = el('form', undefined, 'gmc-name');
+    const input = el('input', undefined, 'gmc-input');
+    input.type = 'text';
+    input.placeholder = 'Tu nombre';
+    input.autocomplete = 'given-name';
+    input.maxLength = 24;
+    input.enterKeyHint = 'send';
+    input.setAttribute('aria-label', 'Tu nombre');
+    if (state.name) input.value = state.name;
+    const send = btn('SEGUIR', undefined, 'gmc-answer gmc-send');
+    send.type = 'submit';
+    const rowTop = el('div', undefined, 'gmc-name-row');
+    rowTop.append(input, send);
+    const skip = btn('Prefiero no decir', () => { buzz('tap'); pickName(''); }, 'gmc-answer gmc-answer-soft gmc-skip');
+    form.append(rowTop, skip);
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const n = cleanName(input.value);
+      if (!n) { try { input.focus({ preventScroll: true }); } catch {} return; }
+      buzz('tap');
+      pickName(n);
+    });
+    clearDock();
+    dock.append(form);
+    anim(form, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.9,.3,1.28)' });
+    try { input.focus({ preventScroll: true }); } catch {}
+  }
+  async function pickName(n) {
+    state.name = n;
+    if (n) writeProfileName(storage, n);
+    clearDock();
+    userBubble(n || 'Prefiero no decir');
+    await mentorSay(n ? '¡Mucho gusto, ' + n + '! Vamos a lograrlo juntos.' : '¡Está bien! Te acompaño paso a paso.');
+    stepGoal();
+  }
+
+  // ——— Paso 2: meta ———
+  async function stepGoal() {
+    if (!alive) return;
+    setProgress(1);
+    await mentorSay('¿Para qué quieres el inglés' + who() + '?');
+    if (!alive) return;
+    showDock(GOALS.map(g => answerBtn(g.emoji, g.label, () => pickGoal(g), 'gmc-answer-wide')));
+    dock.querySelector('.gmc-answers')?.classList.add('gmc-answers-col');
+  }
+  async function pickGoal(g) {
+    state.goalId = g.id;
+    clearDock();
+    userBubble(g.label, g.emoji);
+    const pv = GOAL_PREVIEWS[g.id];
+    const box = el('div', undefined, 'gmc-react');
+    box.append(el('p', '¡Buena elección! ' + (pv?.lead || ''), 'gmc-react-lead'));
+    for (const [en, es] of pv?.lines || []) box.append(chatPhrase(en, es));
+    await mentorSay(box, 'gmc-has-lines');
+    stepOficio();
+  }
+
+  // ——— Paso 3: oficio ———
+  async function stepOficio() {
+    if (!alive) return;
+    setProgress(2);
+    await mentorSay('¿En qué trabajas?');
+    if (!alive) return;
+    showDock(OFICIOS.map(o => answerBtn(o.emoji, o.label, () => pickOficio(o))));
+    dock.querySelector('.gmc-answers')?.classList.add('gmc-answers-grid');
+  }
+  async function pickOficio(o) {
+    state.oficioId = o.id;
+    clearDock();
+    userBubble(o.label, o.emoji);
+    const box = el('div', undefined, 'gmc-react');
+    box.append(el('p', '¡Perfecto! En ' + (o.short || o.label).toLowerCase() + ' te servirá esta frase:', 'gmc-react-lead'));
+    const ph = oficioPreviewPhrases(o.id)[0];
+    if (ph) box.append(chatPhrase(ph[0], ph[1]));
+    await mentorSay(box, 'gmc-has-lines');
+    stepTime();
+  }
+
+  // ——— Paso 4: tiempo al día (meta diaria de Valor) ———
+  async function stepTime() {
+    if (!alive) return;
+    setProgress(3);
+    await mentorSay('¿Cuánto tiempo al día tienes?');
+    if (!alive) return;
+    showDock(CHAT_TIMES.map(t => answerBtn(t.emoji, t.label, () => pickTime(t))));
+    dock.querySelector('.gmc-answers')?.classList.add('gmc-answers-row');
+  }
+  async function pickTime(t) {
+    state.minutes = t.min;
+    state.lessons = t.lessons;
+    clearDock();
+    userBubble(t.label + ' al día', t.emoji);
+    await mentorSay(t.min === 5 ? 'Con 5 minutos al día ya avanzas. Poco a poco se llega lejos.' : '¡Genial! Con ' + t.min + ' minutos al día vas a notar el cambio muy pronto.');
+    stepAnchor();
+  }
+
+  // ——— Paso 5: momento del día (ancla de hábito de Valor) ———
+  async function stepAnchor() {
+    if (!alive) return;
+    setProgress(4);
+    await mentorSay('¿A qué hora te queda mejor?');
+    if (!alive) return;
+    showDock(ROUTINE_ANCHORS.map(a => answerBtn(a.icon, a.label, () => pickAnchor(a), 'gmc-answer-wide')));
+    dock.querySelector('.gmc-answers')?.classList.add('gmc-answers-col');
+  }
+  async function pickAnchor(a) {
+    state.anchor = a.id;
+    clearDock();
+    userBubble(a.label, a.icon);
+    await mentorSay('¡Trato hecho! ' + a.cue + ' será tu momento de inglés.');
+    finish();
+  }
+
+  // ——— Paso 6: cierre ———
+  async function finish() {
+    if (!alive) return;
+    setProgress(5);
+    const saved = writeMeta(storage, { goalId: state.goalId || 'ganar_mas', oficioId: state.oficioId || readOficio(storage) || 'otro', targetDateIso: targetIso });
+    if (state.lessons) writeDailyLessons(storage, state.lessons);
+    if (state.anchor) { try { setRoutineAnchor(storage, state.anchor); } catch {} }
+    const g = goalById(saved.goalId) || GOALS[0];
+    const o = oficioById(saved.oficioId);
+    const summary = 'Listo' + who() + '. Tu meta: ' + g.headline + (o ? ' (' + o.short + ')' : '') + ' para el ' + formatTargetDate(saved.targetDateIso) + '. ¡Vamos con tu primera frase!';
+    await mentorSay(summary);
+    if (!alive) return;
+    setProgress(6);
+
+    const cele = el('div', undefined, 'gmc-cele');
+    cele.setAttribute('role', 'img');
+    cele.setAttribute('aria-label', 'Sello dorado: Aprobado');
+    const seal = el('div', undefined, 'gmc-seal');
+    seal.innerHTML = SEAL_SVG;
+    cele.append(seal, el('p', 'Aprobado', 'gmc-seal-title'));
+    log.append(cele);
+    anim(seal, [{ opacity: 0, transform: 'scale(.2) rotate(-25deg)' }, { opacity: 1, transform: 'scale(1.12) rotate(4deg)', offset: .7 }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+    if (!rm) {
+      for (let i = 0; i < 18; i++) {
+        const c = el('i', undefined, 'gmc-confetti' + (i % 3 === 0 ? ' is-blue' : ''));
+        const ang = (Math.PI * 2 * i) / 18;
+        c.style.left = '50%'; c.style.top = '40%';
+        cele.append(c);
+        c.animate?.([{ opacity: 1, transform: 'translate(0,0) rotate(0)' }, { opacity: 0, transform: 'translate(' + Math.cos(ang) * 130 + 'px,' + (Math.sin(ang) * 90 + 40) + 'px) rotate(' + (i * 40) + 'deg)' }], { duration: 1100, delay: 250, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' });
+      }
+    }
+    scrollEnd();
+    buzz('dia');
+
+    const go = btn('CONTINUAR', () => {
+      buzz('tap');
+      close();
+      onSaved?.(saved);
+      let opened = false;
+      if (typeof onStartDay === 'function') { try { onStartDay(1); opened = true; } catch {} }
+      if (!opened) {
+        const node = [...document.querySelectorAll('.gmj-node, .path-node, [aria-label^="Día 1"]')].find(n => /^Día 1\b/.test(n.getAttribute('aria-label') || ''));
+        if (node) node.click();
+      }
+    }, 'gmc-answer gmc-continue');
+    clearDock();
+    dock.append(go);
+    anim(go, [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 300, easing: 'cubic-bezier(.2,.9,.3,1.28)', fill: 'backwards' });
+    try { go.focus({ preventScroll: true }); } catch {}
+    // El dock cambió de alto: vuelve a bajar el chat para que el sello y «Aprobado» queden visibles.
+    scrollEnd();
+    try { requestAnimationFrame(() => { scrollEnd(); requestAnimationFrame(scrollEnd); }); } catch {}
+    setTimeout(scrollEnd, 450);
+  }
+
+  stepName();
 }
 
 /**

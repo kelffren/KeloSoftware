@@ -16,7 +16,7 @@ import {sendPushHeartbeat,handlePushDeepLink} from './ganar-mas-push.mjs?v=push-
 import {renderHomeRetentionStrip} from './ganar-mas-retencion.mjs?v=habito-1';
 import {renderExpress60s,renderPhraseBank} from './ganar-mas-habito.mjs?v=habito-3';
 import {renderNewYorkMap} from './ganar-mas-cine-w1.mjs?v=cine-w1-2';
-import {readMeta,openSignificadoOnboarding,renderMetaStrip,renderWeeklySimRow,openWeeklySimulator,renderEmergencyPocket} from './ganar-mas-significado.mjs?v=celebra-1';
+import {readMeta,openSignificadoOnboarding,renderMetaStrip,renderWeeklySimRow,openWeeklySimulator,renderEmergencyPocket} from './ganar-mas-significado.mjs?v=chat-1';
 import {renderLondonHub} from './ganar-mas-london.mjs?v=celebra-1';
 import {mountGameShell} from './ganar-mas-juego.mjs?v=celebra-1';
 export {leaveCourseAudio};
@@ -150,7 +150,7 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   const openMetaEditor=({canClose=true}={})=>openSignificadoOnboarding(page,storage,()=>{
     metaStrip._refresh?.();
     refreshExtras();
-  },{canClose,onSpeak:(txt,rate)=>courseVoice(txt,{rate})});
+  },{canClose,onSpeak:(txt,rate)=>courseVoice(txt,{rate}),onStartDay:(d)=>onOpenDay?.(d,'day')});
   const metaStrip=renderMetaStrip({storage,doneCount:doneCountHome,onEdit:()=>openMetaEditor({canClose:true})});
   heroText.append(metaStrip);
   hero.append(heroText);page.append(hero);
@@ -555,7 +555,7 @@ function gmeMap({cur,plan30d,resumeStep,due,onBack,onOpenDay,openMenu,unlockDay=
   today.innerHTML=GME_SVG.play;
   today.append(el('span',cur>30?'Repasar la conversación final':(resumeStep?'Continuar':'Empezar')+' el día '+cur));
   if(storage){
-    const mapMeta=renderMetaStrip({storage,doneCount:goldDone,compact:true,onEdit:()=>openSignificadoOnboarding(wrap,storage,()=>mapMeta._refresh?.(),{canClose:true,onSpeak:(txt,rate)=>courseVoice(txt,{rate})})});
+    const mapMeta=renderMetaStrip({storage,doneCount:goldDone,compact:true,onEdit:()=>openSignificadoOnboarding(wrap,storage,()=>mapMeta._refresh?.(),{canClose:true,onSpeak:(txt,rate)=>courseVoice(txt,{rate}),onStartDay:(d)=>onOpenDay?.(d,'day')})});
     wrap.append(mapMeta);
   }
   const onOpenSim=(wk,repaint)=>openWeeklySimulator({
