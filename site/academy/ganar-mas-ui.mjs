@@ -139,7 +139,6 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   const h1=el('h1');h1.innerHTML='Inglés para<br>la vida real';
   heroText.append(el('p',kicker,'gme-eyebrow'),h1,el('p',streak>0?streak+(streak===1?' día seguido':' días seguidos'):'Semana '+week+' · '+GME_WEEKS[week-1][0]));
   scheduleLocalReminder(storage);
-  hero.append(heroText);page.append(hero);
   const planHome=readPlan(storage);
   const doneCountHome=DAYS.filter(x=>planHome.days?.[x.n]?.done).length;
   let refreshExtras=()=>{};
@@ -148,7 +147,8 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
     refreshExtras();
   },{canClose});
   const metaStrip=renderMetaStrip({storage,doneCount:doneCountHome,onEdit:()=>openMetaEditor({canClose:true})});
-  page.append(metaStrip);
+  heroText.append(metaStrip);
+  hero.append(heroText);page.append(hero);
   page.append(renderHomeRetentionStrip(storage,readActivity(storage),{cur,onStartToday:()=>onOpenDay?.(day,resumeStep?'resume':'day')}));
   let refreshPhrase;
   const refreshHabits=[];
@@ -229,8 +229,8 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   }
   const mic=btn(undefined,()=>onOpenDay?.(day,'day'),'gme-mic');mic.setAttribute('aria-label',cur>30?'Hablar en voz alta: repasar tu conversación final del Día 30':'Hablar en voz alta: entrar a la lección de hoy'); /* ciclo 38: al terminar el curso el micrófono no muere, repasa el Día 30 hablando */mic.innerHTML=GME_SVG.mic;row.append(mic);
   ruta.append(rHead,row,lockNote);page.append(ruta);
-  const simSlot=el('div',undefined,'gms-slot');
-  const pocketSlot=el('div',undefined,'gms-slot');
+  const simSlot=el('div',undefined,'gms-slot gms-sim-slot');
+  const pocketSlot=el('div',undefined,'gms-slot gms-pocket-slot');
   const launchSim=(wk)=>openWeeklySimulator({
     page,
     week:wk,
@@ -939,11 +939,19 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
   const goldDoneDesk=DAYS.filter(d=>plan30d.days[d.n]?.done).length;
   const deskHead=el('div',undefined,'gme-desk-map-head');
   deskHead.append(el('h2','Tu ruta de niveles'),el('span',goldDoneDesk+' de 30 completadas','gme-desk-map-count'));
-  deskMap.append(deskHead,gmePathBoard({cur,plan30d,resumeStep,onOpenDay,unlockDay}));
+  const onOpenDeskSim=(wk,repaint)=>openWeeklySimulator({
+    page,
+    week:wk,
+    storage,
+    onSpeak:(txt,rate)=>courseVoice(txt,{rate}),
+    onAwardXp:(bonus)=>{const pNow=readPlan(storage);pNow.xp=(pNow.xp||0)+bonus;writePlan(storage,pNow);},
+    onDone:()=>repaint?.(),
+  });
+  deskMap.append(deskHead,gmePathBoard({cur,plan30d,resumeStep,onOpenDay,unlockDay,storage,onOpenSim:onOpenDeskSim}));
   const deskRight=el('div',undefined,'gme-desk-right');
   const heroNode=page.querySelector('.gme-hero');
   const tabbarNode=page.querySelector('.gme-tabbar');
-  for(const sel of ['.gmr-strip','.gme-episode','.gme-phrase','.gme-route']){
+  for(const sel of ['.gmr-strip','.gme-episode','.gme-phrase','.gme-route','.gms-sim-slot','.gms-pocket-slot']){
     const n=page.querySelector(sel);
     if(n)deskRight.append(n);
   }
