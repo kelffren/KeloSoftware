@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261228-2129-chaleco",
+  "agent": "muse",
+  "branch": "seo/chaleco-reflectivo",
+  "seq": 1,
+  "time": "2026-12-28T21:34:30.355685-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral de seguridad - trabajar sin chaleco reflectivo en ingles, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
