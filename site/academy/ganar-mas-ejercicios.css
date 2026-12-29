@@ -598,6 +598,34 @@
   .gme-cover-main {
     padding: 4px 18px 104px;
   }
+}
+
+@media (min-width: 1024px) {
+  .gme-cover-char {
+    width: 224px;
+    height: 224px;
+  }
+  .gme-cover-stage {
+    gap: 16px;
+  }
+  .gme-actor-char {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gme-cover-char,
+  .gme-shake {
+    animation: none !important;
+  }
+  .gme-btn-3d,
+  .gme-tile,
+  .gme-bubble,
+  .gme-subprog-dot {
+    transition: none !important;
+  }
+}
 
 /* ——— EMPAREJAR FICHAS (ESTALLIDO + TEMBLOR) ——— */
 .gme-match-head {
@@ -774,187 +802,324 @@
 
 
 /* ——— ESCENA ABIERTA EN EJERCICIOS (override limpio sobre ganar-mas-leccion / identidad) ——— */
-#content .gm30-player.gme-active,
+#content .gm30-player.gml-game.gme-active,
 .gm30-player.gme-active {
-  background: radial-gradient(120% 80% at 50% 0%, #fffaf0 0%, #f6f2ea 55%, #ede5d5 100%) !important;
+  background: radial-gradient(120% 80% at 50% 0%, #fffaf0 0%, #f6f2ea 55%, #ede5d5 100%);
   min-height: 100dvh;
 }
 
-#content .gm30-player.gme-active .gm-stage,
-#content .gm30-player.gme-active .gm-toolbar,
-#content .gm30-player.gme-active .gm-narrator-controls,
-#content .gm30-player.gme-active .gm-guide,
-#content .gm30-player.gme-active .gm-study-head,
-#content .gm30-player.gme-active .gm30-card > .gm30-kicker,
-#content .gm30-player.gme-active .gm30-card > .gm30-title,
-#content .gm30-player.gme-active .gm-audio-status {
+#content .gm30-player.gml-game.gme-active .gm-stage,
+#content .gm30-player.gml-game.gme-active .gm-toolbar,
+#content .gm30-player.gml-game.gme-active .gm-narrator-controls,
+#content .gm30-player.gml-game.gme-active .gm-guide,
+#content .gm30-player.gml-game.gme-active .gm-study-head,
+#content .gm30-player.gml-game.gme-active .gm30-card > .gm30-kicker,
+#content .gm30-player.gml-game.gme-active .gm30-card > .gm30-title,
+#content .gm30-player.gml-game.gme-active .gm-audio-status {
+  display: none;
+}
+
+#content .gm30-player.gml-game.gme-active .gm30-body {
+  padding: 18px 16px 32px;
+  margin: 0 auto;
+  max-width: 680px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#content .gm30-player.gml-game.gme-active .gm30-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 8px 0 0;
+  margin: 0;
+}
+
+#content .gm30-player.gml-game.gme-active .gm30-head {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(246, 242, 234, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  padding-bottom: 8px;
+}
+
+#content .gm30-player.gml-game.gme-active .gm-pro-caption,
+#content .gm30-player.gml-game.gme-active .gm-livebar-label,
+#content .gm30-player.gml-game.gme-active .gm30-live-label,
+#content .gm30-player.gml-game.gme-active .gm30-meta,
+#content .gm30-player.gml-game:has(.gme-exercise-host) .gm-pro-caption,
+#content .gm30-player.gml-game:has(.gme-exercise-host) .gm-stage,
+#content .gm30-player.gml-game:has(.gme-exercise-host) .gm-study-head,
+#content .gm30-player.gml-game:has(.gme-exercise-host) .gm-toolbar,
+#content .gm30-player.gml-game:has(.gme-exercise-host) .gm-narrator-controls,
+#content .gm30-player.gml-game:has(.gme-exercise-host) .gm-audio-status {
   display: none !important;
 }
 
-#content .gm30-player.gme-active .gm30-body {
-  padding: 18px 16px 32px !important;
-  margin: 0 auto !important;
-  max-width: 680px !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
+#content .gm30-player.gml-game.gme-active .gme-exercise-host {
+  padding: 4px 0 40px;
 }
 
-#content .gm30-player.gme-active .gm30-card {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 8px 0 0 !important;
-  margin: 0 !important;
+#content .gm30-player.gml-game.gme-active .gme-bubble {
+  border: 0;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
 }
 
-#content .gm30-player.gme-active .gm30-head {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 30 !important;
-  background: rgba(246, 242, 234, 0.94) !important;
-  backdrop-filter: blur(8px) !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
-  padding-bottom: 8px !important;
-}
-
-#content .gm30-player.gme-active .gm-pro-caption,
-#content .gm30-player.gme-active .gm-livebar-label,
-#content .gm30-player.gme-active .gm30-live-label,
-#content .gm30-player.gme-active .gm30-meta,
-#content .gm30-player:has(.gme-exercise-host) .gm-pro-caption,
-#content .gm30-player:has(.gme-exercise-host) .gm-stage,
-#content .gm30-player:has(.gme-exercise-host) .gm-study-head,
-#content .gm30-player:has(.gme-exercise-host) .gm-toolbar,
-#content .gm30-player:has(.gme-exercise-host) .gm-narrator-controls,
-#content .gm30-player:has(.gme-exercise-host) .gm-audio-status {
-  display: none !important;
-}
-
-#content .gm30-player .gme-exercise-host {
-  padding: 4px 0 40px !important;
-}
-
-#content .gm30-player .gme-bubble {
-  border: 0 !important;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
-}
-
-#content .gm30-player .gme-hint,
-#content .gm30-player .gme-feedback {
-  text-decoration: none !important;
-  border: 0 !important;
-  background: transparent !important;
+#content .gm30-player.gml-game.gme-active .gme-hint,
+#content .gm30-player.gml-game.gme-active .gme-feedback {
+  text-decoration: none;
+  border: 0;
+  background: transparent;
 }
 
 /* Emparejar: 2 columnas 3D limpias + estallido y desaparición real */
-#content .gm30-player .gme-match-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 12px !important;
-  width: 100% !important;
+#content .gm30-player.gml-game.gme-active .gme-match-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
 }
 
-#content .gm30-player .gme-match-col {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 12px !important;
-  min-width: 0 !important;
+#content .gm30-player.gml-game.gme-active .gme-match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
-#content .gm30-player .gme-match-tile {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
-  min-height: 56px !important;
-  padding: 12px 12px !important;
-  border: 0 !important;
-  border-radius: 16px !important;
-  background: #ffffff !important;
-  color: #0f172a !important;
-  font: 800 15px/1.25 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-  box-shadow: inset 0 0 0 2px #e2e8f0, 0 4px 0 #cbd5e1 !important;
-  white-space: normal !important;
-  text-align: center !important;
+#content .gm30-player.gml-game.gme-active .gme-match-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #0f172a;
+  font: 800 15px/1.25 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  box-shadow: inset 0 0 0 2px #e2e8f0, 0 4px 0 #cbd5e1;
+  white-space: normal;
+  text-align: center;
 }
 
-#content .gm30-player .gme-match-tile.is-selected {
-  background: #eff6ff !important;
-  color: #1d4ed8 !important;
-  box-shadow: inset 0 0 0 2.5px #2563eb, 0 4px 0 #1d4ed8 !important;
+#content .gm30-player.gml-game.gme-active .gme-match-tile.is-selected {
+  background: #eff6ff;
+  color: #1d4ed8;
+  box-shadow: inset 0 0 0 2.5px #2563eb, 0 4px 0 #1d4ed8;
 }
 
-#content .gm30-player .gme-match-tile.is-wrong {
-  background: #fef2f2 !important;
-  color: #b91c1c !important;
-  box-shadow: inset 0 0 0 2.5px #ef4444, 0 4px 0 #dc2626 !important;
+#content .gm30-player.gml-game.gme-active .gme-match-tile.is-wrong {
+  background: #fef2f2;
+  color: #b91c1c;
+  box-shadow: inset 0 0 0 2.5px #ef4444, 0 4px 0 #dc2626;
 }
 
-#content .gm30-player .gme-match-tile.is-popped {
-  opacity: 0 !important;
-  visibility: hidden !important;
-  transform: scale(0.6) !important;
-  pointer-events: none !important;
+#content .gm30-player.gml-game.gme-active .gme-match-tile.is-popped {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.6);
+  pointer-events: none;
 }
 
 /* Diálogo: opciones 3D apiladas verticalmente + reacción ordenada en líneas */
-#content .gm30-player .gme-dlg-options {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 12px !important;
-  width: 100% !important;
+#content .gm30-player.gml-game.gme-active .gme-dlg-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
 }
 
-#content .gm30-player .gme-dlg-opt {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  justify-content: center !important;
-  gap: 4px !important;
-  width: 100% !important;
-  min-height: 62px !important;
-  padding: 14px 18px !important;
-  text-align: left !important;
-  border-radius: 18px !important;
+#content .gm30-player.gml-game.gme-active .gme-dlg-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 62px;
+  padding: 14px 18px;
+  text-align: left;
+  border-radius: 18px;
 }
 
-#content .gm30-player .gme-dlg-opt-en,
-#content .gm30-player .gme-dlg-opt-es {
-  display: block !important;
-  width: 100% !important;
-  text-align: left !important;
+#content .gm30-player.gml-game.gme-active .gme-dlg-opt-en,
+#content .gm30-player.gml-game.gme-active .gme-dlg-opt-es {
+  display: block;
+  width: 100%;
+  text-align: left;
 }
 
-#content .gm30-player .gme-dlg-reaction {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  gap: 4px !important;
-  padding: 10px 0 10px 14px !important;
-  border-left: 4px solid #22a055 !important;
+#content .gm30-player.gml-game.gme-active .gme-dlg-reaction {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 0 10px 14px;
+  border-left: 4px solid #22a055;
 }
 
-#content .gm30-player .gme-dlg-reaction[hidden] {
-  display: none !important;
+#content .gm30-player.gml-game.gme-active .gme-dlg-reaction[hidden] {
+  display: none;
 }
 
-#content .gm30-player .gme-dlg-reaction-who,
-#content .gm30-player .gme-dlg-reaction-en,
-#content .gm30-player .gme-dlg-reaction-es {
-  display: block !important;
+#content .gm30-player.gml-game.gme-active .gme-dlg-reaction-who,
+#content .gm30-player.gml-game.gme-active .gme-dlg-reaction-en,
+#content .gm30-player.gml-game.gme-active .gme-dlg-reaction-es {
+  display: block;
 }
 
-#content .gm30-player .gme-tile {
-  border: 0 !important;
-  border-radius: 14px !important;
-  background: #ffffff !important;
-  color: #0f172a !important;
-  box-shadow: inset 0 0 0 2px #e2e8f0, 0 4px 0 #cbd5e1 !important;
+#content .gm30-player.gml-game.gme-active .gme-tile {
+  border: 0;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: inset 0 0 0 2px #e2e8f0, 0 4px 0 #cbd5e1;
 }
 
-#content .gm30-player .gme-tile--placed {
-  background: #eff6ff !important;
-  color: #1e3a8a !important;
-  box-shadow: inset 0 0 0 2px #93c5fd, 0 4px 0 #60a5fa !important;
+#content .gm30-player.gml-game.gme-active .gme-tile--placed {
+  background: #eff6ff;
+  color: #1e3a8a;
+  box-shadow: inset 0 0 0 2px #93c5fd, 0 4px 0 #60a5fa;
+}
+
+/* Conserva los estados de interacción de las fichas con el ámbito de la lección. */
+#content .gm30-player.gml-game.gme-active .gme-match-tile:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: inset 0 0 0 2px #cbd5e1, 0 1px 0 #cbd5e1;
+}
+#content .gm30-player.gml-game.gme-active .gme-tile:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: inset 0 0 0 2px #cbd5e1, 0 1px 0 #cbd5e1;
+}
+#content .gm30-player.gml-game.gme-active .gme-tile.is-used {
+  opacity: .25;
+  box-shadow: inset 0 0 0 2px #e2e8f0;
+  transform: none;
+}
+#content .gm30-player.gml-game.gme-active .gme-tile.is-wrong {
+  background: #fef2f2;
+  color: #991b1b;
+  box-shadow: inset 0 0 0 2px #fca5a5, 0 4px 0 #ef4444;
+}
+#content .gm30-player.gml-game.gme-active .gme-dlg-opt.is-hit {
+  --gme-btn-bg: #dcfce7;
+  --gme-btn-shadow: #16a34a;
+  box-shadow: inset 0 0 0 2.5px #16a34a, 0 4px 0 #15803d;
+}
+
+/* La escena ocupa la pantalla y la cabecera conserva solo la altura de sus controles. */
+#content .gm30-player.gml-game.gme-active {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  min-height: 100dvh;
+  box-sizing: border-box;
+}
+#content .gm30-player.gml-game.gme-active > .gm30-head.gm-pro-head {
+  flex: 0 0 auto;
+  align-self: stretch;
+  height: auto;
+  min-height: 56px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid rgba(15, 23, 42, .08);
+  border-radius: 0;
+  box-shadow: none;
+  background: #f6f2ea !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#content .gm30-player.gml-game.gme-active > .gm30-body {
+  flex: 1 0 auto;
+  padding: 20px 16px 32px;
+}
+#content .gm30-player.gml-game.gme-active .gm30-card {
+  overflow: visible;
+}
+#content .gm30-player.gml-game.gme-active .gme-tile {
+  min-width: 44px;
+  box-sizing: border-box;
+}
+
+/* Emparejar: las dos columnas comparten filas para que las fichas queden alineadas. */
+#content .gm30-player.gml-game.gme-active .gme-match-grid > .gme-match-col {
+  display: contents;
+}
+#content .gm30-player.gml-game.gme-active .gme-match-tile.gme-match-tile--en { grid-column: 1; }
+#content .gm30-player.gml-game.gme-active .gme-match-tile.gme-match-tile--es { grid-column: 2; }
+#content .gm30-player.gml-game.gme-active .gme-match-col > .gme-match-tile:nth-child(1) { grid-row: 1; }
+#content .gm30-player.gml-game.gme-active .gme-match-col > .gme-match-tile:nth-child(2) { grid-row: 2; }
+#content .gm30-player.gml-game.gme-active .gme-match-col > .gme-match-tile:nth-child(3) { grid-row: 3; }
+#content .gm30-player.gml-game.gme-active .gme-match-col > .gme-match-tile:nth-child(4) { grid-row: 4; }
+#content .gm30-player.gml-game.gme-active .gme-match-col > .gme-match-tile {
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+}
+
+/* Diálogo compacto en móviles de poca altura. */
+@media (max-height: 700px) {
+  #content .gm30-player.gml-game.gme-active > .gm30-body {
+    padding-top: 12px;
+    padding-bottom: 16px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue {
+    gap: 10px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-prompt {
+    font-size: 20px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-actor-char {
+    width: 60px;
+    height: 60px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-bubble {
+    padding: 10px 14px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-options {
+    gap: 8px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-opt {
+    min-height: 48px;
+    padding: 8px 14px;
+    gap: 2px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-opt-en {
+    font-size: 15px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-opt-es {
+    font-size: 13px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-dlg-reaction {
+    padding: 4px 0 4px 12px;
+    gap: 2px;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-exercise-footer {
+    gap: 6px;
+    margin-top: 0;
+  }
+  #content .gm30-player.gml-game.gme-active .gme-scene--dialogue .gme-feedback {
+    padding: 0;
+    font-size: 14px;
+  }
+}
+
+/* Fondo continuo de la escena, sin marco exterior alrededor del ejercicio. */
+body:has(#content .gm30-player.gml-game.gme-active) main#scroll:has(#content .gm30-player.gml-game.gme-active) {
+  background: #f6f2ea;
+  padding: env(safe-area-inset-top) 0 0;
+}
+#content .gm30-player.gml-game.gme-active > .gm30-head.gm-pro-head {
+  padding-inline: 16px;
+}
+body:has(#content .gm30-player.gml-game.gme-active),
+body:has(#content .gm30-player.gml-game.gme-active) main#scroll {
+  --kelo-game-bg: #f6f2ea;
+  --kelo-game-bg-tint: #f6f2ea;
 }
