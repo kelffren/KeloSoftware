@@ -1,7 +1,7 @@
 import { installTapHaptics, renderHapticsToggle } from './kelo-haptics.mjs';
 import { installBreath } from './kelo-breath.mjs';
 import { installGuide } from './kelo-guia.mjs';
-import { installIdleHint } from './kelo-idle.mjs';
+import { installIdleHint } from './kelo-idle.mjs?v=audio-1';
 import { installCelebrationDebug } from './kelo-celebrate.mjs';
 // Portada tipo juego (espíritu Duolingo + identidad KELO) para «Inglés para Ganar Más».
 // Solo diseño y experiencia: organiza el camino 3D sobre Nueva York y reparte el resto en 4 pestañas.

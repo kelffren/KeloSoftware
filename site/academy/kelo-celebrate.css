@@ -178,3 +178,9 @@
   background:radial-gradient(ellipse at center, rgba(247,250,255,.96) 0%, rgba(247,250,255,.88) 52%, rgba(247,250,255,0) 76%);
 }
 .kc-leccion .kc-title{margin-top:18px}
+
+/* Combo: halo suave detrás del texto para que el mapa no se lea entre las letras */
+.kc-stage.kc-banner{
+  background:radial-gradient(ellipse at center, rgba(247,250,255,1) 0%, rgba(247,250,255,.98) 62%, rgba(247,250,255,.9) 78%, rgba(247,250,255,0) 100%);
+  padding:14px 28px;
+}

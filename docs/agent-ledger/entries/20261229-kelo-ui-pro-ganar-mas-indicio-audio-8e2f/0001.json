@@ -1,0 +1,41 @@
+{
+  "task": "20261229-kelo-ui-pro-ganar-mas-indicio-audio-8e2f",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "agent/kelo-ui-pro/ganar-mas-indicio-audio",
+  "base": "f7c9efc3aa05263edddcd604e760e6c50600a0d3",
+  "summary": "Ocultar el indicio de inactividad mientras suena el audio y mejorar la lectura del banner de combo.",
+  "paths": [
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-juego.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "site/academy/kelo-celebrate.css",
+    "site/academy/kelo-guia.css",
+    "site/academy/kelo-idle.mjs",
+    "docs/agent-ledger/entries/20261229-kelo-ui-pro-ganar-mas-indicio-audio-8e2f/"
+  ],
+  "changes": [
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-juego.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "site/academy/kelo-celebrate.css",
+    "site/academy/kelo-guia.css",
+    "site/academy/kelo-idle.mjs"
+  ],
+  "undone": [],
+  "tests": [
+    "node --test tests/ganar-mas*.test.mjs: 188/192, mismos 4 fallos previos"
+  ],
+  "blockers": [],
+  "related": [
+    "20261229-kelo-ui-pro-ganar-mas-respiracion-4b1c/0001"
+  ],
+  "next": "Publicar y verificar en vivo.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-29T16:25:05.996251Z",
+  "previous": null
+}
