@@ -9,7 +9,7 @@ import { installCelebrationDebug } from './kelo-celebrate.mjs';
 import { el, button as btn } from './ui.mjs';
 import { DAYS, readActivity } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { UNIDADES, getDia, getUnidad, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=contenido-1';
-import { renderDayCoverScene } from './ganar-mas-ejercicios.mjs?v=ejercicios-1';
+import { renderDayCoverScene } from './ganar-mas-ejercicios.mjs?v=ejercicios-2';
 import { readOficio, oficioById } from './ganar-mas-oficios.mjs';
 import { sfx, stopCourseVoice, courseVoice } from './ganar-mas-audio.mjs?v=habito-1';
 import { computeStreakStatus, readDailyMeta } from './ganar-mas-retencion.mjs?v=habito-1';

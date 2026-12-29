@@ -34,6 +34,7 @@ import { celebrateAcademy } from './kelo-celebrate.mjs';
 import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-4';
 import { readOficio, oficioExtraForDay, oficioById } from './ganar-mas-oficios.mjs';
 import { getDia, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=contenido-1';
+import { mountListenExercise, mountOrderExercise, pickDayCharacter } from './ganar-mas-ejercicios.mjs?v=ejercicios-2';
 import { storyForDay } from './ganar-mas-historia.mjs';
 import { renderWordFeedback, recordPronunciation, speakSlow } from './ganar-mas-pronuncia.mjs';
 import { renderReminderControl, scheduleLocalReminder } from './ganar-mas-recordatorio.mjs';
@@ -1282,8 +1283,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     }
     for (const b of card.querySelectorAll('.gm30-cta')) b.classList.add('gm-pro-inbar');
     syncProBar();
-    const dayContent = renderDayContentBlock(d.n);
-    if (dayContent) body.append(dayContent);
+    // Contenido del día aprendido en ejercicios uno por pantalla (sin listas en portada).
   }
 
   /* ——— Paso 2 · LA ESCENA SE REPRODUCE (diálogo línea a línea, cortes de cámara, subtítulos) ——— */
@@ -1482,155 +1482,42 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   }
 
   function stepListen() {
-    const card = shell(IX.phrases, 'Diálogo', ep.title, 'defer');
-    card.append(el('p', 'Elige Más lento o Siguiente tras cada frase. Para oírlas todas seguidas, reproduce la escena.', 'gm30-sub'));
-    const script = SCRIPT[d.n];
-    const heard = new Set();
-    const goLabel = 'Explorar las palabras';
-    const go = cta(goLabel + ' (0/' + d.phrases.length + ')', () => { stopScene(); stepDeconstruct(0); });
-    const goSpan = go.querySelector('span');
-    go.disabled = true; go.classList.add('is-off');
-    const controls = el('div', undefined, 'gm-scene-controls');
-    const playBtn = btn(undefined, () => playing ? pauseScene() : playScene(fromLine), 'gm30-listen gm-play-scene');
-    const dots = el('div', undefined, 'gm-line-dots'); dots.setAttribute('aria-hidden', 'true');
-    const dotEls = d.phrases.map(() => { const dot = el('span', undefined, 'gm-line-dot'); dots.append(dot); return dot; });
-    controls.append(playBtn, dots);
-    card.querySelector('.gm-study-head').after(controls);
-    const list = el('div', undefined, 'gm30-phrases gm-script');
-    const rows = [];
-    d.phrases.forEach(([en, es], i) => {
-      const who = script.who[i] === 'O' ? 'otro' : 'tu';
-      const row = el('div', undefined, 'gm30-phrase gm-line-row gm-line--' + who);
-      const texts = el('div', undefined, 'gm30-phrase-text');
-      texts.append(el('span', (who === 'tu' ? 'TÚ' : shortWho(ep.who).toUpperCase()) + ' · ' + script.beats[i], 'gm-beat'),
-        el('strong', en), el('span', es, 'gm30-es'));
-      const b1 = btn(undefined, async () => { pauseScene(); await playLine(i, 1); }, 'gm30-listen');
-      b1.append(icon('volume-2', 18), el('span', 'Escuchar'));
-      const b2 = btn('Más lento', async () => { pauseScene(); await playLine(i, 0.62); }, 'gm30-slow');
-      row.append(texts, b1, b2);
-      rows.push(row); list.append(row);
+    const card = shell(IX.phrases, 'Frases clave', ep.title, 'defer');
+    const oficioId = readOficio(storage) || 'otro';
+    const dayContent = getDia(d.n, oficioId);
+    const phrases = (dayContent?.frases?.length ? dayContent.frases : d.phrases.map(([en, es]) => ({ en, es })));
+    const charName = pickDayCharacter(dayContent);
+    const posterSrc = d.n <= 7 ? './assets/ganar-mas-espacio/thumb-dia-' + d.n + '.webp' : './assets/ganar-mas-espacio/kelffren-avatar.webp';
+
+    const host = el('div', undefined, 'gme-exercise-host');
+    card.append(host);
+
+    const runOrder = () => {
+      const orderCard = shell(IX.phrases, 'Arma la frase', ep.title, 'defer');
+      const orderHost = el('div', undefined, 'gme-exercise-host');
+      orderCard.append(orderHost);
+      mountOrderExercise(orderHost, {
+        phrases,
+        characterName: charName,
+        posterSrc,
+        speakLine,
+        buzz,
+        sfx,
+        cheer,
+        onDone: () => stepDeconstruct(0),
+      });
+    };
+
+    mountListenExercise(host, {
+      phrases,
+      characterName: charName,
+      posterSrc,
+      speakLine,
+      speakSlow,
+      buzz,
+      sfx,
+      onDone: runOrder,
     });
-    const falta = el('p', 'Te faltan ' + d.phrases.length + ' frases por oír: toca Reproducir escena, o Escuchar / Más lento en cada frase. Al oírlas todas se abre el avance.', 'gm30-note'); // ciclo 31: avance bloqueado siempre explicado
-    falta.setAttribute('role', 'status');
-    const oficioExtra = oficioExtraForDay(readOficio(storage), d.n);
-    if (oficioExtra?.phrase) {
-      const [oen, oes] = oficioExtra.phrase;
-      const extraWrap = el('div', undefined, 'gm-oficio-extra');
-      extraWrap.append(
-        el('span', (oficioExtra.oficio?.emoji || '💼') + ' Tu frase extra · ' + (oficioExtra.oficio?.short || 'Tu trabajo'), 'gm-oficio-extra-kicker'),
-        el('strong', oen, 'gm-oficio-extra-en'),
-        el('span', oes, 'gm-oficio-extra-es')
-      );
-      const oBtns = el('div', undefined, 'gm-oficio-extra-actions');
-      const oPlay = btn('🔊 Escuchar', () => speakLine(oen, 1), 'gm-pron-btn');
-      const oSlow = btn('🐢 Escúchalo lento', () => speakSlow(oen, speakLine), 'gm-pron-btn');
-      oBtns.append(oPlay, oSlow);
-      extraWrap.append(oBtns);
-      card.append(list, extraWrap, falta, go);
-    } else {
-      card.append(list, falta, go);
-    }
-    let playing = false, fromLine = 0, playToken = 0;
-    pauseForObject = () => { pauseScene(); hideSubs(); };
-    // El marco permanece quieto para que la cámara nunca desplace los botones.
-    const controlsBar = el('div', undefined, 'gm-director');
-    controlsBar.setAttribute('role','group');
-    controlsBar.setAttribute('aria-label','Controles de la escena');
-    const view = btn('Cámara auto', cycle, 'gm-lens');
-    const rewind = btn('Anterior', () => cue(-1));
-    const repeat = btn('Más lento', () => cue(0, 0.62));
-    const forward = btn('Siguiente', () => cue(1));
-    const frameCount = el('strong', '1 / ' + d.phrases.length);
-    controlsBar.append(view, frameCount, rewind, repeat, forward);
-    stage.after(controlsBar);
-    let position = 0;
-    rewind.disabled = true;
-    function cycle() {
-      const shots = ['auto','close','wide'];
-      const index = (shots.indexOf(stage.dataset.shot) + 1) % shots.length;
-      stage.dataset.shot = shots[index];
-      view.textContent = ['Cámara auto','Primer plano','Plano general'][index];
-      sfx('tab');
-    }
-    function cue(delta, rate = 1) {
-      const wanted = position + delta;
-      if (wanted < 0 || wanted >= rows.length) return;
-      pauseScene();
-      fromLine = wanted;
-      playLine(wanted, rate);
-      paintPlay();
-    }
-    // Arrastrar de lado cambia el diálogo. El gesto vertical sigue desplazando la página.
-    let finger;
-    frame.onpointerdown = event => {
-      finger = null;
-      if (!event.isPrimary || event.target.closest('button,input')) return;
-      finger = { id:event.pointerId, x:event.clientX, y:event.clientY };
-    };
-    frame.onpointerup = event => {
-      if (finger?.id !== event.pointerId) return;
-      const horizontal = event.clientX - finger.x, vertical = event.clientY - finger.y;
-      finger = null;
-      if (Math.abs(horizontal) > 55 && Math.abs(horizontal) > Math.abs(vertical)*2)
-        cue(horizontal < 0 ? 1 : -1);
-    };
-    frame.onpointercancel = () => { finger = null; };
-    clearDirector = () => {
-      controlsBar.remove(); go.remove();
-      frame.onpointerdown = frame.onpointerup = frame.onpointercancel = null;
-      delete stage.dataset.shot;
-      stageBg.classList.remove('gm-parallax-touch');
-    };
-    stage.dataset.shot = 'auto';
-    function paintPlay() { playBtn.replaceChildren(el('span', playing ? 'Pausar escena' : (fromLine ? 'Seguir escena' : 'Reproducir escena'))); }
-    function markHeard(i) {
-      heard.add(i); rows[i].classList.add('heard'); dotEls[i].classList.add('done');
-      goSpan.textContent = goLabel + ' (' + heard.size + '/' + d.phrases.length + ')';
-      const quedan = d.phrases.length - heard.size;
-      falta.textContent = quedan > 0 ? 'Te falta' + (quedan === 1 ? '' : 'n') + ' ' + quedan + ' frase' + (quedan === 1 ? '' : 's') + ' por oír: toca Seguir escena, o Escuchar / Más lento en la que falta.' : 'Escena completa oída: ya puedes desarmarla pieza por pieza.';
-      if (heard.size >= d.phrases.length && go.disabled) {
-        go.disabled = false;
-        go.classList.remove('is-off');
-        go.classList.add('gm-beat-ready');
-        if (!playing) controlsBar.after(go);
-      }
-    }
-    async function playLine(i, rate = 1) {
-      position = i;
-      rewind.disabled = i === 0;
-      forward.disabled = i === d.phrases.length - 1;
-      controlsBar.classList.toggle('gm-beat-ready', !playing);
-      frameCount.textContent = (i+1) + ' / ' + d.phrases.length;
-      frame.querySelectorAll('.gm-obj--open').forEach(dot => { dot.classList.remove('gm-obj--open'); dot.textContent = '✦'; });
-      const [en, es] = d.phrases[i];
-      const who = script.who[i] === 'O' ? 'otro' : 'tu';
-      setSpeaker(who); showSubs(en, es);
-      narrator.cancel(); mentorBubble.textContent = script.beats[i];
-      rows.forEach((r, j) => r.classList.toggle('now', j === i));
-      dotEls.forEach((dot, j) => dot.classList.toggle('now', j === i));
-      react(who === 'tu' ? 'idle' : 'piensa');
-      markHeard(i); // ciclo 15: escuchar lento también cuenta, el avance no se bloquea
-      await speakLine(en, rate);
-    }
-    async function playScene(startAt) {
-      playing = true; paintPlay(); startAmbience();
-      const token = ++playToken;
-      for (let i = startAt; i < d.phrases.length; i++) {
-        if (!playing || token !== playToken || disposed) return;
-        fromLine = i;
-        await playLine(i, 1);
-        if (!playing || token !== playToken || disposed) return;
-        await new Promise(r => later(r, reduced() ? 250 : 650)); // respiro de cine entre líneas
-      }
-      playing = false; fromLine = 0; paintPlay();
-      narrator.explain([['es', 'Escena completa. Ahora congelo el momento y desarmamos cada frase, pieza por pieza.']]);
-      react('saluda'); buzz(15);
-    }
-    function pauseScene() { if (!playing) return; playing = false; playToken++; paintPlay(); stopCourseVoice(); }
-    function stopScene() { pauseScene(); stopCourseVoice(); hideSubs(); }
-    paintPlay();
-    // El toque de inicio reproduce la primera línea. El alumno decide cuándo avanzar.
-    playLine(0);
   }
 
   /* ——— Paso 3 · DECONSTRUCCIÓN (una frase por pantalla, bloques que aparecen uno a uno y se tocan) ——— */

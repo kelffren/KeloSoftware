@@ -317,10 +317,10 @@ test('perfil: guardar nunca en silencio ni con país ajeno (ciclo 30 bucle curso
 
 test('escena incompleta dice qué falta (ciclo 31 bucle curso)', async () => {
   const { readFileSync } = await import('node:fs');
-  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
-  assert.ok(player.includes('frases por oír: toca Reproducir escena'), 'al entrar explica el avance bloqueado');
-  assert.ok(player.includes('toca Seguir escena, o Escuchar / Más lento en la que falta'), 'al pausar dice cuántas faltan y cómo seguir');
-  assert.ok(player.includes('Escena completa oída: ya puedes desarmarla'), 'al completar confirma');
+  const ej = readFileSync(new URL('../site/academy/ganar-mas-ejercicios.mjs', import.meta.url), 'utf8');
+  assert.ok(ej.includes('Toca el botón azul para escucharla primero.'), 'al entrar explica el avance bloqueado');
+  assert.ok(ej.includes("hint.setAttribute('role', 'status')"), 'la explicación del bloqueo se anuncia');
+  assert.ok(ej.includes('nextBtn.disabled = false'), 'al escuchar la frase se desbloquea el avance');
 });
 
 test('examen: el segundo fallo en la misma pregunta ayuda de verdad (ciclo 32 bucle curso)', async () => {
