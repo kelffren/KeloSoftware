@@ -398,3 +398,49 @@
 
 @keyframes kgmChestWiggle {
   0%, 82%, 100% { transform: rotate(0deg); }
+  86% { transform: rotate(-6deg) scale(1.04); }
+  90% { transform: rotate(6deg) scale(1.04); }
+  94% { transform: rotate(-3deg); }
+}
+
+@keyframes kgmChestPop {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }
+  20% { opacity: 1; transform: translate(-50%, -4px) scale(1.05); }
+  80% { opacity: 1; transform: translate(-50%, -14px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -22px) scale(0.95); }
+}
+
+@keyframes kgmNyShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
+}
+
+/* Ajuste compacto para móviles estrechos (375px) */
+@media (max-width: 400px) {
+  .kgm-ny-bldg-btn {
+    min-width: 76px;
+    min-height: 78px;
+    padding: 5px 6px 7px;
+  }
+  .kgm-ny-bldg-svg {
+    width: 58px;
+    height: 58px;
+  }
+  .kgm-ny-chest-btn {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kgm-ny-stop.is-current .kgm-ny-bldg-btn,
+  .kgm-ny-avatar-inner,
+  .kgm-ny-chest.is-ready .kgm-ny-chest-btn {
+    animation: none !important;
+  }
+  .kgm-ny-avatar {
+    transition: none !important;
+  }
+}
