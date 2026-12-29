@@ -15,6 +15,7 @@ import {renderReminderControl,scheduleLocalReminder} from './ganar-mas-recordato
 import {renderHomeRetentionStrip} from './ganar-mas-retencion.mjs?v=habito-1';
 import {renderExpress60s,renderPhraseBank} from './ganar-mas-habito.mjs?v=habito-3';
 import {renderNewYorkMap} from './ganar-mas-cine-w1.mjs?v=cine-w1-2';
+import {readMeta,openSignificadoOnboarding,renderMetaStrip,renderWeeklySimRow,openWeeklySimulator,renderEmergencyPocket} from './ganar-mas-significado.mjs?v=significado-1';
 export {leaveCourseAudio};
 
 
@@ -138,23 +139,16 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   const h1=el('h1');h1.innerHTML='Inglés para<br>la vida real';
   heroText.append(el('p',kicker,'gme-eyebrow'),h1,el('p',streak>0?streak+(streak===1?' día seguido':' días seguidos'):'Semana '+week+' · '+GME_WEEKS[week-1][0]));
   scheduleLocalReminder(storage);
-  const oficioBar=el('div',undefined,'gm-oficio-bar');
-  const paintOficio=()=>{
-    oficioBar.replaceChildren();
-    const chosen=oficioById(readOficio(storage));
-    if(chosen){
-      const txt=el('span',undefined,'gm-oficio-text');
-      txt.append(document.createTextNode('Tu inglés para: '),el('strong',chosen.short));
-      const chg=btn('Cambiar',()=>openOficioSheet(page,storage,paintOficio,{canClose:true}),'gm-oficio-change');
-      oficioBar.append(txt,chg);
-    }else{
-      const pick=btn('Personalizar para tu trabajo',()=>openOficioSheet(page,storage,paintOficio,{canClose:false}),'gm-oficio-change');
-      oficioBar.append(pick);
-    }
-  };
-  paintOficio();
-  heroText.append(oficioBar);
   hero.append(heroText);page.append(hero);
+  const planHome=readPlan(storage);
+  const doneCountHome=DAYS.filter(x=>planHome.days?.[x.n]?.done).length;
+  let refreshExtras=()=>{};
+  const openMetaEditor=({canClose=true}={})=>openSignificadoOnboarding(page,storage,()=>{
+    metaStrip._refresh?.();
+    refreshExtras();
+  },{canClose});
+  const metaStrip=renderMetaStrip({storage,doneCount:doneCountHome,onEdit:()=>openMetaEditor({canClose:true})});
+  page.append(metaStrip);
   page.append(renderHomeRetentionStrip(storage,readActivity(storage),{cur,onStartToday:()=>onOpenDay?.(day,resumeStep?'resume':'day')}));
   let refreshPhrase;
   const refreshHabits=[];
@@ -235,6 +229,22 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   }
   const mic=btn(undefined,()=>onOpenDay?.(day,'day'),'gme-mic');mic.setAttribute('aria-label',cur>30?'Hablar en voz alta: repasar tu conversación final del Día 30':'Hablar en voz alta: entrar a la lección de hoy'); /* ciclo 38: al terminar el curso el micrófono no muere, repasa el Día 30 hablando */mic.innerHTML=GME_SVG.mic;row.append(mic);
   ruta.append(rHead,row,lockNote);page.append(ruta);
+  const simSlot=el('div',undefined,'gms-slot');
+  const pocketSlot=el('div',undefined,'gms-slot');
+  const launchSim=(wk)=>openWeeklySimulator({
+    page,
+    week:wk,
+    storage,
+    onSpeak:(txt,rate)=>courseVoice(txt,{rate}),
+    onAwardXp:(bonus)=>{const pNow=readPlan(storage);pNow.xp=(pNow.xp||0)+bonus;writePlan(storage,pNow);},
+    onDone:()=>refreshExtras(),
+  });
+  refreshExtras=()=>{
+    simSlot.replaceChildren(renderWeeklySimRow({week,storage,onOpen:launchSim}));
+    pocketSlot.replaceChildren(renderEmergencyPocket({storage,onSpeak:(txt,rate)=>courseVoice(txt,{rate})}));
+  };
+  refreshExtras();
+  page.append(simSlot,pocketSlot);
   const planNow=readPlan(storage);const doneDayNums=DAYS.filter(x=>planNow.days?.[x.n]?.done).map(x=>x.n);
   const makeBank=profile=>renderPhraseBank({
     storage,
@@ -250,8 +260,8 @@ function gmeHome(page,{cur,due,onBack,onOpenDay,onShowMap,openMenu,storage,resum
   page.append(renderReminderControl(storage,{compact:true}));
   const onHome=()=>{sfx('tab');document.querySelector('#scroll')?.scrollTo(0,0)};
   page.append(gmeTabbar({map:false,onHome,onRoute:onShowMap,openMenu,due:due.length}));
-  if(!readOficio(storage)){
-    openOficioSheet(page,storage,paintOficio,{canClose:false});
+  if(!readMeta(storage)&&!readOficio(storage)){
+    openMetaEditor({canClose:false});
   }
   top.id='gme-top';
   return refreshPhrase;
@@ -397,7 +407,7 @@ function gmeZigzagSvg(count, progressIdx, unlocking){
   return svg;
 }
 
-function gmePathBoard({cur,plan30d,resumeStep,onOpenDay,unlockDay=0}){
+function gmePathBoard({cur,plan30d,resumeStep,onOpenDay,unlockDay=0,storage,onOpenSim}){
   const board=el('div',undefined,'gme-path-board');
   board.addEventListener('error',event=>{
     const img=event.target;
@@ -471,6 +481,9 @@ function gmePathBoard({cur,plan30d,resumeStep,onOpenDay,unlockDay=0}){
     }
     stage.append(list);
     body.append(stage);
+    if(storage&&onOpenSim){
+      body.append(renderWeeklySimRow({week,storage,compact:true,onOpen:wk=>onOpenSim(wk,paint)}));
+    }
     const vids=GME_WEEK_VIDEOS[week]||[];
     if(vids.length){
       const vidBox=el('details',undefined,'gme-week-videos');
@@ -512,7 +525,7 @@ function gmePathBoard({cur,plan30d,resumeStep,onOpenDay,unlockDay=0}){
   return board;
 }
 
-function gmeMap({cur,plan30d,resumeStep,due,onBack,onOpenDay,openMenu,unlockDay=0}){
+function gmeMap({cur,plan30d,resumeStep,due,onBack,onOpenDay,openMenu,unlockDay=0,storage}){
   const wrap=el('div',undefined,'gme-map');
   wrap.setAttribute('aria-label','Tu ruta de 30 conversaciones');
   const top=el('header',undefined,'gme-top');
@@ -532,7 +545,19 @@ function gmeMap({cur,plan30d,resumeStep,due,onBack,onOpenDay,openMenu,unlockDay=
   const today=btn(undefined,()=>onOpenDay?.(Math.min(cur,30),cur<=30&&resumeStep?'resume':'day'),'path-today');
   today.innerHTML=GME_SVG.play;
   today.append(el('span',cur>30?'Repasar la conversación final':(resumeStep?'Continuar':'Empezar')+' el día '+cur));
-  wrap.append(today,gmePathBoard({cur,plan30d,resumeStep,onOpenDay,unlockDay}));
+  if(storage){
+    const mapMeta=renderMetaStrip({storage,doneCount:goldDone,compact:true,onEdit:()=>openSignificadoOnboarding(wrap,storage,()=>mapMeta._refresh?.(),{canClose:true})});
+    wrap.append(mapMeta);
+  }
+  const onOpenSim=(wk,repaint)=>openWeeklySimulator({
+    page:wrap,
+    week:wk,
+    storage,
+    onSpeak:(txt,rate)=>courseVoice(txt,{rate}),
+    onAwardXp:(bonus)=>{const pNow=readPlan(storage);pNow.xp=(pNow.xp||0)+bonus;writePlan(storage,pNow);},
+    onDone:()=>repaint?.(),
+  });
+  wrap.append(today,gmePathBoard({cur,plan30d,resumeStep,onOpenDay,unlockDay,storage,onOpenSim}));
   const onRoute=()=>{sfx('tab');document.querySelector('#scroll')?.scrollTo(0,0)};
   wrap.append(gmeTabbar({map:true,onHome:onBack,onRoute,openMenu,due}));
   return wrap;
@@ -901,7 +926,7 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
   let mapEl=null;
   const hideMap=()=>{sfx('clickNav');mapEl?.remove();mapEl=null;[...page.children].forEach(c=>c.style.display='');document.querySelector('#scroll')?.scrollTo(0,0)};
   const showMap=()=>{if(mapEl)return;stopCourseVoice();sfx('tab');[...page.children].forEach(c=>c.style.display='none');
-    mapEl=gmeMap({cur,plan30d,resumeStep,due:due.length,onBack:hideMap,onOpenDay,openMenu,unlockDay});page.append(mapEl);
+    mapEl=gmeMap({cur,plan30d,resumeStep,due:due.length,onBack:hideMap,onOpenDay,openMenu,unlockDay,storage});page.append(mapEl);
     document.querySelector('#scroll')?.scrollTo(0,0)};
   function openMenu(type){
     const showMethod=()=>{if(mapEl)hideMap();scrollToId('gme-metodo',true)};
