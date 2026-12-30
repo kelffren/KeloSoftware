@@ -1516,3 +1516,15 @@ footer p{line-height:1.6}
    texto ni el schema. */
 .frase .pron{letter-spacing:.01em}
 
+
+/* Pasada de diseno 136 (2026-12-30): el
+   texto de cada burbuja del dialogo
+   (.dialogo .burbuja), la conversacion
+   que el lector sigue con el ojo, gana
+   tracking apenas abierto .005em para
+   que cada turno se lea sin apretar;
+   referencia: los dialogos aireados de
+   Busuu; solo CSS, sin tocar el texto
+   ni el schema. */
+.dialogo .burbuja{letter-spacing:.005em}
+
