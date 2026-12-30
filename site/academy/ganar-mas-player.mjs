@@ -207,7 +207,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   let vivoDispose = null;
   let proObserver = null; // PRO v2: observador de la barra de acción fija (se desconecta al salir)
   let onKeyDown = null;
-  const dispose = () => { disposed = true; stopCourseVoice(); timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { if (onKeyDown) document.removeEventListener('keydown', onKeyDown); } catch {} try { proObserver?.disconnect(); } catch {} try { vivoDispose?.(); } catch {} try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { kfPuppet?.destroy(); } catch {} try { scenePuppet?.destroy(); } catch {} try { activeSceneStage?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
+  const dispose = () => { try { kfWrap.__kfmOff?.(); } catch {} disposed = true; stopCourseVoice(); timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { if (onKeyDown) document.removeEventListener('keydown', onKeyDown); } catch {} try { proObserver?.disconnect(); } catch {} try { vivoDispose?.(); } catch {} try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { kfPuppet?.destroy(); } catch {} try { scenePuppet?.destroy(); } catch {} try { activeSceneStage?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
   const every = (fn, ms) => { const t = setInterval(fn, ms); timers.add(t); return t; };
 
   const root = el('div', undefined, 'gm30-player');
@@ -378,6 +378,34 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   if (kfPuppet) { kfWrap.replaceChildren(kfPuppet.el); }
   else { try { kfScene = createKelffrenScene(kfWrap, { base: '../assets/kelffren-escena/', initial: 'saluda' }); } catch { kfScene = null; }
   if (!kfScene) { const f = el('img', undefined, 'gm-kf-fallback'); f.src = KELFFREN.saludo; f.alt = 'Kelffren, tu mentor'; kfWrap.append(f); } }
+  /* Mascota 3D de Kelffren en la burbuja del mentor (escena, lección, «Salva tu puntuación» y resultados).
+   * El títere/foto anterior queda como respaldo si el módulo falla. */
+  let kfMascota = null;
+  import('./kelffren-mascota.mjs?v=mascota-2').then((m) => {
+    if (disposed || !kfWrap.isConnected) return;
+    const host = el('span', undefined, 'gm-kf-mascota');
+    const previo = [...kfWrap.childNodes];
+    host.append(...previo);
+    kfWrap.prepend(host);
+    kfWrap.classList.add('gm-kf--mascota3d');
+    kfMascota = m.ponerKelffren(host, { tamano: 'bust', estado: 'wave', eager: true, onFallback: () => kfWrap.classList.remove('gm-kf--mascota3d') });
+    if (!kfMascota) { kfWrap.classList.remove('gm-kf--mascota3d'); kfWrap.prepend(...previo); host.remove(); return; }
+    host.__kfm = kfMascota;
+    setTimeout(() => { try { if (kfMascota && kfMascota.getEstado() === 'wave') kfMascota.estado('idle'); } catch {} }, 2600);
+    const onVoice = (ev) => {
+      if (disposed || !kfMascota) return;
+      const d = ev?.detail || {};
+      const sp = String(d.speaker || '');
+      try {
+        if (d.playing && (sp === 'kelffren' || sp === '')) {
+          const audio = [...document.querySelectorAll('audio')].find(a => !a.paused && !a.ended);
+          kfMascota.hablar(audio || 20000);
+        } else if (!d.playing || (sp && sp !== 'kelffren')) kfMascota.pararHablar();
+      } catch {}
+    };
+    window.addEventListener('kelo:voice-state', onVoice);
+    kfWrap.__kfmOff = () => { window.removeEventListener('kelo:voice-state', onVoice); try { kfMascota?.destruir(); } catch {} };
+  }).catch(() => {});
   narrator = createNarrator({ storage, bubble: mentorBubble });
   const nControls = narratorControls(narrator, { btn, el });
   const audioStatus = el('div', undefined, 'gm-audio-status');
@@ -592,6 +620,14 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (state !== 'celebra' && now - lastReactAt < 2500) return;
     lastReactAt = now;
     try { kfScene?.set(state); } catch {}
+    try {
+      if (kfMascota && state !== 'saluda') {
+        kfMascota.pararHablar();
+        if (state === 'celebra') kfMascota.estado('thumbsup');
+        else if (state === 'piensa' || state === 'anima') kfMascota.clip('sad', { despues: 'sad' });
+        later(() => { try { if (kfMascota && kfMascota.getEstado() !== 'talk') kfMascota.estado('idle'); } catch {} }, 2400);
+      }
+    } catch {}
   }
   /* Reacción hablada breve con consejo rotativo: compañía viva, nunca loro. */
   let tipSeed = d.n;
@@ -3170,7 +3206,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const teaser = card.querySelector('.gm-nextscene');
     const nextButton = teaser?.nextElementSibling;
     for (const node of [...card.children]) {
-      if (node !== teaser && node !== nextButton && !node.matches('.gm30-kicker,.gm30-title,.gm30-xp-big,.gm-pro-summary,.gm-pro-week,.gm-pro-quest,.gm-pro-review,.gm-cert,.gm30-cliff,.gm-reminder,.gmr-close,.gmh-anchor,.gmh-close-spoken,.gmp-lightning')) recap.append(node);
+      if (node !== teaser && node !== nextButton && !node.matches('.gm30-kicker,.gm30-title,.gm30-xp-big,.gm-pro-summary,.gm-pro-week,.gm-pro-quest,.gm-pro-review,.gm-cert,.gm30-cliff,.gm-reminder,.gmr-close,.gmh-anchor,.gmh-close-spoken,.gmp-lightning,.kgm-fin-hero')) recap.append(node);
     }
     back.classList.add('gm-finish-back');
     card.append(back);

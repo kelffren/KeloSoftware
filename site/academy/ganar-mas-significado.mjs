@@ -338,18 +338,41 @@ export function openSignificadoOnboarding(page, storage, onSaved, { canClose = f
   const scrollEnd = () => { try { log.scrollTop = log.scrollHeight; } catch {} };
   const anim = (node, frames, opts) => { if (!rm && typeof node.animate === 'function') node.animate(frames, opts); };
 
+  // Mascota 3D de Kelffren en busto; la foto circular queda como respaldo si el módulo falla.
+  const mascotas = [];
+  let mascotaMod = null;
+  import('./kelffren-mascota.mjs?v=mascota-2').then((m) => {
+    mascotaMod = m;
+    mascotas.forEach((h) => { if (h.isConnected && !h.__kfm) m.ponerKelffren(h, { tamano: 'bust', estado: 'idle', eager: true }); });
+    if (hablaPendiente && hablaPendiente.host.isConnected) mascotaHabla(hablaPendiente.host, hablaPendiente.texto);
+  }).catch(() => {});
   function avatar() {
-    const img = el('img', undefined, 'gmc-av');
+    const host = el('span', undefined, 'gmc-av gmc-av-3d');
+    const img = el('img');
     img.src = './assets/ganar-mas-espacio/kelffren-avatar.webp';
     img.alt = '';
     img.width = 40; img.height = 40;
-    return img;
+    host.append(img);
+    mascotas.push(host);
+    if (mascotaMod) { try { mascotaMod.ponerKelffren(host, { tamano: 'bust', estado: 'idle', eager: true }); } catch {} }
+    return host;
+  }
+  let hablaPendiente = null;
+  function mascotaHabla(host, texto) {
+    const inst = host && host.__kfm;
+    if (!inst) { if (host) hablaPendiente = { host, texto }; return; }
+    hablaPendiente = null;
+    mascotas.forEach((h) => { if (h !== host && h.__kfm) { try { h.__kfm.pararHablar(); h.__kfm.estado('idle'); } catch {} } });
+    const len = typeof texto === 'string' ? texto.length : (texto?.textContent || '').length;
+    try { inst.hablar(Math.max(1400, Math.min(6000, len * 55))); } catch {}
   }
   function mentorRow(content, cls = '') {
     const row = el('div', undefined, 'gmc-row gmc-row-mentor ' + cls);
     const bubble = el('div', undefined, 'gmc-bubble gmc-bubble-mentor');
     if (typeof content === 'string') bubble.textContent = content; else bubble.append(content);
-    row.append(avatar(), bubble);
+    const av = avatar();
+    row.append(av, bubble);
+    row.__av = av;
     log.append(row);
     anim(row, [{ opacity: 0, transform: 'translateY(10px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1.25)' });
     scrollEnd();
@@ -377,7 +400,9 @@ export function openSignificadoOnboarding(page, storage, onSaved, { canClose = f
       row.remove();
       if (!alive) return null;
     }
-    return mentorRow(content, cls);
+    const bubble = mentorRow(content, cls);
+    if (bubble) mascotaHabla(bubble.parentElement?.__av, typeof content === 'string' ? content : bubble.textContent);
+    return bubble;
   }
 
   function chatPhrase(en, es) {
@@ -417,6 +442,7 @@ export function openSignificadoOnboarding(page, storage, onSaved, { canClose = f
   }
 
   function close() {
+    mascotas.forEach((h) => { try { h.__kfm?.destruir(); } catch {} });
     alive = false;
     timers.forEach(t => clearTimeout(t));
     timers.clear();

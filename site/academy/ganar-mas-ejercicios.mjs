@@ -122,7 +122,7 @@ export function createCharacterView(nombre, estado = 'neutral', fallbackSrc = DE
   paintFallback();
 
   const applyExternal = (fn, nextState) => {
-    if (!fn) return false;
+    if (!fn || wrap.classList.contains('gme-char--3d')) return false;
     try {
       const out = fn(nombre, nextState, { size, animated: !reducedMotion(), badge: true, ...extra });
       if (out instanceof Node) {
@@ -156,6 +156,63 @@ export function createCharacterView(nombre, estado = 'neutral', fallbackSrc = DE
       });
     }
   };
+
+  // Mascota 3D: solo cuando el personaje es Kelffren (mentor). Los demás siguen con su SVG.
+  if (normalizeCharacterName(nombre) === 'Kelffren') {
+    const mapa = { neutral: 'idle', feliz: 'thumbsup', celebra: 'happy', triste: 'sad', saluda: 'wave' };
+    import('./kelffren-mascota.mjs?v=mascota-2').then((m) => {
+      let fallo = false;
+      let intentos = 0;
+      const iniciar = () => {
+        if (!wrap.isConnected) {
+          // El personaje puede insertarse en el DOM un poco después de crear la vista.
+          if (++intentos < 20) setTimeout(iniciar, 100);
+          return;
+        }
+        const onFallback = () => {
+          fallo = true;
+          obs.disconnect();
+          wrap.classList.remove('gme-char--3d');
+          wrap.setState = (nextState) => {
+            wrap.dataset.state = nextState;
+            if (cachedFn) applyExternal(cachedFn, nextState);
+          };
+          if (cachedFn) applyExternal(cachedFn, wrap.dataset.state || estado);
+        };
+        const montar = () => {
+          const i = m.ponerKelffren(wrap, { tamano: 'bust', estado: mapa[wrap.dataset.state] || 'idle', etiqueta: altText || 'Kelffren, tu mentor', forzar: true, onFallback });
+          if (i) {
+            wrap.classList.add('gme-char--3d');
+            wrap.classList.remove('gme-char--svg');
+            obs.observe(wrap, { childList: true });
+          }
+          return i;
+        };
+        const obs = new MutationObserver(() => {
+          if (!wrap.isConnected) { obs.disconnect(); return; }
+          if (!fallo && !wrap.querySelector(':scope > .kfm')) {
+            obs.disconnect();
+            wrap.classList.remove('gme-char--3d');
+            montar();
+          }
+        });
+        const inst = montar();
+        if (!inst) return;
+        wrap.setState = (nextState) => {
+          wrap.dataset.state = nextState;
+          try {
+            const m2 = wrap.__kfm || inst;
+            if (nextState === 'triste') m2.clip('sad', { despues: 'sad' });
+            else if (nextState === 'celebra') m2.clip('celebrate', { despues: 'happy' });
+            else m2.estado(mapa[nextState] || 'idle');
+          } catch {}
+        };
+        const inicial = mapa[wrap.dataset.state];
+        if (inicial && inicial !== 'idle') inst.estado(inicial);
+      };
+      iniciar();
+    }).catch(() => {});
+  }
 
   return wrap;
 }
