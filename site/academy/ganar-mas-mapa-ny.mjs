@@ -10,6 +10,17 @@
 
 import { personaje } from './ganar-mas-personajes.mjs?v=personajes-1';
 
+/* Mascota 3D de Kelffren (kelffren-mascota.mjs). El SVG plano queda como respaldo si el módulo falla. */
+let mascotaPromise = null;
+function conMascota(host, opts, alMontar) {
+  if (!host) return;
+  mascotaPromise ||= import('./kelffren-mascota.mjs?v=mascota-1').catch(() => null);
+  mascotaPromise.then((m) => {
+    if (!m || !host.isConnected) return;
+    try { const inst = m.ponerKelffren(host, opts); if (inst && alMontar) alMontar(inst); } catch {}
+  });
+}
+
 const CHEST_STORAGE_KEY = 'kgm-chests-v1';
 
 export const BARRIOS_NY = Object.freeze({
@@ -315,6 +326,7 @@ export function renderUnitHeader({ unitHead, unit, unitDone }) {
   const mascot = document.createElement('div');
   mascot.className = 'kgm-ny-unit-mascot';
   mascot.innerHTML = personaje('kelffren', unitDone === unit.dias.length ? 'celebra' : 'saluda', { size: 70, decorative: true });
+  conMascota(mascot, { tamano: 'bust', estado: unitDone === unit.dias.length ? 'thumbsup' : 'wave', eager: true });
 
   const horizon = document.createElement('div');
   horizon.className = 'kgm-ny-unit-horizon';
@@ -529,6 +541,11 @@ export function renderNyNeighborhoodMap({
     const inner = document.createElement('div');
     inner.className = 'kgm-ny-avatar-inner';
     inner.innerHTML = personaje('kelffren', unlockDay > 0 ? 'celebra' : 'saluda', { size: 52, decorative: true, badge: false });
+    const avanza = unlockDay > 0 && !!prevCoord;
+    conMascota(inner, { tamano: 'bust', estado: 'idle', eager: true }, (inst) => {
+      // Saluda al llegar al edificio de Hoy (tras el avance) o al aparecer en el mapa.
+      setTimeout(() => { if (inner.isConnected) inst.clip('wave', { despues: 'idle' }); }, avanza ? 950 : 450);
+    });
     avatar.append(inner);
     stopsWrap.append(avatar);
 
