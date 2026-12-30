@@ -1528,3 +1528,16 @@ footer p{line-height:1.6}
    ni el schema. */
 .dialogo .burbuja{letter-spacing:.005em}
 
+
+/* Pasada de diseno 137 (2026-12-30): el
+   texto del CTA dentro de la lectura
+   (.cta-inline), la invitacion a la
+   clase en vivo que aparece tras la
+   respuesta directa, gana tracking
+   apenas abierto .005em para leerse
+   sin apretar en pantallas pequenas;
+   referencia: los bloques de aviso de
+   FluentU; solo CSS, sin tocar el
+   texto ni el schema. */
+.cta-inline{letter-spacing:.005em}
+
