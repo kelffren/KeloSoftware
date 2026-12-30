@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261230-0029-mudanza",
+  "agent": "muse",
+  "branch": "seo/mudanza-no-baja-tus-cosas",
+  "seq": 1,
+  "time": "2026-12-30T00:32:46.982054-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - la empresa de mudanza no quiere bajar tus cosas, enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
