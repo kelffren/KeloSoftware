@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261230-0929-light-duty",
+  "agent": "muse",
+  "branch": "seo/trabajo-ligero-light-duty",
+  "seq": 1,
+  "time": "2026-12-30T09:32:12.691401-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - trabajo ligero despues de lastimarte, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

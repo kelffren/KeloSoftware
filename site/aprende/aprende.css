@@ -1504,3 +1504,15 @@ footer p{line-height:1.6}
    tocar el texto ni el schema. */
 .eco-card p{letter-spacing:.005em}
 
+
+/* Pasada de diseno 135 (2026-12-30): la
+   pronunciacion escrita de cada tarjeta
+   de frase (.frase .pron), la muleta que
+   el lector lee en voz alta, gana tracking
+   apenas abierto .01em para separar sus
+   silabas sin agrandar la letra;
+   referencia: las guias de pronunciacion
+   de SpanishDict; solo CSS, sin tocar el
+   texto ni el schema. */
+.frase .pron{letter-spacing:.01em}
+
