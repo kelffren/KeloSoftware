@@ -1467,3 +1467,15 @@ footer p{line-height:1.6}
    CSS, sin tocar el texto ni el schema. */
 .cta-inline b{letter-spacing:.005em}
 
+
+/* Pasada de diseno 132 (2026-12-30): el
+   parrafo del bloque de error (.error p),
+   que explica el error que cuesta caro,
+   gana interlineado 1.65, en espejo de
+   las pasadas de lectura, para que ese
+   aviso se lea sin apretar en movil;
+   referencia: las cajas de aviso de
+   FluentU; solo CSS, sin tocar el texto
+   ni el schema. */
+.error p{line-height:1.65}
+
