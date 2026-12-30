@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261230-1829-factura-ambulancia",
+  "agent": "muse",
+  "branch": "seo/factura-ambulancia",
+  "seq": 1,
+  "time": "2026-12-30T18:33:18.550314-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - factura de ambulancia sorpresa, enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
