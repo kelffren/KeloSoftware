@@ -1,0 +1,23 @@
+{
+  "task": "kelo-seo-20261230-0929-light-duty",
+  "agent": "muse",
+  "branch": "seo/trabajo-ligero-light-duty",
+  "seq": 2,
+  "time": "2026-12-30T09:32:12.691401-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion trabajo ligero enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar ingles-para-trabajar-en-usa + diseno 135 (.frase .pron tracking .01em)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-necesitas-trabajo-ligero-despues-de-lastimarte/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/ingles-para-trabajar-en-usa/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d; pilares top 20 a 30d desde 27 dic"
+}
