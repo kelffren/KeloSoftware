@@ -351,7 +351,7 @@ export function openSignificadoOnboarding(page, storage, onSaved, { canClose = f
       mascotaMod.ponerKelffren(h, { tamano: heroe ? 'full' : 'bust', estado: heroe ? 'wave' : 'idle', eager: true, etiqueta: heroe ? 'Kelffren, tu mentor' : '' });
     } catch {}
   }
-  import('./kelffren-mascota.mjs?v=mascota-3').then((m) => {
+  import('./kelffren-mascota.mjs?v=mascota-4').then((m) => {
     if (!alive) return;
     mascotaMod = m;
     mascotas.forEach((h) => { if (h.isConnected && !h.__kfm) montarAvatar(h); });
@@ -421,12 +421,24 @@ export function openSignificadoOnboarding(page, storage, onSaved, { canClose = f
     if (heroRow) {
       const h = heroRow.__av;
       try {
+        const antes = h.getBoundingClientRect();
         h.__seguirCancel?.();
         h.__kfm?.destruir();
         delete h.__kfm;
         h.classList.remove('gmc-av--hero');
         heroRow.classList.remove('gmc-row--hero');
         montarAvatar(h);
+        if (!rm && typeof h.animate === 'function') {
+          const despues = h.getBoundingClientRect();
+          if (antes.height && despues.height) {
+            const dx = (antes.left + antes.width / 2) - (despues.left + despues.width / 2);
+            const dy = (antes.top + antes.height / 2) - (despues.top + despues.height / 2);
+            h.animate([
+              { transformOrigin: 'center center', transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + Math.min(antes.height / despues.height, 3) + ')', opacity: .4 },
+              { transformOrigin: 'center center', transform: 'none', opacity: 1 }
+            ], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+          }
+        }
       } catch {}
     }
     const row = el('div', undefined, 'gmc-row gmc-row-user');

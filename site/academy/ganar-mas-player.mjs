@@ -207,7 +207,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   let vivoDispose = null;
   let proObserver = null; // PRO v2: observador de la barra de acción fija (se desconecta al salir)
   let onKeyDown = null;
-  const dispose = () => { try { kfWrap.__kfmOff?.(); } catch {} disposed = true; stopCourseVoice(); timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { if (onKeyDown) document.removeEventListener('keydown', onKeyDown); } catch {} try { proObserver?.disconnect(); } catch {} try { vivoDispose?.(); } catch {} try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { kfPuppet?.destroy(); } catch {} try { scenePuppet?.destroy(); } catch {} try { activeSceneStage?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
+  const dispose = () => { try { root.__kfmBarObserver?.disconnect(); } catch {} try { kfWrap.__kfmOff?.(); } catch {} disposed = true; stopCourseVoice(); timers.forEach(clearTimeout); timers.forEach(clearInterval); stopMedia(); stopAmbience(); try { if (onKeyDown) document.removeEventListener('keydown', onKeyDown); } catch {} try { proObserver?.disconnect(); } catch {} try { vivoDispose?.(); } catch {} try { narrator?.destroy(); } catch {} try { kfScene?.destroy(); } catch {} try { kfPuppet?.destroy(); } catch {} try { scenePuppet?.destroy(); } catch {} try { activeSceneStage?.destroy(); } catch {} try { speechSynthesis?.cancel(); } catch {} };
   const every = (fn, ms) => { const t = setInterval(fn, ms); timers.add(t); return t; };
 
   const root = el('div', undefined, 'gm30-player');
@@ -381,7 +381,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* Mascota 3D de Kelffren en la burbuja del mentor (escena, lección, «Salva tu puntuación» y resultados).
    * El títere/foto anterior queda como respaldo si el módulo falla. */
   let kfMascota = null;
-  import('./kelffren-mascota.mjs?v=mascota-3').then((m) => {
+  import('./kelffren-mascota.mjs?v=mascota-4').then((m) => {
     if (disposed || !kfWrap.isConnected) return;
     const host = el('span', undefined, 'gm-kf-mascota');
     const previo = [...kfWrap.childNodes];
@@ -3211,6 +3211,21 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     back.classList.add('gm-finish-back');
     card.append(back);
     if (recap.childElementCount > 1) card.append(recap);
+
+    // Reservar al final del contenido la altura real de la barra inferior.
+    try {
+      root.__kfmBarObserver?.disconnect();
+      const medirBarra = () => {
+        if (disposed) return;
+        const alto = proBar.hidden ? 0 : Math.ceil(proBar.getBoundingClientRect().height);
+        root.style.setProperty('--kfm-bar-h', alto + 'px');
+      };
+      medirBarra();
+      if (typeof ResizeObserver !== 'undefined') {
+        root.__kfmBarObserver = new ResizeObserver(medirBarra);
+        root.__kfmBarObserver.observe(proBar);
+      }
+    } catch {}
   }
   const MILESTONE_TXT = { 7: 'Conversación de supervivencia completa.', 14: 'Hablar con tu jefe sin miedo.', 21: 'Contar tu historia completa.', 30: 'Conversación real de 10 minutos sin ayuda.' };
   function currentPlanDay() { for (let n = 1; n <= 30; n++) if (!plan.days[n]?.done) return n; return 30; }
