@@ -1454,3 +1454,16 @@ footer p{line-height:1.6}
    .frase .es ya existia en el CSS. */
 .leccion h3{letter-spacing:.005em}
 
+
+/* Pasada de diseno 131 (2026-12-29): el
+   arranque en negrita de cada llamada
+   dentro de la lectura (.cta-inline b),
+   que abre con la pregunta al lector,
+   gana tracking apenas abierto .005em,
+   en espejo de las pasadas de tarjetas,
+   para que esa primera frase se lea con
+   aire en movil; referencia: los
+   arranques de llamada de Busuu; solo
+   CSS, sin tocar el texto ni el schema. */
+.cta-inline b{letter-spacing:.005em}
+
