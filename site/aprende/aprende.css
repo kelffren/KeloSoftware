@@ -1491,3 +1491,16 @@ footer p{line-height:1.6}
    el texto ni el schema. */
 .relacionadas a{padding:16px 18px}
 
+
+/* Pasada de diseno 134 (2026-12-30): el
+   texto de cada tarjeta del ecosistema
+   (.eco-card p), que explica que gana el
+   lector en cada destino KELO, gana
+   tracking apenas abierto .005em, en
+   espejo de las pasadas de tarjetas,
+   para que esa explicacion se lea con
+   aire en movil; referencia: los textos
+   de tarjeta de FluentU; solo CSS, sin
+   tocar el texto ni el schema. */
+.eco-card p{letter-spacing:.005em}
+

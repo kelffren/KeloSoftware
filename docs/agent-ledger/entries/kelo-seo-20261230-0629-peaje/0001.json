@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261230-0629-peaje",
+  "agent": "muse",
+  "branch": "seo/factura-peaje-no-es-tuya",
+  "seq": 1,
+  "time": "2026-12-30T06:33:42.104090-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - factura de peaje que no es tuya, enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
