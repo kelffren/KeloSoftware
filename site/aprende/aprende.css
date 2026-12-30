@@ -1541,3 +1541,15 @@ footer p{line-height:1.6}
    texto ni el schema. */
 .cta-inline{letter-spacing:.005em}
 
+
+/* Pasada de diseno 138 (2026-12-30): la
+   etiqueta de quien habla en cada
+   burbuja del dialogo (.dialogo .quien)
+   gana tracking abierto .01em para que
+   el nombre del turno se distinga de un
+   vistazo antes de leer la frase;
+   referencia: las etiquetas de dialogo
+   de BBC Learning English; solo CSS,
+   sin tocar el texto ni el schema. */
+.dialogo .quien{letter-spacing:.01em}
+
