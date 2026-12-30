@@ -1,0 +1,23 @@
+{
+  "task": "kelo-seo-20261230-0329-vacaciones",
+  "agent": "muse",
+  "branch": "seo/vacaciones-acumuladas",
+  "seq": 2,
+  "time": "2026-12-30T03:35:04.216238-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion vacaciones acumuladas enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar ingles-para-trabajar-en-usa + diseno 133 (.relacionadas a padding 16px 18px)",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-no-te-pagan-tus-vacaciones-acumuladas/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/ingles-para-trabajar-en-usa/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d; pilares top 20 a 30d desde 27 dic"
+}
