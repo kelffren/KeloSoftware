@@ -1,0 +1,27 @@
+/* Kelffren 3D — mascota animada de «Inglés para Ganar Más» (kelffren-mascota.mjs). */
+.kfm{position:relative;display:inline-block;width:var(--kfm-w,64px);aspect-ratio:680/618;vertical-align:bottom;line-height:0;pointer-events:none;isolation:isolate}
+.kfm--full{aspect-ratio:680/980}
+.kfm-stage{position:absolute;inset:0;transform-origin:50% 100%}
+.kfm-img,.kfm-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;border:0;background:transparent;user-select:none;-webkit-user-drag:none}
+/* Los clips son de cuerpo entero: en busto se encuadran igual que el still de busto (recorte a la cintura). */
+.kfm--bust .kfm-stage{overflow:hidden}
+.kfm--bust .kfm-video{top:0;bottom:auto;left:50%;right:auto;width:auto;height:158.6%;aspect-ratio:360/480;object-fit:fill;transform:translateX(-50%);transform-origin:50% 0}
+.kfm-video{opacity:0;transition:opacity 150ms ease;z-index:2}
+.kfm-img{transition:opacity 150ms ease}
+.kfm-video.is-on{opacity:1}
+.kfm--mp4 .kfm-video{background:#F3EBDD;border-radius:18%}
+.kfm--clip .kfm-img{opacity:0}
+/* celebrate viene recortado arriba: el borde superior del clip se funde con el fondo */
+.kfm--celebrate .kfm-video{-webkit-mask-image:linear-gradient(to bottom,transparent 6.5%,rgba(0,0,0,.55) 9%,#000 12.5%);mask-image:linear-gradient(to bottom,transparent 6.5%,rgba(0,0,0,.55) 9%,#000 12.5%)}
+.kfm--breathe .kfm-stage{animation:kfm-breathe 3.2s ease-in-out infinite}
+@keyframes kfm-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.2%) scale(1.012)}}
+.kfm-img{transition:none}
+@media (prefers-reduced-motion:reduce){.kfm--breathe .kfm-stage{animation:none}.kfm-video{display:none}}
+
+/* Mapa de Nueva York: avatar que avanza y mascota de la cabecera de unidad */
+.kgm-ny-avatar-inner > .kfm{width:58px}
+.kgm-ny-unit-mascot > .kfm{width:66px}
+@media (max-width:400px){.kgm-ny-unit-mascot > .kfm{width:58px}.kgm-ny-avatar-inner > .kfm{width:52px}}
+/* Fin de día */
+.kgm-fin-mascot > .kfm{width:132px}
+@media (max-height:700px){.kgm-fin-mascot > .kfm{width:112px}}

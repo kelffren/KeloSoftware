@@ -191,6 +191,12 @@ export function renderFinDeDiaHero({ stars = 3, dayN = 1, isReview = false } = {
   const mascot = document.createElement('div');
   mascot.className = 'kgm-fin-mascot';
   mascot.innerHTML = personaje('kelffren', 'celebra', { size: 96, label: 'Kelffren celebrando tu logro' });
+  // Mascota 3D: celebra (clip) y luego pulgar arriba. SVG plano como respaldo si el módulo falla.
+  import('./kelffren-mascota.mjs?v=mascota-1').then((m) => {
+    if (!mascot.isConnected) return;
+    const inst = m.ponerKelffren(mascot, { tamano: 'full', estado: 'happy', etiqueta: 'Kelffren celebrando tu logro', eager: true });
+    if (inst) inst.clip('celebrate', { despues: 'thumbsup' });
+  }).catch(() => {});
 
   const starsRow = document.createElement('div');
   starsRow.className = 'kgm-fin-stars';
