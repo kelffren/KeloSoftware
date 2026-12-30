@@ -14,7 +14,7 @@ import { personaje } from './ganar-mas-personajes.mjs?v=personajes-1';
 let mascotaPromise = null;
 function conMascota(host, opts, alMontar) {
   if (!host) return;
-  mascotaPromise ||= import('./kelffren-mascota.mjs?v=mascota-1').catch(() => null);
+  mascotaPromise ||= import('./kelffren-mascota.mjs?v=mascota-3').catch(() => null);
   mascotaPromise.then((m) => {
     if (!m || !host.isConnected) return;
     try { const inst = m.ponerKelffren(host, opts); if (inst && alMontar) alMontar(inst); } catch {}
@@ -529,20 +529,18 @@ export function renderNyNeighborhoodMap({
     const avatar = document.createElement('div');
     avatar.className = 'kgm-ny-avatar';
     avatar.setAttribute('aria-hidden', 'true');
-    const sideOffset = (pt) => {
-      const besideChest = pt.d % 3 === 0;
-      if (pt.xPct < 50) return besideChest ? 64 : 70;
-      return besideChest ? 36 : 30;
-    };
+    // De pie junto al edificio, del lado interior del mapa.
+    const sideOffset = (pt) => 'calc(' + pt.xPct + '% ' + (pt.xPct < 50 ? '+' : '-') + ' 68px)';
     const startPt = (unlockDay > 0 && prevCoord) ? prevCoord : currentCoord;
-    avatar.style.left = sideOffset(startPt) + '%';
-    avatar.style.top = (startPt.y + 66) + 'px';
+    avatar.classList.add('kgm-ny-avatar--de-pie');
+    avatar.style.left = sideOffset(startPt);
+    avatar.style.top = (startPt.y + 112) + 'px';
 
     const inner = document.createElement('div');
     inner.className = 'kgm-ny-avatar-inner';
     inner.innerHTML = personaje('kelffren', unlockDay > 0 ? 'celebra' : 'saluda', { size: 52, decorative: true, badge: false });
     const avanza = unlockDay > 0 && !!prevCoord;
-    conMascota(inner, { tamano: 'bust', estado: 'idle', eager: true }, (inst) => {
+    conMascota(inner, { tamano: 'full', estado: 'idle', eager: true }, (inst) => {
       // Saluda al llegar al edificio de Hoy (tras el avance) o al aparecer en el mapa.
       setTimeout(() => { if (inner.isConnected) inst.clip('wave', { despues: 'idle' }); }, avanza ? 950 : 450);
     });
@@ -552,8 +550,8 @@ export function renderNyNeighborhoodMap({
     if (unlockDay > 0 && prevCoord) {
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          avatar.style.left = sideOffset(currentCoord) + '%';
-          avatar.style.top = (currentCoord.y + 66) + 'px';
+          avatar.style.left = sideOffset(currentCoord);
+          avatar.style.top = (currentCoord.y + 112) + 'px';
         });
       });
     }

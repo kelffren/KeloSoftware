@@ -73,3 +73,58 @@
  #content .gm30-player.gml-results .gm30-card > .kgm-fin-hero .kgm-fin-stars{min-height:0;transform-origin:center}
 }
 .gmc-av-3d > img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+/* mascota-3: mayor presencia de Kelffren */
+.gmc-av.gmc-av-3d:not(.gmc-av--hero){width:60px;height:56px;flex:0 0 60px}
+.gmc-av.gmc-av-3d:not(.gmc-av--hero):has(> .kfm){width:60px;height:56px}
+.gmc-av-3d:not(.gmc-av--hero) > .kfm{width:60px;height:auto}
+.gmc-row.gmc-row--hero{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;width:100%;flex:0 0 auto;padding:4px 0 8px;box-sizing:border-box;--kfm-hero-h:184px}
+.gmc-av.gmc-av-3d.gmc-av--hero,.gmc-av.gmc-av-3d.gmc-av--hero:has(> .kfm){display:flex;align-items:flex-end;justify-content:center;width:calc(var(--kfm-hero-h) * .694);height:var(--kfm-hero-h);flex:0 0 auto;background:transparent;border-radius:0;overflow:visible}
+.gmc-av--hero > .kfm{width:calc(var(--kfm-hero-h) * .694);height:var(--kfm-hero-h)}
+.gmc-row--hero > .gmc-bubble{width:auto;max-width:min(100%,440px);box-sizing:border-box;text-align:center;border-radius:20px;padding:12px 16px}
+@media (min-width:1024px){.gmc-row.gmc-row--hero{--kfm-hero-h:200px}}
+@media (max-height:700px){.gmc-row.gmc-row--hero{--kfm-hero-h:120px;gap:8px;padding-bottom:4px}}
+@media (max-width:767px) and (max-height:520px){.gmc-row.gmc-row--hero{--kfm-hero-h:96px;gap:4px;padding:0}}
+.gmc-chat:has(.gmc-dock input:focus) .gmc-log{scroll-padding-bottom:12px}
+
+#content .gme-char.gme-actor-char.gme-char--3d,
+.gme-char.gme-actor-char.gme-char--3d,
+.gme-char.gme-char--3d:not(.gme-cover-char){width:104px!important;min-width:104px!important;max-width:104px!important;height:96px!important;min-height:96px!important;flex:0 0 104px!important;box-sizing:border-box!important;margin:0!important;align-self:center}
+.gme-char--3d:not(.gme-cover-char) > .kfm{width:104px!important;max-width:100%;height:auto}
+.gme-actor-row:has(> .gme-char--3d){align-items:center;gap:10px}
+.gme-order-cue:has(.gme-char--3d){align-items:center;gap:10px;margin-bottom:12px}
+.gme-actor-row:has(> .gme-char--3d) > :not(.gme-char),.gme-order-cue > .gme-order-cue-copy{min-width:0}
+
+.gm-juego .kgm-ny-map .kgm-ny-avatar.kgm-ny-avatar--de-pie,
+.kgm-ny-avatar.kgm-ny-avatar--de-pie{transform:translate(-50%,-100%);width:54px;height:76px;filter:none;pointer-events:none}
+.kgm-ny-avatar--de-pie::before{content:"";position:absolute;left:50%;bottom:0;width:38px;height:10px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(24,39,48,.36) 0%,rgba(24,39,48,.22) 45%,rgba(24,39,48,0) 72%);z-index:0}
+.kgm-ny-avatar--de-pie > .kgm-ny-avatar-inner{position:relative;z-index:1;width:54px;height:72px;align-items:center;justify-content:flex-end;animation:none}
+.kgm-ny-avatar--de-pie .kgm-ny-avatar-inner > .kfm{width:50px;height:72px}
+.kgm-ny-avatar--de-pie .kgm-ny-avatar-inner > svg{width:50px;height:72px}
+
+/* Fin de día: controles de voz con nombre, centrados entre el mentor y la celebración */
+:is(#content .gm30-player.gml-results, .gm30-player.gml-results) .gm-narrator-controls{
+ display:flex!important;position:static!important;justify-content:center!important;align-items:center!important;
+ flex-wrap:wrap!important;gap:8px!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+ margin:12px 0 4px!important;padding:0!important;inset:auto!important;transform:none!important;background:transparent!important}
+:is(#content .gm30-player.gml-results, .gm30-player.gml-results) .gm-narrator-controls .gm-narrator-btn{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+ box-sizing:border-box!important;width:auto!important;min-width:112px!important;max-width:100%!important;
+ height:44px!important;min-height:44px!important;max-height:none!important;padding:0 16px!important;margin:0!important;
+ border:1px solid #cbd5e1!important;border-radius:999px!important;background:#fff!important;color:#102a4a!important;
+ font-size:14px!important;font-weight:700!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important;box-shadow:none!important}
+:is(#content .gm30-player.gml-results, .gm30-player.gml-results) .gm-narrator-controls .gm-narrator-toggle::after{content:"Silenciar";font-size:14px;font-weight:700;color:#102a4a}
+:is(#content .gm30-player.gml-results, .gm30-player.gml-results) .gm-narrator-controls .gm-narrator-toggle[aria-pressed="true"]::after{content:"Escuchar"}
+:is(#content .gm30-player.gml-results, .gm30-player.gml-results) .gm-narrator-controls .gm-narrator-repeat::after{content:"Repetir";font-size:14px;font-weight:700;color:#102a4a}
+:is(#content .gm30-player.gml-results, .gm30-player.gml-results) .gm-narrator-controls .gm-narrator-toggle::before{content:"🔊"!important}
+:is(#content .gm30-player.gml-results, .gm30-player.gml-results) .gm-narrator-controls .gm-narrator-toggle[aria-pressed="true"]::before{content:"🔇"!important}
+:is(#content .gm30-player.gml-results, .gm30-player.gml-results) .gm-narrator-controls .gm-narrator-btn:focus-visible{outline:3px solid #2563eb!important;outline-offset:2px}
+:is(#content .gm30-player.gml-results, .gm30-player.gml-results) .gm-narrator-controls .gm-narrator-btn{flex:0 0 auto!important;width:auto!important;min-width:112px!important;max-width:calc(50% - 4px)!important}
+@media (max-height:700px){
+ :is(#content .gm30-player.gml-results, .gm30-player.gml-results) .gm-narrator-controls{margin:8px 0 0!important}
+ :is(#content .gm30-player.gml-results, .gm30-player.gml-results) .gm30-card > .kgm-fin-hero{gap:6px;padding-top:4px;padding-bottom:4px;margin-bottom:8px}
+}
+@media (max-width:767px) and (max-height:520px){
+ .gmc-row.gmc-row--hero{flex-direction:row;align-items:center;justify-content:center;gap:12px;--kfm-hero-h:120px}
+ .gmc-row--hero > .gmc-bubble{text-align:left;flex:1 1 auto;min-width:0}
+}
