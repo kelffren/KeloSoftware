@@ -351,7 +351,7 @@ export function openSignificadoOnboarding(page, storage, onSaved, { canClose = f
       mascotaMod.ponerKelffren(h, { tamano: heroe ? 'full' : 'bust', estado: heroe ? 'wave' : 'idle', eager: true, etiqueta: heroe ? 'Kelffren, tu mentor' : '' });
     } catch {}
   }
-  import('./kelffren-mascota.mjs?v=mascota-4').then((m) => {
+  import('./kelffren-mascota.mjs?v=mascota-4b').then((m) => {
     if (!alive) return;
     mascotaMod = m;
     mascotas.forEach((h) => { if (h.isConnected && !h.__kfm) montarAvatar(h); });

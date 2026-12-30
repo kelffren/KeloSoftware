@@ -18,7 +18,7 @@ function asegurarCss() {
       if (document.querySelector('link[data-kfm-css]')) return resolve();
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = new URL('./kelffren-mascota.css?v=mascota-4', import.meta.url).href;
+      link.href = new URL('./kelffren-mascota.css?v=mascota-4b', import.meta.url).href;
       link.dataset.kfmCss = '1';
       link.onload = () => resolve();
       link.onerror = () => resolve();

@@ -182,3 +182,14 @@
 #content .gm30-player.gml-game.gml-results.gml-results > .gm30-body,
 .gm30-player.gml-results.gml-results > .gm30-body{
  padding-bottom:calc(var(--kfm-bar-h, calc(160px + env(safe-area-inset-bottom, 0px))) + 16px)!important}
+/* Pantallas medianas: separar la celebración de la barra inferior */
+@media (max-width:767px) and (min-height:701px) and (max-height:880px){
+ :is(#content .gm30-player.gml-results, .gm30-player.gml-results) .gm30-card > .kgm-fin-hero{
+   gap:6px!important;padding-top:4px!important;padding-bottom:4px!important}
+ :is(#content .gm30-player.gml-results, .gm30-player.gml-results) .kgm-fin-mascot{padding:0}
+ :is(#content .gm30-player.gml-results, .gm30-player.gml-results) .kgm-fin-mascot > .kfm{
+   height:clamp(120px,18svh,164px);width:auto;aspect-ratio:680/980}
+ :is(#content .gm30-player.gml-results, .gm30-player.gml-results) .kgm-fin-hero .kgm-fin-stars{min-height:0;gap:6px}
+ :is(#content .gm30-player.gml-results, .gm30-player.gml-results) .kgm-fin-hero .kgm-fin-star svg{width:44px;height:44px}
+ :is(#content .gm30-player.gml-results, .gm30-player.gml-results) .kgm-fin-hero .kgm-fin-star--2 svg{width:52px;height:52px}
+}
