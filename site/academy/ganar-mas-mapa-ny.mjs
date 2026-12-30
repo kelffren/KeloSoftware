@@ -14,7 +14,7 @@ import { personaje } from './ganar-mas-personajes.mjs?v=personajes-1';
 let mascotaPromise = null;
 function conMascota(host, opts, alMontar) {
   if (!host) return;
-  mascotaPromise ||= import('./kelffren-mascota.mjs?v=mascota-3').catch(() => null);
+  mascotaPromise ||= import('./kelffren-mascota.mjs?v=mascota-4').catch(() => null);
   mascotaPromise.then((m) => {
     if (!m || !host.isConnected) return;
     try { const inst = m.ponerKelffren(host, opts); if (inst && alMontar) alMontar(inst); } catch {}
