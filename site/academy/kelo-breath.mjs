@@ -40,6 +40,10 @@ function avisosBtn() {
 function lessonTarget() {
   const player = document.querySelector('.gm30-player');
   if (!visible(player)) return null;
+  if (player.classList.contains('gml-results')) {
+    const primary = player.querySelector('.gm-pro-bar:not([hidden]) > .gm-pro-cta');
+    return visible(primary) && /^Seguir ahora/i.test((primary.textContent || '').trim()) ? primary : null;
+  }
   const buttons = [...player.querySelectorAll('button')].filter(visible);
   const check = buttons.find(b => /^(Comprobar|Continuar)/i.test((b.textContent || '').trim()) && !b.disabled);
   if (check) return check;
@@ -60,6 +64,7 @@ export function pickBreathTarget() {
   if (yoOpen()) return avisosBtn();
   const lesson = lessonTarget();
   if (lesson) return lesson;
+  if (visible(document.querySelector('.gm30-player.gml-results'))) return null;
   const camino = document.querySelector('.gmj-panel--camino');
   if (camino && !camino.hidden) return pathTarget();
   return null;

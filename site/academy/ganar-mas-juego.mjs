@@ -1,8 +1,8 @@
 import { installTapHaptics, renderHapticsToggle } from './kelo-haptics.mjs';
 import { renderRelaxedToggle } from './ganar-mas-presion.mjs?v=presion-1';
-import { installBreath } from './kelo-breath.mjs';
-import { installGuide } from './kelo-guia.mjs';
-import { installIdleHint } from './kelo-idle.mjs?v=audio-1';
+import { installBreath } from './kelo-breath.mjs?v=mascota-5';
+import { installGuide } from './kelo-guia.mjs?v=mascota-5';
+import { installIdleHint } from './kelo-idle.mjs?v=mascota-5';
 import { installCelebrationDebug } from './kelo-celebrate.mjs';
 // Portada tipo juego (espíritu Duolingo + identidad KELO Academy) para «Inglés para Ganar Más».
 // Organiza el camino 3D sobre Nueva York por las 5 unidades reales, la portada del día y 4 pestañas.

@@ -1,6 +1,6 @@
 // kelo-guia — guía visual de la primera vez. Un toque fuera del objetivo la salta.
 // Pasos: camino → EMPEZAR → escuchar → elegir → Comprobar → Practicar → Yo.
-import { setGuideOpen } from './kelo-breath.mjs';
+import { setGuideOpen } from './kelo-breath.mjs?v=mascota-5';
 
 export const GUIDE_KEY = 'kelo-guia-ganar-mas-v1';
 const STEPS = [
