@@ -1,0 +1,23 @@
+{
+  "task": "kelo-seo-20261230-1829-factura-ambulancia",
+  "agent": "muse",
+  "branch": "seo/factura-ambulancia",
+  "seq": 2,
+  "time": "2026-12-30T18:33:18.550314-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion factura de ambulancia enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar ingles-para-latinos + diseno 138 (.dialogo .quien tracking .01em). Verificadas en vivo las paginas pendientes de las corridas 12:29 y 15:29 (PR #959 y #960, 200 y sitemap 243).",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-llega-una-factura-de-ambulancia/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/ingles-para-latinos/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap 244; medir indexacion 14d, posicion 30d; pilares top 20 a 30d desde 27 dic"
+}
