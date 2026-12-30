@@ -18,7 +18,7 @@ function asegurarCss() {
       if (document.querySelector('link[data-kfm-css]')) return resolve();
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = new URL('./kelffren-mascota.css?v=mascota-2', import.meta.url).href;
+      link.href = new URL('./kelffren-mascota.css?v=mascota-3', import.meta.url).href;
       link.dataset.kfmCss = '1';
       link.onload = () => resolve();
       link.onerror = () => resolve();
@@ -85,6 +85,7 @@ export function montarKelffren(host, opts = {}) {
   let video = null, clipToken = 0;
   let audioLimpieza = null;
   let visible = true;
+  let cancelarClip = null;
 
   const root = document.createElement('span');
   root.className = 'kfm kfm--' + tamano + (reducido ? '' : ' kfm--breathe');
@@ -219,6 +220,7 @@ export function montarKelffren(host, opts = {}) {
 
   function hablar(audioODuracion, opciones = {}) {
     if (destruido) return;
+    if (opciones.interrumpirClip && cancelarClip) { cancelarClip(); cancelarClip = null; }
     limpiarAudio();
     clearTimeout(hablaFin);
     let dur = 0;
@@ -296,11 +298,19 @@ export function montarKelffren(host, opts = {}) {
         terminar(ok);
       };
       const tope = setTimeout(() => cerrar(false), 9000);
+      cancelarClip = () => {
+        if (cerrado) return;
+        cerrado = true;
+        clearTimeout(tope);
+        if (token === clipToken) quitarVideo(true);
+        resolve(false);
+      };
       v.addEventListener('ended', () => cerrar(true));
       v.addEventListener('error', () => cerrar(false));
       stage.append(v);
       const arrancar = () => {
         if (token !== clipToken || destruido) return;
+        if (opciones.desde) { try { v.currentTime = opciones.desde; } catch {} }
         const p = v.play();
         const mostrar = () => { if (token === clipToken) requestAnimationFrame(() => { v.classList.add('is-on'); root.classList.add('kfm--clip'); }); };
         if (p && p.then) p.then(mostrar).catch(() => cerrar(false)); else mostrar();
@@ -325,6 +335,12 @@ export function montarKelffren(host, opts = {}) {
     hablar,
     pararHablar,
     clip,
+    detenerClip() {
+      if (destruido || !video) return api;
+      if (cancelarClip) { cancelarClip(); cancelarClip = null; }
+      pintarEstado();
+      return api;
+    },
     getEstado: () => estadoActual,
     destruir() { destruir(false); },
   };

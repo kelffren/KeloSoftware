@@ -160,7 +160,7 @@ export function createCharacterView(nombre, estado = 'neutral', fallbackSrc = DE
   // Mascota 3D: solo cuando el personaje es Kelffren (mentor). Los demás siguen con su SVG.
   if (normalizeCharacterName(nombre) === 'Kelffren') {
     const mapa = { neutral: 'idle', feliz: 'thumbsup', celebra: 'happy', triste: 'sad', saluda: 'wave' };
-    import('./kelffren-mascota.mjs?v=mascota-2').then((m) => {
+    import('./kelffren-mascota.mjs?v=mascota-3').then((m) => {
       let fallo = false;
       let intentos = 0;
       const iniciar = () => {

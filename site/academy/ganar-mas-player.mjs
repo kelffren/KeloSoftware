@@ -381,7 +381,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* Mascota 3D de Kelffren en la burbuja del mentor (escena, lección, «Salva tu puntuación» y resultados).
    * El títere/foto anterior queda como respaldo si el módulo falla. */
   let kfMascota = null;
-  import('./kelffren-mascota.mjs?v=mascota-2').then((m) => {
+  import('./kelffren-mascota.mjs?v=mascota-3').then((m) => {
     if (disposed || !kfWrap.isConnected) return;
     const host = el('span', undefined, 'gm-kf-mascota');
     const previo = [...kfWrap.childNodes];
