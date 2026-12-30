@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261229-2129-redondeo-horas",
+  "agent": "muse",
+  "branch": "seo/redondeo-horas",
+  "seq": 1,
+  "time": "2026-12-29T21:32:08.151361-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - te redondean las horas en el trabajo, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
