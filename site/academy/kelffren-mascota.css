@@ -12,7 +12,6 @@
 .kfm--mp4 .kfm-video{background:#F3EBDD;border-radius:18%}
 .kfm--clip .kfm-img{opacity:0}
 /* celebrate viene recortado arriba: el borde superior del clip se funde con el fondo */
-.kfm--celebrate .kfm-video{-webkit-mask-image:linear-gradient(to bottom,transparent 6.5%,rgba(0,0,0,.55) 9%,#000 12.5%);mask-image:linear-gradient(to bottom,transparent 6.5%,rgba(0,0,0,.55) 9%,#000 12.5%)}
 .kfm--breathe .kfm-stage{animation:kfm-breathe 3.2s ease-in-out infinite}
 @keyframes kfm-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.2%) scale(1.012)}}
 .kfm-img{transition:none}
@@ -25,3 +24,52 @@
 /* Fin de día */
 .kgm-fin-mascot > .kfm{width:132px}
 @media (max-height:700px){.kgm-fin-mascot > .kfm{width:112px}}
+/* Onboarding conversacional: busto 3D en lugar de la foto circular */
+.gmc-av.gmc-av-3d:has(> .kfm){width:50px;height:46px;border-radius:0;background:transparent;overflow:visible;display:inline-flex;align-items:flex-end;justify-content:center}
+.gmc-av-3d > .kfm{width:50px}
+/* Burbuja de Kelffren en escena, lección, «Salva tu puntuación» y resultados */
+.gm-kf.gm-kf--mascota3d{overflow:visible!important;background:transparent!important}
+.gm-kf.gm-kf--mascota3d::after{display:none!important}
+.gm-kf--mascota3d > .gm-kf-mascota{display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%}
+.gm-kf--mascota3d .gm-kf-lid{display:none!important}
+.gm-kf--mascota3d > .gm-kf-mascota > .kfm{width:100%;max-width:72px}
+.gm-kf--mascota3d .kfm-img,.gm-kf--mascota3d .kfm-video{object-position:50% 100%}
+/* Ejercicios: Kelffren 3D */
+.gme-char.gme-char--3d{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important}
+.gme-char--3d > .kfm{width:100%;height:auto}
+/* Burbuja del mentor: busto legible, con columna propia para no encimarse al texto */
+.gm-mentor-band:has(> .gm-kf--mascota3d .kfm){--kfm-mentor-w:80px;--kfm-mentor-h:73px}
+@media (min-width:768px){.gm-mentor-band:has(> .gm-kf--mascota3d .kfm){--kfm-mentor-w:96px;--kfm-mentor-h:88px}}
+#content .gm30-player:not(.gml-save-score):not(.gml-results) .gm-mentor-band:has(> .gm-kf--mascota3d .kfm){
+ grid-template-columns:var(--kfm-mentor-w) minmax(0,1fr)!important;column-gap:12px!important}
+#content .gm30-player .gm-mentor-band > .gm-kf.gm-kf--mascota3d:has(.kfm),
+.gm30-player .gm-mentor-band > .gm-kf.gm-kf--mascota3d:has(.kfm){
+ box-sizing:border-box!important;width:var(--kfm-mentor-w,80px)!important;min-width:var(--kfm-mentor-w,80px)!important;max-width:var(--kfm-mentor-w,80px)!important;
+ height:var(--kfm-mentor-h,73px)!important;min-height:var(--kfm-mentor-h,73px)!important;max-height:var(--kfm-mentor-h,73px)!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:visible!important;
+ display:flex!important;align-items:flex-end!important;justify-content:center!important;flex:none!important;animation:none}
+#content .gm30-player .gm-kf.gm-kf--mascota3d > .gm-kf-mascota:has(> .kfm),
+.gm30-player .gm-kf.gm-kf--mascota3d > .gm-kf-mascota:has(> .kfm){display:flex!important;align-items:flex-end!important;justify-content:center!important;width:100%!important;height:100%!important;overflow:visible!important}
+#content .gm30-player .gm-kf.gm-kf--mascota3d > .gm-kf-mascota > .kfm,
+.gm30-player .gm-kf.gm-kf--mascota3d > .gm-kf-mascota > .kfm{display:block!important;width:var(--kfm-mentor-w,80px)!important;height:auto!important;max-width:none!important;border-radius:0!important}
+#content .gm30-player .gm-kf.gm-kf--mascota3d .kfm .kfm-stage,
+.gm30-player .gm-kf.gm-kf--mascota3d .kfm .kfm-stage{display:block!important;max-width:none!important}
+#content .gm30-player .gm-kf.gm-kf--mascota3d .kfm .kfm-img,
+.gm30-player .gm-kf.gm-kf--mascota3d .kfm .kfm-img{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:50% 100%!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#content .gm30-player .gm-kf.gm-kf--mascota3d .kfm .kfm-video,
+.gm30-player .gm-kf.gm-kf--mascota3d .kfm .kfm-video{display:block!important;max-width:none!important;max-height:none!important}
+#content .gm30-player .gm-kf.gm-kf--mascota3d:has(.kfm) > :not(.gm-kf-mascota),
+.gm30-player .gm-kf.gm-kf--mascota3d:has(.kfm) > :not(.gm-kf-mascota){display:none!important}
+#content .gm30-player .gm-kf.gm-kf--mascota3d:has(.kfm)::before,
+.gm30-player .gm-kf.gm-kf--mascota3d:has(.kfm)::before{display:none!important}
+@media (prefers-reduced-motion:reduce){
+ #content .gm30-player .gm-kf.gm-kf--mascota3d .kfm .kfm-video,
+ .gm30-player .gm-kf.gm-kf--mascota3d .kfm .kfm-video{display:none!important}}
+/* Fin de día: la celebración queda visible dentro del resultado */
+#content .gm30-player.gml-results .gm30-card > .kgm-fin-hero,
+.gm30-player.gml-results .gm30-card > .kgm-fin-hero{order:-1;width:100%;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:12px 8px;margin:0 0 12px;overflow:visible}
+.kgm-fin-mascot{display:flex;align-items:flex-end;justify-content:center;max-width:100%;overflow:visible;padding-top:4px}
+@media (max-height:700px){
+ #content .gm30-player.gml-results .gm30-card > .kgm-fin-hero .kgm-fin-stars{min-height:0;transform-origin:center}
+}
+.gmc-av-3d > img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}

@@ -18,7 +18,7 @@ function asegurarCss() {
       if (document.querySelector('link[data-kfm-css]')) return resolve();
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = new URL('./kelffren-mascota.css?v=mascota-1', import.meta.url).href;
+      link.href = new URL('./kelffren-mascota.css?v=mascota-2', import.meta.url).href;
       link.dataset.kfmCss = '1';
       link.onload = () => resolve();
       link.onerror = () => resolve();
@@ -112,6 +112,7 @@ export function montarKelffren(host, opts = {}) {
   img.addEventListener('error', () => {
     if (listo || destruido) return;
     destruir(true);
+    try { opts.onFallback?.(); } catch {}
   });
   img.addEventListener('load', () => { listo = true; });
 
@@ -282,7 +283,7 @@ export function montarKelffren(host, opts = {}) {
       v.preload = 'auto';
       v.setAttribute('aria-hidden', 'true');
       v.disablePictureInPicture = true;
-      v.src = BASE + 'clips/kelffren-' + nombre + '.' + fmt;
+      v.src = BASE + 'clips/kelffren-' + nombre + '.' + fmt + ((nombre === 'celebrate' || nombre === 'wave') ? '?v=mascota-2' : '');
       video = v;
       if (fmt === 'mp4') root.classList.add('kfm--mp4');
       if (nombre === 'celebrate') root.classList.add('kfm--celebrate');
