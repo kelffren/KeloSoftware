@@ -58,3 +58,25 @@ html.kelo-breath-on .kc-breathe{animation:none}
 .kelo-idle-arrow[data-dir="right"]::before{border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:16px solid #d4a017;border-right:0;width:0}
 .kelo-idle-arrow[data-dir="left"]::before{border-top:11px solid transparent;border-bottom:11px solid transparent;border-right:16px solid #d4a017;border-left:0;width:0}
 .kelo-idle-arrow[data-dir="right"], .kelo-idle-arrow[data-dir="left"]{animation:none}
+
+/* Fin de día: halo exterior separado del CTA principal, sin flecha ni cambios de tamaño. */
+#content .gm30-player.gml-results .gm-pro-bar > .gm-pro-cta.kelo-idle-hint,
+#content .gm30-player.gml-results .gm-pro-bar > .gm-pro-cta.kelo-breathing{
+ animation:kelo-idle-fin 1.8s ease-in-out infinite!important;
+ transform:none!important;outline:2px solid #d4a017;outline-offset:3px}
+@keyframes kelo-idle-fin{
+ 0%,100%{outline-color:rgba(212,160,23,.45)}
+ 50%{outline-color:rgba(212,160,23,1)}}
+#content .gm30-player.gml-results .kelo-breathing:not(.gm-pro-cta){
+ animation:none!important;transform:none!important;outline:none!important}
+#content .gm30-player.gml-results .gm-pro-bar > .gm-pro-cta.kelo-idle-hint:focus-visible,
+#content .gm30-player.gml-results .gm-pro-bar > .gm-pro-cta.kelo-breathing:focus-visible{
+ animation:none!important;outline:3px solid #2563eb;outline-offset:3px}
+#content .gm30-player.gml-results .gm-pro-bar > .gm-pro-cta.kelo-idle-hint:active,
+#content .gm30-player.gml-results .gm-pro-bar > .gm-pro-cta.kelo-breathing:active{
+ animation:none!important;outline:none}
+@media (prefers-reduced-motion:reduce){
+ #content .gm30-player.gml-results .gm-pro-bar > .gm-pro-cta.kelo-idle-hint,
+ #content .gm30-player.gml-results .gm-pro-bar > .gm-pro-cta.kelo-breathing{
+  animation:none!important;transform:none!important;outline:2px solid #d4a017;outline-offset:3px}
+}

@@ -24,31 +24,51 @@ function overlaps(a, b) {
   return a.left < b.right + 4 && a.right > b.left - 4 && a.top < b.bottom + 4 && a.bottom > b.top - 4;
 }
 
+function isEnd(player) {
+  return !!player && player.classList.contains('gml-results');
+}
+
 function placeArrow(t) {
   if (!arrow) return;
+  if (isEnd(t.closest('.gm30-player'))) { arrow.hidden = true; return; }
   const r = t.getBoundingClientRect();
-  const w = 28, h = 24;
+  const w = 28, h = 28, gap = 10;
   const cx = r.left + r.width / 2 - w / 2;
-  const cy = r.top + r.height / 2 - 12;
+  const cy = r.top + r.height / 2 - h / 2;
   const candidates = [
-    { left: cx, top: r.top - h - 4, dir: 'down' },
-    { left: cx, top: r.bottom + 4, dir: 'up' },
-    { left: r.left - w - 4, top: cy, dir: 'right' },
-    { left: r.right + 4, top: cy, dir: 'left' },
+    { left: cx, top: r.top - h - gap, dir: 'down' },
+    { left: cx, top: r.bottom + gap + 4, dir: 'up' },
+    { left: r.left - w - gap, top: cy, dir: 'right' },
+    { left: r.right + gap, top: cy, dir: 'left' },
   ];
-  const blocks = [];
-  const sel = '.gm-stage-subs, .gm-stage, .gm30-head, .gm-pro-caption, button, h1, h2, h3, p, strong, summary, figcaption';
-  for (const n of document.querySelectorAll('.gm30-player :is(' + sel + '), .gm-stage-subs')) {
-    if (n === t || n.contains(t) || t.contains(n)) continue;
+  // Incluir siempre el propio botón: ajustar la flecha al borde no debe montarla encima.
+  const blocks = [r];
+  const sel = '.gm-stage-subs, .gm-stage, .gm30-head, .gm-pro-caption, h1, h2, h3, p, strong, summary, figcaption';
+  const controls = 'button, a[href], [role="button"], [role="tab"], input, select, textarea, summary, #keloConn';
+  const nodes = new Set([
+    ...document.querySelectorAll('.gm30-player :is(' + sel + '), .gm-stage-subs'),
+    ...document.querySelectorAll(controls),
+  ]);
+  for (const n of nodes) {
+    if (n === t) continue;
+    const control = n.matches(controls);
+    if (!control && (n.contains(t) || t.contains(n))) continue;
     const b = n.getBoundingClientRect();
     if (b.width < 2 || b.height < 2 || b.bottom <= 0 || b.top >= innerHeight) continue;
+    const cs = getComputedStyle(n);
+    if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     blocks.push(b);
   }
+  const bar = document.querySelector('.gm30-player .gm-pro-bar:not([hidden])');
   for (const c of candidates) {
     const left = Math.min(Math.max(8, c.left), innerWidth - w - 8);
-    const box = { left, right: left + w, top: c.top - 4, bottom: c.top + h + 6 };
+    const box = { left, right: left + w, top: c.top - 8, bottom: c.top + h };
     if (box.top < 4 || box.bottom > innerHeight - 4) continue;
     if (blocks.some(b => overlaps(box, b))) continue;
+    if (bar) {
+      const br = bar.getBoundingClientRect();
+      if (!bar.contains(t) && overlaps(box, br)) continue;
+    }
     arrow.style.left = left + 'px';
     arrow.style.top = c.top + 'px';
     arrow.dataset.dir = c.dir;
@@ -74,6 +94,10 @@ function inView(b) {
 function target() {
   const player = document.querySelector('.gm30-player');
   if (!player) return null;
+  if (isEnd(player)) {
+    const primary = player.querySelector('.gm-pro-bar:not([hidden]) > .gm-pro-cta');
+    return primary && !primary.disabled && !primary.hidden && inView(primary) && /^Seguir ahora/i.test((primary.textContent || '').trim()) ? primary : null;
+  }
   const opt = [...player.querySelectorAll('.gm-turn-choices button, button[class*="opt"], button[class*="choice"]')].find(b => !b.disabled && inView(b));
   if (opt) return opt;
   const buttons = [...player.querySelectorAll('button')].filter(b => !b.disabled && inView(b));
@@ -114,7 +138,8 @@ export function installIdleHint() {
   for (const ev of ['pointerdown', 'keydown', 'touchstart']) document.addEventListener(ev, arm, { capture: true, passive: true });
   const sync = () => {
     try {
-      if (!document.querySelector('.gm30-player')) return;
+      const player = document.querySelector('.gm30-player');
+      if (!player) { if (hintEl || arrow) clearHint(); return; }
       if (audioActive()) {
         lastAudio = Date.now();
         if (hintEl || arrow) { clearHint(); clearTimeout(timer); timer = 0; }
@@ -123,7 +148,8 @@ export function installIdleHint() {
       if (lastAudio && !hintEl && !timer) timer = setTimeout(show, IDLE);
       else if (lastAudio && !hintEl && Date.now() - lastAudio >= IDLE) { lastAudio = 0; }
       if (hintEl) {
-        if (!hintEl.isConnected || !inView(hintEl)) { clearHint(); if (!timer) timer = setTimeout(show, IDLE); }
+        const wrongEnd = isEnd(player) && target() !== hintEl;
+        if (!hintEl.isConnected || !inView(hintEl) || wrongEnd) { clearHint(); if (!timer) timer = setTimeout(show, IDLE); }
         else placeArrow(hintEl);
       }
     } catch {}
