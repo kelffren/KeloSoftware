@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261230-0329-vacaciones",
+  "agent": "muse",
+  "branch": "seo/vacaciones-acumuladas",
+  "seq": 1,
+  "time": "2026-12-30T03:35:04.216238-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - no te pagan tus vacaciones acumuladas, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

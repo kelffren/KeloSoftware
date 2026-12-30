@@ -1479,3 +1479,15 @@ footer p{line-height:1.6}
    ni el schema. */
 .error p{line-height:1.65}
 
+
+/* Pasada de diseno 133 (2026-12-30): las
+   tarjetas de lecciones relacionadas
+   (.relacionadas a) ganan aire interior
+   (padding 16px 18px, antes 14px 16px)
+   para que el titulo de la siguiente
+   leccion se toque y se lea comodo en
+   movil; referencia: las tarjetas de
+   enlace de Babbel; solo CSS, sin tocar
+   el texto ni el schema. */
+.relacionadas a{padding:16px 18px}
+
