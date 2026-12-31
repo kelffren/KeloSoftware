@@ -1,0 +1,26 @@
+{
+  "task": "kelo-seo-20261231-0629-cancelar-internet",
+  "agent": "muse",
+  "branch": "seo/cancelar-internet-cargo",
+  "seq": 2,
+  "time": "2026-12-31T06:32:41.170155-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion cargo por cancelar internet enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar ingles-para-latinos + diseno 142 (.dialogo .quien line-height 1.5).",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-cobran-por-cancelar-tu-internet-antes-de-tiempo/index.html",
+    "site/aprende/index.html",
+    "site/aprende/blog/index.html",
+    "site/sitemap.xml",
+    "site/llms.txt",
+    "site/aprende/feed.xml",
+    "site/aprende/ingles-para-latinos/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger/css"
+  ]
+}
