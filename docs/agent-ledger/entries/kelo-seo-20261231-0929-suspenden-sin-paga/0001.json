@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261231-0929-suspenden-sin-paga",
+  "agent": "muse",
+  "branch": "seo/suspenden-sin-paga",
+  "seq": 1,
+  "time": "2026-12-31T09:33:08.187829-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - te suspenden del trabajo sin paga, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
