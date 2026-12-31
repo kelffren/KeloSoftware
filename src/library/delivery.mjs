@@ -62,6 +62,10 @@ export const BOOKS = [
    file:'libro-03-el-secreto-del-ingles-rapido-telefono.pdf', size:'3.2 MB',
    cover:'https://kelffren.github.io/KeloSoftware/academy/biblioteca/portada-escucha.webp',
    tagline:'Entiende a los estadounidenses a velocidad real.'},
+  {slug:'ingles-para-conseguir-trabajo', title:'Inglés para Conseguir Trabajo', keyword:'TRABAJO', pages:64,
+   file:'libro-04-ingles-para-conseguir-trabajo-telefono.pdf', size:'3.0 MB',
+   cover:'https://kelffren.github.io/KeloSoftware/academy/biblioteca/portada-trabajo.webp',
+   tagline:'Las frases exactas para buscar empleo, pasar la entrevista y quedarte con el trabajo.'},
 ];
 const bySlug = slug => BOOKS.find(b => b.slug === slug) || null;
 /** URL directa del PDF ligero (destino final del rastreador de descarga). */
