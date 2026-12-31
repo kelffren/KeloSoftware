@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261230-2129-evaluacion-anual-injusta",
+  "agent": "muse",
+  "branch": "seo/evaluacion-anual-injusta",
+  "seq": 1,
+  "time": "2026-12-30T21:32:37.692669-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - evaluacion anual injusta, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
