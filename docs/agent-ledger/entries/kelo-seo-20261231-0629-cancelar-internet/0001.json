@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261231-0629-cancelar-internet",
+  "agent": "muse",
+  "branch": "seo/cancelar-internet-cargo",
+  "seq": 1,
+  "time": "2026-12-31T06:32:41.170155-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - cargo por cancelar internet antes de tiempo, enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
