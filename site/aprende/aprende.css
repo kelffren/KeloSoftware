@@ -1576,3 +1576,16 @@ footer p{line-height:1.6}
    sin tocar el texto ni el schema. */
 .toc li{letter-spacing:.005em}
 
+
+
+/* Pasada de diseno 141 (2026-12-31): los
+   elementos de la lista de lecciones
+   relacionadas (.relacionadas li) ganan
+   tracking apenas abierto .005em para
+   que los enlaces de seguir aprendiendo
+   se lean con aire en movil; referencia:
+   las listas de lectura siguiente de
+   BBC Learning English; solo CSS, sin
+   tocar el texto ni el schema. */
+.relacionadas li{letter-spacing:.005em}
+

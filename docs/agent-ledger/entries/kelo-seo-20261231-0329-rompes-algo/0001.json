@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261231-0329-rompes-algo",
+  "agent": "muse",
+  "branch": "seo/rompes-algo-trabajo",
+  "seq": 1,
+  "time": "2026-12-31T03:33:01.892923-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - rompes algo en el trabajo, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
