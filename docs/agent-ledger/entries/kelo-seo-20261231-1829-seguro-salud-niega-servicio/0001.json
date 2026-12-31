@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261231-1829-seguro-salud-niega-servicio",
+  "agent": "muse",
+  "branch": "seo/seguro-salud-niega-servicio",
+  "seq": 1,
+  "time": "2026-12-31T18:33:58.574854-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - seguro de salud niega un servicio, enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
