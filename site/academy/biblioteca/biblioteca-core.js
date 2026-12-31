@@ -41,6 +41,13 @@
       benefit: 'Entiende a los estadounidenses cuando hablan, no solo cuando lees.',
       pages: 45, file: 'libro-03-el-secreto-del-ingles-rapido-telefono.pdf', keyword: 'ESCUCHA', recommended: false,
       stats: [['50', 'expresiones'], ['14', 'días de oído'], ['45', 'páginas']]
+    },
+    {
+      id: 'trabajo', slug: 'ingles-para-conseguir-trabajo', num: 'Libro 04',
+      title: 'Inglés para conseguir trabajo', img: 'portada-trabajo.webp',
+      benefit: 'Las 592 frases exactas de la entrevista y del primer día, nivel A2: consigue el trabajo y no lo pierdas en la primera semana.',
+      pages: 64, file: 'libro-04-ingles-para-conseguir-trabajo-telefono.pdf', keyword: 'TRABAJO', recommended: false,
+      stats: [['592', 'frases'], ['12', 'oficios'], ['64', 'páginas']]
     }
   ];
 
