@@ -1620,3 +1620,15 @@ footer p{line-height:1.6}
    solo CSS, sin tocar texto ni schema. */
 .lecciones li{letter-spacing:.005em}
 
+
+/* Pasada de diseno 145 (2026-12-31): el
+   texto breve de cada tarjeta del
+   ecosistema (.eco-card span) gana
+   tracking apenas abierto .005em para
+   que el beneficio de cada destino se
+   lea con aire en movil; referencia:
+   las tarjetas de servicios de BBC
+   Learning English; solo CSS, sin
+   tocar texto ni schema. */
+.eco-card span{letter-spacing:.005em}
+
