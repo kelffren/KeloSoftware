@@ -1608,3 +1608,15 @@ footer p{line-height:1.6}
    solo CSS, sin tocar texto ni schema. */
 .respuesta p{letter-spacing:.005em}
 
+
+/* Pasada de diseno 144 (2026-12-31): los
+   elementos de la lista de lecciones
+   relacionadas (.lecciones li) ganan
+   tracking apenas abierto .005em para
+   que los titulos largos de seguir
+   aprendiendo se lean con aire en movil;
+   referencia: las listas de lectura
+   siguiente de BBC Learning English;
+   solo CSS, sin tocar texto ni schema. */
+.lecciones li{letter-spacing:.005em}
+
