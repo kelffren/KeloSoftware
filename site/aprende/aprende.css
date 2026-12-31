@@ -1589,3 +1589,11 @@ footer p{line-height:1.6}
    tocar el texto ni el schema. */
 .relacionadas li{letter-spacing:.005em}
 
+/* Pasada de diseno 142 (2026-12-31): el
+   nombre de quien habla en el dialogo
+   (.dialogo .quien) gana interlineado
+   comodo 1.5 para que las burbujas se
+   lean con aire en movil; referencia:
+   los dialogos de BBC Learning English;
+   solo CSS, sin tocar texto ni schema. */
+.dialogo .quien{line-height:1.5}
