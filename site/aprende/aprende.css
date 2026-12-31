@@ -1597,3 +1597,14 @@ footer p{line-height:1.6}
    los dialogos de BBC Learning English;
    solo CSS, sin tocar texto ni schema. */
 .dialogo .quien{line-height:1.5}
+
+/* Pasada de diseno 143 (2026-12-31): el
+   parrafo de la respuesta directa
+   (.respuesta p) gana tracking apenas
+   abierto .005em para que la respuesta
+   que citan Google y las IA se lea con
+   aire en movil; referencia: los bloques
+   de respuesta de BBC Learning English;
+   solo CSS, sin tocar texto ni schema. */
+.respuesta p{letter-spacing:.005em}
+
