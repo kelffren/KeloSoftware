@@ -1632,3 +1632,13 @@ footer p{line-height:1.6}
    tocar texto ni schema. */
 .eco-card span{letter-spacing:.005em}
 
+
+/* Pasada de diseno 146 (2026-12-31): las
+   migas de pan (.migas) ganan tracking
+   apenas abierto .005em para que la ruta
+   de la leccion se lea de un vistazo en
+   movil; referencia: las migas de BBC
+   Learning English; solo CSS, sin tocar
+   texto ni schema. */
+.migas{letter-spacing:.005em}
+
