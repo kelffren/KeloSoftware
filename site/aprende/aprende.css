@@ -1565,3 +1565,14 @@ footer p{line-height:1.6}
    sin tocar el texto ni el schema. */
 .respuesta strong{letter-spacing:.005em}
 
+
+/* Pasada de diseno 140 (2026-12-31): los
+   elementos del indice de la leccion
+   (.toc li) ganan tracking apenas
+   abierto .005em para que la lista de
+   contenidos se lea con aire en movil;
+   referencia: los indices de leccion
+   de BBC Learning English; solo CSS,
+   sin tocar el texto ni el schema. */
+.toc li{letter-spacing:.005em}
+

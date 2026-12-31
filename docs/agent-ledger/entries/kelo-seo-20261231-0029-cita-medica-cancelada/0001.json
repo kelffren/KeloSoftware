@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261231-0029-cita-medica-cancelada",
+  "agent": "muse",
+  "branch": "seo/cita-medica-cancelada-cargo",
+  "seq": 1,
+  "time": "2026-12-31T00:33:18.762919-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - cargo por cita medica cancelada a tiempo, enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
