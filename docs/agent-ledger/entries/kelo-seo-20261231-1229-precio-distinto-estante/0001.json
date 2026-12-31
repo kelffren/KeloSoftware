@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261231-1229-precio-distinto-estante",
+  "agent": "muse",
+  "branch": "seo/precio-distinto-estante",
+  "seq": 1,
+  "time": "2026-12-31T12:33:03.662769-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina resolver a tu favor - precio distinto al del estante, enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
