@@ -1553,3 +1553,15 @@ footer p{line-height:1.6}
    sin tocar el texto ni el schema. */
 .dialogo .quien{letter-spacing:.01em}
 
+
+/* Pasada de diseno 139 (2026-12-30): el
+   arranque en negrita de la respuesta
+   directa (.respuesta strong), la frase
+   que la IA y el lector leen primero,
+   gana tracking apenas abierto .005em
+   para que se lea con aire en movil;
+   referencia: las respuestas destacadas
+   de BBC Learning English; solo CSS,
+   sin tocar el texto ni el schema. */
+.respuesta strong{letter-spacing:.005em}
+
