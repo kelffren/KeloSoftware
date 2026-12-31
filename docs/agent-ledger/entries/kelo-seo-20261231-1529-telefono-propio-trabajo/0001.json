@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261231-1529-telefono-propio-trabajo",
+  "agent": "muse",
+  "branch": "seo/telefono-propio-trabajo",
+  "seq": 1,
+  "time": "2026-12-31T15:33:47.194133-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral - usar tu propio telefono para el trabajo, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

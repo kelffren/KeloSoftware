@@ -1,0 +1,23 @@
+{
+  "task": "kelo-seo-20261231-1529-telefono-propio-trabajo",
+  "agent": "muse",
+  "branch": "seo/telefono-propio-trabajo",
+  "seq": 2,
+  "time": "2026-12-31T15:33:47.194133-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion telefono propio para el trabajo enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar ingles-para-trabajar-en-usa + diseno 145 (.eco-card span tracking .005em).",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-piden-usar-tu-propio-telefono-para-el-trabajo/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/ingles-para-trabajar-en-usa/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap 251; medir indexacion 14d, posicion 30d; pilares top 20 a 30d desde 27 dic"
+}
