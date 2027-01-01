@@ -1,0 +1,23 @@
+{
+  "task": "kelo-seo-20270101-1529-calor-extremo",
+  "agent": "muse",
+  "branch": "seo/calor-extremo-trabajo",
+  "seq": 2,
+  "time": "2027-01-01T15:33:37.829973-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion calor extremo enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar ingles-para-trabajar-en-usa + diseno 153 (details.faq summary letter-spacing .005em).",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-hacen-trabajar-con-calor-extremo-sin-agua-ni-descansos/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/ingles-para-trabajar-en-usa/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d; pilares top 20 a 30d desde 27 dic"
+}
