@@ -260,7 +260,8 @@ function instalar() {
     const wrapped = function (fromEl, n, target) {
       try {
         const deCofre = !!(fromEl && fromEl.closest && fromEl.closest('.kgm-ny-chest, .gm-secret-chest, [class*="chest"], [class*="cofre"]'));
-        kgmSfx(deCofre ? 'cofre' : 'moneda');
+        // ganar-mas-efectos.mjs ya suena 'coin' dentro de kgmFlyCoins; aquí solo el cofre.
+        if (deCofre) kgmSfx('cofre');
       } catch {}
       return orig.apply(this, arguments);
     };

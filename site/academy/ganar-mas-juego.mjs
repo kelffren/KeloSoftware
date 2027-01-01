@@ -1,3 +1,4 @@
+import './kelo-iconos.mjs?v=iconos-1';
 import { installTapHaptics, renderHapticsToggle } from './kelo-haptics.mjs';
 import { renderSonidoToggles } from './kelo-sfx.mjs?v=sonido-1';
 import { renderRelaxedToggle } from './ganar-mas-presion.mjs?v=presion-1';

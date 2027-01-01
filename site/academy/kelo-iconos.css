@@ -1,0 +1,22 @@
+/* KELO iconos + una línea por elemento de interfaz (curso «Inglés para Ganar Más»). */
+.ki{display:inline-flex;align-items:center;justify-content:center}
+
+/* Una línea: chips, etiquetas, botones pequeños y subtítulos de interfaz. No toca frases didácticas. */
+.gm-juego :is(.gmj-stat, .gm30-chip, .gm-kind, .gmj-sync-copy span, .gms-meta-strip small),
+.gm-course :is(.gm30-chip, .gm-kind),
+:is(.gml-blur-hint, .gm-livebar-label, .gm-amb-chip, .gm-story-milestone, .gme-cover-place, .gme-step-label, .gm-flash-title){
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:100%;
+}
+/* Subtítulos de interfaz de «Practicar», «En vivo» y «Yo»: una sola línea con puntos suspensivos */
+.gmj-sync-copy span,
+.gm-juego .gms-sim-row-sub,
+
+.gml-hub .gml-status{
+  display:block;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
