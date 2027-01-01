@@ -1707,3 +1707,15 @@ footer p{line-height:1.6}
    ni schema. */
 .eco-card{padding:17px 18px}
 
+
+/* Pasada de diseno 153 (2027-01-01): la
+   pregunta de cada bloque de preguntas
+   frecuentes (details.faq summary) gana
+   un toque de aire entre letras (.005em)
+   para leerse como titulo propio al
+   abrir la leccion en movil; referencia:
+   los acordeones de preguntas de BBC
+   Learning English; solo CSS, sin tocar
+   texto ni schema. */
+details.faq summary{letter-spacing:.005em}
+
