@@ -1,0 +1,23 @@
+{
+  "task": "kelo-seo-20270101-0929-derrame",
+  "agent": "muse",
+  "branch": "seo/derrame-sin-equipo",
+  "seq": 2,
+  "time": "2027-01-01T09:34:00.489555-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion derrame sin equipo enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar ingles-para-trabajar-en-usa + diseno 151 (.kicker line-height 1.5).",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-piden-limpiar-un-derrame-sin-equipo-de-proteccion/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/ingles-para-trabajar-en-usa/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d; pilares top 20 a 30d desde 27 dic"
+}
