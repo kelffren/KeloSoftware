@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20270101-0929-derrame",
+  "agent": "muse",
+  "branch": "seo/derrame-sin-equipo",
+  "seq": 1,
+  "time": "2027-01-01T09:34:00.489555-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina LABORAL de seguridad - limpiar un derrame sin equipo de proteccion (OSHA PPE/HazCom), enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
