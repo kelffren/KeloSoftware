@@ -1,0 +1,23 @@
+{
+  "task": "kelo-seo-20270101-0629-tarjeta-regalo",
+  "agent": "muse",
+  "branch": "seo/tarjeta-regalo-vencida",
+  "seq": 2,
+  "time": "2027-01-01T06:32:55.505734-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion tarjeta de regalo vencida enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar ingles-para-latinos + diseno 150 (.cta-inline line-height 1.6).",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-dicen-que-tu-tarjeta-de-regalo-ya-vencio/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/ingles-para-latinos/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d; pilares top 20 a 30d desde 27 dic"
+}

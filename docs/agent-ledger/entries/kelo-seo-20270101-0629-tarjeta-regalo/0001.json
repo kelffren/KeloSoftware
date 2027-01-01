@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20270101-0629-tarjeta-regalo",
+  "agent": "muse",
+  "branch": "seo/tarjeta-regalo-vencida",
+  "seq": 1,
+  "time": "2027-01-01T06:32:55.505734-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina RESOLVER A TU FAVOR - tarjeta de regalo vencida (regla federal 5 anos), enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
