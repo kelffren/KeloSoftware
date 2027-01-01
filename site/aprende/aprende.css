@@ -1685,3 +1685,14 @@ footer p{line-height:1.6}
    solo CSS, sin tocar texto ni schema. */
 .cta-inline{line-height:1.6}
 
+
+/* Pasada de diseno 151 (2027-01-01): la
+   etiqueta de categoria de la leccion
+   (.kicker) sube su interlineado a 1.5
+   para respirar igual que el resto de
+   la cabecera en movil; referencia: las
+   etiquetas de seccion de BBC Learning
+   English; solo CSS, sin tocar texto
+   ni schema. */
+.kicker{line-height:1.5}
+
