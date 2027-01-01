@@ -32,6 +32,7 @@ import { installGanarMasVivo } from './ganar-mas-vivo.mjs?v=vivo-1';
 import { hapticFromLegacy } from './kelo-haptics.mjs';
 import { celebrateAcademy } from './kelo-celebrate.mjs';
 import { renderFinDeDiaHero } from './ganar-mas-efectos.mjs?v=efectos-1';
+import './kelo-sfx.mjs?v=sonido-1';
 import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-4';
 import { readOficio, oficioExtraForDay, oficioById } from './ganar-mas-oficios.mjs';
 import { getDia, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=dialogos-1';
@@ -750,16 +751,30 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
    * y con mute visible persistente. Nunca compite con las voces de la escena. */
   let amb = null, soundOn = true;
   try { soundOn = storage.getItem('kelo-ganar-mas-cine-sound') !== 'off'; } catch {}
-  function paintMute() { muteBtn.textContent = '♪'; muteBtn.classList.toggle('is-off', !soundOn); muteBtn.setAttribute('aria-pressed', String(soundOn)); muteBtn.title = soundOn ? 'Silenciar ambiente y efectos' : 'Activar ambiente y efectos';
-    soundBtn.classList.toggle('is-off', !soundOn); soundBtn.setAttribute('aria-pressed', String(soundOn)); }
+  // ♪ controla la música suave del barrio (kelo-sfx.mjs). Los efectos tienen su propio
+  // interruptor en «Yo». Si el módulo de música no cargó, ♪ sigue con ambiente y efectos.
+  const musicaLista = () => typeof window !== 'undefined' && window.kgmMusica;
+  function musicaOn() { try { return musicaLista() ? !!window.kgmMusica.estado().musica : soundOn; } catch { return soundOn; } }
+  function paintMute() { const on = musicaOn(); muteBtn.textContent = '♪'; muteBtn.classList.toggle('is-off', !on); muteBtn.setAttribute('aria-pressed', String(on)); muteBtn.title = on ? 'Silenciar música' : 'Activar música';
+    soundBtn.classList.toggle('is-off', !on); soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.setAttribute('aria-label', on ? 'Silenciar música del barrio' : 'Activar música del barrio'); }
   function toggleSound() {
+    if (musicaLista()) {
+      const next = !musicaOn();
+      window.kgmMusica[next ? 'activar' : 'desactivar']();
+      if (next) startAmbience(); else stopAmbience();
+      paintMute();
+      return;
+    }
     soundOn = !soundOn; setEffects(soundOn); paintMute();
     try { storage.setItem('kelo-ganar-mas-cine-sound', soundOn ? 'on' : 'off'); } catch {}
     if (soundOn) startAmbience(); else stopAmbience();
   }
+  window.addEventListener?.('kgm:sonido', paintMute);
   paintMute();
   function startAmbience() {
-    if (!soundOn || amb || disposed) return;
+    // El ambiente de la escena acompaña a la música del barrio: suena solo si la música está activa.
+    if (!(musicaLista() ? musicaOn() : soundOn) || amb || disposed) return;
     try {
       const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return;
       const ctx = new AC(); ctx.resume?.();

@@ -85,7 +85,9 @@ function consumeUnlockDay(storage,plan){
     if(!raw)return 0;
     storage.removeItem('kelo-ganar-mas-unlock-v1');
     const n=Number(raw);
-    return Number.isInteger(n)&&n>=1&&n<=30&&plan?.days?.[n]?.done?n:0;
+    const ok=Number.isInteger(n)&&n>=1&&n<=30&&plan?.days?.[n]?.done;
+    if(ok){try{window.kgmSfx?.('desbloquear')}catch{}}
+    return ok?n:0;
   }catch{return 0}
 }
 function openOficioSheet(page,storage,onPicked,{canClose=false}={}){

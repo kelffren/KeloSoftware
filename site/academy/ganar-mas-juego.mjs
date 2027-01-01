@@ -1,4 +1,5 @@
 import { installTapHaptics, renderHapticsToggle } from './kelo-haptics.mjs';
+import { renderSonidoToggles } from './kelo-sfx.mjs?v=sonido-1';
 import { renderRelaxedToggle } from './ganar-mas-presion.mjs?v=presion-1';
 import { installBreath } from './kelo-breath.mjs?v=mascota-5';
 import { installGuide } from './kelo-guia.mjs?v=mascota-5';
@@ -470,6 +471,7 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   }, 'gmj-sync-go');
   syncBox.append(syncCopy, syncBtn);
   pYo.append(syncBox);
+  try { pYo.append(renderSonidoToggles()); } catch {}
   try { pYo.append(renderHapticsToggle(storage)); } catch {}
   try { pYo.append(renderRelaxedToggle(storage)); } catch {}
 
