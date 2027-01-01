@@ -241,7 +241,7 @@ export function openShopModal({ storage, page }) {
           paint();
         });
       } else {
-        actBtn.textContent = item.price + ' 🪙';
+        actBtn.innerHTML = item.price + ' ' + coinIconSvg(16);
         actBtn.disabled = !canAfford;
         actBtn.addEventListener('click', () => {
           pendingItem = item;
