@@ -180,3 +180,258 @@
     animation: none !important;
   }
 }
+
+
+/* ——— LOGROS CON MEDALLAS SVG (ESCENA ABIERTA EN «YO») ——— */
+.kgm-yo-gamif {
+  width: 100%;
+  margin: 14px 0 18px;
+}
+.kgm-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.kgm-sec-h {
+  margin: 0;
+  font: 900 18px/1.2 var(--j-font, system-ui, sans-serif);
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kgm-medals-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+@media (min-width: 640px) {
+  .kgm-medals-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px 14px;
+  }
+}
+.kgm-medal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 4px 2px;
+  background: transparent;
+  border: 0;
+}
+.kgm-medal-svg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 180ms ease;
+}
+.kgm-medal.is-unlocked .kgm-medal-svg {
+  filter: drop-shadow(0 4px 8px rgba(245, 158, 11, 0.35));
+}
+.kgm-medal.is-locked .kgm-medal-svg {
+  opacity: 0.55;
+}
+.kgm-medal-name {
+  display: block;
+  max-width: 100%;
+  font: 800 12px/1.2 var(--j-font, system-ui, sans-serif);
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kgm-medal.is-locked .kgm-medal-name {
+  color: #64748b;
+}
+.kgm-medal-bar {
+  width: 72%;
+  height: 5px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+.kgm-medal-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #16a34a;
+}
+.kgm-medal-meta {
+  font: 800 11px/1 var(--j-font, system-ui, sans-serif);
+  color: #64748b;
+  white-space: nowrap;
+}
+.kgm-medal-meta.is-done {
+  color: #15803d;
+}
+
+/* ——— TOAST DE LOGRO DESBLOQUEADO ——— */
+.kgm-ach-toast {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 18px 10px 12px;
+  border-radius: 999px;
+  background: #102a4a;
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+  animation: kgm-toast-in 320ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+.kgm-ach-toast-icon svg { width: 40px; height: 40px; display: block; }
+.kgm-ach-toast-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.kgm-ach-toast-copy strong {
+  font: 900 12px/1.1 var(--j-font, system-ui, sans-serif);
+  color: #fde047;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.kgm-ach-toast-copy span {
+  font: 800 15px/1.2 var(--j-font, system-ui, sans-serif);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@keyframes kgm-toast-in {
+  from { opacity: 0; transform: translate(-50%, -20px) scale(0.92); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* ——— BOTONES 3D COMPARTIDOS DE GAMIFICACIÓN ——— */
+.kgm-btn3d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 15px;
+  font: 900 15px/1 var(--j-font, system-ui, sans-serif);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 85ms ease, box-shadow 85ms ease;
+}
+.kgm-btn3d:active:not(:disabled) { transform: translateY(3px); }
+.kgm-btn3d:disabled { opacity: 0.55; cursor: not-allowed; }
+.kgm-btn3d--sm { min-height: 44px; padding: 8px 14px; font-size: 13px; border-radius: 13px; }
+.kgm-btn3d--green { background: #16a34a; color: #fff; box-shadow: 0 5px 0 #15803d; }
+.kgm-btn3d--green:active:not(:disabled) { box-shadow: 0 2px 0 #15803d; }
+.kgm-btn3d--navy { background: #102a4a; color: #fff; box-shadow: 0 5px 0 #071527; }
+.kgm-btn3d--navy:active:not(:disabled) { box-shadow: 0 2px 0 #071527; }
+.kgm-btn3d--gold { background: #f59e0b; color: #0f172a; box-shadow: 0 5px 0 #b45309; }
+.kgm-btn3d--gold:active:not(:disabled) { box-shadow: 0 2px 0 #b45309; }
+
+/* ——— DIPLOMA POR UNIDAD A PANTALLA COMPLETA ——— */
+.kgm-diploma-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: max(14px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #fffdf7 0%, #f3ebdd 100%);
+  overflow-y: auto;
+}
+.kgm-diploma-top {
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.kgm-diploma-top strong {
+  font: 900 18px/1.2 var(--j-font, system-ui, sans-serif);
+  color: #102a4a;
+}
+.kgm-diploma-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(16, 42, 74, 0.08);
+  color: #102a4a;
+  font: 900 18px/1 var(--j-font, system-ui, sans-serif);
+  cursor: pointer;
+}
+.kgm-diploma-units {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.kgm-dip-u-btn {
+  min-width: 46px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 13px;
+  background: #e2e8f0;
+  color: #334155;
+  font: 900 14px/1 var(--j-font, system-ui, sans-serif);
+  box-shadow: 0 4px 0 #cbd5e1;
+  cursor: pointer;
+}
+.kgm-dip-u-btn.is-on {
+  background: #102a4a;
+  color: #fde047;
+  box-shadow: 0 4px 0 #071527;
+}
+.kgm-diploma-preview {
+  width: 100%;
+  max-width: 680px;
+}
+.kgm-diploma-preview svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  box-shadow: 0 14px 32px rgba(16, 42, 74, 0.16);
+}
+.kgm-diploma-name-row {
+  width: 100%;
+  max-width: 460px;
+}
+.kgm-diploma-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 2px solid #cbd5e1;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #0f172a;
+  font: 700 16px/1.2 var(--j-font, system-ui, sans-serif);
+  box-sizing: border-box;
+}
+.kgm-diploma-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
+}
+.kgm-diploma-actions .kgm-btn3d { flex: 1 1 170px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kgm-ach-toast { animation: none !important; }
+}
