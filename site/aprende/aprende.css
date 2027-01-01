@@ -1719,3 +1719,14 @@ footer p{line-height:1.6}
    texto ni schema. */
 details.faq summary{letter-spacing:.005em}
 
+
+/* Pasada de diseno 154 (2027-01-01): la
+   lista «Sigue aprendiendo» (.relacionadas)
+   gana un poco mas de aire entre tarjetas
+   (gap 12px) para que cada leccion
+   relacionada se lea como destino propio
+   en movil; referencia: las tarjetas de
+   lecciones relacionadas de Preply; solo
+   CSS, sin tocar texto ni schema. */
+.relacionadas{gap:12px}
+
