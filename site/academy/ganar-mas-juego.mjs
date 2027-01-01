@@ -14,6 +14,7 @@ import { renderDayCoverScene } from './ganar-mas-ejercicios.mjs?v=ejercicios-8';
 import { renderUnitHeader, renderNyNeighborhoodMap } from './ganar-mas-mapa-ny.mjs?v=mapa-3';
 import './ganar-mas-efectos.mjs?v=gamif-1';
 import { getCoins, awardCoins, renderStreakFlameSvg, streakFlameTier, coinIconSvg, checkAndShowLevelUp, syncHudCounters } from './ganar-mas-gamif.mjs?v=gamif-1';
+import { renderYoGamifSection, checkAchievements } from './ganar-mas-logros.mjs?v=gamif-2';
 import { readOficio, oficioById } from './ganar-mas-oficios.mjs';
 import { sfx, stopCourseVoice, courseVoice } from './ganar-mas-audio.mjs?v=habito-1';
 import { computeStreakStatus, readDailyMeta } from './ganar-mas-retencion.mjs?v=habito-1';
@@ -486,6 +487,17 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   syncBox.append(syncCopy, syncBtn);
   pYo.append(syncBox);
   try { pYo.append(renderSonidoToggles()); } catch {}
+  try {
+    pYo.append(renderYoGamifSection({
+      storage,
+      onOpenLondonCert: () => {
+        switchTab('envivo', true);
+        const tabs = pEnVivo.querySelectorAll('.gml-tab');
+        const certTab = [...tabs].find(b => /Certificado/i.test(b.textContent || ''));
+        certTab?.click();
+      },
+    }));
+  } catch {}
   try { pYo.append(renderHapticsToggle(storage)); } catch {}
   try { pYo.append(renderRelaxedToggle(storage)); } catch {}
 
@@ -609,4 +621,5 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   if (unlockDay > 0) spawnConfetti(page);
   syncHudCounters(storage);
   try { checkAndShowLevelUp(storage, xpTotal); } catch {}
+  try { checkAchievements(storage); } catch {}
 }
