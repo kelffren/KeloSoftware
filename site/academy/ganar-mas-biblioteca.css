@@ -305,3 +305,15 @@ html body:has(.gmb-offer-root) #keloConn { display: none !important; }
   .gm-juego .gmj-panel--biblioteca .gmb-book h4 { padding-top: 10px; min-height: 44px; }
   .gmb-book-info { margin-top: auto; }
 }
+
+/* La escena se funde con el fondo por los cuatro lados. */
+.gm-juego .gmj-panel--biblioteca .gmb-scene {
+  background: radial-gradient(ellipse at center, rgba(220,235,216,.65) 0%, rgba(220,235,216,.35) 45%, rgba(220,235,216,0) 72%);
+}
+@media (min-width: 700px) {
+  .gm-juego .gmj-panel--biblioteca .gmb-scene { min-height: 140px; padding-top: 8px; padding-bottom: 8px; }
+  .gmb-mascot { height: 128px; }
+  .gm-juego .gmb-mascot > .kfm { width: 128px; }
+  .gm-juego .gmb-home { gap: 16px; }
+  .gm-juego .gmb-cover img { height: 148px; }
+}
