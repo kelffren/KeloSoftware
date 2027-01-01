@@ -34,7 +34,7 @@ function coinSvg() {
 
 function findXpTarget(targetEl) {
   if (targetEl && targetEl.getBoundingClientRect) return targetEl;
-  return document.querySelector('.gmj-stat--xp, .gm30-xp, [data-xp-counter], .gmj-stats');
+  return document.querySelector('.gmj-stat--coins, .gmj-stat--xp, .gm30-xp, [data-xp-counter], .gmj-stats');
 }
 
 /**
@@ -71,6 +71,7 @@ export function flyCoins(fromEl, n = 6, targetEl = null) {
   const endY = dstRect.top + dstRect.height * 0.5 - 14;
 
   softHaptic(14);
+  try { if (typeof window !== 'undefined') window.kgmSfx?.('coin'); } catch {}
 
   for (let i = 0; i < count; i++) {
     const coin = document.createElement('span');

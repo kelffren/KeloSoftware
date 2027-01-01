@@ -12,7 +12,8 @@ import { DAYS, readActivity } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { UNIDADES, getDia, getUnidad, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=dialogos-1';
 import { renderDayCoverScene } from './ganar-mas-ejercicios.mjs?v=ejercicios-8';
 import { renderUnitHeader, renderNyNeighborhoodMap } from './ganar-mas-mapa-ny.mjs?v=mapa-3';
-import './ganar-mas-efectos.mjs?v=efectos-1';
+import './ganar-mas-efectos.mjs?v=gamif-1';
+import { getCoins, awardCoins, renderStreakFlameSvg, streakFlameTier, coinIconSvg, checkAndShowLevelUp, syncHudCounters } from './ganar-mas-gamif.mjs?v=gamif-1';
 import { readOficio, oficioById } from './ganar-mas-oficios.mjs';
 import { sfx, stopCourseVoice, courseVoice } from './ganar-mas-audio.mjs?v=habito-1';
 import { computeStreakStatus, readDailyMeta } from './ganar-mas-retencion.mjs?v=habito-1';
@@ -197,9 +198,13 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
     b.setAttribute('aria-label', label + ': ' + val);
     return b;
   };
+  const streakTier = streakFlameTier(status.streak || 0);
+  const streakStat = makeStat('gmj-stat--streak is-tier-' + streakTier, renderStreakFlameSvg(status.streak || 0), status.streak || 0, 'Racha');
+  const coinsStat = makeStat('gmj-stat--coins', coinIconSvg(20), getCoins(storage), 'Monedas');
   stats.append(
-    makeStat('gmj-stat--streak', SVG_ICON.fire, status.streak || 0, 'Racha'),
+    streakStat,
     makeStat('gmj-stat--shield', SVG_ICON.shield, status.shields || 0, 'Escudos'),
+    coinsStat,
     makeStat('gmj-stat--xp', SVG_ICON.xp, xpTotal, 'XP'),
     makeStat('gmj-stat--goal', SVG_ICON.goal, (dailyMeta.doneToday || 0) + '/' + (dailyMeta.goal || 1), 'Meta de hoy')
   );
@@ -376,8 +381,9 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
         lockToast.hidden = false;
         lockToast.textContent = isChest ? ('Completa el Día ' + d + ' para abrir el cofre') : ('Completa el Día ' + (d - 1));
       },
-      onChestOpen: () => {
+      onChestOpen: (chestEl) => {
         sfx('kelo.sfx.finish');
+        awardCoins(storage, 25, chestEl || board.querySelector('.kgm-ny-chest'));
       },
     });
     board.append(lockToast);
@@ -567,4 +573,6 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   page.prepend(hud, views);
 
   if (unlockDay > 0) spawnConfetti(page);
+  syncHudCounters(storage);
+  try { checkAndShowLevelUp(storage, xpTotal); } catch {}
 }
