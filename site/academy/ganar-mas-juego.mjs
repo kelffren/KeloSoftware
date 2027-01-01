@@ -2,9 +2,9 @@ import './kelo-iconos.mjs?v=iconos-1';
 import { installTapHaptics, renderHapticsToggle } from './kelo-haptics.mjs';
 import { renderSonidoToggles } from './kelo-sfx.mjs?v=sonido-1';
 import { renderRelaxedToggle } from './ganar-mas-presion.mjs?v=presion-1';
-import { installBreath } from './kelo-breath.mjs?v=mascota-5';
-import { installGuide } from './kelo-guia.mjs?v=mascota-5';
-import { installIdleHint } from './kelo-idle.mjs?v=mascota-5';
+import { installBreath } from './kelo-breath.mjs?v=gamif-fix-1';
+import { installGuide } from './kelo-guia.mjs?v=gamif-fix-1';
+import { installIdleHint } from './kelo-idle.mjs?v=gamif-fix-1';
 import { installCelebrationDebug } from './kelo-celebrate.mjs';
 // Portada tipo juego (espíritu Duolingo + identidad KELO Academy) para «Inglés para Ganar Más».
 // Organiza el camino 3D sobre Nueva York por las 5 unidades reales, la portada del día y 4 pestañas.
@@ -14,9 +14,9 @@ import { UNIDADES, getDia, getUnidad, getUnidadDeDia } from './ganar-mas-conteni
 import { renderDayCoverScene } from './ganar-mas-ejercicios.mjs?v=ejercicios-8';
 import { renderUnitHeader, renderNyNeighborhoodMap } from './ganar-mas-mapa-ny.mjs?v=mapa-vivo-3';
 import './ganar-mas-efectos.mjs?v=gamif-1';
-import { getCoins, awardCoins, renderStreakFlameSvg, streakFlameTier, coinIconSvg, checkAndShowLevelUp, syncHudCounters } from './ganar-mas-gamif.mjs?v=gamif-1';
-import { renderYoGamifSection, checkAchievements } from './ganar-mas-logros.mjs?v=gamif-2';
-import { openShopModal, renderWeeklyLeagueSection, applyEquippedTheme } from './ganar-mas-tienda-liga.mjs?v=gamif-3';
+import { getCoins, awardCoins, renderStreakFlameSvg, streakFlameTier, coinIconSvg, checkAndShowLevelUp, syncHudCounters } from './ganar-mas-gamif.mjs?v=gamif-fix-1';
+import { renderYoGamifSection, checkAchievements } from './ganar-mas-logros.mjs?v=gamif-fix-1';
+import { openShopModal, renderWeeklyLeagueSection, applyEquippedTheme } from './ganar-mas-tienda-liga.mjs?v=gamif-fix-1';
 import { readOficio, oficioById } from './ganar-mas-oficios.mjs';
 import { sfx, stopCourseVoice, courseVoice } from './ganar-mas-audio.mjs?v=habito-1';
 import { computeStreakStatus, readDailyMeta } from './ganar-mas-retencion.mjs?v=habito-1';
@@ -351,6 +351,7 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
 
     coverBackdrop.append(sheet);
     coverBackdrop.hidden = false;
+    window.dispatchEvent(new CustomEvent('kelo:modal-open'));
     closeBtn.focus?.({ preventScroll: true });
   }
 
@@ -541,6 +542,7 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
     const prevTab = activeTab;
     activeTab = id;
     for (const [k, p] of Object.entries(panels)) p.hidden = k !== id;
+    if (prevTab !== id) window.dispatchEvent(new CustomEvent('kelo:tab-change', { detail: { id } }));
     for (const [k, b] of Object.entries(tabBtns)) {
       const on = k === id;
       b.classList.toggle('on', on);

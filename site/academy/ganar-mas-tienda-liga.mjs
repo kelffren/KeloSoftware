@@ -14,7 +14,7 @@
  * ============================================================================
  */
 
-import { readGamif, writeGamif, spendCoins, coinIconSvg, syncHudCounters } from './ganar-mas-gamif.mjs?v=gamif-1';
+import { readGamif, writeGamif, spendCoins, coinIconSvg, syncHudCounters } from './ganar-mas-gamif.mjs?v=gamif-fix-1';
 import { readRetention, writeRetention, MAX_SHIELDS } from './ganar-mas-retencion.mjs?v=habito-1';
 import { LONDON_API_BASE } from './ganar-mas-london.mjs';
 
@@ -76,6 +76,23 @@ export function accessoryOverlaySvg(accId) {
   return '';
 }
 
+// La gorra comprada cubre el gorro amarillo que trae el busto original.
+const BUST_ACCESSORIES = {
+  'acc-gorra':
+    '<path d="M211 241C207 190 211 137 235 91C260 43 299 17 342 17C389 17 425 45 450 91C474 137 477 194 471 241L438 229C436 190 430 166 414 153C371 139 310 139 266 154C249 168 243 195 242 230Z" fill="#102a4a" stroke="#071527" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M342 20C307 57 294 103 293 143M342 20C380 57 393 102 394 143" fill="none" stroke="#31527d" stroke-width="5" stroke-linecap="round"/>' +
+    '<circle cx="342" cy="94" r="23" fill="#fde047"/>' +
+    '<path d="M333 82v24m0-12 16-12m-10 9 12 15" fill="none" stroke="#102a4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M252 153C302 134 388 134 435 151C472 157 499 169 494 181C483 196 429 188 388 177C337 165 287 169 249 173C233 172 233 160 252 153Z" fill="#2563eb" stroke="#102a4a" stroke-width="5" stroke-linejoin="round"/>',
+  'acc-gafas':
+    '<path d="M232 197h89l-5 37c-3 15-15 22-34 22-25 0-39-12-43-29zM365 197h89l-6 30c-5 17-20 29-43 29-20 0-31-7-34-22z" fill="#0f172a" stroke="#fde047" stroke-width="6" stroke-linejoin="round"/>' +
+    '<path d="M321 210c13-9 31-9 44 0M232 204l-19-3m241 3 19-3" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round"/>' +
+    '<path d="M249 211l22 28m110-28 22 28" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" opacity=".65"/>',
+  'acc-bufanda':
+    '<path d="M263 323c48 48 111 48 158 0l20 38c-60 66-143 66-198 0z" fill="#f97316" stroke="#c2410c" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M368 377h58l10 104-34-17-31 19z" fill="#fb923c" stroke="#c2410c" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M265 350c48 40 108 40 153 0" fill="none" stroke="#fde047" stroke-width="6" stroke-dasharray="15 16" stroke-linecap="round"/>',
+};
 function shopItemIconSvg(item) {
   if (item.id === 'escudo-racha') {
     return '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M24 5L9 11v12c0 10 6.4 18.8 15 21.4 8.6-2.6 15-11.4 15-21.4V11L24 5z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.6"/><path d="M24 12l9 3.6v7.4c0 6.4-3.9 12.1-9 14.1V12z" fill="#60a5fa"/></svg>';
@@ -92,7 +109,16 @@ function shopItemIconSvg(item) {
   if (item.id === 'frame-oro') {
     return '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#102a4a" stroke="#f59e0b" stroke-width="4.5"/><circle cx="24" cy="24" r="13" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="4 4"/></svg>';
   }
-  return accessoryOverlaySvg(item.id).replace('class="kgm-acc-svg', 'width="44" height="44" class="kgm-shop-item-svg');
+  if (item.id === 'acc-gafas') {
+    return '<svg viewBox="0 0 52 52" width="52" height="52" class="kgm-shop-item-svg" aria-hidden="true"><path d="M2 16h21l-1 16c-1 7-5 10-10 10C6 42 3 37 3 31zM29 16h21l-1 15c0 6-3 11-9 11-5 0-9-3-10-10z" fill="#0f172a" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/><path d="M23 21c2-3 4-3 6 0M2 17L0 15m50 2 2-2" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round"/><path d="M7 22l9 12M34 22l9 12" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  }
+  if (item.id === 'acc-bufanda') {
+    return '<svg viewBox="0 0 52 52" width="52" height="52" class="kgm-shop-item-svg" aria-hidden="true"><path d="M31 25h14l2 24-8-5-8 5z" fill="#fb923c" stroke="#c2410c" stroke-width="2" stroke-linejoin="round"/><path d="M3 12c14 12 32 12 46 0v16C35 41 17 41 3 28z" fill="#f97316" stroke="#c2410c" stroke-width="2" stroke-linejoin="round"/><path d="M5 21c14 10 28 10 42 0" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="5 6"/></svg>';
+  }
+  if (item.id === 'acc-gorra') {
+    return '<svg viewBox="200 -12 304 304" width="52" height="52" class="kgm-shop-item-svg" aria-hidden="true">' + BUST_ACCESSORIES[item.id] + '</svg>';
+  }
+  return accessoryOverlaySvg(item.id);
 }
 
 export function applyEquippedTheme(page, storage) {
@@ -110,10 +136,14 @@ export function syncEquippedMascotOverlay(host, storage) {
   const old = host.querySelector('.kgm-acc-layer');
   if (old) old.remove();
   if (g.equippedAccessory) {
-    const layer = document.createElement('div');
+    const layer = document.createElement('span');
     layer.className = 'kgm-acc-layer';
-    layer.innerHTML = accessoryOverlaySvg(g.equippedAccessory);
-    host.append(layer);
+    // Mismo sistema de coordenadas que la imagen 680×618 del busto.
+    layer.innerHTML = '<svg class="kgm-acc-svg" viewBox="0 0 680 618" aria-hidden="true">' +
+      (BUST_ACCESSORIES[g.equippedAccessory] || '') + '</svg>';
+    const stage = host.querySelector('.kfm-stage');
+    if (stage) stage.append(layer);
+    else host.append(layer);
   }
 }
 
@@ -306,6 +336,7 @@ export function openShopModal({ storage, page }) {
 
   overlay.append(top, preview, tabs, confirmBar, listWrap);
   document.body.append(overlay);
+  window.dispatchEvent(new CustomEvent('kelo:modal-open'));
   paint();
   return overlay;
 }

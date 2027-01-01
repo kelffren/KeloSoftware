@@ -33,7 +33,7 @@ import { installGanarMasVivo } from './ganar-mas-vivo.mjs?v=vivo-1';
 import { hapticFromLegacy } from './kelo-haptics.mjs';
 import { celebrateAcademy } from './kelo-celebrate.mjs';
 import { renderFinDeDiaHero } from './ganar-mas-efectos.mjs?v=gamif-1';
-import { awardCoins, checkAndShowLevelUp } from './ganar-mas-gamif.mjs?v=gamif-1';
+import { awardCoins, checkAndShowLevelUp } from './ganar-mas-gamif.mjs?v=gamif-fix-1';
 import './kelo-sfx.mjs?v=sonido-1';
 import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-4';
 import { readOficio, oficioExtraForDay, oficioById } from './ganar-mas-oficios.mjs';

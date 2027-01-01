@@ -3,6 +3,8 @@
 // Comprobar/Continuar o la opción por escuchar; en el camino, EMPEZAR (o el nodo actual).
 // Se detiene al interactuar y vuelve tras ~4 s sin actividad. reduced-motion: solo contorno/color.
 
+import { caminoStart, lessonVisible, openModals, onScreen, watchHintContext } from './kelo-hints.mjs?v=gamif-fix-1';
+
 const IDLE_MS = 4000;
 let current = null;
 let paused = false;
@@ -61,13 +63,12 @@ function pathTarget() {
 }
 
 export function pickBreathTarget() {
-  if (yoOpen()) return avisosBtn();
-  const lesson = lessonTarget();
-  if (lesson) return lesson;
-  if (visible(document.querySelector('.gm30-player.gml-results'))) return null;
-  const camino = document.querySelector('.gmj-panel--camino');
-  if (camino && !camino.hidden) return pathTarget();
-  return null;
+  if (openModals().length) return null;
+  if (lessonVisible()) {
+    const lesson = lessonTarget();
+    return onScreen(lesson) ? lesson : null;
+  }
+  return caminoStart();
 }
 
 export function refreshBreath() {
@@ -103,6 +104,22 @@ export function installBreath() {
   for (const ev of ['pointerdown', 'keydown', 'touchstart']) {
     document.addEventListener(ev, onActivity, { capture: true, passive: true });
   }
+  watchHintContext((reason) => {
+    if (reason === 'layout') {
+      if (!paused && !guideOpen) refreshBreath();
+      else if (current && !pickBreathTarget()) clear();
+      return;
+    }
+    clearTimeout(idleTimer);
+    idleTimer = 0;
+    clear();
+    if (pickBreathTarget()) {
+      paused = true;
+      idleTimer = setTimeout(() => { idleTimer = 0; paused = false; refreshBreath(); }, IDLE_MS);
+    } else {
+      paused = true;
+    }
+  });
   const mo = new MutationObserver(() => { if (!paused && !guideOpen) refreshBreath(); });
   mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'disabled'] });
   setInterval(() => { if (!paused && !guideOpen) refreshBreath(); }, 1200);

@@ -12,7 +12,7 @@
  */
 
 import { UNIDADES } from './ganar-mas-contenido.mjs?v=dialogos-1';
-import { readGamif, writeGamif, levelFromXp } from './ganar-mas-gamif.mjs?v=gamif-1';
+import { readGamif, writeGamif, levelFromXp } from './ganar-mas-gamif.mjs?v=gamif-fix-1';
 import { computeStreakStatus } from './ganar-mas-retencion.mjs?v=habito-1';
 import { readActivity } from './ganar-mas-days.mjs?v=escena-premium-1';
 
@@ -135,7 +135,7 @@ export function evaluateAchievements(storage) {
 export function showAchievementToast(badge) {
   if (typeof document === 'undefined' || !badge) return;
   const old = document.querySelector('.kgm-ach-toast');
-  if (old) old.remove();
+  if (old) { old.__cleanup?.(); old.remove(); }
   const toast = document.createElement('div');
   toast.className = 'kgm-ach-toast';
   toast.setAttribute('role', 'status');
@@ -144,8 +144,35 @@ export function showAchievementToast(badge) {
     '<span class="kgm-ach-toast-icon">' + medalSvg(badge.icon, true) + '</span>' +
     '<span class="kgm-ach-toast-copy"><strong>¡Logro desbloqueado!</strong><span>' + badge.title + '</span></span>';
   document.body.append(toast);
+  // Debajo del reloj de estudio y de toda la cabecera visible.
+  const positionToast = () => {
+    if (!toast.isConnected) return;
+    const modals = [...document.querySelectorAll('.kgm-shop-modal, .kgm-diploma-modal, .kgm-levelup, .gmj-cover-backdrop:not([hidden])')];
+    const modal = modals[modals.length - 1];
+    const candidates = modal
+      ? [...modal.querySelectorAll('.kgm-shop-top, .kgm-diploma-top, .kgm-diploma-units')]
+      : [...document.querySelectorAll('.st-clock, .gmj-hud, header.top, .gm30-player .gm30-head, .gm30-player header')];
+    let bottom = 4;
+    for (const n of candidates) {
+      const r = n.getBoundingClientRect();
+      const cs = getComputedStyle(n);
+      if (r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' && r.bottom > 0 && r.top < innerHeight / 2) {
+        bottom = Math.max(bottom, r.bottom);
+      }
+    }
+    toast.style.top = Math.ceil(bottom + 8) + 'px';
+  };
+  positionToast();
+  const toastTrack = setInterval(positionToast, 200);
+  window.addEventListener('resize', positionToast);
+  window.addEventListener('scroll', positionToast, true);
   try { if (typeof window !== 'undefined') window.kgmSfx?.('achievement'); } catch {}
-  setTimeout(() => toast.remove(), 3400);
+  toast.__cleanup = () => {
+    clearInterval(toastTrack);
+    window.removeEventListener('resize', positionToast);
+    window.removeEventListener('scroll', positionToast, true);
+  };
+  setTimeout(() => { toast.__cleanup(); toast.remove(); }, 3400);
 }
 
 export function checkAchievements(storage) {
@@ -345,6 +372,7 @@ export function openUnitDiplomaModal({ storage, unitNum = 1, onOpenLondonCert })
 
   overlay.append(topbar, unitRow, preview, nameRow, actions);
   document.body.append(overlay);
+  window.dispatchEvent(new CustomEvent('kelo:modal-open'));
   paint();
   return overlay;
 }

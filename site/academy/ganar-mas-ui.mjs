@@ -19,7 +19,7 @@ import {renderExpress60s,renderPhraseBank} from './ganar-mas-habito.mjs?v=habito
 import {renderNewYorkMap} from './ganar-mas-cine-w1.mjs?v=cine-w1-2';
 import {readMeta,openSignificadoOnboarding,renderMetaStrip,renderWeeklySimRow,openWeeklySimulator,renderEmergencyPocket} from './ganar-mas-significado.mjs?v=chat-1';
 import {renderLondonHub} from './ganar-mas-london.mjs?v=celebra-1';
-import {mountGameShell} from './ganar-mas-juego.mjs?v=biblioteca-1';
+import {mountGameShell} from './ganar-mas-juego.mjs?v=gamif-fix-1';
 export {leaveCourseAudio};
 
 

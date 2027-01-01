@@ -1,4 +1,5 @@
 // Indicio suave tras ~6 s sin tocar dentro de la lección.
+import { lessonVisible, onScreen, watchHintContext } from './kelo-hints.mjs?v=gamif-fix-1';
 const IDLE = 6000;
 let timer = 0;
 let arrow = null;
@@ -87,12 +88,18 @@ function clearHint() {
 }
 
 function inView(b) {
+  if (!b || !b.isConnected || b.closest('[hidden]')) return false;
   const r = b.getBoundingClientRect();
   return r.width > 2 && r.height > 2 && r.bottom > 8 && r.top < innerHeight - 8;
 }
 
 function target() {
-  const player = document.querySelector('.gm30-player');
+  const t0 = findTarget();
+  return onScreen(t0) ? t0 : null;
+}
+
+function findTarget() {
+  const player = lessonVisible();
   if (!player) return null;
   if (isEnd(player)) {
     const primary = player.querySelector('.gm-pro-bar:not([hidden]) > .gm-pro-cta');
@@ -108,6 +115,7 @@ function target() {
 
 function show() {
   timer = 0;
+  if (!lessonVisible()) { clearHint(); lastAudio = 0; return; }
   if (audioActive()) { clearHint(); timer = setTimeout(show, IDLE); return; }
   lastAudio = 0;
   const t = target();
@@ -128,7 +136,7 @@ function arm() {
   clearTimeout(timer);
   timer = 0;
   clearHint();
-  if (!document.querySelector('.gm30-player')) return;
+  if (!lessonVisible()) return;
   timer = setTimeout(show, IDLE);
 }
 
@@ -138,8 +146,8 @@ export function installIdleHint() {
   for (const ev of ['pointerdown', 'keydown', 'touchstart']) document.addEventListener(ev, arm, { capture: true, passive: true });
   const sync = () => {
     try {
-      const player = document.querySelector('.gm30-player');
-      if (!player) { if (hintEl || arrow) clearHint(); return; }
+      const player = lessonVisible();
+      if (!player) { if (hintEl || arrow) clearHint(); if (timer) { clearTimeout(timer); timer = 0; } return; }
       if (audioActive()) {
         lastAudio = Date.now();
         if (hintEl || arrow) { clearHint(); clearTimeout(timer); timer = 0; }
@@ -165,6 +173,18 @@ export function installIdleHint() {
     if (e.target instanceof HTMLMediaElement) { media.delete(e.target); sync(); }
   }, true);
 
+  watchHintContext((reason) => {
+    if (reason === 'layout') {
+      if (hintEl && !onScreen(hintEl)) clearHint();
+      if (!lessonVisible()) { clearTimeout(timer); timer = 0; clearHint(); }
+      return;
+    }
+    clearTimeout(timer);
+    timer = 0;
+    lastAudio = 0;
+    clearHint();
+    if (lessonVisible()) timer = setTimeout(show, IDLE);
+  });
   let seen = false;
   setInterval(() => {
     const player = document.querySelector('.gm30-player');
