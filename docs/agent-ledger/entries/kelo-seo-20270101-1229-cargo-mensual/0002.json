@@ -1,0 +1,23 @@
+{
+  "task": "kelo-seo-20270101-1229-cargo-mensual",
+  "agent": "muse",
+  "branch": "seo/cargo-mensual-banco",
+  "seq": 2,
+  "time": "2027-01-01T12:33:28.058643-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion cargo mensual de cuenta enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar ingles-para-latinos + diseno 152 (.eco-card padding 17px 18px).",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-cobran-el-cargo-mensual-de-mantenimiento-de-tu-cuenta/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/ingles-para-latinos/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d; pilares top 20 a 30d desde 27 dic"
+}

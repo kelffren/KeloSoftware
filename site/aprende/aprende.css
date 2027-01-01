@@ -1696,3 +1696,14 @@ footer p{line-height:1.6}
    ni schema. */
 .kicker{line-height:1.5}
 
+
+/* Pasada de diseno 152 (2027-01-01): las
+   tarjetas del ecosistema (.eco-card)
+   ganan un poco mas de aire interior
+   (17px 18px) para que cada destino se
+   lea como tarjeta propia en movil;
+   referencia: las tarjetas de destino
+   de Busuu; solo CSS, sin tocar texto
+   ni schema. */
+.eco-card{padding:17px 18px}
+
