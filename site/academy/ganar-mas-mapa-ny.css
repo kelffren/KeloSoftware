@@ -675,8 +675,8 @@
 }
 .kgm-vivo-pieza { position: absolute; left: 0; top: 0; }
 .kgm-vivo-pieza svg { display: block; overflow: visible; }
-.kgm-vivo-taxi .kgm-vivo-pieza svg { width: 32px; height: 14px; }
-.kgm-vivo-persona .kgm-vivo-pieza svg { width: 9px; height: 18px; }
+.kgm-vivo-taxi .kgm-vivo-pieza svg { width: 24px; height: 10px; }
+.kgm-vivo-persona .kgm-vivo-pieza svg { width: 6px; height: 12px; }
 .kgm-vivo-carril.va-izq .kgm-vivo-pieza svg { transform: scaleX(-1); }
 .kgm-vivo-persona .kgm-vivo-pieza { animation: kgmVivoPaso 0.5s ease-in-out infinite alternate; }
 @keyframes kgmVivoPaso { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
