@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20270101-0329-ajustes-embarazo",
+  "agent": "muse",
+  "branch": "seo/ajustes-embarazo-trabajo",
+  "seq": 1,
+  "time": "2027-01-01T03:33:55.414806-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina LABORAL - ajustes en el trabajo por embarazo (PWFA), enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
