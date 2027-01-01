@@ -1674,3 +1674,14 @@ footer p{line-height:1.6}
    solo CSS, sin tocar texto ni schema. */
 .toc li{margin-bottom:6px}
 
+
+/* Pasada de diseno 150 (2027-01-01): el
+   bloque de llamada dentro de la lectura
+   (.cta-inline) gana interlineado comodo
+   1.6 para que la invitacion se lea con
+   aire en movil sin romper el ritmo del
+   parrafo; referencia: los bloques
+   integrados en la lectura de FluentU;
+   solo CSS, sin tocar texto ni schema. */
+.cta-inline{line-height:1.6}
+
