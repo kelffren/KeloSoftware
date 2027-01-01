@@ -31,6 +31,7 @@ const SVG_ICON = {
   tabPath: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M8.5 16.5C11 14 10 10 15.5 7.5"/></svg>',
   tabPractice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 9-11h-6l0-7z"/></svg>',
   tabLive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>',
+  tabLibrary: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C9.8 4.7 6.5 4.2 3 4.8v13.7c3.5-.6 6.8-.1 9 1.7 2.2-1.8 5.5-2.3 9-1.7V4.8c-3.5-.6-6.8-.1-9 1.7zM12 6.5v13.7M6.5 9c1.5-.1 2.6.2 3.5.8M6.5 13c1.5-.1 2.6.2 3.5.8M15.5 5v5l1.7-1.2 1.8 1.2V4.8"/></svg>',
   tabMe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.4-3.6 4.2-5 7-5s5.6 1.4 7 5"/></svg>',
 };
 
@@ -452,6 +453,13 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   pYo.hidden = true;
   pYo.append(el('h2', 'Yo', 'gmj-sec-title'));
 
+  // --- PESTAÑA 5: BIBLIOTECA (carga diferida de la biblioteca existente) ---
+  const pBiblioteca = el('section', undefined, 'gmj-panel gmj-panel--biblioteca');
+  pBiblioteca.setAttribute('aria-label', 'Biblioteca');
+  pBiblioteca.hidden = true;
+  let libraryMount = null;
+  pBiblioteca.addEventListener('gmb-start-course', () => switchTab('camino', true));
+
   const q = sel => page.querySelector(sel);
   const moveInto = (target, selectors) => {
     for (const s of selectors) {
@@ -490,21 +498,23 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   } catch {}
 
   moveInto(pYo, ['.gm-method', '.gm-eco']);
-  views.append(pCamino, pPracticar, pEnVivo, pYo);
+  views.append(pCamino, pPracticar, pBiblioteca, pEnVivo, pYo);
   try { installGuide(pYo); } catch {}
 
   // 3) Barra inferior propia de ganar-mas (4 pestañas)
   const oldBar = page.querySelector('.gme-tabbar');
   const newBar = el('nav', undefined, 'gme-tabbar gmj-tabbar');
   newBar.setAttribute('aria-label', 'Navegación del curso');
-  const barInner = el('div');
+  const barInner = el('div', undefined, 'gmb-dock');
+  barInner.style.gridTemplateColumns = 'repeat(5, minmax(0, 1fr))';
   const tabDefs = [
     ['camino', 'Camino', SVG_ICON.tabPath],
     ['practicar', 'Practicar', SVG_ICON.tabPractice],
+    ['biblioteca', 'Biblioteca', SVG_ICON.tabLibrary],
     ['envivo', 'En vivo', SVG_ICON.tabLive],
     ['yo', 'Yo', SVG_ICON.tabMe],
   ];
-  const panels = { camino: pCamino, practicar: pPracticar, envivo: pEnVivo, yo: pYo };
+  const panels = { camino: pCamino, practicar: pPracticar, biblioteca: pBiblioteca, envivo: pEnVivo, yo: pYo };
   const tabBtns = {};
 
   function switchTab(id, pushHistory = false) {
@@ -518,6 +528,18 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
       b.classList.toggle('on', on);
       if (on) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
+    }
+    if (prevTab === 'biblioteca' && id !== 'biblioteca') pBiblioteca.__library?.leave();
+    if (id === 'biblioteca') {
+      if (!libraryMount) {
+        libraryMount = import('./ganar-mas-biblioteca.mjs?v=biblioteca-1')
+          .then(m => m.mountLibrary(pBiblioteca))
+          .catch(() => {
+            const retry = btn('Reintentar', () => switchTab('biblioteca'), 'gmj-sync-go');
+            pBiblioteca.replaceChildren(el('p', 'No se pudo abrir la biblioteca.'), retry);
+          })
+          .finally(() => { libraryMount = null; });
+      }
     }
     document.querySelector('#scroll')?.scrollTo(0, 0);
     if (pushHistory && prevTab !== id) {
@@ -542,6 +564,18 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
     barInner.append(b);
   }
   newBar.append(barInner);
+  if (!document.getElementById('gm-biblioteca-css')) {
+    const link = document.createElement('link');
+    link.id = 'gm-biblioteca-css';
+    link.rel = 'stylesheet';
+    link.href = new URL('./ganar-mas-biblioteca.css?v=biblioteca-1', import.meta.url).href;
+    link.__ready = new Promise((resolve, reject) => {
+      link.onload = resolve;
+      link.onerror = () => { link.remove(); reject(new Error('No se pudo cargar el estilo')); };
+    });
+    link.__ready.catch(() => {});
+    document.head.append(link);
+  }
   if (oldBar) oldBar.replaceWith(newBar);
   else page.append(newBar);
 
