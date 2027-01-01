@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261231-2129-techo-sin-proteccion",
+  "agent": "muse",
+  "branch": "seo/techo-sin-proteccion-caidas",
+  "seq": 1,
+  "time": "2026-12-31T21:33:03.974053-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina laboral de seguridad - techo sin proteccion contra caidas, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

@@ -1642,3 +1642,14 @@ footer p{line-height:1.6}
    texto ni schema. */
 .migas{letter-spacing:.005em}
 
+
+/* Pasada de diseno 147 (2026-12-31): las
+   tarjetas de juego de la seccion de
+   pruebas (.pruebas .juego) ganan tracking
+   apenas abierto .005em para que el nombre
+   y el beneficio de cada juego se lean con
+   aire en movil; referencia: las tarjetas
+   de actividad de Duolingo; solo CSS, sin
+   tocar texto ni schema. */
+.pruebas .juego{letter-spacing:.005em}
+
