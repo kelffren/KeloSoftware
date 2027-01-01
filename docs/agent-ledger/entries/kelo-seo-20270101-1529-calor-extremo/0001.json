@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20270101-1529-calor-extremo",
+  "agent": "muse",
+  "branch": "seo/calor-extremo-trabajo",
+  "seq": 1,
+  "time": "2027-01-01T15:33:37.829973-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina LABORAL de seguridad - calor extremo sin agua ni descansos, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
