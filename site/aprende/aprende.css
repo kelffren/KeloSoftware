@@ -1653,3 +1653,14 @@ footer p{line-height:1.6}
    tocar texto ni schema. */
 .pruebas .juego{letter-spacing:.005em}
 
+
+/* Pasada de diseno 148 (2027-01-01): el
+   texto de cada burbuja del dialogo
+   (.dialogo p) gana interlineado comodo
+   1.6 para que la conversacion de
+   practica se lea con aire en movil;
+   referencia: los dialogos de practica
+   de BBC Learning English; solo CSS,
+   sin tocar texto ni schema. */
+.dialogo p{line-height:1.6}
+
