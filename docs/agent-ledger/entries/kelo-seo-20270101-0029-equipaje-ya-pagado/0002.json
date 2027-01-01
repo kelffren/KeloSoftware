@@ -1,0 +1,23 @@
+{
+  "task": "kelo-seo-20270101-0029-equipaje-ya-pagado",
+  "agent": "muse",
+  "branch": "seo/equipaje-ya-pagado",
+  "seq": 2,
+  "time": "2027-01-01T00:33:02.510003-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion equipaje ya pagado enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar ingles-para-latinos + diseno 148 (.dialogo p line-height 1.6).",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-cobran-por-un-equipaje-que-ya-pagaste/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/ingles-para-latinos/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap 254; medir indexacion 14d, posicion 30d; pilares top 20 a 30d desde 27 dic"
+}
