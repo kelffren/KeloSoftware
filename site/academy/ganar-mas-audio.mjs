@@ -76,9 +76,29 @@ export function warmEffects() {
   if (soundOn) sounds.preload();
   combo = 0;
 }
+// Sonido por acción (kelo-sfx.mjs): un timbre propio por acción. Si el módulo nuevo
+// está cargado, los efectos pasan por él; si no, sigue el sistema de marimba/arpa.
+const KGM_SFX = { correct: 'acierto', wrong: 'fallo', streak: 'combo', chest: 'cofre', levelUp: 'nivel', finish: 'fin', unlock: 'desbloquear', buy: 'compra' };
+let kgmSfxLoading = false;
+function kgmSfxReady() {
+  if (win?.kgmSfx) return true;
+  if (!kgmSfxLoading && win) { kgmSfxLoading = true; import('./kelo-sfx.mjs?v=sonido-1').catch(() => {}); }
+  return false;
+}
 export function sfx(id) {
   if (!soundOn) return;
   const name = id.replace('kelo.sfx.', '');
+  if (kgmSfxReady()) {
+    cueNumber++;
+    lastCue = name;
+    if (name === 'correct') combo++; else if (name === 'wrong' || name === 'finish') combo = 0;
+    // Combo: a partir de 3 aciertos seguidos suena el timbre de combo.
+    if (name === 'correct' && combo >= 3) { win.kgmSfx('combo'); }
+    else win.kgmSfx(KGM_SFX[name] || (['press', 'release', 'tap', 'tab', 'clickNav', 'tokenPlace', 'tokenRemove', 'pop', 'gem', 'shadow', 'matchOk', 'modalClose', 'locked'].includes(name) ? 'tocar' : name));
+    if (['correct','wrong','finish','levelUp','streak'].includes(name))
+      quietUntil = Date.now() + (name === 'finish' || name === 'levelUp' ? 1050 : name === 'streak' ? 750 : 440);
+    return;
+  }
   cueNumber++;
   lastCue = name;
   const beforeLog = sounds.log.length;
