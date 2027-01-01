@@ -1,3 +1,4 @@
+import './kelo-iconos.mjs?v=iconos-1';
 // «Inglés para Ganar Más» — REPRODUCTOR DE UN DÍA DE LA RUTA 30 (DOM).
 // Qué hace: convierte un día de ganar-mas-days.mjs en una experiencia jugable de principio a fin, sin tramos muertos:
 //   ORDEN PEDAGÓGICO (corrección del fundador 2026-12-10: explicar primero, preguntar después):
@@ -1109,7 +1110,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         }, 120);
       }, 'gm30-listen gm-hook-reveal gm-listen-giant gml-flip');
       const blurText = el('span', pen, 'gml-blur-text'); blurText.lang = 'en'; blurText.setAttribute('aria-hidden', 'true');
-      reveal.append(blurText, el('span', 'Toca para destapar y oír', 'gml-blur-hint'));
+      reveal.append(blurText, el('span', 'Toca y oye', 'gml-blur-hint'));
       reveal.setAttribute('aria-label', 'Destapar mi frase y oírla');
       pay.append(mini, enEl, el('p', 'Necesitas decir: ' + pes), reveal);
       card.append(pay);

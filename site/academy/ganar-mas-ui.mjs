@@ -1,3 +1,4 @@
+import './kelo-iconos.mjs?v=iconos-1';
 // «Inglés para Ganar Más» screens: the single course card for Explorar and the PREMIUM course screen (rediseño 2026-12-10).
 // La portada antigua (cerdito/audífonos, «Empezar gratis») se borró el 2026-12-14 por orden del fundador:
 // portada con progreso del episodio, próxima meta y ruta de 30 días jugable
