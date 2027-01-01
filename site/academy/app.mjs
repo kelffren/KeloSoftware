@@ -33,7 +33,7 @@ const gameSrc=(path,build=KELO_BUILD)=>build?path+(path.includes('?')?'&':'?')+'
 const refreshGameFrame=(frame,build)=>{if(!frame)return;if(build){try{const url=new URL(frame.src);url.searchParams.set('v',build);frame.src=url.href;return}catch{}}frame.src=frame.src};
 /* Pantallas pesadas de «Inglés para Ganar Más»: se bajan al entrar al curso, no al abrir la academia. */
 let gmTok=0,gmUiMod,gmPlayerMod;
-const gmUi=()=>gmUiMod?Promise.resolve(gmUiMod):import('./ganar-mas-ui.mjs?v=mascota-5').then(m=>gmUiMod=m);
+const gmUi=()=>gmUiMod?Promise.resolve(gmUiMod):import('./ganar-mas-ui.mjs?v=biblioteca-1').then(m=>gmUiMod=m);
 const gmPlayer=()=>gmPlayerMod?Promise.resolve(gmPlayerMod):import('./ganar-mas-player.mjs?v=dialogos-1').then(m=>gmPlayerMod=m);
 const FLOW_OF={lingo:'lingo',wordrush:'wordrush',tiktok:'tiktok',timerush:'timerush',library:'biblioteca'};
 const visit=id=>{try{markVisit(storage,id)}catch{/* sin almacenamiento */}};
