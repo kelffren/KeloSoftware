@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20270101-1829-internet-nunca-instalaron",
+  "agent": "muse",
+  "branch": "seo/internet-nunca-instalaron",
+  "seq": 1,
+  "time": "2027-01-01T18:33:54.368073-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina RESOLVER A TU FAVOR - cargo por servicio de internet nunca instalado, enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
