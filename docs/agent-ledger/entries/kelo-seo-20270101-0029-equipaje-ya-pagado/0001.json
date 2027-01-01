@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20270101-0029-equipaje-ya-pagado",
+  "agent": "muse",
+  "branch": "seo/equipaje-ya-pagado",
+  "seq": 1,
+  "time": "2027-01-01T00:33:02.510003-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina RESOLVER A TU FAVOR - equipaje ya pagado con cargo duplicado, enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
