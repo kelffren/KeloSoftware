@@ -15,6 +15,7 @@ import { renderUnitHeader, renderNyNeighborhoodMap } from './ganar-mas-mapa-ny.m
 import './ganar-mas-efectos.mjs?v=gamif-1';
 import { getCoins, awardCoins, renderStreakFlameSvg, streakFlameTier, coinIconSvg, checkAndShowLevelUp, syncHudCounters } from './ganar-mas-gamif.mjs?v=gamif-1';
 import { renderYoGamifSection, checkAchievements } from './ganar-mas-logros.mjs?v=gamif-2';
+import { openShopModal, renderWeeklyLeagueSection, applyEquippedTheme } from './ganar-mas-tienda-liga.mjs?v=gamif-3';
 import { readOficio, oficioById } from './ganar-mas-oficios.mjs';
 import { sfx, stopCourseVoice, courseVoice } from './ganar-mas-audio.mjs?v=habito-1';
 import { computeStreakStatus, readDailyMeta } from './ganar-mas-retencion.mjs?v=habito-1';
@@ -202,7 +203,10 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
   };
   const streakTier = streakFlameTier(status.streak || 0);
   const streakStat = makeStat('gmj-stat--streak is-tier-' + streakTier, renderStreakFlameSvg(status.streak || 0), status.streak || 0, 'Racha');
-  const coinsStat = makeStat('gmj-stat--coins', coinIconSvg(20), getCoins(storage), 'Monedas');
+  const coinsStat = btn(undefined, () => { sfx('clickNav'); openShopModal({ storage, page }); }, 'gmj-stat gmj-stat--coins');
+  coinsStat.innerHTML = coinIconSvg(20);
+  coinsStat.append(el('span', String(getCoins(storage))));
+  coinsStat.setAttribute('aria-label', 'Tienda de monedas: ' + getCoins(storage));
   stats.append(
     streakStat,
     makeStat('gmj-stat--shield', SVG_ICON.shield, status.shields || 0, 'Escudos'),
@@ -469,6 +473,7 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
     }
   };
   moveInto(pPracticar, ['.gme-phrase', '.gmh-express', '.gms-sim-slot', '.gms-pocket-slot', '.gmh-bank', '.gm-srs']);
+  try { pEnVivo.append(renderWeeklyLeagueSection({ storage })); } catch {}
   moveInto(pEnVivo, ['.gml-hub']);
   moveInto(pYo, ['.gms-meta-strip', '.gmr-strip', '.path-goal', '.gm-profile']);
   // Recordatorio (sin usar el prefijo prohibido en tests de ganar-mas-ui.mjs)
@@ -620,6 +625,7 @@ export function mountGameShell({ page, cur, plan30d, resumeStep, due, storage, u
 
   if (unlockDay > 0) spawnConfetti(page);
   syncHudCounters(storage);
+  try { applyEquippedTheme(page, storage); } catch {}
   try { checkAndShowLevelUp(storage, xpTotal); } catch {}
   try { checkAchievements(storage); } catch {}
 }
