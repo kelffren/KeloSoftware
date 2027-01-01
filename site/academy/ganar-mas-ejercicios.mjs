@@ -24,6 +24,10 @@ export function loadPersonajeFn() {
 /** Dispara monedas voladoras si el trabajador del mapa/efectos publicó window.kgmFlyCoins. */
 export function triggerFlyCoins(sourceEl, count = 4) {
   try {
+    if (typeof window !== 'undefined' && typeof window.kgmAwardCoins === 'function') {
+      window.kgmAwardCoins(Math.max(4, count * 2), sourceEl);
+      return;
+    }
     if (typeof window !== 'undefined' && typeof window.kgmFlyCoins === 'function') {
       window.kgmFlyCoins(sourceEl, count);
     }

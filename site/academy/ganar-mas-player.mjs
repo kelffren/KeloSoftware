@@ -31,7 +31,8 @@ import { createSceneStage, createTalkingPuppet, WEEK1_SCENES } from './ganar-mas
 import { installGanarMasVivo } from './ganar-mas-vivo.mjs?v=vivo-1';
 import { hapticFromLegacy } from './kelo-haptics.mjs';
 import { celebrateAcademy } from './kelo-celebrate.mjs';
-import { renderFinDeDiaHero } from './ganar-mas-efectos.mjs?v=efectos-1';
+import { renderFinDeDiaHero } from './ganar-mas-efectos.mjs?v=gamif-1';
+import { awardCoins, checkAndShowLevelUp } from './ganar-mas-gamif.mjs?v=gamif-1';
 import './kelo-sfx.mjs?v=sonido-1';
 import { mountRevolucion } from './ganar-mas-revolucion.mjs?v=revolucion-4';
 import { readOficio, oficioExtraForDay, oficioById } from './ganar-mas-oficios.mjs';
@@ -2834,6 +2835,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const earnedStars = accPct >= 85 ? 3 : accPct >= 60 ? 2 : 1;
     if (plan.days?.[d.n]) { plan.days[d.n].stars = Math.max(plan.days[d.n].stars || 0, earnedStars); writePlan(storage, plan); }
     card.append(renderFinDeDiaHero({ stars: earnedStars, dayN: d.n, isReview }));
+    try { awardCoins(storage, first && !isReview ? Math.max(20, earnedXp) : 10, card, { fly: false }); } catch {}
+    try { setTimeout(() => checkAndShowLevelUp(storage, plan.xp), 1350); } catch {}
     let doneStreak = 0;
     for (let n = d.n; n >= 1 && plan.days[n]?.done; n--) doneStreak++;
     const summary = el('div', undefined, 'gm-pro-summary');

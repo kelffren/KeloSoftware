@@ -1,0 +1,182 @@
+/* ============================================================================
+ * KELO ACADEMY — GAMIFICACIÓN («Inglés para Ganar Más»)
+ * Escenas abiertas, sin tarjetas planas ni recuadros. Respeta reduced-motion.
+ * ============================================================================ */
+
+/* ——— HUD COMPACTO CON MONEDAS Y LLAMA DE RACHA ——— */
+.gmj-stat--coins {
+  color: #b45309;
+  font-weight: 900;
+}
+.gmj-stat--coins svg {
+  width: 21px;
+  height: 21px;
+}
+@media (max-width: 420px) {
+  .gmj-stats { gap: 1px; }
+  .gmj-stat {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 5px;
+    gap: 3px;
+    font-size: 14px;
+  }
+}
+
+/* ——— LLAMA DE RACHA QUE CRECE (TIERS 0 A 5) ——— */
+.gmj-stat--streak.is-tier-0 { color: #64748b; }
+.gmj-stat--streak.is-tier-1 { color: #ea580c; }
+.gmj-stat--streak.is-tier-2 { color: #ea580c; }
+.gmj-stat--streak.is-tier-3 { color: #dc2626; }
+.gmj-stat--streak.is-tier-4 { color: #b91c1c; }
+.gmj-stat--streak.is-tier-5 { color: #1d4ed8; }
+
+.kgm-flame {
+  display: inline-block;
+  flex: none;
+  overflow: visible;
+  transform-origin: 50% 85%;
+}
+.kgm-flame--t1 { animation: kgm-flame-sway 2.8s ease-in-out infinite; }
+.kgm-flame--t2 { animation: kgm-flame-sway 2.1s ease-in-out infinite; }
+.kgm-flame--t3 {
+  filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.55));
+  animation: kgm-flame-blaze 1.6s ease-in-out infinite;
+}
+.kgm-flame--t4 {
+  filter: drop-shadow(0 0 7px rgba(234, 88, 12, 0.72));
+  animation: kgm-flame-blaze 1.25s ease-in-out infinite;
+}
+.kgm-flame--t5 {
+  filter: drop-shadow(0 0 9px rgba(37, 99, 235, 0.72));
+  animation: kgm-flame-blaze 1.1s ease-in-out infinite;
+}
+.kgm-flame-spark {
+  animation: kgm-spark-rise 1.4s ease-out infinite;
+}
+.kgm-flame-spark--2 {
+  animation-delay: 0.65s;
+}
+
+@keyframes kgm-flame-sway {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  50% { transform: scale(1.06) rotate(2.5deg); }
+}
+@keyframes kgm-flame-blaze {
+  0%, 100% { transform: scale(1) translateY(0); }
+  35% { transform: scale(1.1, 1.14) translateY(-1px) rotate(-2deg); }
+  70% { transform: scale(1.04, 1.09) translateY(-0.5px) rotate(2deg); }
+}
+@keyframes kgm-spark-rise {
+  0% { opacity: 0; transform: translateY(3px) scale(0.5); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-7px) scale(1.1); }
+}
+
+/* ——— SUBIDA DE NIVEL A PANTALLA COMPLETA ——— */
+.kgm-levelup {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  background: radial-gradient(circle at 50% 28%, #fef3c7 0%, #fde68a 30%, #0f172a 100%);
+  animation: kgm-lu-in 260ms ease-out both;
+  overflow-y: auto;
+}
+.kgm-levelup-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  max-width: 420px;
+  gap: 10px;
+}
+.kgm-levelup-kicker {
+  margin: 0;
+  font: 900 14px/1.2 var(--j-font, system-ui, sans-serif);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #92400e;
+}
+.kgm-levelup-mascot {
+  position: relative;
+  width: min(210px, 46vw);
+  max-height: 36vh;
+  aspect-ratio: 680 / 980;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 100%);
+}
+.kgm-levelup-mascot .kfm {
+  --kfm-w: 100%;
+  width: 100%;
+}
+.kgm-levelup-num {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  animation: kgm-lu-pop 520ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+.kgm-levelup-lbl {
+  font: 900 13px/1 var(--j-font, system-ui, sans-serif);
+  letter-spacing: 0.16em;
+  color: #fef08a;
+  text-shadow: 0 2px 6px rgba(15, 23, 42, 0.55);
+}
+.kgm-levelup-num strong {
+  font: 900 clamp(68px, 18vw, 96px)/0.95 var(--j-font, system-ui, sans-serif);
+  color: #ffffff;
+  text-shadow: 0 6px 0 #b45309, 0 14px 28px rgba(15, 23, 42, 0.45);
+}
+.kgm-levelup-title {
+  margin: 0 0 8px;
+  font: 800 20px/1.2 var(--j-font, system-ui, sans-serif);
+  color: #fef9c3;
+  text-shadow: 0 2px 8px rgba(15, 23, 42, 0.5);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kgm-levelup-btn {
+  width: 100%;
+  max-width: 300px;
+  min-height: 54px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 18px;
+  background: #16a34a;
+  color: #ffffff;
+  font: 900 17px/1 var(--j-font, system-ui, sans-serif);
+  box-shadow: 0 6px 0 #15803d, 0 12px 24px rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+.kgm-levelup-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #15803d;
+}
+
+@keyframes kgm-lu-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes kgm-lu-pop {
+  0% { opacity: 0; transform: scale(0.45); }
+  70% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kgm-flame, .kgm-flame-spark, .kgm-levelup, .kgm-levelup-num {
+    animation: none !important;
+  }
+}
