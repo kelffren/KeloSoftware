@@ -308,6 +308,7 @@ export function showLevelUpScene(levelInfoOrNum, opts = {}) {
   stage.append(kicker, mascot, badge, subtitle, closeBtn);
   overlay.append(stage);
   document.body.append(overlay);
+  window.dispatchEvent(new CustomEvent('kelo:modal-open'));
 
   try { launchDayConfetti(); } catch {}
   try { if (typeof window !== 'undefined') window.kgmSfx?.('levelUp'); } catch {}

@@ -272,7 +272,9 @@
 /* ——— TOAST DE LOGRO DESBLOQUEADO ——— */
 .kgm-ach-toast {
   position: fixed;
-  top: max(14px, env(safe-area-inset-top));
+  box-sizing: border-box;
+  pointer-events: none;
+  top: calc(max(156px, env(safe-area-inset-top) + 156px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 100050;
@@ -307,7 +309,7 @@
   text-overflow: ellipsis;
 }
 @keyframes kgm-toast-in {
-  from { opacity: 0; transform: translate(-50%, -20px) scale(0.92); }
+  from { opacity: 0; transform: translate(-50%, 8px) scale(0.96); }
   to { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
 
@@ -466,9 +468,6 @@
   align-items: center;
   justify-content: center;
 }
-.kgm-acc--gorra { transform: scale(0.64) translateY(4px); transform-origin: 50% 25%; }
-.kgm-acc--gafas { transform: scale(0.58) translateY(2px); transform-origin: 50% 45%; }
-.kgm-acc--bufanda { transform: scale(0.76) translateY(-2px); transform-origin: 50% 80%; }
 .kgm-acc-svg {
   width: 100%;
   height: 100%;
@@ -574,13 +573,21 @@
   border-bottom: 1px solid rgba(16, 42, 74, 0.1);
 }
 .kgm-shop-ico {
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+.kgm-shop-ico > svg {
+  display: block;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  overflow: visible;
+}
+.kgm-shop-row { padding: 8px 0; }
 .kgm-shop-info {
   flex: 1;
   min-width: 0;

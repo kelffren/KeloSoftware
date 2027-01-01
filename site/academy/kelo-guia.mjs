@@ -1,118 +1,83 @@
-// kelo-guia — guía visual de la primera vez. Un toque fuera del objetivo la salta.
-// Pasos: camino → EMPEZAR → escuchar → elegir → Comprobar → Practicar → Yo.
-import { setGuideOpen } from './kelo-breath.mjs?v=mascota-5';
+// kelo-guia — guía visual de la primera vez, solo en Camino y sobre EMPEZAR.
+// Un toque fuera del objetivo la salta.
+import { setGuideOpen } from './kelo-breath.mjs?v=gamif-fix-1';
+import { caminoStart, watchHintContext } from './kelo-hints.mjs?v=gamif-fix-1';
 
 export const GUIDE_KEY = 'kelo-guia-ganar-mas-v1';
-const STEPS = [
-  { id: 'camino', text: 'Este es tu camino', find: () => document.querySelector('.gmj-board, .gmj-node.is-current') },
-  { id: 'empezar', text: 'Toca EMPEZAR para seguir', find: () => document.querySelector('.gmj-start-btn') },
-  { id: 'escuchar', text: 'Escucha la frase primero', find: () => [...document.querySelectorAll('.gm30-player button')].find(b => /Escuchar|Reproducir/i.test(b.textContent || '')) },
-  { id: 'elegir', text: 'Elige la respuesta correcta', find: () => document.querySelector('.gm30-player .gm-turn-choices button, .gm30-player button.gm30-opt, .gm30-player [class*="choice"] button, .gm30-player [class*="opt"]') },
-  { id: 'comprobar', text: 'Comprueba y continúa', find: () => [...document.querySelectorAll('.gm30-player button')].find(b => /Comprobar|Continuar/i.test((b.textContent || '').trim())) },
-  { id: 'practicar', text: 'Aquí practicas lo aprendido', find: () => [...document.querySelectorAll('.gme-tab')].find(b => /Practicar/.test(b.textContent || '')) },
-  { id: 'yo', text: 'Aquí ves tu progreso', find: () => [...document.querySelectorAll('.gme-tab')].find(b => /^Yo$/.test((b.textContent || '').trim())) },
-];
 
-let idx = 0;
 let layer = null;
 let active = false;
-let prevFocus = null;
+let pending = false;
+let installed = false;
 let timer = 0;
+let watch = 0;
 
-const done = (storage = localStorage) => { try { return storage.getItem(GUIDE_KEY) === 'done'; } catch { return false; } };
-const markDone = (storage = localStorage) => { try { storage.setItem(GUIDE_KEY, 'done'); } catch {} };
+const done = () => { try { return localStorage.getItem(GUIDE_KEY) === 'done'; } catch { return false; } };
+const markDone = () => { try { localStorage.setItem(GUIDE_KEY, 'done'); } catch {} };
 
-function visible(n) {
-  if (!n || !n.isConnected) return false;
-  const r = n.getBoundingClientRect();
-  return r.width > 2 && r.height > 2 && !n.closest('[hidden]');
+function clearTimers() {
+  clearTimeout(timer);
+  clearInterval(watch);
+  timer = 0;
+  watch = 0;
 }
 
-function close(save = true) {
+export function cancelGuide(save = false) {
+  clearTimers();
   active = false;
-  clearTimeout(timer);
-  if (save) markDone();
   layer?.remove();
   layer = null;
-  setGuideOpen(false);
+  if (save) { pending = false; markDone(); }
   document.removeEventListener('keydown', onKey, true);
   document.removeEventListener('pointerdown', onDocPointer, true);
-  if (prevFocus && prevFocus.isConnected) { try { prevFocus.focus({ preventScroll: true }); } catch {} }
+  setGuideOpen(false);
 }
 
 function onKey(e) {
   if (!active) return;
-  if (e.key === 'Escape') { e.preventDefault(); close(true); }
+  if (e.key === 'Escape') { e.preventDefault(); cancelGuide(true); }
 }
 
-function place() {
+function onDocPointer(e) {
+  if (!active) return;
+  if (e.target?.closest?.('.kg-shade')) return;
+  const target = caminoStart();
+  if (!target) { cancelGuide(false); return; }
+  if (e.target === target || target.contains(e.target)) cancelGuide(true);
+}
+
+function place(focus = false) {
   if (!active || !layer) return;
-  const step = STEPS[idx];
-  const target = step.find();
-  if (!visible(target)) {
-    // Si el objetivo no está (p. ej. el nodo abrió la lección), pasa al siguiente que sí se vea.
-    for (let j = idx + 1; j < STEPS.length; j++) {
-      if (visible(STEPS[j].find())) { idx = j; place(); return; }
-    }
-    timer = setTimeout(place, 500);
-    return;
-  }
+  const target = caminoStart();
+  if (!target) { cancelGuide(false); return; }
   const r = target.getBoundingClientRect();
-  const pad = 8;
-  const hole = layer.querySelector('.kg-hole');
-  const shades = layer.querySelectorAll('.kg-shade');
-  const top = Math.max(0, r.top - pad), left = Math.max(0, r.left - pad);
-  const w = r.width + pad * 2, h = r.height + pad * 2;
-  hole.style.cssText = 'top:' + top + 'px;left:' + left + 'px;width:' + w + 'px;height:' + h + 'px';
-  // cuatro paneles alrededor del foco
   const W = innerWidth, H = innerHeight;
+  const pad = 8;
+  const top = Math.max(0, r.top - pad), left = Math.max(0, r.left - pad);
+  const w = Math.min(W, r.right + pad) - left, h = Math.min(H, r.bottom + pad) - top;
+  layer.querySelector('.kg-hole').style.cssText = 'top:' + top + 'px;left:' + left + 'px;width:' + w + 'px;height:' + h + 'px';
   const boxes = [
     [0, 0, W, top],
     [0, top + h, W, Math.max(0, H - top - h)],
     [0, top, left, h],
     [left + w, top, Math.max(0, W - left - w), h],
   ];
-  shades.forEach((s, i) => {
+  layer.querySelectorAll('.kg-shade').forEach((s, i) => {
     const b = boxes[i];
     s.style.cssText = 'top:' + b[1] + 'px;left:' + b[0] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px';
   });
   const coach = layer.querySelector('.kg-coach');
+  const cr = coach.getBoundingClientRect();
+  const ch = cr.height || 64, cw = cr.width || 300;
   const below = top + h + 12;
-  const putBelow = below + 90 < H - 70;
-  coach.style.top = (putBelow ? below : Math.max(8, top - 92)) + 'px';
-  coach.style.left = Math.min(Math.max(8, left), W - 300) + 'px';
+  const putBelow = below + ch + 12 < H - 70;
+  coach.style.top = (putBelow ? below : Math.max(8, top - ch - 48)) + 'px';
+  coach.style.left = Math.max(8, Math.min(left, W - cw - 8)) + 'px';
   const arrow = layer.querySelector('.kg-arrow');
-  arrow.style.left = Math.min(W - 36, left + w / 2 - 14) + 'px';
+  arrow.style.left = Math.max(8, Math.min(W - 44, left + w / 2 - 18)) + 'px';
   arrow.style.top = (putBelow ? top + h - 2 : top - 40) + 'px';
   arrow.classList.toggle('is-down', !putBelow);
-  layer.querySelector('.kg-bubble').textContent = step.text;
-  try { target.focus({ preventScroll: true }); } catch {}
-}
-
-function advance() {
-  idx += 1;
-  if (idx >= STEPS.length) { close(true); return; }
-  place();
-}
-
-function onDocPointer(e) {
-  if (!active) return;
-  if (e.target?.closest?.('.kg-shade')) return; // lo maneja el panel
-  const step = STEPS[idx];
-  const target = step.find();
-  if (target && (e.target === target || target.contains(e.target))) setTimeout(advance, 400);
-}
-
-function onPointer(e) {
-  if (!active) return;
-  const step = STEPS[idx];
-  const target = step.find();
-  if (target && (e.target === target || target.contains(e.target))) {
-    setTimeout(advance, 350);
-    return;
-  }
-  // Un toque fuera salta la guía.
-  close(true);
+  if (focus) { try { target.focus({ preventScroll: true }); } catch {} }
 }
 
 function build() {
@@ -124,46 +89,59 @@ function build() {
   for (let i = 0; i < 4; i++) {
     const s = document.createElement('div');
     s.className = 'kg-shade';
-    s.addEventListener('pointerdown', onPointer);
+    s.addEventListener('pointerdown', () => { if (active) cancelGuide(true); });
     layer.append(s);
   }
-  const hole = document.createElement('div');
-  hole.className = 'kg-hole';
-  layer.append(hole);
-  const coach = document.createElement('div');
-  coach.className = 'kg-coach';
-  const img = document.createElement('img');
-  img.className = 'kg-face';
-  img.src = './assets/ganar-mas-espacio/cine-w1/mrs-johnson-avatar.webp';
-  img.alt = '';
-  const bubble = document.createElement('p');
-  bubble.className = 'kg-bubble';
-  bubble.setAttribute('aria-live', 'polite');
-  coach.append(img, bubble);
-  layer.append(coach);
-  const arrow = document.createElement('div');
-  arrow.className = 'kg-arrow';
-  arrow.setAttribute('aria-hidden', 'true');
-  layer.append(arrow);
-  const skip = document.createElement('div');
-  skip.className = 'kg-skip';
-  skip.textContent = 'Toca fuera para saltar';
-  layer.append(skip);
+  layer.insertAdjacentHTML('beforeend',
+    '<div class="kg-hole"></div>' +
+    '<div class="kg-coach"><img class="kg-face" src="./assets/ganar-mas-espacio/cine-w1/mrs-johnson-avatar.webp" alt=""><p class="kg-bubble" aria-live="polite">Toca EMPEZAR para seguir</p></div>' +
+    '<div class="kg-arrow" aria-hidden="true"></div>' +
+    '<div class="kg-skip">Toca fuera para saltar</div>');
   document.body.append(layer);
 }
 
+function schedule() {
+  clearTimeout(timer);
+  timer = 0;
+  if (!pending || active) return;
+  if (!caminoStart()) return;
+  timer = setTimeout(() => {
+    timer = 0;
+    startGuide(false);
+  }, 700);
+}
+
+function contextChanged(reason) {
+  if (reason === 'layout') {
+    if (active) place(false);
+    else if (pending && !timer) schedule();
+    return;
+  }
+  // Al cambiar de pestaña o abrir un modal: fuera temporizadores y guía visible.
+  cancelGuide(false);
+  schedule();
+}
+
+function installWatcher() {
+  if (installed) return;
+  installed = true;
+  watchHintContext(contextChanged);
+}
+
 export function startGuide(force = false) {
+  installWatcher();
   if (!force && done()) return;
   if (active) return;
+  pending = true;
+  if (document.querySelector('.gms-onboard') || !caminoStart()) return;
+  clearTimers();
   active = true;
-  idx = 0;
-  prevFocus = document.activeElement;
   setGuideOpen(true);
   build();
   document.addEventListener('pointerdown', onDocPointer, true);
   document.addEventListener('keydown', onKey, true);
-  place();
-  addEventListener('resize', place);
+  place(true);
+  if (active) watch = setInterval(() => { if (active && !caminoStart()) cancelGuide(false); }, 200);
 }
 
 export function renderGuideRepeat() {
@@ -174,9 +152,11 @@ export function renderGuideRepeat() {
   b.textContent = 'Repetir guía';
   b.addEventListener('click', () => {
     try { localStorage.removeItem(GUIDE_KEY); } catch {}
+    pending = true;
     const camino = [...document.querySelectorAll('.gme-tab')].find(x => /Camino/.test(x.textContent || ''));
     camino?.click();
-    setTimeout(() => startGuide(true), 400);
+    installWatcher();
+    schedule();
   });
   wrap.append(b);
   return wrap;
@@ -190,12 +170,10 @@ export function installGuide(yoPanel) {
       const rep = renderGuideRepeat();
       if (method) method.before(rep); else yo.append(rep);
     }
+    installWatcher();
     if (!done()) {
-      const wait = () => {
-        if (document.querySelector('.gms-onboard')) { setTimeout(wait, 400); return; }
-        startGuide(false);
-      };
-      setTimeout(wait, 700);
+      pending = true;
+      if (!active) schedule();
     }
   } catch {}
 }
