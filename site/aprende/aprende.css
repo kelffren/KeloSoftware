@@ -1664,3 +1664,13 @@ footer p{line-height:1.6}
    sin tocar texto ni schema. */
 .dialogo p{line-height:1.6}
 
+
+/* Pasada de diseno 149 (2027-01-01): cada
+   entrada del indice de la leccion
+   (.toc li) gana 6px de aire abajo para
+   que la lista de contenidos se lea por
+   pasos en movil; referencia: los indices
+   de leccion de BBC Learning English;
+   solo CSS, sin tocar texto ni schema. */
+.toc li{margin-bottom:6px}
+
