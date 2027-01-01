@@ -12,7 +12,7 @@ import { el, button as btn } from './ui.mjs';
 import { DAYS, readActivity } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { UNIDADES, getDia, getUnidad, getUnidadDeDia } from './ganar-mas-contenido.mjs?v=dialogos-1';
 import { renderDayCoverScene } from './ganar-mas-ejercicios.mjs?v=ejercicios-8';
-import { renderUnitHeader, renderNyNeighborhoodMap } from './ganar-mas-mapa-ny.mjs?v=mapa-vivo-2';
+import { renderUnitHeader, renderNyNeighborhoodMap } from './ganar-mas-mapa-ny.mjs?v=mapa-vivo-3';
 import './ganar-mas-efectos.mjs?v=gamif-1';
 import { getCoins, awardCoins, renderStreakFlameSvg, streakFlameTier, coinIconSvg, checkAndShowLevelUp, syncHudCounters } from './ganar-mas-gamif.mjs?v=gamif-1';
 import { renderYoGamifSection, checkAchievements } from './ganar-mas-logros.mjs?v=gamif-2';

@@ -151,11 +151,11 @@ function buildVidaMapa(stage, coords, count) {
       vida.append(f);
     }
     if (!quieto) {
-      mover('kgm-vivo-taxi', TAXI_SVG, pasillo(0) - 6, 1, 9000, 0);
-      if (nPasillos > 2) mover('kgm-vivo-taxi', TAXI_SVG, pasillo(nPasillos - 1) - 6, -1, 11000, 3500);
+      mover('kgm-vivo-taxi', TAXI_SVG, pasillo(0) - 5, 1, 9000, 0);
+      if (nPasillos > 2) mover('kgm-vivo-taxi', TAXI_SVG, pasillo(nPasillos - 1) - 5, -1, 11000, 3500);
       const p1 = Math.min(1, nPasillos - 1);
-      mover('kgm-vivo-persona', personaSvg('#2563eb', '#c68642'), pasillo(p1) - 10, -1, 22000, 0);
-      if (nPasillos > 3) mover('kgm-vivo-persona', personaSvg('#16a34a', '#8d5524'), pasillo(2) - 10, 1, 26000, 6000);
+      mover('kgm-vivo-persona', personaSvg('#2563eb', '#c68642'), pasillo(p1) - 6, -1, 22000, 0);
+      if (nPasillos > 3) mover('kgm-vivo-persona', personaSvg('#16a34a', '#8d5524'), pasillo(2) - 6, 1, 26000, 6000);
     }
   }
   stage.append(vida);
