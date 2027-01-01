@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20270101-1229-cargo-mensual",
+  "agent": "muse",
+  "branch": "seo/cargo-mensual-banco",
+  "seq": 1,
+  "time": "2027-01-01T12:33:28.058643-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina RESOLVER A TU FAVOR - cargo mensual de mantenimiento de cuenta bancaria (monthly service fee), enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
