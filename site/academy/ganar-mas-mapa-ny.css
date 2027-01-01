@@ -654,3 +654,99 @@
     transition: none !important;
   }
 }
+
+/* ============================================================================
+   Mapa vivo 1: fondo animado ligero (taxis, gente, nubes) y día/noche por hora real
+   Solo transform/opacity. Menos de 20 nodos animados. Respeta reduced-motion.
+   ========================================================================== */
+.gm-juego .kgm-ny-map .kgm-vivo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+.kgm-vivo-carril {
+  position: absolute;
+  left: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.kgm-vivo-pieza { position: absolute; left: 0; top: 0; }
+.kgm-vivo-pieza svg { display: block; overflow: visible; }
+.kgm-vivo-taxi .kgm-vivo-pieza svg { width: 32px; height: 14px; }
+.kgm-vivo-persona .kgm-vivo-pieza svg { width: 9px; height: 18px; }
+.kgm-vivo-carril.va-izq .kgm-vivo-pieza svg { transform: scaleX(-1); }
+.kgm-vivo-persona .kgm-vivo-pieza { animation: kgmVivoPaso 0.5s ease-in-out infinite alternate; }
+@keyframes kgmVivoPaso { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
+
+.kgm-vivo-farola {
+  position: absolute;
+  width: 20px;
+  height: 44px;
+  transform: translateX(-50%);
+}
+.kgm-vivo-farola svg { display: block; width: 20px; height: 44px; overflow: visible; }
+.kgm-vivo-luz { fill: #fde047; opacity: 0; transition: opacity 0.6s ease; }
+
+/* Nubes que pasan */
+.kgm-vivo-cloud { animation: kgmVivoNube 70s linear infinite; }
+.kgm-vivo-cloud--b { animation-duration: 95s; animation-delay: -40s; }
+@keyframes kgmVivoNube { from { transform: translateX(-140px); } to { transform: translateX(420px); } }
+
+/* Pausa fuera de pantalla y con la pestaña oculta */
+.kgm-vivo-cloud { animation-play-state: paused; }
+.kgm-ny-map.kgm-vivo-en-vista .kgm-vivo-cloud { animation-play-state: running; }
+.kgm-vivo-oculto .kgm-vivo-cloud,
+.kgm-vivo-oculto .kgm-vivo-persona .kgm-vivo-pieza { animation-play-state: paused !important; }
+
+/* Día / noche: solo variables */
+.gm-juego .kgm-ny-map,
+.gm-juego .kgm-ny-unit-head {
+  --kgm-fase-tinte: transparent;
+  --kgm-fase-astro: #facc15;
+  --kgm-fase-nube: 1;
+}
+.gm-juego .kgm-ny-map[data-fase="amanecer"],
+.gm-juego .kgm-ny-unit-head[data-fase="amanecer"] { --kgm-fase-tinte: rgba(251, 146, 60, 0.16); --kgm-fase-astro: #fb923c; }
+.gm-juego .kgm-ny-map[data-fase="atardecer"],
+.gm-juego .kgm-ny-unit-head[data-fase="atardecer"] { --kgm-fase-tinte: rgba(234, 88, 12, 0.24); --kgm-fase-astro: #f97316; }
+.gm-juego .kgm-ny-map[data-fase="noche"],
+.gm-juego .kgm-ny-unit-head[data-fase="noche"] { --kgm-fase-tinte: rgba(10, 27, 51, 0.66); --kgm-fase-astro: #fef9c3; --kgm-fase-nube: 0.35; }
+
+.gm-juego .gmj-ny-board.kgm-ny-map::before,
+.gm-juego .gmj-unit-head.kgm-ny-unit-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--kgm-fase-tinte);
+  transition: background-color 0.8s ease;
+}
+.gm-juego .gmj-unit-head.kgm-ny-unit-head::before { z-index: 0; }
+.gm-juego .kgm-ny-unit-head .kgm-vivo-sol, .kgm-ny-unit-sky circle { fill: var(--kgm-fase-astro); }
+.kgm-ny-scene-bg .kgm-vivo-cloud { opacity: var(--kgm-fase-nube); transition: opacity 0.8s ease; }
+
+/* Noche: ventanas encendidas y farolas con luz */
+.kgm-ny-map[data-fase="noche"] .kgm-win,
+.kgm-ny-unit-head[data-fase="noche"] .kgm-win,
+.kgm-ny-map[data-fase="atardecer"] .kgm-win { fill: #fde047; opacity: 1; }
+.kgm-ny-map[data-fase="noche"] .kgm-vivo-luz { opacity: 0.55; }
+.kgm-ny-map[data-fase="atardecer"] .kgm-vivo-luz { opacity: 0.25; }
+.kgm-ny-map[data-fase="noche"] .kgm-vivo-bombilla { fill: #fef08a; }
+.kgm-ny-map[data-fase="noche"] .kgm-vivo-taxi .kgm-vivo-pieza svg { filter: drop-shadow(0 0 3px rgba(253, 224, 71, 0.7)); }
+
+/* Noche: números y estrellas legibles sobre el suelo oscuro */
+.kgm-ny-map[data-fase="noche"] .kgm-ny-stars { background: rgba(2, 8, 23, 0.82); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kgm-vivo-cloud, .kgm-vivo-persona .kgm-vivo-pieza { animation: none !important; }
+  .kgm-vivo-carril { display: none !important; }
+}
+/* Noche: texto de la cabecera claro sobre el cielo oscuro */
+.gm-juego .kgm-ny-unit-head[data-fase="noche"] .kgm-ny-unit-title { color: #f8fafc; }
+.gm-juego .kgm-ny-unit-head[data-fase="noche"] .kgm-ny-unit-prog { color: #e2e8f0; }
+.gm-juego .kgm-ny-unit-head[data-fase="noche"] .kgm-ny-unit-bar { background: rgba(248, 250, 252, 0.25); }
+.gm-juego .kgm-ny-unit-head[data-fase="noche"] .kgm-ny-unit-kicker { background: rgba(2, 8, 23, 0.7); }

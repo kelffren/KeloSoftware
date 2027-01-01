@@ -61,6 +61,129 @@ export const BARRIOS_NY = Object.freeze({
   },
 });
 
+
+/* ============================================================================
+   Mapa vivo: fondo animado ligero (taxis, gente, nubes) y día/noche por hora real.
+   ============================================================================ */
+
+/** Fase del día según la hora local real del dispositivo. */
+export function faseDelDia(fecha = new Date()) {
+  const h = fecha.getHours();
+  if (h >= 6 && h < 8) return 'amanecer';
+  if (h >= 8 && h < 18) return 'dia';
+  if (h >= 18 && h < 20) return 'atardecer';
+  return 'noche';
+}
+
+const prefiereQuieto = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function aplicarFase(el) {
+  if (!el) return;
+  const fase = faseDelDia();
+  if (el.dataset.fase !== fase) el.dataset.fase = fase;
+}
+
+/* Revisa la fase cada minuto y al volver a la pestaña (sin trabajo si nada cambió). */
+let relojFase = 0;
+function vigilarFase() {
+  if (relojFase || typeof window === 'undefined') return;
+  const revisar = () => document.querySelectorAll('.kgm-ny-map, .kgm-ny-unit-head').forEach(aplicarFase);
+  relojFase = window.setInterval(revisar, 60000);
+  document.addEventListener('visibilitychange', () => {
+    document.documentElement.classList.toggle('kgm-vivo-oculto', document.hidden);
+    if (!document.hidden) revisar();
+  });
+}
+
+const TAXI_SVG = '<svg viewBox="0 0 36 16" aria-hidden="true"><rect x="1" y="6" width="34" height="8" rx="3" fill="#facc15"/><path d="M8 6 L12 1.5 H24 L28 6 Z" fill="#fde047"/><path d="M13 5.5 L14.5 3 H18 V5.5 Z M20 3 H23 L25 5.5 H20 Z" fill="#102a4a" opacity="0.75"/><rect x="1" y="9" width="34" height="1.6" fill="#102a4a" opacity="0.35"/><circle cx="9" cy="14" r="2.6" fill="#0a1b33"/><circle cx="27" cy="14" r="2.6" fill="#0a1b33"/><rect x="33" y="7.5" width="2" height="2" rx="0.6" fill="#fff7ed"/></svg>';
+const personaSvg = (ropa, piel) => '<svg viewBox="0 0 10 20" aria-hidden="true"><circle cx="5" cy="3.2" r="2.8" fill="' + piel + '"/><rect x="2" y="6.5" width="6" height="8" rx="2.4" fill="' + ropa + '"/><rect x="2.4" y="14" width="2" height="5.5" rx="1" fill="#102a4a"/><rect x="5.6" y="14" width="2" height="5.5" rx="1" fill="#102a4a"/></svg>';
+const FAROLA_SVG = '<svg viewBox="0 0 20 44" aria-hidden="true"><circle class="kgm-vivo-luz" cx="10" cy="9" r="9"/><rect x="9" y="8" width="2" height="34" rx="1" fill="#334155"/><rect x="6" y="41" width="8" height="2.5" rx="1" fill="#334155"/><path d="M5 4 H15 L13.5 10 H6.5 Z" fill="#475569"/><rect class="kgm-vivo-bombilla" x="7" y="5.5" width="6" height="4" rx="1.5" fill="#fef9c3"/></svg>';
+
+/**
+ * Capa de vida entre la avenida y los edificios (queda detrás de edificios, estrellas y cofres).
+ * Taxis y gente cruzan solo por los pasillos horizontales entre filas, donde no hay edificios.
+ */
+function buildVidaMapa(stage, coords, count) {
+  const vida = document.createElement('div');
+  vida.className = 'kgm-vivo';
+  vida.setAttribute('aria-hidden', 'true');
+  const pasillo = (i) => coords[i].y + 141; // centro del hueco entre la fila i y la i+1
+  const quieto = prefiereQuieto();
+  const piezas = [];
+  const mover = (cls, html, y, dir, dur, retraso) => {
+    const carril = document.createElement('div');
+    carril.className = 'kgm-vivo-carril ' + cls + (dir < 0 ? ' va-izq' : '');
+    carril.style.top = y + 'px';
+    const pieza = document.createElement('div');
+    pieza.className = 'kgm-vivo-pieza';
+    pieza.innerHTML = html;
+    carril.append(pieza);
+    vida.append(carril);
+    piezas.push({ carril, dir, dur, retraso });
+  };
+  const nPasillos = Math.max(0, count - 1);
+  if (nPasillos > 0) {
+    // Farolas (estáticas): dan luz de noche.
+    for (let i = 0; i < nPasillos; i++) {
+      const f = document.createElement('div');
+      f.className = 'kgm-vivo-farola';
+      f.style.top = (pasillo(i) - 30) + 'px';
+      f.style.left = (i % 2 === 0 ? 50 : 44) + '%';
+      f.innerHTML = FAROLA_SVG;
+      vida.append(f);
+    }
+    if (!quieto) {
+      mover('kgm-vivo-taxi', TAXI_SVG, pasillo(0) - 6, 1, 9000, 0);
+      if (nPasillos > 2) mover('kgm-vivo-taxi', TAXI_SVG, pasillo(nPasillos - 1) - 6, -1, 11000, 3500);
+      const p1 = Math.min(1, nPasillos - 1);
+      mover('kgm-vivo-persona', personaSvg('#2563eb', '#c68642'), pasillo(p1) - 10, -1, 22000, 0);
+      if (nPasillos > 3) mover('kgm-vivo-persona', personaSvg('#16a34a', '#8d5524'), pasillo(2) - 10, 1, 26000, 6000);
+    }
+  }
+  stage.append(vida);
+
+  if (quieto || !piezas.length || typeof piezas[0].carril.animate !== 'function') return;
+  const anims = [];
+  const lanzar = () => {
+    anims.splice(0).forEach((a) => a.cancel());
+    const W = stage.clientWidth || 343;
+    for (const pz of piezas) {
+      const w = pz.carril.firstChild.offsetWidth || 30;
+      const desde = pz.dir > 0 ? -w - 4 : W + 4;
+      const hasta = pz.dir > 0 ? W + 4 : -w - 4;
+      const a = pz.carril.animate(
+        [{ transform: 'translateX(' + desde + 'px)' }, { transform: 'translateX(' + hasta + 'px)' }],
+        { duration: pz.dur, iterations: Infinity, delay: -pz.retraso, easing: 'linear' },
+      );
+      anims.push(a);
+    }
+  };
+  lanzar();
+  let visible = true;
+  const sincronizar = () => {
+    const correr = visible && !document.hidden && vida.isConnected;
+    anims.forEach((a) => { if (correr) a.play(); else a.pause(); });
+  };
+  if (typeof IntersectionObserver !== 'undefined') {
+    const io = new IntersectionObserver((entries) => {
+      if (!vida.isConnected) { io.disconnect(); anims.forEach((a) => a.cancel()); return; }
+      visible = entries.some((e) => e.isIntersecting);
+      sincronizar();
+    }, { rootMargin: '40px' });
+    io.observe(vida);
+  }
+  document.addEventListener('visibilitychange', sincronizar);
+  if (typeof ResizeObserver !== 'undefined') {
+    let ancho = stage.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (!vida.isConnected) { ro.disconnect(); return; }
+      if (Math.abs(stage.clientWidth - ancho) > 2) { ancho = stage.clientWidth; lanzar(); sincronizar(); }
+    });
+    ro.observe(stage);
+  }
+  sincronizar();
+}
+
 function readOpenedChests(storage) {
   try {
     const raw = (storage || window.localStorage).getItem(CHEST_STORAGE_KEY);
@@ -115,8 +238,8 @@ function buildHeaderSkylineSvg(uNum) {
     const col = pal[i % pal.length];
     out += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="2" fill="' + col + '" opacity="' + (col === '#102a4a' ? '0.28' : '0.42') + '"/>';
     for (let wy = y + 9; wy < 85; wy += 13) {
-      out += '<rect x="' + (x + 6) + '" y="' + wy + '" width="4" height="5" rx="1" fill="#ffffff" opacity="0.8"/>';
-      out += '<rect x="' + (x + 15) + '" y="' + wy + '" width="4" height="5" rx="1" fill="#ffffff" opacity="0.8"/>';
+      out += '<rect class="kgm-win" x="' + (x + 6) + '" y="' + wy + '" width="4" height="5" rx="1" fill="#ffffff" opacity="0.8"/>';
+      out += '<rect class="kgm-win" x="' + (x + 15) + '" y="' + wy + '" width="4" height="5" rx="1" fill="#ffffff" opacity="0.8"/>';
     }
     if (n === 1 && i % 4 === 1) {
       out += '<path d="M' + (x + 10) + ' ' + y + ' v-7 h10 v7 M' + (x + 8) + ' ' + (y - 7) + ' l7 -5 l7 5 Z" fill="#92400e" opacity="0.35" stroke="#92400e" stroke-opacity="0.35"/>';
@@ -169,12 +292,17 @@ function buildNeighborhoodBackdropSvg(uNum) {
     // Cuadrícula sutil de calles de Nueva York
     '  <path d="M0 120 L400 120 M0 260 L400 260 M0 400 L400 400 M0 540 L400 540" stroke="#102a4a" stroke-opacity="0.06" stroke-width="6"/>',
     '  <path d="M90 0 L90 720 M290 0 L290 720" stroke="#102a4a" stroke-opacity="0.05" stroke-width="5"/>',
-    // Nubes vectoriales ligeras arriba
-    '  <g fill="#ffffff" opacity="0.72" transform="translate(132 -8)">',
+    // Nubes vectoriales ligeras: derivan despacio (solo transform) y se pausan fuera de pantalla
+    '  <g class="kgm-vivo-cloud kgm-vivo-cloud--a"><g fill="#ffffff" opacity="0.72" transform="translate(132 -8)">',
     '    <rect x="28" y="24" width="64" height="18" rx="9"/>',
     '    <circle cx="48" cy="24" r="10"/>',
     '    <circle cx="66" cy="22" r="12"/>',
-    '  </g>',
+    '  </g></g>',
+    '  <g class="kgm-vivo-cloud kgm-vivo-cloud--b"><g fill="#ffffff" opacity="0.6" transform="translate(20 40) scale(0.7)">',
+    '    <rect x="28" y="24" width="64" height="18" rx="9"/>',
+    '    <circle cx="48" cy="24" r="10"/>',
+    '    <circle cx="66" cy="22" r="12"/>',
+    '  </g></g>',
     '</svg>',
   ].join('');
 }
@@ -197,10 +325,10 @@ function buildBuildingSvg(idx, state, isMile) {
       '  <rect x="46" y="20" width="12" height="52" rx="3" fill="' + wallSide + '"/>',
       '  <polygon points="40,4 50,20 30,20" fill="' + roofCol + '"/>',
       '  <rect x="38" y="0" width="4" height="8" rx="2" fill="' + roofCol + '"/>',
-      '  <rect x="28" y="28" width="7" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
-      '  <rect x="39" y="28" width="7" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
-      '  <rect x="28" y="40" width="7" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
-      '  <rect x="39" y="40" width="7" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect class="kgm-win" x="28" y="28" width="7" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect class="kgm-win" x="39" y="28" width="7" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect class="kgm-win" x="28" y="40" width="7" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect class="kgm-win" x="39" y="40" width="7" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
       '  <rect x="34" y="56" width="12" height="16" rx="3" fill="#fef3c7" opacity="' + (isLit ? 0.9 : 0.35) + '"/>',
       '</svg>',
     ].join('');
@@ -216,8 +344,8 @@ function buildBuildingSvg(idx, state, isMile) {
       '  <rect x="16" y="24" width="48" height="48" rx="6" fill="' + wallMain + '"/>',
       '  <rect x="50" y="24" width="14" height="48" rx="4" fill="' + wallSide + '"/>',
       '  <rect x="14" y="20" width="52" height="7" rx="3" fill="' + roofCol + '"/>',
-      '  <rect x="23" y="32" width="9" height="9" rx="2" fill="' + winFill + '"' + winGlow + '/>',
-      '  <rect x="37" y="32" width="9" height="9" rx="2" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect class="kgm-win" x="23" y="32" width="9" height="9" rx="2" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect class="kgm-win" x="37" y="32" width="9" height="9" rx="2" fill="' + winFill + '"' + winGlow + '/>',
       '  <path d="M16 48 L64 48 L60 55 L20 55 Z" fill="#f59e0b" opacity="' + (isLit ? 0.95 : 0.4) + '"/>',
       '  <rect x="33" y="56" width="14" height="16" rx="2.5" fill="#f8fafc" opacity="' + (isLit ? 0.92 : 0.35) + '"/>',
       '</svg>',
@@ -231,10 +359,10 @@ function buildBuildingSvg(idx, state, isMile) {
       '  <rect x="19" y="18" width="42" height="54" rx="5" fill="' + wallMain + '"/>',
       '  <rect x="49" y="18" width="12" height="54" rx="3" fill="' + wallSide + '"/>',
       '  <rect x="16" y="14" width="48" height="6" rx="3" fill="' + roofCol + '"/>',
-      '  <rect x="25" y="26" width="8" height="10" rx="4" fill="' + winFill + '"' + winGlow + '/>',
-      '  <rect x="37" y="26" width="8" height="10" rx="4" fill="' + winFill + '"' + winGlow + '/>',
-      '  <rect x="25" y="42" width="8" height="10" rx="4" fill="' + winFill + '"' + winGlow + '/>',
-      '  <rect x="37" y="42" width="8" height="10" rx="4" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect class="kgm-win" x="25" y="26" width="8" height="10" rx="4" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect class="kgm-win" x="37" y="26" width="8" height="10" rx="4" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect class="kgm-win" x="25" y="42" width="8" height="10" rx="4" fill="' + winFill + '"' + winGlow + '/>',
+      '  <rect class="kgm-win" x="37" y="42" width="8" height="10" rx="4" fill="' + winFill + '"' + winGlow + '/>',
       '  <rect x="33" y="57" width="14" height="15" rx="3" fill="#fef3c7" opacity="' + (isLit ? 0.9 : 0.35) + '"/>',
       '</svg>',
     ].join('');
@@ -246,12 +374,12 @@ function buildBuildingSvg(idx, state, isMile) {
     '  <rect x="20" y="14" width="40" height="58" rx="5" fill="' + wallMain + '"/>',
     '  <rect x="48" y="14" width="12" height="58" rx="3" fill="' + wallSide + '"/>',
     '  <rect x="28" y="8" width="24" height="7" rx="3" fill="' + roofCol + '"/>',
-    '  <rect x="26" y="22" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
-    '  <rect x="37" y="22" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
-    '  <rect x="26" y="34" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
-    '  <rect x="37" y="34" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
-    '  <rect x="26" y="46" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
-    '  <rect x="37" y="46" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+    '  <rect class="kgm-win" x="26" y="22" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+    '  <rect class="kgm-win" x="37" y="22" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+    '  <rect class="kgm-win" x="26" y="34" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+    '  <rect class="kgm-win" x="37" y="34" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+    '  <rect class="kgm-win" x="26" y="46" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
+    '  <rect class="kgm-win" x="37" y="46" width="8" height="7" rx="1.5" fill="' + winFill + '"' + winGlow + '/>',
     '  <rect x="34" y="58" width="12" height="14" rx="2.5" fill="#f8fafc" opacity="' + (isLit ? 0.92 : 0.35) + '"/>',
     '</svg>',
   ].join('');
@@ -295,6 +423,8 @@ export function renderUnitHeader({ unitHead, unit, unitDone }) {
   const pct = Math.round((unitDone / Math.max(1, unit.dias.length)) * 100);
 
   unitHead.dataset.unit = String(unit.numero);
+  aplicarFase(unitHead);
+  vigilarFase();
   unitHead.className = 'gmj-unit-head kgm-ny-unit-head';
   unitHead.style.setProperty('--kgm-hood-sky', hood.sky);
   unitHead.replaceChildren();
@@ -368,6 +498,8 @@ export function renderNyNeighborhoodMap({
 
   board.className = 'gmj-ny-board kgm-ny-map';
   board.dataset.unit = String(unit.numero);
+  aplicarFase(board);
+  vigilarFase();
   board.style.setProperty('--kgm-hood-bg', hood.bg);
   board.replaceChildren();
 
@@ -557,6 +689,18 @@ export function renderNyNeighborhoodMap({
     }
   }
 
-  stage.append(roadSvg, stopsWrap);
+  stage.append(roadSvg);
+  buildVidaMapa(stage, coords, count);
+  stage.append(stopsWrap);
   board.append(stage);
+  // Las nubes solo se mueven mientras el mapa está a la vista.
+  if (typeof IntersectionObserver !== 'undefined') {
+    const ioNubes = new IntersectionObserver((entries) => {
+      if (!board.isConnected) { ioNubes.disconnect(); return; }
+      board.classList.toggle('kgm-vivo-en-vista', entries.some((e) => e.isIntersecting));
+    }, { rootMargin: '40px' });
+    ioNubes.observe(board);
+  } else {
+    board.classList.add('kgm-vivo-en-vista');
+  }
 }
