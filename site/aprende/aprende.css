@@ -1730,3 +1730,14 @@ details.faq summary{letter-spacing:.005em}
    CSS, sin tocar texto ni schema. */
 .relacionadas{gap:12px}
 
+
+/* Pasada de diseno 155 (2027-01-01): el
+   numero de cada tarjeta de frase
+   (.frase .num) gana un toque mas de aire
+   entre letras (.01em) para que el numero
+   se lea nitido dentro de su circulo en
+   movil; referencia: los numeros de paso
+   de FluentU; solo CSS, sin tocar texto
+   ni schema. */
+.frase .num{letter-spacing:.01em}
+
