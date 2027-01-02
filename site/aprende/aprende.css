@@ -1752,3 +1752,13 @@ details.faq summary{letter-spacing:.005em}
    texto ni schema. */
 .frase .en{letter-spacing:.01em}
 
+
+/* Pasada de diseno 157 (2027-01-02): el
+   texto pequeno bajo el CTA principal
+   (.cta small) gana un toque de aire
+   entre letras (.005em) para que la
+   promesa secundaria se lea nitida en
+   movil; referencia: los CTA de Babbel;
+   solo CSS, sin tocar texto ni schema. */
+.cta small{letter-spacing:.005em}
+
