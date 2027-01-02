@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20270102-0329-minibar-no-usaste",
+  "agent": "muse",
+  "branch": "seo/minibar-no-usaste",
+  "seq": 1,
+  "time": "2027-01-02T03:33:52.018575-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina RESOLVER A TU FAVOR - hotel cobra minibar que no usaste, enlazada al pilar ingles-para-latinos",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
