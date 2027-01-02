@@ -1,0 +1,23 @@
+{
+  "task": "kelo-seo-20270102-0029-zanja-sin-entibado",
+  "agent": "muse",
+  "branch": "seo/zanja-sin-entibado",
+  "seq": 2,
+  "time": "2027-01-02T00:32:49.354923-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion zanja sin entibado enlazada hub/blog/sitemap/llms/feed + enlace de vuelta desde el pilar ingles-para-trabajar-en-usa + diseno 156 (.frase .en letter-spacing .01em).",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-piden-trabajar-en-una-zanja-sin-entibado/index.html",
+    "hub/blog/sitemap/llms/feed",
+    "site/aprende/ingles-para-trabajar-en-usa/index.html",
+    "site/aprende/aprende.css"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "7 frases con pronunciacion",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d; pilares top 20 a 30d desde 27 dic"
+}

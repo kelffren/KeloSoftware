@@ -1741,3 +1741,14 @@ details.faq summary{letter-spacing:.005em}
    ni schema. */
 .frase .num{letter-spacing:.01em}
 
+
+/* Pasada de diseno 156 (2027-01-02): la
+   frase en ingles de cada tarjeta
+   (.frase .en) gana un toque mas de aire
+   entre letras (.01em) para que la frase
+   que el lector viene a guardar se lea
+   nitida en movil; referencia: las frases
+   modelo de FluentU; solo CSS, sin tocar
+   texto ni schema. */
+.frase .en{letter-spacing:.01em}
+

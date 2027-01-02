@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20270102-0029-zanja-sin-entibado",
+  "agent": "muse",
+  "branch": "seo/zanja-sin-entibado",
+  "seq": 1,
+  "time": "2027-01-02T00:32:49.354923-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO: pagina LABORAL de seguridad - zanja sin entibado, enlazada al pilar ingles-para-trabajar-en-usa",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
